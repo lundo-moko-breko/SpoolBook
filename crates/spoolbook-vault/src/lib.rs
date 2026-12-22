@@ -23,6 +23,7 @@ pub mod naming;
 pub mod pictures;
 pub mod record;
 pub mod sliced;
+pub mod step;
 pub mod watch;
 pub mod work;
 

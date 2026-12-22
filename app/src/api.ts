@@ -139,7 +139,7 @@ const inflight = new Set<AbortController>();
 /** Slow commands (big reads, slicer work) get longer before we call them stuck. */
 const SLOW = /^(load_|list_|cast|open_|transmogrify|pull|scan|save_records|find_)/;
 /** Work the Hub does for a phone that can take minutes (the slicer orienting parts, building a project). */
-const VERY_SLOW = /^(vault_make_project|vault_parts_project|slicer_open_project)$/;
+const VERY_SLOW = /^(vault_make_project|vault_parts_project|vault_step_rebuild|slicer_open_project)$/;
 /** Calls that timed out in a row although the Hub answered a ping: the page's connections are stuck. */
 let stuck = 0;
 
@@ -1090,9 +1090,14 @@ export const api = {
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
   /** `slots`: the printer's loaded slots in order (project filament N = slot N); `extruders`: part path → filament number. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string }> {
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string; rebuilt?: string[] }> {
     if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
-    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf` };
+    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  },
+  /** Rebuilds the cached STL mesh for a STEP/STP part via OrcaSlicer. */
+  async vaultStepRebuild(id: string, path: string): Promise<{ path: string; rebuilt: boolean }> {
+    if (remote) return vcall("vault_step_rebuild", { id, path });
+    return { path: `.spoolbook/parts/preview.stl`, rebuilt: true };
   },
   /** Projects SpoolBook made for the slicer lately (desktop). */
   async vaultRecentProjects(): Promise<{ path: string; name: string; at: string }[]> {

@@ -730,6 +730,55 @@ fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
     Ok(vault::part_thumb(&root, &art, &device(state), &rel)?.map(|b| data_url(&b, "x.png")))
 }
 
+/// Converts a STEP/STP part into a cached binary STL under
+/// `<model>/.spoolbook/parts/<sha256>.stl` (using OrcaSlicer's CLI) and
+/// returns `(cached_stl_path, hash_changed)`.
+fn step_mesh_status(state: &AppState, art: &Artifact, rel_path: &str, force: bool) -> CmdResult<(PathBuf, bool)> {
+    if !vault::step::is_step(rel_path) {
+        return Err(format!("{rel_path} isn't a STEP file."));
+    }
+    let (_, root) = store_root(state)?;
+    let step_file = vault::file_path(art, &root, &device(state), rel_path)?;
+    if !step_file.is_file() {
+        return Err(format!("{rel_path} isn't there any more. Use Check files to update the list."));
+    }
+    let model_folder = root.join(&art.folder);
+    vault::step::resolve_cached_mesh(&model_folder, &step_file, rel_path, force, |src| {
+        let program = crate::slicing::CLI_SLICERS[..1]
+            .iter()
+            .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)))
+            .ok_or("STEP parts need OrcaSlicer on this computer to turn them into meshes (Settings › Slicers).")?;
+        let tmp = std::env::temp_dir().join("spoolbook-step").join(new_id());
+        std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+        let res = crate::slicing::step_to_3mf(&program, src, &tmp).and_then(|b| vault::step::stl_from_3mf(&b));
+        let _ = std::fs::remove_dir_all(&tmp);
+        res
+    })
+}
+
+/// Cached binary STL path for a STEP/STP part (converting via OrcaSlicer if needed).
+pub(crate) fn step_mesh(state: &AppState, art: &Artifact, rel_path: &str, force: bool) -> CmdResult<PathBuf> {
+    step_mesh_status(state, art, rel_path, force).map(|(p, _)| p)
+}
+
+#[derive(Deserialize)]
+struct StepRebuildArgs {
+    id: String,
+    path: String,
+}
+
+fn step_rebuild_now(state: &AppState, a: StepRebuildArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let cached = step_mesh(state, &art, &a.path, true)?;
+    let model_folder = root.join(&art.folder);
+    let rel = cached
+        .strip_prefix(&model_folder)
+        .map(|p| p.to_string_lossy().replace('\\', "/"))
+        .unwrap_or_else(|_| cached.display().to_string());
+    Ok(json!({ "path": rel, "rebuilt": true }))
+}
+
 /// The chosen parts as a project to fit to a printer: where it is, and
 /// where the fitted copy goes (a working copy named for the printer model).
 fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
@@ -738,6 +787,7 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
     let slug = art.folder.rsplit('/').next().unwrap_or(&art.id).to_string();
     let code: String = a.code.as_deref().unwrap_or("printer").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
     let printer = a.printer.as_deref().unwrap_or(&code).to_string();
+    let mut rebuilt = Vec::new();
     let (source, stem, note) = match a.from.as_deref() {
         Some(rel) => {
             if !rel.to_ascii_lowercase().ends_with(".3mf") || vault::naming::role_of(rel) == "sliced" {
@@ -748,10 +798,25 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
             let stem = name[..name.len() - 4].to_string();
             (p, stem, format!("{name} fitted to {printer}"))
         }
-        None => (vault::work::parts_project(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &a.slots.iter().map(|s| (s.color.clone(), s.material.clone(), s.name.clone())).collect::<Vec<_>>(), &a.extruders)?, slug, format!("New project for {printer}")),
+        None => {
+            let mut resolved = std::collections::HashMap::new();
+            for rel in &a.parts {
+                if vault::step::is_step(rel) {
+                    let (mesh_path, changed) = step_mesh_status(state, &art, rel, false)?;
+                    if changed {
+                        let name = art.parts.iter().find(|p| &p.path == rel).map(|p| p.name.clone()).unwrap_or_else(|| rel.clone());
+                        rebuilt.push(name);
+                    }
+                    resolved.insert(rel.clone(), mesh_path);
+                }
+            }
+            let slots: Vec<(String, String, String)> = a.slots.iter().map(|s| (s.color.clone(), s.material.clone(), s.name.clone())).collect();
+            let p = vault::work::parts_project_with_meshes(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &slots, &a.extruders, &resolved)?;
+            (p, slug, format!("New project for {printer}"))
+        }
     };
     let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note, a.printer_id.as_deref())?;
-    Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string() }))
+    Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string(), "rebuilt": rebuilt }))
 }
 
 #[derive(Deserialize)]
@@ -762,11 +827,11 @@ struct MakeArgs {
     orient: bool,
 }
 
-/// Makes a model's base `.3mf` project from its STL/OBJ (and, with `orient`,
-/// STEP) parts: as a new base when it has none, else a new revision on main.
-/// "As they are" keeps each part's orientation from its file and lays them
-/// out on a 256 mm bed; `orient` asks the slicer's command line to choose
-/// (spec §6f, Make a project). Returns the model, not yet saved, and notes.
+/// Makes a model's base `.3mf` project from its STL/OBJ/STEP parts: as a new
+/// base when it has none, else a new revision on main. "As they are" keeps
+/// each part's orientation from its file and lays them out on a 256 mm bed;
+/// `orient` asks the slicer's command line to choose (spec §6f, Make a project).
+/// Returns the model, not yet saved, and notes.
 pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> CmdResult<(Artifact, Vec<String>)> {
     let (_, root) = store_root(state)?;
     if art.is_linked() {
@@ -775,8 +840,8 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
     let ext = |p: &str| p.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
     let meshes: Vec<String> = art.parts.iter().map(|p| p.path.clone()).filter(|p| matches!(ext(p).as_str(), "stl" | "obj")).collect();
     let steps: Vec<String> = art.parts.iter().map(|p| p.path.clone()).filter(|p| matches!(ext(p).as_str(), "step" | "stp")).collect();
-    if meshes.is_empty() && (steps.is_empty() || !orient) {
-        return Err(if steps.is_empty() { "This model has no STL or OBJ parts to make a project from.".into() } else { "STEP parts need Auto-orient, which uses OrcaSlicer to read them.".into() });
+    if meshes.is_empty() && steps.is_empty() {
+        return Err("This model has no STL, OBJ or STEP parts to make a project from.".into());
     }
     let mut notes = Vec::new();
     let project = if orient {
@@ -813,10 +878,18 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
             }
         }
     } else {
-        if !steps.is_empty() {
-            notes.push(format!("{} STEP part{} left out: Auto-orient can read them.", steps.len(), if steps.len() == 1 { " was" } else { "s were" }));
+        let mut all_parts = meshes;
+        let mut resolved = std::collections::HashMap::new();
+        for s in &steps {
+            let (mesh_path, changed) = step_mesh_status(state, art, s, false)?;
+            if changed {
+                let name = art.parts.iter().find(|p| &p.path == s).map(|p| p.name.clone()).unwrap_or_else(|| s.clone());
+                notes.push(format!("Mesh rebuilt from the updated STEP ({name})."));
+            }
+            resolved.insert(s.clone(), mesh_path);
+            all_parts.push(s.clone());
         }
-        vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0], &[], &Default::default())?
+        vault::work::parts_project_with_meshes(&root, art, &device(state), &all_parts, [128.0, 128.0], &[], &Default::default(), &resolved)?
     };
     let note = if orient { "Made from the parts, oriented by OrcaSlicer" } else { "Made from the parts, as they are" };
     let next = vault::add_revision(&root, art, &project, "main", None, note, &device(state));
@@ -1133,6 +1206,7 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_part_thumb" => to(serde_json::to_value(part_thumb_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_make_project" => make_project_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_parts_project" => parts_project_now(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_step_rebuild" => step_rebuild_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_recent_projects" => Ok(Value::Array(recent_projects(state))),
         "vault_project_sheet" => project_sheet(state, serde_json::from_value(args).map_err(parse)?),
         "vault_slice_slicers" => Ok(Value::Array(slice_slicers(state))),

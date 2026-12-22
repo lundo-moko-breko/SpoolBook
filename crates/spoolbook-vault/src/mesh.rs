@@ -185,11 +185,26 @@ fn emit(
     }
 }
 
+/// The printable triangles of a `.3mf` from bytes, as placed on the plate(s).
+pub fn read_3mf_bytes(bytes: &[u8], cap: usize) -> Result<Vec<Tri>, String> {
+    let cursor = std::io::Cursor::new(bytes);
+    let mut z =
+        zip::ZipArchive::new(cursor).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+    read_3mf_archive(&mut z, cap)
+}
+
 /// The printable triangles of a `.3mf` as placed on the plate(s).
 pub fn read_3mf(path: &Path, cap: usize) -> Result<Vec<Tri>, String> {
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut z =
         zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+    read_3mf_archive(&mut z, cap)
+}
+
+fn read_3mf_archive<R: Read + std::io::Seek>(
+    z: &mut zip::ZipArchive<R>,
+    cap: usize,
+) -> Result<Vec<Tri>, String> {
     let names: Vec<String> = z
         .file_names()
         .filter(|n| n.to_ascii_lowercase().ends_with(".model"))
