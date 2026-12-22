@@ -2598,10 +2598,12 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .sheet-no { width: 20px; text-align: right; color: var(--muted, inherit); font-variant-numeric: tabular-nums; }
 .swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); vertical-align: middle; flex: none; }
 .swatch.small { width: 10px; height: 10px; margin-right: 5px; }
-.sheet-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.sheet-plate { display: grid; grid-template-columns: 96px 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-width: 0; }
+.sheet-plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.sheet-plate { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; min-width: 0; }
 .sheet-plate img, .sheet-plate-none { width: 96px; height: 96px; object-fit: contain; border-radius: 6px; background: var(--bg, rgba(0,0,0,.04)); display: grid; place-items: center; }
 .sheet-plate ul { margin: 4px 0 0; padding: 0; list-style: none; }
+/* Long plate and object names wrap inside the card instead of running past it. */
+.sheet-plate-text { min-width: 0; overflow-wrap: anywhere; }
 .sheet-build { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .sheet-build > div { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 599px) {
