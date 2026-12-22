@@ -4877,15 +4877,18 @@ html.dock .lore-sheet-handle {
 }
 .vault-tree-chev {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-size: 11px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4896,13 +4899,19 @@ html.dock .lore-sheet-handle {
   background: var(--line);
   color: var(--ink);
 }
-.vault-tree-chev.open {
-  transform: rotate(90deg);
+.vault-tree-chev svg { transition: transform 0.12s ease; }
+.vault-tree-chev.open { transform: none; }
+.vault-tree-chev.open svg { transform: rotate(90deg); }
+/* Bigger targets for fingers. */
+@media (pointer: coarse) {
+  .vault-tree-chev { width: 32px; height: 32px; }
+  .vault-tree-chev svg { width: 14px; height: 14px; }
 }
+@media (prefers-reduced-motion: reduce) { .vault-tree-chev svg { transition: none; } }
 .vault-tree-leaf-dot {
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -183,7 +183,9 @@ export default function VaultTree(props: VaultTreeProps) {
                   onToggleExpand(node.key);
                 }}
               >
-                ▸
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                  <path d="M4 2.5 L8 6 L4 9.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </button>
             )}
             <span className="vault-tree-label" title={node.label}>
