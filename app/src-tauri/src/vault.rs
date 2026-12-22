@@ -423,10 +423,17 @@ fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
         if !a.files.iter().any(|f| f.path == c && f.role == "image") {
             return Err("Pick one of the model's pictures as its cover.".into());
         }
-        if let Some(png) = vault::file_path(&a, &root, &device(state), &c).ok().and_then(|p| std::fs::read(p).ok()).and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE)) {
-            let p = root.join(&a.folder).join(vault::THUMB);
-            std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+        // The grid picture must follow the cover, or the Vault list keeps showing the old one.
+        let png = vault::file_path(&a, &root, &device(state), &c)
+            .ok()
+            .and_then(|p| std::fs::read(p).ok())
+            .and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE))
+            .ok_or("SpoolBook can't read that picture to make the Vault's small picture from it. Pick a JPEG, PNG, WebP or GIF picture.")?;
+        let p = root.join(&a.folder).join(vault::THUMB);
+        if let Some(d) = p.parent() {
+            std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
         }
+        std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
         a.cover = Some(c);
     }
     if let Some(parts) = u.parts {
