@@ -12,7 +12,7 @@ import type { PrintRecord } from "./prints";
 import type { AlertLog, Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { LoreContextProvider } from "./loreContext";
-import LoreSidebar, { LoreSidebarToggle, useLoreSidebar } from "./components/LoreSidebar";
+import LoreSidebar, { useLoreSidebar } from "./components/LoreSidebar";
 import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
@@ -347,7 +347,7 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [pairing, status?.library]);
   const waiting = openNotices(notices).map((n) => n.record);
-  const bell = (size?: number) => <WizardBell open={waiting} active={page === "lore" && loreTab === "alerts"} size={size} onClick={() => ws.go("notices")} />;
+  const bell = (size?: number) => <WizardBell open={waiting} active={loreSidebar.open} size={size} onClick={() => { setMenuOpen(false); loreSidebar.toggle(); }} />;
 
   // Models waiting for a look (Incoming review), shown on the Vault's menu item.
   const [toReview, setToReview] = useState(0);
@@ -433,7 +433,6 @@ export default function App() {
             <span className="phone-title">{title}</span>
             <span className="phone-bar-gap" />
             {!colorsOnly && <HerePicker compact />}
-            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} compact />
             <HubLink compact />
             <PhoneBack />
           </div>
@@ -501,9 +500,6 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
-          <div className="lore-desktop-bar">
-            <LoreSidebarToggle open={loreSidebar.open} onToggle={loreSidebar.toggle} />
-          </div>
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}

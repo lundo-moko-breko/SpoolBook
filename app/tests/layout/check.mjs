@@ -139,7 +139,7 @@ const PAGES = [
     await p.click("button:has-text('Choose a folder')");
     await p.waitForSelector(".vault-add-body");
   } },
-  { name: "notifications", nav: "Printer monitor", then: (p) => p.click(".wizard-bell >> visible=true") },
+  { name: "lore-drawer", nav: "Printer monitor", then: (p) => p.click(".wizard-bell >> visible=true") },
   { name: "settings", nav: "Settings" },
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
@@ -178,6 +178,8 @@ try {
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
+      // The Lore drawer (opened from the wizard icon) closes on Escape.
+      if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
     }
     await page.close();
   }

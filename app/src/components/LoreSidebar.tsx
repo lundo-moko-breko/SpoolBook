@@ -296,8 +296,16 @@ export default function LoreSidebar(props: { open: boolean; onClose: () => void 
           </button>
         </header>
 
+        <div className="lore-quick-actions">
+          <button
+            type="button"
+            className="btn ghost lore-qa-btn"
+            onClick={() => { ws.go("notices"); props.onClose(); }}
+          >
+            All notifications
+          </button>
         {canWrite && (
-          <div className="lore-quick-actions">
+          <>
             <button
               type="button"
               className="btn ghost lore-qa-btn"
@@ -314,8 +322,9 @@ export default function LoreSidebar(props: { open: boolean; onClose: () => void 
                 Open ticket
               </button>
             )}
-          </div>
+          </>
         )}
+        </div>
 
         {actionError && (
           <div className="notice error lore-sidebar-err" role="alert">
