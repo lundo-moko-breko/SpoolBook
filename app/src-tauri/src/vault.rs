@@ -799,8 +799,8 @@ fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
 }
 
 /// Converts a STEP/STP part into a cached binary STL under
-/// `<model>/.spoolbook/parts/<sha256>.stl` (using OrcaSlicer's CLI) and
-/// returns `(cached_stl_path, hash_changed)`.
+/// `<model>/.spoolbook/parts/<sha256>.stl` (using the bundled `spoolbook-step`
+/// helper) and returns `(cached_stl_path, hash_changed)`.
 fn step_mesh_status(state: &AppState, art: &Artifact, rel_path: &str, force: bool) -> CmdResult<(PathBuf, bool)> {
     if !vault::step::is_step(rel_path) {
         return Err(format!("{rel_path} isn't a STEP file."));
@@ -811,20 +811,12 @@ fn step_mesh_status(state: &AppState, art: &Artifact, rel_path: &str, force: boo
         return Err(format!("{rel_path} isn't there any more. Use Check files to update the list."));
     }
     let model_folder = root.join(&art.folder);
-    vault::step::resolve_cached_mesh(&model_folder, &step_file, rel_path, force, |src| {
-        let program = crate::slicing::CLI_SLICERS[..1]
-            .iter()
-            .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)))
-            .ok_or("STEP parts need OrcaSlicer on this computer to turn them into meshes (Settings › Slicers).")?;
-        let tmp = std::env::temp_dir().join("spoolbook-step").join(new_id());
-        std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-        let res = crate::slicing::step_to_3mf(&program, src, &tmp).and_then(|b| vault::step::stl_from_3mf(&b));
-        let _ = std::fs::remove_dir_all(&tmp);
-        res
+    vault::step::resolve_cached_step(&model_folder, &step_file, rel_path, force, |src, out| {
+        vault::step::convert_step(src, out)
     })
 }
 
-/// Cached binary STL path for a STEP/STP part (converting via OrcaSlicer if needed).
+/// Cached binary STL path for a STEP/STP part (converting via `spoolbook-step` if needed).
 pub(crate) fn step_mesh(state: &AppState, art: &Artifact, rel_path: &str, force: bool) -> CmdResult<PathBuf> {
     step_mesh_status(state, art, rel_path, force).map(|(p, _)| p)
 }
@@ -920,13 +912,18 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
         let tmp = std::env::temp_dir().join("spoolbook-orient").join(new_id());
         std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
         // STL/OBJ go in as SpoolBook's own project (it keeps how many of each);
-        // STEP files go in as they are, one of each.
+        // STEP files are converted to cached STLs via `spoolbook-step` first.
         let mut inputs = Vec::new();
         if !meshes.is_empty() {
             inputs.push(vault::work::parts_project(&root, art, &device(state), &meshes, [128.0, 128.0], &[], &Default::default())?);
         }
         for s in &steps {
-            inputs.push(vault::file_path(art, &root, &device(state), s)?);
+            let (mesh_path, changed) = step_mesh_status(state, art, s, false)?;
+            if changed {
+                let name = art.parts.iter().find(|p| &p.path == s).map(|p| p.name.clone()).unwrap_or_else(|| s.clone());
+                notes.push(format!("Mesh rebuilt from the updated STEP ({name})."));
+            }
+            inputs.push(mesh_path);
         }
         let made = crate::slicing::orient_now(&program, &inputs, &tmp);
         let kept = made.map(|(p, w)| {

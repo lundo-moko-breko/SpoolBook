@@ -354,7 +354,7 @@ pub fn read_3mf(path: &Path, cap: usize) -> Result<Vec<Tri>, String> {
 fn tris_from_model_entries(entries: &[(String, Vec<u8>)], cap: usize) -> Result<Vec<Tri>, String> {
     let mut objs = HashMap::new();
     let mut items = Vec::new();
-    for (n, bytes) in &entries {
+    for (n, bytes) in entries {
         let Ok(s) = std::str::from_utf8(bytes) else {
             continue;
         };

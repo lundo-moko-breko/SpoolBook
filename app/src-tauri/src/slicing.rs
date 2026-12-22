@@ -1073,58 +1073,6 @@ pub(crate) fn orient_now(program: &Path, inputs: &[PathBuf], tmp: &Path) -> Resu
     }
 }
 
-/// The slicer's command line to convert a STEP file into a `.3mf` without
-/// reorienting or rearranging it: `<orca> part.step --arrange 0 --orient 0 --outputdir <tmp> --export-3mf part.3mf`.
-pub(crate) fn step_to_3mf_args(input: &Path, out_dir: &Path, out_name: &str) -> Vec<OsString> {
-    vec![
-        input.as_os_str().to_owned(),
-        "--arrange".into(),
-        "0".into(),
-        "--orient".into(),
-        "0".into(),
-        "--outputdir".into(),
-        out_dir.into(),
-        "--export-3mf".into(),
-        out_name.into(),
-    ]
-}
-
-/// Runs OrcaSlicer to convert `input` (a `.step`/`.stp` file) into a `.3mf`
-/// inside `tmp` and returns its bytes. Kills the process if it exceeds 5 minutes.
-pub(crate) fn step_to_3mf(program: &Path, input: &Path, tmp: &Path) -> Result<Vec<u8>, String> {
-    let out_dir = tmp.join("out");
-    std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
-    let mut child = Command::new(program)
-        .args(step_to_3mf_args(input, &out_dir, "part.3mf"))
-        .current_dir(tmp)
-        .stdin(Stdio::null())
-        .stdout(std::fs::File::create(tmp.join("out.log")).map_err(|e| e.to_string())?)
-        .stderr(std::fs::File::create(tmp.join("err.log")).map_err(|e| e.to_string())?)
-        .spawn()
-        .map_err(|e| format!("Couldn't start OrcaSlicer: {e}"))?;
-    let started = Instant::now();
-    let code = loop {
-        match child.try_wait() {
-            Ok(Some(s)) => break s.code(),
-            Ok(None) if started.elapsed() > Duration::from_secs(300) => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err("Converting the STEP part took over 5 minutes, so SpoolBook stopped it.".into());
-            }
-            Ok(None) => std::thread::sleep(Duration::from_millis(250)),
-            Err(e) => return Err(e.to_string()),
-        }
-    };
-    let text = [std::fs::read_to_string(tmp.join("err.log")).unwrap_or_default(), std::fs::read_to_string(tmp.join("out.log")).unwrap_or_default()].join("\n");
-    let (_, errors) = notes_from(&text);
-    let made = out_dir.join("part.3mf");
-    if code == Some(0) && made.is_file() {
-        std::fs::read(&made).map_err(|e| format!("Couldn't read converted STEP .3mf: {e}"))
-    } else {
-        Err(errors.last().cloned().unwrap_or_else(|| format!("OrcaSlicer couldn't convert that STEP part (code {}).", code.map(|c| c.to_string()).unwrap_or_else(|| "none".into()))))
-    }
-}
-
 #[cfg(test)]
 mod orient_tests {
     use super::*;
@@ -1136,12 +1084,5 @@ mod orient_tests {
         assert_eq!(s[..8], ["--orient", "1", "--arrange", "1", "--outputdir", "/t/out", "--export-3mf", "o.3mf"]);
         assert_eq!(s[s.len() - 2..], ["/t/a.stl", "/t/b.step"]);
         assert!(!s.contains(&"--slice".to_string()), "orienting never slices");
-    }
-
-    #[test]
-    fn step_to_3mf_line() {
-        let a = step_to_3mf_args(Path::new("/t/part.step"), Path::new("/t/out"), "part.3mf");
-        let s: Vec<String> = a.iter().map(|x| x.to_string_lossy().into_owned()).collect();
-        assert_eq!(s, ["/t/part.step", "--arrange", "0", "--orient", "0", "--outputdir", "/t/out", "--export-3mf", "part.3mf"]);
     }
 }
