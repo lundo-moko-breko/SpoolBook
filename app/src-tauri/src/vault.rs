@@ -61,6 +61,10 @@ pub(crate) fn in_store(state: &AppState, path: &str) -> CmdResult<()> {
     if ok { Ok(()) } else { Err("That file isn't in the model store.".into()) }
 }
 
+pub(crate) fn store_root_path(state: &AppState) -> Option<PathBuf> {
+    store_root(state).ok().map(|(_, root)| root)
+}
+
 fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
     let (s, _) = store_settings(state)?;
     let here = (!s.store_id.is_empty()).then(|| state.settings.lock().unwrap().model_stores.get(&s.store_id).cloned()).flatten();
@@ -252,6 +256,7 @@ struct UpdateArgs {
     subcategory: Option<String>,
     cover: Option<String>,
     parts: Option<Vec<vault::Part>>,
+    print_pictures: Option<Vec<vault::PrintPicture>>,
 }
 
 #[derive(Deserialize)]
@@ -391,6 +396,51 @@ fn revision_now(state: &AppState, a: RevisionArgs) -> CmdResult<StoredRecord> {
     keep(state, &next, Some(&rec))
 }
 
+/// Renders a cropped print picture as the model's cover file (`images/print-cover.jpg`
+/// for copied models) and updates `.spoolbook/thumb.png` without modifying the original JPEG.
+pub(crate) fn apply_media_cover_bytes(
+    root: &Path,
+    a: &mut Artifact,
+    media_bytes: &[u8],
+    crop: Option<[f32; 4]>,
+) -> CmdResult<()> {
+    let cropped = vault::pictures::crop_jpeg(media_bytes, crop)
+        .ok_or("SpoolBook couldn't crop that picture.")?;
+    let png = vault::pictures::thumbnail(&cropped, vault::THUMB_SIZE)
+        .ok_or("SpoolBook couldn't make a thumbnail from that picture.")?;
+    let thumb_path = root.join(&a.folder).join(vault::THUMB);
+    if let Some(d) = thumb_path.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", thumb_path.display()))?;
+    }
+    std::fs::write(&thumb_path, png).map_err(|e| format!("Couldn't write {}: {e}", thumb_path.display()))?;
+    if !a.is_linked() {
+        let rel = "images/print-cover.jpg".to_string();
+        let cover_path = root.join(&a.folder).join(&rel);
+        if let Some(d) = cover_path.parent() {
+            std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", cover_path.display()))?;
+        }
+        std::fs::write(&cover_path, &cropped).map_err(|e| format!("Couldn't write {}: {e}", cover_path.display()))?;
+        let (size, sha256) = vault::sha_file(&cover_path)?;
+        if let Some(entry) = a.files.iter_mut().find(|f| f.path == rel) {
+            entry.size = size;
+            entry.sha256 = sha256;
+            entry.role = "image".into();
+        } else {
+            a.files.push(vault::FileEntry {
+                path: rel.clone(),
+                size,
+                sha256,
+                role: "image".into(),
+                ..Default::default()
+            });
+        }
+        a.cover = Some(rel);
+    } else {
+        a.cover = None;
+    }
+    Ok(())
+}
+
 fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
     let (_, root) = store_root(state)?;
     let (mut a, rec) = find(state, &u.id)?;
@@ -419,22 +469,49 @@ fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
     if let Some(x) = u.license {
         a.source.license = opt(x);
     }
+    if let Some(pics) = u.print_pictures {
+        let mut cleaned: Vec<vault::PrintPicture> = Vec::new();
+        for mut p in pics {
+            crate::media::validate_media_path(&p.path)?;
+            p.crop = p.crop.map(vault::clamp_crop);
+            if let Some(existing) = cleaned.iter_mut().find(|x| x.path == p.path) {
+                *existing = p;
+            } else {
+                cleaned.push(p);
+            }
+        }
+        a.print_pictures = cleaned;
+    }
     if let Some(c) = u.cover {
-        if !a.files.iter().any(|f| f.path == c && f.role == "image") {
-            return Err("Pick one of the model's pictures as its cover.".into());
+        if c.starts_with("media/") {
+            crate::media::validate_media_path(&c)?;
+            let orig = {
+                let lib = state.library.read().unwrap();
+                let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+                lib.store()
+                    .read(&c)
+                    .map_err(err)?
+                    .ok_or_else(|| "That print picture isn't there any more.".to_string())?
+            };
+            let crop = a.print_pictures.iter().find(|p| p.path == c).and_then(|p| p.crop);
+            apply_media_cover_bytes(&root, &mut a, &orig, crop)?;
+        } else {
+            if !a.files.iter().any(|f| f.path == c && f.role == "image") {
+                return Err("Pick one of the model's pictures as its cover.".into());
+            }
+            // The grid picture must follow the cover, or the Vault list keeps showing the old one.
+            let png = vault::file_path(&a, &root, &device(state), &c)
+                .ok()
+                .and_then(|p| std::fs::read(p).ok())
+                .and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE))
+                .ok_or("SpoolBook can't read that picture to make the Vault's small picture from it. Pick a JPEG, PNG, WebP or GIF picture.")?;
+            let p = root.join(&a.folder).join(vault::THUMB);
+            if let Some(d) = p.parent() {
+                std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+            }
+            std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+            a.cover = Some(c);
         }
-        // The grid picture must follow the cover, or the Vault list keeps showing the old one.
-        let png = vault::file_path(&a, &root, &device(state), &c)
-            .ok()
-            .and_then(|p| std::fs::read(p).ok())
-            .and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE))
-            .ok_or("SpoolBook can't read that picture to make the Vault's small picture from it. Pick a JPEG, PNG, WebP or GIF picture.")?;
-        let p = root.join(&a.folder).join(vault::THUMB);
-        if let Some(d) = p.parent() {
-            std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
-        }
-        std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
-        a.cover = Some(c);
     }
     if let Some(parts) = u.parts {
         a.parts = parts.into_iter().filter(|p| a.files.iter().any(|f| f.path == p.path)).map(|mut p| {

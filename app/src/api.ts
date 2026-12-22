@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaFilter, MediaItem, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -233,9 +233,13 @@ let previewStore: VaultStore = {
 };
 const previewFile = (path: string, role: string, size = 900_000): VaultFile => ({ path, role, size, sha256: "0".repeat(64) });
 let previewArtifacts: Artifact[] = [
-  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front.\nPrints without supports.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z" },
+  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front.\nPrints without supports.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Volumes/Old NAS/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
+];
+const previewMedia: MediaItem[] = [
+  { path: "media/kobra/2026/20261222-143000-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-22T14:30:00Z", status: "finished", plate: "Textured PEI", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", favourite: true },
+  { path: "media/a1/2026/20261221-191500-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-21T19:15:00Z", status: "cancelled", plate: "Smooth PEI", companion: "bambu-a1", file: "Swing_Bin_plate_2.gcode.3mf", print_id: "pr-swing-2", model_id: "swing-bin", favourite: false },
 ];
 /** A placeholder picture for the browser preview. */
 function previewPicture(seed: string): string {
@@ -743,12 +747,38 @@ export const api = {
   /** Pictures (and other media) linked to a print record. */
   async mediaForPrint(printId: string): Promise<MediaItem[]> {
     if (remote) return call("media_for_print", { printId });
-    return [];
+    const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
+    return previewMedia.filter((m) => m.print_id === printId).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
+  },
+  /** Pictures linked to a Vault model, newest first. */
+  async mediaForModel(modelId: string): Promise<MediaItem[]> {
+    if (remote) return call("media_for_model", { modelId });
+    const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
+    return previewMedia.filter((m) => m.model_id === modelId).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
+  },
+  /** All print pictures for the Media gallery, filtered and paged (100/page). */
+  async mediaList(filter: MediaFilter = {}): Promise<MediaItem[]> {
+    if (remote) return call("media_list", { filter });
+    const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
+    const titles = new Map(previewArtifacts.map((a) => [a.id, a.title.toLowerCase()]));
+    let items = previewMedia.filter((m) => !!m.path).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
+    if (filter.printer) items = items.filter((m) => m.companion === filter.printer);
+    if (filter.status) items = items.filter((m) => (m.status ?? "").toLowerCase() === filter.status!.toLowerCase());
+    if (filter.from) items = items.filter((m) => m.taken_at.slice(0, 10) >= filter.from!);
+    if (filter.to) items = items.filter((m) => m.taken_at.slice(0, 10) <= filter.to!);
+    if (filter.favourites_only) items = items.filter((m) => m.favourite);
+    if (filter.model?.trim()) {
+      const q = filter.model.trim().toLowerCase();
+      items = items.filter((m) => (m.model_id ?? "").toLowerCase().includes(q) || (m.model_id ? titles.get(m.model_id)?.includes(q) : false) || (m.file ?? "").toLowerCase().includes(q));
+    }
+    const pageSize = Math.max(1, Math.min(filter.page_size ?? 100, 100));
+    const start = (filter.page ?? 0) * pageSize;
+    return items.slice(start, start + pageSize);
   },
   /** A library media picture as a data URL. */
   async mediaPicture(path: string): Promise<string> {
     if (remote) return call("media_picture", { path });
-    return api.printerCamera("preview");
+    return previewPicture(path);
   },
   /** The empty-plate picture for the plate on the printer now. */
   async watchPlate(id: string): Promise<{ key: string; name: string; picture: string | null }> {
@@ -798,12 +828,14 @@ export const api = {
     if (remote) return vcall("vault_revision", { id, path, branch, notes });
     throw new Error("Revisions need the desktop app.");
   },
-  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; category: string; subcategory: string; cover: string; parts: VaultPart[] }>): Promise<StoredRecord<Artifact>> {
+  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; category: string; subcategory: string; cover: string; parts: VaultPart[]; print_pictures: PrintPicture[] }>): Promise<StoredRecord<Artifact>> {
     if (remote) return vcall("vault_update", { id, ...changes });
     const a = previewArtifacts.find((x) => x.id === id)!;
     Object.assign(a, changes);
+    if (changes.cover?.startsWith("media/")) a.cover = "images/print-cover.jpg";
+    a.updated_at = new Date().toISOString();
     if (changes.url !== undefined || changes.designer !== undefined || changes.license !== undefined) a.source = { ...a.source, url: changes.url ?? a.source.url, designer: changes.designer ?? a.source.designer, license: changes.license ?? a.source.license };
-    return { path: `artifacts/${id}.json`, version: "v", record: a };
+    return { path: `artifacts/${id}.json`, version: "v", record: { ...a } };
   },
   /** A picture of the model (its grid picture when no path), as a data URL. */
   async vaultImage(id: string, path?: string): Promise<string | null> {

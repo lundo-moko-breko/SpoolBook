@@ -65,7 +65,19 @@ const PAGES = [
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "vault", nav: "Vault" },
+  { name: "media", nav: "Media" },
+  { name: "media-lightbox", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card");
+    await p.click(".media-card >> nth=0");
+    await p.waitForSelector(".media-lightbox");
+  } },
   { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
+  { name: "vault-crop", nav: "Vault", then: async (p) => {
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.waitForSelector(".vault-print-pics");
+    await p.click(".vault-print-pics button:has-text('Use as model picture') >> nth=0");
+    await p.waitForSelector(".crop-stage");
+  } },
   { name: "vault-kit", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Dragon Kit')");
@@ -189,6 +201,7 @@ try {
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
+      if (await page.locator(".modal-scrim").isVisible().catch(() => false)) await page.keyboard.press("Escape");
       // The Lore drawer (opened from the wizard icon) closes on Escape.
       if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
     }

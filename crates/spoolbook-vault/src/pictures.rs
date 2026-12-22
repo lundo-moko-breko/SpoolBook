@@ -297,6 +297,28 @@ pub fn thumbnail(bytes: &[u8], max: u32) -> Option<Vec<u8>> {
     Some(out.into_inner())
 }
 
+/// Renders a JPEG from `bytes`, optionally cropped to `[x, y, w, h]` fractions in `0..=1`.
+pub fn crop_jpeg(bytes: &[u8], crop: Option<[f32; 4]>) -> Option<Vec<u8>> {
+    let mut img = image::load_from_memory(bytes).ok()?;
+    let (iw, ih) = (img.width(), img.height());
+    if iw == 0 || ih == 0 {
+        return None;
+    }
+    if let Some(c) = crop {
+        let [cx, cy, cw, ch] = crate::record::clamp_crop(c);
+        let px = ((cx * iw as f32).round() as u32).min(iw.saturating_sub(1));
+        let py = ((cy * ih as f32).round() as u32).min(ih.saturating_sub(1));
+        let pw = ((cw * iw as f32).round() as u32).max(1).min(iw - px);
+        let ph = ((ch * ih as f32).round() as u32).max(1).min(ih - py);
+        img = img.crop_imm(px, py, pw, ph);
+    }
+    let rgb = img.to_rgb8();
+    let mut out = Vec::new();
+    let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 90);
+    enc.encode_image(&rgb).ok()?;
+    Some(out)
+}
+
 /// The triangles of an STL file (binary or text).
 pub fn read_stl(bytes: &[u8]) -> Vec<[[f32; 3]; 3]> {
     let mut tris = Vec::new();

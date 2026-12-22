@@ -92,8 +92,21 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const askedPics = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (props.focus !== undefined) setPrinter(props.focus ?? "");
-  }, [props.focus]);
+    if (props.focus === undefined) return;
+    const f = props.focus ?? "";
+    if (!f) {
+      setPrinter("");
+      return;
+    }
+    const byId = prints.find((p) => p.record.id === f);
+    if (byId) {
+      setPrinter("");
+      setPeriod("");
+      setOpen(byId.path);
+    } else if (ws.companions.some((c) => c.record.id === f)) {
+      setPrinter(f);
+    }
+  }, [props.focus, prints, ws.companions]);
 
   const openPrint = open ? prints.find((p) => p.path === open)?.record : undefined;
   useLoreContext(openPrint ? { kind: "print", id: openPrint.id, label: openPrint.file } : null);
@@ -381,7 +394,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
                     {isOpen && (
                       <tr className="prints-detail-row">
                         <td colSpan={7}>
-                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} onOpenMedia={(path) => ws.go("media", path)} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
                         </td>
                       </tr>
                     )}
@@ -436,6 +449,7 @@ function PrintDetail(props: {
   media: MediaItem[];
   picUrl: Record<string, string>;
   onZoom: (src: string, alt: string) => void;
+  onOpenMedia: (path: string) => void;
   toggle: (key: string) => void;
   change: (patch: Parameters<typeof updatePrint>[1]) => void;
   judge: (p: PrintRec, v: Verdict) => void;
@@ -453,15 +467,23 @@ function PrintDetail(props: {
       {readyPics.length > 0 && (
         <div className="prints-detail-pics">
           {readyPics.map(({ item, url }) => (
-            <button
-              key={item.path}
-              type="button"
-              className="prints-detail-pic"
-              title="Click to open full size"
-              onClick={() => props.onZoom(url, `${r.file} — finished print`)}
-            >
-              <img src={url} alt={`${r.file} — finished print`} />
-            </button>
+            <div key={item.path} className="prints-detail-pic-wrap">
+              <button
+                type="button"
+                className="prints-detail-pic"
+                title="Click to open full size"
+                onClick={() => props.onZoom(url, `${r.file} — finished print`)}
+              >
+                <img src={url} alt={`${r.file} — finished print`} />
+              </button>
+              <button
+                type="button"
+                className="linkish small"
+                onClick={() => props.onOpenMedia(item.path)}
+              >
+                Open in Media
+              </button>
+            </div>
           ))}
         </div>
       )}

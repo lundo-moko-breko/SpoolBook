@@ -1428,6 +1428,13 @@ export interface VaultRevision {
   /** Its file was deleted; the history stays. */
   removed?: boolean;
 }
+/** A print picture favourited or cropped for a Vault model. */
+export interface PrintPicture {
+  path: string;
+  favourite: boolean;
+  /** Crop rectangle [x, y, w, h] as fractions 0-1 of the original picture. */
+  crop?: [number, number, number, number];
+}
 /** A model in the Vault: the index of its folder in the model store. */
 export interface Artifact {
   id: string;
@@ -1453,6 +1460,8 @@ export interface Artifact {
   updated_at?: string;
   /** Brought in by a watcher: where from, and anything to check. */
   incoming?: { watcher: string; watcher_name?: string; file: string; at: string; notes?: string[] };
+  /** Favourites and crop rectangles for print pictures linked to this model. */
+  print_pictures?: PrintPicture[];
 }
 /** A folder that feeds the Vault (spec §6f Watchers). */
 export interface VaultWatcher {
@@ -1715,6 +1724,22 @@ export interface MediaItem {
   plate?: string | null;
   reason?: string | null;
   reason_detail?: string | null;
+  companion?: string | null;
+  file?: string | null;
+  print_id?: string | null;
+  model_id?: string | null;
+  favourite?: boolean;
+}
+
+export interface MediaFilter {
+  printer?: string | null;
+  model?: string | null;
+  status?: string | null;
+  from?: string | null;
+  to?: string | null;
+  favourites_only?: boolean;
+  page?: number;
+  page_size?: number;
 }
 
 export interface PlateCheck {
