@@ -23,6 +23,7 @@ overture-asa-basic -> overture-asa
 overture-high-speed-tpu-95a -> overture-high-speed-tpu
 overture-petg-basic -> overture-petg
 polymaker-panchroma-basic-pla -> polymaker-panchroma-pla
+polymaker-panchroma-dual-silk-pla -> polymaker-panchroma-pla-silk
 protopasta-basic-pla -> protopasta-pla
 r3d-basic-pla -> r3d-pla
 raise3d-ppa -> raise3d-ppa-rfid
@@ -33,5 +34,6 @@ smartprint-professional-lab-pla-matte -> smartprint-pla-matte
 smartprint-professional-lab-pla-wood -> smartprint-pla-wood
 snapmaker-hf-rfid-tpu-95a -> snapmaker-tpu-95a-hf
 snapmaker-rfid-abs -> snapmaker-abs
+snapmaker-rfid-asa -> snapmaker-asa
 snapmaker-wood-rfid-pla -> snapmaker-pla-wood
 sunlu-upgrade-pla -> sunlu-pla

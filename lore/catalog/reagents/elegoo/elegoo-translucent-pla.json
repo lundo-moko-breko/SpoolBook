@@ -1,0 +1,27 @@
+{
+ "id": "elegoo-translucent-pla",
+ "schema": 1,
+ "brand": "Elegoo",
+ "name": "Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 50, "range": [35, 65]},
+ "colors": [
+  {"name": "Crystal White", "hex": "#fdfcf1", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentcrystalwhite_1000_175_c"}},
+  {"name": "Light Grey", "hex": "#898d8d", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentlightgrey_1000_175_c"}},
+  {"name": "Red", "hex": "#c5003e", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentred_1000_175_c"}},
+  {"name": "Yellow", "hex": "#ffd100", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentyellow_1000_175_c"}},
+  {"name": "Light Blue", "hex": "#5bc2e7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentlightblue_1000_175_c"}},
+  {"name": "Green", "hex": "#008755", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentgreen_1000_175_c"}},
+  {"name": "Pink", "hex": "#f67599", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentpink_1000_175_c"}},
+  {"name": "Light Purple", "hex": "#8b84d7", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentlightpurple_1000_175_c"}},
+  {"name": "Rose Red", "hex": "#da1984", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "elegoo_pla_translucentrosered_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "elegoo.json · Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/elegoo.json", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -25,7 +25,7 @@
   {"name": "Magenta", "hex": "#e93cac", "hex_source": "community", "catalog": {"openprinttag": "creality-petg-magenta"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "creality/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/creality/PETG/petg", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/creality/creality-petg-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/creality/creality-petg-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"}

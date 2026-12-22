@@ -24,7 +24,7 @@
   {"name": "Tough PLA White", "hex": "#efefef", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-ecomax-tough-pla-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/ecomax_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/ecomax_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/ecomax_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/ecomax_pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-pla-dark-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-pla-dark-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-ecomax-pla-natural.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-ecomax-pla-natural.yaml", "license": "MIT", "retrieved": "2026-12-07"},

@@ -1,0 +1,20 @@
+{
+ "id": "yxpolyer-petg-cf",
+ "schema": 1,
+ "brand": "YXPOLYER",
+ "name": "PETG-CF",
+ "family": "PETG",
+ "traits": ["cf"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 220, "max": 260, "recommended": 240},
+ "bed_temp": {"default": 80, "range": [70, 90]},
+ "density": 1.18,
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#1d1d20", "hex_source": "community", "catalog": {"ofd": "yxpolyer/PETG/petg_cf/black"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "yxpolyer/PETG/petg_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/yxpolyer/PETG/petg_cf", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

@@ -1,0 +1,25 @@
+{
+ "id": "snapmaker-pla-translucent",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Translucent",
+ "family": "PLA",
+ "drying": {"temp": 50, "hours": 6},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Translucent Amber", "hex": "#c08559", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_amber"}},
+  {"name": "Translucent Blue", "hex": "#46bae0", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_blue"}},
+  {"name": "Translucent Cyan", "hex": "#7febe2", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_cyan"}},
+  {"name": "Translucent Dark Red", "hex": "#990002", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_dark_red"}},
+  {"name": "Translucent Green", "hex": "#008729", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_green"}},
+  {"name": "Translucent Light Gray", "hex": "#b1aca6", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_light_gray"}},
+  {"name": "Translucent Light Purple", "hex": "#a7a8d9", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_light_purple"}},
+  {"name": "Translucent Magenta", "hex": "#dc0080", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_magenta"}},
+  {"name": "Translucent Pink", "hex": "#eebcc8", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_pink"}},
+  {"name": "Translucent Yellow", "hex": "#fff200", "hex_source": "community", "catalog": {"ofd": "snapmaker/PLA/pla_translucent/translucent_yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_translucent", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_translucent", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA+Translucent+Technical+Data+Sheet+V1.0.0.pdf"}
+ ]
+}

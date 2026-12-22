@@ -1,0 +1,26 @@
+{
+ "id": "snapmaker-pla-rainbow",
+ "schema": 1,
+ "brand": "Snapmaker",
+ "name": "PLA Rainbow",
+ "family": "PLA",
+ "traits": ["multicolor"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 50, "range": [25, 70]},
+ "density": 1.31,
+ "fan": {"min": 100, "max": 100},
+ "drying": {"temp": 55, "hours": 6},
+ "chamber_temp": 25,
+ "colors": [
+  {"name": "Pastel Rainbow", "hex": "#64c5d9", "hex_source": "community", "hexes": ["#64c5d9", "#68bfdf", "#8cb1df", "#aba5dc", "#cb95d0", "#d79fbd", "#d7bfaa", "#d0cea9", "#c6d4c0", "#a1cecb"], "traits": ["multicolor"], "catalog": {"ofd": "snapmaker/PLA/pla_rainbow/pastel_rainbow"}},
+  {"name": "Pastel", "hex": "#71d9f2", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#71d9f2", "#77cef0", "#9ac5fb", "#b5acff", "#e29ce6", "#ff9ed1", "#ffc89b", "#fbf4a3", "#c6f5b5", "#a1e7e3"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_pla_pastelrainbow_1000_175_n"}}
+ ],
+ "notes": "Maker lists up to 300 mm/s.",
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_rainbow", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name} Rainbow", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA+Rainbow+Filament+Technical+Data+Sheet+V1.0.0.pdf"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

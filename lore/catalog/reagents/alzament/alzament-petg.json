@@ -17,7 +17,7 @@
   {"name": "White", "hex": "#eaecf5", "hex_source": "community", "catalog": {"ofd": "alzament/PETG/petg/white", "openprinttag": "alzament-petg-white"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "alzament/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/alzament/PETG/petg", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/alzament/alzament-petg-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/alzament/alzament-petg-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},

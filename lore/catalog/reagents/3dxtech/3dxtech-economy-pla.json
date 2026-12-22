@@ -59,7 +59,7 @@
   {"name": "Satin PLA orange-fluorescent", "hex": "#f47d59", "hex_source": "community", "catalog": {"openprinttag": "3dxtech-economy-satin-pla-orange-fluorescent"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/economy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/economy_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dxtech/PLA/economy_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dxtech/PLA/economy_pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-economy-glitter-pla-cactus-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-economy-glitter-pla-cactus-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-economy-glitter-pla-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-economy-glitter-pla-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/3dxtech/3dxtech-economy-glitter-pla-lemon-gold.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/3dxtech/3dxtech-economy-glitter-pla-lemon-gold.yaml", "license": "MIT", "retrieved": "2026-12-07"},

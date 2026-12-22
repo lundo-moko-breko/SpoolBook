@@ -1,0 +1,29 @@
+{
+ "id": "polymaker-ht-pla-gf12",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "HT PLA-GF12",
+ "family": "PLA",
+ "material": "PLA-GF12",
+ "traits": ["gf"],
+ "diameter": 1.75,
+ "density": 1.337,
+ "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "abrasive": true,
+ "colors": [
+  {"name": "Black", "hex": "#18191b", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htblack_1000_175_c"}},
+  {"name": "White", "hex": "#eff0eb", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htwhite_1000_175_c"}},
+  {"name": "Grey", "hex": "#91999f", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htgrey_1000_175_c"}},
+  {"name": "Blue", "hex": "#084989", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htblue_1000_175_c"}},
+  {"name": "Army Green", "hex": "#61583c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htarmygreen_1000_175_c"}},
+  {"name": "Power Tool Red", "hex": "#ca4140", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htpowertoolred_1000_175_c"}},
+  {"name": "Power Tool Yellow", "hex": "#f6b649", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htpowertoolyellow_1000_175_c"}},
+  {"name": "Power Tool Green", "hex": "#cecf45", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htpowertoolgreen_1000_175_c"}},
+  {"name": "Power Tool Teal", "hex": "#215966", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 140, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla-gf12_htpowertoolteal_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · HT {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

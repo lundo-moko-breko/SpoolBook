@@ -1,0 +1,18 @@
+{
+ "id": "alchemakes-ht-pla",
+ "schema": 1,
+ "brand": "Alchemakes",
+ "name": "HT PLA",
+ "family": "PLA",
+ "diameter": 1.75,
+ "density": 1.24,
+ "nozzle_temp": {"min": 190, "max": 240, "recommended": 215},
+ "bed_temp": {"default": 55, "range": [45, 65]},
+ "colors": [
+  {"name": "Dark grey", "hex": "#48474c", "hex_source": "community", "packages": [{"weight_g": 1000, "spool_weight_g": 216, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"spoolmandb": "alchemakes_pla_htdarkgrey_1000_175_p"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "alchemakes.json · HT {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/alchemakes.json", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

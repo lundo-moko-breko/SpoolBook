@@ -91,8 +91,8 @@
   {"name": "Wild Honey", "hex": "#e6b535", "hex_source": "community", "catalog": {"openprinttag": "aurapol-pla-wild-honey"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "aurapol/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/aurapol/PLA/pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "aurapol.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/aurapol.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-almond-silk.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-almond-silk.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-antique-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-antique-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/aurapol/aurapol-pla-aqua-dream-partially-transparent.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/aurapol/aurapol-pla-aqua-dream-partially-transparent.yaml", "license": "MIT", "retrieved": "2026-12-07"},

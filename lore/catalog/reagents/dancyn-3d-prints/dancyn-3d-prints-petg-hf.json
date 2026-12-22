@@ -9,8 +9,18 @@
  "nozzle_temp": {"min": 230, "max": 260, "recommended": 245},
  "bed_temp": {"default": 80, "range": [70, 90]},
  "density": 1.29,
+ "colors": [
+  {"name": "Green Apple", "hex": "#a6dc18", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/green_apple"}},
+  {"name": "Orange", "hex": "#ed3810", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/orange"}},
+  {"name": "Purple", "hex": "#633b8c", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/purple"}},
+  {"name": "Purple Crabapple", "hex": "#bb64c3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/purple_crabapple"}},
+  {"name": "Red", "hex": "#ef002b", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/red"}},
+  {"name": "Silver", "hex": "#7d8186", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/silver"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/white"}},
+  {"name": "Yellow", "hex": "#e8b501", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "dancyn_3d_prints/PETG/petg_hf/yellow"}}
+ ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PETG/petg_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PETG/petg_hf", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "dancyn_3d_prints/PETG/petg_hf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/dancyn_3d_prints/PETG/petg_hf", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

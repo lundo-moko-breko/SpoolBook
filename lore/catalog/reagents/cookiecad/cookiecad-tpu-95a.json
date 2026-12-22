@@ -58,7 +58,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-black-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-black-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-blue-ombre-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-blue-ombre-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/cookiecad/cookiecad-blue-pearl-tpu-95a.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/cookiecad/cookiecad-blue-pearl-tpu-95a.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/TPU/tpu", "license": "MIT", "retrieved": "2026-12-14"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "cookiecad/TPU/tpu", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/cookiecad/TPU/tpu", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

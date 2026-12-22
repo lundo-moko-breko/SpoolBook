@@ -35,7 +35,7 @@
  ],
  "notes": "Maker lists up to 120 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_colorfil", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_colorfil", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "nebula/PLA/pla_colorfil", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/nebula/PLA/pla_colorfil", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "data_sheet", "name": "Nebula data sheet", "url": "https://sklep.nebulafilaments.com/uploads/tinymce/TDS%20PLA%20Colorfil%20POL.pdf"},
   {"kind": "safety_sheet", "name": "Nebula safety data sheet", "url": "https://sklep.nebulafilaments.com/uploads/tinymce/Karta%20charakterystyki-%20msds%20PLA%20Colorfil.pdf"}
  ],

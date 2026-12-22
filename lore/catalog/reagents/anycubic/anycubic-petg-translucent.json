@@ -17,7 +17,7 @@
   {"name": "Purple", "hex": "#d7a9e3", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352880", "spool_weight_g": 127, "source": "ofd"}], "catalog": {"ofd": "anycubic/PETG/translucent_petg/purple", "openprinttag": "anycubic-petg-translucent-purple"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "anycubic/PETG/translucent_petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/anycubic/PETG/translucent_petg", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-brown.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-brown.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-petg-translucent-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-petg-translucent-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},

@@ -16,8 +16,8 @@
   {"name": "Royal Blue", "hex": "#09048e", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/royal_blue", "openprinttag": "sunlu-tpu-silk-royal-blue"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/TPU/tpu_silk", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/TPU/tpu_silk", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},

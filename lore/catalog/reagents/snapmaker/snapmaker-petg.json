@@ -14,10 +14,11 @@
   {"name": "Translucent Brown", "hex": "#92713f", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentbrown_1000_175_n"}},
   {"name": "Translucent Orange", "hex": "#fb8d02", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentorange_1000_175_n"}},
   {"name": "Translucent Pink", "hex": "#e68fbd", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentpink_1000_175_n"}},
-  {"name": "Translucent Purple", "hex": "#d480ef", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentpurple_1000_175_n"}}
+  {"name": "Translucent Purple", "hex": "#d480ef", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentpurple_1000_175_n"}},
+  {"name": "Translucent White", "hex": "#ebebeb", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}], "catalog": {"spoolmandb": "snapmaker_petg_translucentwhite_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PETG/petg", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PETG/petg", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PETG/petg", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"}
  ]
 }

@@ -1,0 +1,34 @@
+{
+ "id": "american-filament-tough-pro-pla-plus",
+ "schema": 1,
+ "brand": "American Filament",
+ "name": "Tough Pro PLA+",
+ "family": "PLA",
+ "traits": ["plus", "tough"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 205, "max": 220, "recommended": 210},
+ "bed_temp": {"default": 50, "range": [45, 60]},
+ "density": 1.24,
+ "colors": [
+  {"name": "American Red", "hex": "#a80122", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "american_filament/PLA/tough_pro_pla/american_red"}},
+  {"name": "Amethyst Purple", "hex": "#8247e0", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "american_filament/PLA/tough_pro_pla/amethyst_purple"}},
+  {"name": "Neon Pink", "hex": "#ff3c5d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "american_filament/PLA/tough_pro_pla/neon_pink"}},
+  {"name": "American Blue AF", "hex": "#0353ba", "hex_source": "community", "catalog": {"openprinttag": "american-filament-american-blue-af-tough-pro-pla"}},
+  {"name": "American Red AF", "hex": "#ac1a17", "hex_source": "community", "catalog": {"openprinttag": "american-filament-american-red-af-tough-pro-pla"}},
+  {"name": "Army Green AF", "hex": "#515234", "hex_source": "community", "catalog": {"openprinttag": "american-filament-army-green-af-tough-pro-pla"}},
+  {"name": "Coyote Brown AF", "hex": "#c0894d", "hex_source": "community", "catalog": {"openprinttag": "american-filament-coyote-brown-af-tough-pro-pla"}},
+  {"name": "Gunmetal Gray AF", "hex": "#5c5b59", "hex_source": "community", "catalog": {"openprinttag": "american-filament-gunmetal-gray-af-tough-pro-pla"}},
+  {"name": "Ice White AF", "hex": "#eaecf5", "hex_source": "community", "catalog": {"openprinttag": "american-filament-ice-white-af-tough-pro-pla"}},
+  {"name": "Neon Orange AF", "hex": "#fa8423", "hex_source": "community", "catalog": {"openprinttag": "american-filament-neon-orange-af-tough-pro-pla"}},
+  {"name": "Onyx Black AF", "hex": "#000000", "hex_source": "community", "catalog": {"openprinttag": "american-filament-onyx-black-af-tough-pro-pla"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "american_filament/PLA/tough_pro_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/american_filament/PLA/tough_pro_pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-blue-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-american-red-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-american-red-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/american-filament/american-filament-army-green-af-tough-pro-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/american-filament/american-filament-army-green-af-tough-pro-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "data_sheet", "name": "American Filament data sheet", "url": "https://cdn.shopify.com/s/files/1/0560/2741/4702/files/AF_Tough_Pro_PLA_Plus_Technical_DataSheet.pdf?v=1736973837"},
+  {"kind": "safety_sheet", "name": "American Filament safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0560/2741/4702/files/AF_TOUGH_PRO_PLA_US_MSDS.pdf?v=1727207717"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

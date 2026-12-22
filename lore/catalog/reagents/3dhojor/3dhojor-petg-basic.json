@@ -27,8 +27,8 @@
  ],
  "notes": "Maker lists up to 197 mm/s.",
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "3dhojor/PETG/petg_basic", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/3dhojor/PETG/petg_basic", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Basic {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

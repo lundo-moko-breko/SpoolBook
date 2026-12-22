@@ -19,7 +19,7 @@
   {"name": "Tulipa", "hex": "#d33e37", "hex_source": "community", "traits": ["multicolor"], "hexes": ["#d33e37", "#779861", "#fcc187"], "pattern": "gradient", "packages": [{"weight_g": 1000, "spool_weight_g": 168.7, "source": "spoolmandb"}], "catalog": {"spoolmandb": "3dhojor_pla_silkrainbowtulipa_1000_175_n"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Silk Rainbow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-11-18"}
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "3dhojor.json · Silk Rainbow {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/3dhojor.json", "license": "MIT", "retrieved": "2026-12-21"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

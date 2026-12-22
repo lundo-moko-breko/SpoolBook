@@ -55,7 +55,7 @@
   {"name": "Red Yellow Blue tri-color PLA", "hex": "#0353ba", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#0353ba", "#c7b91f", "#861d2b"], "pattern": "split", "catalog": {"openprinttag": "kingroon-silk-red-yellow-blue-tri-color-pla"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "kingroon/PLA/silk_pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/kingroon/PLA/silk_pla", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-silk-blue-green-orange-tri-color-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-silk-blue-green-orange-tri-color-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-silk-blue-yellow-green-tri-color-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-silk-blue-yellow-green-tri-color-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/kingroon/kingroon-silk-gold-green-black-tri-color-pla.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/kingroon/kingroon-silk-gold-green-black-tri-color-pla.yaml", "license": "MIT", "retrieved": "2026-12-07"}

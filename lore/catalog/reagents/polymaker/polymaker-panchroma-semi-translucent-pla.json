@@ -1,0 +1,23 @@
+{
+ "id": "polymaker-panchroma-semi-translucent-pla",
+ "schema": 1,
+ "brand": "Polymaker",
+ "name": "Panchroma™ Semi-Translucent PLA",
+ "family": "PLA",
+ "traits": ["translucent"],
+ "diameter": 1.75,
+ "density": 1.17,
+ "nozzle_temp": {"min": 190, "max": 230, "recommended": 210},
+ "bed_temp": {"default": 40, "range": [25, 60]},
+ "colors": [
+  {"name": "Cyan", "hex": "#08abfb", "hex_source": "community", "td": 8, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromasemi-translucentcyan_1000_175_c"}},
+  {"name": "Magenta", "hex": "#d93b90", "hex_source": "community", "td": 7.8, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromasemi-translucentmagenta_1000_175_c"}},
+  {"name": "Yellow", "hex": "#f9ed3d", "hex_source": "community", "td": 14, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromasemi-translucentyellow_1000_175_c"}},
+  {"name": "Grey", "hex": "#9199a4", "hex_source": "community", "td": 11.5, "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromasemi-translucentgrey_1000_175_c"}},
+  {"name": "Natural", "hex": "#f7f3e2", "hex_source": "community", "traits": ["translucent"], "packages": [{"weight_g": 1000, "spool_weight_g": 145.0, "source": "spoolmandb", "spool_type": "cardboard"}], "catalog": {"spoolmandb": "polymaker_pla_panchromasemi-translucentnatural_1000_175_c"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "polymaker.json · Panchroma™ Semi-Translucent {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/polymaker.json", "license": "MIT", "retrieved": "2026-12-21"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}

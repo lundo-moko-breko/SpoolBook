@@ -4,18 +4,20 @@
  "brand": "Snapmaker",
  "name": "PLA-CF",
  "family": "PLA",
+ "drying": {"temp": 55, "hours": 6},
  "chamber_temp": 25,
  "colors": [
-  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/black"}},
-  {"name": "Chestnut Brown", "hex": "#9b7c56", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/chestnut_brown"}},
-  {"name": "Denim Blue", "hex": "#49799d", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/denim_blue"}},
-  {"name": "Graphite Gray", "hex": "#54555b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/graphite_gray"}},
-  {"name": "Matcha Green", "hex": "#6f8653", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/matcha_green"}},
-  {"name": "Violet Purple", "hex": "#725e7c", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/violet_purple"}},
-  {"name": "Wine Red", "hex": "#823f2e", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/wine_red"}}
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/black", "spoolmandb": "snapmaker_pla-cf_black_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Chestnut Brown", "hex": "#9b7c56", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/chestnut_brown", "spoolmandb": "snapmaker_pla-cf_chestnutbrown_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Denim Blue", "hex": "#49799d", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/denim_blue", "spoolmandb": "snapmaker_pla-cf_denimblue_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Graphite Gray", "hex": "#54555b", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/graphite_gray", "spoolmandb": "snapmaker_pla-cf_graphitegray_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Matcha Green", "hex": "#6f8653", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/matcha_green", "spoolmandb": "snapmaker_pla-cf_matchagreen_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Violet Purple", "hex": "#725e7c", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/violet_purple", "spoolmandb": "snapmaker_pla-cf_violetpurple_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]},
+  {"name": "Wine Red", "hex": "#823f2e", "hex_source": "community", "traits": ["abrasive", "cf", "matte"], "catalog": {"ofd": "snapmaker/PLA/pla_cf/wine_red", "spoolmandb": "snapmaker_pla-cf_winered_1000_175_n"}, "packages": [{"weight_g": 1000, "spool_weight_g": 154, "source": "spoolmandb"}]}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-14"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "snapmaker/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/snapmaker/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "snapmaker.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/snapmaker.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "data_sheet", "name": "Snapmaker data sheet", "url": "https://s3.us-west-2.amazonaws.com/snapmaker.com/download/manual/Snapmaker+PLA-CF+Technical+Data+Sheet+V1.0.0.pdf"}
  ]
 }

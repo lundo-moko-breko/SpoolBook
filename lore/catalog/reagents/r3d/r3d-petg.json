@@ -62,7 +62,7 @@
   {"name": "High-Speed Yellow", "hex": "#dede00", "hex_source": "community", "catalog": {"openprinttag": "r3d-petg-high-speed-yellow"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "r3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/r3d.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "r3d.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/r3d.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-petg-carbon-high-speed-ash-grey.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-petg-carbon-high-speed-ash-grey.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-petg-carbon-high-speed-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-petg-carbon-high-speed-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/r3d/r3d-petg-carbon-high-speed-navy-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/r3d/r3d-petg-carbon-high-speed-navy-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"}

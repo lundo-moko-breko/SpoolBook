@@ -80,8 +80,8 @@
   {"name": "Dual Color Silk Black-Silver", "hex": "#161619", "hex_source": "community", "traits": ["multicolor", "silk"], "hexes": ["#161619", "#bcc2c8"], "pattern": "split", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "618996751051", "source": "openprinttag"}], "catalog": {"openprinttag": "inland-pla-silk-black-silver"}}
  ],
  "sources": [
-  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla", "license": "MIT", "retrieved": "2026-12-14"},
-  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inland.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inland.json", "license": "MIT", "retrieved": "2026-11-18"},
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "inland/PLA/pla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/inland/PLA/pla", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "SpoolmanDB", "ref": "inland.json · {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/inland.json", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-dual-color-silk-lime-green-to-magenta.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-dual-color-silk-lime-green-to-magenta.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-glitter-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-glitter-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/inland/inland-pla-glitter-pink.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/inland/inland-pla-glitter-pink.yaml", "license": "MIT", "retrieved": "2026-12-07"}

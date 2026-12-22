@@ -1,0 +1,34 @@
+{
+ "id": "voxel-pla-petg-plus-high-speed-pro",
+ "schema": 1,
+ "brand": "Voxel PLA",
+ "name": "PETG+ High Speed (Pro)",
+ "family": "PETG",
+ "traits": ["high_speed", "plus"],
+ "diameter": 1.75,
+ "nozzle_temp": {"min": 230, "max": 270, "recommended": 250},
+ "bed_temp": {"default": 80, "range": [70, 85]},
+ "density": 1.24,
+ "colors": [
+  {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/petg_high_speed_pro/black", "openprinttag": "voxelpla-petg-hs-pro-black"}},
+  {"name": "Green", "hex": "#1d9b7f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/petg_high_speed_pro/green", "openprinttag": "voxelpla-petg-hs-pro-green"}},
+  {"name": "Grey", "hex": "#708aad", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/petg_high_speed_pro/grey", "openprinttag": "voxelpla-petg-hs-pro-grey"}},
+  {"name": "Hot Pink", "hex": "#ff3a9d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/petg_high_speed_pro/hot_pink"}},
+  {"name": "White", "hex": "#ffffff", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "voxel_pla/PETG/petg_high_speed_pro/white", "openprinttag": "voxelpla-petg-hs-pro-white"}},
+  {"name": "Blue", "hex": "#2e56f1", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-blue"}},
+  {"name": "Crystal Clear", "hex": "#e4e7e5", "hex_source": "community", "traits": ["translucent"], "catalog": {"openprinttag": "voxelpla-petg-hs-pro-crystal-clear"}},
+  {"name": "Orange", "hex": "#ff8133", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-orange"}},
+  {"name": "Red", "hex": "#e20010", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-red"}},
+  {"name": "Silver", "hex": "#c9d0d4", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-silver"}},
+  {"name": "Yellow", "hex": "#f5e457", "hex_source": "community", "catalog": {"openprinttag": "voxelpla-petg-hs-pro-yellow"}}
+ ],
+ "sources": [
+  {"kind": "catalog", "name": "Open Filament Database", "ref": "voxel_pla/PETG/petg_high_speed_pro", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/voxel_pla/PETG/petg_high_speed_pro", "license": "MIT", "retrieved": "2026-12-21"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/voxelpla/voxelpla-petg-hs-pro-crystal-clear.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "data_sheet", "name": "Voxel PLA data sheet", "url": "https://cdn.shopify.com/s/files/1/0632/8614/9338/files/PLA_pro_Technical_Data_Sheet.pdf?v=1661454587"},
+  {"kind": "safety_sheet", "name": "Voxel PLA safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0632/8614/9338/files/PLA_pro_Safety_Data_Sheet.pdf?v=1661461606"}
+ ],
+ "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
+}
