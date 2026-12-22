@@ -496,4 +496,14 @@ mod tests {
         assert_eq!(metadata(t, "Title").as_deref(), Some("Swing & Bin"));
         assert_eq!(metadata(t, "License"), None);
     }
+
+    #[test]
+    fn thumbnail_reads_webp_and_gif() {
+        let img = image::DynamicImage::new_rgb8(4, 4);
+        for f in [image::ImageFormat::WebP, image::ImageFormat::Gif] {
+            let mut b = std::io::Cursor::new(Vec::new());
+            img.write_to(&mut b, f).expect("encode");
+            assert!(thumbnail(&b.into_inner(), 480).is_some(), "{f:?} cover pictures must make a grid picture");
+        }
+    }
 }
