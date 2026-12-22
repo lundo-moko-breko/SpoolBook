@@ -20,10 +20,12 @@ import { linkChip, retireRune } from "../runeSpool";
 import { native } from "../native";
 import CloseX from "./CloseX";
 import { useLoreContext } from "../loreContext";
+import { useLatestSensors } from "./Sensors";
+import { capabilities, conditionsFor, formatConditionsLine, placeCapabilities, spoolFeedWarnings } from "../places.pure";
 
 type Draft = Record<string, string>;
 const NUMS = ["weight_g", "spool_weight_g", "remaining_g", "price"] as const;
-const TEXTS = ["color", "gtin", "lot", "store", "notes"] as const;
+const TEXTS = ["color", "spool_kind", "gtin", "lot", "store", "notes"] as const;
 const DATES = ["added", "purchased", "opened", "dried", "emptied"] as const;
 
 const draftOf = (r: SpoolRecord): Draft =>
@@ -57,10 +59,37 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
         }
       : null,
   );
+  const latestSensors = useLatestSensors();
   if (!s) return null;
   const r = s.record;
   const reagent = ws.reagentById.get(r.reagent_id)?.reagent;
   const target = { kind: "spool" as const, id: r.id };
+  const tickets = ws.tickets.map((t) => t.record);
+  const storageUnits = ws.catalog?.storage_units;
+  const cond = conditionsFor(r, {
+    places: ws.places.map((p) => p.record),
+    companions: ws.companions.map((c) => c.record),
+    sensors: latestSensors,
+    tickets,
+    storageUnits,
+  });
+  const loadedComp = r.location?.companion ? ws.companions.find((c) => c.record.id === r.location!.companion)?.record : undefined;
+  const loadedFeed = loadedComp ? feedOf(loadedComp, r.location?.feed) : undefined;
+  const feedWarnings = loadedFeed ? spoolFeedWarnings({ spool_kind: (draft.spool_kind || r.spool_kind) as SpoolRecord["spool_kind"], weight_g: Number(draft.weight_g) || r.weight_g }, loadedFeed, storageUnits) : [];
+  const dryCheck = (() => {
+    if (loadedComp && loadedFeed) {
+      const res = capabilities(loadedComp, loadedFeed, { tickets, storageUnits }).can_dry_for(reagent);
+      return res.status === "disabled" || res.status === "too_cool" ? res.reason : null;
+    }
+    if (r.location?.place) {
+      const pl = ws.places.find((p) => p.record.id === r.location!.place)?.record;
+      if (pl && (pl.kind === "dryer" || pl.can_dry)) {
+        const res = placeCapabilities(pl, { tickets, storageUnits }).can_dry_for(reagent);
+        return res.status === "disabled" || res.status === "too_cool" ? res.reason : null;
+      }
+    }
+    return null;
+  })();
   const former = formerLabels(ws.labels, target);
   const changed = JSON.stringify(draft) !== JSON.stringify(draftOf(r));
   const set = (k: string, v: string) => setDraft({ ...draft, [k]: v });
@@ -168,6 +197,9 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
               </div>
             )}
             <div className="small">{spoolState(r, ws.companions, ws.places)}</div>
+            {!r.emptied && <div className="small conditions-line">{formatConditionsLine(cond)}</div>}
+            {feedWarnings.map((w) => <div key={w} className="small warn-text">⚠ {w}</div>)}
+            {dryCheck && <div className="small warn-text">⚠ {dryCheck}</div>}
             <div className="small" style={{ marginTop: 4 }}>
               Label: <LabelChip target={target} />
               {former.length > 0 && <span className="muted"> · before: {former.map((l) => showCode(l.record.id)).join(", ")}</span>}
@@ -274,6 +306,17 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
 
         <div className="spool-detail-grid">
           {field("color", "Color")}
+          <label className="field">
+            Spool body
+            <select value={draft.spool_kind} onChange={(e) => set("spool_kind", e.target.value)}>
+              <option value="">Not set</option>
+              <option value="plastic">Plastic</option>
+              <option value="cardboard">Cardboard</option>
+              <option value="metal">Metal</option>
+              <option value="other">Other</option>
+            </select>
+            <span className="from">Some feed units (like QIDI Box) refuse cardboard spools.</span>
+          </label>
           {field("lot", "Lot or batch", "text", "Printed on the box or spool, if any")}
           {field("price", `Price paid (${ws.currency})`, "number", priceHint())}
           {(() => {

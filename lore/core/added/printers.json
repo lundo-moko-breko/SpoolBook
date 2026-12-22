@@ -45,6 +45,57 @@
         "commit": "eda82ef85191031f8ac3b6c420b660460ecd7d41",
         "license": "AGPL-3.0"
       }
+    },
+    {
+      "id": "infimech-mx-pro",
+      "brand": "InfiMech",
+      "model": "InfiMech MX Pro",
+      "model_id": "MX_Pro",
+      "family": "InfiMech",
+      "structure": "corexy",
+      "heads": 8,
+      "head_kind": "toolchanger",
+      "nozzles": [
+        0.4,
+        0.2,
+        0.6,
+        0.8
+      ],
+      "nozzle_type": "hardened_steel",
+      "build_volume": {
+        "x": 300,
+        "y": 300,
+        "z": 300
+      },
+      "keep_out_zones": [
+        {
+          "corner": "rear-left",
+          "width_mm": 35.5,
+          "depth_mm": 15,
+          "when": "T1 installed (8-tool setup)"
+        },
+        {
+          "corner": "rear-right",
+          "width_mm": 48.5,
+          "depth_mm": 15,
+          "when": "T8 installed (8-tool setup)"
+        }
+      ],
+      "firmware": "klipper",
+      "host_type": "moonraker",
+      "chamber_control": true,
+      "air_filtration": true,
+      "default_filaments": [
+        "generic-pla",
+        "generic-petg",
+        "generic-abs",
+        "generic-asa",
+        "generic-tpu"
+      ],
+      "control": [
+        "Moonraker (Klipper-based firmware — unverified until production units ship)"
+      ],
+      "note": "Enclosed 8-tool CoreXY tool changer with induction nozzle heating (~18-21 s swap), heated chamber to 60-65 °C, bed to 110 °C, nozzle to 350 °C. Keep-out zones drop when outer tools T1/T8 are removed. Sourced from Ryan's InfiMech MX Pro spec sheet (2026-12-22)."
     }
   ]
 }

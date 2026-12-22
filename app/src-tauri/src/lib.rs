@@ -333,7 +333,17 @@ fn load_printers(state: State<'_, AppState>) -> CmdResult<Value> {
 }
 
 fn printers_now(state: &AppState) -> CmdResult<Value> {
-    spoolbook_core::lore::printer_catalog(&state.lore_dir)
+    let mut cat = spoolbook_core::lore::printer_catalog(&state.lore_dir)?;
+    if let Ok(lib_guard) = state.library.read() {
+        if let Some(lib) = lib_guard.as_ref() {
+            if let Ok(Some(bytes)) = lib.store().read("added/storage-units.json") {
+                if let Ok(personal) = serde_json::from_slice::<Value>(&bytes) {
+                    spoolbook_core::lore::merge_storage_units(&mut cat, &personal);
+                }
+            }
+        }
+    }
+    Ok(cat)
 }
 
 fn timing_on() -> bool {

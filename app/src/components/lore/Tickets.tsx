@@ -14,6 +14,16 @@ import {
 import type { TicketKind, TicketStatus } from "../../types";
 import { useLoreContext } from "../../loreContext";
 import { useWorkshop } from "../../workshop";
+import { feedsOf } from "../../spools";
+import { isContainer } from "../../places.pure";
+
+const DISABLE_CAPS: { id: string; label: string }[] = [
+  { id: "dry", label: "Drying" },
+  { id: "feed", label: "Feeding" },
+  { id: "heat", label: "Heating" },
+  { id: "camera", label: "Camera" },
+  { id: "rfid", label: "RFID" },
+];
 
 /** Small badge shown wherever a printer has an open ticket with `down: true`. */
 export function MaintenanceBadge({ title }: { title?: string }) {
@@ -27,6 +37,7 @@ export function MaintenanceBadge({ title }: { title?: string }) {
 /** Modal to open a new break/fix or maintenance ticket (reusable from Lore › Tickets and My printers). */
 export function NewTicketModal(props: {
   initialCompanion?: string;
+  initialPlace?: string;
   initialKind?: TicketKind;
   initialDown?: boolean;
   onClose: () => void;
@@ -34,24 +45,40 @@ export function NewTicketModal(props: {
 }) {
   const ws = useWorkshop();
   const printers = ws.companions;
+  const containers = useMemo(() => ws.places.filter((p) => isContainer(p.record.kind)), [ws.places]);
+  const [targetType, setTargetType] = useState<"printer" | "place">(props.initialPlace ? "place" : "printer");
   const [companion, setCompanion] = useState(props.initialCompanion ?? printers[0]?.record.id ?? "");
+  const [feedId, setFeedId] = useState("");
+  const [placeId, setPlaceId] = useState(props.initialPlace ?? containers[0]?.record.id ?? "");
+  const [disables, setDisables] = useState<string[]>([]);
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<TicketKind>(props.initialKind ?? "break_fix");
   const [downTouched, setDownTouched] = useState(props.initialDown !== undefined);
-  const [down, setDown] = useState(props.initialDown ?? (props.initialKind ?? "break_fix") === "break_fix");
+  const [down, setDown] = useState(
+    props.initialDown ?? (!props.initialPlace && (props.initialKind ?? "break_fix") === "break_fix"),
+  );
   const [note, setNote] = useState("");
   const [tagsText, setTagsText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const selectedComp = printers.find((p) => p.record.id === companion)?.record;
+  const compFeeds = useMemo(() => (selectedComp ? feedsOf(selectedComp) : []), [selectedComp]);
+
+  const toggleDisable = (cap: string) => {
+    setDisables((prev) => (prev.includes(cap) ? prev.filter((x) => x !== cap) : [...prev, cap]));
+  };
+
   const changeKind = (next: TicketKind) => {
     setKind(next);
-    if (!downTouched) setDown(next === "break_fix");
+    if (!downTouched) setDown(targetType === "printer" && !feedId && next === "break_fix");
   };
+
+  const hasTarget = targetType === "printer" ? !!companion : !!placeId;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!companion || !title.trim() || busy) return;
+    if (!hasTarget || !title.trim() || busy) return;
     setBusy(true);
     setError(null);
     try {
@@ -59,11 +86,16 @@ export function NewTicketModal(props: {
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
+      const chosenFeed = targetType === "printer" && feedId ? compFeeds.find((f) => f.id === feedId) : undefined;
       const saved = await createTicket({
-        companion,
+        companion: targetType === "printer" ? companion : "",
+        feed: chosenFeed?.id,
+        unit_id: chosenFeed?.unit?.id,
+        place: targetType === "place" ? placeId : undefined,
+        disables: disables.length ? disables : undefined,
         title: title.trim(),
         kind,
-        down,
+        down: targetType === "printer" ? down : false,
         note: note.trim() || undefined,
         tags,
         by: ws.status?.library?.name || "this-device",
@@ -85,24 +117,76 @@ export function NewTicketModal(props: {
         </div>
         <form onSubmit={submit} className="ticket-form">
           {error && <div className="notice error" role="alert">{error}</div>}
-          <label className="field">
-            <span>Printer</span>
-            <select value={companion} onChange={(e) => setCompanion(e.target.value)} required>
-              {printers.length === 0 && <option value="">No printers yet</option>}
-              {printers.map((p) => (
-                <option key={p.record.id} value={p.record.id}>
-                  {p.record.nickname} ({p.record.model})
-                </option>
-              ))}
-            </select>
-          </label>
+          {containers.length > 0 && (
+            <div className="seg" role="tablist" aria-label="Ticket target">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={targetType === "printer"}
+                className={targetType === "printer" ? "on" : ""}
+                onClick={() => setTargetType("printer")}
+              >
+                Printer or feed unit
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={targetType === "place"}
+                className={targetType === "place" ? "on" : ""}
+                onClick={() => { setTargetType("place"); if (!downTouched) setDown(false); }}
+              >
+                Dryer / container
+              </button>
+            </div>
+          )}
+          {targetType === "printer" ? (
+            <div className="ticket-form-row">
+              <label className="field">
+                <span>Printer</span>
+                <select value={companion} onChange={(e) => { setCompanion(e.target.value); setFeedId(""); }} required>
+                  {printers.length === 0 && <option value="">No printers yet</option>}
+                  {printers.map((p) => (
+                    <option key={p.record.id} value={p.record.id}>
+                      {p.record.nickname} ({p.record.model})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {compFeeds.length > 0 && (
+                <label className="field">
+                  <span>Feed unit (optional)</span>
+                  <select
+                    value={feedId}
+                    onChange={(e) => {
+                      setFeedId(e.target.value);
+                      if (e.target.value && !downTouched) setDown(false);
+                    }}
+                  >
+                    <option value="">Whole printer</option>
+                    {compFeeds.map((f) => (
+                      <option key={f.id} value={f.id}>{f.name}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          ) : (
+            <label className="field">
+              <span>Dryer or container</span>
+              <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} required>
+                {containers.map((p) => (
+                  <option key={p.record.id} value={p.record.id}>{p.record.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="field">
             <span>Title</span>
             <input
               type="text"
               autoFocus
               required
-              placeholder="e.g. Hotend clog, Y-axis belt slipping"
+              placeholder="e.g. Hotend clog, ACE heater fan noisy"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
@@ -126,20 +210,39 @@ export function NewTicketModal(props: {
               />
             </label>
           </div>
-          <label className="check ticket-down-check">
-            <input
-              type="checkbox"
-              checked={down}
-              onChange={(e) => {
-                setDownTouched(true);
-                setDown(e.target.checked);
-              }}
-            />
-            <span>
-              <b>Printer is down for this</b>
-              <span className="small muted"> — marks the printer Under Maintenance and takes it out of print pickers until resolved.</span>
-            </span>
-          </label>
+          <div className="field">
+            <span>Disables (partial fault — optional)</span>
+            <div className="chips">
+              {DISABLE_CAPS.map((cap) => (
+                <button
+                  key={cap.id}
+                  type="button"
+                  className={`chip ${disables.includes(cap.id) ? "on" : ""}`}
+                  aria-pressed={disables.includes(cap.id)}
+                  onClick={() => toggleDisable(cap.id)}
+                >
+                  {cap.label}
+                </button>
+              ))}
+            </div>
+            <span className="from">Tick only what's broken so the rest of the printer or unit keeps working.</span>
+          </div>
+          {targetType === "printer" && (
+            <label className="check ticket-down-check">
+              <input
+                type="checkbox"
+                checked={down}
+                onChange={(e) => {
+                  setDownTouched(true);
+                  setDown(e.target.checked);
+                }}
+              />
+              <span>
+                <b>Printer is down for this</b>
+                <span className="small muted"> — marks the printer Under Maintenance and takes it out of print pickers until resolved.</span>
+              </span>
+            </label>
+          )}
           <label className="field">
             <span>First note</span>
             <textarea
@@ -151,7 +254,7 @@ export function NewTicketModal(props: {
           </label>
           <div className="actions">
             <button type="button" className="btn" onClick={props.onClose} disabled={busy}>Cancel</button>
-            <button type="submit" className="btn primary" disabled={busy || !companion || !title.trim()}>
+            <button type="submit" className="btn primary" disabled={busy || !hasTarget || !title.trim()}>
               {busy ? "Creating…" : "Create ticket"}
             </button>
           </div>
@@ -202,6 +305,17 @@ export default function TicketsTab(props: { focus?: string }) {
     for (const c of ws.companions) m.set(c.record.id, c.record.nickname);
     return (id: string) => m.get(id) ?? id;
   }, [ws.companions]);
+  const placeNameById = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of ws.places) m.set(p.record.id, p.record.name);
+    return (id: string) => m.get(id) ?? id;
+  }, [ws.places]);
+  const ticketTargetLabel = (t: TicketRec["record"]) => {
+    if (t.place) return placeNameById(t.place);
+    const comp = ws.companions.find((c) => c.record.id === t.companion)?.record;
+    const feed = comp && (t.unit_id ? feedsOf(comp).find((f) => f.unit?.id === t.unit_id) : t.feed ? feedsOf(comp).find((f) => f.id === t.feed) : undefined);
+    return [t.companion ? printerName(t.companion) : "", feed?.name ?? t.feed ?? ""].filter(Boolean).join(" · ");
+  };
 
   const allTags = useMemo(() => {
     const set = new Set<string>();
@@ -339,8 +453,8 @@ export default function TicketsTab(props: { focus?: string }) {
         )}
         <button
           className="btn primary"
-          disabled={noLibrary || ws.companions.length === 0}
-          title={noLibrary ? "Choose a library folder in Settings first" : ws.companions.length === 0 ? "Add a printer first" : undefined}
+          disabled={noLibrary || (ws.companions.length === 0 && !ws.places.some((p) => isContainer(p.record.kind)))}
+          title={noLibrary ? "Choose a library folder in Settings first" : undefined}
           onClick={() => setCreating(true)}
         >
           + New ticket
@@ -374,10 +488,11 @@ export default function TicketsTab(props: { focus?: string }) {
                   <div className="ticket-row-top">
                     <b>{t.title}</b>
                     {t.status === "open" && t.down && <MaintenanceBadge />}
+                    {t.status === "open" && (t.disables ?? []).map((d) => <span key={d} className="tag">no {d}</span>)}
                     {t.status === "resolved" && <span className="tag">Resolved</span>}
                   </div>
                   <div className="small muted ticket-row-meta">
-                    <span>{printerName(t.companion)}</span>
+                    <span>{ticketTargetLabel(t)}</span>
                     <span>· {TICKET_KIND_LABEL[t.kind] ?? t.kind}</span>
                     <span>· {showWhen(t.opened_at)}</span>
                     {(t.activity?.length ?? 0) > 0 && <span>· {t.activity.length} note{t.activity.length === 1 ? "" : "s"}</span>}
@@ -400,12 +515,19 @@ export default function TicketsTab(props: { focus?: string }) {
                   <h2 style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <span>{selected.record.title}</span>
                     {selected.record.status === "open" && selected.record.down && <MaintenanceBadge />}
+                    {selected.record.status === "open" && (selected.record.disables ?? []).map((d) => <span key={d} className="tag">no {d}</span>)}
                     {selected.record.status === "resolved" && <span className="tag">Resolved</span>}
                   </h2>
                   <div className="small muted" style={{ marginTop: 4 }}>
-                    <button className="linkish small" onClick={() => ws.go("my-printers", selected.record.companion)}>
-                      {printerName(selected.record.companion)}
-                    </button>
+                    {selected.record.place ? (
+                      <button className="linkish small" onClick={() => ws.go("places")}>
+                        {placeNameById(selected.record.place)}
+                      </button>
+                    ) : (
+                      <button className="linkish small" onClick={() => ws.go("my-printers", selected.record.companion)}>
+                        {ticketTargetLabel(selected.record)}
+                      </button>
+                    )}
                     {" · "}
                     {TICKET_KIND_LABEL[selected.record.kind] ?? selected.record.kind}
                     {" · Opened "}

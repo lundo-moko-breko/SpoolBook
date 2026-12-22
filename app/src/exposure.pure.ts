@@ -39,7 +39,7 @@ export const STORAGE: { id: Storage; label: string }[] = [
 export const storageLabel = (s: Storage) => STORAGE.find((x) => x.id === s)?.label ?? s;
 
 const KIND_STORAGE: Record<string, Storage> = {
-  site: "open", room: "open", shelf: "open", dry_box: "desiccant", humidity_bin: "drying", dryer: "drying", vacuum_bag: "desiccant", cabinet: "enclosed", other: "open",
+  site: "open", room: "open", shelf: "open", dry_box: "desiccant", feeder_box: "desiccant", humidity_bin: "drying", dryer: "drying", vacuum_bag: "desiccant", cabinet: "enclosed", other: "open",
 };
 export const placeStorage = (p: Place): Storage => p.storage ?? KIND_STORAGE[p.kind] ?? "open";
 
@@ -79,9 +79,18 @@ const daysSince = (d: string, now = Date.now()) => Math.floor((now - new Date(d 
 /** Where a spool is, as a storage level: shelf = open air. */
 export function spoolStorage(s: SpoolRecord, companions: Companions, places: Places): Storage {
   const l = s.location;
+  if (l?.box) {
+    const b = places.find((x) => x.record.id === l.box)?.record;
+    if (b) {
+      if (b.docked && b.feed_port === "none") return "open";
+      return placeStorage(b);
+    }
+  }
   if (l?.place) {
-    const p = places.find((x) => x.record.id === l.place);
-    return p ? placeStorage(p.record) : "open";
+    const p = places.find((x) => x.record.id === l.place)?.record;
+    if (!p) return "open";
+    if (p.docked && p.feed_port === "none") return "open";
+    return placeStorage(p);
   }
   if (l?.companion) {
     const c = companions.find((x) => x.record.id === l.companion);

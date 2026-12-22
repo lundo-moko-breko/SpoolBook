@@ -8,7 +8,8 @@ import type { Place, StoredRecord } from "../types";
 import { slugify } from "../util";
 import { useWorkshop } from "../workshop";
 import { kindLabel, PLACE_KINDS, placeName, placesWithin, placeStorage, placeUse, STORAGE, storageLabel, storeSpool, updateSpool } from "../spools";
-import type { Storage } from "../types";
+import { applyUnitToPlace, isContainer, searchStorageUnits, storageUnitLabel } from "../places.pure";
+import type { Storage, StorageUnit } from "../types";
 import { AREA_KINDS, areaOf, defaultShelf } from "../sites";
 import CloseX from "./CloseX";
 
@@ -155,10 +156,32 @@ export function PlaceForm(props: {
   const usualDesiccant = (storage || usual) === "desiccant";
   const [desiccant, setDesiccant] = useState(p?.desiccant?.has ?? usualDesiccant);
   const [canDry, setCanDry] = useState(!!p?.can_dry);
+  const [feedPort, setFeedPort] = useState<"" | "ptfe" | "none">(p?.feed_port ?? "");
+  const [catalogId, setCatalogId] = useState<string | undefined>(p?.catalog_id);
+  const [dryTempsC, setDryTempsC] = useState<number[] | undefined>(p?.dry_temps_c);
+  const [maxDryC, setMaxDryC] = useState<number | undefined>(p?.max_dry_c);
+  const [unitQuery, setUnitQuery] = useState("");
   const [inside, setInside] = useState(p?.in ?? props.parent ?? "");
   const [isDefault, setDefault] = useState(!!p?.default);
   const [address, setAddress] = useState(p?.address ?? "");
   const site = kind === "site";
+  const container = isContainer(kind);
+  const catalogMatches = !p && unitQuery.trim()
+    ? searchStorageUnits(ws.catalog?.storage_units, unitQuery, ["dryer", "dry_box", "feeder_box", "dehumidifier_cabinet", "storage_rack", "vacuum_bag"]).slice(0, 6)
+    : [];
+  const pickCatalogUnit = (u: StorageUnit) => {
+    const applied = applyUnitToPlace(u);
+    setName(applied.name ?? storageUnitLabel(u));
+    if (applied.kind) setKind(applied.kind);
+    if (applied.slots != null) setSlots(String(applied.slots));
+    if (applied.storage) setStorage(applied.storage);
+    setCanDry(!!applied.can_dry);
+    if (applied.feed_port) setFeedPort(applied.feed_port);
+    setDryTempsC(applied.dry_temps_c);
+    setMaxDryC(applied.max_dry_c);
+    setCatalogId(applied.catalog_id);
+    setUnitQuery("");
+  };
   // What "default" means for it: the default site, or the default shelf of the site or room it's in.
   const areaName = (() => {
     if (!inside) return "";
@@ -199,6 +222,10 @@ export function PlaceForm(props: {
       humidity_pct: humidity.trim() && Number.isFinite(Number(humidity)) ? Number(humidity) : undefined,
       notes: notes.trim() || undefined,
       can_dry: kind !== "dryer" && canDry ? true : undefined,
+      feed_port: container && feedPort ? feedPort : undefined,
+      catalog_id: catalogId || undefined,
+      dry_temps_c: dryTempsC?.length ? dryTempsC : undefined,
+      max_dry_c: maxDryC ?? undefined,
       in: inside || undefined,
       default: isDefault ? true : undefined,
       address: site && address.trim() ? address.trim() : undefined,
@@ -240,6 +267,46 @@ export function PlaceForm(props: {
 
   return (
     <div className="place-form">
+      {!p && (ws.catalog?.storage_units?.length ?? 0) > 0 && (
+        <div className="unit-picker">
+          <label className="field wide">
+            Pick a dryer, dry box, or cabinet from catalog (or fill manually below)
+            <div className="unit-picker-row">
+              <input
+                type="search"
+                value={unitQuery}
+                placeholder="Search e.g. Sovol SH01, Sunlu S4, PolyDryer, Cereal box…"
+                onChange={(e) => setUnitQuery(e.target.value)}
+              />
+              {catalogId && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    setCatalogId(undefined);
+                    setDryTempsC(undefined);
+                    setMaxDryC(undefined);
+                  }}
+                >
+                  Custom
+                </button>
+              )}
+            </div>
+          </label>
+          {catalogMatches.length > 0 && (
+            <div className="unit-picker-list">
+              {catalogMatches.map((u) => (
+                <button key={u.id} type="button" className="unit-picker-item" onClick={() => pickCatalogUnit(u)}>
+                  <b>{storageUnitLabel(u)}</b>
+                  <span className="small muted">
+                    {[u.slots ? `${u.slots} slots` : null, u.note].filter(Boolean).join(" · ")}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <div className="form-grid">
         <label className="field">
           Name
@@ -287,6 +354,16 @@ export function PlaceForm(props: {
           Humidity (optional)
           <input type="number" min={0} max={100} value={humidity} placeholder="% RH" onChange={(e) => setHumidity(e.target.value)} />
         </label>}
+        {container && (
+          <label className="field">
+            Feed port when docked
+            <select value={feedPort} onChange={(e) => setFeedPort(e.target.value as "" | "ptfe" | "none")}>
+              <option value="">Default (PTFE / sealed)</option>
+              <option value="ptfe">PTFE / spigot (stays sealed while feeding)</option>
+              <option value="none">None (lid open — counts as room air)</option>
+            </select>
+          </label>
+        )}
       </div>
       <div className="place-checks">
         {site ? (

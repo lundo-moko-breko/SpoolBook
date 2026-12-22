@@ -40,6 +40,30 @@ export function useReadings(id?: string): SensorReading[] {
   return useMemo(() => (id ? all.filter((r) => r.id === id) : []), [all, id]);
 }
 
+/** Latest reading per sensor id, for pure `conditionsFor` lookups. */
+export function useLatestSensors(): Record<string, { c?: number; rh?: number; at?: string }> {
+  const [all, setAll] = useState<SensorReading[]>(cache?.list ?? []);
+  useEffect(() => {
+    listeners.add(setAll);
+    load().then(setAll);
+    const t = setInterval(() => load(), 5 * 60_000);
+    return () => {
+      listeners.delete(setAll);
+      clearInterval(t);
+    };
+  }, []);
+  return useMemo(() => {
+    const out: Record<string, { c?: number; rh?: number; at?: string }> = {};
+    for (const r of all) {
+      const prev = out[r.id];
+      if (!prev || (prev.at ?? "") <= r.t) {
+        out[r.id] = { c: r.c, rh: r.rh, at: r.t };
+      }
+    }
+    return out;
+  }, [all]);
+}
+
 /** °F where people use it, else °C. */
 const fahrenheit = () => (navigator.language || "").toLowerCase() === "en-us";
 export const temp = (c?: number) => (c === undefined ? "" : fahrenheit() ? `${Math.round(c * 1.8 + 32)}°F` : `${c.toFixed(1)}°C`);

@@ -3,6 +3,7 @@ import { api, type SaveItem } from "./api";
 import type { Catalog, CatalogPrinter, ColorPattern, Companion, Enclosure, Feed, LabelRecord, LabelTarget, OwnedColor, Place, Reagent, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 import { defaultShelf } from "./sites";
+import { appendMove } from "./places.pure";
 import { FEED_KINDS, feedsOf, feedOf, STORAGE, storageLabel, placeStorage, unitStorage, feedStorage, openAirDays, spoolStorage, exposure } from "./exposure.pure";
 export { FEED_KINDS, feedsOf, feedOf, STORAGE, storageLabel, placeStorage, unitStorage, feedStorage, openAirDays, spoolStorage, exposure };
 
@@ -36,6 +37,7 @@ export const PLACE_KINDS: { id: string; label: string }[] = [
   { id: "room", label: "Room or area" },
   { id: "shelf", label: "Shelf or rack" },
   { id: "dry_box", label: "Dry box" },
+  { id: "feeder_box", label: "Feeder dry box" },
   { id: "humidity_bin", label: "Humidity-controlled bin" },
   { id: "dryer", label: "Filament dryer" },
   { id: "vacuum_bag", label: "Vacuum bag" },
@@ -287,10 +289,28 @@ export async function addSpools(
   }
 }
 
+function spoolLocationKey(l?: SpoolRecord["location"]): string | undefined {
+  if (!l) return undefined;
+  if (l.companion) return `slot:${l.companion}#${l.feed ?? ""}#${l.slot ?? 1}${l.box ? `@${l.box}` : ""}`;
+  if (l.place) return `place:${l.place}`;
+  return undefined;
+}
+
 /** A spool record with a change applied, ready to save (alone or in a batch). */
 export function patched(s: SpoolRec, patch: Partial<SpoolRecord>, drop: (keyof SpoolRecord)[] = []): SaveItem {
   const record = { ...s.record, ...patch };
   for (const k of drop) delete record[k];
+  if (patch.moves === undefined) {
+    const prevLoc = spoolLocationKey(s.record.location);
+    const nextLoc = spoolLocationKey(record.location);
+    if (prevLoc !== nextLoc) {
+      record.moves = appendMove(s.record.moves, {
+        at: now(),
+        ...(prevLoc ? { from: prevLoc } : {}),
+        to: nextLoc ?? "shelf",
+      });
+    }
+  }
   return { kind: "spool", record, path: s.path, version: s.version };
 }
 

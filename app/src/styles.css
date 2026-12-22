@@ -4898,3 +4898,70 @@ html.dock .lore-sheet-handle {
     flex: 1 1 140px;
   }
 }
+
+/* Portable containers, conditions, unit catalog picker, and printers on order */
+.tag.portable {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.35);
+}
+.tag.on-order {
+  background: rgba(139, 92, 246, 0.14);
+  color: #6d28d9;
+  border-color: rgba(139, 92, 246, 0.35);
+}
+.tag.cond-chip {
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+}
+.conditions-line {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.unit-picker {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg-2);
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.unit-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.unit-picker-head input {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
+}
+.unit-picker-list {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.unit-picker-list button {
+  text-align: left;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.move-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.move-picker select {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
