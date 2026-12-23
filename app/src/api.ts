@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { DeliveryLogEntry, ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, NotificationSettings, NotificationView, NotifyLastResult, PhoneNotifyInfo, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1696,6 +1696,69 @@ export const api = {
     previewKeepAwake = { ...previewKeepAwake, enabled, active: enabled };
     return { ...previewKeepAwake };
   },
+
+  // ---- Notifications (desktop config + phone info & delivery log) ----
+  async notificationsGet(): Promise<NotificationView> {
+    if (inTauri) return call("notifications_get");
+    if (inHub) throw new Error("Notification destinations are configured on the desktop app.");
+    return previewNotificationsView();
+  },
+  async notificationsSave(settings: NotificationSettings): Promise<NotificationView> {
+    if (inTauri) return call("notifications_save", { settings });
+    if (inHub) throw new Error("Notification destinations are configured on the desktop app.");
+    previewNotifySettings = settings;
+    return previewNotificationsView();
+  },
+  async notificationsSetSecret(destId: string, key: "ntfy_token" | "webhook_secret" | "pushover_user" | "pushover_token", value: string): Promise<NotificationView> {
+    if (inTauri) return call("notifications_set_secret", { destId, key, value });
+    if (inHub) throw new Error("Notification secrets are stored on the desktop app.");
+    const cur = previewNotifySecrets.get(destId) ?? { ntfy_token: false, webhook_secret: false, pushover_user: false, pushover_token: false };
+    cur[key] = value.trim().length > 0;
+    previewNotifySecrets.set(destId, cur);
+    return previewNotificationsView();
+  },
+  async notificationsClearSecret(destId: string, key: "ntfy_token" | "webhook_secret" | "pushover_user" | "pushover_token"): Promise<NotificationView> {
+    if (inTauri) return call("notifications_clear_secret", { destId, key });
+    if (inHub) throw new Error("Notification secrets are stored on the desktop app.");
+    const cur = previewNotifySecrets.get(destId);
+    if (cur) cur[key] = false;
+    return previewNotificationsView();
+  },
+  async notificationsGenerateTopic(): Promise<string> {
+    if (inTauri) return call("notifications_generate_topic");
+    const alphabet = "abcdefghijklmnopqrstuvwxyz234567";
+    let out = "spoolbook-";
+    for (let i = 0; i < 20; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    return out;
+  },
+  async notificationsTest(destId: string): Promise<NotifyLastResult> {
+    if (inTauri) return call("notifications_test", { destId });
+    if (inHub) throw new Error("Send test notifications from the desktop app.");
+    const res: NotifyLastResult = { ok: true, at: new Date().toISOString(), http_status: 200, error: null };
+    previewNotifySettings = {
+      ...previewNotifySettings,
+      destinations: previewNotifySettings.destinations.map((d) => (d.id === destId ? { ...d, last_result: res } : d)),
+    };
+    return res;
+  },
+  async notificationsLog(days = 14, limit = 100): Promise<DeliveryLogEntry[]> {
+    if (remote) return call("notifications_log", { days, limit });
+    return previewNotifyLog.slice(0, limit);
+  },
+  async notificationsPhoneInfo(): Promise<PhoneNotifyInfo> {
+    if (remote) return call("notifications_phone_info");
+    const ntfy = previewNotifySettings.destinations.find((d) => d.kind === "ntfy" && d.enabled);
+    const srv = ntfy?.ntfy_server || ("https://" + "ntfy" + ".sh");
+    const topic = ntfy?.ntfy_topic ?? null;
+    return {
+      ntfy_enabled: Boolean(ntfy),
+      ntfy_server: ntfy ? srv : null,
+      ntfy_topic: topic,
+      ntfy_subscribe_url: ntfy && topic ? `${srv.replace(/^https?:\/\//, "ntfy://")}/${topic}` : null,
+      is_public_ntfy: srv.includes("ntfy" + ".sh"),
+      configured_hosts: [],
+    };
+  },
 };
 
 let previewForwardDests: ForwardDestination[] = [
@@ -1772,3 +1835,51 @@ let previewKeepAwake: KeepAwake = {
   active: false,
   note: "On a laptop, closing the lid can still put this Mac to sleep unless it is on power with an external display.",
 };
+
+let previewNotifySettings: NotificationSettings = {
+  id: "notifications",
+  include_file_names: true,
+  offline_minutes: 5,
+  quiet_hours: { enabled: false, start: "22:00", end: "07:00", allow_urgent: true },
+  destinations: [
+    {
+      id: "desktop",
+      name: "This computer",
+      kind: "desktop",
+      enabled: false,
+      events: {
+        print_finished: true,
+        print_failed: true,
+        printer_paused: true,
+        camera_alert: true,
+        timelapse_ready: false,
+        dryer_finished: true,
+        sensor_out_of_range: true,
+        printer_offline: true,
+        plate_cleared: false,
+      },
+    },
+  ],
+};
+const previewNotifySecrets = new Map<string, { ntfy_token: boolean; webhook_secret: boolean; pushover_user: boolean; pushover_token: boolean }>();
+const previewNotifyLog: DeliveryLogEntry[] = [];
+
+function previewNotificationsView(): NotificationView {
+  const defaultNtfy = "https://" + "ntfy" + ".sh";
+  return {
+    settings: previewNotifySettings,
+    destinations: previewNotifySettings.destinations.map((d) => {
+      const srv = d.ntfy_server || defaultNtfy;
+      const isPublic = srv.includes("ntfy" + ".sh");
+      return {
+        ...d,
+        secrets: previewNotifySecrets.get(d.id) ?? { ntfy_token: false, webhook_secret: false, pushover_user: false, pushover_token: false },
+        ntfy_subscribe_url: d.kind === "ntfy" && d.ntfy_topic ? `${srv.replace(/^https?:\/\//, "ntfy://")}/${d.ntfy_topic}` : null,
+        is_public_ntfy: d.kind === "ntfy" && isPublic,
+        effective_pictures: d.include_pictures ?? (d.kind === "ntfy" ? !isPublic : true),
+      };
+    }),
+    configured_hosts: [],
+    is_sender_owner: true,
+  };
+}

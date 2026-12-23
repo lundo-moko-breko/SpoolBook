@@ -3,6 +3,7 @@
 
 mod forward;
 mod media;
+mod notifications;
 mod sensors;
 mod network;
 mod scrying;
@@ -546,6 +547,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("media_") => return media::dispatch(state, c, args),
+        c if c.starts_with("notifications_") => return notifications::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
@@ -716,6 +718,7 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(&c.state::<AppState>(), id)));
     let fwd = app.state::<AppState>().forwarder.clone();
     hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
+    hub.set_notify_pic(Some(std::sync::Arc::new(notifications::take_picture_by_token)));
     *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
     #[cfg(desktop)]
     {
@@ -887,6 +890,7 @@ pub fn run() {
             sensors::start_polling(app.handle().clone());
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
+            notifications::start(app.handle().clone());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || loop {
@@ -1012,7 +1016,15 @@ pub fn run() {
             os_permissions::os_permissions,
             os_permissions::os_open_settings,
             keep_awake::keep_awake_get,
-            keep_awake::keep_awake_set
+            keep_awake::keep_awake_set,
+            notifications::notifications_get,
+            notifications::notifications_save,
+            notifications::notifications_set_secret,
+            notifications::notifications_clear_secret,
+            notifications::notifications_generate_topic,
+            notifications::notifications_test,
+            notifications::notifications_log,
+            notifications::notifications_phone_info
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")

@@ -1976,3 +1976,105 @@ export interface KeepAwake {
   active: boolean;
   note?: string | null;
 }
+
+export type NotifyDestinationKind = "desktop" | "ntfy" | "webhook" | "pushover";
+
+export interface EventToggles {
+  print_finished: boolean;
+  print_failed: boolean;
+  printer_paused: boolean;
+  camera_alert: boolean;
+  timelapse_ready: boolean;
+  dryer_finished: boolean;
+  sensor_out_of_range: boolean;
+  printer_offline: boolean;
+  plate_cleared: boolean;
+}
+
+export interface QuietHours {
+  enabled: boolean;
+  start: string;
+  end: string;
+  allow_urgent: boolean;
+}
+
+export interface NotifyLastResult {
+  ok: boolean;
+  at: string;
+  http_status?: number | null;
+  error?: string | null;
+}
+
+export interface NotifyDestination {
+  id: string;
+  name: string;
+  kind: NotifyDestinationKind;
+  enabled: boolean;
+  events: EventToggles;
+  ntfy_server?: string | null;
+  ntfy_topic?: string | null;
+  include_pictures?: boolean | null;
+  webhook_url?: string | null;
+  last_result?: NotifyLastResult | null;
+}
+
+export interface NotificationSettings {
+  id: string;
+  include_file_names: boolean;
+  offline_minutes: number;
+  quiet_hours: QuietHours;
+  destinations: NotifyDestination[];
+}
+
+export interface SecretStatus {
+  ntfy_token: boolean;
+  webhook_secret: boolean;
+  pushover_user: boolean;
+  pushover_token: boolean;
+}
+
+export interface DestinationView extends NotifyDestination {
+  secrets: SecretStatus;
+  ntfy_subscribe_url?: string | null;
+  is_public_ntfy: boolean;
+  effective_pictures: boolean;
+}
+
+export interface ConfiguredHost {
+  destination_id: string;
+  destination_name: string;
+  kind: NotifyDestinationKind;
+  host: string;
+  is_lan_http: boolean;
+}
+
+export interface NotificationView {
+  settings: NotificationSettings;
+  destinations: DestinationView[];
+  configured_hosts: ConfiguredHost[];
+  is_sender_owner: boolean;
+}
+
+export interface DeliveryLogEntry {
+  at: string;
+  sent_by: string;
+  sent_by_name: string;
+  destination_id: string;
+  destination_name: string;
+  destination_kind: NotifyDestinationKind;
+  event: string;
+  title: string;
+  ok: boolean;
+  http_status?: number | null;
+  error?: string | null;
+}
+
+export interface PhoneNotifyInfo {
+  ntfy_enabled: boolean;
+  ntfy_server?: string | null;
+  ntfy_topic?: string | null;
+  ntfy_subscribe_url?: string | null;
+  is_public_ntfy: boolean;
+  configured_hosts: ConfiguredHost[];
+}
+

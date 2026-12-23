@@ -1,5 +1,6 @@
 package app.spoolbook.phone
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
         bridge = Bridge(applicationContext)
         tagReader = TagReader(this)
         bridge.tagReader = tagReader
+        bridge.openDeepLink(intent?.data)
 
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
@@ -34,6 +36,12 @@ class MainActivity : ComponentActivity() {
                 ContentView(bridge = bridge)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        bridge.openDeepLink(intent.data)
     }
 
     override fun onPause() {
