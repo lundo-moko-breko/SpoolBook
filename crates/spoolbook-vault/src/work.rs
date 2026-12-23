@@ -13,6 +13,114 @@ use crate::{naming, sha_file, Artifact, Result};
 
 pub const WORK: &str = ".spoolbook/work";
 const BOOK: &str = "work.json";
+const ALIASES: &str = "aliases.json";
+/// How long a rename alias stays active so a slicer saving to the old path still matches.
+pub const ALIAS_TTL_SECS: i64 = 7 * 86_400;
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct RenameAlias {
+    pub old_rel: String,
+    pub new_rel: String,
+    pub old_name: String,
+    pub new_name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rev: Option<String>,
+    pub expires_at: i64,
+}
+
+fn now_unix() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+fn load_aliases(d: &Path) -> Vec<RenameAlias> {
+    let now = now_unix();
+    fs::read(d.join(ALIASES))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Vec<RenameAlias>>(&b).ok())
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|al| al.expires_at >= now)
+        .collect()
+}
+
+fn save_aliases(d: &Path, list: &[RenameAlias]) -> Result<()> {
+    fs::create_dir_all(d).map_err(|e| e.to_string())?;
+    fs::write(
+        d.join(ALIASES),
+        serde_json::to_vec_pretty(list).unwrap_or_default(),
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// Updates work-folder bookkeeping after a kept file is renamed and records a
+/// short-lived alias so a slicer that still has the old path open can save back
+/// to the renamed project/revision.
+pub fn on_renamed(
+    root: &Path,
+    a: &Artifact,
+    old_rel: &str,
+    new_rel: &str,
+    rev: Option<&str>,
+) -> Result<()> {
+    let d = dir(root, a);
+    let mut b = book(&d);
+    let mut changed_book = false;
+    for entry in b.values_mut() {
+        if entry.from == old_rel {
+            entry.from = new_rel.to_string();
+            changed_book = true;
+        }
+    }
+    if changed_book {
+        save_book(&d, &b)?;
+    }
+    let old_name = old_rel.rsplit('/').next().unwrap_or(old_rel).to_string();
+    let new_name = new_rel.rsplit('/').next().unwrap_or(new_rel).to_string();
+    let expires_at = now_unix() + ALIAS_TTL_SECS;
+    let mut list = load_aliases(&d);
+    // Keep chained renames (A -> B -> C) pointing to the newest target.
+    for al in &mut list {
+        if al.new_rel == old_rel {
+            al.new_rel = new_rel.to_string();
+            al.new_name = new_name.clone();
+            if rev.is_some() {
+                al.rev = rev.map(String::from);
+            }
+            al.expires_at = expires_at;
+        }
+    }
+    list.retain(|al| al.old_rel != old_rel);
+    list.push(RenameAlias {
+        old_rel: old_rel.to_string(),
+        new_rel: new_rel.to_string(),
+        old_name,
+        new_name,
+        rev: rev.map(String::from),
+        expires_at,
+    });
+    save_aliases(&d, &list)
+}
+
+/// Resolves an old relative path or filename through unexpired rename aliases.
+pub fn resolve_alias(root: &Path, a: &Artifact, name_or_rel: &str) -> Option<(String, Option<String>)> {
+    let list = load_aliases(&dir(root, a));
+    let base = name_or_rel.rsplit('/').next().unwrap_or(name_or_rel);
+    list.into_iter()
+        .rev()
+        .find(|al| al.old_rel == name_or_rel || al.old_name.eq_ignore_ascii_case(base))
+        .map(|al| (al.new_rel, al.rev))
+}
+
+/// Active `(old_name, new_rel)` pairs for matching returning sliced files.
+pub fn alias_stems(root: &Path, a: &Artifact) -> Vec<(String, String)> {
+    load_aliases(&dir(root, a))
+        .into_iter()
+        .map(|al| (al.old_name, al.new_rel))
+        .collect()
+}
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct Entry {
@@ -166,7 +274,7 @@ pub fn list(root: &Path, a: &Artifact) -> Vec<Work> {
     for e in fs::read_dir(&d).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
         let Ok(m) = e.metadata() else { continue };
-        if !m.is_file() || name == BOOK || naming::is_junk(&name) {
+        if !m.is_file() || name == BOOK || name == ALIASES || naming::is_junk(&name) {
             continue;
         }
         let kind = match naming::role_of(&name) {
@@ -175,7 +283,20 @@ pub fn list(root: &Path, a: &Artifact) -> Vec<Work> {
             "model" => "model",
             _ => continue,
         };
-        let entry = b.get(&name).cloned().unwrap_or_default();
+        let mut entry = b.get(&name).cloned().unwrap_or_default();
+        if entry.from.is_empty() {
+            if let Some((new_rel, rev)) = resolve_alias(root, a, &name) {
+                entry.from = new_rel;
+                if entry.rev.is_none() {
+                    entry.rev = rev;
+                }
+            }
+        } else if let Some((new_rel, rev)) = resolve_alias(root, a, &entry.from) {
+            entry.from = new_rel;
+            if entry.rev.is_none() {
+                entry.rev = rev;
+            }
+        }
         let changed = entry.sha256.is_empty()
             || sha_file(&e.path())
                 .map(|(_, h)| h != entry.sha256)
@@ -199,7 +320,12 @@ pub fn list(root: &Path, a: &Artifact) -> Vec<Work> {
 
 /// The path of a file in the work folder, only if it's really there.
 pub fn path(root: &Path, a: &Artifact, file: &str) -> Result<PathBuf> {
-    if file.contains('/') || file.contains('\\') || file.starts_with('.') || file == BOOK {
+    if file.contains('/')
+        || file.contains('\\')
+        || file.starts_with('.')
+        || file == BOOK
+        || file == ALIASES
+    {
         return Err("Not a working copy.".into());
     }
     let p = dir(root, a).join(file);
@@ -220,7 +346,10 @@ pub fn keep(
 ) -> Result<Artifact> {
     let p = path(root, a, file)?;
     let b = book(&dir(root, a));
-    let from = b.get(file).and_then(|e| e.rev.clone());
+    let from = b
+        .get(file)
+        .and_then(|e| e.rev.clone())
+        .or_else(|| resolve_alias(root, a, file).and_then(|(_, rev)| rev));
     let next = crate::add_revision(root, a, &p, branch, from.as_deref(), notes, device)?;
     discard(root, a, file)?;
     Ok(next)
@@ -249,7 +378,14 @@ pub fn overwrite(
         return Err("Only a .3mf project can overwrite a revision.".into());
     }
     let b = book(&dir(root, a));
-    let from = b.get(file).map(|e| e.from.clone()).unwrap_or_default();
+    let mut from = b.get(file).map(|e| e.from.clone()).unwrap_or_default();
+    if from.is_empty() {
+        if let Some((new_rel, _)) = resolve_alias(root, a, file) {
+            from = new_rel;
+        }
+    } else if let Some((new_rel, _)) = resolve_alias(root, a, &from) {
+        from = new_rel;
+    }
     let mut a = a.clone();
     let Some(ri) = a
         .revisions

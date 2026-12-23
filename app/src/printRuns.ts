@@ -11,7 +11,10 @@
 import { api } from "./api";
 import type { LiveEntry, SpoolRecord, StoredRecord } from "./types";
 import { loadPrints, type PrintRec, type PrintRecord, type PrintStatus } from "./prints";
+import { resolveEndTime, type ResolvedEndTime } from "./printRuns.pure";
 import { slugify } from "./util";
+
+export { resolveEndTime, type ResolvedEndTime } from "./printRuns.pure";
 
 /** One of the file's filaments and where it came from. */
 export interface RunSlot {
@@ -129,13 +132,27 @@ async function takeFrom(s: StoredRecord<SpoolRecord>, print: string, g: number):
 }
 
 /** Settles one print: status, grams per slot, and the spools. */
-export async function settle(p: PrintRec, end: { status: PrintStatus; share: number }, spools: StoredRecord<SpoolRecord>[]): Promise<void> {
+export async function settle(
+  p: PrintRec,
+  end: { status: PrintStatus; share: number },
+  spools: StoredRecord<SpoolRecord>[],
+  timing?: ResolvedEndTime,
+): Promise<void> {
   const r = p.record as PrintRecord & RunFields;
   const share = Math.max(0, Math.min(1, end.share));
   const plan = r.plan.map((s) => ({ ...s, used_g: s.planned_g !== undefined ? round1(s.planned_g * share) : undefined }));
   // The print record first: if that fails (someone else settled it), the spools stay as they are.
   const total = plan.reduce((t, s) => t + (s.used_g ?? 0), 0);
-  const next: PrintRecord & RunFields = { ...r, status: end.status, end: new Date().toISOString(), plan, settled: true, progress: share, used_g: round1(total) };
+  const next: PrintRecord & RunFields = {
+    ...r,
+    status: end.status,
+    end: timing?.end ?? new Date().toISOString(),
+    ...(timing?.end_estimated ? { end_estimated: true } : {}),
+    plan,
+    settled: true,
+    progress: share,
+    used_g: round1(total),
+  };
   await api.saveRecord("print", next, p.path, p.version);
   for (const s of plan) {
     if (!s.spool || !s.used_g) continue;
@@ -175,23 +192,43 @@ export async function regram(p: PrintRec, grams: number | undefined, spools: Sto
 export async function watchRuns(spools: StoredRecord<SpoolRecord>[]): Promise<boolean> {
   const open = (await loadPrints()).filter((p) => isRun(p.record) && !(p.record as RunFields).settled);
   if (!open.length) return false;
-  const live = await api.printersLive();
+  const [live, watch] = await Promise.all([
+    api.printersLive(),
+    api.watchStatus().catch(() => null),
+  ]);
   let changed = false;
+  const nowMs = Date.now();
   for (const p of open) {
     const r = p.record as PrintRecord & RunFields;
     const e = live.find((x) => x.id === r.companion);
     if (!e) continue;
-    const end = endOf(r, e);
+    const end = endOf(r, e, nowMs);
     if (end) {
-      await settle(p, end, spools).catch(() => {});
+      const ws = watch?.printers.find((x) => x.id === r.companion)?.state;
+      const timing = resolveEndTime(r, e, ws, nowMs);
+      await settle(p, end, spools, timing).catch(() => {});
       changed = true;
       continue;
     }
     const l = e.live;
     const printing = l.state === "printing" || l.state === "paused";
     const progress = l.progress ?? 0;
-    if ((printing && !r.seen_printing) || (printing && progress - (r.progress ?? 0) >= 0.05)) {
-      await api.saveRecord("print", { ...r, seen_printing: true, progress: Math.max(progress, r.progress ?? 0) } as PrintRecord, p.path, p.version).catch(() => {});
+    const lastSeenMs = r.last_seen_printing ? Date.parse(r.last_seen_printing) : NaN;
+    const seenStale = !Number.isFinite(lastSeenMs) || nowMs - lastSeenMs >= 60_000;
+    if (printing && (!r.seen_printing || progress - (r.progress ?? 0) >= 0.05 || seenStale)) {
+      await api
+        .saveRecord(
+          "print",
+          {
+            ...r,
+            seen_printing: true,
+            progress: Math.max(progress, r.progress ?? 0),
+            last_seen_printing: new Date(nowMs).toISOString(),
+          } as PrintRecord,
+          p.path,
+          p.version,
+        )
+        .catch(() => {});
     }
   }
   return changed;

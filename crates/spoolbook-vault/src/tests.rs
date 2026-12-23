@@ -580,7 +580,7 @@ fn files_get_labels_renames_and_a_trash_with_a_way_back() {
             .notes,
         "Good on Big Max"
     );
-    // Bad names and revision files can't be renamed.
+    // Bad names can't be used; base .3mf files can be renamed and record renamed_from history.
     assert!(files::edit(
         &root,
         &a,
@@ -591,16 +591,29 @@ fn files_get_labels_renames_and_a_trash_with_a_way_back() {
         }
     )
     .is_err());
-    assert!(files::edit(
+    let renamed = files::edit(
         &root,
         &a,
         "swing-bin.3mf",
         &files::FileEdit {
             rename: Some("other".into()),
             ..Default::default()
-        }
+        },
     )
-    .is_err());
+    .unwrap();
+    assert!(renamed.files.iter().any(|f| f.path == "other.3mf"));
+    assert_eq!(renamed.revisions[0].file, "other.3mf");
+    assert_eq!(renamed.revisions[0].renamed_from, vec!["swing-bin.3mf"]);
+    let a = files::edit(
+        &root,
+        &renamed,
+        "other.3mf",
+        &files::FileEdit {
+            rename: Some("swing-bin".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
     assert!(files::edit(
         &root,
         &a,

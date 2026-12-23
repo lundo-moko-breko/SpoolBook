@@ -20,6 +20,7 @@ import SlicerSettings from "../components/SlicerSettings";
 import LibraryTab from "./Library";
 import type { DonateStatus, Status } from "../types";
 import { allZones, deviceZone, setTimeZone, showWhen, timeZone } from "../time";
+import { readShowMonitor, writeShowMonitor } from "../homeMonitor.pure";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "system", label: "Match my computer" },
@@ -165,6 +166,7 @@ function GeneralTab() {
         <div className="small muted" style={{ marginTop: 8 }}>A fuller spellbook mode, with themed names, artwork and effects, and themes you can share or install, are on the plan.</div>
 
         <TimeZone />
+        <HomeMonitorToggle />
         <h2>Where this device is</h2>
         <HerePicker />
         <div className="small muted" style={{ marginTop: 6 }}>Scans and new spools start at this location's default shelf, and on a phone the lists show what's there. Each device keeps its own.</div>
@@ -310,6 +312,31 @@ function TimeZone() {
       </select>
       <div className="small muted" style={{ marginTop: 6 }}>
         Times are saved in UTC and shown in this zone. Now: {showWhen(new Date().toISOString())}.
+      </div>
+    </>
+  );
+}
+
+/** Per-device toggle for showing the Printer monitor box on phone Home. */
+function HomeMonitorToggle() {
+  const storage = typeof localStorage !== "undefined" ? localStorage : null;
+  const [show, setShow] = useState(() => readShowMonitor(storage));
+  return (
+    <>
+      <h2>Home</h2>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={show}
+          onChange={(e) => {
+            setShow(e.target.checked);
+            writeShowMonitor(storage, e.target.checked);
+          }}
+        />
+        Show Printer monitor on Home
+      </label>
+      <div className="small muted" style={{ marginTop: 4 }}>
+        Reserves space for your printers so Home icons don't jump while loading. Stored on this device.
       </div>
     </>
   );

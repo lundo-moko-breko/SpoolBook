@@ -137,6 +137,20 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<
                 offer(if stem(&f.path) == want { 3 } else { 2 }, String::new(), i, f.path.clone());
             }
         }
+        // Short-lived rename aliases and revision rename history so returning sliced
+        // files with the old stem still match the renamed project.
+        for (old_name, new_rel) in work::alias_stems(root, a) {
+            if named(&stem(&old_name)) {
+                offer(if stem(&old_name) == want { 3 } else { 2 }, String::new(), i, new_rel);
+            }
+        }
+        for r in &a.revisions {
+            for old in &r.renamed_from {
+                if named(&stem(old)) {
+                    offer(if stem(old) == want { 3 } else { 2 }, String::new(), i, r.file.clone());
+                }
+            }
+        }
         // A project set up for this printer lately: its file is on the way back.
         if let Some((file, at)) = printer.and_then(|p| work::expected_for(root, a, p, &since)) {
             offer(2, at, i, format!("{}/{}", work::WORK, file));

@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import Icon from "../components/Icon";
 import DesiccantCard from "../components/DesiccantCard";
 import PullRefresh from "../components/PullRefresh";
 import { holders } from "../desiccant";
+import { readLastPrinterCount, readShowMonitor, writeLastPrinterCount } from "../homeMonitor.pure";
 import { homePrinters } from "../printerPrefs";
 import { spoolColor, spoolNo } from "../spools";
 import type { LiveEntry } from "../types";
@@ -36,7 +38,7 @@ function soonest(list: LiveEntry[]): string | null {
  * small button with its name and state, filling up as it prints, that opens
  * that printer's screen.
  */
-function MonitorBox(props: { list: LiveEntry[] | null; order: string[]; error: string | null; onOpen: () => void; onPrinter: (id: string) => void }) {
+function MonitorBox(props: { list: LiveEntry[] | null; placeholderCount?: number; order: string[]; error: string | null; onOpen: () => void; onPrinter: (id: string) => void }) {
   const rank = (id: string) => {
     const i = props.order.indexOf(id);
     return i < 0 ? 1000 : i;
@@ -51,6 +53,7 @@ function MonitorBox(props: { list: LiveEntry[] | null; order: string[]; error: s
   const MAX = 9;
   const shown = list.slice(0, list.length > MAX ? MAX - 1 : MAX);
   const more = list.length - shown.length;
+  const placeholders = props.list === null ? Math.min(MAX, Math.max(0, props.placeholderCount ?? 0)) : 0;
   return (
     <div className={`home-monitor ${trouble.length ? "trouble" : ""}`}>
       <button className="home-monitor-top" onClick={props.onOpen} aria-label={`Printer monitor: ${counts || "asking your printers"}`}>
@@ -65,19 +68,26 @@ function MonitorBox(props: { list: LiveEntry[] | null; order: string[]; error: s
           )}
         </span>
       </button>
-      {shown.length > 0 && (
+      {(shown.length > 0 || placeholders > 0) && (
         <span className="home-chips">
-          {shown.map((e) => {
-            const l = e.live;
-            const busy = l.state === "printing" || l.state === "paused";
-            const pct = busy && l.progress !== undefined ? Math.round(l.progress * 100) : undefined;
-            return (
-              <button key={e.id} className={`home-chip state-${l.state}`} style={pct !== undefined ? { ["--p" as string]: `${pct}%` } : undefined} onClick={() => props.onPrinter(e.id)} title={`${e.nickname}: ${STATE_LABEL[l.state] ?? l.state}`}>
-                <span className="home-chip-name">{e.nickname}</span>
-                <span className="home-chip-state">{pct !== undefined ? `${pct}%` : STATE_LABEL[l.state] ?? l.state}</span>
-              </button>
-            );
-          })}
+          {shown.length > 0
+            ? shown.map((e) => {
+                const l = e.live;
+                const busy = l.state === "printing" || l.state === "paused";
+                const pct = busy && l.progress !== undefined ? Math.round(l.progress * 100) : undefined;
+                return (
+                  <button key={e.id} className={`home-chip state-${l.state}`} style={pct !== undefined ? { ["--p" as string]: `${pct}%` } : undefined} onClick={() => props.onPrinter(e.id)} title={`${e.nickname}: ${STATE_LABEL[l.state] ?? l.state}`}>
+                    <span className="home-chip-name">{e.nickname}</span>
+                    <span className="home-chip-state">{pct !== undefined ? `${pct}%` : STATE_LABEL[l.state] ?? l.state}</span>
+                  </button>
+                );
+              })
+            : Array.from({ length: placeholders }, (_, i) => (
+                <span key={`ph-${i}`} className="home-chip home-chip-ph" aria-hidden="true">
+                  <span className="home-chip-name">&nbsp;</span>
+                  <span className="home-chip-state">…</span>
+                </span>
+              ))}
           {more > 0 && (
             <button className="home-chip more" onClick={props.onOpen}>
               <span className="home-chip-name">+{more} more</span>
@@ -135,21 +145,27 @@ export default function HomePage() {
   const spools = ws.spools.filter((s) => !s.record.emptied);
   const name = ws.status?.library?.name;
   const due = ws.colorsOnly || !ws.workflow.desiccant ? [] : holders(ws).filter((h) => h.due);
+  const storage = typeof localStorage !== "undefined" ? localStorage : null;
+  const showMonitor = readShowMonitor(storage);
+  const lastCount = readLastPrinterCount(storage);
   const watched = ws.companions.filter((c) => c.record.scrying);
-  const { list, error } = useLive(watched.length > 0);
+  const loaded = !!ws.loaded;
+  useEffect(() => {
+    if (loaded) writeLastPrinterCount(storage, watched.length);
+  }, [loaded, watched.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { list, error } = useLive(showMonitor && watched.length > 0);
   const live = list ?? [];
   const { ids } = homePrinters(watched.map((c) => c.record.id));
   const recent = activity(ws, live);
+  const reserveMonitor = showMonitor && !loaded && lastCount > 0;
   return (
     <PullRefresh onRefresh={() => ws.reload()}>
     <div className="home-page">
       {name && <div className="home-lib">{name}</div>}
-      {watched.length > 0 ? (
-        <>
-          <MonitorBox list={list} order={ids} error={error} onOpen={() => go("monitor")} onPrinter={(id) => go("monitor", id)} />
-        </>
+      {showMonitor && (watched.length > 0 || reserveMonitor) ? (
+        <MonitorBox list={watched.length > 0 ? list : null} placeholderCount={watched.length > 0 ? watched.length : lastCount} order={ids} error={error} onOpen={() => go("monitor")} onPrinter={(id) => go("monitor", id)} />
       ) : (
-        !ws.colorsOnly && ws.companions.length > 0 && (
+        showMonitor && loaded && !ws.colorsOnly && ws.companions.length > 0 && (
           <button className="home-monitor empty" onClick={() => go("my-printers")}>
             <span className="home-monitor-head"><Icon name="mirror" size={20} /><b>Monitor</b></span>
             <span className="small muted">Watch prints live: open a printer, Edit, and turn on Live status.</span>

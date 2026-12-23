@@ -1558,6 +1558,8 @@ export interface VaultRevision {
   created_by?: string;
   /** Times its file was overwritten in place. */
   amended?: { at: string; by?: string; previous: string; notes?: string }[];
+  /** Previous relative paths before this revision's file was renamed. */
+  renamed_from?: string[];
   /** Its file was deleted; the history stays. */
   removed?: boolean;
 }
@@ -1784,6 +1786,7 @@ export interface WatchAlert {
 export interface WatchPrinterState {
   printer: string;
   at: string;
+  last_printing_at?: string;
   state: "idle" | "starting" | "watching" | "alert" | "paused" | "no_camera" | "offline" | "error" | "";
   file?: string;
   frames: number;
@@ -1885,6 +1888,7 @@ export interface MediaItem {
   gaps?: number | null;
   video?: string | null;
   video_size?: number | null;
+  late?: boolean;
 }
 
 export interface TimelapseFrameMeta {

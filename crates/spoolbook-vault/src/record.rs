@@ -254,6 +254,9 @@ pub struct Revision {
     /// Times its file was overwritten in place, oldest first.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub amended: Vec<Amend>,
+    /// Previous relative paths before this revision's file was renamed, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub renamed_from: Vec<String>,
     /// Its file was deleted (it's in the trash for a while); the history stays.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub removed: bool,

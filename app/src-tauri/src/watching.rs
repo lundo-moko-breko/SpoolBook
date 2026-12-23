@@ -339,6 +339,9 @@ pub struct PrinterState {
     /// The camera's normal level this print is measured against.
     #[serde(default)]
     pub baseline: f64,
+    /// Last UTC timestamp when the watcher observed this printer actively printing or paused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_printing_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -464,6 +467,52 @@ fn notice_update(state: &AppState, printer: &str, a: &Alert) {
 
 // ---- the watching computer ------------------------------------------------------------
 
+const LATE_CHECK_INTERVAL_SECS: i64 = 60;
+
+#[derive(Debug, Default)]
+struct LateCheckTracker {
+    pending: bool,
+    started_at_secs: Option<i64>,
+    last_checked_secs: Option<i64>,
+}
+
+impl LateCheckTracker {
+    fn arm(&mut self, now_secs: i64) {
+        self.pending = true;
+        self.started_at_secs = Some(now_secs);
+        self.last_checked_secs = None;
+    }
+
+    fn clear(&mut self) {
+        self.pending = false;
+    }
+
+    /// Returns true if a late-finished library check is due now (at most once per minute,
+    /// and clears pending once the 2h startup window has elapsed).
+    fn should_check(&mut self, now_secs: i64) -> bool {
+        if !self.pending {
+            return false;
+        }
+        if let Some(started) = self.started_at_secs {
+            if now_secs - started > crate::media::LATE_WINDOW_SECS {
+                self.pending = false;
+                return false;
+            }
+        }
+        if self.last_checked_secs.is_some_and(|t| now_secs - t < LATE_CHECK_INTERVAL_SECS) {
+            return false;
+        }
+        true
+    }
+
+    fn record_result(&mut self, now_secs: i64, done: bool) {
+        self.last_checked_secs = Some(now_secs);
+        if done {
+            self.pending = false;
+        }
+    }
+}
+
 #[derive(Default)]
 struct PrinterMem {
     st: PrinterState,
@@ -477,6 +526,7 @@ struct PrinterMem {
     /// Sidecar path of the finished picture saved for the most recent ended print.
     finished_media_sidecar: Option<String>,
     timelapse: TimelapseTracker,
+    late_check: LateCheckTracker,
 }
 
 #[derive(Default)]
@@ -688,6 +738,7 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
             let p = m.printers.entry(id.clone()).or_default();
             p.st = saved.unwrap_or_default();
             p.st.printer = id.clone();
+            p.late_check.arm(now_unix_secs());
         }
     }
     let live = crate::scrying::live_one(state, &id);
@@ -697,6 +748,9 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let Some(live) = live else { return };
     let printing = live.state == "printing";
     let busy = printing || live.state == "paused";
+    if busy {
+        st.last_printing_at = Some(now_rfc3339());
+    }
     if !live.online {
         st.state = "offline".into();
     } else if !busy {
@@ -833,6 +887,9 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let due = p.last_key != key || (busy && p.written.is_none_or(|t| t.elapsed() > BEAT));
     p.st = st.clone();
     p.print = print.clone();
+    if busy {
+        p.late_check.clear();
+    }
     if due {
         p.last_key = key;
         p.written = Some(Instant::now());
@@ -852,6 +909,21 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let tl_finish_secs = pw.timelapse_finish_secs.unwrap_or(DEFAULT_TIMELAPSE_FINISH_SECS).clamp(10, 120);
     step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
     step_plate_watch(app, state, &id, &live, s.finished_picture, wait_secs);
+    if live.online && !busy && live.camera && s.finished_picture {
+        let now_s = now_unix_secs();
+        let should = mem()
+            .lock()
+            .unwrap()
+            .printers
+            .get_mut(&id)
+            .is_some_and(|p| p.late_check.should_check(now_s));
+        if should {
+            let done = maybe_capture_late_finished(state, &id, now_s);
+            if let Some(p) = mem().lock().unwrap().printers.get_mut(&id) {
+                p.late_check.record_result(now_s, done);
+            }
+        }
+    }
 }
 
 fn push_history(st: &mut PrinterState, a: Alert) {
@@ -1790,6 +1862,137 @@ pub(crate) fn on_print_saved_if_not_watching(
         None,
         print_id,
     );
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct LateFinishedTarget {
+    print_id: String,
+    job: Option<String>,
+    file: Option<String>,
+    status: String,
+    end_iso: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum LateCandidate {
+    /// Eligible finished print within 2 hours with no finished picture yet.
+    Capture(LateFinishedTarget),
+    /// Newest print is still marked `printing` (UI may not have closed it yet); retry later.
+    StillPrinting,
+    /// No eligible print (none exist, outside 2h window, or already has a finished picture).
+    Done,
+}
+
+/// Evaluates the newest print on `companion` for a late finished picture.
+fn late_finished_candidate(
+    prints: &[Value],
+    sidecars: &[crate::media::MediaSidecar],
+    companion: &str,
+    now_secs: i64,
+) -> LateCandidate {
+    let Some(newest) = prints
+        .iter()
+        .filter(|p| p.get("companion").and_then(Value::as_str) == Some(companion))
+        .max_by(|a, b| {
+            let ka = a
+                .get("start")
+                .and_then(Value::as_str)
+                .or_else(|| a.get("end").and_then(Value::as_str))
+                .unwrap_or("");
+            let kb = b
+                .get("start")
+                .and_then(Value::as_str)
+                .or_else(|| b.get("end").and_then(Value::as_str))
+                .unwrap_or("");
+            ka.cmp(kb)
+        })
+    else {
+        return LateCandidate::Done;
+    };
+    let status = newest.get("status").and_then(Value::as_str).unwrap_or("");
+    if status == "printing" {
+        return LateCandidate::StillPrinting;
+    }
+    let Some(print_id) = newest.get("id").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from) else {
+        return LateCandidate::Done;
+    };
+    let Some(end_iso) = newest.get("end").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from) else {
+        return LateCandidate::Done;
+    };
+    let Some(end_secs) = crate::media::parse_rfc3339_secs(&end_iso) else {
+        return LateCandidate::Done;
+    };
+    if now_secs < end_secs || now_secs - end_secs > crate::media::LATE_WINDOW_SECS {
+        return LateCandidate::Done;
+    }
+    let already_has_pic = sidecars.iter().any(|sc| {
+        sc.companion == companion
+            && sc.picture.is_some()
+            && (sc.print_id.as_deref() == Some(print_id.as_str()) || crate::media::matches_print(sc, newest))
+    });
+    if already_has_pic {
+        return LateCandidate::Done;
+    }
+    LateCandidate::Capture(LateFinishedTarget {
+        print_id,
+        job: newest.get("job").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from),
+        file: newest.get("file").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from),
+        status: if status.is_empty() { "complete".into() } else { status.to_string() },
+        end_iso,
+    })
+}
+
+/// Checks whether a late finished picture should be captured on `id`.
+/// Returns `true` when done (captured, plate is clear, or no eligible print within 2h)
+/// and `false` when we should keep retrying on a later look (record still `printing`,
+/// library not ready, or transient camera/save failure).
+fn maybe_capture_late_finished(state: &AppState, id: &str, now_secs: i64) -> bool {
+    let candidate = {
+        let lib = state.library.read().unwrap();
+        let Some(lib) = lib.as_ref() else { return false };
+        let prints: Vec<Value> = lib
+            .list_records(RecordKind::Print)
+            .ok()
+            .map(|(recs, _)| recs.into_iter().map(|r| r.record).collect())
+            .unwrap_or_default();
+        let sidecars: Vec<crate::media::MediaSidecar> = lib
+            .store()
+            .list("media")
+            .ok()
+            .into_iter()
+            .flatten()
+            .filter(|e| e.path.ends_with(".json") && !e.path.ends_with("-timelapse.json"))
+            .filter_map(|e| lib.store().read(&e.path).ok().flatten())
+            .filter_map(|b| serde_json::from_slice::<crate::media::MediaSidecar>(&b).ok())
+            .collect();
+        late_finished_candidate(&prints, &sidecars, id, now_secs)
+    };
+    let target = match candidate {
+        LateCandidate::Capture(t) => t,
+        LateCandidate::StillPrinting => return false,
+        LateCandidate::Done => return true,
+    };
+    let Ok(pic) = crate::scrying::camera_now(state, id) else { return false };
+    let Ok((_, bytes)) = decode_data_url(&pic) else { return false };
+    if let Some(empty) = empty_plate_bytes(state, id) {
+        if let Ok(check) = plate::compare(&empty, &bytes) {
+            if check.verdict == plate::PlateVerdict::Clear {
+                return true;
+            }
+        }
+    }
+    let taken_at = now_rfc3339();
+    crate::media::save_finished_picture_late(
+        state,
+        id,
+        target.job,
+        target.file,
+        &target.status,
+        Some(&taken_at),
+        target.print_id,
+        &bytes,
+    )
+    .is_ok()
 }
 
 fn step_plate_watch(
@@ -4730,5 +4933,126 @@ mod tests {
         let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
         let status = status_now(&state).unwrap();
         assert_eq!(status["printers"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn late_finished_candidate_checks_window_existing_media_and_newest_print() {
+        let end_iso = "2026-12-22T10:00:00Z";
+        let end_secs = crate::media::parse_rfc3339_secs(end_iso).unwrap();
+        let recent_print = json!({
+            "id": "kobra-1",
+            "companion": "kobra",
+            "status": "completed",
+            "start": "2026-12-22T09:00:00Z",
+            "end": end_iso,
+            "file": "benchy.3mf"
+        });
+
+        // Within 2 hours and no picture -> returns Capture candidate.
+        match late_finished_candidate(&[recent_print.clone()], &[], "kobra", end_secs + 3600) {
+            LateCandidate::Capture(t) => assert_eq!(t.print_id, "kobra-1"),
+            other => panic!("expected Capture, got {other:?}"),
+        }
+
+        // Past 2 hours -> Done.
+        assert_eq!(
+            late_finished_candidate(&[recent_print.clone()], &[], "kobra", end_secs + crate::media::LATE_WINDOW_SECS + 1),
+            LateCandidate::Done
+        );
+
+        // Already has a finished picture -> Done.
+        let existing = crate::media::MediaSidecar {
+            schema: 1,
+            kind: "picture".into(),
+            role: "finished".into(),
+            companion: "kobra".into(),
+            job: None,
+            file: Some("benchy.3mf".into()),
+            status: "complete".into(),
+            taken_at: "2026-12-22T10:01:00Z".into(),
+            plate: None,
+            print_id: Some("kobra-1".into()),
+            model_id: None,
+            picture: Some("media/kobra/2026/20261222-100100-finished.jpg".into()),
+            reason: None,
+            reason_detail: None,
+            late: false,
+        };
+        assert_eq!(
+            late_finished_candidate(&[recent_print.clone()], &[existing], "kobra", end_secs + 1800),
+            LateCandidate::Done
+        );
+
+        // Newer print still marked printing -> StillPrinting (retries on later look).
+        let newer_printing = json!({
+            "id": "kobra-2",
+            "companion": "kobra",
+            "status": "printing",
+            "start": "2026-12-22T10:15:00Z",
+            "file": "vase.3mf"
+        });
+        assert_eq!(
+            late_finished_candidate(&[recent_print, newer_printing], &[], "kobra", end_secs + 1800),
+            LateCandidate::StillPrinting
+        );
+    }
+
+    #[test]
+    fn late_check_retries_when_record_closes_on_second_look_and_captures_once() {
+        let end_iso = "2026-12-22T10:00:00Z";
+        let end_secs = crate::media::parse_rfc3339_secs(end_iso).unwrap();
+        let t0 = end_secs + 300; // 5 minutes after print finished
+        let mut tracker = LateCheckTracker::default();
+        tracker.arm(t0);
+
+        let mut captures = Vec::<String>::new();
+        let run_look = |tracker: &mut LateCheckTracker, now_s: i64, prints: &[Value], captures: &mut Vec<String>| {
+            if !tracker.should_check(now_s) {
+                return;
+            }
+            let done = match late_finished_candidate(prints, &[], "kobra", now_s) {
+                LateCandidate::Capture(t) => {
+                    captures.push(t.print_id);
+                    true
+                }
+                LateCandidate::StillPrinting => false,
+                LateCandidate::Done => true,
+            };
+            tracker.record_result(now_s, done);
+        };
+
+        // Look 1: record is still `printing` -> no capture, stays pending.
+        let still_printing = vec![json!({
+            "id": "kobra-1",
+            "companion": "kobra",
+            "status": "printing",
+            "start": "2026-12-22T09:00:00Z",
+            "file": "benchy.3mf"
+        })];
+        run_look(&mut tracker, t0, &still_printing, &mut captures);
+        assert!(captures.is_empty());
+        assert!(tracker.pending);
+
+        // Look 1b (30s later): throttled to at most once a minute, even if record already closed.
+        let closed = vec![json!({
+            "id": "kobra-1",
+            "companion": "kobra",
+            "status": "completed",
+            "start": "2026-12-22T09:00:00Z",
+            "end": end_iso,
+            "file": "benchy.3mf"
+        })];
+        run_look(&mut tracker, t0 + 30, &closed, &mut captures);
+        assert!(captures.is_empty());
+        assert!(tracker.pending);
+
+        // Look 2 (60s later): record is closed -> captures one picture and clears pending.
+        run_look(&mut tracker, t0 + 60, &closed, &mut captures);
+        assert_eq!(captures, vec!["kobra-1"]);
+        assert!(!tracker.pending);
+
+        // Look 3 (120s later): pending is cleared -> no second picture.
+        run_look(&mut tracker, t0 + 120, &closed, &mut captures);
+        assert_eq!(captures, vec!["kobra-1"]);
     }
 }

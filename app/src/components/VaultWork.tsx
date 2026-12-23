@@ -12,6 +12,7 @@ import { materialOf } from "../supports";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
+import { slicerOpenedToast } from "../homeMonitor.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -328,9 +329,8 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                   }
                   return;
                 }
-                // Nothing to read: close, and say where it went. Warnings keep it open.
-                if (attention.length) return props.onOpened();
-                props.onOpened(`Opened ${fileName} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
+                // Handed off to the slicer: close the print-setup sheet and show a toast.
+                props.onOpened(slicerOpenedToast(slicer, attention));
                 props.onClose();
               }}
             />
@@ -606,13 +606,14 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
   if (!f) return null;
   const rev = isRevision ? a.revisions?.find((r) => r.file === f.path) : undefined;
   const newestOnMain = !!rev && rev.branch === "main" && a.branches?.main === rev.id;
+  const canRename = !inHub && !a.link;
   const printer = f.sliced?.printer;
   const onlyBuild = f.role === "sliced" && !!printer && a.files.filter((x) => x.role === "sliced" && x.sliced?.printer === printer).length === 1;
   const save = async () => {
     setBusy(true);
     setError(null);
     try {
-      const r = await api.vaultFileEdit(a.id, f.path, { label, notes, status, favorite, ...(rename.trim() && rename.trim() !== name ? { rename: rename.trim() } : {}) });
+      const r = await api.vaultFileEdit(a.id, f.path, { label, notes, status, favorite, ...(canRename && rename.trim() && rename.trim() !== name ? { rename: rename.trim() } : {}) });
       props.onSaved(r, "Saved.");
     } catch (e) {
       setError(errText(e));
@@ -648,8 +649,8 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
         <div className="form-grid">
           <label className="field wide">
             <span>File name</span>
-            <input value={rename} onChange={(e) => setRename(e.target.value)} disabled={isRevision || !!a.link} />
-            {(isRevision || a.link) && <span className="from">{isRevision ? "A revision's file name keeps the order. Give it a label instead." : "Linked model: the file stays as it is in your folder."}</span>}
+            <input value={rename} onChange={(e) => setRename(e.target.value)} disabled={!canRename} />
+            {!canRename && <span className="from">{inHub ? "Rename files from the computer that keeps the library." : "Linked model: the file stays as it is in your folder."}</span>}
           </label>
           <label className="field wide"><span>Label</span><input value={label} placeholder="Tall version, 0.12 mm detail…" onChange={(e) => setLabel(e.target.value)} /></label>
           <label className="field">

@@ -1210,13 +1210,110 @@ struct FileEditArgs {
     path: String,
     #[serde(flatten)]
     edit: vault::files::FileEdit,
+    /// Injected by the Hub on remote requests; only the local owner may rename files.
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+fn file_basename(path: &str) -> &str {
+    path.rsplit('/').next().unwrap_or(path)
+}
+
+/// Returns true if any artifact other than `artifact_id` currently has (or previously
+/// had via `renamed_from`) a file matching `name` (by bare filename) or `exact_path`.
+fn other_artifact_claims_file(
+    all_artifacts: &[StoredRecord],
+    artifact_id: &str,
+    match_fn: impl Fn(&str) -> bool,
+) -> bool {
+    all_artifacts.iter().any(|rec| {
+        let Ok(art) = serde_json::from_value::<Artifact>(rec.record.clone()) else {
+            return false;
+        };
+        if art.id == artifact_id {
+            return false;
+        }
+        art.files.iter().any(|f| match_fn(&f.path))
+            || art.revisions.iter().any(|r| {
+                match_fn(&r.file) || r.renamed_from.iter().any(|old| match_fn(old))
+            })
+    })
+}
+
+/// Updates `RecordKind::Print` records whose `file` references `old_path` (or
+/// its bare filename) so print history stays linked after a 3MF rename.
+/// Bare-name matches are updated only when no other artifact has (or had, via
+/// `renamed_from`) a file of that name; ambiguous bare names are left alone.
+fn update_print_log_refs(state: &AppState, artifact_id: &str, old_path: &str, new_path: &str) {
+    let old_name = file_basename(old_path);
+    let new_name = file_basename(new_path);
+    let all_artifacts = artifacts(state).unwrap_or_default();
+    let bare_ambiguous =
+        other_artifact_claims_file(&all_artifacts, artifact_id, |p| file_basename(p) == old_name);
+    let exact_ambiguous = if old_path.contains('/') {
+        other_artifact_claims_file(&all_artifacts, artifact_id, |p| p == old_path)
+    } else {
+        bare_ambiguous
+    };
+    let prints = {
+        let lib = state.library.read().unwrap();
+        let Some(lib) = lib.as_ref() else { return };
+        lib.list_records(RecordKind::Print).map(|(recs, _)| recs).unwrap_or_default()
+    };
+    let mut failed = 0usize;
+    for rec in prints {
+        let Some(cur) = rec.record.get("file").and_then(Value::as_str) else { continue };
+        let updated = if cur == old_path && !exact_ambiguous {
+            Some(new_path.to_string())
+        } else if cur == old_name && !bare_ambiguous {
+            Some(new_name.to_string())
+        } else {
+            None
+        };
+        if let Some(next_file) = updated {
+            let mut v = rec.record.clone();
+            v["file"] = Value::String(next_file);
+            if let Some(o) = v.as_object_mut() {
+                o.remove("updated_at");
+                o.remove("updated_by");
+            }
+            if let Err(e) = save(state, RecordKind::Print, v, Some(&rec)) {
+                failed += 1;
+                let pid = rec.record.get("id").and_then(Value::as_str).unwrap_or(&rec.path);
+                eprintln!("spoolbook: failed to update print log {pid} after rename: {e}");
+            }
+        }
+    }
+    if failed > 0 {
+        eprintln!(
+            "spoolbook: renamed {old_path} -> {new_path}, but {failed} print log record(s) could not be updated"
+        );
+    }
 }
 
 fn file_edit(state: &AppState, a: FileEditArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some()
+        && a.edit
+            .rename
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|s| !s.is_empty())
+    {
+        return Err("Only the computer that keeps the library can rename files.".into());
+    }
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, &a.id)?;
+    let old_idx = art.files.iter().position(|f| f.path == a.path);
     let next = vault::files::edit(&root, &art, &a.path, &a.edit)?;
-    keep(state, &next, Some(&rec))
+    let saved = keep(state, &next, Some(&rec))?;
+    if let Some(idx) = old_idx {
+        if let Some(new_path) = next.files.get(idx).map(|f| f.path.as_str()) {
+            if new_path != a.path {
+                update_print_log_refs(state, &art.id, &a.path, new_path);
+            }
+        }
+    }
+    Ok(saved)
 }
 
 fn file_delete(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
@@ -1408,4 +1505,201 @@ pub async fn vault(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
         return Err(format!("Unknown command: {cmd}"));
     }
     tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use spoolbook_core::library::Library;
+    use spoolbook_core::store::FolderStore;
+
+    fn test_state() -> (tempfile::TempDir, AppState, PathBuf) {
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = AppState::for_test(lib, dir.path().to_path_buf());
+        state.settings.lock().unwrap().library_path = Some(lib_dir.display().to_string());
+        (dir, state, lib_dir)
+    }
+
+    #[test]
+    fn hub_rename_rejected_and_owner_rename_updates_print_log() {
+        let (_dir, state, lib_dir) = test_state();
+        let store_root = lib_dir.join("models");
+        let folder = "personal/other/widget";
+        let model_dir = store_root.join(folder);
+        std::fs::create_dir_all(&model_dir).unwrap();
+        std::fs::write(model_dir.join("widget.3mf"), b"3mf-bytes").unwrap();
+        let (size, sha) = vault::sha_file(&model_dir.join("widget.3mf")).unwrap();
+
+        let art = Artifact {
+            id: "art1".into(),
+            title: "Widget".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "s1".into(),
+            folder: folder.into(),
+            files: vec![vault::FileEntry {
+                path: "widget.3mf".into(),
+                size,
+                sha256: sha.clone(),
+                role: "base".into(),
+                ..Default::default()
+            }],
+            revisions: vec![vault::Revision {
+                id: "r1".into(),
+                branch: "main".into(),
+                parents: vec![],
+                file: "widget.3mf".into(),
+                sha256: sha,
+                created_at: "2026-12-22T00:00:00Z".into(),
+                ..Default::default()
+            }],
+            created_at: "2026-12-22T00:00:00Z".into(),
+            ..Default::default()
+        };
+        keep(&state, &art, None).unwrap();
+
+        // Seed a print log record referencing the old 3MF filename
+        save(
+            &state,
+            RecordKind::Print,
+            json!({
+                "id": "p1",
+                "companion": "printer1",
+                "file": "widget.3mf",
+                "status": "completed",
+                "start": "2026-12-22T10:00:00Z",
+                "end": "2026-12-22T11:00:00Z"
+            }),
+            None,
+        )
+        .unwrap();
+
+        // Hub call (_device present) MUST be rejected when rename is requested
+        let hub_err = dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art1",
+                "path": "widget.3mf",
+                "rename": "widget-new",
+                "_device": { "id": "phone-1", "name": "iPhone", "kind": "phone" }
+            }),
+        )
+        .unwrap_err();
+        assert!(hub_err.contains("Only the computer that keeps the library can rename files"), "err: {hub_err}");
+        assert!(model_dir.join("widget.3mf").is_file());
+
+        // Desktop owner call (no _device) succeeds and updates the print log entry
+        dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art1",
+                "path": "widget.3mf",
+                "rename": "widget-new"
+            }),
+        )
+        .unwrap();
+        assert!(model_dir.join("widget-new.3mf").is_file());
+        let prints = {
+            let lib = state.library.read().unwrap();
+            lib.as_ref().unwrap().list_records(RecordKind::Print).unwrap().0
+        };
+        assert_eq!(prints[0].record.get("file").and_then(Value::as_str), Some("widget-new.3mf"));
+    }
+
+    #[test]
+    fn file_edit_rename_leaves_ambiguous_bare_name_print_unchanged() {
+        let (_dir, state, lib_dir) = test_state();
+        let store_root = lib_dir.join("models");
+
+        for (art_id, folder) in [("art1", "personal/other/model-one"), ("art2", "personal/other/model-two")] {
+            let model_dir = store_root.join(folder);
+            std::fs::create_dir_all(&model_dir).unwrap();
+            std::fs::write(model_dir.join("plate.3mf"), b"fake-3mf").unwrap();
+            let (size, sha) = vault::sha_file(&model_dir.join("plate.3mf")).unwrap();
+            let art = Artifact {
+                id: art_id.into(),
+                title: art_id.into(),
+                ownership: "personal".into(),
+                category: "other".into(),
+                store: "s1".into(),
+                folder: folder.into(),
+                files: vec![vault::FileEntry {
+                    path: "plate.3mf".into(),
+                    size,
+                    sha256: sha.clone(),
+                    role: "base".into(),
+                    ..Default::default()
+                }],
+                revisions: vec![vault::Revision {
+                    id: format!("rev-{art_id}"),
+                    branch: "main".into(),
+                    parents: vec![],
+                    file: "plate.3mf".into(),
+                    sha256: sha,
+                    created_at: "2026-12-22T00:00:00Z".into(),
+                    ..Default::default()
+                }],
+                created_at: "2026-12-22T00:00:00Z".into(),
+                ..Default::default()
+            };
+            keep(&state, &art, None).unwrap();
+        }
+
+        // Seed a print log record with a bare filename shared by both models.
+        save(
+            &state,
+            RecordKind::Print,
+            json!({
+                "id": "p-shared",
+                "companion": "printer1",
+                "file": "plate.3mf",
+                "status": "completed",
+                "start": "2026-12-22T10:00:00Z",
+                "end": "2026-12-22T11:00:00Z"
+            }),
+            None,
+        )
+        .unwrap();
+
+        // Rename art1's plate.3mf -> plate-v2.3mf; art2 still has plate.3mf so the bare-name print stays unchanged.
+        dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art1",
+                "path": "plate.3mf",
+                "rename": "plate-v2"
+            }),
+        )
+        .unwrap();
+        assert!(store_root.join("personal/other/model-one/plate-v2.3mf").is_file());
+        let prints = {
+            let lib = state.library.read().unwrap();
+            lib.as_ref().unwrap().list_records(RecordKind::Print).unwrap().0
+        };
+        assert_eq!(prints[0].record.get("file").and_then(Value::as_str), Some("plate.3mf"));
+
+        // Now rename art2's plate.3mf -> art2-plate.3mf; art1's renamed_from still claims "plate.3mf",
+        // so the ambiguous bare-name print still stays unchanged.
+        dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art2",
+                "path": "plate.3mf",
+                "rename": "art2-plate"
+            }),
+        )
+        .unwrap();
+        let prints = {
+            let lib = state.library.read().unwrap();
+            lib.as_ref().unwrap().list_records(RecordKind::Print).unwrap().0
+        };
+        assert_eq!(prints[0].record.get("file").and_then(Value::as_str), Some("plate.3mf"));
+    }
 }

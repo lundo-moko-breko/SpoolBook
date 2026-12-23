@@ -26,6 +26,7 @@ import { printerCode } from "../printerCode";
 import { buildPrinterReport } from "../reports.pure";
 import { useLoreContext } from "../loreContext";
 import { capabilities, isOnOrder } from "../places.pure";
+import { printerLogSummary } from "../homeMonitor.pure";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -333,14 +334,21 @@ export default function MyPrintersPage(props: { focus?: string }) {
                 const hrs = rep.printHours >= 10 ? `${Math.round(rep.printHours)} h` : `${rep.printHours.toFixed(1)} h`;
                 const okPct = rep.successRate !== null ? `${Math.round(rep.successRate * 100)}% success` : "no prints yet";
                 const upPct = rep.uptimePct !== null ? `${Math.round(rep.uptimePct)}% uptime` : "—";
+                const logSum = printerLogSummary(ws.prints.map((p) => p.record), c.id);
                 return (
                   <div className="printer-report-strip small">
                     <span>
                       <b>Last 30 days:</b> {rep.totalPrints} print{rep.totalPrints === 1 ? "" : "s"} ({okPct}) · {hrs} · {upPct}
+                      {logSum.lastResult ? ` · last: ${logSum.lastResult}` : ""}
                     </span>
-                    <button className="linkish" onClick={() => ws.go("reports", c.id)}>
-                      Full report →
-                    </button>
+                    <span style={{ display: "flex", gap: 12 }}>
+                      <button className="linkish" onClick={() => ws.go("prints", c.id)}>
+                        Print log ({logSum.count30d})
+                      </button>
+                      <button className="linkish" onClick={() => ws.go("reports", c.id)}>
+                        Full report →
+                      </button>
+                    </span>
                   </div>
                 );
               })()}

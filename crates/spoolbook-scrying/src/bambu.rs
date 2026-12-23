@@ -419,6 +419,18 @@ fn bambu_stage(n: i64) -> Option<&'static str> {
     })
 }
 
+fn elapsed_from_start(start_s: Option<f64>, now_s: f64, active: bool) -> Option<f64> {
+    if !active {
+        return None;
+    }
+    let start = start_s?;
+    if start > 0.0 && now_s >= start {
+        Some((now_s - start).floor())
+    } else {
+        None
+    }
+}
+
 /// What a printer's merged report says, in SpoolBook's shape.
 pub fn live_from(report: &Value) -> Live {
     let p = report.get("print").cloned().unwrap_or(Value::Null);
@@ -500,6 +512,11 @@ pub fn live_from(report: &Value) -> Live {
     }
     let light = g("lights_report").and_then(Value::as_array).and_then(|a| a.iter().find(|l| l.get("node").and_then(Value::as_str) == Some("chamber_light"))).and_then(|l| l.get("mode")).and_then(Value::as_str).map(|m| m == "on");
     let stg_cur = num(g("stg_cur")).map(|n| n as i64);
+    let now_s = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0);
+    let elapsed_s = elapsed_from_start(num(g("gcode_start_time")), now_s, state == "printing" || state == "paused");
     Live {
         online: true,
         state: if state == "idle" && raw.is_empty() && p.is_null() { "offline".into() } else { state.into() },
@@ -508,7 +525,7 @@ pub fn live_from(report: &Value) -> Live {
         progress: num(g("mc_percent")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
         layer: num(g("layer_num")).map(|x| x as u32),
         layers: num(g("total_layer_num")).map(|x| x as u32).filter(|x| *x > 0),
-        elapsed_s: None,
+        elapsed_s,
         remaining_s: num(g("mc_remaining_time")).map(|m| m * 60.0).filter(|_| state == "printing" || state == "paused"),
         used_mm: None,
         used_g: None,
@@ -1194,6 +1211,15 @@ mod tests {
         assert_eq!(l.active_slot, Some(0));
         assert_eq!(l.light, Some(true));
         assert!(l.message.is_none());
+    }
+
+    #[test]
+    fn elapsed_from_start_computes_seconds_when_active() {
+        assert_eq!(elapsed_from_start(Some(1000.0), 1425.9, true), Some(425.0));
+        assert_eq!(elapsed_from_start(Some(1000.0), 1425.9, false), None);
+        assert_eq!(elapsed_from_start(Some(0.0), 1425.9, true), None);
+        assert_eq!(elapsed_from_start(Some(2000.0), 1425.9, true), None);
+        assert_eq!(elapsed_from_start(None, 1425.9, true), None);
     }
 
     #[test]
