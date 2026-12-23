@@ -84,7 +84,7 @@ where
         if f.is_dir() {
             continue;
         }
-        let Some(clean) = safe_zip_entry_name(f.name()) else {
+        let Some(clean) = f.name().ok().and_then(|n| safe_zip_entry_name(&n)) else {
             continue;
         };
         if f.enclosed_name().is_none() {

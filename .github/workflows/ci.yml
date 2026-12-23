@@ -7,6 +7,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
+permissions:
+  contents: read
+
 # A newer push to the same pull request stops the run still going for the older one.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -17,13 +20,15 @@ jobs:
     name: Core, CLI and Lore
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Linux packages for BLE scanning
         run: |
           sudo apt-get update
           sudo apt-get install -y libdbus-1-dev pkg-config
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch
       - run: cargo run -q -p spoolbook-cli -- check-lore lore
 
@@ -39,9 +44,11 @@ jobs:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch
 
   ui:
@@ -51,8 +58,10 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm

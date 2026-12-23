@@ -1,21 +1,20 @@
 /** Pure helpers for Vault list view sorting and per-device view/tree preferences. */
 import type { Artifact } from "./types.ts";
+import {
+  filesCountOf,
+  revisionsCountOf,
+  sourceSiteOf,
+  totalSizeOf,
+  type ModelPrintStats,
+  type VaultColumnKey,
+} from "./vaultColumns.pure.ts";
 
 export const VAULT_VIEW_STORAGE_KEY = "spoolbook.vault.viewMode";
 export const VAULT_MODEL_TREE_OPEN_KEY = "spoolbook.vault.modelTreeOpen";
 
 export type VaultViewMode = "grid" | "list";
 
-export type VaultListSortKey =
-  | "title"
-  | "category"
-  | "designer"
-  | "genre"
-  | "scale"
-  | "kind"
-  | "parts"
-  | "added"
-  | "ownership";
+export type VaultListSortKey = VaultColumnKey;
 
 export type SortDir = "asc" | "desc";
 
@@ -24,16 +23,33 @@ export interface VaultListSort {
   dir: SortDir;
 }
 
+export interface VaultListSortExtra {
+  printStats?: ReadonlyMap<string, ModelPrintStats>;
+  readyPrinters?: (a: Artifact) => string;
+  tagLabel?: (t: string) => string;
+}
+
 export const DEFAULT_VAULT_LIST_SORT: VaultListSort = {
   key: "added",
   dir: "desc",
 };
 
+const DESC_FIRST_KEYS: ReadonlySet<VaultListSortKey> = new Set([
+  "added",
+  "updated",
+  "parts",
+  "files",
+  "total_size",
+  "revisions",
+  "times_printed",
+  "last_printed",
+]);
+
 export function toggleVaultListSort(current: VaultListSort, key: VaultListSortKey): VaultListSort {
   if (current.key === key) {
     return { key, dir: current.dir === "asc" ? "desc" : "asc" };
   }
-  const defaultDir: SortDir = key === "added" || key === "parts" ? "desc" : "asc";
+  const defaultDir: SortDir = DESC_FIRST_KEYS.has(key) ? "desc" : "asc";
   return { key, dir: defaultDir };
 }
 
@@ -75,8 +91,10 @@ export function sortVaultList<T extends { record: Artifact }>(
   items: readonly T[],
   sort: VaultListSort,
   categoryLabel: (a: Artifact) => string,
+  extra?: VaultListSortExtra,
 ): T[] {
   const out = [...items];
+  const tagLabel = extra?.tagLabel ?? ((t: string) => t);
   out.sort((left, right) => {
     const a = left.record;
     const b = right.record;
@@ -108,6 +126,58 @@ export function sortVaultList<T extends { record: Artifact }>(
         break;
       case "ownership":
         cmp = compareText(ownershipDisplay(a), ownershipDisplay(b), sort.dir);
+        break;
+      case "universe":
+        cmp = compareText(a.universe ?? "", b.universe ?? "", sort.dir);
+        break;
+      case "tags":
+        cmp = compareText(
+          (a.tags ?? []).map(tagLabel).join(", "),
+          (b.tags ?? []).map(tagLabel).join(", "),
+          sort.dir,
+        );
+        break;
+      case "owner":
+        cmp = compareText(a.owner ?? "", b.owner ?? "", sort.dir);
+        break;
+      case "updated":
+        cmp = compareText(a.updated_at ?? "", b.updated_at ?? "", sort.dir);
+        break;
+      case "files":
+        cmp = compareNumber(filesCountOf(a), filesCountOf(b), sort.dir);
+        break;
+      case "total_size":
+        cmp = compareNumber(totalSizeOf(a), totalSizeOf(b), sort.dir);
+        break;
+      case "revisions":
+        cmp = compareNumber(revisionsCountOf(a), revisionsCountOf(b), sort.dir);
+        break;
+      case "times_printed":
+        cmp = compareNumber(
+          extra?.printStats?.get(a.id)?.count ?? 0,
+          extra?.printStats?.get(b.id)?.count ?? 0,
+          sort.dir,
+        );
+        break;
+      case "last_printed":
+        cmp = compareText(
+          extra?.printStats?.get(a.id)?.lastAt ?? "",
+          extra?.printStats?.get(b.id)?.lastAt ?? "",
+          sort.dir,
+        );
+        break;
+      case "ready_to_print":
+        cmp = compareText(
+          extra?.readyPrinters?.(a) ?? "",
+          extra?.readyPrinters?.(b) ?? "",
+          sort.dir,
+        );
+        break;
+      case "source_site":
+        cmp = compareText(sourceSiteOf(a.source?.url), sourceSiteOf(b.source?.url), sort.dir);
+        break;
+      case "store":
+        cmp = compareText(a.store ?? "", b.store ?? "", sort.dir);
         break;
     }
     if (cmp !== 0) return cmp;

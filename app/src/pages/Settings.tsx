@@ -16,6 +16,7 @@ import HubSettings from "../components/HubSettings";
 import LogForwardingSettings from "../components/LogForwardingSettings";
 import NotificationSettings from "../components/NotificationSettings";
 import OsPermissions from "../components/OsPermissions";
+import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
 import LibraryTab from "./Library";
 import type { DonateStatus, Status } from "../types";
@@ -211,6 +212,7 @@ function GeneralTab() {
           )}
         </div>
 
+        {onComputer && <UpdateSettings />}
         <h2>About</h2>
         <div className="about-card">
           <img src="/art/filament-wizard.webp" alt="A wizard reading a glowing spellbook, with filament spools floating around her" onError={(e) => (e.currentTarget.style.display = "none")} />

@@ -38,7 +38,7 @@ jobs:
             echo "::warning::No LINUX_SIGNING_KEY secret, so the apt repository was not updated. See docs/RELEASING.md."
           fi
       - if: steps.key.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - if: steps.key.outputs.ready == 'true'
         name: Get the released packages
         run: |

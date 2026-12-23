@@ -9,6 +9,8 @@ export interface MarkdownViewProps {
   ws: Workshop;
   artifacts: Artifact[];
   className?: string;
+  /** Show links as plain words, for text that comes from the internet. */
+  noLinks?: boolean;
   /** Allow safe images (`![alt](src)`) — enabled for bundled help guides, off for user notes. */
   allowImages?: boolean;
   /** Handler for relative guide links (`*.md` and `#heading`). Enables guide link parsing when provided. */
@@ -34,11 +36,12 @@ interface RenderCtx {
  * - `@[Label](kind:id)` mentions render as clickable in-app chips (struck-through if missing).
  */
 export default function MarkdownView(props: MarkdownViewProps) {
-  const { source, ws, artifacts, className, allowImages = false, onOpenGuide, headingIdPrefix = "" } = props;
-  const blocks = parseMarkdownBlocks(source ?? "", {
+  const { source, ws, artifacts, className, noLinks = false, allowImages = false, onOpenGuide, headingIdPrefix = "" } = props;
+  const parsed = parseMarkdownBlocks(source ?? "", {
     allowImages,
     allowGuideLinks: !!onOpenGuide,
   });
+  const blocks = noLinks ? parsed.map(withoutLinks) : parsed;
 
   if (blocks.length === 0) {
     return <div className={`md-view muted small ${className ?? ""}`.trim()}>Nothing written yet.</div>;
@@ -50,6 +53,21 @@ export default function MarkdownView(props: MarkdownViewProps) {
       {blocks.map((block, idx) => renderBlock(block, idx, ctx))}
     </div>
   );
+}
+
+/** The same block with links and @-tags as the words they show. */
+function withoutLinks(b: MarkdownBlock): MarkdownBlock {
+  const words = (tokens: InlineToken[]): InlineToken[] =>
+    tokens.map((t) => {
+      if (t.type === "link" || t.type === "guide_link" || t.type === "mention") return { type: "text", text: t.label };
+      if (t.type === "strong" || t.type === "em") return { ...t, children: words(t.children) };
+      return t;
+    });
+  if (b.type === "heading" || b.type === "paragraph") return { ...b, inlines: words(b.inlines) };
+  if (b.type === "ul" || b.type === "ol") return { ...b, items: b.items.map(words) };
+  if (b.type === "table") return { ...b, headers: b.headers.map(words), rows: b.rows.map((r) => r.map(words)) };
+  if (b.type === "blockquote") return { ...b, blocks: b.blocks.map(withoutLinks) };
+  return b;
 }
 
 function renderBlock(block: MarkdownBlock, key: number, ctx: RenderCtx): ReactNode {
