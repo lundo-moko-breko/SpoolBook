@@ -102,7 +102,7 @@ build() {
   say "Building $BRANCH at $commit"
   out="$SRC/target/universal-apple-darwin/release/bundle"
   rm -rf "$out"
-  (cd app && npm ci --no-audit --no-fund) || return 1
+  (cd app && npm ci --include=dev --no-audit --no-fund) || return 1
   (unset RELEASE_TAG CARGO_TARGET_DIR; TARGET=universal-apple-darwin scripts/release-mac.sh) || return 1
 
   dmg=$(ls -t "$out"/dmg/*.dmg | head -1)
