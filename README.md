@@ -43,6 +43,25 @@ SpoolBook keeps track of your 3D printing: every spool you own, where it is, wha
 
 Download the latest preview from [Releases](https://github.com/lundo-moko-breko/SpoolBook/releases): a `.dmg` for Mac (Apple silicon and Intel), an installer for Windows, and an AppImage or `.deb` for Linux. Previews are early builds, so back up your library folder. You can also build it from source (below). The [getting started guide](docs/guide/getting-started.md) walks through the first library, filaments and spools.
 
+### Debian and Ubuntu: install with apt
+
+On 64-bit Intel or AMD computers with Debian 12, Ubuntu 22.04 or newer (and distros based on them), add the SpoolBook repository once:
+
+```sh
+sudo wget -O /etc/apt/keyrings/spoolbook.asc https://spoolbook.net/linux/apt/spoolbook.asc
+sudo wget -O /etc/apt/sources.list.d/spoolbook.sources https://spoolbook.net/linux/apt/spoolbook.sources
+sudo apt update && sudo apt install spool-book
+```
+
+New releases then arrive with your normal updates (`sudo apt update && sudo apt upgrade`). Already installed the `.deb` by hand? The same commands switch it to apt and keep your settings.
+
+To remove SpoolBook and the repository:
+
+```sh
+sudo apt remove spool-book
+sudo rm /etc/apt/sources.list.d/spoolbook.sources /etc/apt/keyrings/spoolbook.asc
+```
+
 More guides:
 
 - [Phone and the Hub](docs/guide/phone-and-hub.md)

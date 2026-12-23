@@ -98,3 +98,12 @@ jobs:
             - **Linux**: the `.AppImage` (make it executable, then run it) or the `.deb`.
 
             The iPhone app is not available as a download yet.
+
+  linux-repo:
+    name: apt repository
+    needs: build
+    permissions:
+      contents: write
+    uses: ./.github/workflows/linux-repo.yml
+    secrets:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}

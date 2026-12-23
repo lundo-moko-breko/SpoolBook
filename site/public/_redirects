@@ -1,2 +1,5 @@
 /donate https://ko-fi.com/lundo 302
 /donate/ https://ko-fi.com/lundo 302
+
+# The apt repository: the index is on the release named "apt", packages on theirs.
+/linux/* https://github.com/lundo-moko-breko/SpoolBook/releases/download/:splat 302
