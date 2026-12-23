@@ -73,10 +73,7 @@ fn want_project_entry(name: &str) -> bool {
 
 fn normalize_hex_color(raw: &str) -> Option<String> {
     let s = raw.trim().trim_start_matches('#');
-    if s.len() < 6 {
-        return None;
-    }
-    let hex = &s[..6];
+    let hex = s.get(..6)?;
     if hex.chars().all(|c| c.is_ascii_hexdigit()) {
         Some(format!("#{}", hex.to_ascii_uppercase()))
     } else {

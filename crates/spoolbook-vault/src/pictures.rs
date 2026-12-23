@@ -149,7 +149,8 @@ pub fn decode_entities(s: &str) -> String {
     while let Some(i) = rest.find('&') {
         out.push_str(&rest[..i]);
         let tail = &rest[i..];
-        let semi = tail[..tail.len().min(12)].find(';');
+        // Look at bytes: a cut at a fixed length can land inside an emoji.
+        let semi = tail.bytes().take(12).position(|b| b == b';');
         let decoded = semi.and_then(|j| {
             let name = &tail[1..j];
             let c = match name {
@@ -514,6 +515,8 @@ mod tests {
         assert_eq!(plain_text(&unescape(twice), 1000), "A 7\" scale.\nParts list\n• Board (https://w.com/x) one\n• Reader");
         assert_eq!(decode_entities("a &#34;b&#x27; &bogus; &"), "a \"b' &bogus; &");
         assert_eq!(plain_text("abcdef", 3), "abc…");
+        // An emoji 12 bytes after a bare "&" (a MakerWorld model that couldn't be imported).
+        assert_eq!(decode_entities("& links: 🌐 site &amp; more"), "& links: 🌐 site & more");
         let t = r#"<model><metadata name="Title">Swing &amp; Bin</metadata><metadata name="Designer">Lundo</metadata><metadata name="License"/></model>"#;
         assert_eq!(metadata(t, "Title").as_deref(), Some("Swing & Bin"));
         assert_eq!(metadata(t, "License"), None);
