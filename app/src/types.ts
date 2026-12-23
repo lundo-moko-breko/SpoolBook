@@ -2482,3 +2482,27 @@ export interface DonateStatus {
   donated_at?: string;
   use_days: string[];
 }
+
+/** A newer SpoolBook, and what changed in it (Markdown). */
+export interface NewVersion {
+  version: string;
+  notes: string;
+  date: string | null;
+}
+
+/** This computer's SpoolBook version, and whether there is a newer one. */
+export interface UpdateStatus {
+  current: string;
+  /** itself: installs new versions. package: a Linux package. manual: download it yourself. */
+  way: "itself" | "package" | "manual";
+  /** A Linux package with SpoolBook's apt repository set up. */
+  apt: boolean;
+  auto: boolean;
+  last_checked: string | null;
+  phase: "idle" | "checking" | "downloading" | "installing";
+  available: NewVersion | null;
+  skipped: boolean;
+  downloaded: number;
+  total: number | null;
+  error: string | null;
+}

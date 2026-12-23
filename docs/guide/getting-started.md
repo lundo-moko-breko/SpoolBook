@@ -39,6 +39,10 @@ On **Locations**, set up your places, nested as deep as you like: Site › Room 
 
 SpoolBook tells you when an open spool has been out of dry storage longer than usual for its material.
 
+## 5. Keep it up to date
+
+A button appears in the sidebar when a new version is out. It shows what changed, and **Update and restart** installs it. SpoolBook won't update in the middle of a print. The daily check can be turned off in **Settings › General**. If you installed with apt, SpoolBook tells you, and apt updates it.
+
 ## Next
 
 - [Phone and the Hub](phone-and-hub.md): scan and move spools from your phone

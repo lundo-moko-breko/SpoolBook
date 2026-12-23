@@ -39,9 +39,22 @@ Apple signing key never leaves it. Nothing secret goes in this repository.
    ```
 
    This builds one app for Apple silicon and Intel, signs and notarizes it (see
-   below), and uploads the DMG to the release with `gh release upload`.
+   below), and uploads the DMG, and the same app packed for the updater, to the
+   release.
 4. **Check the release page**: every download is there, and the notes read
-   right. Edit the notes on GitHub to list what changed.
+   right. Edit the notes on GitHub to list what changed. Keep the changes above the
+   **Downloads** line: people see everything above it inside SpoolBook.
+5. **Offer it to everyone who has SpoolBook**, from the same Mac:
+
+   ```sh
+   git checkout v0.2.0 && (cd app && npm ci --include=dev)
+   scripts/publish-update.sh v0.2.0
+   git checkout main
+   ```
+
+   This checks where every file came from, signs them with the update key and
+   publishes the list the app reads. Until then nobody is offered the release.
+   See [UPDATES.md](UPDATES.md), also for the key and its backup.
 
 The Mac signature carries the name on the Developer ID certificate. Windows
 builds are unsigned for now, so SmartScreen warns on first run; the release

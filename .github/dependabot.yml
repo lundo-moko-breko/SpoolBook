@@ -1,0 +1,13 @@
+# The workflows name each action by its exact commit, so a hijacked tag can't reach
+# our builds. This proposes newer commits once a month, a week after they come out.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

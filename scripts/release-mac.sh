@@ -54,6 +54,12 @@ echo "Done: $DMG"
 
 if [ -n "${RELEASE_TAG:-}" ]; then
   echo "Uploading to the $RELEASE_TAG release…"
-  gh release upload "$RELEASE_TAG" "$DMG" --clobber
+  # The same app, packed the way SpoolBook's updater takes it. Packed here, after
+  # stapling, so the copy inside carries Apple's ticket too.
+  ARCH="${TARGET:-$(rustc -vV | sed -n 's/^host: //p')}"
+  PACKED="$OUT/macos/SpoolBook_${VERSION}_${ARCH%%-*}.app.tar.gz"
+  COPYFILE_DISABLE=1 tar -czf "$PACKED" -C "$(dirname "$APP")" "$(basename "$APP")"
+  gh release upload "$RELEASE_TAG" "$DMG" "$PACKED" --clobber
+  echo "Once the release page is complete: scripts/publish-update.sh $RELEASE_TAG"
   echo "Uploaded. Check the release page: gh release view $RELEASE_TAG --web"
 fi
