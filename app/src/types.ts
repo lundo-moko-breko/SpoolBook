@@ -450,6 +450,8 @@ export interface Companion {
   slicers?: { preferred?: string; off?: string[]; /** Per slicer: the name of the printer preset made in that slicer (with its connection) projects should open with. "" = the slicer's own. */ connection?: Record<string, string> };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
+  /** What SpoolBook does when a slicer sends with Print (default "ask": open Start print sheet; "auto": start right away when everything matches). */
+  slicer_print_mode?: "ask" | "auto";
   /** Starred: shown first where you pick a printer. */
   favorite?: boolean;
   notes?: string;
@@ -1192,7 +1194,7 @@ export interface SlicedFilament {
 /** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
 export interface QueueChoices {
   /** The start command's arguments, without the file (it's the queued one). */
-  args: { map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
+  args: { map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; print_id?: string; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
   /** The job name and the print record's plan, for taking filament off the spools afterwards. */
   name: string;
   plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
@@ -1253,6 +1255,15 @@ export interface CameraHealth {
 }
 
 export type PlateState = "no_empty_picture" | "waiting" | "objects" | "clear" | "unsure";
+
+/** Read-only watching summary for one printer, safe for slicer bridge pages. */
+export interface PrinterWatchInfo {
+  watching_on: boolean;
+  printer_watch_on: boolean;
+  timelapse_default: boolean;
+  has_camera: boolean;
+  has_light: boolean;
+}
 
 export interface PlateWatch {
   state: PlateState;

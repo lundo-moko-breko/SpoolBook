@@ -3,7 +3,7 @@ import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
-import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob } from "../types";
+import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob, SlotMap } from "../types";
 import TimelapsePlayer from "../components/TimelapsePlayer";
 import { useWorkshop, type Workshop } from "../workshop";
 import SpoolDetail from "../components/SpoolDetail";
@@ -18,7 +18,9 @@ import { MaintenanceDueChip } from "../components/lore/Maintenance";
 import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
 import StartPrint from "../components/StartPrint";
-import { recordStart } from "../printRuns";
+import { makePrintId, recordStart, type RunSlot } from "../printRuns";
+import { fitOf } from "../printFit";
+import { autoMapFilaments, evaluateSlicerPrint, nextPrintButtonLabel, queueStatusLabel, usableSlotsFor } from "../slicerPrint";
 import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
@@ -594,9 +596,92 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   // slicer's Device tab (openSent) the Start print card opens for a newly sent file.
   const [queue, setQueue] = useState<QueuedJob[]>([]);
   const [queueOpen, setQueueOpen] = useState<QueuedJob | null>(null);
+  const [queueOpenReason, setQueueOpenReason] = useState<string | undefined>(undefined);
+  const [queueOpenFocus, setQueueOpenFocus] = useState(false);
   const [queueBusy, setQueueBusy] = useState(false);
   const queueSeen = useRef<Set<string> | null>(null);
   const canPrint = l.control === "anycubic" || l.control === "bambu";
+  const usable = usableSlotsFor(l);
+  const maint = underMaintenance(entry.id, ws.tickets);
+  const downTicket = ws.tickets.find((t) => t.record.companion === entry.id && t.record.status === "open" && t.record.down)?.record;
+  const maintTip = `This printer is under maintenance${downTicket ? ` (ticket: ${downTicket.title})` : ""}. Resolve the ticket or untick 'down' first.`;
+  const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
+  const [jobBusy, setJobBusy] = useState(false);
+  const [jobNote, setJobNote] = useState<string | null>(null);
+  const [tlSkipped, setTlSkipped] = useState<string | null>(null);
+  const autoStartQueued = async (job: QueuedJob, mapped: Record<number, number>) => {
+    const { spoolIn } = slotSpools(ws, printer, l);
+    const sm: SlotMap[] = [];
+    const plan: RunSlot[] = [];
+    for (const f of job.file.filaments) {
+      const slot = usable.find((s) => s.index === mapped[f.index]);
+      if (!slot || slot.status !== "loaded") {
+        setQueueOpen(job);
+        setQueueOpenReason(`Slot ${f.index + 1} is empty`);
+        setQueueOpenFocus(false);
+        return;
+      }
+      const sp = spoolIn(slot);
+      sm.push({
+        paint_index: f.index,
+        slot: slot.index,
+        paint_color: f.color || slot.color || "#808080",
+        slot_color: slot.color || f.color || "#808080",
+        material: f.material || slot.material || "PLA",
+      });
+      plan.push({
+        index: f.index,
+        slot: slot.index,
+        ...(sp ? { spool: sp.record.id } : {}),
+        ...(f.material ? { material: f.material } : {}),
+        ...(f.color ? { color: f.color } : {}),
+        ...(f.grams !== undefined ? { planned_g: f.grams } : {}),
+        ...(f.meters !== undefined ? { planned_m: f.meters } : {}),
+      });
+    }
+    let savedOpts: { timelapse?: boolean; spoolbookTimelapse?: boolean; ai?: boolean; level?: boolean; resonance?: boolean; flow?: boolean } = {};
+    try {
+      savedOpts = JSON.parse(localStorage.getItem(`spoolbook.print.opts.${entry.id}`) ?? "{}");
+    } catch {
+      savedOpts = {};
+    }
+    const watchInfo = await api.printerWatchInfo(entry.id).catch(() => null);
+    const wantSbTl = l.camera ? (savedOpts.spoolbookTimelapse ?? !!watchInfo?.timelapse_default) : false;
+    const name = job.file.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, "");
+    const startIso = new Date().toISOString();
+    const printId = makePrintId(printer.id, startIso);
+    setQueueBusy(true);
+    setJobNote(null);
+    try {
+      await api.queueStart({
+        id: entry.id,
+        job: job.job,
+        map: sm,
+        timelapse: (l.control === "bambu" || l.control === "anycubic") ? !!savedOpts.timelapse : false,
+        ...(l.camera ? { spoolbook_timelapse: wantSbTl } : {}),
+        print_id: printId,
+        ai_detect: !!savedOpts.ai,
+        auto_leveling: savedOpts.level ?? true,
+        vibration_compensation: !!savedOpts.resonance,
+        flow_calibration: !!savedOpts.flow,
+        name,
+      });
+      const skipReason = wantSbTl && watchInfo
+        ? (!watchInfo.has_camera ? "This printer has no camera" : !watchInfo.watching_on ? "Camera watching is off" : !watchInfo.printer_watch_on ? "Camera watching is off for this printer" : undefined)
+        : undefined;
+      setTlSkipped(skipReason ?? null);
+      await recordStart(printer.id, name, plan, job.file.total_g, undefined, { id: printId, start: startIso, timelapse_skipped: skipReason }).catch(() => {});
+      setJobNote(`Started ${name}.`);
+    } catch (e) {
+      const msg = String(e).replace(/^Error: /, "");
+      setQueueOpen(job);
+      setQueueOpenReason(msg);
+      setQueueOpenFocus(false);
+    } finally {
+      setQueueBusy(false);
+      loadQueue();
+    }
+  };
   const loadQueue = async () => {
     const q = await api.printerQueue(entry.id).catch(() => null);
     if (!q) return;
@@ -604,13 +689,25 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     const before = queueSeen.current;
     queueSeen.current = new Set(q.map((j) => j.job));
     const fresh = before ? q.find((j) => !before.has(j.job) && !j.choices) : undefined;
-    if (fresh && props.openSent) setQueueOpen(fresh);
+    if (fresh && props.openSent) {
+      const decision = evaluateSlicerPrint({
+        job: fresh,
+        live: l,
+        printer,
+        mode: printer.slicer_print_mode ?? "ask",
+        maint,
+      });
+      if (decision.action === "auto_start") {
+        void autoStartQueued(fresh, decision.map);
+      } else {
+        setQueueOpen(fresh);
+        setQueueOpenReason(decision.reason);
+        setQueueOpenFocus(decision.focusStart);
+      }
+    }
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
-  const maint = underMaintenance(entry.id, ws.tickets);
-  const downTicket = ws.tickets.find((t) => t.record.companion === entry.id && t.record.status === "open" && t.record.down)?.record;
-  const maintTip = `This printer is under maintenance${downTicket ? ` (ticket: ${downTicket.title})` : ""}. Resolve the ticket or untick 'down' first.`;
-  /** "Plate cleared, start next": starts the first queued file with its saved choices, if its slots are still loaded. */
+  /** "Plate cleared, start next" / "Start next": starts the first queued file when slots match. */
   const startNext = async () => {
     if (maint) return;
     const next = queue[0];
@@ -619,16 +716,32 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     const missing = c?.args.map.filter((m) => !l.slots.some((s) => s.index === m.slot && s.status === "loaded")) ?? [];
     acknowledgeEnded(entry.id);
     setCleared(true);
-    if (!c || missing.length) {
-      // Nothing chosen yet, or a slot it needs is empty now: check it on the card.
+    if (!c) {
+      const mapped = autoMapFilaments(next.file.filaments, usable);
+      const fit = fitOf(next.file, printer);
+      if (mapped.exact && fit.ok && l.online) {
+        await autoStartQueued(next, mapped.map);
+        return;
+      }
       setQueueOpen(next);
+      setQueueOpenReason(fit.ok ? mapped.reason : fit.text);
+      setQueueOpenFocus(false);
+      return;
+    }
+    if (missing.length) {
+      // A slot it needs is empty now: check it on the card.
+      setQueueOpen(next);
+      setQueueOpenReason(`Slot ${missing[0].slot + 1} is empty`);
+      setQueueOpenFocus(false);
       return;
     }
     setQueueBusy(true);
     setJobNote(null);
     try {
-      await api.queueStart({ id: entry.id, job: next.job, ...c.args });
-      await recordStart(printer.id, c.name, c.plan, c.total_g).catch(() => {});
+      const startIso = new Date().toISOString();
+      const printId = makePrintId(printer.id, startIso);
+      await api.queueStart({ id: entry.id, job: next.job, ...c.args, print_id: printId });
+      await recordStart(printer.id, c.name, c.plan, c.total_g, undefined, { id: printId, start: startIso }).catch(() => {});
       setJobNote(`Started ${c.name}.`);
     } catch (e) {
       setJobNote(String(e).replace(/^Error: /, ""));
@@ -637,9 +750,6 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       loadQueue();
     }
   };
-  const [ask, setAsk] = useState<"pause" | "resume" | "stop" | null>(null);
-  const [jobBusy, setJobBusy] = useState(false);
-  const [jobNote, setJobNote] = useState<string | null>(null);
   const [tl, setTl] = useState<LiveTimelapseStatus | null>(null);
   const [tlThumb, setTlThumb] = useState<string | null>(null);
   const [tlBusy, setTlBusy] = useState(false);
@@ -655,6 +765,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       setTl(null);
       setTlThumb(null);
       setTlError(null);
+      setTlSkipped(null);
       setTlPlayerOpen(false);
     }
   }, [busy, entry.id]);
@@ -929,7 +1040,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                   )}
                   <div className="mon-tl-info">
                     <div><b>Timelapse:</b> {statusText}</div>
-                    {!isRec && !tl.can_start && tl.cannot_start_reason && (
+                    {!isRec && tlSkipped && <div className="muted">Timelapse skipped: {tlSkipped}</div>}
+                    {!isRec && !tlSkipped && !tl.can_start && tl.cannot_start_reason && (
                       <div className="muted">{tl.cannot_start_reason}</div>
                     )}
                     {tlError && <div className="bad-text">{tlError}</div>}
@@ -1159,22 +1271,29 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                     className="btn small-btn primary"
                     disabled={queueBusy || maint}
                     onClick={startNext}
-                    title={maint ? maintTip : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                    title={maint ? maintTip : l.plate_watch?.state === "clear" ? "Plate check says the plate is clear. Starts the first queued file." : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
                   >
-                    {queueBusy ? "Starting…" : l.state === "complete" || l.state === "cancelled" ? "Plate cleared, start next" : queue[0].choices ? "Start next" : "Set up next…"}
+                    {nextPrintButtonLabel({
+                      queueBusy,
+                      state: l.state,
+                      plateWatchState: l.plate_watch?.state,
+                      hasReadyNext: queueStatusLabel(queue[0], usable) === "ready",
+                    })}
                   </button>
                 </>
               )}
             </div>
-            {queue.map((j, i) => (
+            {queue.map((j, i) => {
+              const qStatus = queueStatusLabel(j, usable);
+              return (
               <div key={j.job} className="mon-queue-row">
                 <span className="mon-queue-n">{i + 1}</span>
                 <span className="mon-queue-name" title={j.file.name}>{(j.choices?.name || j.file.name).replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, "")}</span>
-                <span className="small muted">{[j.from?.replace(/ → .*$/, ""), j.choices ? "ready" : "needs slots"].filter(Boolean).join(" · ")}</span>
-                <button className="btn small-btn" onClick={() => setQueueOpen(j)}>{j.choices ? "Edit" : "Set up"}…</button>
+                <span className="small muted">{[j.from?.replace(/ → .*$/, ""), qStatus].filter(Boolean).join(" · ")}</span>
+                <button className="btn small-btn" onClick={() => { setQueueOpen(j); setQueueOpenReason(undefined); setQueueOpenFocus(false); }}>{j.choices ? "Edit" : "Set up"}…</button>
                 <button className="btn small-btn" disabled={queueBusy} onClick={async () => { await api.queueRemove(entry.id, j.job).catch(() => {}); loadQueue(); }} title="Take it out of the queue">Remove</button>
               </div>
-            ))}
+            );})}
           </div>
         )}
         {l.online && (
@@ -1211,7 +1330,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {starting && <StartPrint onMonitor entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
         {queueOpen && (
-          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} onClose={() => { setQueueOpen(null); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
+          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} autoReason={queueOpenReason} focusStart={queueOpenFocus} onClose={() => { setQueueOpen(null); setQueueOpenReason(undefined); setQueueOpenFocus(false); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
         )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}

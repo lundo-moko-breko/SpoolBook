@@ -54,10 +54,22 @@ export interface SpoolUse {
 
 export const isRun = (r: PrintRecord): r is PrintRecord & RunFields => r.source === "spoolbook" && Array.isArray((r as { plan?: unknown }).plan);
 
+/** Builds a deterministic Print record id before starting so timelapse requests can link to it. */
+export function makePrintId(companion: string, startIso = new Date().toISOString()): string {
+  return slugify(`${companion}-${startIso.replace(/[:.]/g, "-")}`);
+}
+
 /** Saves the record of a print just started. */
-export async function recordStart(companion: string, file: string, plan: RunSlot[], planned_g?: number, start_warning?: string): Promise<string> {
-  const start = new Date().toISOString();
-  const id = slugify(`${companion}-${start.replace(/[:.]/g, "-")}`);
+export async function recordStart(
+  companion: string,
+  file: string,
+  plan: RunSlot[],
+  planned_g?: number,
+  start_warning?: string,
+  opts?: { id?: string; start?: string; timelapse_skipped?: string },
+): Promise<string> {
+  const start = opts?.start ?? new Date().toISOString();
+  const id = opts?.id ?? makePrintId(companion, start);
   const rec: PrintRecord & RunFields = {
     id,
     companion,
@@ -68,6 +80,7 @@ export async function recordStart(companion: string, file: string, plan: RunSlot
     plan,
     ...(planned_g ? { planned_g: Math.round(planned_g * 10) / 10 } : {}),
     ...(start_warning ? { start_warning } : {}),
+    ...(opts?.timelapse_skipped ? { timelapse_skipped: opts.timelapse_skipped } : {}),
   };
   await api.saveRecord("print", rec);
   return id;

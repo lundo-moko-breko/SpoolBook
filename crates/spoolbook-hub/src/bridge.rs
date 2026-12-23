@@ -56,6 +56,7 @@ pub const SLICER_ALLOWED: &[&str] = &[
     "printer_queue_start",
     "printer_queue_save",
     "printer_queue_remove",
+    "printer_watch_info",
     // Keeping a file it sent in the Vault model it came from.
     "vault_sliced_match",
     "vault_sliced_keep",
@@ -629,6 +630,9 @@ mod tests {
         assert!(slicer_may(&d, "save_record", &json!({"kind": "spool", "record": {}})).is_err());
         assert!(slicer_may(&d, "delete_record", &json!({})).is_err());
         assert!(slicer_may(&d, "printers_live", &Value::Null).is_ok());
+        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "lil-panda"})).is_ok());
+        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "big-max"})).is_err());
+        assert!(slicer_may(&d, "watch_status", &Value::Null).is_err());
     }
 
     #[test]

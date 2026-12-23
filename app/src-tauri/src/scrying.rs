@@ -941,6 +941,9 @@ pub struct StartArgs {
     /// Record a SpoolBook timelapse for this job (written to `watching/jobs/<printer>.json`).
     #[serde(default)]
     pub spoolbook_timelapse: Option<bool>,
+    /// Pre-assigned Print record id so the timelapse sidecar links to the print record.
+    #[serde(default)]
+    pub print_id: Option<String>,
 }
 
 /// Refuses a file sliced for another printer model, and (unless you said so)
@@ -1036,6 +1039,35 @@ pub(crate) fn is_post_send_start_error(err: &str) -> bool {
     is_timeout && !is_pre_send
 }
 
+/// Decides whether to write `watching/jobs/<printer>.json` or note a skipped timelapse.
+/// SpoolBook decides here (never the slicer) based on whether camera watching is on for `id`.
+pub(crate) fn record_start_timelapse_intent(
+    state: &AppState,
+    id: &str,
+    want: Option<bool>,
+    file: Option<String>,
+    print_id: Option<String>,
+) {
+    match want {
+        Some(true) => {
+            if let Some(reason) = crate::watching::timelapse_skip_reason(state, id) {
+                crate::watching::clear_job_timelapse_request(state, id);
+                crate::watching::note_timelapse_skipped(id, print_id.as_deref(), reason);
+            } else {
+                crate::watching::clear_timelapse_skipped(id);
+                crate::watching::write_job_timelapse_request(state, id, true, file, print_id);
+            }
+        }
+        Some(false) => {
+            crate::watching::clear_timelapse_skipped(id);
+            crate::watching::write_job_timelapse_request(state, id, false, file, print_id);
+        }
+        None => {
+            crate::watching::clear_timelapse_skipped(id);
+        }
+    }
+}
+
 /// Clears `watching/jobs/<printer>.json` only on pre-send start failures.
 /// Post-send errors keep the request so the watcher still records the timelapse if the print starts.
 pub(crate) fn finalize_start_timelapse_request(state: &AppState, id: &str, want: Option<bool>, res: &CmdResult<bool>) {
@@ -1045,6 +1077,7 @@ pub(crate) fn finalize_start_timelapse_request(state: &AppState, id: &str, want:
     if let Err(e) = res {
         if !is_post_send_start_error(e) {
             crate::watching::clear_job_timelapse_request(state, id);
+            crate::watching::clear_timelapse_skipped(id);
         }
     }
 }
@@ -1061,9 +1094,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let c = match control(state, &a.id)? {
         Control::Lan(c, host) => (c, host),
         Control::Bambu(c, t) => {
-            if let Some(want) = a.spoolbook_timelapse {
-                crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
-            }
+            record_start_timelapse_intent(state, &a.id, a.spoolbook_timelapse, Some(name.clone()), a.print_id.clone());
             let res = bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1));
             finalize_start_timelapse_request(state, &a.id, a.spoolbook_timelapse, &res);
             return res;
@@ -1083,9 +1114,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let size = bytes.len() as u64;
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
     let w = lan_watch(&mut c.lock().unwrap(), &host);
-    if let Some(want) = a.spoolbook_timelapse {
-        crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
-    }
+    record_start_timelapse_intent(state, &a.id, a.spoolbook_timelapse, Some(name.clone()), a.print_id.clone());
     let start_res = anycubic::start(&w, &url, &md5, size, &name, &a.map, &a.opts);
     let calibration_taken = match start_res {
         Ok(v) => v,
@@ -1468,6 +1497,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
         "printer_plate_watch" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(crate::watching::plate_watch_now(&a.id)))),
+        "printer_watch_info" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::watching::printer_watch_info_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
@@ -1615,7 +1645,7 @@ mod tests {
         let path = crate::watching::job_request_path("bambu-a1");
 
         // 1. Post-send confirmation timeout keeps the timelapse request.
-        crate::watching::write_job_timelapse_request(&state, "bambu-a1", true, Some("benchy.gcode.3mf".into()));
+        crate::watching::write_job_timelapse_request(&state, "bambu-a1", true, Some("benchy.gcode.3mf".into()), None);
         let post_err: crate::CmdResult<bool> = Err("The file is on the printer, but it didn't start the print: timed out.".into());
         super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &post_err);
         assert!(
@@ -1674,5 +1704,74 @@ mod tests {
             "light command should finish well before the 600 ms op finishes"
         );
         slow_handle.join().unwrap();
+    }
+
+    #[test]
+    fn record_start_timelapse_intent_decides_from_watch_state() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let job_path = crate::watching::job_request_path("slicer-p1");
+
+        // Watching is off by default: requesting timelapse does NOT write want_timelapse: true,
+        // and records timelapse_skipped for the print record.
+        super::record_start_timelapse_intent(
+            &state,
+            "slicer-p1",
+            Some(true),
+            Some("benchy.gcode.3mf".into()),
+            Some("prn-off".into()),
+        );
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&job_path).unwrap().is_none(),
+            "must not write want_timelapse job request when watching is off"
+        );
+        let mut rec = serde_json::json!({ "id": "prn-off", "companion": "slicer-p1" });
+        crate::watching::apply_timelapse_skipped(&mut rec);
+        assert_eq!(
+            rec.get("timelapse_skipped").and_then(serde_json::Value::as_str),
+            Some("Camera watching is off")
+        );
+
+        // Turn watching on: requesting timelapse writes watching/jobs/<printer>.json with print_id.
+        state
+            .library
+            .read()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .save_record(
+                spoolbook_core::library::RecordKind::Setting,
+                serde_json::json!({ "id": "camera-watch", "on": true }),
+                None,
+                None,
+                "test-device",
+            )
+            .unwrap();
+        super::record_start_timelapse_intent(
+            &state,
+            "slicer-p1",
+            Some(true),
+            Some("benchy.gcode.3mf".into()),
+            Some("prn-on".into()),
+        );
+        let raw = state
+            .library
+            .read()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .store()
+            .read(&job_path)
+            .unwrap()
+            .expect("job request should be written when watching is on");
+        let parsed: serde_json::Value = serde_json::from_slice(&raw).unwrap();
+        assert_eq!(parsed.get("want_timelapse").and_then(serde_json::Value::as_bool), Some(true));
+        assert_eq!(parsed.get("print_id").and_then(serde_json::Value::as_str), Some("prn-on"));
     }
 }

@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ExportJobStatus, ExportOptions, ForwardDestination, ForwardDestStatus, KeepAwake, LiveTimelapseStatus, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, PermissionGroup, PlateCheckResult, PrintPicture, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { ExportJobStatus, ExportOptions, ForwardDestination, ForwardDestStatus, KeepAwake, LiveTimelapseStatus, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, PermissionGroup, PlateCheckResult, PrintPicture, PrinterWatchInfo, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1381,7 +1381,7 @@ export const api = {
     };
   },
   /** Hands the file to the printer and starts it with the chosen slots (desktop). */
-  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
+  async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; print_id?: string; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
     if (remote && !inHub) return call("printer_print_start", { args });
     if (inHub) throw new Error("Start prints from the computer running the Hub for now.");
     return true;
@@ -1399,6 +1399,10 @@ export const api = {
   async plateWatch(id: string): Promise<PlateWatch | null> {
     if (remote) return call("printer_plate_watch", { id });
     return null;
+  },
+  async printerWatchInfo(id: string): Promise<PrinterWatchInfo> {
+    if (remote) return call("printer_watch_info", { id });
+    return { watching_on: false, printer_watch_on: false, timelapse_default: false, has_camera: true, has_light: true };
   },
   async printerThumbnail(id: string): Promise<string | null> {
     if (remote) return call("printer_thumbnail", { id });

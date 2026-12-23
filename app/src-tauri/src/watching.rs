@@ -1959,6 +1959,88 @@ pub fn printer_plate_watch(app: tauri::AppHandle, id: String) -> Option<PlateWat
     plate_watch_now(&id)
 }
 
+/// Read-only watching summary for a single printer (safe for slicer bridge pages).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PrinterWatchInfo {
+    pub watching_on: bool,
+    pub printer_watch_on: bool,
+    pub timelapse_default: bool,
+    pub has_camera: bool,
+    pub has_light: bool,
+}
+
+pub fn printer_watch_info_now(state: &AppState, id: &str) -> CmdResult<PrinterWatchInfo> {
+    let (s, _) = load_settings(state)?;
+    let pw = printers(state)
+        .into_iter()
+        .find(|r| r.record.get("id").and_then(Value::as_str) == Some(id))
+        .map(|r| printer_watch(&r.record))
+        .unwrap_or_default();
+    Ok(PrinterWatchInfo {
+        watching_on: s.on,
+        printer_watch_on: s.on && pw.on != Some(false),
+        timelapse_default: pw.timelapse_default,
+        has_camera: printer_has_camera(state, id),
+        has_light: crate::scrying::has_switchable_light(state, id),
+    })
+}
+
+#[tauri::command]
+pub fn printer_watch_info(app: tauri::AppHandle, id: String) -> CmdResult<PrinterWatchInfo> {
+    use tauri::Manager;
+    printer_watch_info_now(&app.state::<AppState>(), &id)
+}
+
+/// Returns a user-facing reason if SpoolBook cannot record a timelapse for `id` right now.
+pub(crate) fn timelapse_skip_reason(state: &AppState, id: &str) -> Option<&'static str> {
+    let info = printer_watch_info_now(state, id).ok()?;
+    if !info.has_camera {
+        Some("This printer has no camera")
+    } else if !info.watching_on {
+        Some("Camera watching is off")
+    } else if !info.printer_watch_on {
+        Some("Camera watching is off for this printer")
+    } else {
+        None
+    }
+}
+
+static SKIPPED_TIMELAPSE: OnceLock<Mutex<HashMap<String, (Option<String>, String)>>> = OnceLock::new();
+
+fn skipped_map() -> &'static Mutex<HashMap<String, (Option<String>, String)>> {
+    SKIPPED_TIMELAPSE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub(crate) fn note_timelapse_skipped(id: &str, print_id: Option<&str>, reason: &str) {
+    let mut m = skipped_map().lock().unwrap();
+    m.insert(id.to_string(), (print_id.map(str::to_string), reason.to_string()));
+}
+
+pub(crate) fn clear_timelapse_skipped(id: &str) {
+    let mut m = skipped_map().lock().unwrap();
+    m.remove(id);
+}
+
+pub(crate) fn apply_timelapse_skipped(record: &mut Value) {
+    let Some(obj) = record.as_object_mut() else { return };
+    if obj.get("timelapse_skipped").and_then(Value::as_str).is_some_and(|s| !s.is_empty()) {
+        return;
+    }
+    let Some(companion) = obj.get("companion").and_then(Value::as_str).map(str::to_string) else { return };
+    let rec_id = obj.get("id").and_then(Value::as_str).map(str::to_string);
+    let mut m = skipped_map().lock().unwrap();
+    let matches = match m.get(&companion) {
+        Some((Some(pid), _)) => rec_id.as_deref() == Some(pid.as_str()) || rec_id.is_none(),
+        Some((None, _)) => true,
+        None => false,
+    };
+    if matches {
+        if let Some((_, reason)) = m.remove(&companion) {
+            obj.insert("timelapse_skipped".into(), json!(reason));
+        }
+    }
+}
+
 /// One Tauri command for camera watching: `cmd` names it, as on the Hub.
 #[tauri::command]
 pub async fn watch(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> CmdResult<Value> {
@@ -1989,6 +2071,8 @@ pub(crate) struct JobTimelapseRequest {
     pub stop_requested: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub print_id: Option<String>,
     pub at: String,
 }
 
@@ -2001,13 +2085,13 @@ pub(crate) fn is_job_request_stale(req: &JobTimelapseRequest, now_secs: i64) -> 
         .is_some_and(|at_s| now_secs.saturating_sub(at_s) >= JOB_REQUEST_TTL_SECS)
 }
 
-pub(crate) fn write_job_timelapse_request(state: &AppState, id: &str, want: bool, file: Option<String>) {
-    let req = JobTimelapseRequest { want_timelapse: want, stop_requested: false, file, at: now_rfc3339() };
+pub(crate) fn write_job_timelapse_request(state: &AppState, id: &str, want: bool, file: Option<String>, print_id: Option<String>) {
+    let req = JobTimelapseRequest { want_timelapse: want, stop_requested: false, file, print_id, at: now_rfc3339() };
     let _ = write_json(state, &job_request_path(id), &req);
 }
 
 pub(crate) fn write_job_timelapse_control(state: &AppState, id: &str, want: bool, stop_requested: bool) -> CmdResult<()> {
-    let req = JobTimelapseRequest { want_timelapse: want, stop_requested, file: None, at: now_rfc3339() };
+    let req = JobTimelapseRequest { want_timelapse: want, stop_requested, file: None, print_id: None, at: now_rfc3339() };
     write_json(state, &job_request_path(id), &req)
 }
 
@@ -2254,6 +2338,7 @@ pub(crate) struct TimelapseLive {
     pub state: String,
     pub job_id: Option<String>,
     pub file: Option<String>,
+    pub print_id: Option<String>,
     pub layer: Option<u32>,
     pub layers: Option<u32>,
     pub progress: Option<f64>,
@@ -2323,6 +2408,7 @@ pub(crate) struct TimelapseTracker {
     pub companion: String,
     pub folder: String,
     pub sidecar_path: String,
+    pub print_id: Option<String>,
     pub job: Option<String>,
     pub file: Option<String>,
     pub started_at: String,
@@ -2533,7 +2619,7 @@ impl TimelapseTracker {
             status: status.into(),
             started_at: self.started_at.clone(),
             ended_at,
-            print_id: None,
+            print_id: self.print_id.clone(),
             model_id: None,
             folder: if self.frame_count > 0 { Some(self.folder.clone()) } else { None },
             frame_count: self.frame_count,
@@ -2753,6 +2839,7 @@ impl TimelapseTracker {
                 self.sidecar_path = sidecar_path.clone();
                 self.job = live.job_id.clone();
                 self.file = live.file.clone();
+                self.print_id = live.print_id.clone();
                 self.started_at = now_iso.to_string();
                 self.interval_secs = live.interval_secs.clamp(5, 120);
                 self.light_mode = lmode.to_string();
@@ -2852,6 +2939,9 @@ impl TimelapseTracker {
             }
             if self.file.is_none() && live.file.is_some() {
                 self.file = live.file.clone();
+            }
+            if self.print_id.is_none() && live.print_id.is_some() {
+                self.print_id = live.print_id.clone();
             }
 
             // Approaching the end of the print: switch to ~1/s finish burst.
@@ -3269,6 +3359,7 @@ fn step_timelapse(
         state: live.state.clone(),
         job_id: live.job_id.clone(),
         file: live.file.clone(),
+        print_id: active_req.and_then(|r| r.print_id.clone()),
         layer: live.layer,
         layers: live.layers,
         progress: live.progress,
@@ -4118,6 +4209,7 @@ mod tests {
             want_timelapse: true,
             stop_requested: false,
             file: Some("benchy.3mf".into()),
+            print_id: None,
             at: "2026-12-22T10:00:00Z".into(),
         };
         let at_s = crate::media::parse_rfc3339_secs(&req.at).unwrap();
@@ -4465,5 +4557,106 @@ mod tests {
         let finish_meta = sc.frames.iter().find(|f| f.file == "00002.jpg").expect("finish frame meta");
         assert_eq!(finish_meta.phase.as_deref(), Some("finish"));
         assert_eq!(finish_meta.steady, Some(false));
+    }
+
+    #[test]
+    fn printer_watch_info_and_skip_reason() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "p1",
+                "nickname": "A1 Mini",
+                "brand": "Bambu Lab",
+                "model": "A1 Mini",
+                "watch": { "on": true, "timelapse_default": true }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "p2",
+                "nickname": "Kobra",
+                "brand": "Anycubic",
+                "model": "Kobra 3",
+                "watch": { "on": false, "timelapse_default": false }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+
+        // Watching off by default -> watching_on=false, printer_watch_on=false.
+        let info_off = printer_watch_info_now(&state, "p1").unwrap();
+        assert!(!info_off.watching_on);
+        assert!(!info_off.printer_watch_on);
+        assert!(info_off.timelapse_default);
+        assert_eq!(timelapse_skip_reason(&state, "p1"), Some("Camera watching is off"));
+
+        // Turn global watching on -> p1 is watched, p2 is per-printer off.
+        let (mut settings, old) = load_settings(&state).unwrap();
+        settings.on = true;
+        save_settings(&state, &settings, old.as_ref()).unwrap();
+
+        let info_p1 = printer_watch_info_now(&state, "p1").unwrap();
+        assert!(info_p1.watching_on);
+        assert!(info_p1.printer_watch_on);
+        assert!(info_p1.timelapse_default);
+        assert_eq!(timelapse_skip_reason(&state, "p1"), None);
+
+        let info_p2 = printer_watch_info_now(&state, "p2").unwrap();
+        assert!(info_p2.watching_on);
+        assert!(!info_p2.printer_watch_on);
+        assert!(!info_p2.timelapse_default);
+        assert_eq!(
+            timelapse_skip_reason(&state, "p2"),
+            Some("Camera watching is off for this printer")
+        );
+
+        // apply_timelapse_skipped attaches the reason to the matching Print record.
+        note_timelapse_skipped("p1", Some("prn-99"), "Camera watching is off");
+        let mut rec = json!({ "id": "prn-99", "companion": "p1", "name": "Benchy" });
+        apply_timelapse_skipped(&mut rec);
+        assert_eq!(
+            rec.get("timelapse_skipped").and_then(Value::as_str),
+            Some("Camera watching is off")
+        );
+    }
+
+    #[test]
+    fn timelapse_tracker_propagates_print_id_into_sidecar() {
+        let mut tr = TimelapseTracker::default();
+        let l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            job_id: Some("j1".into()),
+            file: Some("benchy.gcode.3mf".into()),
+            print_id: Some("prn-123".into()),
+            layer: Some(1),
+            layers: Some(100),
+            has_camera: true,
+            interval_secs: 15,
+            style: "interval".into(),
+            light_mode: "keep".into(),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        let act = tr.step("p1", &l, 1000, "2026-12-23T10:00:00Z");
+        assert!(matches!(act, TimelapseAction::Capture { is_first: true, .. }));
+        let sc = tr.build_sidecar("recording", None, None, None);
+        assert_eq!(sc.print_id.as_deref(), Some("prn-123"));
     }
 }

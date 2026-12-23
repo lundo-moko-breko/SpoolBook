@@ -526,6 +526,9 @@ function PrintDetail(props: {
           {missingPic.reason_detail ? ` (${missingPic.reason_detail})` : ""}
         </div>
       )}
+      {r.timelapse_skipped && timelapses.length === 0 && (
+        <div className="small muted">Timelapse skipped: {r.timelapse_skipped}</div>
+      )}
       <div className="small muted">
         The printer says <b>{STATUS_LABEL[r.status]}</b>. Your verdict is yours alone: a print can finish perfectly and still be wrong.
       </div>
