@@ -1,0 +1,103 @@
+---
+import "@fontsource/grenze/600.css";
+import "../styles/site.css";
+import bookSvg from "../assets/art/book.svg?raw";
+import { CREDITS_URL, DONATE, GITHUB, ISSUES_URL, LICENSE_URL, SITE_URL } from "../links";
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  noindex?: boolean;
+}
+
+const { title, description, path = Astro.url.pathname, noindex = false } = Astro.props;
+const cleanPath = path === "/" ? "/" : path.replace(/\/+$/, "");
+const canonical = `${SITE_URL}${cleanPath}`;
+const ogImage = `${SITE_URL}/og-1200x630.png`;
+const isCurrent = (href: string) =>
+  href === "/" ? cleanPath === "/" : cleanPath === href || cleanPath.startsWith(`${href}/`);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SpoolBook" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <span class="brand-icon" aria-hidden="true" set:html={bookSvg} />
+          <span>SpoolBook</span>
+        </a>
+
+        <nav class="nav-desk" aria-label="Main">
+          <a class="nav-link" href="/features" aria-current={isCurrent("/features") ? "page" : undefined}>Features</a>
+          <a class="nav-link" href="/download" aria-current={isCurrent("/download") ? "page" : undefined}>Download</a>
+          <a class="nav-link" href="/guides" aria-current={isCurrent("/guides") ? "page" : undefined}>Guides</a>
+          <a class="nav-link" href={GITHUB}>GitHub</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn-donate" href={DONATE}>Donate</a>
+          <details class="nav-mob">
+            <summary aria-label="Open menu">Menu</summary>
+            <nav class="nav-mob-panel" aria-label="Mobile menu">
+              <a href="/features" aria-current={isCurrent("/features") ? "page" : undefined}>Features</a>
+              <a href="/download" aria-current={isCurrent("/download") ? "page" : undefined}>Download</a>
+              <a href="/guides" aria-current={isCurrent("/guides") ? "page" : undefined}>Guides</a>
+              <a href={GITHUB}>GitHub</a>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-top">
+          <a class="brand" href="/">
+            <span class="brand-icon" aria-hidden="true" set:html={bookSvg} />
+            <span>SpoolBook</span>
+          </a>
+          <nav class="footer-links" aria-label="Footer">
+            <a href={GITHUB}>GitHub</a>
+            <a href={ISSUES_URL}>Report a problem</a>
+            <a href={DONATE}>Donate</a>
+            <a href={LICENSE_URL}>License (AGPL-3.0)</a>
+            <a href={CREDITS_URL}>Credits</a>
+          </nav>
+        </div>
+        <div class="footer-meta">
+          <p>Made by Lundo. This site doesn't track you.</p>
+          <p>SpoolBook is an independent project and isn't affiliated with the printer, filament or slicer makers it works with.</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

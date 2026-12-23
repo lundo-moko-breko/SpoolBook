@@ -1,0 +1,176 @@
+---
+import Base from "../layouts/Base.astro";
+import GitHubButton from "../components/GitHubButton.astro";
+import DonateBand from "../components/DonateBand.astro";
+import ThemeScreen from "../components/ThemeScreen.astro";
+import wizardReadingSvg from "../assets/art/wizard-reading.svg?raw";
+import { DONATE, RELEASE_URL } from "../links";
+---
+<Base
+  title="SpoolBook: your filament spellbook"
+  description="SpoolBook keeps track of every 3D printing spool you own, where it is, what is loaded in each printer, slicer presets and the models you print."
+  path="/"
+>
+  <div class="home-canvas">
+    <svg
+      class="filament-track"
+      viewBox="0 0 1200 3200"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        id="filament-line"
+        d="M 805 300 C 805 380, 640 380, 640 440 L 640 700 C 640 800, 408 760, 408 880 L 408 1187 C 408 1250, 794 1210, 794 1275 L 794 1545 C 794 1610, 408 1570, 408 1632 L 408 1904 C 408 1970, 794 1930, 794 1992 L 794 2437 C 794 2510, 600 2450, 600 2523 L 600 2655 C 600 2750, 243 2690, 243 2790 L 243 3060"
+      />
+    </svg>
+
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Your filament spellbook</h1>
+          <p class="hero-lead">
+            SpoolBook keeps track of every spool you own, what's loaded in each printer, the slicer settings that work for it, and the models you print.
+          </p>
+          <div class="hero-cta">
+            <GitHubButton label="Get it on GitHub" />
+            <a class="btn btn-donate btn-donate-lg" href={DONATE}>Donate on Ko-fi</a>
+          </div>
+          <p class="hero-meta">Free and open source. Mac, Windows and Linux.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true" set:html={wizardReadingSvg} />
+      </div>
+    </section>
+
+    <section class="section" aria-label="My filaments overview">
+      <div class="wrap">
+        <ThemeScreen
+          name="filaments"
+          alt="SpoolBook My filaments screen showing spools grouped by material, color, location and dry storage time"
+          eager
+        />
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row">
+        <div class="feature-media">
+          <ThemeScreen
+            name="filament-spools"
+            focus="right"
+            alt="SpoolBook spool list showing individual spool weights, opened dates, locations and loaded printer slots"
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Know every spool you own</h2>
+          <p>
+            Pick from thousands of catalog filaments or scan a barcode, then track each spool on its own as it is opened, weighed, dried, loaded and used up. Locations keep dry boxes, shelves and printer slots clear, and SpoolBook nudges you when an open spool has been out of dry storage too long.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row flip">
+        <div class="feature-media">
+          <ThemeScreen
+            name="monitor"
+            focus="right"
+            alt="SpoolBook Printer monitor showing live print progress, temperatures, camera feed and loaded filament map"
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Print from SpoolBook and watch it live</h2>
+          <p>
+            Set up projects for your printer, send prints over your local network with no cloud login, and watch live temperatures, cameras and slot mapping in one place. After a print, SpoolBook takes the grams off the right spools and keeps the run in your print log.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row">
+        <div class="feature-media">
+          <ThemeScreen
+            name="vault"
+            focus="left"
+            alt="SpoolBook Vault showing saved 3D models with their categories, parts and revisions"
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Keep models in the Vault</h2>
+          <p>
+            The Vault stores every .3mf, STL, STEP or OBJ in plain folders you can browse without SpoolBook. Track revisions and variants, inspect parts in the 3D viewer, Transmogrify a project for another printer, or slice with OrcaSlicer right from your library.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row flip">
+        <div class="feature-media">
+          <ThemeScreen
+            name="phone-home"
+            alt="SpoolBook phone layout showing printers, loaded spools and quick shelf actions"
+            phone
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Use your phone at the shelf</h2>
+          <p>
+            Turn on the Hub on one computer and pair your phone's browser with a QR code. Scan, add, move and look up spools right at the rack, and keep an eye on your printers from another room.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="note-grid">
+          <div class="note-band">
+            <h2>Your data stays yours</h2>
+            <p>
+              Your library is a folder of plain files in a place you choose: your computer, a NAS or a synced folder. There's no account, and nothing is sent anywhere unless you turn it on.
+            </p>
+          </div>
+          <div class="note-band">
+            <h2>Early days</h2>
+            <p>
+              SpoolBook is under active development and changes fast. It's usable, but expect rough edges, and back up your library folder before trying a new build.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Download SpoolBook">
+      <div class="wrap">
+        <div class="cta-strip">
+          <GitHubButton label="Get it on GitHub" />
+          <a class="btn" href="/download">Download installers</a>
+          <a class="btn" href={RELEASE_URL}>Release notes</a>
+          <a class="btn" href="/features">See all features</a>
+        </div>
+      </div>
+    </section>
+
+    <DonateBand />
+  </div>
+
+  <script is:inline>
+    (() => {
+      const path = document.getElementById("filament-line");
+      if (!path || typeof path.getTotalLength !== "function") return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = `${len}`;
+      const update = () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0.14, (window.scrollY + window.innerHeight * 0.35) / (max + window.innerHeight * 0.35)));
+        path.style.strokeDashoffset = `${len * (1 - progress)}`;
+      };
+      update();
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update, { passive: true });
+    })();
+  </script>
+</Base>

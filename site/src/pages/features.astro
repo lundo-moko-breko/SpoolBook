@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import GitHubButton from "../components/GitHubButton.astro";
+import DonateBand from "../components/DonateBand.astro";
+import ThemeScreen from "../components/ThemeScreen.astro";
+import staffSvg from "../assets/art/staff.svg?raw";
+import { FEATURE_GROUPS, isComingSoon } from "../data/features";
+import { RELEASE } from "../links";
+---
+<Base
+  title="Features | SpoolBook"
+  description="Everything SpoolBook does for your filaments, printers, 3D model Vault and phone companion."
+  path="/features"
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>What SpoolBook does</h1>
+      <p>
+        SpoolBook brings your spools, printers, slicer presets and 3D models into one local library. Anything tagged "Coming in" is built and will be in the next release.
+      </p>
+    </div>
+  </section>
+
+  {FEATURE_GROUPS.map((group) => (
+    <section class="section" id={group.id}>
+      <div class="wrap">
+        <h2>{group.heading}</h2>
+        <p>{group.lead}</p>
+        <div style="margin-top: 22px;">
+          <ThemeScreen
+            name={group.screen}
+            alt={group.screenAlt}
+            phone={group.id === "phone"}
+          />
+        </div>
+        <ul class="feature-list">
+          {group.items.map((item) => (
+            <li class="feature-item">
+              <div class="feature-item-head">
+                <h3>{item.title}</h3>
+                {isComingSoon(item.since) && (
+                  <span class="coming-tag">
+                    <span aria-hidden="true" set:html={staffSvg} />
+                    <span>Coming in {item.since}</span>
+                  </span>
+                )}
+              </div>
+              <p>{item.summary}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" aria-label="Get SpoolBook">
+    <div class="wrap">
+      <div class="cta-strip">
+        <GitHubButton label="Get it on GitHub" />
+        <a class="btn" href="/download">Download v{RELEASE}</a>
+        <a class="btn" href="/guides">Read the guides</a>
+      </div>
+    </div>
+  </section>
+
+  <DonateBand />
+</Base>

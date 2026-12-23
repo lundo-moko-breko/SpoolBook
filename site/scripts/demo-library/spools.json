@@ -1,0 +1,388 @@
+[
+ {
+  "id": "bambu-pla-white-1",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Jade White",
+  "weight_g": 1000,
+  "remaining_g": 820,
+  "added": "2026-10-12",
+  "opened": "2026-10-28",
+  "moved": "2026-12-10",
+  "location": {
+   "place": "sunlu-dryer"
+  }
+ },
+ {
+  "id": "bambu-pla-cyan-1",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Cyan",
+  "weight_g": 1000,
+  "remaining_g": 640,
+  "added": "2026-10-12",
+  "opened": "2026-11-02",
+  "moved": "2026-12-10",
+  "location": {
+   "place": "dry-box-1"
+  }
+ },
+ {
+  "id": "bambu-pla-magenta-1",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Magenta",
+  "weight_g": 1000,
+  "remaining_g": 710,
+  "added": "2026-10-15",
+  "opened": "2026-11-04",
+  "moved": "2026-12-10",
+  "location": {
+   "place": "studio-rack"
+  }
+ },
+ {
+  "id": "bambu-pla-yellow-1",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Sunflower Yellow",
+  "weight_g": 1000,
+  "remaining_g": 910,
+  "added": "2026-10-15",
+  "opened": "2026-11-18",
+  "moved": "2026-12-10",
+  "location": {
+   "place": "dry-box-1"
+  }
+ },
+ {
+  "id": "bambu-pla-white-2",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Jade White",
+  "weight_g": 1000,
+  "remaining_g": 1000,
+  "added": "2026-11-22",
+  "location": {
+   "place": "studio-rack"
+  }
+ },
+ {
+  "id": "bambu-pla-green-1",
+  "reagent_id": "bambu-lab-pla-basic",
+  "color": "Bambu Green",
+  "weight_g": 1000,
+  "remaining_g": 540,
+  "added": "2026-10-18",
+  "opened": "2026-11-01",
+  "moved": "2026-12-08",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 1
+  }
+ },
+ {
+  "id": "sunlu-petg-black-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Black",
+  "weight_g": 1000,
+  "remaining_g": 780,
+  "added": "2026-10-20",
+  "opened": "2026-11-01",
+  "moved": "2026-12-12",
+  "location": {
+   "companion": "h2d",
+   "slot": 1
+  }
+ },
+ {
+  "id": "sunlu-petg-white-1",
+  "reagent_id": "sunlu-petg",
+  "color": "White",
+  "weight_g": 1000,
+  "remaining_g": 880,
+  "added": "2026-10-20",
+  "opened": "2026-11-10",
+  "moved": "2026-12-12",
+  "location": {
+   "companion": "h2d",
+   "slot": 2
+  }
+ },
+ {
+  "id": "sunlu-petg-green-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Light Green",
+  "weight_g": 1000,
+  "remaining_g": 610,
+  "added": "2026-10-22",
+  "opened": "2026-11-14",
+  "moved": "2026-12-12",
+  "location": {
+   "companion": "h2d",
+   "slot": 3
+  }
+ },
+ {
+  "id": "sunlu-petg-red-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Red",
+  "weight_g": 1000,
+  "remaining_g": 430,
+  "added": "2026-10-24",
+  "opened": "2026-11-16",
+  "moved": "2026-12-12",
+  "location": {
+   "companion": "h2d",
+   "slot": 4
+  }
+ },
+ {
+  "id": "sunlu-petg-blue-1",
+  "reagent_id": "sunlu-petg",
+  "color": "Blue",
+  "weight_g": 1000,
+  "remaining_g": 940,
+  "added": "2026-11-02",
+  "opened": "2026-11-20",
+  "moved": "2026-12-01",
+  "location": {
+   "companion": "s1max",
+   "slot": 2
+  }
+ },
+ {
+  "id": "sunlu-petg-black-2",
+  "reagent_id": "sunlu-petg",
+  "color": "Black",
+  "weight_g": 1000,
+  "remaining_g": 1000,
+  "added": "2026-12-01",
+  "location": {
+   "companion": "s1max",
+   "slot": 3
+  }
+ },
+ {
+  "id": "inland-pla-blue-1",
+  "reagent_id": "inland-pla",
+  "color": "Blue",
+  "weight_g": 1000,
+  "remaining_g": 690,
+  "added": "2026-10-25",
+  "opened": "2026-11-05",
+  "moved": "2026-12-08",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 2
+  }
+ },
+ {
+  "id": "inland-pla-yellow-1",
+  "reagent_id": "inland-pla",
+  "color": "Yellow",
+  "weight_g": 1000,
+  "remaining_g": 520,
+  "added": "2026-10-25",
+  "opened": "2026-11-08",
+  "moved": "2026-12-08",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 3
+  }
+ },
+ {
+  "id": "inland-pla-orange-1",
+  "reagent_id": "inland-pla",
+  "color": "Orange",
+  "weight_g": 1000,
+  "remaining_g": 850,
+  "added": "2026-10-25",
+  "opened": "2026-11-12",
+  "moved": "2026-12-08",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 4
+  }
+ },
+ {
+  "id": "jayo-matte-petg-gray-1",
+  "reagent_id": "jayo-high-speed-matte-petg",
+  "color": "Slate Gray",
+  "weight_g": 1000,
+  "remaining_g": 740,
+  "added": "2026-11-01",
+  "opened": "2026-11-15",
+  "moved": "2026-12-05",
+  "location": {
+   "companion": "s1max",
+   "slot": 4
+  }
+ },
+ {
+  "id": "jayo-matte-petg-black-1",
+  "reagent_id": "jayo-high-speed-matte-petg",
+  "color": "Black",
+  "weight_g": 1000,
+  "remaining_g": 910,
+  "added": "2026-11-01",
+  "opened": "2026-11-28",
+  "moved": "2026-12-05",
+  "location": {
+   "place": "dry-box-1"
+  }
+ },
+ {
+  "id": "sunlu-silk-gold-1",
+  "reagent_id": "sunlu-silk-pla-plus",
+  "color": "Silk Gold",
+  "weight_g": 1000,
+  "remaining_g": 620,
+  "added": "2026-11-04",
+  "opened": "2026-11-19",
+  "moved": "2026-12-03",
+  "location": {
+   "place": "workbench-shelf"
+  }
+ },
+ {
+  "id": "sunlu-silk-copper-1",
+  "reagent_id": "sunlu-silk-pla-plus",
+  "color": "Silk Copper",
+  "weight_g": 1000,
+  "remaining_g": 810,
+  "added": "2026-11-04",
+  "opened": "2026-11-25",
+  "moved": "2026-12-03",
+  "location": {
+   "place": "workbench-shelf"
+  }
+ },
+ {
+  "id": "sunlu-silk-silver-1",
+  "reagent_id": "sunlu-silk-pla-plus",
+  "color": "Silk Silver",
+  "weight_g": 1000,
+  "remaining_g": 960,
+  "added": "2026-11-12",
+  "opened": "2026-12-02",
+  "moved": "2026-12-06",
+  "location": {
+   "place": "workbench-shelf"
+  }
+ },
+ {
+  "id": "jayo-meta-pink-1",
+  "reagent_id": "jayo-pla-meta",
+  "color": "Sakura Pink",
+  "weight_g": 1000,
+  "remaining_g": 730,
+  "added": "2026-11-06",
+  "opened": "2026-11-20",
+  "moved": "2026-12-01",
+  "location": {
+   "place": "studio-rack"
+  }
+ },
+ {
+  "id": "jayo-meta-mint-1",
+  "reagent_id": "jayo-pla-meta",
+  "color": "Mint Green",
+  "weight_g": 1000,
+  "remaining_g": 890,
+  "added": "2026-11-06",
+  "opened": "2026-11-22",
+  "moved": "2026-12-01",
+  "location": {
+   "place": "studio-rack"
+  }
+ },
+ {
+  "id": "jayo-meta-purple-1",
+  "reagent_id": "jayo-pla-meta",
+  "color": "Taro Purple",
+  "weight_g": 1000,
+  "remaining_g": 480,
+  "added": "2026-11-06",
+  "opened": "2026-11-18",
+  "moved": "2026-12-10",
+  "location": {
+   "companion": "u1",
+   "slot": 1
+  }
+ },
+ {
+  "id": "inland-matte-split-1",
+  "reagent_id": "inland-matte-pla",
+  "color": "Dual Yellow-Red",
+  "weight_g": 1000,
+  "remaining_g": 770,
+  "added": "2026-11-14",
+  "opened": "2026-11-29",
+  "moved": "2026-12-04",
+  "location": {
+   "place": "workbench-shelf"
+  }
+ },
+ {
+  "id": "inland-matte-rainbow-1",
+  "reagent_id": "inland-matte-pla",
+  "color": "Rainbow",
+  "weight_g": 1000,
+  "remaining_g": 650,
+  "added": "2026-11-14",
+  "opened": "2026-12-01",
+  "moved": "2026-12-04",
+  "location": {
+   "place": "studio-rack"
+  }
+ },
+ {
+  "id": "jayo-asa-black-1",
+  "reagent_id": "jayo-asa",
+  "color": "Black",
+  "weight_g": 1000,
+  "remaining_g": 840,
+  "added": "2026-11-18",
+  "opened": "2026-12-02",
+  "moved": "2026-12-11",
+  "location": {
+   "place": "dry-box-2"
+  }
+ },
+ {
+  "id": "jayo-asa-mocha-1",
+  "reagent_id": "jayo-asa",
+  "color": "Mocha Mousse",
+  "weight_g": 1000,
+  "remaining_g": 920,
+  "added": "2026-11-18",
+  "opened": "2026-12-06",
+  "moved": "2026-12-11",
+  "location": {
+   "place": "dry-box-2"
+  }
+ },
+ {
+  "id": "sunlu-glow-1",
+  "reagent_id": "sunlu-petg-glow-in-the-dark",
+  "color": "Glow Green",
+  "weight_g": 1000,
+  "remaining_g": 590,
+  "added": "2026-11-20",
+  "opened": "2026-12-04",
+  "moved": "2026-12-09",
+  "location": {
+   "place": "dry-box-2"
+  }
+ },
+ {
+  "id": "anycubic-tpu-black-1",
+  "reagent_id": "anycubic-tpu",
+  "color": "Black",
+  "weight_g": 1000,
+  "remaining_g": 860,
+  "added": "2026-11-25",
+  "opened": "2026-12-08",
+  "moved": "2026-12-12",
+  "location": {
+   "companion": "s1max",
+   "slot": 1
+  }
+ }
+]

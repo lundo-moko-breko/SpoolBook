@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import DonateBand from "../../components/DonateBand.astro";
+import { loadGuides } from "../../lib/guides";
+
+const guides = loadGuides();
+---
+<Base
+  title="Guides | SpoolBook"
+  description="Step-by-step guides for setting up your SpoolBook library, pairing a phone with the Hub, printing labels and tuning slicer presets."
+  path="/guides"
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>Guides</h1>
+      <p>
+        These guides are built directly from the repository documentation so they always match the app.
+      </p>
+
+      <ul class="guide-list">
+        {guides.map((guide) => (
+          <li>
+            <a class="guide-card" href={`/guides/${guide.slug}`}>
+              <h2>{guide.title}</h2>
+              <p>{guide.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <DonateBand />
+</Base>
