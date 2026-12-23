@@ -36,6 +36,7 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 SRC="$SUPPORT/source"
 LOCK="$SUPPORT/running"
 FAILED="$SUPPORT/failed"
+SHARER="$SUPPORT/SpoolBook Test Builds.app"
 MIN_FREE_GB=25
 
 say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
@@ -43,6 +44,25 @@ say() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 screen_locked() { ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; }
 
 xml() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
+
+developer_id() { security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1; }
+
+# macOS doesn't let a background script write to a network drive, and never asks.
+# It does ask for an app, so the daily job shares through this small one.
+make_sharer() {
+  rm -rf "$SHARER"
+  [ -n "$SHARE_DIR" ] || return 0
+  astr() { printf '"%s"' "$(printf '%s' "$1" | sed 's/[\\"]/\\&/g')"; }
+  osacompile -o "$SHARER" \
+    -e "do shell script \"BUILDS_DIR=\" & quoted form of $(astr "$BUILDS_DIR") & \" SHARE_DIR=\" & quoted form of $(astr "$SHARE_DIR") & \" /bin/sh \" & quoted form of $(astr "$SUPPORT/test-build-mac.sh") & \" share >> \" & quoted form of $(astr "$SUPPORT/launchd.log") & \" 2>&1\""
+  info="$SHARER/Contents/Info.plist"
+  plutil -replace CFBundleIdentifier -string "$LABEL.share" "$info"
+  plutil -replace LSUIElement -bool true "$info"   # no Dock icon
+  plutil -replace NSNetworkVolumesUsageDescription -string "To copy the SpoolBook test builds to your shared folder." "$info"
+  plutil -replace NSRemovableVolumesUsageDescription -string "To copy the SpoolBook test builds to your shared folder." "$info"
+  identity=$(developer_id)
+  codesign --force --options runtime --sign "${identity:--}" "$SHARER"
+}
 
 install_job() {
   HOUR="${HOUR:-4}"
@@ -55,6 +75,7 @@ install_job() {
     cp "$0" "$SUPPORT/test-build-mac.sh"
   fi
   chmod 755 "$SUPPORT/test-build-mac.sh"
+  make_sharer
   times=""
   h="$HOUR"
   while [ "$h" -le 23 ]; do
@@ -90,11 +111,15 @@ PLIST_END
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
   launchctl bootstrap "gui/$(id -u)" "$PLIST"
   echo "A DMG of $BRANCH will be saved to $BUILDS_DIR once a day when something changed: at $HOUR:00, or when the Mac is next unlocked. The newest $KEEP are kept."
+  if [ -d "$SHARER" ]; then
+    echo "Sharing to $SHARE_DIR: click Allow if macOS asks about \"SpoolBook Test Builds\"."
+    open -g "$SHARER"
+  fi
 }
 
 uninstall_job() {
   launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-  rm -f "$PLIST"
+  rm -rf "$PLIST" "$SHARER"
   echo "Daily builds are off. Saved builds are still in $BUILDS_DIR."
   echo "The build folder can be deleted to free space: $SUPPORT"
 }
@@ -118,7 +143,7 @@ build() {
   git checkout --quiet --force --detach FETCH_HEAD || return 1
 
   if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
-    APPLE_SIGNING_IDENTITY=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
+    APPLE_SIGNING_IDENTITY=$(developer_id)
   fi
   [ -n "$APPLE_SIGNING_IDENTITY" ] || { say "No Developer ID certificate in the keychain."; return 1; }
   export APPLE_SIGNING_IDENTITY
@@ -229,7 +254,7 @@ run_job() {
   mac_build "$1" || failed=1
   collect
   prune
-  share
+  if [ "$1" = daily ] && [ -d "$SHARER" ]; then open -g -W "$SHARER"; else share; fi
   exit $failed
 }
 
@@ -268,5 +293,6 @@ case "${1:-}" in
   install) install_job ;;
   uninstall) uninstall_job ;;
   run | daily) run_job "$1" ;;
+  share) share ;;   # what the small app runs
   *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
