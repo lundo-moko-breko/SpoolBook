@@ -14,4 +14,5 @@ Of most interest:
 
 - the Hub: pairing, its certificate, access to the library
 - anything that could leak credentials or personal data
+- updates: anything that could get SpoolBook to install something we didn't sign ([how updates are protected](docs/UPDATES.md))
 - writing to NFC tags or slicer folders

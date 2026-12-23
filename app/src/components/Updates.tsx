@@ -96,7 +96,7 @@ function UpdateDialog(props: { status: UpdateStatus; onStatus: (s: UpdateStatus)
         {!working && <CloseX />}
         <h2 id="update-title">SpoolBook {v.version} is out</h2>
         <div className="small muted">
-          You have {status.current}.{v.date ? ` Released ${showWhen(v.date)}.` : ""}
+          You have {status.current}.{v.date ? ` Released: ${showWhen(v.date)}.` : ""}
         </div>
         <div className="update-notes">
           <MarkdownView source={v.notes || "No notes for this version."} ws={ws} artifacts={[]} noLinks />

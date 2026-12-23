@@ -1,0 +1,14 @@
+# What the Security checks workflow holds the Rust packages to (cargo-deny).
+[advisories]
+# Known holes and withdrawn versions fail. "Not maintained any more" is only
+# looked at for packages this repository picks itself.
+yanked = "deny"
+unmaintained = "workspace"
+ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "chrono has no known hole, only no maintainer; replacing it is its own job" },
+]
+
+[sources]
+# Everything comes from crates.io, pinned by checksum in Cargo.lock.
+unknown-registry = "deny"
+unknown-git = "deny"

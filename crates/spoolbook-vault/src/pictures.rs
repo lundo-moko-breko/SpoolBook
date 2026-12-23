@@ -37,7 +37,7 @@ pub fn read_3mf(path: &Path) -> Result<MfInfo, String> {
     let file = File::open(path).map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
     let mut z = zip::ZipArchive::new(file)
         .map_err(|_| format!("{} isn't a readable .3mf (not a zip).", path.display()))?;
-    let names: Vec<String> = z.file_names().map(str::to_string).collect();
+    let names: Vec<String> = z.file_names().filter_map(|n| Some(n.ok()?.into_owned())).collect();
     let mut info = MfInfo::default();
 
     // Metadata sits at the top of the model file; the meshes can be huge.
