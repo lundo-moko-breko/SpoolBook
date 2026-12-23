@@ -438,8 +438,13 @@ export default function TimelapseExportDialog(props: {
           <>
             <div className="tl-export-preview">
               {previewSrc ? (
-                <div className="tl-frame-clip">
-                  <img src={previewSrc} style={previewStyle} alt={`Preview frame ${previewIdx + 1}`} />
+                <div className="tl-export-frame-clip">
+                  <img
+                    className="tl-export-preview-img"
+                    src={previewSrc}
+                    style={previewStyle}
+                    alt={`Preview frame ${previewIdx + 1}`}
+                  />
                 </div>
               ) : (
                 <div className="muted small">Loading preview…</div>
@@ -494,7 +499,7 @@ export default function TimelapseExportDialog(props: {
               </div>
             </div>
 
-            <div className="tl-export-grid">
+            <div className="tl-export-controls-row">
               <div className="tl-export-field">
                 <span className="small muted">Frame rate</span>
                 <div className="tl-seg" role="group" aria-label="Export frame rate">
@@ -513,7 +518,58 @@ export default function TimelapseExportDialog(props: {
               </div>
 
               <div className="tl-export-field">
-                <span className="small muted">Hold at the end ({holdSecs === 0 ? "None" : `${holdSecs} s`})</span>
+                <span className="small muted">Length</span>
+                <div className="tl-seg" role="group" aria-label="Export length">
+                  <button
+                    type="button"
+                    className={`btn small-btn${lengthMode === "all" ? " primary" : ""}`}
+                    disabled={isRunning}
+                    onClick={() => setLengthMode("all")}
+                  >
+                    All
+                  </button>
+                  {LENGTH_PRESETS.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={`btn small-btn${lengthMode === v ? " primary" : ""}`}
+                      disabled={isRunning}
+                      onClick={() => setLengthMode(v)}
+                    >
+                      {v}s
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className={`btn small-btn${lengthMode === "custom" ? " primary" : ""}`}
+                    disabled={isRunning}
+                    onClick={() => setLengthMode("custom")}
+                  >
+                    Custom
+                  </button>
+                  {lengthMode === "custom" && (
+                    <label className="tl-len-custom small muted">
+                      <input
+                        type="number"
+                        aria-label="Custom length in seconds"
+                        min={1}
+                        max={3600}
+                        step={1}
+                        value={customSecs}
+                        disabled={isRunning}
+                        onChange={(e) => setCustomSecs(e.target.value)}
+                      />
+                      <span>s</span>
+                    </label>
+                  )}
+                </div>
+                {customInvalid && (
+                  <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
+                )}
+              </div>
+
+              <div className="tl-export-field tl-export-field-hold">
+                <span className="small muted">End hold ({holdSecs === 0 ? "None" : `${holdSecs}s`})</span>
                 <input
                   type="range"
                   aria-label="Hold at the end (seconds)"
@@ -527,110 +583,57 @@ export default function TimelapseExportDialog(props: {
               </div>
             </div>
 
-            <div className="tl-export-field">
-              <span className="small muted">Length</span>
-              <div className="tl-seg" role="group" aria-label="Export length">
-                <button
-                  type="button"
-                  className={`btn small-btn${lengthMode === "all" ? " primary" : ""}`}
-                  disabled={isRunning}
-                  onClick={() => setLengthMode("all")}
-                >
-                  All frames
-                </button>
-                {LENGTH_PRESETS.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    className={`btn small-btn${lengthMode === v ? " primary" : ""}`}
-                    disabled={isRunning}
-                    onClick={() => setLengthMode(v)}
+            <div className="tl-export-options-row">
+              <div className="tl-export-checks">
+                {hasFinish && (
+                  <label
+                    className="check small"
+                    title="Slow down smoothly into real time over the finish frames. Fit-to-length applies only to the main part."
                   >
-                    {v} s
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={`btn small-btn${lengthMode === "custom" ? " primary" : ""}`}
-                  disabled={isRunning}
-                  onClick={() => setLengthMode("custom")}
-                >
-                  Custom
-                </button>
-                {lengthMode === "custom" && (
-                  <label className="tl-len-custom small muted">
                     <input
-                      type="number"
-                      aria-label="Custom length in seconds"
-                      min={1}
-                      max={3600}
-                      step={1}
-                      value={customSecs}
+                      type="checkbox"
+                      checked={easeEnd}
                       disabled={isRunning}
-                      onChange={(e) => setCustomSecs(e.target.value)}
+                      onChange={(e) => setEaseEnd(e.target.checked)}
                     />
-                    <span>s</span>
+                    Ease end
                   </label>
                 )}
-              </div>
-              {customInvalid && (
-                <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
-              )}
-            </div>
-
-            <div className="tl-export-checks">
-              {hasFinish && (
-                <label
-                  className="check small"
-                  title="Slow down smoothly into real time over the finish frames. Fit-to-length applies only to the main part."
-                >
+                <label className="check small">
                   <input
                     type="checkbox"
-                    checked={easeEnd}
+                    checked={align}
                     disabled={isRunning}
-                    onChange={(e) => setEaseEnd(e.target.checked)}
+                    onChange={(e) => setAlign(e.target.checked)}
                   />
-                  Ease into real time at the end
+                  Align
                 </label>
-              )}
-              <label className="check small">
-                <input
-                  type="checkbox"
-                  checked={align}
-                  disabled={isRunning}
-                  onChange={(e) => setAlign(e.target.checked)}
-                />
-                Align frames
-              </label>
-              <label className="check small">
-                <input
-                  type="checkbox"
-                  checked={deflicker}
-                  disabled={isRunning}
-                  onChange={(e) => setDeflicker(e.target.checked)}
-                />
-                Deflicker
-              </label>
-            </div>
-
-            {hasFinish && easeEnd && (
-              <div className="tl-export-grid">
-                <div className="tl-export-field">
-                  <span className="small muted">Ease speed ({easeSecs} s)</span>
+                <label className="check small">
                   <input
-                    type="range"
-                    aria-label="Ease speed (seconds)"
-                    min={1}
-                    max={8}
-                    step={0.5}
-                    value={easeSecs}
+                    type="checkbox"
+                    checked={deflicker}
                     disabled={isRunning}
-                    onChange={(e) => setEaseSecs(Number(e.target.value))}
+                    onChange={(e) => setDeflicker(e.target.checked)}
                   />
-                </div>
+                  Deflicker
+                </label>
+              </div>
 
-                <div className="tl-export-field">
-                  <span className="small muted">Curve</span>
+              {hasFinish && easeEnd && (
+                <div className="tl-export-ease-inline">
+                  <label className="tl-export-ease-speed small muted">
+                    <span>Ease {easeSecs}s</span>
+                    <input
+                      type="range"
+                      aria-label="Ease speed (seconds)"
+                      min={1}
+                      max={8}
+                      step={0.5}
+                      value={easeSecs}
+                      disabled={isRunning}
+                      onChange={(e) => setEaseSecs(Number(e.target.value))}
+                    />
+                  </label>
                   <div className="tl-seg" role="group" aria-label="Ease curve">
                     {CURVE_OPTIONS.map((c) => (
                       <button
@@ -645,36 +648,13 @@ export default function TimelapseExportDialog(props: {
                     ))}
                   </div>
                 </div>
-              </div>
-            )}
-
-            <div className="tl-export-summary muted small">
-              Output: {formatDuration(totalOutFrames, fps)} at {fps} fps ({totalOutFrames} output frames
-              {resolvedTargetSecs !== null ? ` sampled from ${selectedFrames} source frames` : ""}
-              {holdSecs > 0 ? `, incl. ${holdSecs}s end hold` : ""}) · H.264 .m4v (up to 1080p)
-              {deadDropped > 0 ? ` · Trimmed ${deadDropped} static end frame${deadDropped === 1 ? "" : "s"}` : ""}
+              )}
             </div>
 
             {!encoderAvailable && (
               <div className="notice small">
                 {encoderNote || "Install ffmpeg to export timelapse videos on Linux."}
               </div>
-            )}
-
-            {isRunning && (
-              <div className="tl-export-progress">
-                <div className="tl-export-progress-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="tl-export-progress-fill" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="tl-export-progress-meta small muted">
-                  <span>Encoding frame {job?.frame ?? 0} of {job?.total ?? totalOutFrames}</span>
-                  <span>{pct}%</span>
-                </div>
-              </div>
-            )}
-
-            {job?.state === "cancelled" && (
-              <div className="small muted">Export cancelled.</div>
             )}
             {exportErr && <div className="notice error small">{exportErr}</div>}
             {revealErr && <div className="notice error small">{revealErr}</div>}
@@ -704,27 +684,55 @@ export default function TimelapseExportDialog(props: {
             )}
 
             <div className="tl-export-footer">
-              {isRunning ? (
-                <button type="button" className="btn small" onClick={cancelExport}>
-                  Cancel export
-                </button>
-              ) : (
-                <>
-                  <button type="button" className="btn ghost small" onClick={props.onClose}>
-                    Close
-                  </button>
-                  {!inHub && (
-                    <button
-                      type="button"
-                      className="btn primary small"
-                      disabled={!encoderAvailable || frames.length === 0 || customInvalid}
-                      onClick={startExport}
+              <div className="tl-export-status-slot">
+                {isRunning ? (
+                  <div className="tl-export-progress-inline">
+                    <div
+                      className="tl-export-progress-bar"
+                      role="progressbar"
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
                     >
-                      {videoPath ? "Re-export video" : "Export .m4v"}
+                      <div className="tl-export-progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="tl-export-progress-text small muted">
+                      Encoding {job?.frame ?? 0}/{job?.total ?? totalOutFrames} ({pct}%)
+                    </span>
+                  </div>
+                ) : job?.state === "cancelled" ? (
+                  <span className="small muted">Export cancelled.</span>
+                ) : (
+                  <span className="tl-export-summary muted small">
+                    {formatDuration(totalOutFrames, fps)} · {fps} fps · {totalOutFrames} frames · H.264 .m4v
+                    {deadDropped > 0 ? ` · -${deadDropped} static` : ""}
+                  </span>
+                )}
+              </div>
+
+              <div className="tl-export-footer-actions">
+                {isRunning ? (
+                  <button type="button" className="btn small" onClick={cancelExport}>
+                    Cancel export
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className="btn ghost small" onClick={props.onClose}>
+                      Cancel
                     </button>
-                  )}
-                </>
-              )}
+                    {!inHub && (
+                      <button
+                        type="button"
+                        className="btn primary small"
+                        disabled={!encoderAvailable || frames.length === 0 || customInvalid}
+                        onClick={startExport}
+                      >
+                        {videoPath ? "Re-export" : "Export .m4v"}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </>
         )}

@@ -298,11 +298,19 @@ export default function App() {
       patchRecord,
       go: (p, f) => {
         const redir = LORE_REDIRECTS[p];
+        let nextPage: Page = p;
+        let nextLoreTab: LoreTab = loreTab;
+        let nextFocus: string | undefined = f;
         if (redir) {
+          nextLoreTab = redir;
+          nextPage = "lore";
           setLoreTab(redir);
           setPage("lore");
           setFocus(f);
         } else if (p === "lore" && isLoreTab(f)) {
+          nextLoreTab = f;
+          nextPage = "lore";
+          nextFocus = undefined;
           setLoreTab(f);
           setPage("lore");
           setFocus(undefined);
@@ -310,11 +318,58 @@ export default function App() {
           setPage(p);
           setFocus(f);
         }
+        if (!wallLink && !bridgePrinter && !labelLink && typeof window !== "undefined") {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("page", nextPage === "lore" && nextLoreTab === "prints" ? "prints" : nextPage);
+            if (nextPage === "lore" && nextLoreTab === "prints" && nextFocus?.startsWith("model:")) {
+              url.searchParams.set("model", nextFocus.slice("model:".length));
+            } else if (nextPage === "vault" && nextFocus) {
+              url.searchParams.set("model", nextFocus);
+            } else {
+              url.searchParams.delete("model");
+            }
+            window.history.pushState(
+              { page: nextPage, loreTab: nextLoreTab, focus: nextFocus },
+              "",
+              url.toString(),
+            );
+          } catch {
+            // ignore history errors in restricted webviews
+          }
+        }
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, alertLogs, reload, patchRecord, setLoreTab],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, alertLogs, reload, patchRecord, setLoreTab, loreTab],
   );
+
+  // Sync browser/app Back & Forward navigation with page, loreTab, and focus (including Vault model <-> Print log).
+  useEffect(() => {
+    if (wallLink || bridgePrinter || labelLink) return;
+    const onPop = (e: PopStateEvent) => {
+      const st = e.state as { page?: Page; loreTab?: LoreTab; focus?: string } | null;
+      if (st?.page) {
+        if (st.loreTab) setLoreTab(st.loreTab);
+        setPage(st.page);
+        setFocus(st.focus);
+        return;
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qp = params.get("page");
+      const qm = params.get("model");
+      if (qp === "prints") {
+        setLoreTab("prints");
+        setPage("lore");
+        setFocus(qm ? `model:${qm}` : undefined);
+      } else if (qp === "vault") {
+        setPage("vault");
+        setFocus(qm || undefined);
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [setLoreTab]);
 
   // A model downloaded in a model site's window: to the Vault's Add model.
   useEffect(() => {

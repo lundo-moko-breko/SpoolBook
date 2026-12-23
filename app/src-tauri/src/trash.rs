@@ -224,9 +224,19 @@ fn move_file_or_copy(src: &Path, dst: &Path) -> CmdResult<()> {
     if fs::rename(src, dst).is_ok() {
         return Ok(());
     }
-    fs::copy(src, dst).map_err(err)?;
-    fs::remove_file(src).map_err(err)?;
+    if let Err(e) = fs::copy(src, dst) {
+        let _ = fs::remove_file(dst);
+        return Err(err(e));
+    }
+    if let Err(e) = fs::remove_file(src) {
+        let _ = fs::remove_file(dst);
+        return Err(err(e));
+    }
     Ok(())
+}
+
+fn is_os_junk_name(name: &str) -> bool {
+    name == ".DS_Store" || name.starts_with("._") || name == "Thumbs.db" || name == "@eaDir"
 }
 
 fn dir_size(p: &Path) -> u64 {
@@ -246,7 +256,8 @@ fn dir_size(p: &Path) -> u64 {
 }
 
 /// Recursively collects regular files under `base/rel_prefix`, skipping symlinks
-/// and propagating any directory read or metadata errors.
+/// and OS junk files (`.DS_Store`, `._*`, `Thumbs.db`, `@eaDir`), and propagating
+/// any directory read or metadata errors.
 fn collect_rel_files(base: &Path, rel_prefix: &str, out: &mut Vec<String>) -> CmdResult<()> {
     let full = base.join(rel_prefix);
     let md = fs::symlink_metadata(&full).map_err(err)?;
@@ -268,19 +279,32 @@ fn collect_rel_files(base: &Path, rel_prefix: &str, out: &mut Vec<String>) -> Cm
     entries.sort_by_key(|e| e.file_name());
     for entry in entries {
         let name = entry.file_name().to_string_lossy().to_string();
+        if is_os_junk_name(&name) {
+            continue;
+        }
         let child_rel = format!("{rel_prefix}/{name}");
         collect_rel_files(base, &child_rel, out)?;
     }
     Ok(())
 }
 
-/// Removes empty directories bottom-up using `fs::remove_dir` only, so any
-/// unexpected/extra file left inside `dir` is never deleted.
+/// Removes empty directories bottom-up using `fs::remove_dir` only, cleaning up
+/// known OS junk entries (`.DS_Store`, `._*`, `Thumbs.db`, `@eaDir`) so they don't
+/// strand an otherwise-empty timelapse folder, while preserving any real extra files.
 fn remove_empty_dirs_bottom_up(dir: &Path) {
     let Ok(rd) = fs::read_dir(dir) else { return };
     for entry in rd.flatten() {
         let p = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
         if let Ok(md) = fs::symlink_metadata(&p) {
+            if is_os_junk_name(&name) {
+                if name == "@eaDir" && md.is_dir() {
+                    let _ = fs::remove_dir_all(&p);
+                } else if !md.is_dir() {
+                    let _ = fs::remove_file(&p);
+                }
+                continue;
+            }
             if md.is_dir() {
                 remove_empty_dirs_bottom_up(&p);
             }
@@ -862,6 +886,7 @@ pub(crate) fn trash_empty_now(state: &AppState, device: Option<&Value>) -> CmdRe
     require_owner(device)?;
     let root = lib_root(state)?;
     let mut removed = 0usize;
+    let mut vault_error: Option<String> = None;
 
     // 1. Remove all Media trash entries.
     let mdir = media_trash_root(&root);
@@ -875,22 +900,27 @@ pub(crate) fn trash_empty_now(state: &AppState, device: Option<&Value>) -> CmdRe
     }
 
     // 2. Remove all Vault trashed files.
-    if let Ok(store_root) = crate::vault::store_root_checked(state) {
-        if let Ok(arts) = crate::vault::artifacts(state) {
-            for rec in arts {
-                let Ok(art) = serde_json::from_value::<vault::Artifact>(rec.record) else {
-                    continue;
-                };
-                for t in vault::files::trash(&store_root, &art) {
-                    if vault::files::purge(&store_root, &art, &t.file).is_ok() {
-                        removed += 1;
+    match crate::vault::store_root_checked(state) {
+        Ok(store_root) => {
+            if let Ok(arts) = crate::vault::artifacts(state) {
+                for rec in arts {
+                    let Ok(art) = serde_json::from_value::<vault::Artifact>(rec.record) else {
+                        continue;
+                    };
+                    for t in vault::files::trash(&store_root, &art) {
+                        if vault::files::purge(&store_root, &art, &t.file).is_ok() {
+                            removed += 1;
+                        }
                     }
                 }
             }
         }
+        Err(e) => {
+            vault_error = Some(e);
+        }
     }
 
-    Ok(json!({ "removed": removed }))
+    Ok(json!({ "removed": removed, "vault_error": vault_error }))
 }
 
 #[tauri::command]
@@ -1281,7 +1311,7 @@ mod tests {
         let base = "media/kobra/2026/20261223-120000-timelapse";
         seed_timelapse(dir.path(), base);
 
-        // 1. Refuse while live recording snapshot exists in library.
+        // 1. Refuse while a fresh live recording snapshot exists in library.
         let snap_path = dir.path().join("watching/timelapse/kobra.json");
         fs::create_dir_all(snap_path.parent().unwrap()).unwrap();
         fs::write(
@@ -1292,7 +1322,7 @@ mod tests {
                 "frame_count": 2,
                 "folder": base,
                 "sidecar_path": format!("{base}.json"),
-                "updated_at": "2026-12-23T12:00:05Z"
+                "updated_at": now_rfc3339()
             }))
             .unwrap(),
         )
@@ -1307,6 +1337,48 @@ mod tests {
         let exp_err = delete_media_now(&state, base, None).unwrap_err();
         crate::timelapse_export::clear_test_export("test-exp-1");
         assert!(exp_err.to_lowercase().contains("exporting"), "{exp_err}");
+
+        // 3. A stale recording snapshot (> 300s old, no active recorder in memory) does NOT block deletion.
+        fs::write(
+            &snap_path,
+            serde_json::to_vec(&json!({
+                "printer": "kobra",
+                "state": "recording",
+                "frame_count": 2,
+                "folder": base,
+                "sidecar_path": format!("{base}.json"),
+                "updated_at": "2020-01-01T00:00:00Z"
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let trashed = delete_media_now(&state, base, None).unwrap();
+        assert_eq!(trashed.kind, "media_timelapse");
+    }
+
+    #[test]
+    fn delete_timelapse_ignores_os_junk_files_and_cleans_folder() {
+        let (dir, state) = test_app();
+        let base = "media/kobra/2026/20261223-123000-timelapse";
+        let (folder, _sidecar, _video, _img, _vid, _sc) = seed_timelapse(dir.path(), base);
+
+        // Add OS junk files inside the timelapse folder.
+        fs::write(folder.join(".DS_Store"), b"finder-junk").unwrap();
+        fs::write(folder.join("._0001.jpg"), b"appledouble").unwrap();
+        fs::write(folder.join("Thumbs.db"), b"windows-thumb").unwrap();
+        let ea_dir = folder.join("@eaDir");
+        fs::create_dir_all(&ea_dir).unwrap();
+        fs::write(ea_dir.join("0001.jpg@SynoEAStream"), b"synology").unwrap();
+
+        let trashed = delete_media_now(&state, base, None).unwrap();
+        assert_eq!(trashed.kind, "media_timelapse");
+        assert!(!folder.exists(), "timelapse folder should be removed after OS junk cleanup");
+
+        // Verify junk files were NOT included in the trash manifest.
+        let manifest_path = media_trash_root(dir.path()).join(&trashed.id).join("manifest.json");
+        let manifest: MediaTrashManifest =
+            serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        assert!(manifest.original_paths.iter().all(|p| !p.contains(".DS_Store") && !p.contains("._") && !p.contains("Thumbs.db") && !p.contains("@eaDir")));
     }
 
     #[test]
@@ -1429,5 +1501,10 @@ mod tests {
         assert!(resp.vault_error.is_some(), "expected vault_error for unreachable external store");
         assert_eq!(resp.items.len(), 1, "Media trash must still be listed when Vault is unreachable");
         assert_eq!(resp.items[0].kind, "media_picture");
+
+        // Emptying trash when Vault is unreachable still empties Media trash and reports vault_error.
+        let empty_res = trash_empty_now(&state, None).unwrap();
+        assert_eq!(empty_res["removed"], 1);
+        assert!(empty_res["vault_error"].is_string(), "expected vault_error from trash_empty_now");
     }
 }

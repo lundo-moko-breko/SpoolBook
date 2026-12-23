@@ -433,11 +433,13 @@ fn save_now(
     version: Option<String>,
     device: Option<&Value>,
 ) -> CmdResult<Saved> {
-    if device.is_some()
-        && kind == RecordKind::Setting
-        && (record.get("id").and_then(Value::as_str) == Some("camera-watch")
-            || path.as_deref().map(|p| p.trim_start_matches('/')) == Some("settings/camera-watch.json"))
-    {
+    let targets_camera_watch = (kind == RecordKind::Setting
+        && record.get("id").and_then(Value::as_str) == Some("camera-watch"))
+        || path.as_deref().map(|p| p.trim_start_matches('/')) == Some("settings/camera-watch.json");
+    if device.is_some() && targets_camera_watch {
+        if record.get("id").and_then(Value::as_str) != Some("camera-watch") {
+            return Err("Only the computer that keeps the library can replace camera watch settings.".into());
+        }
         let cur = watching::load_settings(state)
             .map(|(s, _)| s.phone_media_delete)
             .unwrap_or(false);
@@ -1252,7 +1254,37 @@ mod tests {
         .unwrap();
         assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
 
-        // Phone cannot overwrite it back to false via save_record or watch_settings.
+        // Phone cannot overwrite it back to false via save_record (even with a different id or kind) or watch_settings.
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        let _ = dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "print",
+                "path": rec.path,
+                "version": rec.version,
+                "record": { "id": "camera-watch", "companion": "c1", "status": "completed", "start": "2026-12-23T00:00:00Z", "phone_media_delete": false }
+            }),
+        );
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        let err_other = dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "setting",
+                "path": rec.path,
+                "version": rec.version,
+                "record": { "id": "other-id", "phone_media_delete": false }
+            }),
+        )
+        .unwrap_err();
+        assert!(err_other.to_lowercase().contains("camera watch"), "{err_other}");
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
         let rec = watching::load_settings(&state).unwrap().1.unwrap();
         dispatch(
             &state,

@@ -6614,3 +6614,380 @@ body.vault-dragging * {
   flex-shrink: 0;
 }
 
+/* --- Part B polish: export dialog, model filter chip, sliders, model grouping, caps & non-overlapping badges --- */
+
+/* §1 Timelapse export dialog */
+.tl-export-modal {
+  width: min(640px, calc(100vw - 24px));
+}
+.tl-export-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: min(52vh, 360px);
+  max-height: 60vh;
+}
+.tl-export-frame-clip {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.tl-export-preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  transform-origin: center center;
+}
+.tl-export-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+}
+.tl-export-field-hold {
+  flex: 1 1 130px;
+  max-width: 190px;
+}
+.tl-export-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+.tl-export-ease-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tl-export-ease-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-export-ease-speed input[type="range"] {
+  width: 88px;
+}
+.tl-export-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  min-height: 36px;
+  margin-top: 2px;
+}
+.tl-export-status-slot {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.tl-export-progress-inline {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tl-export-progress-inline .tl-export-progress-bar {
+  flex: 1 1 auto;
+  min-width: 80px;
+}
+.tl-export-progress-text {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tl-export-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .tl-export-preview {
+    height: min(44vh, 240px);
+    max-height: 60vh;
+  }
+  .tl-export-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tl-export-field-hold {
+    max-width: none;
+  }
+  .tl-export-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tl-export-footer-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* §3 Print log model filter chip & thumbnail size */
+.prints-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.prints-model-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft, rgba(37, 99, 235, 0.14));
+  border: 1px solid var(--accent, #2563eb);
+  color: var(--ink);
+  font-size: 13px;
+}
+.prints-model-chip-x {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.prints-thumb {
+  width: var(--prints-thumb, 72px);
+  height: var(--prints-thumb, 72px);
+  object-fit: cover;
+  border-radius: 6px;
+}
+.prints-detail-pic img {
+  max-height: calc(var(--prints-thumb, 72px) * 2.4);
+}
+
+/* §4 Vault loading skeleton + compact list thumbnails & light row/column lines */
+.vault-model-skeleton {
+  display: grid;
+  gap: 14px;
+  padding: 8px 0;
+}
+.vault-skel-bar,
+.vault-skel-card {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--panel-2) 25%, var(--line) 50%, var(--panel-2) 75%);
+  background-size: 200% 100%;
+  animation: vault-skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes vault-skel-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-skel-bar,
+  .vault-skel-card {
+    animation: none;
+  }
+}
+.vault-list {
+  border-collapse: collapse;
+}
+.vault-list th,
+.vault-list td {
+  border-right: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.vault-list th:last-child,
+.vault-list td:last-child {
+  border-right: 0;
+}
+.vault-list-row:nth-child(even) {
+  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+}
+.vault-col-thumb {
+  width: calc(var(--vault-list-thumb, 36px) + 14px);
+}
+.vault-list-thumb {
+  width: var(--vault-list-thumb, 36px);
+  height: var(--vault-list-thumb, 36px);
+}
+.vault-grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--vault-grid-thumb, 200px), 1fr));
+}
+
+/* §5 Shared Thumbnail size slider + Media slider & fanned stacked cards */
+.thumb-size-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.thumb-size-slider input[type="range"] {
+  width: 84px;
+  accent-color: var(--accent, #2563eb);
+  cursor: pointer;
+}
+.thumb-size-icon {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.78;
+}
+.media-grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--media-thumb-min, 200px), 1fr));
+}
+@media (max-width: 599px) {
+  .media-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--media-thumb-min, 150px), calc(50vw - 22px)), 1fr));
+  }
+}
+.media-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.media-group-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.media-stack-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.media-stack-card.has-stack {
+  padding-top: 8px;
+}
+.media-stack-layers {
+  position: absolute;
+  inset: 0 8px auto 8px;
+  height: 14px;
+  pointer-events: none;
+}
+.media-stack-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.media-stack-layer-1 {
+  top: 4px;
+  transform: rotate(-1.5deg);
+}
+.media-stack-layer-2 {
+  top: 0;
+  left: 6px;
+  right: 6px;
+  transform: rotate(1.8deg);
+  opacity: 0.75;
+}
+.media-stack-front {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, var(--panel));
+  overflow: hidden;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.media-stack-card:hover .media-stack-front {
+  border-color: var(--accent, #2563eb);
+  transform: translateY(-1px);
+}
+.media-stack-count {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* §7 Print pictures single-row + smooth slide-collapse + non-overlapping badges */
+.vault-print-pics-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.vault-print-pics-head h3 {
+  margin: 0;
+}
+.vault-print-pics-row,
+.vault-print-pics-extra {
+  display: grid;
+  grid-template-columns: repeat(var(--vault-pic-cols, 4), minmax(0, 1fr));
+  gap: 10px;
+}
+.vault-print-pics-extra {
+  margin-top: 10px;
+}
+.slide-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease;
+}
+.slide-collapse.open {
+  grid-template-rows: 1fr;
+}
+.slide-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide-collapse {
+    transition: none;
+  }
+}
+.vault-show-more {
+  margin-top: 8px;
+}
+.vault-ready-list-extra {
+  margin-top: 8px;
+}
+.media-card-img,
+.vault-print-pic-thumb,
+.prints-detail-tl {
+  container-type: inline-size;
+}
+.media-card-img .media-status-pill,
+.vault-print-pic-thumb .media-status-pill {
+  top: 6px;
+  left: 6px;
+  right: auto;
+  bottom: auto;
+}
+.media-card-img .media-fav-badge,
+.vault-print-pic-thumb .media-fav-badge {
+  top: auto;
+  left: auto;
+  right: 6px;
+  bottom: 6px;
+}
+@container (max-width: 195px) {
+  .tl-badge-frames {
+    display: none;
+  }
+}
+

@@ -24,7 +24,7 @@ import {
   type ReasonGroup,
   type Verdict,
 } from "../prints";
-import type { MediaItem, StoredRecord, WatchAlert } from "../types";
+import type { Artifact, MediaItem, StoredRecord, WatchAlert } from "../types";
 import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
@@ -33,6 +33,8 @@ import { useWorkshop } from "../workshop";
 import { useWatch } from "../components/CameraWatch";
 import ZoomView from "../components/ZoomView";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
+import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
+import { THUMB_SIZES, collectArtifactStems, printMatchesArtifact } from "../partB.pure";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -68,10 +70,15 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [printer, setPrinter] = useState(props.focus ?? "");
+  const initialModelId = props.focus?.startsWith("model:") ? props.focus.slice("model:".length) : "";
+  const [printer, setPrinter] = useState(initialModelId ? "" : (props.focus ?? ""));
+  const [modelFilterId, setModelFilterId] = useState(initialModelId);
+  const [modelArtifact, setModelArtifact] = useState<Artifact | null>(null);
+  const [modelLinkedPrintIds, setModelLinkedPrintIds] = useState<Set<string>>(() => new Set());
+  const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.prints);
   const [room, setRoom] = useState("");
   const [status, setStatus] = useState<PrintStatus | "">("");
-  const [period, setPeriod] = useState("30");
+  const [period, setPeriod] = useState(initialModelId ? "" : "30");
   const [verdict, setVerdictFilter] = useState<Verdict | "none" | "">("");
   // Camera watch alerts, as a suggested verdict on the print they happened in.
   const watch = useWatch();
@@ -103,19 +110,71 @@ export default function PrintsPage(props: { focus?: string | null }) {
     });
   };
 
+  const clearModelFilter = () => {
+    setModelFilterId("");
+    setModelArtifact(null);
+    setModelLinkedPrintIds(new Set());
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("model");
+      window.history.replaceState({ page: "lore", loreTab: "prints", focus: undefined }, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  };
+
+  useEffect(() => {
+    if (!modelFilterId) {
+      setModelArtifact(null);
+      setModelLinkedPrintIds(new Set());
+      return;
+    }
+    let alive = true;
+    Promise.all([
+      api.vaultList().catch(() => [] as StoredRecord<Artifact>[]),
+      api.mediaForModel(modelFilterId).catch(() => [] as MediaItem[]),
+    ]).then(([list, media]) => {
+      if (!alive) return;
+      const found = list.find((r) => r.record.id === modelFilterId)?.record ?? null;
+      setModelArtifact(found);
+      const ids = new Set<string>();
+      for (const m of media) {
+        if (m.print_id) ids.add(m.print_id);
+      }
+      setModelLinkedPrintIds(ids);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [modelFilterId]);
+
+  const modelStems = useMemo(
+    () => (modelArtifact ? collectArtifactStems(modelArtifact) : new Set<string>()),
+    [modelArtifact],
+  );
+
   useEffect(() => {
     if (props.focus === undefined) return;
     const f = props.focus ?? "";
     if (!f) {
       setPrinter("");
+      setModelFilterId("");
+      return;
+    }
+    if (f.startsWith("model:")) {
+      setModelFilterId(f.slice("model:".length));
+      setPrinter("");
+      setPeriod("");
       return;
     }
     const byId = prints.find((p) => p.record.id === f);
     if (byId) {
       setPrinter("");
+      setModelFilterId("");
       setPeriod("");
       setOpen(byId.path);
     } else if (ws.companions.some((c) => c.record.id === f)) {
+      setModelFilterId("");
       setPrinter(f);
     }
   }, [props.focus, prints, ws.companions]);
@@ -175,6 +234,12 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const shown = useMemo(() => {
     const since = period ? dayOf(new Date(Date.now() - Number(period) * 86400000)) : "";
     return prints.filter(({ record: p }) => {
+      if (modelFilterId) {
+        const matched = modelArtifact
+          ? printMatchesArtifact(p, modelArtifact, modelLinkedPrintIds, modelStems)
+          : modelLinkedPrintIds.has(p.id);
+        if (!matched) return false;
+      }
       if (printer && p.companion !== printer) return false;
       if (room && roomOf(ws.places, companion(p.companion))?.id !== room) return false;
       if (status && p.status !== status) return false;
@@ -185,7 +250,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
       return true;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prints, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
+  }, [prints, modelFilterId, modelArtifact, modelLinkedPrintIds, modelStems, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
 
   // Load finished-print pictures lazily for the visible rows.
   useEffect(() => {
@@ -321,11 +386,32 @@ export default function PrintsPage(props: { focus?: string | null }) {
         <label className="check small" title="Prints whose model or slicer settings still need fixing">
           <input type="checkbox" checked={fixesOnly} onChange={(e) => setFixesOnly(e.target.checked)} /> Open fixes{openFixes ? ` (${openFixes})` : ""}
         </label>
+        <ThumbSizeSlider config={THUMB_SIZES.prints} value={thumbSize} onChange={setThumbSize} label="Picture size" />
         <button className="btn" disabled={busy || !watched.length} onClick={() => refresh(true)} title={watched.length ? "Read each monitored printer's recent jobs" : "Set up the Printer monitor for a printer first"}>
           {busy ? "Reading printers…" : "Get from printers"}
         </button>
       </div>
-      <div className="prints-page">
+      <div className="prints-page" style={{ "--prints-thumb": `${thumbSize}px` } as React.CSSProperties}>
+        {modelFilterId && (
+          <div className="prints-active-filters">
+            <span className="prints-model-chip">
+              Model: <b>{modelArtifact?.title ?? modelFilterId}</b>
+              <button
+                type="button"
+                className="prints-model-chip-x"
+                aria-label="Remove model filter"
+                onClick={clearModelFilter}
+              >
+                ×
+              </button>
+            </span>
+            {modelArtifact && (
+              <button type="button" className="linkish small" onClick={() => ws.go("vault", modelArtifact.id)}>
+                Open in Vault →
+              </button>
+            )}
+          </div>
+        )}
         {error && <div className="notice error">{error}</div>}
         {note && <div className="muted small">{note}</div>}
         <div className="prints-totals">
@@ -607,7 +693,7 @@ function PrintDetail(props: {
                 >
                   {url ? <img src={url} alt={`${r.file} — timelapse`} /> : <div className="media-thumb-ph" />}
                   <span className="tl-badge">
-                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                    ▶ <span className="tl-badge-frames">{item.frame_count ?? 0} frames · </span>{timelapseDuration(item.frame_count, 15)}
                   </span>
                 </button>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>

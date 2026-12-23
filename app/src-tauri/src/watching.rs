@@ -2598,43 +2598,93 @@ pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> Cmd
     }
 }
 
-/// Returns true if `base_folder` (e.g. `"media/kobra/2026/20261223-100000-timelapse"`)
-/// is actively recording a timelapse in memory or in the library's live snapshot files.
-pub(crate) fn is_timelapse_recording(state: &AppState, base_folder: &str) -> bool {
+const TIMELAPSE_SNAPSHOT_STALE_SECS: i64 = 300;
+
+pub(crate) fn is_timelapse_active_in_memory(base_folder: &str) -> bool {
     let base = base_folder.trim_end_matches('/');
     let sidecar = format!("{base}.json");
-    {
-        let m = mem().lock().unwrap();
-        for p in m.printers.values() {
-            let active = p.timelapse.recording
-                || p.timelapse.burst_in_flight
-                || p.timelapse.finish_burst_in_flight;
-            if active && (p.timelapse.folder == base || p.timelapse.sidecar_path == sidecar) {
-                return true;
-            }
+    let m = mem().lock().unwrap();
+    for p in m.printers.values() {
+        let active = p.timelapse.recording
+            || p.timelapse.burst_in_flight
+            || p.timelapse.finish_burst_in_flight;
+        if active && (p.timelapse.folder == base || p.timelapse.sidecar_path == sidecar) {
+            return true;
         }
     }
-    let lib = state.library.read().unwrap();
-    if let Some(lib) = lib.as_ref() {
-        if let Ok(entries) = lib.store().list("watching/timelapse") {
-            for e in entries {
-                if !e.path.ends_with(".json") {
-                    continue;
-                }
-                if let Ok(Some(bytes)) = lib.store().read(&e.path) {
-                    if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
-                        if matches!(s.state.as_str(), "recording" | "waiting_first_layer")
-                            && (s.folder.as_deref() == Some(base)
-                                || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
-                        {
-                            return true;
-                        }
+    false
+}
+
+/// Returns true if `base_folder` (e.g. `"media/kobra/2026/20261223-100000-timelapse"`)
+/// is actively recording a timelapse in memory or in a fresh (`<= 5 min`) library snapshot.
+pub(crate) fn is_timelapse_recording_in(
+    lib: &spoolbook_core::library::Library,
+    base_folder: &str,
+) -> bool {
+    let base = base_folder.trim_end_matches('/');
+    if is_timelapse_active_in_memory(base) {
+        return true;
+    }
+    let sidecar = format!("{base}.json");
+    if let Ok(entries) = lib.store().list("watching/timelapse") {
+        for e in entries {
+            if !e.path.ends_with(".json") {
+                continue;
+            }
+            if let Ok(Some(bytes)) = lib.store().read(&e.path) {
+                if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
+                    if matches!(s.state.as_str(), "recording" | "waiting_first_layer")
+                        && (s.folder.as_deref() == Some(base)
+                            || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
+                        && secs_since(&s.updated_at).is_some_and(|age| age <= TIMELAPSE_SNAPSHOT_STALE_SECS)
+                    {
+                        return true;
                     }
                 }
             }
         }
     }
     false
+}
+
+/// Returns true if `base_folder` is actively recording a timelapse in memory or in a fresh snapshot.
+pub(crate) fn is_timelapse_recording(state: &AppState, base_folder: &str) -> bool {
+    let lib = state.library.read().unwrap();
+    if let Some(lib) = lib.as_ref() {
+        is_timelapse_recording_in(lib, base_folder)
+    } else {
+        is_timelapse_active_in_memory(base_folder)
+    }
+}
+
+/// Removes any stale (`> 5 min` or unparseable) `watching/timelapse/*.json` snapshot
+/// pointing to `base_folder` when no in-memory recorder is active for it.
+pub(crate) fn clear_stale_timelapse_snapshots_in(
+    lib: &spoolbook_core::library::Library,
+    base_folder: &str,
+) {
+    let base = base_folder.trim_end_matches('/');
+    if is_timelapse_active_in_memory(base) {
+        return;
+    }
+    let sidecar = format!("{base}.json");
+    if let Ok(entries) = lib.store().list("watching/timelapse") {
+        for e in entries {
+            if !e.path.ends_with(".json") {
+                continue;
+            }
+            if let Ok(Some(bytes)) = lib.store().read(&e.path) {
+                if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
+                    if (s.folder.as_deref() == Some(base)
+                        || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
+                        && secs_since(&s.updated_at).is_none_or(|age| age > TIMELAPSE_SNAPSHOT_STALE_SECS)
+                    {
+                        let _ = lib.store().remove(&e.path, Expect::Any);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// Called when the user manually toggles a printer's light through SpoolBook.

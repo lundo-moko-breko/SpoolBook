@@ -971,7 +971,7 @@ export const api = {
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
   },
   /** Permanently empties all items from Trash (owner-only, desktop only). */
-  async trashEmpty(): Promise<{ removed: number }> {
+  async trashEmpty(): Promise<{ removed: number; vault_error?: string | null }> {
     if (inTauri) return call("trash_empty");
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
     return { removed: 0 };

@@ -143,10 +143,17 @@ export default function TrashPage() {
     setNote(null);
     try {
       const res = await api.trashEmpty();
-      setItems([]);
-      setCovers({});
       setConfirmEmpty(false);
-      setNote(res.removed === 1 ? "Emptied 1 item from Trash." : `Emptied ${res.removed} items from Trash.`);
+      if (res.vault_error) {
+        setVaultError(res.vault_error);
+        setItems((prev) => prev.filter((it) => it.kind === "vault_file"));
+        setNote("Emptied media trash, but Vault trash could not be reached.");
+      } else {
+        setItems([]);
+        setCovers({});
+        setVaultError(null);
+        setNote(res.removed === 1 ? "Emptied 1 item from Trash." : `Emptied ${res.removed} items from Trash.`);
+      }
     } catch (e) {
       setError(String(e).replace(/^Error:\s*/, ""));
     } finally {

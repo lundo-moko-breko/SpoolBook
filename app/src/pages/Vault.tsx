@@ -27,6 +27,17 @@ import { useLoreContext } from "../loreContext";
 import VaultTree from "../components/VaultTree";
 import { VaultMoveConfirm, VaultMovePicker } from "../components/VaultMove";
 import { useModelDrag } from "../useModelDrag";
+import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
+import {
+  THUMB_SIZES,
+  collectArtifactStems,
+  computeSingleRowCapacity,
+  mediaStatusLabel,
+  printMatchesArtifact,
+  readBoolPref,
+  sortPrintPictures,
+  writeBoolPref,
+} from "../partB.pure";
 import {
   DEFAULT_VAULT_LIST_SORT,
   loadModelTreeOpen,
@@ -122,6 +133,8 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [viewMode, setViewMode] = useState<VaultViewMode>(() =>
     loadVaultViewMode(typeof window !== "undefined" ? window.localStorage : null),
   );
+  const [gridThumbSize, setGridThumbSize] = useThumbSize(THUMB_SIZES.vaultGrid);
+  const [listThumbSize, setListThumbSize] = useThumbSize(THUMB_SIZES.vaultList);
   const [listSort, setListSort] = useState<VaultListSort>(DEFAULT_VAULT_LIST_SORT);
   const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
   const [movePickerModelId, setMovePickerModelId] = useState<string | null>(null);
@@ -242,6 +255,19 @@ export default function VaultPage(props: { focus?: string | null }) {
   useEffect(() => {
     saveVaultViewMode(viewMode, typeof window !== "undefined" ? window.localStorage : null);
   }, [viewMode]);
+  // Keep current Vault model in history state so Back from Print log returns directly here.
+  useEffect(() => {
+    if (wallLink || bridgePrinter || typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("page", "vault");
+      if (openId) url.searchParams.set("model", openId);
+      else url.searchParams.delete("model");
+      window.history.replaceState({ page: "vault", focus: openId ?? undefined }, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  }, [openId]);
 
   // Silently drop any remembered branch or review shortcut that no longer exists.
   useEffect(() => {
@@ -478,7 +504,7 @@ export default function VaultPage(props: { focus?: string | null }) {
     </>
   );
 
-  const isModelOpen = Boolean(open && store);
+  const isModelOpen = Boolean(openId);
   const sortBtn = (key: VaultListSortKey, label: string, colClass: string) => {
     const active = listSort.key === key;
     return (
@@ -535,6 +561,12 @@ export default function VaultPage(props: { focus?: string | null }) {
               List
             </button>
           </div>
+          <ThumbSizeSlider
+            config={viewMode === "list" ? THUMB_SIZES.vaultList : THUMB_SIZES.vaultGrid}
+            value={viewMode === "list" ? listThumbSize : gridThumbSize}
+            onChange={viewMode === "list" ? setListThumbSize : setGridThumbSize}
+            label="Thumbnail size"
+          />
           <input className="search" type="search" placeholder="Search models, parts, tags" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Vault" />
           {cats.length > 0 && (
             <select className="area-filter" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>
@@ -576,7 +608,7 @@ export default function VaultPage(props: { focus?: string | null }) {
           recentCount={Math.min(RECENT_LIMIT, list.length)}
           expanded={expandedSet}
           selected={activeBranch}
-          activeModelId={open?.record.id ?? null}
+          activeModelId={openId}
           shortcut={activeShortcut}
           desktopOpen={isModelOpen ? modelTreeOpen : treeState.open}
           mobileOpen={mobileTreeOpen}
@@ -586,32 +618,59 @@ export default function VaultPage(props: { focus?: string | null }) {
           onToggleExpand={toggleExpand}
           onSelectBranch={selectBranch}
           onSelectShortcut={selectShortcut}
-          onOpenModel={(id) => setOpenId(id)}
+          onOpenModel={(id) => {
+            setModelTreeOpen(true);
+            setOpenId(id);
+          }}
           onMoveModel={(id) => setMovePickerModelId(id)}
           onCloseMobile={() => setMobileTreeOpen(false)}
         />
-        {open && store ? (
-          <div className="vault-model-main">
-            <ArtifactView
-              key={open.record.id}
-              rec={open}
-              store={store}
-              vaultValues={vaultValues}
-              moveError={moveError}
-              onClearMoveError={() => setMoveError(null)}
-              onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
-              treeOpen={modelTreeOpen}
-              onToggleTree={() => setModelTreeOpen((v) => !v)}
-              mobileTreeOpen={mobileTreeOpen}
-              onOpenMobileTree={() => setMobileTreeOpen(true)}
-              onBack={() => setOpenId(null)}
-              onSaved={onSaved}
-              onRemoved={() => {
-                setOpenId(null);
-                load();
-              }}
-            />
-          </div>
+        {openId ? (
+          open && store ? (
+            <div className="vault-model-main">
+              <ArtifactView
+                key={open.record.id}
+                rec={open}
+                store={store}
+                vaultValues={vaultValues}
+                moveError={moveError}
+                onClearMoveError={() => setMoveError(null)}
+                onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
+                treeOpen={modelTreeOpen}
+                onToggleTree={() => setModelTreeOpen((v) => !v)}
+                mobileTreeOpen={mobileTreeOpen}
+                onOpenMobileTree={() => setMobileTreeOpen(true)}
+                onBack={() => setOpenId(null)}
+                onSaved={onSaved}
+                onRemoved={() => {
+                  setOpenId(null);
+                  load();
+                }}
+              />
+            </div>
+          ) : (
+            <div className="vault-model-main">
+              <div className="page-head">
+                <button className="btn" onClick={() => setOpenId(null)}>‹ Vault</button>
+                <button
+                  type="button"
+                  className={`btn vault-tree-toggle-desk${modelTreeOpen ? " active" : ""}`}
+                  aria-pressed={modelTreeOpen}
+                  onClick={() => setModelTreeOpen((v) => !v)}
+                >
+                  Folders
+                </button>
+                <h1>{list.find((r) => r.record.id === openId)?.record.title ?? "Loading model…"}</h1>
+              </div>
+              <div className="grid-wrap vault-view">
+                <div className="vault-model-skeleton" role="status" aria-live="polite">
+                  <div className="vault-skel-bar" style={{ width: "42%", height: 20 }} />
+                  <div className="vault-skel-card" style={{ height: 220 }} />
+                  <div className="vault-skel-card" style={{ height: 110 }} />
+                </div>
+              </div>
+            </div>
+          )
         ) : (
         <div className="grid-wrap vault-wrap vault-main">
           {error && <div className="notice error">{error}</div>}
@@ -737,7 +796,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         )}
         {viewMode === "list" ? (
           shownList.length > 0 && (
-            <div className="vault-list-wrap">
+            <div className="vault-list-wrap" style={{ "--vault-list-thumb": `${listThumbSize}px` } as React.CSSProperties}>
               <table className="vault-list">
                 <thead>
                   <tr>
@@ -793,7 +852,7 @@ export default function VaultPage(props: { focus?: string | null }) {
             </div>
           )
         ) : (
-          <div className="vault-grid">
+          <div className="vault-grid" style={{ "--vault-grid-thumb": `${gridThumbSize}px` } as React.CSSProperties}>
             {shown.map(({ record: a }) => (
               <button
                 key={a.id}
@@ -1192,6 +1251,13 @@ function ArtifactView(props: {
   const [printing, setPrinting] = useState<{ path: string; work: boolean } | null>(null);
   const [editingFile, setEditingFile] = useState<string | null>(null);
   const [workStamp, setWorkStamp] = useState(0);
+  const [justSlicedFile, setJustSlicedFile] = useState<string | null>(null);
+  const [linkedPrintIds, setLinkedPrintIds] = useState<Set<string>>(() => new Set());
+  const artifactStems = useMemo(() => collectArtifactStems(a), [a]);
+  const printHistoryCount = useMemo(
+    () => ws.prints.filter((p) => printMatchesArtifact(p.record, a, linkedPrintIds, artifactStems)).length,
+    [ws.prints, a, linkedPrintIds, artifactStems],
+  );
   // Slicing here: the dialog, and the slice the page follows (it keeps going when the dialog closes).
   const [slicing, setSlicing] = useState<{ path: string; work: boolean } | null>(null);
   const [sheetFor, setSheetFor] = useState<string | null>(null);
@@ -1214,6 +1280,7 @@ function ArtifactView(props: {
         }
         setSliceJob(null);
         if (s.state === "done") {
+          setJustSlicedFile(s.source);
           setWorkStamp(Date.now());
           api.vaultRefresh(props.rec.record.id).then(props.onSaved).catch(() => {});
         }
@@ -1334,6 +1401,14 @@ function ArtifactView(props: {
         <h1>{a.title}</h1>
         <span className="muted small">{placeOf(a, cats)}</span>
         <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          className="btn"
+          onClick={() => ws.go("prints", `model:${a.id}`)}
+          title="View prints of this model in the Print log"
+        >
+          Print history ({printHistoryCount})
+        </button>
         {props.onMoveTo && <button className="btn" onClick={props.onMoveTo}>Move to…</button>}
         {desktop && here && <button className="btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
         {desktop && <button className="btn" onClick={() => setEditing(true)}>Edit details</button>}
@@ -1422,6 +1497,7 @@ function ArtifactView(props: {
 
         <PrintPicturesSection
           a={a}
+          onLinkedPrints={setLinkedPrintIds}
           onSaved={(r, msg) => {
             props.onSaved(r);
             if (r.record.cover) setPic(r.record.cover);
@@ -1434,6 +1510,7 @@ function ArtifactView(props: {
           a={a}
           canPrint={here}
           stamp={workStamp}
+          justSliced={justSlicedFile}
           onPrint={(path, work) => setPrinting({ path, work })}
           onPreview={here ? preview : undefined}
           onEdit={here ? setEditingFile : undefined}
@@ -1750,7 +1827,14 @@ function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: Sto
   );
 }
 
-function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Artifact>, msg?: string) => void; onError: (msg: string) => void }) {
+const PRINT_PICS_EXPANDED_KEY = "spoolbook.vault.printPicsExpanded";
+
+function PrintPicturesSection(props: {
+  a: Artifact;
+  onLinkedPrints?: (ids: Set<string>) => void;
+  onSaved: (r: StoredRecord<Artifact>, msg?: string) => void;
+  onError: (msg: string) => void;
+}) {
   const ws = useWorkshop();
   const watch = useWatch();
   const canDownload = !wallLink && !bridgePrinter;
@@ -1763,24 +1847,61 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
   const [cropError, setCropError] = useState<string | null>(null);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.vaultPrintPics);
+  const [expanded, setExpanded] = useState<boolean>(() => readBoolPref(PRINT_PICS_EXPANDED_KEY, false));
+  const [containerWidth, setContainerWidth] = useState<number>(760);
+  const [isPhone, setIsPhone] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 599px)").matches : false,
+  );
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const requestedRef = useRef<Set<string>>(new Set());
+
+  const toggleExpanded = () => {
+    setExpanded((prev) => {
+      const next = !prev;
+      writeBoolPref(PRINT_PICS_EXPANDED_KEY, next);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(max-width: 599px)");
+    const onMq = () => setIsPhone(mq.matches);
+    onMq();
+    mq.addEventListener("change", onMq);
+    return () => mq.removeEventListener("change", onMq);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    setContainerWidth(el.clientWidth || 760);
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.contentRect.width > 0) setContainerWidth(entry.contentRect.width);
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [items.length]);
 
   useEffect(() => {
     let dead = false;
+    requestedRef.current = new Set();
+    setUrls({});
     api
       .mediaForModel(props.a.id)
-      .then(async (list) => {
+      .then((list) => {
         if (dead) return;
         const pics = list.filter((m) => !!m.path);
         setItems(pics);
-        for (const m of pics) {
-          const thumbPath = m.kind === "timelapse" ? (m.last_frame || m.first_frame || null) : m.path;
-          if (!m.path || !thumbPath) continue;
-          try {
-            const u = await api.mediaPicture(thumbPath);
-            if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
-          } catch {
-            /* best-effort */
+        if (props.onLinkedPrints) {
+          const ids = new Set<string>();
+          for (const m of list) {
+            if (m.print_id) ids.add(m.print_id);
           }
+          props.onLinkedPrints(ids);
         }
       })
       .catch(() => {});
@@ -1788,6 +1909,47 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
       dead = true;
     };
   }, [props.a.id]);
+
+  const picMeta = (path: string): PrintPicture | undefined => (props.a.print_pictures ?? []).find((p) => p.path === path);
+
+  const sortedItems = useMemo(() => {
+    const wrapped = items.map((m) => ({
+      id: m.path ?? "",
+      favorite: (m.path ? picMeta(m.path)?.favourite : undefined) ?? !!m.favourite,
+      taken_at: m.taken_at,
+      item: m,
+    }));
+    return sortPrintPictures(wrapped).map((w) => w.item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, props.a.print_pictures]);
+
+  const rowCapacity = computeSingleRowCapacity(containerWidth, thumbSize, 10, isPhone);
+  const firstRowItems = sortedItems.slice(0, rowCapacity);
+  const extraItems = sortedItems.slice(rowCapacity);
+  const toLoad = expanded ? sortedItems : firstRowItems;
+
+  // Lazy-load only visible thumbnails while collapsed; load the rest when expanded.
+  useEffect(() => {
+    let dead = false;
+    const pending = toLoad.filter((m) => m.path && !requestedRef.current.has(m.path));
+    if (!pending.length) return;
+    for (const m of pending) requestedRef.current.add(m.path!);
+    void (async () => {
+      for (const m of pending) {
+        const thumbPath = m.kind === "timelapse" ? (m.last_frame || m.first_frame || null) : m.path;
+        if (!m.path || !thumbPath) continue;
+        try {
+          const u = await api.mediaPicture(thumbPath);
+          if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
+        } catch {
+          /* best-effort */
+        }
+      }
+    })();
+    return () => {
+      dead = true;
+    };
+  }, [toLoad]);
 
   useEffect(() => {
     if (!open) return;
@@ -1804,12 +1966,10 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
   };
   const statusText = (s?: string | null) => {
     if (!s) return "";
-    if (s === "finished" || s === "complete") return "Finished";
-    if (s === "cancelled") return "Cancelled";
+    if (s === "finished" || s === "complete" || s === "completed") return "Finished";
     if (s === "failed" || s === "error") return "Failed";
-    return s;
+    return mediaStatusLabel(s) || s;
   };
-  const picMeta = (path: string): PrintPicture | undefined => (props.a.print_pictures ?? []).find((p) => p.path === path);
 
   const toggleFav = async (path: string) => {
     const list = [...(props.a.print_pictures ?? [])];
@@ -1856,80 +2016,105 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
     ? [...new Set(openPrint.plan.map((f) => [f.color, f.material].filter(Boolean).join(" ").trim()).filter(Boolean))].join(", ")
     : "";
 
-  return (
-    <div className="card vault-print-pics">
-      <div className="vault-print-pics-head">
-        <h3>Print pictures ({items.length})</h3>
-      </div>
-      <div className="vault-print-pics-grid">
-        {items.map((item) => {
-          if (!item.path) return null;
-          const isTl = item.kind === "timelapse";
-          const url = urls[item.path];
-          const meta = picMeta(item.path);
-          const fav = meta?.favourite ?? !!item.favourite;
-          const st = statusText(item.status);
-          return (
-            <div key={item.path} className="vault-print-pic-card">
+  const renderPicCard = (item: MediaItem) => {
+    if (!item.path) return null;
+    const isTl = item.kind === "timelapse";
+    const url = urls[item.path];
+    const meta = picMeta(item.path);
+    const fav = meta?.favourite ?? !!item.favourite;
+    const st = statusText(item.status);
+    return (
+      <div key={item.path} className="vault-print-pic-card">
+        <button
+          type="button"
+          className="vault-print-pic-thumb"
+          onClick={() => setOpen(item)}
+          title={isTl ? "Play timelapse" : "View print picture"}
+        >
+          {url ? <img src={url} alt={item.file || (isTl ? "Timelapse" : "Print picture")} loading="lazy" /> : <div className="media-thumb-ph" />}
+          {isTl && (
+            <span className="tl-badge">
+              ▶ <span className="tl-badge-frames">{item.frame_count ?? 0} frames · </span>{timelapseDuration(item.frame_count, 15)}
+            </span>
+          )}
+          {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+          {fav && <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>}
+        </button>
+        <div className="vault-print-pic-meta small muted">
+          {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
+        </div>
+        {(!wallLink && !isTl) || (canDownload && isTl && item.video) ? (
+          <div className="vault-print-pic-actions">
+            {!wallLink && !isTl && (
+              <>
+                <button
+                  type="button"
+                  className={`btn small-btn ${fav ? "primary" : ""}`}
+                  aria-pressed={fav}
+                  title={fav ? "Remove from favourites" : "Mark as favourite"}
+                  onClick={() => toggleFav(item.path!)}
+                >
+                  {fav ? "★ Favourite" : "☆ Favourite"}
+                </button>
+                <button
+                  type="button"
+                  className="btn small-btn"
+                  onClick={() => {
+                    setCropError(null);
+                    setCropping(item);
+                  }}
+                >
+                  Use as model picture
+                </button>
+              </>
+            )}
+            {canDownload && (!isTl || item.video) && (
               <button
                 type="button"
-                className="vault-print-pic-thumb"
-                onClick={() => setOpen(item)}
-                title={isTl ? "Play timelapse" : "View print picture"}
+                className="btn small-btn"
+                onClick={() => {
+                  api.downloadMedia(isTl ? item.video! : item.path!).catch((e) => props.onError(errText(e)));
+                }}
               >
-                {url ? <img src={url} alt={item.file || (isTl ? "Timelapse" : "Print picture")} loading="lazy" /> : <div className="media-thumb-ph" />}
-                {isTl && (
-                  <span className="tl-badge">
-                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
-                  </span>
-                )}
-                {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+                Download
               </button>
-              <div className="vault-print-pic-meta small muted">
-                {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
-              </div>
-              {(!wallLink && !isTl) || (canDownload && isTl && item.video) ? (
-                <div className="vault-print-pic-actions">
-                  {!wallLink && !isTl && (
-                    <>
-                      <button
-                        type="button"
-                        className={`btn small-btn ${fav ? "primary" : ""}`}
-                        aria-pressed={fav}
-                        title={fav ? "Remove from favourites" : "Mark as favourite"}
-                        onClick={() => toggleFav(item.path!)}
-                      >
-                        {fav ? "★ Favourite" : "☆ Favourite"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn small-btn"
-                        onClick={() => {
-                          setCropError(null);
-                          setCropping(item);
-                        }}
-                      >
-                        Use as model picture
-                      </button>
-                    </>
-                  )}
-                  {canDownload && (!isTl || item.video) && (
-                    <button
-                      type="button"
-                      className="btn small-btn"
-                      onClick={() => {
-                        api.downloadMedia(isTl ? item.video! : item.path!).catch((e) => props.onError(errText(e)));
-                      }}
-                    >
-                      Download
-                    </button>
-                  )}
-                </div>
-              ) : null}
-            </div>
-          );
-        })}
+            )}
+          </div>
+        ) : null}
       </div>
+    );
+  };
+
+  const colsStyle = { "--vault-pic-cols": String(rowCapacity) } as React.CSSProperties;
+
+  return (
+    <div className="card vault-print-pics" ref={containerRef}>
+      <div className="vault-print-pics-head">
+        <h3>Print pictures ({items.length})</h3>
+        <ThumbSizeSlider
+          config={THUMB_SIZES.vaultPrintPics}
+          value={thumbSize}
+          onChange={setThumbSize}
+          label="Print picture size"
+        />
+      </div>
+      <div className="vault-print-pics-row" style={colsStyle}>
+        {firstRowItems.map((item) => renderPicCard(item))}
+      </div>
+      {extraItems.length > 0 && (
+        <>
+          <div className={`slide-collapse${expanded ? " open" : ""}`} aria-hidden={!expanded}>
+            <div className="slide-collapse-inner">
+              <div className="vault-print-pics-extra" style={colsStyle}>
+                {extraItems.map((item) => renderPicCard(item))}
+              </div>
+            </div>
+          </div>
+          <button type="button" className="btn ghost small vault-show-more" onClick={toggleExpanded}>
+            {expanded ? "Show less" : `Show more (${extraItems.length})`}
+          </button>
+        </>
+      )}
 
       {open && open.kind === "timelapse" && (
         <TimelapsePlayer
