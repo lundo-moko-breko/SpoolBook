@@ -44,4 +44,10 @@ gh run download "$RUN" --repo "$REPO" --name "spoolbook-step-$TARGET" --dir "$TM
 mv "$TMP/spoolbook-step-$TARGET$EXT" "$DEST"
 chmod +x "$DEST"
 "$DEST" --selftest "$TMP" >/dev/null || { echo "The downloaded converter failed its self-test." >&2; rm -f "$DEST"; exit 1; }
+# A universal Tauri build compiles for each kind of Mac first, and wants a
+# program for each as well as the universal one.
+if [ "$TARGET" = universal-apple-darwin ]; then
+  lipo "$DEST" -thin arm64 -output "$OUT/spoolbook-step-aarch64-apple-darwin"
+  lipo "$DEST" -thin x86_64 -output "$OUT/spoolbook-step-x86_64-apple-darwin"
+fi
 echo "STEP converter ready: $DEST (from run $RUN)"
