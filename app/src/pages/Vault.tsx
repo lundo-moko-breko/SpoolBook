@@ -25,6 +25,7 @@ import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 import { useLoreContext } from "../loreContext";
 import VaultTree from "../components/VaultTree";
+import { VaultColumnsControl } from "../components/VaultColumns";
 import { VaultMoveConfirm, VaultMovePicker } from "../components/VaultMove";
 import { useModelDrag } from "../useModelDrag";
 import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
@@ -38,6 +39,31 @@ import {
   sortPrintPictures,
   writeBoolPref,
 } from "../partB.pure";
+import {
+  VAULT_COLUMNS_SETTING_ID,
+  clampColumnWidth,
+  computePrintStatsByModel,
+  createLayout,
+  deleteLayout,
+  filesCountOf,
+  fitColumnWidth,
+  formatBytesShort,
+  getVisibleColumnsInOrder,
+  hasPrintBasedColumn,
+  loadVaultColumnPrefs,
+  normalizeVaultColumnLayouts,
+  phoneColumnWidth,
+  readyPrintersOf,
+  renameLayout,
+  revisionsCountOf,
+  saveVaultColumnPrefs,
+  sourceSiteOf,
+  totalSizeOf,
+  type VaultColumnKey,
+  type VaultColumnLayout,
+  type VaultColumnPrefs,
+  type VaultColumnSettings,
+} from "../vaultColumns.pure";
 import {
   DEFAULT_VAULT_LIST_SORT,
   loadModelTreeOpen,
@@ -71,10 +97,77 @@ import {
   type VaultTreeShortcut,
 } from "../vaultTree.pure";
 import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
+import { splitDescriptionLinks } from "../vaultDesc.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
 export const tagLabel = (t: string) => (t === REVIEW_TAG ? "Incoming review" : t);
+
+/** Collapsible Vault model notes (~8 lines) with safe tappable http(s) links and overflow measurement. */
+function VaultDescription({ modelId, text }: { modelId: string; text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  const pRef = useRef<HTMLParagraphElement>(null);
+  const segments = useMemo(() => splitDescriptionLinks(text), [text]);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [modelId]);
+
+  useEffect(() => {
+    const el = pRef.current;
+    if (!el) return;
+    const measure = () => {
+      const style = window.getComputedStyle(el);
+      const lineH = parseFloat(style.lineHeight) || (parseFloat(style.fontSize) || 14) * 1.45;
+      const maxCollapsed = Math.ceil(lineH * 8) + 2;
+      const hidden = expanded ? el.scrollHeight > maxCollapsed : el.scrollHeight > el.clientHeight + 1;
+      setClamped(hidden);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [text, expanded]);
+
+  return (
+    <div className={`vault-desc-block${clamped ? " is-clamped" : ""}${expanded ? " is-expanded" : " is-collapsed"}`}>
+      <div className="vault-desc-wrap">
+        <p ref={pRef} className="vault-desc">
+          {segments.map((seg, i) =>
+            seg.kind === "link" ? (
+              <a
+                key={i}
+                className="vault-desc-link"
+                href={seg.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {seg.label}
+              </a>
+            ) : (
+              seg.text
+            ),
+          )}
+        </p>
+      </div>
+      {clamped && (
+        <button
+          type="button"
+          className="btn ghost small vault-show-more vault-desc-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
+  );
+}
 
 /** A description that came in as HTML (often escaped twice, from MakerWorld) as readable text. */
 export function readableText(s: string): string {
@@ -136,6 +229,18 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [gridThumbSize, setGridThumbSize] = useThumbSize(THUMB_SIZES.vaultGrid);
   const [listThumbSize, setListThumbSize] = useThumbSize(THUMB_SIZES.vaultList);
   const [listSort, setListSort] = useState<VaultListSort>(DEFAULT_VAULT_LIST_SORT);
+  const [colPrefs, setColPrefs] = useState<VaultColumnPrefs>(() =>
+    loadVaultColumnPrefs(typeof window !== "undefined" ? window.localStorage : null),
+  );
+  const [layoutsRec, setLayoutsRec] = useState<StoredRecord<VaultColumnSettings> | null>(null);
+  const [colLayouts, setColLayouts] = useState<VaultColumnLayout[]>([]);
+  const [layoutBusy, setLayoutBusy] = useState(false);
+  const [layoutError, setLayoutError] = useState<string | null>(null);
+  const [isPhone, setIsPhone] = useState<boolean>(() =>
+    typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width: 599px)").matches : false,
+  );
+  const listTableRef = useRef<HTMLTableElement>(null);
+  const justResizedRef = useRef(false);
   const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
   const [movePickerModelId, setMovePickerModelId] = useState<string | null>(null);
   const [pendingMove, setPendingMove] = useState<{
@@ -175,6 +280,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
   const desktop = !inHub;
   const canMove = !wallLink && !bridgePrinter;
+  const canSaveLayouts = !wallLink && !bridgePrinter && Boolean(ws.status?.library);
 
   const clearUndoTimer = useCallback(() => {
     if (undoTimerRef.current !== null) {
@@ -255,6 +361,74 @@ export default function VaultPage(props: { focus?: string | null }) {
   useEffect(() => {
     saveVaultViewMode(viewMode, typeof window !== "undefined" ? window.localStorage : null);
   }, [viewMode]);
+  useEffect(() => {
+    saveVaultColumnPrefs(colPrefs, typeof window !== "undefined" ? window.localStorage : null);
+  }, [colPrefs]);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 599px)");
+    const onChange = (e: MediaQueryListEvent) => setIsPhone(e.matches);
+    setIsPhone(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  const readLayouts = useCallback(async () => {
+    const { records } = await api.listRecords<VaultColumnSettings>("setting");
+    const found = records.find((r) => r.record?.id === VAULT_COLUMNS_SETTING_ID) ?? null;
+    setLayoutsRec(found);
+    setColLayouts(normalizeVaultColumnLayouts(found?.record?.layouts));
+  }, []);
+  useEffect(() => {
+    // Ignore if settings cannot be read.
+    readLayouts().catch(() => {});
+  }, [readLayouts]);
+
+  const persistLayouts = useCallback(
+    async (nextLayouts: VaultColumnLayout[]): Promise<boolean> => {
+      if (!canSaveLayouts) return false;
+      setLayoutBusy(true);
+      setLayoutError(null);
+      try {
+        const rec: VaultColumnSettings = { id: VAULT_COLUMNS_SETTING_ID, layouts: nextLayouts };
+        const saved = await api.saveRecord("setting", rec, layoutsRec?.path, layoutsRec?.version);
+        setLayoutsRec(saved);
+        setColLayouts(normalizeVaultColumnLayouts(saved.record?.layouts));
+        return true;
+      } catch (e) {
+        setLayoutError(String(e).replace(/^Error: /, ""));
+        // Another computer may have saved layouts since: show those, so a second try works.
+        await readLayouts().catch(() => {});
+        return false;
+      } finally {
+        setLayoutBusy(false);
+      }
+    },
+    [canSaveLayouts, layoutsRec, readLayouts],
+  );
+  const handleSaveLayout = useCallback(
+    async (name: string) => {
+      const res = createLayout(colLayouts, name, colPrefs);
+      if (!res) return false;
+      if (!(await persistLayouts(res.layouts))) return false;
+      setColPrefs((cur) => ({ ...cur, activeLayoutId: res.created.id }));
+      return true;
+    },
+    [colLayouts, colPrefs, persistLayouts],
+  );
+  const handleRenameLayout = useCallback(
+    async (id: string, name: string) => {
+      await persistLayouts(renameLayout(colLayouts, id, name));
+    },
+    [colLayouts, persistLayouts],
+  );
+  const handleDeleteLayout = useCallback(
+    async (id: string) => {
+      const next = deleteLayout(colLayouts, id);
+      if (!(await persistLayouts(next))) return;
+      setColPrefs((cur) => (cur.activeLayoutId === id ? { ...cur, activeLayoutId: null } : cur));
+    },
+    [colLayouts, persistLayouts],
+  );
   // Keep current Vault model in history state so Back from Print log returns directly here.
   useEffect(() => {
     if (wallLink || bridgePrinter || typeof window === "undefined") return;
@@ -345,9 +519,40 @@ export default function VaultPage(props: { focus?: string | null }) {
     }
     return filtered;
   }, [list, q, cat, tag, genre, scale, kind, universe, branchIds, activeShortcut, recentIds]);
+  const visibleCols = useMemo(() => getVisibleColumnsInOrder(colPrefs), [colPrefs]);
+  const needsPrintStats = useMemo(
+    () => viewMode === "list" && hasPrintBasedColumn(visibleCols.map((c) => c.key)),
+    [viewMode, visibleCols],
+  );
+  const printStats = useMemo(() => {
+    if (!needsPrintStats) return undefined;
+    return computePrintStatsByModel(
+      ws.prints.map((p) => p.record),
+      list.map((r) => r.record),
+    );
+  }, [needsPrintStats, ws.prints, list]);
+  const needsReadyPrinters = useMemo(
+    () => viewMode === "list" && visibleCols.some((c) => c.key === "ready_to_print"),
+    [viewMode, visibleCols],
+  );
+  const readyPrintersById = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!needsReadyPrinters) return map;
+    const comps = ws.companions.map((c) => c.record);
+    for (const { record: a } of list) {
+      const printers = readyPrintersOf(a, comps);
+      if (printers.length > 0) map.set(a.id, printers.join(", "));
+    }
+    return map;
+  }, [needsReadyPrinters, list, ws.companions]);
   const shownList = useMemo(
-    () => sortVaultList(shown, listSort, (a) => placeOf(a, cats)),
-    [shown, listSort, cats],
+    () =>
+      sortVaultList(shown, listSort, (a) => placeOf(a, cats), {
+        printStats,
+        readyPrinters: (a) => readyPrintersById.get(a.id) ?? "",
+        tagLabel,
+      }),
+    [shown, listSort, cats, printStats, readyPrintersById],
   );
   const open = list.find((r) => r.record.id === openId);
   useBack(open ? closeModel : null);
@@ -505,20 +710,181 @@ export default function VaultPage(props: { focus?: string | null }) {
   );
 
   const isModelOpen = Boolean(openId);
-  const sortBtn = (key: VaultListSortKey, label: string, colClass: string) => {
+  const startColumnResize = (e: React.PointerEvent<HTMLDivElement>, key: VaultColumnKey) => {
+    if (isPhone) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX;
+    const th = e.currentTarget.closest("th");
+    const startWidth = th ? th.getBoundingClientRect().width : colPrefs.widths[key];
+    let moved = false;
+    document.body.classList.add("vault-col-resizing");
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      if (Math.abs(dx) > 2) moved = true;
+      const nextW = clampColumnWidth(key, startWidth + dx);
+      setColPrefs((cur) =>
+        cur.widths[key] === nextW ? cur : { ...cur, widths: { ...cur.widths, [key]: nextW } },
+      );
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      document.body.classList.remove("vault-col-resizing");
+      if (moved) {
+        justResizedRef.current = true;
+        window.setTimeout(() => {
+          justResizedRef.current = false;
+        }, 0);
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+  const autoFitColumn = (key: VaultColumnKey) => {
+    const table = listTableRef.current;
+    if (!table) return;
+    let max = 0;
+    const header = table.querySelector<HTMLElement>(`th[data-col="${key}"] .vault-list-sort`);
+    const cells = table.querySelectorAll<HTMLElement>(`td[data-col="${key}"]`);
+    if (header) max = Math.max(max, header.scrollWidth);
+    cells.forEach((cell) => {
+      max = Math.max(max, cell.scrollWidth);
+    });
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.font = "13px system-ui, -apple-system, sans-serif";
+      let textMax = 0;
+      cells.forEach((cell) => {
+        const t = (cell.textContent ?? "").trim();
+        if (t) textMax = Math.max(textMax, ctx.measureText(t).width);
+      });
+      if (header) {
+        const ht = (header.textContent ?? "").trim();
+        ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+        if (ht) textMax = Math.max(textMax, ctx.measureText(ht).width + 16);
+      }
+      if (textMax > 0) max = textMax;
+    }
+    const nextW = fitColumnWidth(key, max, 28);
+    setColPrefs((cur) => ({ ...cur, widths: { ...cur.widths, [key]: nextW } }));
+  };
+  const handleResizeKey = (e: React.KeyboardEvent<HTMLDivElement>, key: VaultColumnKey) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const step = e.shiftKey ? 32 : 12;
+    const delta = e.key === "ArrowRight" ? step : -step;
+    setColPrefs((cur) => ({
+      ...cur,
+      widths: { ...cur.widths, [key]: clampColumnWidth(key, cur.widths[key] + delta) },
+    }));
+  };
+  const colWidth = (key: VaultColumnKey) => (isPhone ? phoneColumnWidth(key, colPrefs.widths[key]) : colPrefs.widths[key]);
+  const sortBtn = (key: VaultListSortKey, label: string, colClass: string, align?: "left" | "right") => {
     const active = listSort.key === key;
     return (
-      <th className={colClass} aria-sort={active ? (listSort.dir === "asc" ? "ascending" : "descending") : "none"}>
+      <th
+        key={key}
+        data-col={key}
+        className={`${colClass}${align === "right" ? " is-right" : ""}`}
+        aria-sort={active ? (listSort.dir === "asc" ? "ascending" : "descending") : "none"}
+        style={{ width: colWidth(key), minWidth: colWidth(key) }}
+      >
         <button
           type="button"
           className={`vault-list-sort${active ? " active" : ""}`}
-          onClick={() => setListSort((cur) => toggleVaultListSort(cur, key))}
+          onClick={() => {
+            if (justResizedRef.current) return;
+            setListSort((cur) => toggleVaultListSort(cur, key));
+          }}
         >
           <span>{label}</span>
           {active && <span className="vault-list-sort-arrow" aria-hidden="true">{listSort.dir === "asc" ? "▲" : "▼"}</span>}
         </button>
+        {!isPhone && (
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={`Resize ${label} column`}
+            tabIndex={0}
+            className="vault-col-resizer"
+            onPointerDown={(e) => startColumnResize(e, key)}
+            onClick={(e) => e.stopPropagation()}
+            onDoubleClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              autoFitColumn(key);
+            }}
+            onKeyDown={(e) => handleResizeKey(e, key)}
+          />
+        )}
       </th>
     );
+  };
+  const renderVaultCell = (a: Artifact, key: VaultColumnKey) => {
+    switch (key) {
+      case "title":
+        return (
+          <>
+            <span className="vault-list-title">{a.title}</span>
+            {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review vault-list-review">Review</span>}
+          </>
+        );
+      case "category":
+        return placeOf(a, cats);
+      case "designer":
+        return a.source?.designer || "";
+      case "genre":
+        return a.genre || "";
+      case "scale":
+        return a.scale || "";
+      case "kind":
+        return a.kind || "";
+      case "parts": {
+        const parts = partsCountOf(a);
+        return parts > 0 ? parts : "";
+      }
+      case "added":
+        return a.created_at ? showWhen(a.created_at) : "";
+      case "ownership":
+        return ownershipDisplay(a);
+      case "universe":
+        return a.universe || "";
+      case "tags":
+        return (a.tags ?? []).filter((t) => t !== REVIEW_TAG).map(tagLabel).join(", ");
+      case "owner":
+        return a.owner || "";
+      case "updated":
+        return a.updated_at ? showWhen(a.updated_at) : "";
+      case "files": {
+        const n = filesCountOf(a);
+        return n > 0 ? n : "";
+      }
+      case "total_size":
+        return formatBytesShort(totalSizeOf(a));
+      case "revisions": {
+        const n = revisionsCountOf(a);
+        return n > 0 ? n : "";
+      }
+      case "times_printed": {
+        const count = printStats?.get(a.id)?.count ?? 0;
+        return count > 0 ? count : "";
+      }
+      case "last_printed": {
+        const last = printStats?.get(a.id)?.lastAt;
+        return last ? showWhen(last) : "";
+      }
+      case "ready_to_print":
+        return readyPrintersById.get(a.id) ?? "";
+      case "source_site":
+        return sourceSiteOf(a.source?.url);
+      case "store":
+        return a.store || "";
+    }
   };
 
   return (
@@ -797,56 +1163,68 @@ export default function VaultPage(props: { focus?: string | null }) {
         {viewMode === "list" ? (
           shownList.length > 0 && (
             <div className="vault-list-wrap" style={{ "--vault-list-thumb": `${listThumbSize}px` } as React.CSSProperties}>
-              <table className="vault-list">
+              <table ref={listTableRef} className={`vault-list${isPhone ? " is-phone" : ""}`}>
+                <colgroup>
+                  <col className="vault-col-thumb" />
+                  {visibleCols.map((col) => (
+                    <col key={col.key} style={{ width: colWidth(col.key) }} />
+                  ))}
+                  <col className="vault-col-actions" />
+                </colgroup>
                 <thead>
                   <tr>
                     <th className="vault-col-thumb" aria-label="Thumbnail" />
-                    {sortBtn("title", "Title", "vault-col-title")}
-                    {sortBtn("category", "Category", "vault-col-category")}
-                    {sortBtn("designer", "Designer", "vault-col-designer")}
-                    {sortBtn("genre", "Genre", "vault-col-genre")}
-                    {sortBtn("scale", "Scale", "vault-col-scale")}
-                    {sortBtn("kind", "Kind", "vault-col-kind")}
-                    {sortBtn("parts", "Parts", "vault-col-parts")}
-                    {sortBtn("added", "Added", "vault-col-added")}
-                    {sortBtn("ownership", "Ownership", "vault-col-ownership")}
+                    {visibleCols.map((col) =>
+                      sortBtn(col.key, col.label, `vault-col-${col.key}`, col.align),
+                    )}
+                    <th className="vault-col-actions" aria-label="Columns">
+                      <VaultColumnsControl
+                        prefs={colPrefs}
+                        layouts={colLayouts}
+                        canSaveLayouts={canSaveLayouts}
+                        isPhone={isPhone}
+                        layoutBusy={layoutBusy}
+                        layoutError={layoutError}
+                        onChangePrefs={setColPrefs}
+                        onSaveLayout={handleSaveLayout}
+                        onRenameLayout={handleRenameLayout}
+                        onDeleteLayout={handleDeleteLayout}
+                        onClearLayoutError={() => setLayoutError(null)}
+                      />
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {shownList.map(({ record: a }) => {
-                    const parts = partsCountOf(a);
-                    return (
-                      <tr
-                        key={a.id}
-                        className="vault-list-row"
-                        tabIndex={0}
-                        onClick={() => setOpenId(a.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            setOpenId(a.id);
-                          }
-                        }}
-                        {...dragProps(a.id, a.title)}
-                      >
-                        <td className="vault-col-thumb">
-                          <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
+                  {shownList.map(({ record: a }) => (
+                    <tr
+                      key={a.id}
+                      className="vault-list-row"
+                      tabIndex={0}
+                      onClick={() => setOpenId(a.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setOpenId(a.id);
+                        }
+                      }}
+                      {...dragProps(a.id, a.title)}
+                    >
+                      <td className="vault-col-thumb">
+                        <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
+                      </td>
+                      {visibleCols.map((col) => (
+                        <td
+                          key={col.key}
+                          data-col={col.key}
+                          className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
+                          style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
+                        >
+                          {renderVaultCell(a, col.key)}
                         </td>
-                        <td className="vault-col-title">
-                          <span className="vault-list-title">{a.title}</span>
-                          {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review vault-list-review">Review</span>}
-                        </td>
-                        <td className="vault-col-category">{placeOf(a, cats)}</td>
-                        <td className="vault-col-designer">{a.source?.designer || ""}</td>
-                        <td className="vault-col-genre">{a.genre || ""}</td>
-                        <td className="vault-col-scale">{a.scale || ""}</td>
-                        <td className="vault-col-kind">{a.kind || ""}</td>
-                        <td className="vault-col-parts">{parts > 0 ? parts : ""}</td>
-                        <td className="vault-col-added">{a.created_at ? showWhen(a.created_at) : ""}</td>
-                        <td className="vault-col-ownership">{ownershipDisplay(a)}</td>
-                      </tr>
-                    );
-                  })}
+                      ))}
+                      <td className="vault-col-actions" aria-hidden="true" />
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -1471,7 +1849,7 @@ function ArtifactView(props: {
           </div>
           <div className="card vault-facts">
             <h3>About</h3>
-            {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
+            {a.description ? <VaultDescription modelId={a.id} text={readableText(a.description)} /> : <p className="muted small">No notes yet.</p>}
             <dl>
               {a.genre && (<><dt>Genre</dt><dd>{a.genre}</dd></>)}
               {a.universe && (<><dt>Universe</dt><dd>{a.universe}</dd></>)}
