@@ -10,10 +10,10 @@ import Security
 enum HubTrust {
     enum Verdict { case trusted, system, refused }
 
-    private static let key = "hubCAPin"
-    /// The host whose certificate changed, for the error page.
+    private static let legacyKey = "hubCAPin"
+    /// The host whose certificate changed, for the error screen.
     nonisolated(unsafe) static var lastRefused: String?
-    /// Why the last check decided what it did, for the error page and the log.
+    /// Why the last check decided what it did, for the error screen and the log.
     nonisolated(unsafe) static var lastDetail: String?
 
     static func check(_ trust: SecTrust, host: String) -> Verdict {
@@ -27,7 +27,7 @@ enum HubTrust {
             return .refused
         }
         let fingerprint = SHA256.hash(data: SecCertificateCopyData(root) as Data).map { String(format: "%02x", $0) }.joined()
-        let pinned = UserDefaults.standard.string(forKey: key)
+        let pinned = ServerStore.activePinnedCA() ?? UserDefaults.standard.string(forKey: legacyKey)
         if let pinned, pinned != fingerprint {
             lastDetail = "CA \(fingerprint.prefix(12)) isn't the paired one (\(pinned.prefix(12)))"
             lastRefused = host
@@ -42,14 +42,23 @@ enum HubTrust {
             lastRefused = host
             return .refused
         }
-        if pinned == nil { UserDefaults.standard.set(fingerprint, forKey: key) }
+        if pinned == nil {
+            if ServerStore.activeServer() != nil {
+                ServerStore.setActivePinnedCA(fingerprint)
+            } else {
+                UserDefaults.standard.set(fingerprint, forKey: legacyKey)
+            }
+        }
         lastRefused = nil
         lastDetail = "trusted with the Hub's CA \(fingerprint.prefix(12))"
         return .trusted
     }
 
     static func forgetAll() {
-        UserDefaults.standard.removeObject(forKey: key)
+        ServerStore.setActivePinnedCA(nil)
+        UserDefaults.standard.removeObject(forKey: legacyKey)
+        lastRefused = nil
+        lastDetail = nil
     }
 
     static let refusedPage = """

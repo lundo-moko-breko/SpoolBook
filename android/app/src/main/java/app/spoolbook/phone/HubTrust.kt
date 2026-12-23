@@ -71,20 +71,25 @@ object HubTrust {
     fun forgetAll() {
         allowPairingPin = false
         memoryPin = null
+        ServerStore.setActivePinnedCA(null)
         prefs?.edit()?.remove(KEY_CA_PIN)?.apply()
         lastRefused = null
         lastDetail = null
     }
 
     internal fun currentPin(): String? =
-        prefs?.getString(KEY_CA_PIN, null) ?: memoryPin
+        ServerStore.activePinnedCA() ?: prefs?.getString(KEY_CA_PIN, null) ?: memoryPin
 
     private fun savePin(fingerprint: String) {
-        val p = prefs
-        if (p != null) {
-            p.edit().putString(KEY_CA_PIN, fingerprint).apply()
+        if (ServerStore.activeServer() != null) {
+            ServerStore.setActivePinnedCA(fingerprint)
         } else {
-            memoryPin = fingerprint
+            val p = prefs
+            if (p != null) {
+                p.edit().putString(KEY_CA_PIN, fingerprint).apply()
+            } else {
+                memoryPin = fingerprint
+            }
         }
     }
 

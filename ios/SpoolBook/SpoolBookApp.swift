@@ -7,6 +7,10 @@ import SwiftUI
 struct SpoolBookApp: App {
     @StateObject private var bridge = Bridge()
 
+    init() {
+        ServerStore.migrateIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

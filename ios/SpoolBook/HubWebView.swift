@@ -5,11 +5,15 @@ import WebKit
 let netLog = Logger(subsystem: "app.spoolbook.phone", category: "net")
 
 /// The Hub's web app, with `window.spoolbookNative` added.
+/// When the main page fails to load (or TLS refuses a mismatched CA), delegates
+/// back to the native `ConnectionView` via `onLoadFailed` instead of rendering
+/// an HTML error page.
 struct HubWebView: UIViewRepresentable {
     @EnvironmentObject var bridge: Bridge
     let start: URL
+    let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(bridge: bridge) }
+    func makeCoordinator() -> Coordinator { Coordinator(bridge: bridge, onLoadFailed: onLoadFailed) }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -36,9 +40,14 @@ struct HubWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let bridge: Bridge
+        let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
         /// Addresses tried for the current load, so falling back never loops.
         var tried = Set<String>()
-        init(bridge: Bridge) { self.bridge = bridge }
+
+        init(bridge: Bridge, onLoadFailed: @escaping (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void) {
+            self.bridge = bridge
+            self.onLoadFailed = onLoadFailed
+        }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             guard let url = webView.url, url.scheme == "https" else { return }
@@ -122,29 +131,33 @@ struct HubWebView: UIViewRepresentable {
             let info = Self.details(error, webView)
             netLog.error("load failed: \(info, privacy: .public)")
             if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled && HubTrust.lastRefused == nil { return }
-            let esc = info.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
-            let detail = """
-            <pre id="d" style="white-space:pre-wrap;color:#666;font-size:12px;background:#f4f4f4;padding:8px;border-radius:8px">\(esc)</pre>
-            <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.copy(document.getElementById('d').innerText); this.textContent='Copied'; return false">Copy details</a></p>
-            """
-            if HubTrust.lastRefused != nil { return show(webView, HubTrust.refusedPage + detail) }
-            let retry = (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String) ?? (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString ?? webView.url?.absoluteString ?? ""
-            show(webView, """
-            <h2>Can't reach your SpoolBook</h2>
-            <p>\(e.localizedDescription)</p>
-            \(detail)
-            \(MainActor.assumeIsolated { bridge.localNetwork.denied } ? "<p><b>SpoolBook isn't allowed on your local network.</b> Turn on Local Network for SpoolBook in Settings, then try again.</p><p><a href=\"#\" onclick=\"window.spoolbookNative.openSettings(); return false\">Open Settings</a></p>" : "")
-            <p>Check that the computer sharing your library is on, SpoolBook is open there with sharing on, and this phone is on the same network.</p>
-            <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.open('\(retry)'); return false">Try again</a></p>
-            """)
-        }
 
-        private func show(_ web: WKWebView, _ html: String) {
-            web.loadHTMLString("""
-            <meta name="viewport" content="width=device-width,initial-scale=1">
-            <body style="font:17px -apple-system;padding:24px;color:#333">\(html)
-            <p><a href="#" onclick="window.spoolbookNative && window.spoolbookNative.forget()">Pair again</a></p></body>
-            """, baseURL: nil)
+            let failingUrl = (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
+                ?? (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString
+                ?? webView.url?.absoluteString
+                ?? ""
+
+            let state: AddressProbeState
+            if HubTrust.lastRefused != nil {
+                state = .certMismatch(detail: HubTrust.lastDetail ?? e.localizedDescription)
+            } else {
+                switch e.code {
+                case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed:
+                    state = .offline
+                case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
+                    state = .dnsNotFound
+                case NSURLErrorTimedOut:
+                    state = .timedOut
+                case NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost:
+                    state = .refused
+                default:
+                    state = .other(message: e.localizedDescription)
+                }
+            }
+
+            MainActor.assumeIsolated {
+                onLoadFailed(failingUrl, state, info)
+            }
         }
 
         // ---- links to other sites open in Safari; the camera is allowed ----

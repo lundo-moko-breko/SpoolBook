@@ -157,6 +157,8 @@ class Bridge(private val context: Context) {
     var site by mutableStateOf<SiteRequest?>(null)
     var origin by mutableStateOf<String?>(null)
     var nfcPrompt by mutableStateOf<String?>(null)
+    var isOffline by mutableStateOf(false)
+    var networkChangeTick by mutableStateOf(0)
 
     var webView: WebView? = null
     var tagReader: TagReader? = null
@@ -169,6 +171,17 @@ class Bridge(private val context: Context) {
     private var lastNetSig: String? = null
     private var pendingGo: Pair<String, String>? = null
     private var pageReady: Boolean = false
+
+    fun checkOfflineNow(): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val active = cm.activeNetwork ?: return true
+        val caps = runCatching { cm.getNetworkCapabilities(active) }.getOrNull() ?: return true
+        val hasTransport = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+        return !hasTransport
+    }
 
     fun openDeepLink(uri: Uri?) {
         if (uri == null || !uri.scheme.equals("spoolbook", ignoreCase = true)) return
@@ -230,6 +243,7 @@ class Bridge(private val context: Context) {
 
     fun watchNetwork() {
         if (networkCallback != null) return
+        isOffline = checkOfflineNow()
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = notifyChange(cm, network)
@@ -251,6 +265,12 @@ class Bridge(private val context: Context) {
 
     private fun notifyChange(cm: ConnectivityManager, network: Network?) {
         val caps = network?.let { runCatching { cm.getNetworkCapabilities(it) }.getOrNull() }
+        val hasTransport = caps != null && (
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+            )
         val sig = buildString {
             append(network != null)
             append("|")
@@ -262,10 +282,12 @@ class Bridge(private val context: Context) {
             }
         }
         mainHandler.post {
+            isOffline = !hasTransport
             val prev = lastNetSig
             lastNetSig = sig
             if (prev != null && prev != sig) {
                 Log.i(TAG, "network changed: $sig")
+                networkChangeTick++
                 emit("spoolbook-network", JSONObject().put("reason", "network"))
             }
         }
