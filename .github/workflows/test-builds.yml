@@ -1,0 +1,92 @@
+name: Test builds
+
+# Windows and Linux installers of main for trying things between releases. Once
+# a day, only when main changed; nothing is published. The installers are kept
+# as artifacts for two weeks, and scripts/test-build-mac.sh collects them beside
+# the Mac test builds. A pull request that changes this file builds too.
+on:
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/test-builds.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: test-builds-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  changed:
+    name: Did main change?
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.look.outputs.build }}
+    steps:
+      - id: look
+        run: |
+          build=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow test-builds.yml --branch main --status success --limit 1 --json headSha -q '.[0].headSha // ""')
+            [ "$last" != "$GITHUB_SHA" ] || build=false
+          fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            bundles: nsis
+            target: x86_64-pc-windows-msvc
+          - name: linux
+            os: ubuntu-22.04
+            bundles: appimage,deb
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Linux packages for Tauri
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - name: STEP converter into the app
+        run: scripts/fetch-step-helper.sh ${{ matrix.target }}
+      - run: npx tauri build --bundles ${{ matrix.bundles }} --config src-tauri/tauri.step.conf.json
+        working-directory: app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spoolbook-${{ matrix.name }}
+          path: |
+            target/release/bundle/nsis/*-setup.exe
+            target/release/bundle/appimage/*.AppImage
+            target/release/bundle/deb/*.deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
