@@ -24,6 +24,7 @@ export const NAV: NavSection[] = [
       { id: "my-filaments", label: "My filaments", icon: "flask" },
       { id: "monitor", label: "Printer monitor", icon: "mirror" },
       { id: "vault", label: "Vault", icon: "vault" },
+      { id: "media", label: "Media", icon: "media" },
       { id: "sites", label: "Model sites", icon: "portal" },
       { id: "presets", label: "Print setup", icon: "wand" },
       { id: "lore", label: "Lore", icon: "scroll" },

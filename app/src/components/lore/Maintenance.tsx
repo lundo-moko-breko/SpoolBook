@@ -65,7 +65,10 @@ function MaintenanceFormModal(props: {
   const [companion, setCompanion] = useState(
     editing?.record.companion ?? props.initialCompanion ?? props.companions[0]?.id ?? "",
   );
+  const [feed, setFeed] = useState(editing?.record.feed ?? "");
   const [task, setTask] = useState(editing?.record.task ?? "");
+  const selectedCompanion = props.companions.find((c) => c.id === companion);
+  const companionFeeds = selectedCompanion?.feeds ?? [];
   const [hours, setHours] = useState(editing?.record.every.hours ? String(editing.record.every.hours) : "");
   const [days, setDays] = useState(editing?.record.every.days ? String(editing.record.every.days) : "");
   const [prints, setPrints] = useState(editing?.record.every.prints ? String(editing.record.every.prints) : "");
@@ -113,8 +116,11 @@ function MaintenanceFormModal(props: {
         const saved = await updateMaintenance(editing, { task: task.trim(), every, notes: notes.trim() || null });
         ws.patchRecord("maintenance", saved);
       } else {
+        const chosenFeed = companionFeeds.find((f) => f.id === feed);
         const saved = await createMaintenance({
           companion,
+          feed: feed || undefined,
+          unit_id: chosenFeed?.unit?.id || undefined,
           task: task.trim(),
           every,
           source: "custom",
@@ -137,10 +143,30 @@ function MaintenanceFormModal(props: {
         {!editing && props.companions.length > 1 && (
           <label className="field">
             Printer
-            <select value={companion} onChange={(e) => setCompanion(e.target.value)}>
+            <select
+              value={companion}
+              onChange={(e) => {
+                setCompanion(e.target.value);
+                setFeed("");
+              }}
+            >
               {props.companions.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nickname} ({c.model})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!editing && companionFeeds.length > 0 && (
+          <label className="field">
+            Feed unit (optional)
+            <select value={feed} onChange={(e) => setFeed(e.target.value)}>
+              <option value="">Whole printer</option>
+              {companionFeeds.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name || f.id}
+                  {f.unit?.model ? ` (${f.unit.model})` : ""}
                 </option>
               ))}
             </select>
@@ -380,6 +406,7 @@ function MaintenanceItemRow(props: {
       <div className="maint-row-top">
         <div className="maint-row-title">
           <b>{m.task}</b>
+          {m.feed && <span className="tag">{m.feed}</span>}
           {props.printerName && (
             <button type="button" className="linkish small" onClick={props.onOpenPrinter}>
               {props.printerName}
@@ -475,9 +502,18 @@ export function PrinterMaintenanceCard(props: { companion: Companion; catalogPri
   const [editing, setEditing] = useState<MaintenanceRec | null>(null);
 
   const printRecs = useMemo(() => ws.prints.map((p) => p.record), [ws.prints]);
+  const unitIds = useMemo(
+    () => new Set((props.companion.feeds ?? []).map((f) => f.unit?.id).filter((id): id is string => !!id)),
+    [props.companion.feeds],
+  );
   const mine = useMemo(
-    () => ws.maintenance.filter((m) => m.record.companion === props.companion.id),
-    [ws.maintenance, props.companion.id],
+    () =>
+      ws.maintenance.filter(
+        (m) =>
+          m.record.companion === props.companion.id ||
+          (!!m.record.unit_id && unitIds.has(m.record.unit_id)),
+      ),
+    [ws.maintenance, props.companion.id, unitIds],
   );
   const rows = useMemo(() => sortMaintenanceRows(mine, printRecs), [mine, printRecs]);
   const dueCount = rows.filter((r) => r.state.status === "due" || r.state.status === "overdue").length;

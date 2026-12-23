@@ -109,6 +109,12 @@ pub struct Live {
     /// Filament units with their own sensors or dryer (ACE, AMS): one per unit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub feeders: Vec<Feeder>,
+    /// Toolhead position `[x, y, z]` in mm, where the printer reports it (Moonraker/Klipper).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub toolhead_pos: Option<[f64; 3]>,
+    /// Whether the printer's current stage is idle (Bambu `stg_cur` < 0 or 255).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stage_idle: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]

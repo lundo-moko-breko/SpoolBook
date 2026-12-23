@@ -287,7 +287,7 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
   const { p } = props;
   const [taking, setTaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean }) => {
+  const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null; timelapse_light?: "keep" | "whole_print" | "per_frame" | null; timelapse_finish_secs?: number | null }) => {
     setError(null);
     try {
       props.onSaved(await api.watchPrinter({ id: p.id, ...a }));
@@ -322,6 +322,110 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
           </label>
           <label className="check" title="Only when the watcher is very sure (1.75× what an alert takes), and only on printers SpoolBook can pause (Anycubic LAN Mode, Bambu LAN with Developer Mode, Klipper)">
             <input type="checkbox" checked={p.watch.pause_when_sure} onChange={(e) => save({ pause_when_sure: e.target.checked })} /> Pause the print when sure
+          </label>
+          <label title="How long to wait after a print ends before taking the finished picture (5–300 s). Blank uses the printer's default.">
+            Wait before the finished picture{" "}
+            <input
+              type="number"
+              min={5}
+              max={300}
+              step={1}
+              style={{ width: 64 }}
+              key={String(p.watch.finished_wait_secs ?? "")}
+              defaultValue={p.watch.finished_wait_secs ?? ""}
+              placeholder={String(p.default_finished_wait_secs ?? 30)}
+              onBlur={(e) => {
+                const raw = e.target.value.trim();
+                if (raw === "") {
+                  if (p.watch.finished_wait_secs !== undefined) void save({ finished_wait_secs: null });
+                  return;
+                }
+                const n = Math.round(Number(raw));
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(300, Math.max(5, n));
+                if (clamped !== p.watch.finished_wait_secs) void save({ finished_wait_secs: clamped });
+              }}
+            />{" "}
+            s
+          </label>
+          <label className="check" title="Turn on SpoolBook timelapse by default in the Start print dialog for this printer">
+            <input type="checkbox" checked={!!p.watch.timelapse_default} onChange={(e) => save({ timelapse_default: e.target.checked })} /> SpoolBook timelapse by default
+          </label>
+          <label title="Steady takes a short burst on each layer change and keeps the frame that best matches previous layers (defaults to Steady on bedslingers).">
+            Timelapse style{" "}
+            <select
+              value={p.watch.timelapse_style ?? ""}
+              onChange={(e) => save({ timelapse_style: (e.target.value || null) as "interval" | "steady" | null })}
+            >
+              <option value="">
+                Default ({p.default_timelapse_style === "steady" ? "Steady (one per layer)" : "Every N seconds"})
+              </option>
+              <option value="steady">Steady (one per layer)</option>
+              <option value="interval">Every N seconds</option>
+            </select>
+          </label>
+          <label title="How often to save a timelapse frame when the printer doesn't report layer changes (5–120 s). Blank uses the default (20 s).">
+            Timelapse picture every{" "}
+            <input
+              type="number"
+              min={5}
+              max={120}
+              step={1}
+              style={{ width: 64 }}
+              key={String(p.watch.timelapse_every_secs ?? "")}
+              defaultValue={p.watch.timelapse_every_secs ?? ""}
+              placeholder={String(p.default_timelapse_every_secs ?? 20)}
+              onBlur={(e) => {
+                const raw = e.target.value.trim();
+                if (raw === "") {
+                  if (p.watch.timelapse_every_secs !== undefined) void save({ timelapse_every_secs: null });
+                  return;
+                }
+                const n = Math.round(Number(raw));
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(120, Math.max(5, n));
+                if (clamped !== p.watch.timelapse_every_secs) void save({ timelapse_every_secs: clamped });
+              }}
+            />{" "}
+            s
+          </label>
+          {p.has_light && (
+            <label title="How SpoolBook handles the printer's chamber/work light during a timelapse. Manual light changes always take over for the rest of the print.">
+              Light while recording{" "}
+              <select
+                value={p.watch.timelapse_light ?? "keep"}
+                onChange={(e) => save({ timelapse_light: e.target.value as "keep" | "whole_print" | "per_frame" })}
+              >
+                <option value="keep">Leave it as it is</option>
+                <option value="whole_print">On for the whole print</option>
+                <option value="per_frame">On only for each frame (steady)</option>
+              </select>
+            </label>
+          )}
+          <label title="Keep recording frames (~1 per second) after the print finishes so the video can ease into real time (10–120 s). Blank uses the default (30 s).">
+            Keep recording after finish{" "}
+            <input
+              type="number"
+              min={10}
+              max={120}
+              step={1}
+              style={{ width: 64 }}
+              key={String(p.watch.timelapse_finish_secs ?? "")}
+              defaultValue={p.watch.timelapse_finish_secs ?? ""}
+              placeholder={String(p.default_timelapse_finish_secs ?? 30)}
+              onBlur={(e) => {
+                const raw = e.target.value.trim();
+                if (raw === "") {
+                  if (p.watch.timelapse_finish_secs !== undefined) void save({ timelapse_finish_secs: null });
+                  return;
+                }
+                const n = Math.round(Number(raw));
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(120, Math.max(10, n));
+                if (clamped !== p.watch.timelapse_finish_secs) void save({ timelapse_finish_secs: clamped });
+              }}
+            />{" "}
+            s
           </label>
           <span>
             Empty-plate picture ({p.plate.name}): {p.plate.has_picture ? "taken" : "none yet"}.{" "}

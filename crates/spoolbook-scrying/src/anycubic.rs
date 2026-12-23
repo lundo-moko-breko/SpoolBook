@@ -213,7 +213,7 @@ fn tls(host: &str, port: u16) -> Result<Tls, String> {
     let started = Instant::now();
     let tcp = TcpStream::connect_timeout(&addr, Duration::from_millis(2500))
         .map_err(|e| crate::net::connect_problem_for(addr.ip(), &e, started.elapsed(), "The printer's LAN Mode connection isn't answering."))?;
-    tcp.set_read_timeout(Some(Duration::from_millis(400))).ok();
+    tcp.set_read_timeout(Some(Duration::from_millis(150))).ok();
     tcp.set_write_timeout(Some(Duration::from_secs(5))).ok();
     let cfg = ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
         .with_safe_default_protocol_versions()
@@ -488,8 +488,11 @@ fn run(host: String, sh: Arc<Mutex<Shared>>) {
                         std::mem::take(&mut g.outbox)
                     };
                     let mut broken = false;
-                    for (topic, payload) in out {
-                        broken |= t.write_all(&publish_packet(&topic, &payload)).is_err();
+                    if !out.is_empty() {
+                        for (topic, payload) in out {
+                            broken |= t.write_all(&publish_packet(&topic, &payload)).is_err();
+                        }
+                        broken |= t.flush().is_err();
                     }
                     if last_ask.elapsed() > Duration::from_secs(10) {
                         broken |= ask_all(&mut t, &session).is_err();
@@ -497,6 +500,7 @@ fn run(host: String, sh: Arc<Mutex<Shared>>) {
                     }
                     if last_ping.elapsed() > Duration::from_secs(30) {
                         broken |= t.write_all(&[0xC0, 0]).is_err();
+                        broken |= t.flush().is_err();
                         last_ping = Instant::now();
                     }
                     if broken {
@@ -714,6 +718,8 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         feeders,
         stage,
         options,
+        toolhead_pos: None,
+        stage_idle: None,
     }
 }
 
@@ -926,8 +932,17 @@ pub fn job(w: &Watch, action: &str) -> Result<(), String> {
 }
 
 pub fn set_light(w: &Watch, on: bool) -> Result<bool, String> {
-    w.command("light", "control", json!({"type": 2, "status": if on { 1 } else { 0 }, "brightness": if on { 100 } else { 0 }}), Duration::from_secs(10))?;
-    Ok(on)
+    let was_printing = {
+        let l = w.live(Duration::ZERO);
+        l.online && (l.state == "printing" || l.state == "paused")
+    };
+    match w.command("light", "control", json!({"type": 2, "status": if on { 1 } else { 0 }, "brightness": if on { 100 } else { 0 }}), Duration::from_secs(3)) {
+        Ok(_) => Ok(on),
+        Err(e) if was_printing && e.contains("said no") => {
+            Err("This printer doesn't allow light changes while printing".into())
+        }
+        Err(e) => Err(e),
+    }
 }
 
 /// Starts (or with `on` false, stops) an ACE unit's dryer: `box_id` from 0, temperature °C, minutes.

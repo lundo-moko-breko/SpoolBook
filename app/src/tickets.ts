@@ -29,7 +29,11 @@ function deviceLabel(fallback?: string): string {
 }
 
 export async function createTicket(input: {
-  companion: string;
+  companion?: string;
+  feed?: string;
+  place?: string;
+  unit_id?: string;
+  disables?: string[];
   title: string;
   kind: TicketKind;
   down: boolean;
@@ -41,6 +45,7 @@ export async function createTicket(input: {
   const title = input.title.trim();
   const note = input.note?.trim();
   const tags = (input.tags ?? []).map((t) => t.trim()).filter(Boolean);
+  const disables = (input.disables ?? []).map((d) => d.trim()).filter(Boolean);
   const activity: TicketActivity[] = note ? [{ at: now, by: deviceLabel(input.by), text: note }] : [];
   const record: Ticket = {
     id: newTicketId(title),
@@ -48,7 +53,11 @@ export async function createTicket(input: {
     title,
     status: "open",
     kind: input.kind,
-    companion: input.companion,
+    companion: input.companion ?? "",
+    ...(input.feed ? { feed: input.feed } : {}),
+    ...(input.place ? { place: input.place } : {}),
+    ...(input.unit_id ? { unit_id: input.unit_id } : {}),
+    ...(disables.length ? { disables } : {}),
     down: input.down,
     opened_at: now,
     ...(input.down ? { down_from: now } : {}),

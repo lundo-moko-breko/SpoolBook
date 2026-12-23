@@ -542,6 +542,11 @@ pub fn import(set: &ProfileSet, source: &SourceInfo, control: &HashMap<(String, 
                 .unwrap_or_default();
             let cover = format!("{model_name}_cover.png");
 
+            let structure = main
+                .and_then(|r| first_str(r, "printer_structure"))
+                .filter(|s| !s.is_empty() && *s != "undefine")
+                .map(str::to_string);
+            let bedslinger = structure.as_deref() == Some("i3");
             out.printers.push(CatalogPrinter {
                 id,
                 brand,
@@ -554,10 +559,8 @@ pub fn import(set: &ProfileSet, source: &SourceInfo, control: &HashMap<(String, 
                 firmware: main.and_then(|r| first_str(r, "gcode_flavor")).map(str::to_string),
                 host_type: main.and_then(|r| first_str(r, "host_type")).map(str::to_string),
                 max_nozzle_temp: None,
-                structure: main
-                    .and_then(|r| first_str(r, "printer_structure"))
-                    .filter(|s| !s.is_empty() && *s != "undefine")
-                    .map(str::to_string),
+                structure,
+                bedslinger,
                 chamber_control: main.and_then(|r| flag(r, "support_chamber_temp_control")),
                 air_filtration: main.and_then(|r| flag(r, "support_air_filtration")),
                 max_speed: main.and_then(|r| pos(r, "machine_max_speed_x")),

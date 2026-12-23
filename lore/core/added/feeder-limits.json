@@ -111,6 +111,47 @@
         "Bambu Lab wiki, TPU printing guide: https://wiki.bambulab.com/en/knowledge-sharing/tpu-printing-guide"
       ],
       "note": "The AMS lite has no transmission gear, so it's stricter than the AMS about soft, rough or brittle filament. Spools 40–68 mm wide with a 53–58 mm hole."
+    },
+    {
+      "id": "qidi-box",
+      "name": "QIDI Box",
+      "match": "\\bQIDI\\s*Box\\b",
+      "not_supported": [
+        {
+          "what": "TPU",
+          "material": "TPU",
+          "why": "QIDI Box does not support TPU through its automatic feed path. Feed TPU directly from a spool holder or dry box."
+        },
+        {
+          "what": "TPE",
+          "material": "TPE",
+          "why": "Flexible filaments do not feed reliably through the QIDI Box."
+        }
+      ],
+      "dry_first": [
+        "PVA",
+        "BVOH"
+      ],
+      "level": "maker",
+      "sources": [
+        "QIDI Tech product documentation for QIDI Box"
+      ],
+      "note": "Refuses lightweight cardboard spools; use plastic spools or rim rings. Printer-specific hub and cable variants exist."
+    },
+    {
+      "id": "infimech-mx-pro-feeder",
+      "name": "InfiMech MX Pro 8-Chamber Feeder",
+      "match": "\\bInfiMech\\b.*(Feeder|MX\\s*Pro)",
+      "not_supported": [],
+      "dry_first": [
+        "PVA",
+        "BVOH"
+      ],
+      "level": "maker",
+      "sources": [
+        "InfiMech MX Pro product specs"
+      ],
+      "note": "Motorized filament-assist feeder supporting soft TPU down to 85A; takes 1 kg spools max (no built-in heater)."
     }
   ]
 }

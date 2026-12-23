@@ -13,4 +13,5 @@ path = "src/main.rs"
 [dependencies]
 spoolbook-core = { path = "../spoolbook-core" }
 spoolbook-scrying = { path = "../spoolbook-scrying" }
+spoolbook-sensors = { path = "../spoolbook-sensors", features = ["radio"] }
 serde_json.workspace = true

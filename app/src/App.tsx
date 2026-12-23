@@ -35,6 +35,7 @@ import LabelsPage from "./pages/Labels";
 import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
 import VaultPage from "./pages/Vault";
+import MediaPage from "./pages/Media";
 import SitesPage from "./pages/Sites";
 import { setSiteDownload, type SiteDownload } from "./siteDownloads";
 
@@ -505,6 +506,7 @@ export default function App() {
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "vault" && <VaultPage key={focus ?? ""} focus={focus} />}
+          {page === "media" && <MediaPage key={focus ?? ""} focus={focus} />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}

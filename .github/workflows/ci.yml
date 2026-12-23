@@ -18,6 +18,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Linux packages for BLE scanning
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch

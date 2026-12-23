@@ -449,8 +449,10 @@ impl Library {
                 if !crate::model::TICKET_KINDS.contains(&tkind) {
                     return Err(Error::Invalid(format!("ticket kind {tkind:?} must be one of {:?}", crate::model::TICKET_KINDS)));
                 }
-                if v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
-                    return Err(Error::Invalid("a ticket needs a printer".into()));
+                let has_companion = !v.get("companion").and_then(Value::as_str).unwrap_or("").trim().is_empty();
+                let has_place = !v.get("place").and_then(Value::as_str).unwrap_or("").trim().is_empty();
+                if !has_companion && !has_place {
+                    return Err(Error::Invalid("a ticket needs a printer or a place".into()));
                 }
                 if let Some(d) = v.get("down") {
                     if !d.is_boolean() {

@@ -17,6 +17,8 @@ function makeId(prefix: string): string {
 /** Creates and saves a new maintenance schedule record (`maintenance/<id>.json`). */
 export async function createMaintenance(input: {
   companion: string;
+  feed?: string;
+  unit_id?: string;
   task: string;
   every: MaintenanceEvery;
   source: MaintenanceSource;
@@ -28,6 +30,8 @@ export async function createMaintenance(input: {
     id: makeId(`${input.companion}-${input.template || input.task}`),
     schema: 1,
     companion: input.companion,
+    ...(input.feed ? { feed: input.feed } : {}),
+    ...(input.unit_id ? { unit_id: input.unit_id } : {}),
     task: input.task.trim(),
     every: {
       ...(input.every.hours && input.every.hours > 0 ? { hours: input.every.hours } : {}),
