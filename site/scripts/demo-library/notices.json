@@ -1,0 +1,4 @@
+[
+  { "id": "print-done-h2d-planter", "kind": "print_done", "level": "info", "mode": "event", "title": "H2D finished geometric-planter.3mf", "text": "Take it off the plate, and give it a verdict in the Print log if you like.", "at": "2026-12-16T15:12:00Z", "link": { "page": "prints", "focus": "h2d", "label": "Open the Print log" }, "about": { "printer": "h2d", "file": "geometric-planter.3mf" } },
+  { "id": "vault-review", "kind": "vault_review", "level": "info", "mode": "condition", "title": "2 models are waiting for a look in the Vault", "text": "Watch folders brought them in. Check their names, categories and details.", "at": "2026-12-16T14:05:00Z", "link": { "page": "vault", "label": "Open the Vault" } }
+]

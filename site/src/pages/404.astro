@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import wizardStaffSvg from "../assets/art/wizard-staff.svg?raw";
+---
+<Base
+  title="Page not found | SpoolBook"
+  description="This page isn't in the book."
+  path="/404"
+  noindex
+>
+  <section class="wrap not-found">
+    <div class="not-found-art" aria-hidden="true" set:html={wizardStaffSvg} />
+    <h1>This page isn't in the book</h1>
+    <p>The link you followed may have moved or never existed.</p>
+    <a class="btn btn-github" href="/">Back to the home page</a>
+  </section>
+</Base>

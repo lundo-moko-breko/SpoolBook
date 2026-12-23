@@ -1,0 +1,7 @@
+[
+  { "id": "dry-box-1", "name": "Dry box 1", "kind": "dry_box", "humidity_pct": 14, "slots": 4 },
+  { "id": "dry-box-2", "name": "Dry box 2", "kind": "dry_box", "humidity_pct": 18, "slots": 4 },
+  { "id": "sunlu-dryer", "name": "Workbench dryer", "kind": "dryer", "humidity_pct": 12, "slots": 2 },
+  { "id": "workbench-shelf", "name": "Workbench shelf", "kind": "shelf" },
+  { "id": "studio-rack", "name": "Studio rack", "kind": "shelf" }
+]
