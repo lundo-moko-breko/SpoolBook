@@ -17,19 +17,25 @@ EXT=""; [[ "$TARGET" == *windows* ]] && EXT=".exe"
 DEST="$OUT/spoolbook-step-$TARGET$EXT"
 REPO="${SPOOLBOOK_REPO:-lundo-moko-breko/SpoolBook}"
 
-# The last commit that changed the helper's source: its build is the one we want.
-SRC_COMMIT=$(git log -1 --format=%H -- crates/spoolbook-step)
-[ -n "$SRC_COMMIT" ] || { echo "No crates/spoolbook-step in this checkout." >&2; exit 1; }
+# The helper's source as git sees it (a hash of the folder's content). Commits
+# can't be compared: a squash merge makes a new one for the same source.
+SRC=$(git rev-parse --verify --quiet HEAD:crates/spoolbook-step) || { echo "No crates/spoolbook-step in this checkout." >&2; exit 1; }
+
+# The same hash at another commit; asks GitHub when this clone doesn't have it.
+source_at() {
+  git rev-parse --verify --quiet "$1:crates/spoolbook-step" \
+    || gh api "repos/$REPO/contents/crates?ref=$1" -q '.[] | select(.name == "spoolbook-step") | .sha' 2>/dev/null || true
+}
 
 # A successful run of the workflow on a commit that has that same helper source.
 RUN=""
 for line in $(gh run list --repo "$REPO" --workflow "STEP helper" --status success --limit 40 --json databaseId,headSha -q '.[] | "\(.databaseId):\(.headSha)"'); do
   id=${line%%:*}; sha=${line#*:}
-  if git cat-file -e "$sha^{commit}" 2>/dev/null && [ "$(git log -1 --format=%H "$sha" -- crates/spoolbook-step)" = "$SRC_COMMIT" ]; then
+  if [ "$(source_at "$sha")" = "$SRC" ]; then
     RUN=$id; break
   fi
 done
-[ -n "$RUN" ] || { echo "No finished STEP helper build matches this checkout's crates/spoolbook-step ($SRC_COMMIT). Push it and let the workflow run, or run it by hand: gh workflow run 'STEP helper' --ref <branch>" >&2; exit 1; }
+[ -n "$RUN" ] || { echo "No finished STEP helper build matches this checkout's crates/spoolbook-step ($SRC). Push it and let the workflow run, or run it by hand: gh workflow run 'STEP helper' --ref <branch>" >&2; exit 1; }
 
 mkdir -p "$OUT"
 TMP=$(mktemp -d)
