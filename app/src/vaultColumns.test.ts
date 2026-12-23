@@ -66,7 +66,7 @@ describe("vaultColumns.pure", () => {
   it("clamps resize and double-click fit widths to min/max bounds", () => {
     assert.equal(clampColumnWidth("title", 20), 140);
     assert.equal(clampColumnWidth("title", 9999), 640);
-    assert.equal(clampColumnWidth("parts", Number.NaN), 76);
+    assert.equal(clampColumnWidth("parts", Number.NaN), 58);
     assert.equal(fitColumnWidth("parts", 10), 56);
     assert.equal(fitColumnWidth("parts", 100), 124);
   });

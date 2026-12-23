@@ -42,15 +42,15 @@ export interface VaultColumnDef {
 
 export const VAULT_COLUMNS: readonly VaultColumnDef[] = [
   // Current 9 columns (default ON)
-  { key: "title", label: "Title", defaultVisible: true, required: true, defaultWidth: 240, minWidth: 140, maxWidth: 640 },
-  { key: "category", label: "Category", defaultVisible: true, defaultWidth: 160, minWidth: 90, maxWidth: 420 },
-  { key: "designer", label: "Designer", defaultVisible: true, defaultWidth: 140, minWidth: 80, maxWidth: 360 },
-  { key: "genre", label: "Genre", defaultVisible: true, defaultWidth: 120, minWidth: 72, maxWidth: 320 },
-  { key: "scale", label: "Scale", defaultVisible: true, defaultWidth: 96, minWidth: 64, maxWidth: 260 },
-  { key: "kind", label: "Kind", defaultVisible: true, defaultWidth: 112, minWidth: 72, maxWidth: 300 },
-  { key: "parts", label: "Parts", defaultVisible: true, defaultWidth: 76, minWidth: 56, maxWidth: 180, align: "right" },
-  { key: "added", label: "Added", defaultVisible: true, defaultWidth: 132, minWidth: 88, maxWidth: 240 },
-  { key: "ownership", label: "Ownership", defaultVisible: true, defaultWidth: 140, minWidth: 88, maxWidth: 340 },
+  { key: "title", label: "Title", defaultVisible: true, required: true, defaultWidth: 180, minWidth: 140, maxWidth: 640 },
+  { key: "category", label: "Category", defaultVisible: true, defaultWidth: 140, minWidth: 90, maxWidth: 420 },
+  { key: "designer", label: "Designer", defaultVisible: true, defaultWidth: 90, minWidth: 72, maxWidth: 360 },
+  { key: "genre", label: "Genre", defaultVisible: true, defaultWidth: 76, minWidth: 64, maxWidth: 320 },
+  { key: "scale", label: "Scale", defaultVisible: true, defaultWidth: 68, minWidth: 56, maxWidth: 260 },
+  { key: "kind", label: "Kind", defaultVisible: true, defaultWidth: 60, minWidth: 52, maxWidth: 300 },
+  { key: "parts", label: "Parts", defaultVisible: true, defaultWidth: 58, minWidth: 56, maxWidth: 180, align: "right" },
+  { key: "added", label: "Added", defaultVisible: true, defaultWidth: 118, minWidth: 88, maxWidth: 240 },
+  { key: "ownership", label: "Ownership", defaultVisible: true, defaultWidth: 104, minWidth: 80, maxWidth: 340 },
   // Extra 12 columns (default OFF)
   { key: "universe", label: "Universe", defaultVisible: false, defaultWidth: 132, minWidth: 72, maxWidth: 320 },
   { key: "tags", label: "Tags", defaultVisible: false, defaultWidth: 180, minWidth: 90, maxWidth: 420 },
@@ -120,6 +120,11 @@ export function clampColumnWidth(key: VaultColumnKey, width: number): number {
   if (!def) return Math.max(60, Math.round(Number.isFinite(width) ? width : 120));
   if (!Number.isFinite(width)) return def.defaultWidth;
   return Math.max(def.minWidth, Math.min(def.maxWidth, Math.round(width)));
+}
+
+/** Width on a phone, where columns can't be resized: narrow enough to see more than the title. */
+export function phoneColumnWidth(key: VaultColumnKey, width: number): number {
+  return Math.min(width, key === "title" ? 150 : 120);
 }
 
 /** Clamp a double-click auto-fit width measurement to column bounds. */

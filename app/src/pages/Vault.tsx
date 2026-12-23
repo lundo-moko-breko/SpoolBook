@@ -52,6 +52,7 @@ import {
   hasPrintBasedColumn,
   loadVaultColumnPrefs,
   normalizeVaultColumnLayouts,
+  phoneColumnWidth,
   readyPrintersOf,
   renameLayout,
   revisionsCountOf,
@@ -101,8 +102,6 @@ import { splitDescriptionLinks } from "../vaultDesc.pure";
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
 export const tagLabel = (t: string) => (t === REVIEW_TAG ? "Incoming review" : t);
-
-/** A description that came in as HTML (often escaped twice, from MakerWorld) as readable text. */
 
 /** Collapsible Vault model notes (~8 lines) with safe tappable http(s) links and overflow measurement. */
 function VaultDescription({ modelId, text }: { modelId: string; text: string }) {
@@ -170,6 +169,7 @@ function VaultDescription({ modelId, text }: { modelId: string; text: string }) 
   );
 }
 
+/** A description that came in as HTML (often escaped twice, from MakerWorld) as readable text. */
 export function readableText(s: string): string {
   if (!/&lt;|<\/?(p|br|li|ul|ol|h\d|strong|em|a)\b/i.test(s)) return s;
   const decode = (x: string) => {
@@ -372,26 +372,20 @@ export default function VaultPage(props: { focus?: string | null }) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  useEffect(() => {
-    let cancelled = false;
-    api.listRecords<VaultColumnSettings>("setting")
-      .then(({ records }) => {
-        if (cancelled) return;
-        const found = records.find((r) => r.record?.id === VAULT_COLUMNS_SETTING_ID) ?? null;
-        setLayoutsRec(found);
-        setColLayouts(normalizeVaultColumnLayouts(found?.record?.layouts));
-      })
-      .catch(() => {
-        // Ignore if settings cannot be read.
-      });
-    return () => {
-      cancelled = true;
-    };
+  const readLayouts = useCallback(async () => {
+    const { records } = await api.listRecords<VaultColumnSettings>("setting");
+    const found = records.find((r) => r.record?.id === VAULT_COLUMNS_SETTING_ID) ?? null;
+    setLayoutsRec(found);
+    setColLayouts(normalizeVaultColumnLayouts(found?.record?.layouts));
   }, []);
+  useEffect(() => {
+    // Ignore if settings cannot be read.
+    readLayouts().catch(() => {});
+  }, [readLayouts]);
 
   const persistLayouts = useCallback(
-    async (nextLayouts: VaultColumnLayout[]) => {
-      if (!canSaveLayouts) return;
+    async (nextLayouts: VaultColumnLayout[]): Promise<boolean> => {
+      if (!canSaveLayouts) return false;
       setLayoutBusy(true);
       setLayoutError(null);
       try {
@@ -399,20 +393,25 @@ export default function VaultPage(props: { focus?: string | null }) {
         const saved = await api.saveRecord("setting", rec, layoutsRec?.path, layoutsRec?.version);
         setLayoutsRec(saved);
         setColLayouts(normalizeVaultColumnLayouts(saved.record?.layouts));
+        return true;
       } catch (e) {
         setLayoutError(String(e).replace(/^Error: /, ""));
+        // Another computer may have saved layouts since: show those, so a second try works.
+        await readLayouts().catch(() => {});
+        return false;
       } finally {
         setLayoutBusy(false);
       }
     },
-    [canSaveLayouts, layoutsRec],
+    [canSaveLayouts, layoutsRec, readLayouts],
   );
   const handleSaveLayout = useCallback(
     async (name: string) => {
       const res = createLayout(colLayouts, name, colPrefs);
-      if (!res) return;
-      await persistLayouts(res.layouts);
+      if (!res) return false;
+      if (!(await persistLayouts(res.layouts))) return false;
       setColPrefs((cur) => ({ ...cur, activeLayoutId: res.created.id }));
+      return true;
     },
     [colLayouts, colPrefs, persistLayouts],
   );
@@ -425,7 +424,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const handleDeleteLayout = useCallback(
     async (id: string) => {
       const next = deleteLayout(colLayouts, id);
-      await persistLayouts(next);
+      if (!(await persistLayouts(next))) return;
       setColPrefs((cur) => (cur.activeLayoutId === id ? { ...cur, activeLayoutId: null } : cur));
     },
     [colLayouts, persistLayouts],
@@ -784,6 +783,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       widths: { ...cur.widths, [key]: clampColumnWidth(key, cur.widths[key] + delta) },
     }));
   };
+  const colWidth = (key: VaultColumnKey) => (isPhone ? phoneColumnWidth(key, colPrefs.widths[key]) : colPrefs.widths[key]);
   const sortBtn = (key: VaultListSortKey, label: string, colClass: string, align?: "left" | "right") => {
     const active = listSort.key === key;
     return (
@@ -792,7 +792,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         data-col={key}
         className={`${colClass}${align === "right" ? " is-right" : ""}`}
         aria-sort={active ? (listSort.dir === "asc" ? "ascending" : "descending") : "none"}
-        style={{ width: colPrefs.widths[key], minWidth: colPrefs.widths[key] }}
+        style={{ width: colWidth(key), minWidth: colWidth(key) }}
       >
         <button
           type="button"
@@ -1167,7 +1167,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 <colgroup>
                   <col className="vault-col-thumb" />
                   {visibleCols.map((col) => (
-                    <col key={col.key} style={{ width: colPrefs.widths[col.key] }} />
+                    <col key={col.key} style={{ width: colWidth(col.key) }} />
                   ))}
                   <col className="vault-col-actions" />
                 </colgroup>
@@ -1217,7 +1217,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                           key={col.key}
                           data-col={col.key}
                           className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
-                          style={{ width: colPrefs.widths[col.key], maxWidth: colPrefs.widths[col.key] }}
+                          style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
                         >
                           {renderVaultCell(a, col.key)}
                         </td>

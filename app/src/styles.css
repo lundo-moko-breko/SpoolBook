@@ -6367,7 +6367,6 @@ body.vault-col-resizing * {
   gap: 8px;
   padding: 6px 10px;
   border-bottom: 1px solid var(--line);
-  cursor: grab;
   background: var(--panel);
 }
 .vault-cols-drag-row:last-child {
@@ -6381,6 +6380,11 @@ body.vault-col-resizing * {
   background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 .vault-cols-grip {
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  cursor: grab;
+  touch-action: none;
   color: var(--muted);
   font-size: 12px;
   line-height: 1;

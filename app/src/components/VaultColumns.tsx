@@ -20,7 +20,7 @@ export interface VaultColumnsControlProps {
   layoutBusy?: boolean;
   layoutError?: string | null;
   onChangePrefs: (next: VaultColumnPrefs) => void;
-  onSaveLayout: (name: string) => Promise<void> | void;
+  onSaveLayout: (name: string) => Promise<boolean>;
   onRenameLayout: (id: string, name: string) => Promise<void> | void;
   onDeleteLayout: (id: string) => Promise<void> | void;
   onClearLayoutError?: () => void;
@@ -260,7 +260,7 @@ interface EditorProps {
   busy?: boolean;
   error?: string | null;
   onChangePrefs: (next: VaultColumnPrefs) => void;
-  onSaveLayout: (name: string) => Promise<void> | void;
+  onSaveLayout: (name: string) => Promise<boolean>;
   onRenameLayout: (id: string, name: string) => Promise<void> | void;
   onDeleteLayout: (id: string) => Promise<void> | void;
   onClose: () => void;
@@ -285,11 +285,46 @@ function VaultColumnsEditor({
   const [dropKey, setDropKey] = useState<VaultColumnKey | null>(null);
   const visibleSet = new Set(prefs.visible);
 
+  const move = (from: VaultColumnKey, to: VaultColumnKey) =>
+    onChangePrefs({ ...prefs, order: reorderColumns(prefs.order, from, to), activeLayoutId: null });
+
+  // Pointer events, not HTML drag and drop: the desktop app's window takes those
+  // drops for itself, and touch screens don't send them.
+  const startReorder = (e: React.PointerEvent<HTMLElement>, from: VaultColumnKey) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.focus();
+    setDragKey(from);
+    const over = (ev: PointerEvent) =>
+      (document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-col-row]")?.dataset.colRow ?? null) as VaultColumnKey | null;
+    const onMove = (ev: PointerEvent) => setDropKey(over(ev));
+    const stop = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", stop);
+      setDragKey(null);
+      setDropKey(null);
+    };
+    const onUp = (ev: PointerEvent) => {
+      const to = over(ev);
+      stop();
+      if (to && to !== from) move(from, to);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", stop);
+  };
+  const reorderKey = (e: React.KeyboardEvent, key: VaultColumnKey) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const to = prefs.order[prefs.order.indexOf(key) + (e.key === "ArrowUp" ? -1 : 1)];
+    if (to) move(key, to);
+  };
+
   const handleSave = async () => {
     const clean = newName.trim();
     if (!clean) return;
-    await onSaveLayout(clean);
-    setNewName("");
+    if (await onSaveLayout(clean)) setNewName("");
   };
 
   const commitRename = async (id: string) => {
@@ -305,7 +340,7 @@ function VaultColumnsEditor({
 
   return createPortal(
     <div
-      className="overlay"
+      className="overlay center"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -314,7 +349,7 @@ function VaultColumnsEditor({
         <CloseX />
         <div className="vault-cols-modal-head">
           <h2 id="vault-cols-title">Vault list columns</h2>
-          <p className="muted small">Check fields to show or hide. Drag rows to change column order.</p>
+          <p className="muted small">Check fields to show or hide. Drag the dots to change the order, or focus them and press the arrow keys.</p>
         </div>
         {error && <div className="notice error">{error}</div>}
         <div className="vault-cols-editor-body">
@@ -340,39 +375,18 @@ function VaultColumnsEditor({
                   <li
                     key={key}
                     className={`vault-cols-drag-row${isDragging ? " dragging" : ""}${isDropTarget ? " drop-target" : ""}`}
-                    draggable
-                    onDragStart={(e) => {
-                      setDragKey(key);
-                      e.dataTransfer.effectAllowed = "move";
-                      e.dataTransfer.setData("text/plain", key);
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                      if (dropKey !== key) setDropKey(key);
-                    }}
-                    onDragLeave={() => {
-                      if (dropKey === key) setDropKey(null);
-                    }}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const from = dragKey || (e.dataTransfer.getData("text/plain") as VaultColumnKey);
-                      if (from && from !== key) {
-                        onChangePrefs({
-                          ...prefs,
-                          order: reorderColumns(prefs.order, from, key),
-                          activeLayoutId: null,
-                        });
-                      }
-                      setDragKey(null);
-                      setDropKey(null);
-                    }}
-                    onDragEnd={() => {
-                      setDragKey(null);
-                      setDropKey(null);
-                    }}
+                    data-col-row={key}
                   >
-                    <span className="vault-cols-grip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
+                    <button
+                      type="button"
+                      className="vault-cols-grip"
+                      aria-label={`Move ${def.label}`}
+                      title="Drag to reorder"
+                      onPointerDown={(e) => startReorder(e, key)}
+                      onKeyDown={(e) => reorderKey(e, key)}
+                    >
+                      ⋮⋮
+                    </button>
                     <label className="vault-cols-row-label">
                       <input
                         type="checkbox"

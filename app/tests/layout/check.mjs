@@ -90,6 +90,23 @@ const PAGES = [
     if (await mainBtn.isVisible()) {
       await mainBtn.click();
       await p.waitForSelector(".vault-cols-modal");
+      // Reorder with the pointer: drag Designer onto Category, then drag it back.
+      const order = () => p.evaluate(() => [...document.querySelectorAll("[data-col-row]")].slice(0, 3).map((r) => r.dataset.colRow).join());
+      const drag = async (from, to) => {
+        const a = await p.locator(`[data-col-row='${from}'] .vault-cols-grip`).boundingBox();
+        const b = await p.locator(`[data-col-row='${to}'] .vault-cols-grip`).boundingBox();
+        await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await p.mouse.down();
+        await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
+        await p.mouse.up();
+        await p.waitForTimeout(100);
+      };
+      const before = await order();
+      await drag("designer", "category");
+      const moved = await order();
+      if (moved !== "title,designer,category") throw new Error(`dragging a column didn't reorder it: ${before} -> ${moved}`);
+      await drag("designer", "category");
+      if ((await order()) !== before) throw new Error("dragging a column back didn't restore the order");
     } else {
       await p.locator(".vault-cols-phone-btn").click();
       await p.waitForSelector(".vault-cols-menu");
