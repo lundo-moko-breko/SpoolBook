@@ -10,6 +10,11 @@ export const ISSUES_URL = `${GITHUB}/issues`;
 export const LICENSE_URL = `${GITHUB}/blob/main/LICENSE`;
 export const CREDITS_URL = `${GITHUB}/blob/main/CREDITS.md`;
 
+/** Adds the apt repository and installs from it. The README has the same lines. */
+export const APT_COMMANDS = `sudo wget -O /etc/apt/keyrings/spoolbook.asc ${SITE_URL}/linux/apt/spoolbook.asc
+sudo wget -O /etc/apt/sources.list.d/spoolbook.sources ${SITE_URL}/linux/apt/spoolbook.sources
+sudo apt update && sudo apt install spool-book`;
+
 const releaseAsset = (file: string) =>
   `${GITHUB}/releases/download/${RELEASE_TAG}/${file}`;
 
