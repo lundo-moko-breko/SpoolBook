@@ -5,6 +5,7 @@ import type { Workshop } from "./workshop";
 import { feedSlots, kindLabel, slotLabel, spoolNo, spoolHex, today } from "./spools";
 import { slugify } from "./util";
 import { AUTO_TEMPLATE, drawTemplate, type LabelTemplate } from "./labelTemplates";
+import { parseSensorQr, sensorLast4 } from "./sensors.pure";
 
 export type LabelRec = StoredRecord<LabelRecord>;
 
@@ -183,11 +184,13 @@ export const labelUrl = (address: string, code: string) => `https://${address}/l
 
 // ---- reading scans ----------------------------------------------------------
 
-export type Scan = { kind: "label"; code: string } | { kind: "gtin"; gtin: string } | { kind: "unknown"; text: string };
+export type Scan = { kind: "label"; code: string } | { kind: "sensor"; id: string } | { kind: "gtin"; gtin: string } | { kind: "unknown"; text: string };
 
-/** What a scanner or a typed entry gave us: a label link or code, a product barcode, or something else. */
+/** What a scanner or a typed entry gave us: a label link or code, a sensor QR, a product barcode, or something else. */
 export function parseScan(raw: string): Scan {
   const text = raw.trim();
+  const sensorId = parseSensorQr(text);
+  if (sensorId) return { kind: "sensor", id: sensorId };
   const inLink = text.match(/\/l\/([0-9a-z]{6})(?:[/?#]|$)/i);
   const code = (inLink?.[1] ?? text).toLowerCase();
   if (code.length === 6 && [...code].every((c) => LABEL_ALPHABET.includes(c)) && (inLink || /[a-z]/i.test(text))) {
@@ -341,7 +344,16 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
   if (t.kind === "place") {
     const p = ws.places.find((x) => x.record.id === t.id)?.record;
     if (!p) return { title: "A location that's gone" };
-    return { title: p.name, sub: kindLabel(p.kind), details: p.slots ? `${p.slots} slots` : undefined, location: p.in ? ws.places.find((x) => x.record.id === p.in)?.record.name : undefined, values: { name: p.name, kind: kindLabel(p.kind) } };
+    const sensorShort = p.sensor ? sensorLast4(p.sensor.id) : null;
+    const sensorText = p.sensor ? `Sensor: ${p.sensor.name}${sensorShort ? ` (${sensorShort})` : ""}` : undefined;
+    const details = [p.slots ? `${p.slots} slots` : undefined, sensorText].filter(Boolean).join(" · ") || undefined;
+    return {
+      title: p.name,
+      sub: kindLabel(p.kind),
+      details,
+      location: p.in ? ws.places.find((x) => x.record.id === p.in)?.record.name : undefined,
+      values: { name: p.name, kind: kindLabel(p.kind), ...(sensorText ? { sensor: sensorText } : {}) },
+    };
   }
   const c = ws.companions.find((x) => x.record.id === t.id)?.record;
   if (!c) return { title: "A printer that's gone" };

@@ -49,6 +49,15 @@ pub struct BleReading {
 /// Alias for [`BleReading`] when referenced as `ble::Reading`.
 pub type Reading = BleReading;
 
+/// Rated operating temperature range `[min_c, max_c]` from the maker's spec,
+/// only filled in when documented.
+pub fn model_rated_c(model: &str) -> Option<[f32; 2]> {
+    match model.trim().to_ascii_lowercase().as_str() {
+        "govee h5074" | "h5074" => Some([-20.0, 60.0]),
+        _ => None,
+    }
+}
+
 /// Result of attempting to decode a BLE advertisement.
 #[derive(Debug, Clone, PartialEq)]
 pub enum BleDecode {
@@ -1263,5 +1272,12 @@ mod tests {
         assert_eq!(short_id_from_key("ble:govee:H5074:A072").as_deref(), Some("A072"));
         assert_eq!(short_id_from_key("ble:mac:A4:C1:38:11:22:33").as_deref(), Some("112233"));
         assert_eq!(short_id_from_key("ble:11111111-2222-3333-4444-555555555555"), None);
+    }
+
+    #[test]
+    fn model_rated_c_known_and_unknown() {
+        assert_eq!(model_rated_c("Govee H5074"), Some([-20.0, 60.0]));
+        assert_eq!(model_rated_c("h5074"), Some([-20.0, 60.0]));
+        assert_eq!(model_rated_c("Unknown Sensor"), None);
     }
 }

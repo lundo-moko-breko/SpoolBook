@@ -1,14 +1,15 @@
 import { portal } from "./portal";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Workshop } from "../workshop";
 import { assignLabel, labelOf, showCode } from "../labels";
 import LabelChip from "./LinkLabel";
-import { api } from "../api";
-import type { Place, StoredRecord } from "../types";
+import { api, onComputer } from "../api";
+import type { BleHeardResponse, BleHeardSensor, Place, StoredRecord } from "../types";
 import { slugify } from "../util";
 import { useWorkshop } from "../workshop";
 import { kindLabel, PLACE_KINDS, placeName, placesWithin, placeStorage, placeUse, STORAGE, storageLabel, storeSpool, updateSpool } from "../spools";
 import { applyUnitToPlace, isContainer, searchStorageUnits, storageUnitLabel } from "../places.pure";
+import { BREATH_HINT, detectBreath, planSensorMove, recordBreathSamples, rssiDistanceLabel, sensorLast4, sortHeardByRssi, type RhSample } from "../sensors.pure";
 import type { Storage, StorageUnit } from "../types";
 import { AREA_KINDS, areaOf, defaultShelf } from "../sites";
 import CloseX from "./CloseX";
@@ -378,6 +379,7 @@ export function PlaceForm(props: {
         Notes
         <input value={notes} placeholder="e.g. Desiccant changed 2026-11-20" onChange={(e) => setNotes(e.target.value)} />
       </label>
+      {!site && p && onComputer && <PlaceSensorRow place={p} />}
       {error && <div className="notice error">{error}</div>}
       {deleting && p && (
         <div className="notice place-delete">
@@ -411,6 +413,179 @@ export function PlaceForm(props: {
         <button className="btn" onClick={props.onDone}>Cancel</button>
         <button className="btn primary" disabled={props.busy} onClick={save}>{p ? "Save" : "Add location"}</button>
       </div>
+    </div>
+  );
+}
+
+/** Sensor row inside PlaceForm: shows current link and opens a nearby BLE picker. */
+function PlaceSensorRow(props: { place: Place }) {
+  const ws = useWorkshop();
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<BleHeardResponse | null>(null);
+  const [history, setHistory] = useState<Record<string, RhSample[]>>({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const livePlace = ws.places.find((x) => x.record.id === props.place.id)?.record ?? props.place;
+  const linked = livePlace.sensor;
+  const last4 = linked ? sensorLast4(linked.id) : null;
+
+  const refresh = () =>
+    api
+      .bleHeard()
+      .then((res) => {
+        setData(res);
+        setHistory((prev) => recordBreathSamples(prev, res.heard, Date.now()));
+      })
+      .catch((e) => setErr(String(e).replace(/^Error: /, "")));
+
+  useEffect(() => {
+    if (!open) return;
+    refresh();
+    const t = setInterval(refresh, 5000);
+    return () => clearInterval(t);
+  }, [open]);
+
+  const sortedHeard = sortHeardByRssi(data?.heard ?? []);
+
+  const pick = async (h: BleHeardSensor) => {
+    setBusy(true);
+    setErr(null);
+    try {
+      const suffix = h.short_id ?? h.radio_id.slice(-5);
+      const name = h.name?.trim() || `${h.model} (${suffix})`;
+      if (!h.added) {
+        await api.bleSensorAdd(h.id, name, h.model, { radioId: h.radio_id });
+      }
+      const sensor = { source: "ble" as const, id: h.added_id ?? h.id, name, ...(h.model ? { model: h.model } : {}) };
+      const changes = planSensorMove(
+        ws.places.map((x) => x.record),
+        sensor,
+        props.place.id,
+      );
+      for (const ch of changes) {
+        const cur = ws.places.find((x) => x.record.id === ch.place.id);
+        if (!cur) continue;
+        const saved = await api.saveRecord("place", ch.place, cur.path, cur.version);
+        ws.patchRecord("place", saved);
+      }
+      setOpen(false);
+    } catch (e) {
+      setErr(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unlink = async () => {
+    if (!linked) return;
+    setBusy(true);
+    setErr(null);
+    try {
+      const changes = planSensorMove(ws.places.map((x) => x.record), linked, "");
+      for (const ch of changes) {
+        const cur = ws.places.find((x) => x.record.id === ch.place.id);
+        if (!cur) continue;
+        const saved = await api.saveRecord("place", ch.place, cur.path, cur.version);
+        ws.patchRecord("place", saved);
+      }
+    } catch (e) {
+      setErr(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="field wide">
+      <span>Sensor</span>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
+        {linked ? (
+          <>
+            <b>{linked.name}</b>
+            {last4 && <span className="ble-short-id" title="Last 4 characters of address">{last4}</span>}
+            <button type="button" className="btn" disabled={busy} onClick={() => setOpen((v) => !v)}>
+              {open ? "Close" : "Change sensor…"}
+            </button>
+            <button type="button" className="linkish small" disabled={busy} onClick={unlink}>
+              Unlink
+            </button>
+          </>
+        ) : (
+          <button type="button" className="btn" disabled={busy} onClick={() => setOpen((v) => !v)}>
+            {open ? "Close" : "Add nearby sensor…"}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="ble-section" style={{ marginTop: 8 }}>
+          <div className="small muted" style={{ marginBottom: 6 }}>
+            {BREATH_HINT} Sorted strongest signal first.
+          </div>
+          {err && <div className="notice error">{err}</div>}
+          {!data?.listening && sortedHeard.length === 0 ? (
+            <div className="small muted">
+              Bluetooth listening is off.{" "}
+              <button
+                type="button"
+                className="linkish small"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await api.bleSetListening(true);
+                    await refresh();
+                  } catch (e) {
+                    setErr(String(e).replace(/^Error: /, ""));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Turn on Bluetooth listening
+              </button>
+            </div>
+          ) : sortedHeard.length === 0 ? (
+            <div className="small muted">No nearby Bluetooth hygrometers heard yet. Keep one close; most broadcast every few seconds.</div>
+          ) : (
+            sortedHeard.map((h) => {
+              const dist = rssiDistanceLabel(h.rssi);
+              const breathed = detectBreath(history[h.id] ?? history[h.radio_id], Date.now());
+              const sid = sensorLast4(h.id) ?? h.short_id;
+              return (
+                <div
+                  key={h.radio_id}
+                  className="ble-row"
+                  style={breathed ? { borderColor: "var(--accent, #2e7d32)", background: "rgba(46, 125, 50, 0.08)" } : undefined}
+                >
+                  <div className="ble-row-info">
+                    <div className="ble-row-title">
+                      <b>{h.name?.trim() || h.model}</b>
+                      {sid && <span className="ble-short-id">{sid}</span>}
+                      {dist && <span className="ble-badge">{dist}</span>}
+                      {breathed && <span className="ble-badge warn">just breathed on</span>}
+                    </div>
+                    <span className="small muted">
+                      {[
+                        h.rh !== null && h.rh !== undefined ? `${Math.round(h.rh)}% RH` : null,
+                        h.temp_c !== null && h.temp_c !== undefined ? `${h.temp_c.toFixed(1)}°C` : null,
+                        h.rssi !== null && h.rssi !== undefined ? `${h.rssi} dBm` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                  <div className="ble-row-actions">
+                    <button type="button" className="btn primary" disabled={busy} onClick={() => pick(h)}>
+                      {h.added ? "Link" : "Add & link"}
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
     </div>
   );
 }
