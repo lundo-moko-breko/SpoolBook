@@ -229,8 +229,12 @@ fn move_file_or_copy(src: &Path, dst: &Path) -> CmdResult<()> {
         return Err(err(e));
     }
     if let Err(e) = fs::remove_file(src) {
-        let _ = fs::remove_file(dst);
-        return Err(err(e));
+        // A network drive can report an error after removing the file, so drop
+        // the copy only when the original is certainly still there.
+        if src.is_file() {
+            let _ = fs::remove_file(dst);
+            return Err(err(e));
+        }
     }
     Ok(())
 }

@@ -91,19 +91,18 @@ export default function MediaPage(props: { focus?: string }) {
   };
 
   const openGroup = (key: string) => {
-    const main = document.querySelector(".main");
-    savedScrollRef.current = main ? main.scrollTop : window.scrollY;
+    // The Media page itself scrolls (see .media-page in styles.css).
+    const page = document.querySelector(".media-page");
+    savedScrollRef.current = page?.scrollTop ?? 0;
     setSelectedGroupKey(key);
-    if (main) main.scrollTop = 0;
-    else window.scrollTo(0, 0);
+    if (page) page.scrollTop = 0;
   };
 
   const closeGroup = () => {
     setSelectedGroupKey(null);
     requestAnimationFrame(() => {
-      const main = document.querySelector(".main");
-      if (main) main.scrollTop = savedScrollRef.current;
-      else window.scrollTo(0, savedScrollRef.current);
+      const page = document.querySelector(".media-page");
+      if (page) page.scrollTop = savedScrollRef.current;
     });
   };
 

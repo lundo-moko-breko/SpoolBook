@@ -2367,9 +2367,28 @@ mod tests {
             for _ in 0..2 {
                 let (mut stream, _) = listener.accept().unwrap();
                 stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+                // The headers and body can arrive in separate pieces. Read it all:
+                // closing with unread data resets the sender's connection.
+                let mut req = Vec::new();
                 let mut buf = [0u8; 4096];
-                let n = stream.read(&mut buf).unwrap_or(0);
-                captured.push(String::from_utf8_lossy(&buf[..n]).to_string());
+                loop {
+                    let text = String::from_utf8_lossy(&req).to_ascii_lowercase();
+                    if let Some(head) = text.find("\r\n\r\n") {
+                        let len = text[..head]
+                            .lines()
+                            .find_map(|l| l.strip_prefix("content-length:"))
+                            .and_then(|v| v.trim().parse::<usize>().ok())
+                            .unwrap_or(0);
+                        if req.len() >= head + 4 + len {
+                            break;
+                        }
+                    }
+                    match stream.read(&mut buf) {
+                        Ok(n) if n > 0 => req.extend_from_slice(&buf[..n]),
+                        _ => break,
+                    }
+                }
+                captured.push(String::from_utf8_lossy(&req).to_string());
                 let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
             }
             captured

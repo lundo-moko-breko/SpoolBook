@@ -6720,11 +6720,17 @@ body.vault-dragging * {
     align-items: stretch;
   }
   .tl-export-field-hold {
+    flex: none;
     max-width: none;
   }
   .tl-export-footer {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+  }
+  /* In a column the 200px basis would become an empty 200px tall gap. */
+  .tl-export-status-slot {
+    flex: none;
   }
   .tl-export-footer-actions {
     justify-content: flex-end;
@@ -6991,3 +6997,27 @@ body.vault-dragging * {
   }
 }
 
+
+/* Media and Trash: the page scrolls and its content keeps the app's side margins. */
+.media-page,
+.trash-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+.media-page > :not(.page-head, .overlay, .modal-scrim),
+.trash-page > :not(.page-head, .overlay, .modal-scrim) {
+  margin-left: 20px;
+  margin-right: 20px;
+}
+.trash-page > .page-head {
+  margin-bottom: 16px;
+}
+@media (max-width: 700px) {
+  .media-page > :not(.page-head, .overlay, .modal-scrim),
+  .trash-page > :not(.page-head, .overlay, .modal-scrim) {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+}
