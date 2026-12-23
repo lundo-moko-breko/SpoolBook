@@ -32,7 +32,7 @@ use spoolbook_core::library::{now_rfc3339, Library, RecordKind, StoredRecord};
 use spoolbook_core::store::Expect;
 use tauri::{AppHandle, Manager, State};
 
-use crate::{computer_name, err, hub_record, AppState, CmdResult, KEYCHAIN_SERVICE};
+use crate::{computer_name, err, AppState, CmdResult, KEYCHAIN_SERVICE};
 
 const SETTING_ID: &str = "notifications";
 const LOG_DIR: &str = "notifications/log/";
@@ -902,9 +902,11 @@ fn pic_store() -> &'static Mutex<HashMap<String, PicEntry>> {
     STORE.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn mint_picture_token(jpeg: Vec<u8>) -> String {
+fn mint_picture_token(jpeg: Vec<u8>) -> Option<String> {
     let mut raw = [0u8; 16];
-    let _ = SystemRandom::new().fill(&mut raw);
+    if SystemRandom::new().fill(&mut raw).is_err() {
+        return None;
+    }
     let mut token = String::with_capacity(32);
     for b in raw {
         token.push_str(&format!("{b:02x}"));
@@ -913,7 +915,7 @@ fn mint_picture_token(jpeg: Vec<u8>) -> String {
     let now = Instant::now();
     map.retain(|_, v| v.expires_at > now);
     map.insert(token.clone(), PicEntry { bytes: jpeg, expires_at: now + Duration::from_secs(PIC_TOKEN_TTL_SECS) });
-    token
+    Some(token)
 }
 
 /// Called by the Hub's `/api/notify-pic/{token}` route.
@@ -988,24 +990,12 @@ impl GateState {
 
 // ---- Single Sender Ownership Check -----------------------------------------
 
-/// Only the computer owning the watcher sends notifications:
-/// - If a Hub is running in the library, ONLY the Hub host sends.
-/// - Otherwise, this computer sends.
+/// Only the computer owning the watcher (`runs_on`, else the running Hub host)
+/// sends outbound notifications, preventing duplicate sends across computers
+/// sharing the same library.
 pub fn is_sender_owner(state: &AppState) -> bool {
-    if state.hub.lock().unwrap().is_some() {
-        return true;
-    }
     let my_device = state.settings.lock().unwrap().device_id.clone();
-    let lib = state.library.read().unwrap();
-    let Some(lib) = lib.as_ref() else {
-        return false;
-    };
-    if let Some(h) = hub_record(lib) {
-        if h.get("running").and_then(Value::as_bool) == Some(true) {
-            return h.get("host_device").and_then(Value::as_str) == Some(my_device.as_str());
-        }
-    }
-    true
+    crate::watching::owner_device(state).as_deref() == Some(my_device.as_str())
 }
 
 // ---- Delivery Log (`notifications/log/<day>.jsonl`) ------------------------
@@ -1136,9 +1126,27 @@ fn sanitize_header_value(s: &str) -> String {
 
 fn http_agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
+        .redirects(0)
         .timeout_connect(Duration::from_secs(6))
         .timeout(Duration::from_secs(12))
         .build()
+}
+
+fn response_outcome(resp: ureq::Response) -> SendOutcome {
+    let code = resp.status();
+    if (300..400).contains(&code) {
+        SendOutcome {
+            ok: false,
+            http_status: Some(code),
+            error: Some("Server redirected; check the URL.".into()),
+        }
+    } else {
+        SendOutcome {
+            ok: (200..300).contains(&code),
+            http_status: Some(code),
+            error: None,
+        }
+    }
 }
 
 fn execute_ntfy(spec: &NtfyRequestSpec) -> SendOutcome {
@@ -1152,10 +1160,7 @@ fn execute_ntfy(spec: &NtfyRequestSpec) -> SendOutcome {
         req = req.set(k, v);
     }
     match req.send_bytes(&spec.body) {
-        Ok(resp) => {
-            let code = resp.status();
-            SendOutcome { ok: (200..300).contains(&code), http_status: Some(code), error: None }
-        }
+        Ok(resp) => response_outcome(resp),
         Err(ureq::Error::Status(code, resp)) => {
             let text = resp.into_string().unwrap_or_default();
             let err_msg = if text.trim().is_empty() {
@@ -1208,10 +1213,7 @@ fn execute_webhook(
         req = req.set("X-SpoolBook-Signature", &webhook_signature(sec, body_bytes));
     }
     match req.send_bytes(body_bytes) {
-        Ok(resp) => {
-            let code = resp.status();
-            SendOutcome { ok: (200..300).contains(&code), http_status: Some(code), error: None }
-        }
+        Ok(resp) => response_outcome(resp),
         Err(ureq::Error::Status(code, resp)) => {
             let text = resp.into_string().unwrap_or_default();
             let err_msg = if text.trim().is_empty() {
@@ -1259,10 +1261,7 @@ fn execute_pushover(
         params.push(("url_title", "Open in SpoolBook"));
     }
     match http_agent().post(&endpoint).send_form(&params) {
-        Ok(resp) => {
-            let code = resp.status();
-            SendOutcome { ok: (200..300).contains(&code), http_status: Some(code), error: None }
-        }
+        Ok(resp) => response_outcome(resp),
         Err(ureq::Error::Status(code, resp)) => {
             let text = resp.into_string().unwrap_or_default();
             SendOutcome {
@@ -1279,58 +1278,23 @@ fn execute_pushover(
     }
 }
 
-fn execute_desktop_notification(title: &str, body: &str) -> SendOutcome {
-    #[cfg(target_os = "macos")]
-    {
-        let esc = |s: &str| s.replace('\\', "\\\\").replace('"', "\\\"");
-        let script = format!("display notification \"{}\" with title \"{}\"", esc(body), esc(title));
-        match std::process::Command::new("osascript").args(["-e", &script]).output() {
-            Ok(out) if out.status.success() => SendOutcome { ok: true, http_status: None, error: None },
-            Ok(out) => SendOutcome {
-                ok: false,
-                http_status: None,
-                error: Some(String::from_utf8_lossy(&out.stderr).trim().to_string()),
-            },
-            Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e.to_string()) },
-        }
-    }
-    #[cfg(target_os = "linux")]
-    {
-        match std::process::Command::new("notify-send").args([title, body]).output() {
-            Ok(out) if out.status.success() => SendOutcome { ok: true, http_status: None, error: None },
-            Ok(out) => SendOutcome {
-                ok: false,
-                http_status: None,
-                error: Some(String::from_utf8_lossy(&out.stderr).trim().to_string()),
-            },
-            Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e.to_string()) },
-        }
-    }
-    #[cfg(target_os = "windows")]
-    {
-        let esc = |s: &str| s.replace('\'', "''");
-        let ps = format!(
-            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null; \
-             $t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02); \
-             $n = $t.GetElementsByTagName('text'); $n.Item(0).AppendChild($t.CreateTextNode('{}')) | Out-Null; $n.Item(1).AppendChild($t.CreateTextNode('{}')) | Out-Null; \
-             [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('SpoolBook').Show([Windows.UI.Notifications.ToastNotification]::new($t))",
-            esc(title),
-            esc(body)
-        );
-        match std::process::Command::new("powershell").args(["-NoProfile", "-Command", &ps]).output() {
-            Ok(out) if out.status.success() => SendOutcome { ok: true, http_status: None, error: None },
-            Ok(out) => SendOutcome {
-                ok: false,
-                http_status: None,
-                error: Some(String::from_utf8_lossy(&out.stderr).trim().to_string()),
-            },
-            Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e.to_string()) },
-        }
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "linux", target_os = "windows")))]
-    {
-        let _ = (title, body);
-        SendOutcome { ok: false, http_status: None, error: Some("Desktop notifications are not supported on this platform.".into()) }
+fn app_handle_slot() -> &'static OnceLock<AppHandle> {
+    static HANDLE: OnceLock<AppHandle> = OnceLock::new();
+    &HANDLE
+}
+
+fn execute_desktop_notification(app: Option<&AppHandle>, title: &str, body: &str) -> SendOutcome {
+    let Some(app) = app.or_else(|| app_handle_slot().get()) else {
+        return SendOutcome {
+            ok: false,
+            http_status: None,
+            error: Some("Desktop notifications are unavailable right now.".into()),
+        };
+    };
+    use tauri_plugin_notification::NotificationExt;
+    match app.notification().builder().title(title).body(body).show() {
+        Ok(()) => SendOutcome { ok: true, http_status: None, error: None },
+        Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e.to_string()) },
     }
 }
 
@@ -1455,6 +1419,7 @@ pub fn emit(state: &AppState, payload: EventPayload) {
             ),
         };
         let outcome = send_to_destination(
+            None,
             dest,
             &lib_id,
             hub_url.as_deref(),
@@ -1484,6 +1449,7 @@ pub fn emit(state: &AppState, payload: EventPayload) {
 }
 
 fn send_to_destination(
+    app: Option<&AppHandle>,
     dest: &Destination,
     library_id: &str,
     hub_url: Option<&str>,
@@ -1493,7 +1459,7 @@ fn send_to_destination(
     picture_jpeg: Option<&[u8]>,
 ) -> SendOutcome {
     match dest.kind {
-        DestinationKind::Desktop => execute_desktop_notification(&msg.title, &msg.body),
+        DestinationKind::Desktop => execute_desktop_notification(app, &msg.title, &msg.body),
         DestinationKind::Ntfy => {
             let token = get_secret(library_id, &dest.id, "ntfy_token");
             match build_ntfy_request(dest, msg, event, token.as_deref(), picture_jpeg) {
@@ -1509,7 +1475,7 @@ fn send_to_destination(
             let pic_url = if dest.sends_pictures() {
                 picture_jpeg.and_then(|bytes| {
                     let base = hub_url?.trim_end_matches('/');
-                    let token = mint_picture_token(downscale_jpeg_for_ntfy(bytes));
+                    let token = mint_picture_token(downscale_jpeg_for_ntfy(bytes))?;
                     Some(format!("{base}/api/notify-pic/{token}"))
                 })
             } else {
@@ -1699,6 +1665,7 @@ struct PrinterTrack {
 /// printer transitions when at least one notification destination is enabled.
 /// Zero outbound network traffic when no destinations are enabled.
 pub fn start(app: AppHandle) {
+    let _ = app_handle_slot().set(app.clone());
     std::thread::spawn(move || {
         let mut tracks: HashMap<String, PrinterTrack> = HashMap::new();
         loop {
@@ -2029,12 +1996,14 @@ pub fn notifications_generate_topic() -> String {
 
 #[tauri::command]
 pub async fn notifications_test(app: AppHandle, dest_id: String) -> CmdResult<LastResult> {
-    tauri::async_runtime::spawn_blocking(move || test_destination_now(&app.state::<AppState>(), &dest_id))
-        .await
-        .map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || {
+        test_destination_now(&app.state::<AppState>(), &dest_id, Some(&app))
+    })
+    .await
+    .map_err(err)?
 }
 
-pub fn test_destination_now(state: &AppState, dest_id: &str) -> CmdResult<LastResult> {
+pub fn test_destination_now(state: &AppState, dest_id: &str, app: Option<&AppHandle>) -> CmdResult<LastResult> {
     let mut settings = load_settings(state);
     let dest = settings
         .destinations
@@ -2052,7 +2021,7 @@ pub fn test_destination_now(state: &AppState, dest_id: &str) -> CmdResult<LastRe
         body: format!("Test from {} via {}.", computer_name(), dest.name),
         click_url: None,
     };
-    let outcome = send_to_destination(&dest, &lib_id, hub_url.as_deref(), &msg, NotifyEvent::PrintFinished, None, None);
+    let outcome = send_to_destination(app, &dest, &lib_id, hub_url.as_deref(), &msg, NotifyEvent::PrintFinished, None, None);
     let at = now_rfc3339();
     let res = LastResult {
         ok: outcome.ok,
@@ -2195,10 +2164,49 @@ mod tests {
     }
 
     #[test]
-    fn single_sender_respects_hub_owner() {
+    fn single_sender_respects_watcher_owner() {
         let (_dir, state) = test_state();
+        // No Hub and no runs_on: not sender (prevents duplicate sends on shared libraries).
+        assert!(!is_sender_owner(&state));
+
+        // No Hub, runs_on = other device: not sender.
+        {
+            let lib = state.library.read().unwrap();
+            let lib = lib.as_ref().unwrap();
+            lib.save_record(
+                RecordKind::Setting,
+                json!({
+                    "id": "camera-watch",
+                    "runs_on": "other-device",
+                }),
+                None,
+                None,
+                "other-device",
+            )
+            .unwrap();
+        }
+        assert!(!is_sender_owner(&state));
+
+        // No Hub, runs_on = test-device: is sender.
+        {
+            let lib = state.library.read().unwrap();
+            let lib = lib.as_ref().unwrap();
+            let rec = lib.list_records(RecordKind::Setting).unwrap().0.into_iter().find(|r| r.path == "settings/camera-watch.json").unwrap();
+            lib.save_record(
+                RecordKind::Setting,
+                json!({
+                    "id": "camera-watch",
+                    "runs_on": "test-device",
+                }),
+                Some(&rec.path),
+                Some(rec.version),
+                "test-device",
+            )
+            .unwrap();
+        }
         assert!(is_sender_owner(&state));
 
+        // runs_on wins even when a stale Hub record claims another host is running.
         {
             let lib = state.library.read().unwrap();
             let lib = lib.as_ref().unwrap();
@@ -2212,6 +2220,24 @@ mod tests {
                 None,
                 None,
                 "other-computer",
+            )
+            .unwrap();
+        }
+        assert!(is_sender_owner(&state));
+
+        // With runs_on unset, falls back to the running Hub host.
+        {
+            let lib = state.library.read().unwrap();
+            let lib = lib.as_ref().unwrap();
+            let rec = lib.list_records(RecordKind::Setting).unwrap().0.into_iter().find(|r| r.path == "settings/camera-watch.json").unwrap();
+            lib.save_record(
+                RecordKind::Setting,
+                json!({
+                    "id": "camera-watch",
+                }),
+                Some(&rec.path),
+                Some(rec.version),
+                "test-device",
             )
             .unwrap();
         }
@@ -2383,6 +2409,33 @@ mod tests {
         assert!(reqs[0].to_ascii_lowercase().contains("authorization: bearer tok123"));
         assert!(reqs[1].contains("POST /hook"));
         assert!(reqs[1].to_ascii_lowercase().contains("x-spoolbook-signature: sha256="));
+    }
+
+    #[test]
+    fn redirect_response_is_rejected_with_error() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let handle = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let _ = stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: /elsewhere\r\nContent-Length: 0\r\n\r\n");
+        });
+
+        let wh_url = make_url(SCHEME_HTTP, &format!("{addr}/hook"));
+        let out = execute_webhook(&wh_url, None, b"{}");
+        handle.join().unwrap();
+        assert!(!out.ok);
+        assert_eq!(out.http_status, Some(302));
+        assert_eq!(out.error.as_deref(), Some("Server redirected; check the URL."));
+    }
+
+    #[test]
+    fn mint_picture_token_returns_32_hex_chars() {
+        let tok = mint_picture_token(vec![0xff, 0xd8, 0xff, 0xd9]).expect("rng token");
+        assert_eq!(tok.len(), 32);
+        assert!(tok.chars().all(|c| c.is_ascii_hexdigit()));
+        assert_eq!(take_picture_by_token(&tok), Some(vec![0xff, 0xd8, 0xff, 0xd9]));
     }
 
     #[test]

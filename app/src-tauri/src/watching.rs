@@ -136,6 +136,12 @@ fn runner_device(state: &AppState, s: &WatchSettings) -> Option<String> {
     s.runs_on.clone().or_else(|| hub_host(state).map(|(d, _)| d))
 }
 
+/// The device that owns the watcher (`runs_on`, else the running Hub host).
+pub(crate) fn owner_device(state: &AppState) -> Option<String> {
+    let (s, _) = load_settings(state).ok()?;
+    runner_device(state, &s)
+}
+
 fn this_computer() -> String {
     gethostname::gethostname().to_string_lossy().trim_end_matches(".local").to_string()
 }
