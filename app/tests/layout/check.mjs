@@ -58,6 +58,9 @@ const PAGES = [
     await p.click(".live-mini:has-text('H2D')");
     await p.click("button:has-text('Print a file')");
     await p.waitForSelector(".start-row");
+    const hasPrinterTl = await p.locator(".start-options:has-text('Printer timelapse')").count();
+    const hasSpoolbookTl = await p.locator(".start-options:has-text('SpoolBook timelapse')").count();
+    if (!hasPrinterTl || !hasSpoolbookTl) throw new Error("expected both Printer timelapse and SpoolBook timelapse checkboxes in Start print dialog");
   } },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
@@ -119,6 +122,31 @@ const PAGES = [
     await p.waitForSelector(".vault-move-picker");
     await p.click(".vault-move-pick:not(:disabled) >> nth=0");
     await p.waitForSelector(".vault-move-confirm");
+  } },
+  { name: "media", nav: "Media" },
+  { name: "media-lightbox", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card");
+    await p.click(".media-card >> nth=0");
+    await p.waitForSelector(".media-lightbox");
+  } },
+  { name: "media-timelapse-player", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card-tl");
+    await p.click(".media-card-tl .media-card-open >> nth=0");
+    await p.waitForSelector(".tl-modal");
+    await p.waitForSelector(".tl-controls");
+  } },
+  { name: "media-timelapse-export", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card-tl");
+    await p.click(".media-card-tl button:has-text('Export video') >> nth=0");
+    await p.waitForSelector(".tl-export-modal");
+  } },
+  { name: "vault-crop", nav: "Vault", then: async (p) => {
+    const back = p.locator("button:has-text('‹ Vault')");
+    if (await back.isVisible().catch(() => false)) await back.click();
+    await p.click(".vault-card:has-text('Swing Bin')");
+    await p.waitForSelector(".vault-print-pics");
+    await p.click(".vault-print-pics button:has-text('Use as model picture') >> nth=0");
+    await p.waitForSelector(".crop-stage");
   } },
   { name: "vault-kit", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
@@ -243,6 +271,7 @@ try {
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
+      if (await page.locator(".modal-scrim").isVisible().catch(() => false)) await page.keyboard.press("Escape");
       // The Lore drawer (opened from the wizard icon) closes on Escape.
       if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
       // The Vault folder drawer (on phones) closes on Escape.

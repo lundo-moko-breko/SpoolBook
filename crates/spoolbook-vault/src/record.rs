@@ -68,9 +68,46 @@ pub struct Artifact {
     /// anything to check, shown while it's tagged Incoming review.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub incoming: Option<Incoming>,
+    /// Print pictures starred or cropped for this model's cover.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub print_pictures: Vec<PrintPicture>,
     /// Fields a newer SpoolBook (or the Library) added: kept as they are.
     #[serde(flatten)]
     pub extra: Map<String, Value>,
+}
+
+/// Minimum fractional width/height for a print-picture crop (`> 0.02`).
+pub const MIN_CROP: f32 = 0.021;
+
+/// Clamps a `[x, y, w, h]` fractional crop rectangle into `0..=1` with `w > 0.02`,
+/// `h > 0.02`, `x + w <= 1.0`, and `y + h <= 1.0`.
+pub fn clamp_crop(crop: [f32; 4]) -> [f32; 4] {
+    if !crop.iter().all(|v| v.is_finite()) {
+        return [0.0, 0.0, 1.0, 1.0];
+    }
+    let mut x = crop[0].clamp(0.0, 1.0 - MIN_CROP);
+    let mut y = crop[1].clamp(0.0, 1.0 - MIN_CROP);
+    let w = crop[2].clamp(MIN_CROP, 1.0);
+    let h = crop[3].clamp(MIN_CROP, 1.0);
+    if x + w > 1.0 {
+        x = (1.0 - w).max(0.0);
+    }
+    if y + h > 1.0 {
+        y = (1.0 - h).max(0.0);
+    }
+    let w = w.min(1.0 - x).max(MIN_CROP);
+    let h = h.min(1.0 - y).max(MIN_CROP);
+    [x, y, w, h]
+}
+
+/// A finished-print picture starred or cropped for a model.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PrintPicture {
+    pub path: String,
+    #[serde(default)]
+    pub favourite: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub crop: Option<[f32; 4]>,
 }
 
 fn personal() -> String {

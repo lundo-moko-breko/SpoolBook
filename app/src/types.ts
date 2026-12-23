@@ -177,6 +177,8 @@ export interface CatalogPrinter {
   host_type?: string;
   /** Frame type from the slicer profile: i3 (bed slinger), corexy, hbot, delta. */
   structure?: string;
+  /** Bed moves in Y (i3-style bedslinger); defaults timelapse style to steady. */
+  bedslinger?: boolean;
   /** The slicer profile can set and hold a chamber temperature. */
   chamber_control?: boolean;
   air_filtration?: boolean;
@@ -448,6 +450,8 @@ export interface Companion {
   slicers?: { preferred?: string; off?: string[]; /** Per slicer: the name of the printer preset made in that slicer (with its connection) projects should open with. "" = the slicer's own. */ connection?: Record<string, string> };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
+  /** What SpoolBook does when a slicer sends with Print (default "ask": open Start print sheet; "auto": start right away when everything matches). */
+  slicer_print_mode?: "ask" | "auto";
   /** Starred: shown first where you pick a printer. */
   favorite?: boolean;
   notes?: string;
@@ -1190,7 +1194,7 @@ export interface SlicedFilament {
 /** What the Start print card chose for a queued file, kept so "Plate cleared, start next" can start it. */
 export interface QueueChoices {
   /** The start command's arguments, without the file (it's the queued one). */
-  args: { map: SlotMap[]; timelapse?: boolean; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
+  args: { map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; print_id?: string; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number }; allow_nozzle?: boolean; allow_unknown?: boolean };
   /** The job name and the print record's plan, for taking filament off the spools afterwards. */
   name: string;
   plan: { index: number; slot: number; spool?: string; material?: string; color?: string; planned_g?: number; planned_m?: number }[];
@@ -1251,6 +1255,15 @@ export interface CameraHealth {
 }
 
 export type PlateState = "no_empty_picture" | "waiting" | "objects" | "clear" | "unsure";
+
+/** Read-only watching summary for one printer, safe for slicer bridge pages. */
+export interface PrinterWatchInfo {
+  watching_on: boolean;
+  printer_watch_on: boolean;
+  timelapse_default: boolean;
+  has_camera: boolean;
+  has_light: boolean;
+}
 
 export interface PlateWatch {
   state: PlateState;
@@ -1428,6 +1441,13 @@ export interface VaultRevision {
   /** Its file was deleted; the history stays. */
   removed?: boolean;
 }
+/** A print picture favourited or cropped for a Vault model. */
+export interface PrintPicture {
+  path: string;
+  favourite: boolean;
+  /** Crop rectangle [x, y, w, h] as fractions 0-1 of the original picture. */
+  crop?: [number, number, number, number];
+}
 /** A model in the Vault: the index of its folder in the model store. */
 export interface Artifact {
   id: string;
@@ -1457,6 +1477,8 @@ export interface Artifact {
   updated_at?: string;
   /** Brought in by a watcher: where from, and anything to check. */
   incoming?: { watcher: string; watcher_name?: string; file: string; at: string; notes?: string[] };
+  /** Favourites and crop rectangles for print pictures linked to this model. */
+  print_pictures?: PrintPicture[];
 }
 /** A folder that feeds the Vault (spec §6f Watchers). */
 export interface VaultWatcher {
@@ -1681,10 +1703,18 @@ export interface WatchTest {
   by?: string;
 }
 
+export type TimelapseLightMode = "keep" | "whole_print" | "per_frame";
+
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number; timelapse_style?: "interval" | "steady"; timelapse_light?: TimelapseLightMode; timelapse_finish_secs?: number };
+  default_finished_wait_secs?: number;
+  default_timelapse_every_secs?: number;
+  default_timelapse_finish_secs?: number;
+  has_light?: boolean;
+  bedslinger?: boolean;
+  default_timelapse_style?: "interval" | "steady";
   state: WatchPrinterState;
   plate: { key: string; name: string; has_picture: boolean };
 }
@@ -1714,12 +1744,123 @@ export interface WatchStatus {
 }
 
 export interface MediaItem {
-  path: string;
+  path: string | null;
   kind: string;
   role: string;
   taken_at: string;
   status?: string | null;
   plate?: string | null;
+  reason?: string | null;
+  reason_detail?: string | null;
+  companion?: string | null;
+  file?: string | null;
+  print_id?: string | null;
+  model_id?: string | null;
+  favourite?: boolean;
+  frame_count?: number | null;
+  first_frame?: string | null;
+  last_frame?: string | null;
+  ended_at?: string | null;
+  interval_secs?: number | null;
+  gaps?: number | null;
+  video?: string | null;
+  video_size?: number | null;
+}
+
+export interface TimelapseFrameMeta {
+  file: string;
+  score?: number;
+  dx?: number;
+  dy?: number;
+  align?: string;
+  gain?: number;
+  phase?: "finish" | string;
+  steady?: boolean;
+}
+
+export interface TimelapseExportMeta {
+  fps: number;
+  hold_secs: number;
+  trim_start: number;
+  trim_end: number;
+  align: boolean;
+  deflicker: boolean;
+  target_secs?: number | null;
+  ease_end?: boolean;
+  width: number;
+  height: number;
+  size_bytes: number;
+  exported_at: string;
+}
+
+export interface ExportOptions {
+  fps: 15 | 24 | 30;
+  hold_secs: 0 | 2 | 4;
+  trim_start: number;
+  trim_end?: number | null;
+  align: boolean;
+  deflicker: boolean;
+  target_secs?: number | null;
+  ease_end?: boolean;
+}
+
+export interface ExportJobStatus {
+  job: string;
+  state: "running" | "done" | "cancelled" | "failed";
+  frame: number;
+  total: number;
+  error?: string | null;
+  video_path?: string | null;
+  size_bytes?: number | null;
+}
+
+export interface MediaVideoInfo {
+  path: string;
+  size_bytes: number;
+  mime: string;
+  url?: string | null;
+}
+
+export interface MediaTimelapse {
+  frames: string[];
+  style_used?: string;
+  meta?: TimelapseFrameMeta[];
+  video?: string | null;
+  video_size?: number | null;
+  export?: TimelapseExportMeta | null;
+  encoder_available?: boolean;
+  encoder_note?: string | null;
+}
+
+export interface LiveTimelapseStatus {
+  printer: string;
+  state: "recording" | "waiting_first_layer" | "stopped" | "failed" | "off";
+  frame_count: number;
+  style_used?: string | null;
+  pacing?: string | null;
+  interval_secs?: number | null;
+  last_frame?: string | null;
+  sidecar_path?: string | null;
+  folder?: string | null;
+  started_at?: string | null;
+  reason?: string | null;
+  reason_detail?: string | null;
+  light_mode?: TimelapseLightMode | null;
+  light_overridden?: boolean;
+  finishing?: boolean;
+  can_start: boolean;
+  cannot_start_reason?: string | null;
+}
+
+export interface MediaFilter {
+  printer?: string | null;
+  model?: string | null;
+  status?: string | null;
+  from?: string | null;
+  to?: string | null;
+  favourites_only?: boolean;
+  page?: number;
+  page_size?: number;
 }
 
 export interface PlateCheck {

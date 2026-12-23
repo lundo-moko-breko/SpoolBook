@@ -32,6 +32,7 @@ import { useLoreContext } from "../loreContext";
 import { useWorkshop } from "../workshop";
 import { useWatch } from "../components/CameraWatch";
 import ZoomView from "../components/ZoomView";
+import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -40,6 +41,25 @@ const PERIODS = [
   ["365", "Last year"],
   ["", "All time"],
 ] as const;
+
+function noPictureText(m: MediaItem): string {
+  switch (m.reason) {
+    case "setting_off":
+      return "No picture: finished pictures are off.";
+    case "no_camera":
+      return "No picture: this printer has no camera.";
+    case "camera_failed":
+      return "No picture: the camera didn't answer.";
+    case "printer_offline":
+      return "No picture: the printer went offline.";
+    case "new_print_started":
+      return "No picture: a new print started first.";
+    case "not_watching":
+      return "No picture: camera watch wasn't watching.";
+    default:
+      return "No picture.";
+  }
+}
 
 /** Every print attempt, from each printer's own history, with totals and your verdict. */
 export default function PrintsPage(props: { focus?: string | null }) {
@@ -69,12 +89,26 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [mediaByPrint, setMediaByPrint] = useState<Record<string, MediaItem[]>>({});
   const [picUrl, setPicUrl] = useState<Record<string, string>>({});
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
+  const [playingTl, setPlayingTl] = useState<{ item: MediaItem; title: string; subtitle: string } | null>(null);
   const askedPrints = useRef<Set<string>>(new Set());
   const askedPics = useRef<Set<string>>(new Set());
 
   useEffect(() => {
-    if (props.focus !== undefined) setPrinter(props.focus ?? "");
-  }, [props.focus]);
+    if (props.focus === undefined) return;
+    const f = props.focus ?? "";
+    if (!f) {
+      setPrinter("");
+      return;
+    }
+    const byId = prints.find((p) => p.record.id === f);
+    if (byId) {
+      setPrinter("");
+      setPeriod("");
+      setOpen(byId.path);
+    } else if (ws.companions.some((c) => c.record.id === f)) {
+      setPrinter(f);
+    }
+  }, [props.focus, prints, ws.companions]);
 
   const openPrint = open ? prints.find((p) => p.path === open)?.record : undefined;
   useLoreContext(openPrint ? { kind: "print", id: openPrint.id, label: openPrint.file } : null);
@@ -165,7 +199,9 @@ export default function PrintsPage(props: { focus?: string | null }) {
         for (const [id, items] of found) next[id] = items;
         return next;
       });
-      const paths = found.flatMap(([, items]) => items.map((m) => m.path)).filter((p) => !askedPics.current.has(p));
+      const paths = found
+        .flatMap(([, items]) => items.map((m) => (m.kind === "timelapse" ? (m.last_frame || m.first_frame || null) : m.path)))
+        .filter((p): p is string => !!p && !askedPics.current.has(p));
       for (const path of paths) askedPics.current.add(path);
       for (const path of paths) {
         try {
@@ -305,15 +341,17 @@ export default function PrintsPage(props: { focus?: string | null }) {
                 const prev = lastTime(p);
                 const isOpen = open === p.path;
                 const pics = mediaByPrint[r.id] ?? [];
-                const firstPic = pics[0];
-                const thumbUrl = firstPic ? picUrl[firstPic.path] : undefined;
+                const firstPic = pics.find((m) => m.kind !== "timelapse" && !!m.path) ?? pics.find((m) => !!m.path);
+                const firstThumb = firstPic ? (firstPic.kind === "timelapse" ? (firstPic.last_frame || firstPic.first_frame || null) : firstPic.path) : null;
+                const thumbUrl = firstThumb ? picUrl[firstThumb] : undefined;
+                const missingPic = !firstPic ? pics.find((m) => !!m.reason) : undefined;
                 return (
                   <Fragment key={p.path}>
                     <tr className={isOpen ? "sel" : ""} onClick={() => setOpen(isOpen ? null : p.path)}>
                       <td className="nowrap">
                         <div className="prints-start-cell">
                           <span>{showWhen(r.start)}</span>
-                          {thumbUrl && (
+                          {thumbUrl ? (
                             <button
                               type="button"
                               className="prints-thumb-btn"
@@ -326,7 +364,11 @@ export default function PrintsPage(props: { focus?: string | null }) {
                             >
                               <img className="prints-thumb" src={thumbUrl} alt="" />
                             </button>
-                          )}
+                          ) : missingPic ? (
+                            <span className="prints-no-pic small muted" title={missingPic.reason_detail ?? undefined}>
+                              {noPictureText(missingPic)}
+                            </span>
+                          ) : null}
                         </div>
                       </td>
                       <td>{companion(r.companion)?.nickname ?? r.companion}</td>
@@ -355,7 +397,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
                     {isOpen && (
                       <tr className="prints-detail-row">
                         <td colSpan={7}>
-                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} onPlayTimelapse={(item) => setPlayingTl({ item, title: r.file, subtitle: [companion(r.companion)?.nickname ?? r.companion, showWhen(r.start)].filter(Boolean).join(" · ") })} onOpenMedia={(path) => ws.go("media", path)} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
                         </td>
                       </tr>
                     )}
@@ -383,6 +425,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
         </div>
       </div>
       {zoom && <ZoomView src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
+      {playingTl && <TimelapsePlayer item={playingTl.item} title={playingTl.title} subtitle={playingTl.subtitle} onClose={() => setPlayingTl(null)} />}
     </>
   );
 }
@@ -410,6 +453,8 @@ function PrintDetail(props: {
   media: MediaItem[];
   picUrl: Record<string, string>;
   onZoom: (src: string, alt: string) => void;
+  onPlayTimelapse: (item: MediaItem) => void;
+  onOpenMedia: (path: string) => void;
   toggle: (key: string) => void;
   change: (patch: Parameters<typeof updatePrint>[1]) => void;
   judge: (p: PrintRec, v: Verdict) => void;
@@ -418,23 +463,71 @@ function PrintDetail(props: {
   const r = props.p.record;
   const [note, setNote] = useState(r.note ?? "");
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
-  const readyPics = props.media.map((m) => ({ item: m, url: props.picUrl[m.path] })).filter((x): x is { item: MediaItem; url: string } => !!x.url);
+  const readyPics = props.media
+    .filter((m) => m.kind !== "timelapse")
+    .map((m) => ({ item: m, url: m.path ? props.picUrl[m.path] : undefined }))
+    .filter((x): x is { item: MediaItem & { path: string }; url: string } => !!x.url && !!x.item.path);
+  const timelapses = props.media.filter((m) => m.kind === "timelapse" && !!m.path);
+  const missingPic = readyPics.length === 0 && timelapses.length === 0 ? props.media.find((m) => !m.path && !!m.reason) : undefined;
   return (
     <div className="prints-detail">
-      {readyPics.length > 0 && (
+      {(readyPics.length > 0 || timelapses.length > 0) && (
         <div className="prints-detail-pics">
           {readyPics.map(({ item, url }) => (
-            <button
-              key={item.path}
-              type="button"
-              className="prints-detail-pic"
-              title="Click to open full size"
-              onClick={() => props.onZoom(url, `${r.file} — finished print`)}
-            >
-              <img src={url} alt={`${r.file} — finished print`} />
-            </button>
+            <div key={item.path} className="prints-detail-pic-wrap">
+              <button
+                type="button"
+                className="prints-detail-pic"
+                title="Click to open full size"
+                onClick={() => props.onZoom(url, `${r.file} — finished print`)}
+              >
+                <img src={url} alt={`${r.file} — finished print`} />
+              </button>
+              <button
+                type="button"
+                className="linkish small"
+                onClick={() => props.onOpenMedia(item.path)}
+              >
+                Open in Media
+              </button>
+            </div>
           ))}
+          {timelapses.map((item) => {
+            const thumb = item.last_frame || item.first_frame;
+            const url = thumb ? props.picUrl[thumb] : undefined;
+            return (
+              <div key={item.path!} className="prints-detail-pic-wrap">
+                <button
+                  type="button"
+                  className="prints-detail-pic prints-detail-tl"
+                  title="Play timelapse"
+                  onClick={() => props.onPlayTimelapse(item)}
+                >
+                  {url ? <img src={url} alt={`${r.file} — timelapse`} /> : <div className="media-thumb-ph" />}
+                  <span className="tl-badge">
+                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="linkish small"
+                  onClick={() => props.onOpenMedia(item.path!)}
+                >
+                  Open in Media
+                </button>
+              </div>
+            );
+          })}
         </div>
+      )}
+      {missingPic && (
+        <div className="small muted">
+          {noPictureText(missingPic)}
+          {missingPic.reason_detail ? ` (${missingPic.reason_detail})` : ""}
+        </div>
+      )}
+      {r.timelapse_skipped && timelapses.length === 0 && (
+        <div className="small muted">Timelapse skipped: {r.timelapse_skipped}</div>
       )}
       <div className="small muted">
         The printer says <b>{STATUS_LABEL[r.status]}</b>. Your verdict is yours alone: a print can finish perfectly and still be wrong.

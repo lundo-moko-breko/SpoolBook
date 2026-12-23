@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Amend, Artifact, FileEntry, Incoming, Link, Part, Revision, SlicedFor, Source};
+pub use record::{clamp_crop, Amend, Artifact, FileEntry, Incoming, Link, Part, PrintPicture, Revision, SlicedFor, Source, MIN_CROP};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";

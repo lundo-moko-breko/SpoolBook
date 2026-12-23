@@ -1,20 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
 import { EnclosureTips } from "./MonitorParts";
 import { enclosureOf } from "../spools";
-import type { QueuedJob, Companion, LiveEntry, LiveSlot, SlicedFile, SlotMap } from "../types";
+import type { QueuedJob, Companion, LiveEntry, LiveSlot, PrinterWatchInfo, SlicedFile, SlotMap } from "../types";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
 import Spool from "./Spool";
 import { looksLike, slotSpools, duration } from "../pages/Monitor";
 import { spoolColor } from "../spools";
-import { recordStart, type RunSlot } from "../printRuns";
+import { makePrintId, recordStart, type RunSlot } from "../printRuns";
 import type { Artifact, QueueChoices, StoredRecord } from "../types";
 import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
 import CloseX from "./CloseX";
 import { PlateCheckPanel } from "./CameraWatch";
+import { autoMapFilaments, timelapseCheckboxState } from "../slicerPrint";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -30,6 +31,7 @@ const sameMaterial = (a?: string, b?: string) => {
 /** The last options used on each printer (this device). */
 interface PrintOpts {
   timelapse?: boolean;
+  spoolbookTimelapse?: boolean;
   ai?: boolean;
   level?: boolean;
   resonance?: boolean;
@@ -80,7 +82,7 @@ function dryTempFor(material?: string): number {
  * card starts it from where it waits instead of asking for a file, and
  * offers to discard it.
  */
-export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void; file?: string; onMonitor?: boolean }) {
+export default function StartPrint(props: { entry: LiveEntry; printer: Companion; onClose: () => void; onStarted: (msg: string) => void; pending?: QueuedJob; onDiscarded?: () => void; file?: string; onMonitor?: boolean; autoReason?: string; focusStart?: boolean }) {
   const pending = props.pending;
   const ws = useWorkshop();
   const [openMonitor, setOpenMonitor] = useState(readOpenMonitor);
@@ -101,7 +103,35 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [map, setMap] = useState<Record<number, number>>({});
+  const [watchInfo, setWatchInfo] = useState<PrinterWatchInfo | null>(null);
+  const [watchInfoErr, setWatchInfoErr] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setWatchInfo(null);
+    setWatchInfoErr(false);
+    api.printerWatchInfo(entry.id).then(
+      (info) => {
+        if (!alive) return;
+        setWatchInfo(info);
+        const o = readOpts(entry.id);
+        if (o.spoolbookTimelapse === undefined) {
+          setSpoolbookTimelapse(info.timelapse_default);
+        }
+      },
+      () => {
+        if (!alive) return;
+        setWatchInfoErr(true);
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [entry.id]);
+  const watchRunning = !!(watchInfo?.watching_on && watchInfo.printer_watch_on);
+  const tlBox = timelapseCheckboxState(l.camera, watchInfo, watchInfoErr);
+  const isBedslinger = ws.catalog?.printers.find((cp) => cp.id === printer.catalog_id)?.bedslinger ?? false;
   const [timelapse, setTimelapse] = useState(!!saved.timelapse);
+  const [spoolbookTimelapse, setSpoolbookTimelapse] = useState(saved.spoolbookTimelapse ?? false);
   const [aiDetect, setAiDetect] = useState(!!saved.ai);
   const [level, setLevel] = useState(saved.level ?? true);
   const [resonance, setResonance] = useState(!!saved.resonance);
@@ -109,9 +139,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [dry, setDry] = useState(!!saved.dry);
   const [dryTemp, setDryTemp] = useState<number | undefined>(saved.dryTemp);
   const [dryHours, setDryHours] = useState(saved.dryHours ?? 4);
+  const startBtnRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const o = readOpts(targetId);
     setTimelapse(!!o.timelapse);
+    setSpoolbookTimelapse(o.spoolbookTimelapse ?? false);
     setAiDetect(!!o.ai);
     setLevel(o.level ?? true);
     setResonance(!!o.resonance);
@@ -131,20 +163,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     setPath(p);
     setFile(f);
     setJobName(f.name.replace(/\.gcode\.3mf$|\.3mf$|\.gcode$/i, ""));
-    // Filament N goes to slot N when that slot is loaded; else the slot that looks most like it.
-    const m: Record<number, number> = {};
-    const taken = new Set<number>();
-    for (const fil of f.filaments) {
-      const same = usable.find((s) => s.index === fil.index && s.status === "loaded");
-      const like = usable.find((s) => s.status === "loaded" && !taken.has(s.index) && looksLike(s, fil.material, fil.color));
-      const any = usable.find((s) => s.status === "loaded" && !taken.has(s.index));
-      const pickSlot = same ?? like ?? any;
-      if (pickSlot) {
-        m[fil.index] = pickSlot.index;
-        taken.add(pickSlot.index);
-      }
-    }
-    setMap(m);
+    setMap(autoMapFilaments(f.filaments, usable).map);
   };
 
   const pick = async (given?: string) => {
@@ -271,6 +290,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const fitBlocks = !fit.ok && (fit.kind === "printer" || (fit.kind === "nozzle" && !allowNozzle) || (fit.kind === "unknown" && !allowUnknown));
   const blocked = fitBlocks || !file || (!path && !pending) || (queueing ? rows.some((r) => !r.slot) : !l.online || rows.some((r) => !r.slot || r.slot.status !== "loaded"));
   const warnings = rows.reduce((n, r) => n + r.warnings.length, 0);
+  useEffect(() => {
+    if (props.focusStart && file && !blocked && !busy) {
+      startBtnRef.current?.focus();
+    }
+  }, [props.focusStart, file, blocked, busy]);
 
   const start = async () => {
     if (!file || (!path && !pending)) return;
@@ -285,7 +309,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         material: r.f.material || r.slot!.material || "PLA",
       }));
       const temp = dryTemp ?? dryTempFor(file.filaments[0]?.material);
-      writeOpts(entry.id, { timelapse, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
+      writeOpts(entry.id, { timelapse, spoolbookTimelapse: l.camera ? spoolbookTimelapse : undefined, ai: aiDetect, level, resonance, flow, dry, dryTemp, dryHours });
       const plan: RunSlot[] = rows.map((r) => ({
         index: r.f.index,
         slot: r.slot!.index,
@@ -297,7 +321,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       }));
       const args: QueueChoices["args"] = {
         map: sm,
-        timelapse,
+        timelapse: (l.control === "bambu" || l.control === "anycubic") ? timelapse : false,
+        ...(l.camera ? { spoolbook_timelapse: spoolbookTimelapse } : {}),
         ai_detect: aiDetect,
         auto_leveling: level,
         vibration_compensation: resonance,
@@ -320,17 +345,28 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         props.onClose();
         return;
       }
+      const startIso = new Date().toISOString();
+      const printId = makePrintId(printer.id, startIso);
       let note = "";
+      let startWarning: string | undefined;
       try {
-        const choices = { id: entry.id, ...args };
+        const choices = { id: entry.id, ...args, print_id: printId };
         const tookAll = pending ? await api.queueStart({ ...choices, job: pending.job }) : await api.printerPrintStart({ ...choices, path: path! });
         if (!tookAll) note = " The printer didn't take the leveling, resonance and flow choices, so it uses its own.";
       } catch (e) {
         const m = String(e).replace(/^Error: /, "");
-        if (!m.startsWith("The print started")) throw e;
-        note = ` ${m}`;
+        if (m.startsWith("The print started")) {
+          note = ` ${m}`;
+          startWarning = m;
+        } else {
+          const lower = m.toLowerCase();
+          if (lower.startsWith("the file is on the printer") || lower.includes("didn't confirm") || lower.includes("timed out") || lower.includes("timeout")) {
+            await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g, m, { id: printId, start: startIso }).catch(() => {});
+          }
+          throw e;
+        }
       }
-      await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g).catch(() => {});
+      await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g, startWarning, { id: printId, start: startIso }).catch(() => {});
       props.onStarted(bambu ? `Sent to ${entry.nickname}. The file is on its card; it heats up and starts.${note}${kept}` : `Sent to ${entry.nickname}. It fetches the file, then heats up and starts.${note}${kept}`);
       props.onClose();
       // Sent: show it printing. A failed send stays here with its message.
@@ -352,6 +388,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
         <CloseX />
         <h2>Start print</h2>
+        {props.autoReason && <div className="notice small" role="status">{props.autoReason}</div>}
         {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits in the queue until you start it.</p>}
         {queueing && file && <p className="small muted">{entry.nickname} is printing. Choose the slots and options now; the file waits in its queue, and starts when you press "Plate cleared, start next".</p>}
         <div className="start-printer">
@@ -439,8 +476,29 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         )}
         {file && (
           <div className="start-options">
-            <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Timelapse</label>
+            {(l.control === "bambu" || l.control === "anycubic") ? (
+              <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Printer timelapse</label>
+            ) : (
+              <span className="small muted">This printer doesn't make its own timelapse over the network.</span>
+            )}
+            {l.camera && (
+              <label className="check" title={tlBox.hint ?? "Records frames on the computer running camera watching while this print runs"}>
+                <input
+                  type="checkbox"
+                  checked={spoolbookTimelapse}
+                  disabled={!tlBox.enabled}
+                  onChange={(e) => setSpoolbookTimelapse(e.target.checked)}
+                />{" "}
+                SpoolBook timelapse
+                {tlBox.hint && <span className="small muted"> ({tlBox.hint})</span>}
+              </label>
+            )}
             {!bambu && <label className="check"><input type="checkbox" checked={aiDetect} onChange={(e) => setAiDetect(e.target.checked)} /> Printer's AI failure detection</label>}
+          </div>
+        )}
+        {file && isBedslinger && (l.control === "bambu" || l.control === "anycubic") && l.camera && watchRunning && spoolbookTimelapse && !timelapse && (
+          <div className="small muted" style={{ marginTop: -2, marginBottom: 6 }}>
+            Tick Printer timelapse too for the steadiest result: the printer parks the bed for each picture.
           </div>
         )}
         {file && !bambu && (
@@ -506,7 +564,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           ) : (
             <button className="btn" onClick={props.onClose}>Cancel</button>
           )}
-          <button className="btn primary" disabled={busy || blocked} onClick={start}>
+          <button ref={startBtnRef} className="btn primary" disabled={busy || blocked} onClick={start}>
             {busy && file ? (queueing ? "Queueing…" : "Sending…") : queueing ? "Queue it" : warnings ? "Start anyway" : "Start print"}
           </button>
         </div>
