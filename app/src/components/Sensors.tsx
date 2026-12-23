@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, onComputer } from "../api";
+import { qrSvgPath } from "../labels";
+import { BREATH_HINT, detectBreath, planSensorMove, recordBreathSamples, rssiDistanceLabel, sensorLast4, sensorQrPayload, sensorRatedC, sensorTempWarning, sortHeardByRssi, type RhSample } from "../sensors.pure";
 import { showWhen } from "../time";
 import type { BleHeardResponse, BleHeardSensor, BleSensorRecord, FamiliarReport, HomebridgeStatus, Place, RelinkPrompt, SensorNow, SensorReading, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
@@ -95,21 +97,34 @@ export function SensorLine(props: { p: Place }) {
 export function SensorCard(props: { p: Place }) {
   const s = props.p.sensor;
   const list = useReadings(s?.id);
+  const [showQr, setShowQr] = useState(false);
   if (!s) return null;
   const last = list[list.length - 1];
   const stale = last && Date.now() - Date.parse(last.t) > 60 * 60_000;
-  const bleShort = s.source === "ble" || s.id.startsWith("ble:") ? shortBleId(s.id) : null;
+  const isBle = s.source === "ble" || s.id.startsWith("ble:");
+  const bleLast4 = isBle ? sensorLast4(s.id) : null;
+  const isDryer = props.p.kind === "dryer" || !!props.p.can_dry;
+  const setTempC =
+    props.p.max_dry_c ??
+    (props.p.dry_temps_c?.length ? Math.max(...props.p.dry_temps_c) : undefined);
+  const warning = sensorTempWarning(sensorRatedC(s.model), {
+    setTempC,
+    measuredC: last?.c,
+    isDryer,
+  });
+  const qr = showQr && isBle ? qrSvgPath(sensorQrPayload(s.id)) : null;
+
   return (
     <div className="sensor-card">
       <div className="sensor-head">
         <b>{s.name}</b>
-        {bleShort && (
-          <span className="ble-short-id" title="matches the end of the Bluetooth name">
-            {bleShort}
+        {bleLast4 && (
+          <span className="ble-short-id" title="Last 4 characters of address — works with a marker pen">
+            {bleLast4}
           </span>
         )}
         <span className="small muted">
-          {s.source === "ble" || s.id.startsWith("ble:")
+          {isBle
             ? "Bluetooth"
             : s.source === "familiar"
               ? s.id.startsWith("apple-home:")
@@ -119,8 +134,15 @@ export function SensorCard(props: { p: Place }) {
           {last ? ` · ${showWhen(last.t)}` : ""}
         </span>
       </div>
-      {bleShort && (
-        <div className="small muted">ID {bleShort} — matches the end of the Bluetooth name</div>
+      {bleLast4 && (
+        <div className="small muted">
+          ID {bleLast4} — mark the last 4 characters on the sensor if you like; the box label shows this link.
+        </div>
+      )}
+      {warning && (
+        <div className={`notice ${warning.level === "strong" ? "error" : ""}`}>
+          {warning.message}
+        </div>
       )}
       {last ? (
         <>
@@ -130,7 +152,7 @@ export function SensorCard(props: { p: Place }) {
           </div>
           {stale && (
             <div className="small muted">
-              {s.source === "ble" || s.id.startsWith("ble:")
+              {isBle
                 ? "No new reading for over an hour. Check that Bluetooth listening is on and the sensor is in range."
                 : "No new reading for over an hour. Is the computer running the Hub on, and Homebridge reachable?"}
             </div>
@@ -139,9 +161,34 @@ export function SensorCard(props: { p: Place }) {
         </>
       ) : (
         <div className="small muted">
-          {s.source === "ble" || s.id.startsWith("ble:")
+          {isBle
             ? "No readings yet. Turn on Bluetooth listening on a computer near the sensor."
             : "No readings yet. The computer running the Hub checks every few minutes."}
+        </div>
+      )}
+      {isBle && (
+        <div style={{ marginTop: 8 }}>
+          <button type="button" className="linkish small" onClick={() => setShowQr((v) => !v)}>
+            {showQr ? "Hide optional sensor label" : "Optional sensor label…"}
+          </button>
+          {qr && (
+            <div className="small muted" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+              <svg
+                width={64}
+                height={64}
+                viewBox={`0 0 ${qr.n} ${qr.n}`}
+                aria-label={`Optional QR label for ${s.name}`}
+                style={{ background: "#fff", padding: 3, borderRadius: 4, flexShrink: 0 }}
+              >
+                <path d={qr.d} fill="#000" />
+              </svg>
+              <div>
+                <div><b>{s.name}</b>{bleLast4 ? ` · ${bleLast4}` : ""}</div>
+                <div><code>{sensorQrPayload(s.id)}</code></div>
+                <div>Optional — stickers can fail in a dryer. Use the box label or breath test instead.</div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -407,6 +454,7 @@ export function FamiliarList(props: { onSensors?: () => void }) {
 function BluetoothSensorsCard(props: { query: string; onError: (text: string) => void; onAddedIds: (ids: string[]) => void }) {
   const ws = useWorkshop();
   const [data, setData] = useState<BleHeardResponse | null>(null);
+  const [rhHistory, setRhHistory] = useState<Record<string, RhSample[]>>({});
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
@@ -418,6 +466,7 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
       .bleHeard()
       .then((res) => {
         setData(res);
+        setRhHistory((prev) => recordBreathSamples(prev, res.heard, Date.now()));
         props.onAddedIds(res.added.map((a) => a.id));
       })
       .catch((e) => props.onError(String(e).replace(/^Error: /, "")));
@@ -511,26 +560,20 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
   const link = async (s: BleSensorRecord, placeId: string) => {
     setBusy(true);
     try {
-      for (const p of ws.places) {
-        if (p.record.sensor?.id === s.id && p.record.id !== placeId) {
-          const r = { ...p.record };
-          delete r.sensor;
-          const saved = await api.saveRecord("place", r, p.path, p.version);
-          ws.patchRecord("place", saved);
-        }
-      }
-      const to = ws.places.find((p) => p.record.id === placeId);
-      if (to) {
-        const updated = {
-          ...to.record,
-          sensor: {
-            source: "ble" as const,
-            id: s.id,
-            name: s.name,
-            ...(s.model ? { model: s.model } : {}),
-          },
-        } as Place;
-        const saved = await api.saveRecord("place", updated, to.path, to.version);
+      const changes = planSensorMove(
+        ws.places.map((p) => p.record),
+        {
+          source: "ble" as const,
+          id: s.id,
+          name: s.name,
+          ...(s.model ? { model: s.model } : {}),
+        },
+        placeId,
+      );
+      for (const ch of changes) {
+        const cur = ws.places.find((p) => p.record.id === ch.place.id);
+        if (!cur) continue;
+        const saved = await api.saveRecord("place", ch.place, cur.path, cur.version);
         ws.patchRecord("place", saved);
       }
     } catch (e) {
@@ -551,7 +594,7 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
 
   const q = props.query.trim().toLowerCase();
   const filteredHeard = useMemo(() => {
-    const list = data?.heard ?? [];
+    const list = sortHeardByRssi(data?.heard ?? []);
     if (!q) return list;
     return list.filter((h) =>
       [h.name, h.model, h.short_id, h.id, h.radio_id, h.clash_with_name]
@@ -597,6 +640,9 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
       {(listening || (data?.heard.length ?? 0) > 0) && (
         <div className="ble-section">
           <h4>Heard in the last 10 minutes</h4>
+          <div className="small muted" style={{ marginBottom: 6 }}>
+            {BREATH_HINT}
+          </div>
           {!filteredHeard.length ? (
             <div className="small muted">
               {q
@@ -608,8 +654,14 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
               const lowBat = h.battery_pct !== null && h.battery_pct !== undefined && h.battery_pct < 15;
               const sid = h.short_id ?? shortBleId(h.id);
               const hasClash = !h.added && !!h.clash_with_id;
+              const dist = rssiDistanceLabel(h.rssi);
+              const breathed = detectBreath(rhHistory[h.id] ?? rhHistory[h.radio_id], Date.now());
               return (
-                <div key={h.radio_id} className={`ble-row${hasClash ? " ble-row-clash" : ""}`}>
+                <div
+                  key={h.radio_id}
+                  className={`ble-row${hasClash ? " ble-row-clash" : ""}`}
+                  style={breathed ? { borderColor: "var(--accent, #2e7d32)", background: "rgba(46, 125, 50, 0.08)" } : undefined}
+                >
                   <div className="ble-row-info">
                     <div className="ble-row-title">
                       <b>{h.name?.trim() || h.model}</b>
@@ -618,6 +670,8 @@ function BluetoothSensorsCard(props: { query: string; onError: (text: string) =>
                           {sid}
                         </span>
                       )}
+                      {dist && <span className="ble-badge">{dist}</span>}
+                      {breathed && <span className="ble-badge warn">just breathed on</span>}
                       <span className="small muted">{h.model}</span>
                       {lowBat && <span className="ble-badge warn">Battery {h.battery_pct}%</span>}
                     </div>

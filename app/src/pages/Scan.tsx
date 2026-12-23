@@ -28,6 +28,7 @@ import { identify, type Candidate, type Identified } from "../identify";
 import { addPack, findPack, packSummary } from "../packs";
 import { PackCard, PackEditor } from "../components/Packs";
 import { assignLabel, describeTarget, findBarcode, isSpent, labelOf, newLabels, parseLabelText, parseScan, showCode } from "../labels";
+import { planSensorMove, sensorLast4 } from "../sensors.pure";
 import { StoreInput } from "../components/StoreInput";
 
 
@@ -44,6 +45,7 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
 type Held =
   | { kind: "spool"; id: string; /** More spools from the same scan, waiting for their labels. */ rest?: string[] }
   | { kind: "dest"; target: LabelTarget }
+  | { kind: "sensor"; id: string; name?: string; model?: string; targetPlaceId?: string }
   | { kind: "blank"; code: string }
   | { kind: "gtin"; gtin: string }
   /** A box of several spools (a pack you taught it). */
@@ -284,6 +286,31 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       }
     }
 
+    if (scan.kind === "sensor") {
+      const existingPlace = w.places.find((p) => p.record.sensor?.id === scan.id);
+      let sName = existingPlace?.record.sensor?.name;
+      let sModel = existingPlace?.record.sensor?.model;
+      if (!sName && api.bleHeard) {
+        try {
+          const ble = await api.bleHeard();
+          const added = ble.added.find((a) => a.id === scan.id);
+          const heard = ble.heard.find((h) => h.id === scan.id || h.added_id === scan.id);
+          sName = added?.name ?? heard?.name ?? undefined;
+          sModel = added?.model ?? heard?.model ?? undefined;
+        } catch {
+          // Offline or BLE unavailable; fall back to ID.
+        }
+      }
+      const last4 = sensorLast4(scan.id);
+      const label = sName || (last4 ? `Sensor ${last4}` : scan.id);
+      setHeld({ kind: "sensor", id: scan.id, name: label, model: sModel });
+      return say(
+        existingPlace
+          ? `${label} (in ${existingPlace.record.name}). Scan a box label to move it.`
+          : `${label}. Scan a box label to put it in.`,
+      );
+    }
+
     if (scan.kind === "gtin") {
       const hit = findBarcode(w, scan.gtin);
       if (!hit) {
@@ -344,6 +371,13 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       return say(`${nameOf(s.record)}: now scan where it goes.`);
     }
     // A place, slot or printer.
+    if (held?.kind === "sensor" && t.kind === "place") {
+      const place = w.places.find((p) => p.record.id === t.id);
+      const last4 = sensorLast4(held.id);
+      const label = held.name || (last4 ? `Sensor ${last4}` : held.id);
+      setHeld({ ...held, targetPlaceId: t.id });
+      return say(`Put ${label} in ${place?.record.name ?? t.id}? Confirm below.`);
+    }
     if (mode === "move" && held?.kind === "spool") {
       const s = spoolById(held.id);
       setHeld(null);
@@ -672,6 +706,42 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
           {heldCard && (
             <div className="scan-held">
               {heldCard}
+              {held?.kind === "sensor" && held.targetPlaceId && (() => {
+                const targetPlace = ws.places.find((p) => p.record.id === held.targetPlaceId);
+                const last4 = sensorLast4(held.id);
+                const label = held.name || (last4 ? `Sensor ${last4}` : held.id);
+                if (!targetPlace) return null;
+                return (
+                  <button
+                    className="btn primary"
+                    disabled={busy}
+                    onClick={() => {
+                      setBusy(true);
+                      (async () => {
+                        const rawPlaces = ws.places.map((p) => p.record);
+                        const changes = planSensorMove(
+                          rawPlaces,
+                          { source: "ble", id: held.id, name: label, ...(held.model ? { model: held.model } : {}) },
+                          targetPlace.record.id,
+                        );
+                        for (const ch of changes) {
+                          const existing = ws.places.find((p) => p.record.id === ch.place.id);
+                          if (!existing) continue;
+                          const saved = await api.saveRecord("place", ch.place, existing.path, existing.version);
+                          ws.patchRecord("place", saved);
+                        }
+                        await ws.reload();
+                        say(`${label} is now in ${targetPlace.record.name}.`);
+                        setHeld(null);
+                      })()
+                        .catch((e) => say(String(e).replace(/^Error: /, ""), false))
+                        .finally(() => { setBusy(false); focusInput(); });
+                    }}
+                  >
+                    Put this sensor in {targetPlace.record.name}
+                  </button>
+                );
+              })()}
               {held?.kind === "blank" && <BlankLinker ws={ws} onPick={linkBlank} />}
               {held?.kind === "conflict" && (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -977,6 +1047,27 @@ function BatchSummary(props: { ws: Workshop; ids: string[]; onPrint: (ids: strin
 
 function heldView(ws: Workshop, held: Held) {
   if (!held) return null;
+  if (held.kind === "sensor") {
+    const last4 = sensorLast4(held.id);
+    const label = held.name || (last4 ? `Sensor ${last4}` : held.id);
+    const currentPlace = ws.places.find((p) => p.record.sensor?.id === held.id);
+    const targetPlace = held.targetPlaceId ? ws.places.find((p) => p.record.id === held.targetPlaceId) : undefined;
+    return (
+      <div className="scan-card">
+        <div>
+          <b>{label}</b>
+          {last4 && <span className="muted small"> · {last4}</span>}
+          <div className="small muted">
+            {targetPlace
+              ? `Put this sensor in ${targetPlace.record.name}?`
+              : currentPlace
+                ? `Currently in ${currentPlace.record.name}. Scan a box label to move it.`
+                : "Not linked to a place yet. Scan a box label to put it in."}
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (held.kind === "blank") return <div><b>Blank label {showCode(held.code)}</b>: what is it stuck on?</div>;
   if (held.kind === "conflict") {
     const l = ws.labels.find((x) => x.record.id === held.code);
