@@ -9,7 +9,7 @@ Before you start:
 
 ## 1. Make a slicer key in SpoolBook
 
-1. Open your printer in SpoolBook and click **Edit**.
+1. Open your printer under **My printers** and click **Edit**.
 2. Scroll to **Send from your slicer**.
 3. If OrcaSlicer runs on another computer on your network, change **The slicer runs on** from **This computer** to your computer's network address.
 4. Click **Make a slicer key**.
@@ -35,7 +35,7 @@ Each key is scoped to that single printer and only allows watching or controllin
 
 ### Ask me vs. Start right away
 
-In **Printers › Edit printer**, right below **Send from your slicer**, you can choose **When the slicer says Print**:
+In the same **Edit** window, right below **Send from your slicer**, you can choose **When the slicer says Print**:
 
 - **Ask me (show the sheet)** (default): Always opens the **Start print** card so you can check slots and press **Start**.
 - **Start right away if everything matches**: Starts the print automatically only when the printer is online, not under maintenance, the file fits the printer, the plate is idle or marked clear, and every filament in the file matches a distinct loaded slot by material and color. If anything does not match, SpoolBook pauses on the **Start print** card and tells you why.
@@ -59,12 +59,12 @@ In SpoolBook, open **Filament Sync from SpoolBook** under **Send from your slice
 
 - **OrcaSlicer:** Turn on **Advanced** view, open your printer preset's **Basic information** tab, tick **Use 3rd-party print host**, and save the preset. The Wi-Fi icon now appears so you can paste SpoolBook's **Host**, **API key**, and **Device UI**.
 - **Printer settings:** Starting prints from SpoolBook requires **LAN Only Mode** and **Developer Mode** on at the printer (see [Connect a printer](connect-a-printer.md)).
-- **Bambu Studio:** Bambu Studio does not have a 3rd-party print host setting. Use **Watch folder** in **Printers › Edit printer** (export a `.gcode.3mf` into that folder and it joins the printer's queue, then moves to `Added`), or click **Print a file…** on **Printer monitor**.
+- **Bambu Studio:** Bambu Studio does not have a 3rd-party print host setting. Use **Watch folder** in the printer's **Edit** window (export a `.gcode.3mf` into that folder and it joins the printer's queue, then moves to `Added`), or click **Print a file…** on **Printer monitor**.
 
 ### Anycubic
 
 - **OrcaSlicer:** Follow steps 1 and 2 above directly. Make sure **LAN Mode** is turned on at the printer.
-- **Anycubic Slicer Next:** Based on OrcaSlicer, so it uses the same **OctoPrint** connection dialog (**Host**, **API key**, and **Device UI**). If you prefer not to change the slicer connection, you can also export a sliced file into the printer's **Watch folder**.
+- **Anycubic Slicer Next:** Based on OrcaSlicer, so it should offer the same **OctoPrint** connection dialog for **Host**, **API key**, and **Device UI**. We have not tried it yet. If you prefer not to change the slicer connection, you can also export a sliced file into the printer's **Watch folder**.
 
 ### Klipper (Creality, Elegoo, Qidi, Sovol, Voron, and others)
 
@@ -84,7 +84,7 @@ We mark a model **Tried by us** only when we have tested it hands-on. Everything
 | --- | --- | --- | --- |
 | **Bambu Lab A1** | Bambu Lab (local network, access code) | Yes (`Use 3rd-party print host`) | **Tried by us.** Needs LAN Only + Developer Mode to print. |
 | **Bambu Lab** (A1 mini, P1P, P1S, P2S, X1, X1C, X1E, H2D, H2S, H2C) | Bambu Lab (local network, access code) | Yes (`Use 3rd-party print host`) | **Should work.** Same local protocol; needs LAN Only + Developer Mode to print. |
-| **Anycubic Kobra S1 Max** | Anycubic LAN Mode (or Rinkhals) | Yes (OrcaSlicer or Anycubic Slicer Next) | **Tried by us.** LAN Mode turns off Anycubic cloud; camera needs Rinkhals. |
+| **Anycubic Kobra S1 Max** | Anycubic LAN Mode (or Rinkhals) | Yes | **Tried by us** with OrcaSlicer. Anycubic Slicer Next should work. LAN Mode turns off Anycubic cloud; camera needs Rinkhals. |
 | **Anycubic** (Kobra S1, Kobra X, Kobra 3 / 3 V2 / 3 Max, Kobra 4) | Anycubic LAN Mode | Yes (OrcaSlicer or Anycubic Slicer Next) | **Should work.** Same LAN Mode protocol. |
 | **Creality** (K2 / K2 Plus; Ender-3 V3 / Plus; rooted K1 series) | Klipper (Moonraker) | Yes | **Should work.** K2 uses `:7125`; stock Ender-3 V3 uses `:4408`; K1 requires root. |
 | **Elegoo** (Neptune 4 series, OrangeStorm Giga) | Klipper (Moonraker) | Yes | **Should work.** Centauri uses SDCP (`3030`) and is not supported yet. |
@@ -97,11 +97,11 @@ We mark a model **Tried by us** only when we have tested it hands-on. Everything
 If your printer is not in the table above:
 
 1. **Check if it runs Klipper and Moonraker:** Find your printer's IP address on your router or printer screen, then open `http://<printer-ip>:7125/printer/info` in a browser. If you see JSON text, pick **Klipper (Moonraker), including Rinkhals** in SpoolBook and follow the steps above.
-2. **Add it as a custom printer:** In **Printers › Add a printer**, pick the closest catalog model and rename the **Model** field to your printer's name. Set its nozzle size and filament feeds to match.
+2. **Add it as a custom printer:** In **My printers**, click **+ Add printer**, pick the closest catalog model and rename the **Model** field to your printer's name. Set its nozzle size and filament feeds to match.
 3. **If your printer cannot connect directly yet** (for example PrusaLink, Elegoo Centauri SDCP, Flashforge LAN HTTP, or USB-only Marlin printers): **Send from your slicer** and **Watch folder** do not appear without a live connection, because SpoolBook cannot start the print on that printer. You can still:
    - Import your sliced files or projects into **Vault** to keep models, notes, and presets together.
    - Export and print from your slicer as usual.
-   - Log the print in **Prints** (or update the spool's remaining weight by hand) so your filament inventory stays accurate.
+   - Open the spool and use **Weigh…** after a print, so what is left on it stays accurate.
 
 ## Troubleshooting
 

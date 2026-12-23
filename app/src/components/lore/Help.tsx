@@ -19,7 +19,8 @@ export default function HelpTab(props: { focus?: string }) {
   const [activeSlug, setActiveSlug] = useState<string | null>(() =>
     parsedFocus && findGuide(parsedFocus.slug) ? parsedFocus.slug : null,
   );
-  const [pendingHeading, setPendingHeading] = useState<string | undefined>(() => parsedFocus?.heading);
+  // A new object for every jump, so opening the same heading twice scrolls again.
+  const [jump, setJump] = useState<{ heading?: string }>(() => ({ heading: parsedFocus?.heading }));
   const readerRef = useRef<HTMLDivElement | null>(null);
 
   // Sync incoming focus (e.g. from openHelp(ws, slug, heading))
@@ -27,28 +28,26 @@ export default function HelpTab(props: { focus?: string }) {
     if (!parsedFocus) return;
     if (findGuide(parsedFocus.slug)) {
       setActiveSlug(parsedFocus.slug);
-      setPendingHeading(parsedFocus.heading);
+      setJump({ heading: parsedFocus.heading });
     }
   }, [parsedFocus]);
 
   // Scroll to target heading (or top of reader) whenever active guide/heading changes.
   useEffect(() => {
     if (!activeSlug) return;
-    const targetHeading = pendingHeading;
+    const targetHeading = jump.heading;
     const timer = window.setTimeout(() => {
       if (targetHeading) {
         const el = document.getElementById(`${HEADING_PREFIX}${targetHeading}`);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "start" });
-          setPendingHeading(undefined);
           return;
         }
       }
-      readerRef.current?.scrollIntoView({ block: "start" });
-      setPendingHeading(undefined);
+      if (readerRef.current) readerRef.current.scrollTop = 0;
     }, 40);
     return () => window.clearTimeout(timer);
-  }, [activeSlug, pendingHeading]);
+  }, [activeSlug, jump]);
 
   const activeGuide = useMemo(() => (activeSlug ? findGuide(activeSlug) : undefined), [activeSlug]);
 
@@ -58,7 +57,7 @@ export default function HelpTab(props: { focus?: string }) {
       if (!targetSlug) return;
       if (findGuide(targetSlug)) {
         setActiveSlug(targetSlug);
-        setPendingHeading(heading);
+        setJump({ heading });
       }
     },
     [activeSlug],
@@ -78,14 +77,14 @@ export default function HelpTab(props: { focus?: string }) {
             className="btn small-btn"
             onClick={() => {
               setActiveSlug(null);
-              setPendingHeading(undefined);
+              setJump({});
             }}
           >
             ‹ All help
           </button>
         </div>
-        <article className="help-reader">
-          <h1 className="help-reader-title">{activeGuide.title}</h1>
+        <article className="help-reader-body">
+          <h1 className="md-h1">{activeGuide.title}</h1>
           <MarkdownView
             source={activeGuide.body}
             ws={ws}
@@ -101,7 +100,7 @@ export default function HelpTab(props: { focus?: string }) {
             className="btn small-btn"
             onClick={() => {
               setActiveSlug(null);
-              setPendingHeading(undefined);
+              setJump({});
             }}
           >
             ‹ Back to all help
@@ -153,8 +152,8 @@ export default function HelpTab(props: { focus?: string }) {
                         className="help-guide-card"
                         onClick={() => handleOpenGuide(guide.slug)}
                       >
-                        <div className="help-guide-card-title">{guide.title}</div>
-                        <div className="help-guide-card-desc muted small">{guide.description}</div>
+                        <div className="help-guide-title">{guide.title}</div>
+                        <div className="help-guide-desc muted small">{guide.description}</div>
                       </button>
                     ))}
                   </div>

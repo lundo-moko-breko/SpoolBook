@@ -170,8 +170,8 @@ export type MarkdownBlock =
   | { type: "hr" }
   | { type: "code"; lang: string; text: string }
   | { type: "blockquote"; blocks: MarkdownBlock[] }
-  | { type: "ul"; items: InlineToken[][] }
-  | { type: "ol"; items: InlineToken[][] }
+  | { type: "ul"; items: InlineToken[][]; /** Bullets indented under a step or another bullet. */ sub?: true }
+  | { type: "ol"; items: InlineToken[][]; /** First number, when it isn't 1 (steps that go on after bullets). */ start?: number }
   | { type: "table"; headers: InlineToken[][]; rows: InlineToken[][][] }
   | { type: "paragraph"; inlines: InlineToken[] };
 
@@ -454,26 +454,28 @@ export function parseMarkdownBlocks(source: string, options: MarkdownParseOption
     // Unordered list
     if (UL_RE.test(line)) {
       const items: InlineToken[][] = [];
+      const sub = /^\s{2,}/.test(lines[i]);
       while (i < lines.length) {
         const m = lines[i].match(UL_RE);
-        if (!m) break;
+        if (!m || /^\s{2,}/.test(lines[i]) !== sub) break;
         items.push(parseInlineTokens(m[1], 0, options));
         i++;
       }
-      blocks.push({ type: "ul", items });
+      blocks.push(sub ? { type: "ul", items, sub: true } : { type: "ul", items });
       continue;
     }
 
     // Ordered list
     if (OL_RE.test(line)) {
       const items: InlineToken[][] = [];
+      const start = parseInt(line.trim(), 10);
       while (i < lines.length) {
         const m = lines[i].match(OL_RE);
         if (!m) break;
         items.push(parseInlineTokens(m[1], 0, options));
         i++;
       }
-      blocks.push({ type: "ol", items });
+      blocks.push(start === 1 ? { type: "ol", items } : { type: "ol", items, start });
       continue;
     }
 

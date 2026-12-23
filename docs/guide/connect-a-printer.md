@@ -2,7 +2,7 @@
 
 SpoolBook talks to printers directly over your local network — no cloud account required. When a printer is connected, **Printer monitor** shows live progress, temperatures, loaded slots, and (where supported) camera video, and you can start, pause, or stop prints after confirming.
 
-You set up a printer's connection in **Printers › Edit printer › Live status › Read it from the printer**.
+To set up a printer's connection, open the printer under **My printers**, click **Edit**, and find **Read it from the printer** under **Live status**.
 
 ## What works on each connection
 

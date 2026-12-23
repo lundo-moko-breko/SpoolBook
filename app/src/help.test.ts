@@ -117,6 +117,14 @@ test("markdown parser supports tables, heading anchor IDs, safe images, and guid
   assert.ok(badImg.every((t) => t.type === "text"));
 });
 
+test("steps keep counting after bullets under a step", () => {
+  const blocks = parseMarkdownBlocks("1. One\n2. Two\n   - a\n   - b\n3. Three\n\n- plain");
+  assert.deepEqual(
+    blocks.map((b) => (b.type === "ol" ? `ol ${b.start ?? 1} x${b.items.length}` : b.type === "ul" ? `ul ${b.sub ? "sub" : "top"} x${b.items.length}` : b.type)),
+    ["ol 1 x2", "ul sub x2", "ol 3 x1", "ul top x1"],
+  );
+});
+
 test("slugifyHeading and help focus helpers round-trip cleanly", () => {
   assert.equal(slugifyHeading("Bambu Lab (LAN Only + Developer Mode)"), "bambu-lab-lan-only-developer-mode");
   assert.equal(formatHelpFocus("connect-a-printer", "bambu-lab"), "help:connect-a-printer#bambu-lab");

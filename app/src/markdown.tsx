@@ -95,7 +95,7 @@ function renderBlock(block: MarkdownBlock, key: number, ctx: RenderCtx): ReactNo
       );
     case "ul":
       return (
-        <ul key={key} className="md-ul">
+        <ul key={key} className={block.sub ? "md-ul md-sub" : "md-ul"}>
           {block.items.map((item, i) => (
             <li key={i}>{renderInlines(item, ctx)}</li>
           ))}
@@ -103,7 +103,7 @@ function renderBlock(block: MarkdownBlock, key: number, ctx: RenderCtx): ReactNo
       );
     case "ol":
       return (
-        <ol key={key} className="md-ol">
+        <ol key={key} className="md-ol" start={block.start}>
           {block.items.map((item, i) => (
             <li key={i}>{renderInlines(item, ctx)}</li>
           ))}
@@ -160,7 +160,7 @@ function renderInlines(tokens: InlineToken[], ctx: RenderCtx): ReactNode[] {
           <button
             key={idx}
             type="button"
-            className="md-link md-guide-link"
+            className="linkish md-guide-link"
             onClick={() => ctx.onOpenGuide!(tok.slug, tok.heading)}
           >
             {tok.label}

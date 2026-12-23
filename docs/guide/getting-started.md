@@ -15,14 +15,14 @@ Phones and tablets connect through your browser once you turn on the Hub on your
 ## 2. Choose your library folder
 
 1. Open SpoolBook.
-2. Choose a folder for your library (or create a new one, such as `SpoolBook` in your Documents folder).
-3. You should see the empty **Spools**, **Printers**, **Prints**, and **Vault** views ready to use.
+2. Open **Settings › Library** and click **Start a new library…**, then pick a folder (for example `SpoolBook` in your Documents folder). If you already have a library, click **Use my existing library…** instead.
+3. You should see **My printers**, **My filaments**, **Printer monitor**, and **Vault** in the sidebar, all empty and ready to use.
 
 Your library folder holds plain YAML files, photos, and sliced files. Keep it on local storage or a synced folder (see the note below if you use two computers).
 
 ## 3. Add your first printer and live connection
 
-1. Open **Printers** and click **Add a printer**.
+1. Open **My printers** and click **+ Add printer**.
 2. Pick your printer from the catalog (or click **Find on my network** to spot printers on your local network), give it a nickname, and check its nozzle size and multi-material unit (AMS, ACE Pro, CFS, or spool holder).
 3. Under **Live status**, open **Read it from the printer** and pick your printer's connection type:
    - **Bambu Lab (local network, access code)**
@@ -35,16 +35,16 @@ For exact printer menu paths and what each connection supports, see [Connect a p
 
 ## 4. Add your first spools
 
-1. Open **Spools** and click **Add a spool**.
-2. Search the filament catalog by brand, material, and color (or enter a custom filament), set the spool weight, and save.
-3. To load a spool into your printer, open the spool and move it into a slot on the printer (or load it from the printer's card).
+1. Open **My filaments** and click **+ Add filament**.
+2. Find your filament in the catalog by brand, material, and color, then add your spools of it.
+3. To load a spool, open the printer under **My printers** and click **Load…** on an empty slot.
 
 ## 5. Run your first print
 
 You can send prints straight from OrcaSlicer, drop sliced files into a printer's watch folder, or start a print from **Printer monitor** with **Print a file…**.
 
 - To send prints from OrcaSlicer and sync loaded filaments back into the slicer, follow [Print from OrcaSlicer](print-from-orcaslicer.md).
-- To record prints manually without a live connection, open **Prints** and log the print, or drop files into **Vault** and subtract grams from the spool when done.
+- Prints on a connected printer are recorded for you in **Lore › Print log**. Without a live connection, open the spool after a print and use **Weigh…** to update what is left on it.
 
 ## 6. Turn on the Hub and pair your phone
 

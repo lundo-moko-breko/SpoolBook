@@ -3554,6 +3554,7 @@ html.bar-over-dialogs .overlay .modal-x { top: 0; }
 .md-p { margin: 8px 0; }
 .md-ul, .md-ol { margin: 8px 0; padding-left: 22px; }
 .md-ul li, .md-ol li { margin: 3px 0; }
+.md-ul.md-sub { margin: 4px 0 4px 22px; }
 .md-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12.5px;
@@ -4560,6 +4561,8 @@ html.dock .lore-sheet-handle {
   padding: 6px 10px;
   border: 1px solid var(--line);
   vertical-align: top;
+  min-width: 110px;
+  overflow-wrap: break-word;
 }
 .md-table th {
   background: var(--panel-2);

@@ -10,7 +10,7 @@ import { useWorkshop } from "../workshop";
  * here and its Device tab shows this printer's SpoolBook page. SpoolBook
  * never edits slicer printer presets: these are copied by hand.
  */
-export default function SlicerSend(props: { id: string; nickname: string; onOpenHelp?: () => void }) {
+export default function SlicerSend(props: { id: string; nickname: string; onOpenHelp?: (slug: string) => void }) {
   const ws = useWorkshop();
   const [urls, setUrls] = useState<string[] | null>(null);
   const [key, setKey] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function SlicerSend(props: { id: string; nickname: string; onOpen
       <div className="muted small">
         OrcaSlicer and its relatives can send straight to SpoolBook. You check the slots and options in the slicer's Device tab, and it shows this printer's monitor while it prints.
         The Hub has to be on (Settings › Devices); any computer that can reach it can send, with or without SpoolBook.{" "}
-        <button type="button" className="linkish" onClick={() => { props.onOpenHelp?.(); openHelp(ws, HELP_LINK_TARGETS.printFromOrcaslicer.slug); }}>How to set this up</button>
+        <button type="button" className="linkish" onClick={() => (props.onOpenHelp ?? ((slug: string) => openHelp(ws, slug)))(HELP_LINK_TARGETS.printFromOrcaslicer.slug)}>How to set this up</button>
       </div>
       {urls && urls.length === 0 && !key && <div className="notice small">Turn the Hub on first (Settings › Devices). Slicers send through it.</div>}
       {urls && urls.length > 0 && (
