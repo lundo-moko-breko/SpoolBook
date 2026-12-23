@@ -11,6 +11,8 @@ mod handoff;
 mod presets;
 mod slicers;
 mod slicing;
+mod timelapse;
+mod timelapse_export;
 mod vault;
 mod watchers;
 mod watching;
@@ -357,13 +359,18 @@ fn save_record(
     res
 }
 
-fn save_now(state: &AppState, kind: RecordKind, record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
+fn save_now(state: &AppState, kind: RecordKind, mut record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
+    if kind == RecordKind::Print {
+        watching::apply_timelapse_skipped(&mut record);
+    }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
     if kind == RecordKind::Print {
-        media::on_print_saved(lib, &saved.record);
+        if !media::on_print_saved(lib, &saved.record) {
+            watching::on_print_saved_if_not_watching(state, lib, &saved.record);
+        }
     }
     forward::on_record_saved(state, kind, &saved.record);
     Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
@@ -969,6 +976,17 @@ pub fn run() {
             vault::vault_project_mesh,
             watching::watch,
             media::media_for_print,
+            media::media_for_model,
+            media::media_list,
+            media::media_timelapse,
+            media::media_timelapse_live,
+            media::media_timelapse_control,
+            media::media_timelapse_analyse,
+            media::media_timelapse_export,
+            media::media_export_status,
+            media::media_export_cancel,
+            media::media_video,
+            media::media_reveal,
             media::media_picture,
             portals::portal_open,
             portals::portal_go,
@@ -977,6 +995,7 @@ pub fn run() {
             scrying::printer_camera,
             scrying::printer_camera_health,
             watching::printer_plate_watch,
+            watching::printer_watch_info,
             scrying::printer_thumbnail,
             scrying::printer_history,
             scrying::printer_light,

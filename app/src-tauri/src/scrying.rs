@@ -119,12 +119,12 @@ fn run_moonraker(host: String, sh: Arc<Mutex<MoonrakerShared>>) {
 #[derive(Default)]
 struct Conn {
     host: String,
-    /// Bambu: the open MQTT watch.
-    watch: Option<bambu::Watch>,
+    /// Bambu: the open MQTT watch (Arc so callers drop Conn's lock before blocking I/O).
+    watch: Option<Arc<bambu::Watch>>,
     /// Anycubic LAN Mode: the open MQTT watch (status for `anycubic` routes, commands for any Anycubic printer).
-    lan: Option<anycubic::Watch>,
+    lan: Option<Arc<anycubic::Watch>>,
     /// Moonraker: the background poller.
-    moonraker: Option<MoonrakerWatch>,
+    moonraker: Option<Arc<MoonrakerWatch>>,
     /// Whether the printer answers as an Anycubic in LAN Mode, and when that was last checked.
     lan_seen: Option<(Instant, bool)>,
     /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera, and when checked.
@@ -389,27 +389,27 @@ pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
 }
 
 /// The Bambu watch for a printer, started (or restarted) as needed.
-fn bambu_watch(c: &mut Conn, t: bambu::Target) -> &bambu::Watch {
+fn bambu_watch(c: &mut Conn, t: bambu::Target) -> Arc<bambu::Watch> {
     if c.watch.as_ref().is_none_or(|x| x.target() != &t || !x.alive()) {
-        c.watch = Some(bambu::Watch::start(t));
+        c.watch = Some(Arc::new(bambu::Watch::start(t)));
     }
-    c.watch.as_ref().unwrap()
+    c.watch.as_ref().unwrap().clone()
 }
 
 /// The LAN Mode watch for a printer, started (or restarted) as needed.
-fn lan_watch<'a>(c: &'a mut Conn, host: &str) -> &'a anycubic::Watch {
+fn lan_watch(c: &mut Conn, host: &str) -> Arc<anycubic::Watch> {
     if c.lan.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
-        c.lan = Some(anycubic::Watch::start(host));
+        c.lan = Some(Arc::new(anycubic::Watch::start(host)));
     }
-    c.lan.as_ref().unwrap()
+    c.lan.as_ref().unwrap().clone()
 }
 
 /// The Moonraker background poller for a printer, started (or restarted) as needed.
-fn moonraker_watch<'a>(c: &'a mut Conn, host: &str) -> &'a MoonrakerWatch {
+fn moonraker_watch(c: &mut Conn, host: &str) -> Arc<MoonrakerWatch> {
     if c.moonraker.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
-        c.moonraker = Some(MoonrakerWatch::start(host));
+        c.moonraker = Some(Arc::new(MoonrakerWatch::start(host)));
     }
-    c.moonraker.as_ref().unwrap()
+    c.moonraker.as_ref().unwrap().clone()
 }
 
 /// Whether Rinkhals' Moonraker lists a camera for an Anycubic LAN Mode printer.
@@ -693,23 +693,76 @@ pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u3
     tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<AppState>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
 }
 
-/// Switches a printer's light (Moonraker power device).
+/// Whether SpoolBook can switch this printer's chamber/case light.
+pub(crate) fn has_switchable_light(state: &AppState, id: &str) -> bool {
+    if let Some(c) = conns().lock().unwrap().get(id).cloned() {
+        if let Some((_, live, _)) = &c.lock().unwrap().last {
+            if live.light.is_some() {
+                return true;
+            }
+        }
+    }
+    if let Ok((w, _)) = find(state, id) {
+        return matches!(w.route.kind.as_str(), "bambu" | "anycubic");
+    }
+    false
+}
+
+fn invalidate_last(id: &str) {
+    if let Some(c) = conns().lock().unwrap().get(id).cloned() {
+        c.lock().unwrap().last = None;
+    }
+}
+
+fn light_set_inner(state: &AppState, id: &str, on: bool, manual: bool) -> CmdResult<bool> {
+    let started = Instant::now();
+    if manual {
+        crate::watching::note_manual_light_change(id, on);
+    }
+    let res: CmdResult<bool> = (|| {
+        let (w, host) = find(state, id)?;
+        if w.route.kind == "bambu" {
+            let t = bambu_target(&w, &host)?;
+            let watch = {
+                let c = conn(id);
+                let mut c = c.lock().unwrap();
+                bambu_watch(&mut c, t)
+            };
+            let out = bambu::set_light(&watch, on)?;
+            invalidate_last(id);
+            return Ok(out);
+        }
+        if w.route.kind == "anycubic" {
+            let watch = {
+                let c = conn(id);
+                let mut c = c.lock().unwrap();
+                lan_watch(&mut c, &host)
+            };
+            let out = anycubic::set_light(&watch, on)?;
+            invalidate_last(id);
+            return Ok(out);
+        }
+        let out = moonraker::Client::new(&host).set_light(on)?;
+        invalidate_last(id);
+        Ok(out)
+    })();
+    let elapsed_ms = started.elapsed().as_millis();
+    let mode = if manual { "manual" } else { "auto" };
+    match &res {
+        Ok(v) => eprintln!("[light] printer={id} target={} mode={mode} result=ok actual={} elapsed_ms={elapsed_ms}", if on { "on" } else { "off" }, if *v { "on" } else { "off" }),
+        Err(e) => eprintln!("[light] printer={id} target={} mode={mode} result=err({e}) elapsed_ms={elapsed_ms}", if on { "on" } else { "off" }),
+    }
+    res
+}
+
+/// Switches a printer's light (manual user action; yields timelapse light automation for this print).
 pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
-    let (w, host) = find(state, id)?;
-    if w.route.kind == "bambu" {
-        let t = bambu_target(&w, &host)?;
-        let c = conn(id);
-        let mut c = c.lock().unwrap();
-        let on = bambu::set_light(bambu_watch(&mut c, t), on)?;
-        c.last = None;
-        return Ok(on);
-    }
-    if w.route.kind == "anycubic" {
-        let c = conn(id);
-        let mut c = c.lock().unwrap();
-        return anycubic::set_light(lan_watch(&mut c, &host), on);
-    }
-    moonraker::Client::new(&host).set_light(on)
+    light_set_inner(state, id, on, true)
+}
+
+/// Switches a printer's light from timelapse automation (does not mark manual override).
+pub(crate) fn light_auto(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
+    light_set_inner(state, id, on, false)
 }
 
 const NO_LAN_CAMERA: &str = "Anycubic LAN Mode sends its camera as a video stream SpoolBook can't show yet. With Rinkhals, use its Moonraker route for the camera.";
@@ -743,15 +796,18 @@ fn control(state: &AppState, id: &str) -> CmdResult<Control> {
 pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
     match control(state, id)? {
         Control::Lan(c, host) => {
-            let mut c = c.lock().unwrap();
-            anycubic::job(lan_watch(&mut c, &host), action)?;
-            c.last = None;
+            let w = lan_watch(&mut c.lock().unwrap(), &host);
+            anycubic::job(&w, action)?;
+            c.lock().unwrap().last = None;
         }
-        Control::Moonraker(host) => moonraker::Client::new(&host).job(action)?,
+        Control::Moonraker(host) => {
+            moonraker::Client::new(&host).job(action)?;
+            invalidate_last(id);
+        }
         Control::Bambu(c, t) => {
-            let mut c = c.lock().unwrap();
-            bambu::job(bambu_watch(&mut c, t), action)?;
-            c.last = None;
+            let w = bambu_watch(&mut c.lock().unwrap(), t);
+            bambu::job(&w, action)?;
+            c.lock().unwrap().last = None;
         }
     }
     Ok(true)
@@ -761,11 +817,14 @@ pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
 pub fn fan_now(state: &AppState, id: &str, fan: &str, pct: u32) -> CmdResult<bool> {
     match control(state, id)? {
         Control::Lan(c, host) => {
-            let mut c = c.lock().unwrap();
-            anycubic::set_fan(lan_watch(&mut c, &host), fan, pct)?;
-            c.last = None;
+            let w = lan_watch(&mut c.lock().unwrap(), &host);
+            anycubic::set_fan(&w, fan, pct)?;
+            c.lock().unwrap().last = None;
         }
-        Control::Moonraker(host) => moonraker::Client::new(&host).set_fan(fan, pct)?,
+        Control::Moonraker(host) => {
+            moonraker::Client::new(&host).set_fan(fan, pct)?;
+            invalidate_last(id);
+        }
         Control::Bambu(..) => return Err("Setting fans on Bambu printers from SpoolBook isn't built yet.".into()),
     }
     Ok(true)
@@ -776,9 +835,9 @@ pub fn dry_now(state: &AppState, a: &DryBoxArgs) -> CmdResult<bool> {
     let Control::Lan(c, host) = control(state, &a.id)? else {
         return Err("Drying from SpoolBook needs the printer's LAN Mode.".into());
     };
-    let mut c = c.lock().unwrap();
-    anycubic::dry(lan_watch(&mut c, &host), a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
-    c.last = None;
+    let w = lan_watch(&mut c.lock().unwrap(), &host);
+    anycubic::dry(&w, a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
+    c.lock().unwrap().last = None;
     Ok(true)
 }
 
@@ -879,6 +938,12 @@ pub struct StartArgs {
     /// You confirmed printing a file that doesn't say which printer it's for.
     #[serde(default)]
     pub allow_unknown: bool,
+    /// Record a SpoolBook timelapse for this job (written to `watching/jobs/<printer>.json`).
+    #[serde(default)]
+    pub spoolbook_timelapse: Option<bool>,
+    /// Pre-assigned Print record id so the timelapse sidecar links to the print record.
+    #[serde(default)]
+    pub print_id: Option<String>,
 }
 
 /// Refuses a file sliced for another printer model, and (unless you said so)
@@ -957,6 +1022,66 @@ fn check_not_down(state: &AppState, id: &str) -> CmdResult<()> {
     Ok(())
 }
 
+/// True when a start error can happen *after* the print command was already sent
+/// (e.g. confirmation timeout, or dryer failed after print started), so the printer
+/// may still begin printing and we must keep the pending timelapse request.
+pub(crate) fn is_post_send_start_error(err: &str) -> bool {
+    if err.starts_with("The file is on the printer") || err.starts_with("The print started") {
+        return true;
+    }
+    let lower = err.to_ascii_lowercase();
+    let is_timeout = lower.contains("timed out") || lower.contains("timeout") || lower.contains("didn't answer");
+    let is_pre_send = lower.starts_with("couldn't connect")
+        || lower.starts_with("couldn't send the file")
+        || lower.starts_with("couldn't upload")
+        || lower.starts_with("couldn't log in")
+        || lower.starts_with("couldn't read");
+    is_timeout && !is_pre_send
+}
+
+/// Decides whether to write `watching/jobs/<printer>.json` or note a skipped timelapse.
+/// SpoolBook decides here (never the slicer) based on whether camera watching is on for `id`.
+pub(crate) fn record_start_timelapse_intent(
+    state: &AppState,
+    id: &str,
+    want: Option<bool>,
+    file: Option<String>,
+    print_id: Option<String>,
+) {
+    match want {
+        Some(true) => {
+            if let Some(reason) = crate::watching::timelapse_skip_reason(state, id) {
+                crate::watching::clear_job_timelapse_request(state, id);
+                crate::watching::note_timelapse_skipped(id, print_id.as_deref(), reason);
+            } else {
+                crate::watching::clear_timelapse_skipped(id);
+                crate::watching::write_job_timelapse_request(state, id, true, file, print_id);
+            }
+        }
+        Some(false) => {
+            crate::watching::clear_timelapse_skipped(id);
+            crate::watching::write_job_timelapse_request(state, id, false, file, print_id);
+        }
+        None => {
+            crate::watching::clear_timelapse_skipped(id);
+        }
+    }
+}
+
+/// Clears `watching/jobs/<printer>.json` only on pre-send start failures.
+/// Post-send errors keep the request so the watcher still records the timelapse if the print starts.
+pub(crate) fn finalize_start_timelapse_request(state: &AppState, id: &str, want: Option<bool>, res: &CmdResult<bool>) {
+    if want.is_none() {
+        return;
+    }
+    if let Err(e) = res {
+        if !is_post_send_start_error(e) {
+            crate::watching::clear_job_timelapse_request(state, id);
+            crate::watching::clear_timelapse_skipped(id);
+        }
+    }
+}
+
 /// Hands the file to the printer and starts it with the chosen slots.
 pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     check_not_down(state, &a.id)?;
@@ -968,7 +1093,12 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     check_fits(state, &a.id, &info, a.allow_nozzle, a.allow_unknown)?;
     let c = match control(state, &a.id)? {
         Control::Lan(c, host) => (c, host),
-        Control::Bambu(c, t) => return bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1)),
+        Control::Bambu(c, t) => {
+            record_start_timelapse_intent(state, &a.id, a.spoolbook_timelapse, Some(name.clone()), a.print_id.clone());
+            let res = bambu_print(c, t, &a, &name, &bytes, a.plate.or(info.plate).unwrap_or(1));
+            finalize_start_timelapse_request(state, &a.id, a.spoolbook_timelapse, &res);
+            return res;
+        }
         Control::Moonraker(_) => return Err("Printing from SpoolBook needs the printer's LAN Mode for now (Anycubic: Settings › Network › LAN Mode). Moonraker printing comes later.".into()),
     };
     let (c, host) = c;
@@ -983,21 +1113,29 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let md5 = anycubic::md5_of(&bytes);
     let size = bytes.len() as u64;
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
-    let mut c = c.lock().unwrap();
-    let w = lan_watch(&mut c, &host);
-    let calibration_taken = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts)?;
+    let w = lan_watch(&mut c.lock().unwrap(), &host);
+    record_start_timelapse_intent(state, &a.id, a.spoolbook_timelapse, Some(name.clone()), a.print_id.clone());
+    let start_res = anycubic::start(&w, &url, &md5, size, &name, &a.map, &a.opts);
+    let calibration_taken = match start_res {
+        Ok(v) => v,
+        Err(e) => {
+            let err_res: CmdResult<bool> = Err(e.clone());
+            finalize_start_timelapse_request(state, &a.id, a.spoolbook_timelapse, &err_res);
+            return Err(e);
+        }
+    };
     let mut dry_problem = None;
     if let Some(d) = &a.dry {
         let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
         boxes.sort_unstable();
         boxes.dedup();
         for b in boxes {
-            if let Err(e) = anycubic::dry(w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
+            if let Err(e) = anycubic::dry(&w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
                 dry_problem = Some(e);
             }
         }
     }
-    c.last = None;
+    c.lock().unwrap().last = None;
     if let Some(e) = dry_problem {
         return Err(format!("The print started, but the dryer didn't: {e}"));
     }
@@ -1011,8 +1149,7 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
         return Err("Bambu printers take a sliced .gcode.3mf. In Bambu Studio or Orca, use Export plate sliced file.".into());
     }
     let file = bambu::storage_name(a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(name));
-    let mut c = c.lock().unwrap();
-    let w = bambu_watch(&mut c, t);
+    let w = bambu_watch(&mut c.lock().unwrap(), t);
     let live = w.live(Duration::from_secs(6));
     // The external spool holder is tray 254; AMS slots are unit × 4 + slot.
     let map: Vec<(u32, i32)> = a
@@ -1029,8 +1166,8 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
         vibration_calibration: a.opts.vibration_compensation.unwrap_or(false),
         timelapse: a.opts.timelapse,
     };
-    bambu::print(w, &file, bytes, plate, &map, &o)?;
-    c.last = None;
+    bambu::print(&w, &file, bytes, plate, &map, &o)?;
+    c.lock().unwrap().last = None;
     Ok(true)
 }
 
@@ -1360,6 +1497,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
         "printer_plate_watch" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(crate::watching::plate_watch_now(&a.id)))),
+        "printer_watch_info" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::watching::printer_watch_info_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_thumbnail" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| thumbnail_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_history" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| history_now(state, &a.id, a.limit.unwrap_or(10))).and_then(|v| to(serde_json::to_value(v))),
         "printer_light" => serde_json::from_value::<LightArgs>(args).map_err(parse).and_then(|a| light_now(state, &a.id, a.on)).map(Value::Bool),
@@ -1492,5 +1630,148 @@ mod tests {
         ] {
             map.remove(id);
         }
+    }
+
+    #[test]
+    fn timelapse_request_kept_on_post_send_timeout_and_cleared_on_pre_send_failure() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let path = crate::watching::job_request_path("bambu-a1");
+
+        // 1. Post-send confirmation timeout keeps the timelapse request.
+        crate::watching::write_job_timelapse_request(&state, "bambu-a1", true, Some("benchy.gcode.3mf".into()), None);
+        let post_err: crate::CmdResult<bool> = Err("The file is on the printer, but it didn't start the print: timed out.".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &post_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_some(),
+            "post-send timeout must keep watching/jobs/<printer>.json"
+        );
+
+        // 2. Dryer failure after print started also keeps the request.
+        let dryer_err: crate::CmdResult<bool> = Err("The print started, but the dryer didn't: busy".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &dryer_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_some(),
+            "post-start dryer error must keep watching/jobs/<printer>.json"
+        );
+
+        // 3. Pre-send upload/validation failure clears the request.
+        let pre_err: crate::CmdResult<bool> = Err("Couldn't send the file to the printer: timed out.".into());
+        super::finalize_start_timelapse_request(&state, "bambu-a1", Some(true), &pre_err);
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_none(),
+            "pre-send upload error must clear watching/jobs/<printer>.json"
+        );
+    }
+
+    #[test]
+    fn conn_light_handle_does_not_block_on_long_running_op() {
+        use std::time::{Duration, Instant};
+        let conn = super::conn("test-nonblocking-light");
+        let shared = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let slow_started = std::sync::Arc::new(std::sync::Barrier::new(2));
+
+        let slow_flag = shared.clone();
+        let slow_barrier = slow_started.clone();
+        let slow_conn = conn.clone();
+        let slow_handle = std::thread::spawn(move || {
+            let _guard_released = {
+                let mut c = slow_conn.lock().unwrap();
+                c.last = Some((Instant::now(), spoolbook_scrying::Live::default(), String::new()));
+                slow_flag.clone()
+            };
+            slow_barrier.wait();
+            std::thread::sleep(Duration::from_millis(600));
+            _guard_released.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+
+        slow_started.wait();
+        let t0 = Instant::now();
+        super::invalidate_last("test-nonblocking-light");
+        let elapsed = t0.elapsed();
+        assert!(
+            elapsed < Duration::from_millis(200),
+            "light command waited {elapsed:?} for long-running op"
+        );
+        assert!(
+            !shared.load(std::sync::atomic::Ordering::SeqCst),
+            "light command should finish well before the 600 ms op finishes"
+        );
+        slow_handle.join().unwrap();
+    }
+
+    #[test]
+    fn record_start_timelapse_intent_decides_from_watch_state() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let job_path = crate::watching::job_request_path("slicer-p1");
+
+        // Watching is off by default: requesting timelapse does NOT write want_timelapse: true,
+        // and records timelapse_skipped for the print record.
+        super::record_start_timelapse_intent(
+            &state,
+            "slicer-p1",
+            Some(true),
+            Some("benchy.gcode.3mf".into()),
+            Some("prn-off".into()),
+        );
+        assert!(
+            state.library.read().unwrap().as_ref().unwrap().store().read(&job_path).unwrap().is_none(),
+            "must not write want_timelapse job request when watching is off"
+        );
+        let mut rec = serde_json::json!({ "id": "prn-off", "companion": "slicer-p1" });
+        crate::watching::apply_timelapse_skipped(&mut rec);
+        assert_eq!(
+            rec.get("timelapse_skipped").and_then(serde_json::Value::as_str),
+            Some("Camera watching is off")
+        );
+
+        // Turn watching on: requesting timelapse writes watching/jobs/<printer>.json with print_id.
+        state
+            .library
+            .read()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .save_record(
+                spoolbook_core::library::RecordKind::Setting,
+                serde_json::json!({ "id": "camera-watch", "on": true }),
+                None,
+                None,
+                "test-device",
+            )
+            .unwrap();
+        super::record_start_timelapse_intent(
+            &state,
+            "slicer-p1",
+            Some(true),
+            Some("benchy.gcode.3mf".into()),
+            Some("prn-on".into()),
+        );
+        let raw = state
+            .library
+            .read()
+            .unwrap()
+            .as_ref()
+            .unwrap()
+            .store()
+            .read(&job_path)
+            .unwrap()
+            .expect("job request should be written when watching is on");
+        let parsed: serde_json::Value = serde_json::from_slice(&raw).unwrap();
+        assert_eq!(parsed.get("want_timelapse").and_then(serde_json::Value::as_bool), Some(true));
+        assert_eq!(parsed.get("print_id").and_then(serde_json::Value::as_str), Some("prn-on"));
     }
 }

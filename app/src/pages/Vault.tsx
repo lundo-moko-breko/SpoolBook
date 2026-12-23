@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, inHub } from "../api";
+import { api, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
-import type { Artifact, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import CropModal, { type CropRect } from "../components/CropModal";
+import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
+import { isRun } from "../printRuns";
 import ModelViewer from "../components/ModelViewer";
 import ProjectViewer from "../components/ProjectViewer";
 import { isProject3mf } from "../projectView";
@@ -768,6 +771,16 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         </div>
 
+        <PrintPicturesSection
+          a={a}
+          onSaved={(r, msg) => {
+            props.onSaved(r);
+            if (r.record.cover) setPic(r.record.cover);
+            if (msg) setNote(msg);
+          }}
+          onError={setError}
+        />
+
         <ReadyToPrint
           a={a}
           canPrint={here}
@@ -1076,6 +1089,264 @@ function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: Sto
           <button className="btn primary" disabled={busy || !path || !branch.trim()} onClick={save}>{busy ? "Adding…" : "Add revision"}</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Artifact>, msg?: string) => void; onError: (msg: string) => void }) {
+  const ws = useWorkshop();
+  const [items, setItems] = useState<MediaItem[]>([]);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState<MediaItem | null>(null);
+  const [cropping, setCropping] = useState<MediaItem | null>(null);
+  const [cropSaving, setCropSaving] = useState(false);
+  const [cropError, setCropError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let dead = false;
+    api
+      .mediaForModel(props.a.id)
+      .then(async (list) => {
+        if (dead) return;
+        const pics = list.filter((m) => !!m.path);
+        setItems(pics);
+        for (const m of pics) {
+          const thumbPath = m.kind === "timelapse" ? (m.last_frame || m.first_frame || null) : m.path;
+          if (!m.path || !thumbPath) continue;
+          try {
+            const u = await api.mediaPicture(thumbPath);
+            if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
+          } catch {
+            /* best-effort */
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [props.a.id]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const companionName = (id?: string | null) => {
+    if (!id) return "";
+    return ws.companions.find((c) => c.record.id === id)?.record.nickname ?? id;
+  };
+  const statusText = (s?: string | null) => {
+    if (!s) return "";
+    if (s === "finished" || s === "complete") return "Finished";
+    if (s === "cancelled") return "Cancelled";
+    if (s === "failed" || s === "error") return "Failed";
+    return s;
+  };
+  const picMeta = (path: string): PrintPicture | undefined => (props.a.print_pictures ?? []).find((p) => p.path === path);
+
+  const toggleFav = async (path: string) => {
+    const list = [...(props.a.print_pictures ?? [])];
+    const idx = list.findIndex((p) => p.path === path);
+    if (idx >= 0) {
+      list[idx] = { ...list[idx], favourite: !list[idx].favourite };
+    } else {
+      list.push({ path, favourite: true });
+    }
+    try {
+      const saved = await api.vaultUpdate(props.a.id, { print_pictures: list });
+      props.onSaved(saved);
+    } catch (e) {
+      props.onError(errText(e));
+    }
+  };
+
+  const saveCrop = async (path: string, crop: CropRect) => {
+    setCropSaving(true);
+    setCropError(null);
+    const list = [...(props.a.print_pictures ?? [])];
+    const idx = list.findIndex((p) => p.path === path);
+    if (idx >= 0) {
+      list[idx] = { ...list[idx], crop };
+    } else {
+      list.push({ path, favourite: false, crop });
+    }
+    try {
+      const saved = await api.vaultUpdate(props.a.id, { print_pictures: list, cover: path });
+      setCropping(null);
+      setOpen(null);
+      props.onSaved(saved, "Model picture updated from print picture.");
+    } catch (e) {
+      setCropError(errText(e));
+    } finally {
+      setCropSaving(false);
+    }
+  };
+
+  if (items.length === 0) return null;
+
+  const openPrint = open?.print_id ? ws.prints.find((p) => p.record.id === open.print_id)?.record : undefined;
+  const openFilament = openPrint && isRun(openPrint) && openPrint.plan.length
+    ? [...new Set(openPrint.plan.map((f) => [f.color, f.material].filter(Boolean).join(" ").trim()).filter(Boolean))].join(", ")
+    : "";
+
+  return (
+    <div className="card vault-print-pics">
+      <div className="vault-print-pics-head">
+        <h3>Print pictures ({items.length})</h3>
+      </div>
+      <div className="vault-print-pics-grid">
+        {items.map((item) => {
+          if (!item.path) return null;
+          const isTl = item.kind === "timelapse";
+          const url = urls[item.path];
+          const meta = picMeta(item.path);
+          const fav = meta?.favourite ?? !!item.favourite;
+          const st = statusText(item.status);
+          return (
+            <div key={item.path} className="vault-print-pic-card">
+              <button
+                type="button"
+                className="vault-print-pic-thumb"
+                onClick={() => setOpen(item)}
+                title={isTl ? "Play timelapse" : "View print picture"}
+              >
+                {url ? <img src={url} alt={item.file || (isTl ? "Timelapse" : "Print picture")} loading="lazy" /> : <div className="media-thumb-ph" />}
+                {isTl && (
+                  <span className="tl-badge">
+                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                  </span>
+                )}
+                {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+              </button>
+              <div className="vault-print-pic-meta small muted">
+                {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
+              </div>
+              {!wallLink && !isTl && (
+                <div className="vault-print-pic-actions">
+                  <button
+                    type="button"
+                    className={`btn small-btn ${fav ? "primary" : ""}`}
+                    aria-pressed={fav}
+                    title={fav ? "Remove from favourites" : "Mark as favourite"}
+                    onClick={() => toggleFav(item.path!)}
+                  >
+                    {fav ? "★ Favourite" : "☆ Favourite"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    onClick={() => {
+                      setCropError(null);
+                      setCropping(item);
+                    }}
+                  >
+                    Use as model picture
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {open && open.kind === "timelapse" && (
+        <TimelapsePlayer
+          item={open}
+          title={props.a.title}
+          subtitle={[companionName(open.companion), open.taken_at ? showWhen(open.taken_at) : "", statusText(open.status)].filter(Boolean).join(" · ")}
+          onClose={() => setOpen(null)}
+        />
+      )}
+
+      {open && open.path && open.kind !== "timelapse" && (
+        <div className="modal-scrim media-lightbox-scrim" role="dialog" aria-modal="true" aria-label="Print picture" onClick={() => setOpen(null)}>
+          <div className="modal media-lightbox" onClick={(e) => e.stopPropagation()}>
+            <div className="media-lightbox-head">
+              <div>
+                <h3>{props.a.title}</h3>
+                <p className="muted small">
+                  {[companionName(open.companion), open.taken_at ? showWhen(open.taken_at) : "", statusText(open.status)].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              <button type="button" className="btn ghost small" onClick={() => setOpen(null)} aria-label="Close">×</button>
+            </div>
+            <div className="media-lightbox-img">
+              {urls[open.path] ? <img src={urls[open.path]} alt={open.file || props.a.title} /> : <div className="media-thumb-ph" />}
+            </div>
+            <div className="media-lightbox-details">
+              {open.file && (
+                <div>
+                  <span className="muted small">Job file</span>
+                  <div className="mono small">{open.file}</div>
+                </div>
+              )}
+              {openFilament && (
+                <div>
+                  <span className="muted small">Filament</span>
+                  <div className="small">{openFilament}</div>
+                </div>
+              )}
+              {open.plate && (
+                <div>
+                  <span className="muted small">Plate</span>
+                  <div className="small">{open.plate}</div>
+                </div>
+              )}
+            </div>
+            <div className="media-lightbox-actions">
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => {
+                  const p = open.path!;
+                  setOpen(null);
+                  ws.go("media", p);
+                }}
+              >
+                Open in Media
+              </button>
+              {!wallLink && (
+                <>
+                  <button
+                    type="button"
+                    className={`btn small ${(picMeta(open.path)?.favourite ?? open.favourite) ? "primary" : ""}`}
+                    onClick={() => toggleFav(open.path!)}
+                  >
+                    {(picMeta(open.path)?.favourite ?? open.favourite) ? "★ Favourite" : "☆ Favourite"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => {
+                      setCropError(null);
+                      setCropping(open);
+                    }}
+                  >
+                    Use as model picture
+                  </button>
+                </>
+              )}
+              <button type="button" className="btn primary small" onClick={() => setOpen(null)}>Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {cropping && cropping.path && urls[cropping.path] && (
+        <CropModal
+          src={urls[cropping.path]}
+          initial={picMeta(cropping.path)?.crop}
+          saving={cropSaving}
+          error={cropError}
+          onSave={(crop) => saveCrop(cropping.path!, crop)}
+          onClose={() => setCropping(null)}
+        />
+      )}
     </div>
   );
 }
