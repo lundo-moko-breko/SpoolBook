@@ -35,7 +35,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub use record::{Amend, Artifact, FileEntry, Incoming, Link, Part, Revision, SlicedFor, Source};
+pub use record::{clamp_crop, Amend, Artifact, FileEntry, Incoming, Link, Part, PrintPicture, Revision, SlicedFor, Source, MIN_CROP};
 
 /// The record's copy inside the model's folder.
 pub const MIRROR: &str = ".spoolbook/model.json";
@@ -388,6 +388,14 @@ pub struct Plan {
     pub designer: Option<String>,
     #[serde(default)]
     pub license: Option<String>,
+    #[serde(default)]
+    pub genre: Option<String>,
+    #[serde(default)]
+    pub universe: Option<String>,
+    #[serde(default)]
+    pub scale: Option<String>,
+    #[serde(default)]
+    pub kind: Option<String>,
     /// Index the folder where it is instead of copying it.
     #[serde(default)]
     pub link: bool,
@@ -520,6 +528,10 @@ fn new_record(
             .as_deref()
             .map(naming::folder_name)
             .filter(|s| !s.is_empty()),
+        genre: clean_opt(&plan.genre),
+        universe: clean_opt(&plan.universe),
+        scale: clean_opt(&plan.scale),
+        kind: clean_opt(&plan.kind),
         store: store.into(),
         folder: folder.into(),
         source: Source {

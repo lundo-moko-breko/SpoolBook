@@ -177,6 +177,9 @@ pub struct CatalogPrinter {
     /// Frame type from the slicer profile: "i3" (bed slinger), "corexy", "hbot", "delta".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub structure: Option<String>,
+    /// True for bedslinger (moving-Y bed) printers such as Bambu A1/A1 mini, Prusa MK-series, Ender-3.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bedslinger: bool,
     /// The slicer profile says the printer can set and hold a chamber temperature.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chamber_control: Option<bool>,

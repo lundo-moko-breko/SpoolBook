@@ -374,6 +374,21 @@ pub fn printer_catalog(lore_dir: &std::path::Path) -> std::result::Result<serde_
             }
         }
     }
+    // Derive `bedslinger: bool` (default false) for any printer that doesn't set it explicitly.
+    if let Some(list) = cat.get_mut("printers").and_then(|v| v.as_array_mut()) {
+        for p in list.iter_mut() {
+            let Some(o) = p.as_object_mut() else { continue };
+            if o.get("bedslinger").and_then(|v| v.as_bool()).is_some() {
+                continue;
+            }
+            let bs = infer_bedslinger(
+                o.get("structure").and_then(|v| v.as_str()),
+                o.get("brand").and_then(|v| v.as_str()).unwrap_or(""),
+                o.get("model").and_then(|v| v.as_str()).unwrap_or(""),
+            );
+            o.insert("bedslinger".into(), Value::Bool(bs));
+        }
+    }
     // Which materials print a good support interface for which (`core/added/support-interfaces.json`).
     if let Some(pairs) = read(lore_dir.join("core/added/support-interfaces.json"))? {
         if let (Some(o), Some(list)) = (cat.as_object_mut(), pairs.get("pairs")) {
@@ -429,6 +444,40 @@ pub fn merge_storage_units(cat: &mut serde_json::Value, personal: &serde_json::V
             arr.push(u.clone());
         }
     }
+}
+
+/// Infers whether a printer is a bedslinger (moving-Y bed) from its frame `structure`
+/// or well-known model families when Orca's snapshot omits `structure`.
+pub fn infer_bedslinger(structure: Option<&str>, brand: &str, model: &str) -> bool {
+    if let Some(s) = structure {
+        let s = s.trim().to_ascii_lowercase();
+        if s == "i3" || s == "bedslinger" || s == "cartesian" {
+            return true;
+        }
+        if matches!(s.as_str(), "corexy" | "hbot" | "delta" | "corexz") {
+            return false;
+        }
+    }
+    let m = format!("{brand} {model}").to_ascii_lowercase();
+    if m.contains("corexy") || m.contains("kobra s1") || m.contains("p1p") || m.contains("p1s") || m.contains("x1") || m.contains("h2d") || m.contains("prusa xl") || m.contains("core one") {
+        return false;
+    }
+    m.contains("bambu lab a1")
+        || m.contains(" a1 mini")
+        || m.ends_with(" a1")
+        || m.contains("prusa mk")
+        || m.contains("prusa mini")
+        || m.contains("ender-3")
+        || m.contains("ender 3")
+        || m.contains("ender-2")
+        || m.contains("ender 2")
+        || m.contains("kobra 2")
+        || m.contains("kobra 3")
+        || m.contains("neptune 3")
+        || m.contains("neptune 4")
+        || m.contains("sv06")
+        || m.contains("sv07")
+        || m.contains("prusa i3")
 }
 
 #[cfg(test)]

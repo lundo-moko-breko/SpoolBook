@@ -30,6 +30,9 @@ struct StoreSettings {
     /// Your own categories, in place of the starter list once changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     categories: Option<Vec<naming::Category>>,
+    /// Starter category/sub folder keys already offered to this Vault.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    starter_offered: Vec<String>,
 }
 
 const SETTING_ID: &str = "models";
@@ -51,6 +54,21 @@ fn store_settings(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRe
     Ok((s, rec))
 }
 
+fn store_settings_merged(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRecord>)> {
+    let (mut s, mut rec) = store_settings(state)?;
+    if let Some(ref mut cats) = s.categories {
+        if naming::merge_starter_categories(cats, &mut s.starter_offered, &naming::starter_categories()) {
+            if let Ok(mut v) = serde_json::to_value(&s) {
+                v["id"] = json!(SETTING_ID);
+                if let Ok(saved) = save(state, RecordKind::Setting, v, rec.as_ref()) {
+                    rec = Some(saved);
+                }
+            }
+        }
+    }
+    Ok((s, rec))
+}
+
 /// Where the model store is on this computer, or why it can't be used.
 /// Refuses a path outside this computer's model store (what a phone may
 /// name for the Print setup to read or write).
@@ -59,6 +77,10 @@ pub(crate) fn in_store(state: &AppState, path: &str) -> CmdResult<()> {
     let p = std::path::Path::new(path);
     let ok = p.is_absolute() && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)) && p.starts_with(&root);
     if ok { Ok(()) } else { Err("That file isn't in the model store.".into()) }
+}
+
+pub(crate) fn store_root_path(state: &AppState) -> Option<PathBuf> {
+    store_root(state).ok().map(|(_, root)| root)
 }
 
 fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
@@ -103,7 +125,7 @@ struct StoreInfo {
 }
 
 fn store_info(state: &AppState) -> CmdResult<StoreInfo> {
-    let (s, _) = store_settings(state)?;
+    let (s, _) = store_settings_merged(state)?;
     let default_path = library_path(state).map(|p| p.join("models").display().to_string()).unwrap_or_default();
     let (path, problem) = match store_root(state) {
         Ok((_, p)) => {
@@ -146,6 +168,12 @@ fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
     if let Some(c) = a.categories {
         if !c.iter().any(|c| c.folder == "other") {
             return Err("Keep the Other category: models without one go there.".into());
+        }
+        let mut seen: std::collections::HashSet<String> = s.starter_offered.iter().cloned().collect();
+        for key in naming::starter_keys(&naming::starter_categories()) {
+            if seen.insert(key.clone()) {
+                s.starter_offered.push(key);
+            }
         }
         s.categories = Some(c);
     }
@@ -250,8 +278,13 @@ struct UpdateArgs {
     owner: Option<String>,
     category: Option<String>,
     subcategory: Option<String>,
+    genre: Option<String>,
+    universe: Option<String>,
+    scale: Option<String>,
+    kind: Option<String>,
     cover: Option<String>,
     parts: Option<Vec<vault::Part>>,
+    print_pictures: Option<Vec<vault::PrintPicture>>,
 }
 
 #[derive(Deserialize)]
@@ -282,9 +315,9 @@ pub(crate) fn ready_store(state: &AppState) -> CmdResult<(String, PathBuf, Vec<n
     let (s, root) = store_root(state)?;
     let s = if s.store_id.is_empty() {
         store_set(state, StoreSet { location: "library".into(), path: None, categories: None })?;
-        store_root(state)?.0
+        store_settings_merged(state)?.0
     } else {
-        s
+        store_settings_merged(state)?.0
     };
     std::fs::create_dir_all(&root).map_err(|e| format!("Couldn't make the model store at {}: {e}", root.display()))?;
     Ok((s.store_id, root, s.categories.unwrap_or_else(naming::starter_categories)))
@@ -292,7 +325,7 @@ pub(crate) fn ready_store(state: &AppState) -> CmdResult<(String, PathBuf, Vec<n
 
 /// The categories, for names and pickers (works without a reachable store).
 pub(crate) fn categories(state: &AppState) -> Vec<naming::Category> {
-    store_settings(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
+    store_settings_merged(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
 }
 
 fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
@@ -391,6 +424,51 @@ fn revision_now(state: &AppState, a: RevisionArgs) -> CmdResult<StoredRecord> {
     keep(state, &next, Some(&rec))
 }
 
+/// Renders a cropped print picture as the model's cover file (`images/print-cover.jpg`
+/// for copied models) and updates `.spoolbook/thumb.png` without modifying the original JPEG.
+pub(crate) fn apply_media_cover_bytes(
+    root: &Path,
+    a: &mut Artifact,
+    media_bytes: &[u8],
+    crop: Option<[f32; 4]>,
+) -> CmdResult<()> {
+    let cropped = vault::pictures::crop_jpeg(media_bytes, crop)
+        .ok_or("SpoolBook couldn't crop that picture.")?;
+    let png = vault::pictures::thumbnail(&cropped, vault::THUMB_SIZE)
+        .ok_or("SpoolBook couldn't make a thumbnail from that picture.")?;
+    let thumb_path = root.join(&a.folder).join(vault::THUMB);
+    if let Some(d) = thumb_path.parent() {
+        std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", thumb_path.display()))?;
+    }
+    std::fs::write(&thumb_path, png).map_err(|e| format!("Couldn't write {}: {e}", thumb_path.display()))?;
+    if !a.is_linked() {
+        let rel = "images/print-cover.jpg".to_string();
+        let cover_path = root.join(&a.folder).join(&rel);
+        if let Some(d) = cover_path.parent() {
+            std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", cover_path.display()))?;
+        }
+        std::fs::write(&cover_path, &cropped).map_err(|e| format!("Couldn't write {}: {e}", cover_path.display()))?;
+        let (size, sha256) = vault::sha_file(&cover_path)?;
+        if let Some(entry) = a.files.iter_mut().find(|f| f.path == rel) {
+            entry.size = size;
+            entry.sha256 = sha256;
+            entry.role = "image".into();
+        } else {
+            a.files.push(vault::FileEntry {
+                path: rel.clone(),
+                size,
+                sha256,
+                role: "image".into(),
+                ..Default::default()
+            });
+        }
+        a.cover = Some(rel);
+    } else {
+        a.cover = None;
+    }
+    Ok(())
+}
+
 fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
     let (_, root) = store_root(state)?;
     let (mut a, rec) = find(state, &u.id)?;
@@ -419,22 +497,61 @@ fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
     if let Some(x) = u.license {
         a.source.license = opt(x);
     }
+    if let Some(pics) = u.print_pictures {
+        let mut cleaned: Vec<vault::PrintPicture> = Vec::new();
+        for mut p in pics {
+            crate::media::validate_media_path(&p.path)?;
+            p.crop = p.crop.map(vault::clamp_crop);
+            if let Some(existing) = cleaned.iter_mut().find(|x| x.path == p.path) {
+                *existing = p;
+            } else {
+                cleaned.push(p);
+            }
+        }
+        a.print_pictures = cleaned;
+    }
+    if let Some(x) = u.genre {
+        a.genre = opt(x);
+    }
+    if let Some(x) = u.universe {
+        a.universe = opt(x);
+    }
+    if let Some(x) = u.scale {
+        a.scale = opt(x);
+    }
+    if let Some(x) = u.kind {
+        a.kind = opt(x);
+    }
     if let Some(c) = u.cover {
-        if !a.files.iter().any(|f| f.path == c && f.role == "image") {
-            return Err("Pick one of the model's pictures as its cover.".into());
+        if c.starts_with("media/") {
+            crate::media::validate_media_path(&c)?;
+            let orig = {
+                let lib = state.library.read().unwrap();
+                let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
+                lib.store()
+                    .read(&c)
+                    .map_err(err)?
+                    .ok_or_else(|| "That print picture isn't there any more.".to_string())?
+            };
+            let crop = a.print_pictures.iter().find(|p| p.path == c).and_then(|p| p.crop);
+            apply_media_cover_bytes(&root, &mut a, &orig, crop)?;
+        } else {
+            if !a.files.iter().any(|f| f.path == c && f.role == "image") {
+                return Err("Pick one of the model's pictures as its cover.".into());
+            }
+            // The grid picture must follow the cover, or the Vault list keeps showing the old one.
+            let png = vault::file_path(&a, &root, &device(state), &c)
+                .ok()
+                .and_then(|p| std::fs::read(p).ok())
+                .and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE))
+                .ok_or("SpoolBook can't read that picture to make the Vault's small picture from it. Pick a JPEG, PNG, WebP or GIF picture.")?;
+            let p = root.join(&a.folder).join(vault::THUMB);
+            if let Some(d) = p.parent() {
+                std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+            }
+            std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
+            a.cover = Some(c);
         }
-        // The grid picture must follow the cover, or the Vault list keeps showing the old one.
-        let png = vault::file_path(&a, &root, &device(state), &c)
-            .ok()
-            .and_then(|p| std::fs::read(p).ok())
-            .and_then(|b| vault::pictures::thumbnail(&b, vault::THUMB_SIZE))
-            .ok_or("SpoolBook can't read that picture to make the Vault's small picture from it. Pick a JPEG, PNG, WebP or GIF picture.")?;
-        let p = root.join(&a.folder).join(vault::THUMB);
-        if let Some(d) = p.parent() {
-            std::fs::create_dir_all(d).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
-        }
-        std::fs::write(&p, png).map_err(|e| format!("Couldn't write {}: {e}", p.display()))?;
-        a.cover = Some(c);
     }
     if let Some(parts) = u.parts {
         a.parts = parts.into_iter().filter(|p| a.files.iter().any(|f| f.path == p.path)).map(|mut p| {
@@ -517,7 +634,7 @@ fn open_with_system(p: &Path) -> CmdResult<()> {
     c.arg(p).spawn().map(|_| ()).map_err(|e| format!("Couldn't open {}: {e}", p.display()))
 }
 
-fn reveal(p: &Path) -> CmdResult<()> {
+pub(crate) fn reveal(p: &Path) -> CmdResult<()> {
     let r = if cfg!(target_os = "macos") {
         std::process::Command::new("open").arg("-R").arg(p).spawn()
     } else if cfg!(target_os = "windows") {

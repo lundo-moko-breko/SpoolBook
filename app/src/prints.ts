@@ -37,6 +37,10 @@ export interface PrintRecord {
   source?: "printer" | "manual" | "spoolbook";
   /** The printer's own job id. */
   job?: string;
+  /** Non-fatal start warning (e.g. confirmation timeout after sending print command). */
+  start_warning?: string;
+  /** Reason a requested SpoolBook timelapse was skipped (e.g. camera watching off). */
+  timelapse_skipped?: string;
   [k: string]: unknown;
 }
 

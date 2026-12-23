@@ -187,6 +187,7 @@ export default function PrinterForm(props: {
       setMoveBusy(false);
     }
   };
+  const [slicerPrintMode, setSlicerPrintMode] = useState<"ask" | "auto">(c?.slicer_print_mode ?? "ask");
   const [notes, setNotes] = useState(c?.notes ?? "");
   const [place, setPlace] = useState(c?.in ?? "");
   // Where a printer or a feed can sit: sites, rooms, shelves. Not a dryer or a dry box (plus whatever it's set to now).
@@ -260,6 +261,7 @@ export default function PrinterForm(props: {
       manual_in_use: (c?.manual_in_use ?? []).filter((id) => feeds.some((f) => f.id === id && f.manual)),
       slots: undefined,
       feed_storage: undefined,
+      slicer_print_mode: slicerPrintMode === "ask" ? undefined : slicerPrintMode,
       notes: notes.trim() || undefined,
       in: place || undefined,
       scrying: status === "on_order"
@@ -749,6 +751,14 @@ export default function PrinterForm(props: {
                 {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
                   <>
                     <SlicerSend id={c.id} nickname={c.nickname} />
+                    <label className="field wide">
+                      When the slicer says Print
+                      <select value={slicerPrintMode} onChange={(e) => setSlicerPrintMode(e.target.value as "ask" | "auto")}>
+                        <option value="ask">Ask me (show the sheet)</option>
+                        <option value="auto">Start right away if everything matches</option>
+                      </select>
+                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot.</span>
+                    </label>
                     <WatchFolder id={c.id} />
                   </>
                 )}

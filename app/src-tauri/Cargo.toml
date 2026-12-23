@@ -27,6 +27,7 @@ spoolbook-watch = { path = "../../crates/spoolbook-watch" }
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
 gethostname = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ring = "0.17"
 keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
 tauri = { version = "2", features = [] }
@@ -38,6 +39,18 @@ serde_json.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 # Keychain lookups by attributes only (no secret read, no prompt) for Settings › This computer.
 security-framework = "3"
+# System H.264 video export via AVFoundation (Zlib / Apache-2.0 / MIT).
+block2 = "0.6"
+objc2 = "0.6"
+objc2-core-foundation = "0.3"
+objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSError", "NSString", "NSURL", "NSValue"] }
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "AVAssetWriter", "AVAssetWriterInput", "AVMediaFormat", "AVVideoSettings", "block2", "objc2-core-media", "objc2-core-video"] }
+objc2-core-media = { version = "0.3", features = ["CMTime"] }
+objc2-core-video = { version = "0.3", features = ["CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVReturn"] }
+
+[target.'cfg(windows)'.dependencies]
+# System H.264 video export via Media Foundation Sink Writer (MIT / Apache-2.0).
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"
