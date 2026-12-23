@@ -6,34 +6,56 @@
       "id": "bambu-ams",
       "maker": "Bambu Lab",
       "model": "AMS",
-      "aliases": ["Bambu AMS", "AMS 1", "AMS Gen 1"],
+      "aliases": [
+        "Bambu AMS",
+        "AMS 1",
+        "AMS Gen 1"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
-      "printers": ["Bambu Lab X1", "Bambu Lab X1 Carbon", "Bambu Lab X1E", "Bambu Lab P1P", "Bambu Lab P1S"],
+      "printers": [
+        "Bambu Lab X1",
+        "Bambu Lab X1 Carbon",
+        "Bambu Lab X1E",
+        "Bambu Lab P1P",
+        "Bambu Lab P1S"
+      ],
       "feeder_limits_id": "bambu-ams",
       "status": "released",
       "sources": [
         "Bambu Lab wiki, AMS: https://wiki.bambulab.com/en/x1/manual/intro-ams",
-        "Bambu Lab wiki, Filament guide: https://wiki.bambulab.com/en/general/filament-guide-material-table"
+        "Bambu Lab wiki, Filament guide: https://wiki.bambulab.com/en/general/filament-guide-material-table",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Sealed passive desiccant enclosure; no active heater. Up to 4 units (16 colors) via AMS Hub."
+      "note": "Sealed passive desiccant enclosure; no active heater. Up to 4 units (16 colors) via AMS Hub.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "exhaust": "none"
     },
     {
       "id": "bambu-ams-lite",
       "maker": "Bambu Lab",
       "model": "AMS lite",
-      "aliases": ["AMS Lite", "Bambu AMS Lite"],
+      "aliases": [
+        "AMS Lite",
+        "Bambu AMS Lite"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 1,
-      "printers": ["Bambu Lab A1", "Bambu Lab A1 mini"],
+      "printers": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini"
+      ],
       "feeder_limits_id": "bambu-ams-lite",
       "status": "released",
       "sources": [
@@ -45,113 +67,216 @@
       "id": "bambu-ams-2-pro",
       "maker": "Bambu Lab",
       "model": "AMS 2 Pro",
-      "aliases": ["Bambu AMS 2 Pro", "AMS2 Pro", "AMS 2"],
+      "aliases": [
+        "Bambu AMS 2 Pro",
+        "AMS2 Pro",
+        "AMS 2"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 65 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 65
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
-      "printers": ["Bambu Lab X1", "Bambu Lab P1", "Bambu Lab P2", "Bambu Lab H2", "Bambu Lab A1", "Bambu Lab A2"],
+      "printers": [
+        "Bambu Lab X1",
+        "Bambu Lab P1",
+        "Bambu Lab P2",
+        "Bambu Lab H2",
+        "Bambu Lab A1",
+        "Bambu Lab A2"
+      ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Active drying up to 65 °C with spool rotation and temp/humidity sensing; Bambu notes 65 °C is not enough to fully dry ABS, ASA, PA, PC, PET, PVA, BVOH, POM, HIPS, or CF-filled filaments."
+      "note": "Active drying up to 65 °C with spool rotation and temp/humidity sensing; Bambu notes 65 °C is not enough to fully dry ABS, ASA, PA, PC, PET, PVA, BVOH, POM, HIPS, or CF-filled filaments.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 96,
+      "exhaust": "auto_vent"
     },
     {
       "id": "bambu-ams-ht",
       "maker": "Bambu Lab",
       "model": "AMS HT",
-      "aliases": ["Bambu AMS HT", "AMS High Temp"],
+      "aliases": [
+        "Bambu AMS HT",
+        "AMS High Temp"
+      ],
       "type": "feed_unit",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 85 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "bypass_outlet": true,
-      "printers": ["Bambu Lab"],
+      "printers": [
+        "Bambu Lab"
+      ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool high-temp unit (up to 85 °C) for engineering filaments, with a bypass outlet for soft TPU."
+      "note": "Single-spool high-temp unit (up to 85 °C) for engineering filaments, with a bypass outlet for soft TPU.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 170,
+      "exhaust": "auto_vent"
     },
     {
       "id": "anycubic-ace-pro",
       "maker": "Anycubic",
       "model": "ACE Pro",
-      "aliases": ["Anycubic ACE Pro", "ACE", "Color Engine Pro"],
+      "aliases": [
+        "Anycubic ACE Pro",
+        "ACE",
+        "Color Engine Pro"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 55 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 55
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 2,
-      "printers": ["Anycubic"],
+      "printers": [
+        "Anycubic"
+      ],
       "status": "released",
       "sources": [
-        "Anycubic ACE Pro product documentation: https://www.anycubic.com/"
+        "Anycubic ACE Pro product documentation: https://www.anycubic.com/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Active drying up to 55 °C while printing; RFID support. Max temperature on first-gen ACE Pro is 55 °C."
+      "note": "Active drying up to 55 °C while printing; RFID support. Max temperature on first-gen ACE Pro is 55 °C.",
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 68
+      },
+      "power_w": 200,
+      "exhaust": "none"
     },
     {
       "id": "anycubic-ace-2-pro",
       "maker": "Anycubic",
       "model": "ACE 2 Pro",
-      "aliases": ["ACE2", "ACE2 Pro", "Anycubic ACE 2 Pro", "ACE 2"],
+      "aliases": [
+        "ACE2",
+        "ACE2 Pro",
+        "Anycubic ACE 2 Pro",
+        "ACE 2"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 65 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 65
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
-      "printers": ["Anycubic"],
+      "printers": [
+        "Anycubic"
+      ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Active drying 35–65 °C while printing (needs printer connected and powered on), temp/humidity sensors, up to 4 units (16 colors). Compatible with ACE-capable Anycubic printers (Kobra 3/S1/S1 Max/Kobra 4 series and newer)."
+      "note": "Active drying 35–65 °C while printing (needs printer connected and powered on), temp/humidity sensors, up to 4 units (16 colors). Compatible with ACE-capable Anycubic printers (Kobra 3/S1/S1 Max/Kobra 4 series and newer).",
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 68
+      },
+      "power_w": 235,
+      "exhaust": "auto_vent"
     },
     {
       "id": "creality-cfs",
       "maker": "Creality",
       "model": "CFS",
-      "aliases": ["Creality CFS", "Color Filament System"],
+      "aliases": [
+        "Creality CFS",
+        "Color Filament System"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
-      "printers": ["Creality K2", "Creality Hi"],
+      "printers": [
+        "Creality K2",
+        "Creality Hi"
+      ],
       "status": "released",
       "sources": [
-        "Creality CFS product documentation: https://www.creality.com/"
+        "Creality CFS product documentation: https://www.creality.com/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Sealed 4-slot multi-material system with desiccant, temp/humidity display, and RFID; no active heater."
+      "note": "Sealed 4-slot multi-material system with desiccant, temp/humidity display, and RFID; no active heater.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "exhaust": "none"
     },
     {
       "id": "creality-cfs-2",
       "maker": "Creality",
       "model": "CFS 2",
-      "aliases": ["Creality CFS 2", "CFS2"],
+      "aliases": [
+        "Creality CFS 2",
+        "CFS2"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 40, "max": 85 },
+      "dry_temps_c": {
+        "min": 40,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
       "zones": [
-        { "id": "zone-1", "name": "Left chamber", "slots": [1, 2] },
-        { "id": "zone-2", "name": "Right chamber", "slots": [3, 4] }
+        {
+          "id": "zone-1",
+          "name": "Left chamber",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "zone-2",
+          "name": "Right chamber",
+          "slots": [
+            3,
+            4
+          ]
+        }
       ],
-      "printers": ["Creality K2"],
+      "printers": [
+        "Creality K2"
+      ],
       "status": "released",
       "sources": [
         "Unconfirmed maker page — from user table (confirm on Creality product page)"
@@ -162,17 +287,31 @@
       "id": "qidi-box",
       "maker": "QIDI",
       "model": "QIDI Box",
-      "aliases": ["Qidi Box", "QIDI Multi-Color Box"],
+      "aliases": [
+        "Qidi Box",
+        "QIDI Multi-Color Box"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 65 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 65
+      },
       "feed_ports": "ptfe",
       "rfid": true,
       "chainable": 4,
-      "printers": ["QIDI Plus4", "QIDI Plus5", "QIDI Q2", "QIDI Q2C", "QIDI Max4"],
+      "printers": [
+        "QIDI Plus4",
+        "QIDI Plus5",
+        "QIDI Q2",
+        "QIDI Q2C",
+        "QIDI Max4"
+      ],
       "feeder_limits_id": "qidi-box",
-      "refuses_spool_kinds": ["cardboard"],
+      "refuses_spool_kinds": [
+        "cardboard"
+      ],
       "variant_per_printer": true,
       "status": "released",
       "sources": [
@@ -184,13 +323,21 @@
       "id": "phrozen-chroma-kit",
       "maker": "Phrozen",
       "model": "Chroma Kit",
-      "aliases": ["Phrozen Chroma Kit", "Chroma"],
+      "aliases": [
+        "Phrozen Chroma Kit",
+        "Chroma"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 40, "max": 70 },
+      "dry_temps_c": {
+        "min": 40,
+        "max": 70
+      },
       "feed_ports": "ptfe",
-      "printers": ["Phrozen ARCO"],
+      "printers": [
+        "Phrozen ARCO"
+      ],
       "status": "released",
       "sources": [
         "Unconfirmed maker page — from user table (confirm on Phrozen product page)"
@@ -201,14 +348,24 @@
       "id": "btt-vivid",
       "maker": "BIGTREETECH",
       "model": "ViViD",
-      "aliases": ["BTT ViViD", "BIGTREETECH ViViD"],
+      "aliases": [
+        "BTT ViViD",
+        "BIGTREETECH ViViD"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 40, "max": 65 },
+      "dry_temps_c": {
+        "min": 40,
+        "max": 65
+      },
       "feed_ports": "ptfe",
       "rfid": true,
-      "printers": ["Klipper", "Voron", "Rat Rig"],
+      "printers": [
+        "Klipper",
+        "Voron",
+        "Rat Rig"
+      ],
       "status": "released",
       "sources": [
         "Unconfirmed maker page — from user table (confirm on BIGTREETECH product page)"
@@ -219,12 +376,21 @@
       "id": "prusa-mmu3",
       "maker": "Prusa",
       "model": "MMU3",
-      "aliases": ["Prusa MMU3", "Multi Material Upgrade 3"],
+      "aliases": [
+        "Prusa MMU3",
+        "Multi Material Upgrade 3"
+      ],
       "type": "feed_unit",
       "slots": 5,
       "powered": true,
       "feed_ports": "ptfe",
-      "printers": ["Prusa MK4", "Prusa MK4S", "Prusa CORE One", "Prusa MK3.9", "Prusa MK3.5"],
+      "printers": [
+        "Prusa MK4",
+        "Prusa MK4S",
+        "Prusa CORE One",
+        "Prusa MK3.9",
+        "Prusa MK3.5"
+      ],
       "status": "released",
       "sources": [
         "Prusa Research: https://www.prusa3d.com/"
@@ -235,12 +401,17 @@
       "id": "flashforge-ifs",
       "maker": "Flashforge",
       "model": "IFS",
-      "aliases": ["Flashforge IFS", "Intelligent Filament System"],
+      "aliases": [
+        "Flashforge IFS",
+        "Intelligent Filament System"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
       "feed_ports": "ptfe",
-      "printers": ["Flashforge AD5X"],
+      "printers": [
+        "Flashforge AD5X"
+      ],
       "status": "released",
       "sources": [
         "Flashforge: https://www.flashforge.com/"
@@ -251,13 +422,20 @@
       "id": "coprint-chromaset",
       "maker": "Co Print",
       "model": "ChromaSet / KCM Set",
-      "aliases": ["ChromaSet", "KCM Set", "Co Print"],
+      "aliases": [
+        "ChromaSet",
+        "KCM Set",
+        "Co Print"
+      ],
       "type": "feed_unit",
       "slots": 4,
       "powered": true,
       "feed_ports": "ptfe",
       "chainable": 5,
-      "printers": ["Klipper", "Marlin"],
+      "printers": [
+        "Klipper",
+        "Marlin"
+      ],
       "status": "released",
       "sources": [
         "Co Print: https://coprint3d.com/"
@@ -268,12 +446,18 @@
       "id": "infimech-mx-pro-feeder",
       "maker": "InfiMech",
       "model": "MX Pro Automated Filament Feeder",
-      "aliases": ["MX Pro Feeder", "InfiMech Feeder", "MX Pro 8-color feeder"],
+      "aliases": [
+        "MX Pro Feeder",
+        "InfiMech Feeder",
+        "MX Pro 8-color feeder"
+      ],
       "type": "feed_unit",
       "slots": 8,
       "powered": true,
       "feed_ports": "ptfe",
-      "printers": ["InfiMech MX Pro"],
+      "printers": [
+        "InfiMech MX Pro"
+      ],
       "feeder_limits_id": "infimech-mx-pro-feeder",
       "max_spool_kg": 1,
       "neutral_storage": true,
@@ -287,101 +471,221 @@
       "id": "sunlu-ams-lite-heater",
       "maker": "Sunlu",
       "model": "AMS Lite Heater",
-      "aliases": ["Sunlu AMS Heater", "Sunlu AMS Lite Enclosure"],
+      "aliases": [
+        "Sunlu AMS Heater",
+        "Sunlu AMS Lite Enclosure"
+      ],
       "type": "add_on",
       "upgrades": "bambu-ams-lite",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 70 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
       "feed_ports": "ptfe",
-      "printers": ["Bambu Lab A1", "Bambu Lab A1 mini"],
+      "printers": [
+        "Bambu Lab A1",
+        "Bambu Lab A1 mini"
+      ],
       "status": "preorder",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Heated enclosure add-on for Bambu AMS Lite up to 70 °C with auto vent and humidity-triggered heating."
+      "note": "Heated enclosure add-on for Bambu AMS Lite up to 70 °C with auto vent and humidity-triggered heating.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 370,
+      "exhaust": "manual"
     },
     {
       "id": "eibos-series-x-tetras",
       "maker": "Eibos",
       "model": "Series X Tetras",
-      "aliases": ["Eibos Tetras", "Tetras AMS Heater"],
+      "aliases": [
+        "Eibos Tetras",
+        "Tetras AMS Heater"
+      ],
       "type": "add_on",
       "upgrades": "bambu-ams",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 20, "max": 65 },
+      "dry_temps_c": {
+        "min": 20,
+        "max": 65
+      },
       "feed_ports": "ptfe",
-      "printers": ["Bambu Lab"],
+      "printers": [
+        "Bambu Lab"
+      ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Own-power 20–65 °C per-chamber heater add-on for Bambu AMS (AMS 1, and AMS 2 Pro with adapter) with humidity restart."
+      "note": "Own-power 20–65 °C per-chamber heater add-on for Bambu AMS (AMS 1, and AMS 2 Pro with adapter) with humidity restart.",
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 240,
+      "exhaust": "auto_vent",
+      "zones": [
+        {
+          "id": "slot-1",
+          "name": "Chamber 1",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "id": "slot-2",
+          "name": "Chamber 2",
+          "slots": [
+            2
+          ]
+        },
+        {
+          "id": "slot-3",
+          "name": "Chamber 3",
+          "slots": [
+            3
+          ]
+        },
+        {
+          "id": "slot-4",
+          "name": "Chamber 4",
+          "slots": [
+            4
+          ]
+        }
+      ]
     },
     {
       "id": "sovol-sh01",
       "maker": "Sovol",
       "model": "SH01",
-      "aliases": ["Sovol SH01", "SH01"],
+      "aliases": [
+        "Sovol SH01",
+        "SH01"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": [40, 45, 50],
+      "dry_temps_c": [
+        40,
+        45,
+        50
+      ],
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
         "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
         "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
-        "Hardware owner confirmation (Ryan, 2026-12-22: 2 slots, feeder spigots, 40/45/50 °C steps)"
+        "Hardware owner confirmation (Ryan, 2026-12-22: 2 slots, feeder spigots, 40/45/50 °C steps)",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "2-spool dryer with 4 feeder outlet holes and temp/humidity display. Active drying steps are 40, 45, and 50 °C (suitable for PLA drying; store-and-feed only for higher-temp materials like PETG/ABS)."
+      "note": "2-spool dryer with 4 feeder outlet holes and temp/humidity display. Active drying steps are 40, 45, and 50 °C (suitable for PLA drying; store-and-feed only for higher-temp materials like PETG/ABS).",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 48,
+      "exhaust": "passive"
     },
     {
       "id": "sovol-sh02",
       "maker": "Sovol",
       "model": "SH02",
-      "aliases": ["Sovol SH02", "SH02"],
+      "aliases": [
+        "Sovol SH02",
+        "SH02"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": { "min": 40, "max": 70 },
+      "dry_temps_c": {
+        "min": 40,
+        "max": 70
+      },
       "feed_ports": "ptfe",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "2-spool dryer (40–70 °C) with 9 presets and triple seal."
+      "note": "2-spool dryer (40–70 °C) with 9 presets and triple seal.",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 150,
+      "exhaust": "none"
     },
     {
       "id": "sovol-sh03",
       "maker": "Sovol",
       "model": "SH03",
-      "aliases": ["Sovol SH03", "SH03"],
+      "aliases": [
+        "Sovol SH03",
+        "SH03"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 85 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "zones": [
-        { "id": "chamber-1", "name": "Chamber 1", "slots": [1, 2] },
-        { "id": "chamber-2", "name": "Chamber 2", "slots": [3, 4] }
+        {
+          "id": "chamber-1",
+          "name": "Chamber 1",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "chamber-2",
+          "name": "Chamber 2",
+          "slots": [
+            3,
+            4
+          ]
+        }
       ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "4-spool dryer (45–85 °C) with 2 independent chambers, humidity monitor, and 10 presets."
+      "note": "4-spool dryer (45–85 °C) with 2 independent chambers, humidity monitor, and 10 presets.",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 400,
+      "exhaust": "auto_vent"
     },
     {
       "id": "sovol-sh04",
       "maker": "Sovol",
       "model": "SH04",
-      "aliases": ["Sovol SH04", "SH04"],
+      "aliases": [
+        "Sovol SH04",
+        "SH04"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": [50],
+      "dry_temps_c": [
+        50
+      ],
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
@@ -393,76 +697,145 @@
       "id": "sunlu-filadryer-s2",
       "maker": "Sunlu",
       "model": "FilaDryer S2",
-      "aliases": ["Sunlu S2", "FilaDryer S2"],
+      "aliases": [
+        "Sunlu S2",
+        "FilaDryer S2"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 70 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool dryer (35–70 °C) with presets; supports 1.75/2.85/3 mm filament."
+      "note": "Single-spool dryer (35–70 °C) with presets; supports 1.75/2.85/3 mm filament.",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 85
+      },
+      "power_w": 48,
+      "exhaust": "none"
     },
     {
       "id": "sunlu-filadryer-s4",
       "maker": "Sunlu",
       "model": "FilaDryer S4",
-      "aliases": ["Sunlu S4", "FilaDryer S4"],
+      "aliases": [
+        "Sunlu S4",
+        "FilaDryer S4"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 70 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
       "feed_ports": "ptfe",
       "status": "released",
       "sources": [
-        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "4-spool heated dryer with PTFE feed outlets."
+      "note": "4-spool heated dryer with PTFE feed outlets.",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 350,
+      "exhaust": "none"
     },
     {
       "id": "sunlu-filadryer-s4-pro",
       "maker": "Sunlu",
       "model": "FilaDryer S4 Pro",
-      "aliases": ["Sunlu S4 Pro", "FilaDryer S4 Pro"],
+      "aliases": [
+        "Sunlu S4 Pro",
+        "FilaDryer S4 Pro"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 85 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "zones": [
-        { "id": "zone-1", "name": "Zone 1", "slots": [1, 2] },
-        { "id": "zone-2", "name": "Zone 2", "slots": [3, 4] }
+        {
+          "id": "zone-1",
+          "name": "Zone 1",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "zone-2",
+          "name": "Zone 2",
+          "slots": [
+            3,
+            4
+          ]
+        }
       ],
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "4-spool dryer up to 85 °C with 2 independent heating zones."
+      "note": "4-spool dryer up to 85 °C with 2 independent heating zones.",
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 380,
+      "exhaust": "none"
     },
     {
       "id": "sunlu-filadryer-e2",
       "maker": "Sunlu",
       "model": "FilaDryer E2",
-      "aliases": ["Sunlu E2", "FilaDryer E2"],
+      "aliases": [
+        "Sunlu E2",
+        "FilaDryer E2"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 110 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 110
+      },
       "feed_ports": "ptfe",
       "max_spool_kg": 3,
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "2-spool (or one 3 kg spool) high-temp dryer up to 110 °C capable of annealing."
+      "note": "2-spool (or one 3 kg spool) high-temp dryer up to 110 °C capable of annealing.",
+      "max_spool_mm": {
+        "dia": 250,
+        "width": 153
+      },
+      "power_w": 500,
+      "exhaust": "none"
     },
     {
       "id": "sunlu-filadryer-sp2",
       "maker": "Sunlu",
       "model": "FilaDryer SP2",
-      "aliases": ["Sunlu SP2", "FilaDryer SP2"],
+      "aliases": [
+        "Sunlu SP2",
+        "FilaDryer SP2"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
@@ -471,15 +844,29 @@
       "neutral_storage": true,
       "status": "released",
       "sources": [
-        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Modular heated dryer with airtight storage boxes (2 × 1 kg or 1 × 2–3 kg) and extra desiccant space. Exact max temperature unconfirmed."
+      "note": "Modular heated dryer with airtight storage boxes (2 × 1 kg or 1 × 2–3 kg) and extra desiccant space. Exact max temperature unconfirmed.",
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 250,
+        "width": 150
+      },
+      "power_w": 120,
+      "exhaust": "none"
     },
     {
       "id": "sunlu-filadc-i10",
       "maker": "Sunlu",
       "model": "FilaDC i10",
-      "aliases": ["Sunlu Inslogic FilaDC i10", "FilaDC i10"],
+      "aliases": [
+        "Sunlu Inslogic FilaDC i10",
+        "FilaDC i10"
+      ],
       "type": "dehumidifier_cabinet",
       "powered": true,
       "feed_ports": "none",
@@ -493,60 +880,116 @@
       "id": "creality-space-pi",
       "maker": "Creality",
       "model": "Space Pi",
-      "aliases": ["Creality Space Pi", "Space Pi 1"],
+      "aliases": [
+        "Creality Space Pi",
+        "Space Pi 1"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 70 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 70
+      },
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool dryer up to 70 °C."
+      "note": "Single-spool dryer up to 70 °C.",
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 79
+      },
+      "power_w": 145,
+      "exhaust": "none"
     },
     {
       "id": "creality-space-pi-plus",
       "maker": "Creality",
       "model": "Space Pi Plus",
-      "aliases": ["Creality Space Pi Plus", "Space Pi V2 Plus", "Space Pi 2"],
+      "aliases": [
+        "Creality Space Pi Plus",
+        "Space Pi 2"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 70 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 70
+      },
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "2-spool dryer up to 70 °C with 12 presets."
+      "note": "2-spool dryer up to 70 °C with 12 presets.",
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 79
+      },
+      "power_w": 160,
+      "exhaust": "none"
     },
     {
       "id": "creality-space-pi-x4",
       "maker": "Creality",
       "model": "Space Pi X4",
-      "aliases": ["Creality Space Pi X4", "Space Pi X4"],
+      "aliases": [
+        "Creality Space Pi X4",
+        "Space Pi X4"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 45, "max": 85 },
+      "dry_temps_c": {
+        "min": 45,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "zones": [
-        { "id": "chamber-1", "name": "Left chamber", "slots": [1, 2] },
-        { "id": "chamber-2", "name": "Right chamber", "slots": [3, 4] }
+        {
+          "id": "chamber-1",
+          "name": "Left chamber",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "chamber-2",
+          "name": "Right chamber",
+          "slots": [
+            3,
+            4
+          ]
+        }
       ],
       "status": "released",
       "sources": [
         "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
-        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "4-spool dryer up to 85 °C with 2 independent airtight chambers and PTFE feed outlets."
+      "note": "4-spool dryer up to 85 °C with 2 independent airtight chambers and PTFE feed outlets.",
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 75
+      },
+      "power_w": 400,
+      "exhaust": "auto_vent"
     },
     {
       "id": "polymaker-polydryer",
       "maker": "Polymaker",
       "model": "PolyDryer",
-      "aliases": ["Polymaker PolyDryer", "PolyDryer Box"],
+      "aliases": [
+        "Polymaker PolyDryer",
+        "PolyDryer Box"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
@@ -554,15 +997,28 @@
       "neutral_storage": true,
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Heated dock (3 power levels, no set °C target) plus removable sealed desiccant dry box."
+      "note": "Heated dock (3 power levels, no set °C target) plus removable sealed desiccant dry box.",
+      "dry_temps_c": {
+        "min": 40,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 78
+      },
+      "power_w": 68,
+      "exhaust": "none"
     },
     {
       "id": "polymaker-polydryer-box-xl",
       "maker": "Polymaker",
       "model": "PolyDryer Box XL",
-      "aliases": ["PolyDryer XL"],
+      "aliases": [
+        "PolyDryer XL"
+      ],
       "type": "feeder_box",
       "slots": 1,
       "powered": false,
@@ -578,47 +1034,94 @@
       "id": "esun-ebox-lite",
       "maker": "eSun",
       "model": "eBox Lite",
-      "aliases": ["eSun eBox Lite", "eBOX Lite"],
+      "aliases": [
+        "eSun eBox Lite",
+        "eBOX Lite"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": [40, 50, 55],
+      "dry_temps_c": [
+        40,
+        50,
+        55
+      ],
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool dryer with ~40/50/55 °C steps."
+      "note": "Single-spool dryer with ~40/50/55 °C steps.",
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 73
+      },
+      "power_w": 48,
+      "exhaust": "none"
     },
     {
       "id": "esun-ebox-pro",
       "maker": "eSun",
       "model": "eBox Pro",
-      "aliases": ["eSun eBox Pro", "eBOX Pro"],
+      "aliases": [
+        "eSun eBox Pro",
+        "eBOX Pro"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 40, "max": 70 },
+      "dry_temps_c": {
+        "min": 40,
+        "max": 70
+      },
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool dryer up to 70 °C with humidity display and timer up to 99 h."
+      "note": "Single-spool dryer up to 70 °C with humidity display and timer up to 99 h.",
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 75
+      },
+      "power_w": 48,
+      "exhaust": "none"
     },
     {
       "id": "chitu-filapartner-e1",
       "maker": "Chitu",
       "model": "FilaPartner E1",
-      "aliases": ["Chitu E1", "FilaPartner E1"],
+      "aliases": [
+        "Chitu E1",
+        "FilaPartner E1"
+      ],
       "type": "dryer",
       "slots": 4,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 70 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
       "feed_ports": "ptfe",
       "zones": [
-        { "id": "chamber-1", "name": "Chamber 1", "slots": [1, 2] },
-        { "id": "chamber-2", "name": "Chamber 2", "slots": [3, 4] }
+        {
+          "id": "chamber-1",
+          "name": "Chamber 1",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "chamber-2",
+          "name": "Chamber 2",
+          "slots": [
+            3,
+            4
+          ]
+        }
       ],
       "status": "released",
       "sources": [
@@ -630,11 +1133,20 @@
       "id": "printdry-pro-4",
       "maker": "PrintDry",
       "model": "Pro 4",
-      "aliases": ["PrintDry Pro 4"],
+      "aliases": [
+        "PrintDry Pro 4"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": [35, 45, 55, 65, 75, 85],
+      "dry_temps_c": [
+        35,
+        45,
+        55,
+        65,
+        75,
+        85
+      ],
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
@@ -646,75 +1158,131 @@
       "id": "eibos-easydry",
       "maker": "Eibos",
       "model": "EasyDry",
-      "aliases": ["Eibos EasyDry"],
+      "aliases": [
+        "Eibos EasyDry"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 65 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 65
+      },
       "feed_ports": "spigot",
       "status": "released",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Single-spool dryer up to 65 °C with desiccant compartments."
+      "note": "Single-spool dryer up to 65 °C with desiccant compartments.",
+      "max_spool_mm": {
+        "dia": 217,
+        "width": 80
+      },
+      "power_w": 45,
+      "exhaust": "none"
     },
     {
       "id": "eibos-polyphemus",
       "maker": "Eibos",
       "model": "Polyphemus",
-      "aliases": ["Eibos Polyphemus"],
+      "aliases": [
+        "Eibos Polyphemus"
+      ],
       "type": "dryer",
       "slots": 2,
       "powered": true,
-      "dry_temps_c": { "min": 30, "max": 70 },
+      "dry_temps_c": {
+        "min": 30,
+        "max": 70
+      },
       "feed_ports": "spigot",
       "max_spool_kg": 3,
       "status": "released",
       "sources": [
         "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
-        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "2 × 1 kg or 1 × 3 kg dryer with motorized spool rotation and 8 outlets (30–70 °C and 30–80 °C versions exist)."
+      "note": "2 × 1 kg or 1 × 3 kg dryer with motorized spool rotation and 8 outlets (30–70 °C and 30–80 °C versions exist).",
+      "max_spool_mm": {
+        "dia": 215,
+        "width": 72
+      },
+      "power_w": 130,
+      "exhaust": "manual"
     },
     {
       "id": "elegoo-h1-ht",
       "maker": "Elegoo",
       "model": "H1 HT",
-      "aliases": ["Elegoo H1", "Elegoo H1 HT"],
+      "aliases": [
+        "Elegoo H1",
+        "Elegoo H1 HT"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
-      "dry_temps_c": { "min": 35, "max": 85 },
+      "dry_temps_c": {
+        "min": 35,
+        "max": 85
+      },
       "feed_ports": "ptfe",
       "bypass_outlet": true,
       "status": "preorder",
       "sources": [
-        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "High-temp single-spool dryer up to 85 °C with 11 presets and bypass outlet for TPU/CF."
+      "note": "High-temp single-spool dryer up to 85 °C with 11 presets and bypass outlet for TPU/CF.",
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 78
+      },
+      "power_w": 150,
+      "exhaust": "auto_vent"
     },
     {
       "id": "snapmaker-snapdryer",
       "maker": "Snapmaker",
       "model": "SnapDryer",
-      "aliases": ["SnapDryer", "Snapmaker Dryer"],
+      "aliases": [
+        "SnapDryer",
+        "Snapmaker Dryer"
+      ],
       "type": "dryer",
       "slots": 1,
       "powered": true,
       "feed_ports": "ptfe",
-      "printers": ["Snapmaker U1"],
+      "printers": [
+        "Snapmaker U1"
+      ],
       "neutral_storage": true,
       "status": "released",
       "sources": [
-        "Snapmaker (bare facts): https://www.snapmaker.com/"
+        "Snapmaker (bare facts): https://www.snapmaker.com/",
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
       ],
-      "note": "Heated dock with sealed dry boxes that feed Snapmaker U1 or other printers directly."
+      "note": "Heated dock with sealed dry boxes that feed Snapmaker U1 or other printers directly.",
+      "dry_temps_c": {
+        "min": 40,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 78
+      },
+      "power_w": 68,
+      "exhaust": "none"
     },
     {
       "id": "repkord-repbox",
       "maker": "Repkord",
       "model": "RepBox",
-      "aliases": ["RepBox", "Repkord RepBox"],
+      "aliases": [
+        "RepBox",
+        "Repkord RepBox"
+      ],
       "type": "storage_rack",
       "slots": 6,
       "powered": false,
@@ -729,7 +1297,11 @@
       "id": "generic-cereal-feeder-box",
       "maker": "Generic",
       "model": "Cereal-box PTFE feeder",
-      "aliases": ["Cereal box", "Dry box feeder", "PTFE dry box"],
+      "aliases": [
+        "Cereal box",
+        "Dry box feeder",
+        "PTFE dry box"
+      ],
       "type": "feeder_box",
       "slots": 1,
       "powered": false,
@@ -744,7 +1316,10 @@
       "id": "generic-vacuum-bag",
       "maker": "Generic",
       "model": "Vacuum storage bag",
-      "aliases": ["Vacuum bag", "Sealed bag"],
+      "aliases": [
+        "Vacuum bag",
+        "Sealed bag"
+      ],
       "type": "vacuum_bag",
       "slots": 1,
       "powered": false,
@@ -754,6 +1329,592 @@
         "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
       ],
       "note": "Passive single-spool vacuum bag with desiccant."
+    },
+    {
+      "id": "bambu-ams-3h",
+      "maker": "Bambu Lab",
+      "model": "AMS 3H",
+      "aliases": [
+        "Bambu AMS 3H",
+        "AMS 3H 9-Slot"
+      ],
+      "type": "feed_unit",
+      "slots": 9,
+      "heated_slots": [
+        1,
+        2
+      ],
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 85
+      },
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 200,
+      "exhaust": "auto_vent",
+      "feed_ports": "ptfe",
+      "bypass_outlet": true,
+      "printers": [
+        "Bambu Lab H3C"
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "9-slot toolchanger hub with 2 heated drying slots (up to 85 °C) and 7 sealed storage slots."
+    },
+    {
+      "id": "bambu-ams-3p",
+      "maker": "Bambu Lab",
+      "model": "AMS 3P",
+      "aliases": [
+        "Bambu AMS 3P",
+        "AMS 3P"
+      ],
+      "type": "feed_unit",
+      "slots": 7,
+      "powered": true,
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 65,
+      "exhaust": "none",
+      "feed_ports": "ptfe",
+      "bypass_outlet": true,
+      "printers": [
+        "Bambu Lab P3C"
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "7-slot toolchanger hub; unheated stock. Supports the optional 2-slot dryer add-on over slots 2 and 4."
+    },
+    {
+      "id": "bambu-ams-3p-dryer-addon",
+      "maker": "Bambu Lab",
+      "model": "AMS 3P Dryer Add-On",
+      "aliases": [
+        "AMS 3P Filament Dryer Add-On",
+        "AMS 3P dryer"
+      ],
+      "type": "add_on",
+      "upgrades": "bambu-ams-3p",
+      "slots": 7,
+      "heated_slots": [
+        2,
+        4
+      ],
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 75
+      },
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "exhaust": "auto_vent",
+      "feed_ports": "ptfe",
+      "printers": [
+        "Bambu Lab P3C"
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Optional dryer module for AMS 3P that heats slots 2 and 4 up to 75 °C while printing."
+    },
+    {
+      "id": "eibos-series-x-dyas",
+      "maker": "Eibos",
+      "model": "Series X Dyas",
+      "aliases": [
+        "Eibos Dyas",
+        "Series X: Dyas"
+      ],
+      "type": "add_on",
+      "upgrades": "bambu-ams",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 20,
+        "max": 65
+      },
+      "max_spool_mm": {
+        "dia": 202,
+        "width": 68
+      },
+      "power_w": 120,
+      "exhaust": "auto_vent",
+      "feed_ports": "ptfe",
+      "zones": [
+        {
+          "id": "zone-1",
+          "name": "Left chamber",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "zone-2",
+          "name": "Right chamber",
+          "slots": [
+            3,
+            4
+          ]
+        }
+      ],
+      "printers": [
+        "Bambu Lab X1",
+        "Bambu Lab P1"
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Heater lid upgrade for Bambu AMS 1 with two independent 2-spool zones up to 65 °C and auto vents."
+    },
+    {
+      "id": "sunlu-filadryer-s1-plus",
+      "maker": "Sunlu",
+      "model": "FilaDryer S1 Plus",
+      "aliases": [
+        "Sunlu S1 Plus",
+        "FilaDryer S1+"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 55
+      },
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 85
+      },
+      "power_w": 48,
+      "exhaust": "none",
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Single-spool entry dryer up to 55 °C with internal fan and 24 h timer."
+    },
+    {
+      "id": "geeetech-d1",
+      "maker": "Geeetech",
+      "model": "D1",
+      "aliases": [
+        "Geeetech D1"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 40,
+        "max": 90
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 75
+      },
+      "power_w": 150,
+      "exhaust": "auto_vent",
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Single-spool high-temp dryer up to 90 °C with active dehumidification and 24 h timer."
+    },
+    {
+      "id": "gratkit-firefly",
+      "maker": "GratKit",
+      "model": "Firefly",
+      "aliases": [
+        "GratKit Firefly"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 73
+      },
+      "power_w": 48,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Compact single-spool dryer up to 70 °C with preset timer cycles up to 12 h."
+    },
+    {
+      "id": "eryone-snail-m1-m2",
+      "maker": "Eryone",
+      "model": "Snail M1 / M2",
+      "aliases": [
+        "Eryone Snail",
+        "Snail M1",
+        "Snail M2"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 70
+      },
+      "power_w": 48,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Slim single-spool dryer up to ~65–70 °C with 4 h repeatable cycle; M2 adds built-in scale/hygrometer."
+    },
+    {
+      "id": "creality-filament-dry-box-2-0",
+      "maker": "Creality",
+      "model": "Filament Dry Box 2.0",
+      "aliases": [
+        "Creality Dry Box 2.0",
+        "DB-02",
+        "Creality DB-02"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 65
+      },
+      "power_w": 145,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "discontinued",
+      "successor": "creality-space-pi-se",
+      "sources": [
+        "Creality store product page: https://store.creality.com/products/creality-filament-dry-box-2-0"
+      ],
+      "note": "Model DB-02. Single-spool dryer, 45–65 °C (±5 °C), 0–24 h timer, 145 W, fan, humidity display, 1.75/2.85/3.0 mm. Discontinued in favor of Space Pi SE."
+    },
+    {
+      "id": "creality-space-pi-se",
+      "maker": "Creality",
+      "model": "Space Pi SE",
+      "aliases": [
+        "Creality Space Pi SE",
+        "Space Pi SE"
+      ],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 65
+      },
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Creality store product page: https://store.creality.com/products/creality-filament-dry-box-2-0"
+      ],
+      "note": "Single-spool dryer, 45–65 °C with PTC heater, fan, knob control, and feed-while-printing outlet. Successor to Filament Dry Box 2.0."
+    },
+    {
+      "id": "creality-space-pi-v2-plus",
+      "maker": "Creality",
+      "model": "Space Pi V2 Plus",
+      "aliases": [
+        "Creality Space Pi V2 Plus",
+        "Space Pi 2 Plus"
+      ],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 75
+      },
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 79
+      },
+      "power_w": 160,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Shared 2-spool dryer up to 75 °C with PTC circulation and 0–48 h timer."
+    },
+    {
+      "id": "creality-space-pi-x4l",
+      "maker": "Creality",
+      "model": "Space Pi X4L",
+      "aliases": [
+        "Creality Space Pi X4L",
+        "Space Pi X4L"
+      ],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 45,
+        "max": 75
+      },
+      "max_spool_mm": {
+        "dia": 200,
+        "width": 75
+      },
+      "power_w": 340,
+      "exhaust": "none",
+      "feed_ports": "ptfe",
+      "zones": [
+        {
+          "id": "chamber-1",
+          "name": "Left chamber",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "chamber-2",
+          "name": "Right chamber",
+          "slots": [
+            3,
+            4
+          ]
+        }
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Dual-zone 4-spool dryer up to 75 °C (lower-temp variant of the Space Pi X4)."
+    },
+    {
+      "id": "eibos-cyclopes",
+      "maker": "Eibos",
+      "model": "Cyclopes",
+      "aliases": [
+        "Eibos Cyclopes"
+      ],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
+      "max_spool_kg": 3,
+      "max_spool_mm": {
+        "dia": 250,
+        "width": 153
+      },
+      "power_w": 100,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "2 × 1 kg or 1 × 3 kg dryer up to 70 °C with fan circulation and hygrometer; supports 1.75/2.85/3.0 mm."
+    },
+    {
+      "id": "fixdry-nt1",
+      "maker": "FIXDRY",
+      "model": "NT1",
+      "aliases": [
+        "FIXDRY NT1"
+      ],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 20,
+        "max": 70
+      },
+      "max_spool_kg": 3,
+      "max_spool_mm": {
+        "dia": 250,
+        "width": 150
+      },
+      "power_w": 110,
+      "exhaust": "passive",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "2 × 1 kg or 1 × 3 kg dryer (20–70 °C) with 1 °C / 1-min timer control and top exhaust holes."
+    },
+    {
+      "id": "fixdry-nt2",
+      "maker": "FIXDRY",
+      "model": "NT2",
+      "aliases": [
+        "FIXDRY NT2"
+      ],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 70
+      },
+      "max_spool_mm": {
+        "dia": 210,
+        "width": 70
+      },
+      "power_w": 110,
+      "exhaust": "none",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "2-spool dryer up to 70 °C with touchscreen display and power-off memory."
+    },
+    {
+      "id": "printdry-pro-3",
+      "maker": "PrintDry",
+      "model": "PRO 3",
+      "aliases": [
+        "PrintDry Pro 3"
+      ],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 85
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 80
+      },
+      "power_w": 300,
+      "exhaust": "passive",
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Modular 2-spool dryer (35–85 °C, 6 presets) expandable for 4 spools or 5 kg rolls."
+    },
+    {
+      "id": "flashforge-vds",
+      "maker": "Flashforge",
+      "model": "VDS",
+      "aliases": [
+        "Flashforge VDS"
+      ],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 85
+      },
+      "max_spool_mm": {
+        "dia": 205,
+        "width": 72
+      },
+      "power_w": 500,
+      "exhaust": "auto_vent",
+      "feed_ports": "ptfe",
+      "zones": [
+        {
+          "id": "chamber-1",
+          "name": "Left chamber",
+          "slots": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "chamber-2",
+          "name": "Right chamber",
+          "slots": [
+            3,
+            4
+          ]
+        }
+      ],
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Dual-zone 4-spool dryer up to 85 °C with independent L/R temp control and reusable desiccant."
+    },
+    {
+      "id": "thought3d-drywise",
+      "maker": "Thought3D",
+      "model": "Drywise Inline Filament Dryer",
+      "aliases": [
+        "Thought3D Drywise",
+        "Drywise"
+      ],
+      "type": "inline_dryer",
+      "powered": true,
+      "exhaust": "passive",
+      "feed_ports": "ptfe",
+      "power_w": 240,
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "Inline thermal-desiccant dryer that conditions filament on the way to the extruder (external spool mount)."
+    },
+    {
+      "id": "printdry-drying-cabinet",
+      "maker": "PrintDry",
+      "model": "Commercial Filament Drying Cabinet",
+      "aliases": [
+        "PrintDry DryBox Cabinet",
+        "PrintDry Commercial Cabinet"
+      ],
+      "type": "drying_cabinet",
+      "slots": 12,
+      "powered": true,
+      "dry_temps_c": {
+        "min": 35,
+        "max": 85
+      },
+      "max_spool_mm": {
+        "dia": 300,
+        "width": 150
+      },
+      "power_w": 800,
+      "exhaust": "auto_vent",
+      "feed_ports": "none",
+      "status": "released",
+      "sources": [
+        "Ryan's dryer sheet v4, 2026-12-22 (compiled; confirm on maker page)"
+      ],
+      "note": "High-capacity batch drying cabinet for 10–12 × 1 kg spools or large rolls (35–85 °C; higher on Pro variants)."
     }
   ]
 }

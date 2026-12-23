@@ -8,14 +8,17 @@ import { THEMES, useAppearance, useNavPrefs, type Mode } from "../theme";
 import { useEffect, useState } from "react";
 import HerePicker from "../components/HerePicker";
 import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
-import { inHub, onComputer } from "../api";
+import { api, bridgePrinter, inHub, onComputer, wallLink } from "../api";
+import { DOCK_QUERY } from "../dock";
+import { canShowDonateUi, DONATE_URL } from "../donate";
 import { NetworkSettingsCard } from "../components/NetworkFinds";
 import HubSettings from "../components/HubSettings";
 import LogForwardingSettings from "../components/LogForwardingSettings";
+import NotificationSettings from "../components/NotificationSettings";
 import OsPermissions from "../components/OsPermissions";
 import SlicerSettings from "../components/SlicerSettings";
 import LibraryTab from "./Library";
-import type { Status } from "../types";
+import type { DonateStatus, Status } from "../types";
 import { allZones, deviceZone, setTimeZone, showWhen, timeZone } from "../time";
 import { readShowMonitor, writeShowMonitor } from "../homeMonitor.pure";
 
@@ -25,12 +28,13 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "computer" | "workflow" | "slicers" | "library" | "models" | "devices" | "connections" | "integrations" | "sensors" | "cameras";
+export type SettingsTab = "general" | "computer" | "workflow" | "notifications" | "slicers" | "library" | "models" | "devices" | "connections" | "integrations" | "sensors" | "cameras";
 
 const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
   { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
   { id: "computer", label: "This computer", scope: "computer", blurb: "What this computer's system lets SpoolBook do, and how to fix it." },
   { id: "workflow", label: "Workflow", scope: "both", blurb: "What this library keeps track of (weighing, labels, drying), and how this device behaves." },
+  { id: "notifications", label: "Notifications", scope: "both", blurb: "Push alerts to your phone (ntfy), webhooks, Pushover, and desktop notifications." },
   { id: "slicers", label: "Slicers", scope: "computer", blurb: "Where the slicers are on this computer." },
   { id: "library", label: "Library", scope: "library", blurb: "The library's name and folder, how you keep track, and where its filament data comes from." },
   { id: "models", label: "Models", scope: "both", blurb: "Where the Vault keeps your models on this computer, and the categories their folders follow." },
@@ -47,7 +51,7 @@ const TAB_KEY = "spoolbook.settingsTab";
 export default function SettingsPage(props: { tab?: string; onChanged: (s: Status) => Promise<void> }) {
   const ws = useWorkshop();
   // A phone or tablet only has its own settings: the rest is the computer's.
-  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
+  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" || t.id === "notifications" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
   const saved = (() => {
     try {
       return localStorage.getItem(TAB_KEY) ?? "";
@@ -91,6 +95,7 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
         {tab === "general" && <GeneralTab />}
         {tab === "computer" && <OsPermissions />}
         {tab === "workflow" && <WorkflowSettings />}
+        {tab === "notifications" && <NotificationSettings />}
         {tab === "slicers" && <SlicerSettings />}
         {tab === "library" && <LibraryTab onChanged={props.onChanged} />}
         {tab === "models" && <VaultSettings />}
@@ -216,7 +221,72 @@ function GeneralTab() {
             <div className="small muted" style={{ marginTop: 8 }}>Icon and artwork generated with ChatGPT for SpoolBook.</div>
           </div>
         </div>
+        <SupportSpoolBook />
     </>
+  );
+}
+
+/** Desktop-only Support SpoolBook row in Settings › About. */
+function SupportSpoolBook() {
+  const isPhone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
+  const [status, setStatus] = useState<DonateStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (inHub || wallLink || bridgePrinter || isPhone) return;
+    let alive = true;
+    api
+      .donateGet()
+      .then((s) => {
+        if (alive) setStatus(s);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [isPhone]);
+
+  const visible = canShowDonateUi({
+    desktop: !!status?.desktop,
+    inHub,
+    wallLink,
+    bridgePrinter,
+    isPhone,
+  });
+  if (!visible || !status) return null;
+
+  const toggleDonated = async (checked: boolean) => {
+    setBusy(true);
+    try {
+      const next = await api.donateSet({ donated: checked });
+      setStatus(next);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="about-card" style={{ marginTop: 12, alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+      <div style={{ flex: 1, minWidth: 200 }}>
+        <div><b>Support SpoolBook</b></div>
+        <div className="small muted" style={{ marginTop: 4 }}>
+          SpoolBook is free and open source. If it's useful to you, you can help keep it going.
+        </div>
+        <label className="check small" style={{ marginTop: 8 }}>
+          <input
+            type="checkbox"
+            checked={status.donated}
+            disabled={busy}
+            onChange={(e) => toggleDonated(e.target.checked)}
+          />{" "}
+          I've donated, stop asking
+        </label>
+        {status.donated && <div className="small muted" style={{ marginTop: 4 }}>Thank you!</div>}
+      </div>
+      <a className="btn primary" href={DONATE_URL} target="_blank" rel="noopener noreferrer">
+        Donate…
+      </a>
+    </div>
   );
 }
 

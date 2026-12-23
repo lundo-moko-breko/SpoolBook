@@ -1,9 +1,11 @@
 // Drying and enclosure advice by material: what to dry it at, what heat harms
-// it, and whether to keep an enclosed printer shut or let it breathe.
+// it, target storage humidity, and whether to keep an enclosed printer shut or
+// let it breathe.
 //
 // Generic values, in the middle of what filament makers publish in their data
-// sheets (Bambu Lab, Polymaker, Prusament, eSUN, Anycubic). A spool's own
-// catalog entry wins where it has drying figures.
+// sheets (Bambu Lab, Polymaker, Prusament, eSUN, Anycubic) and Ryan's dryer
+// sheet v4 (2026-12-22, compiled; confirm on maker page). A spool's own
+// catalog entry wins where it has drying figures or storage_rh_max.
 
 export interface MaterialCare {
   /** Shown in the picker. */
@@ -13,6 +15,8 @@ export interface MaterialCare {
   hours: number;
   /** Above this the spool softens, sticks to itself or warps (°C). */
   max_safe: number;
+  /** Target maximum relative humidity for storage (%). */
+  storage_rh_max?: number;
   /** Enclosed printers: "vent" = open the lid or door a bit, "closed" = keep it shut. */
   enclosure: "vent" | "closed" | "either";
   /** Chamber temperature worth warning about while it prints (°C). */
@@ -20,16 +24,19 @@ export interface MaterialCare {
 }
 
 const CARE: [RegExp, MaterialCare][] = [
-  [/^(PETG|PCTG|PET)[-\s]?(CF|GF)/, { label: "PETG-CF / GF", temp: 65, hours: 8, max_safe: 70, enclosure: "vent", max_chamber: 45 }],
-  [/^(PETG|PCTG|PET)/, { label: "PETG", temp: 60, hours: 6, max_safe: 70, enclosure: "vent", max_chamber: 45 }],
-  [/^PLA/, { label: "PLA", temp: 50, hours: 6, max_safe: 55, enclosure: "vent", max_chamber: 35 }],
-  [/^(TPU|TPE|TPC)/, { label: "TPU", temp: 50, hours: 6, max_safe: 60, enclosure: "vent", max_chamber: 40 }],
-  [/^(PVA|BVOH)/, { label: "PVA / BVOH", temp: 50, hours: 8, max_safe: 55, enclosure: "either", max_chamber: 45 }],
-  [/^HIPS/, { label: "HIPS", temp: 60, hours: 6, max_safe: 75, enclosure: "closed" }],
-  [/^ABS/, { label: "ABS", temp: 70, hours: 6, max_safe: 85, enclosure: "closed" }],
-  [/^ASA/, { label: "ASA", temp: 70, hours: 6, max_safe: 85, enclosure: "closed" }],
-  [/^PC/, { label: "PC", temp: 70, hours: 8, max_safe: 110, enclosure: "closed" }],
-  [/^(PA|PPA|NYLON)/, { label: "PA / Nylon", temp: 70, hours: 12, max_safe: 90, enclosure: "closed" }],
+  [/^(PA|PPA|PPS|PET)[-\s]?(CF|GF)/, { label: "CF / GF blends", temp: 85, hours: 12, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PETG|PCTG|PET)[-\s]?(CF|GF)/, { label: "PETG-CF / GF", temp: 65, hours: 8, max_safe: 70, storage_rh_max: 15, enclosure: "vent", max_chamber: 45 }],
+  [/^(PETG|PCTG|PET)/, { label: "PETG", temp: 60, hours: 6, max_safe: 70, storage_rh_max: 25, enclosure: "vent", max_chamber: 45 }],
+  [/^PLA/, { label: "PLA", temp: 50, hours: 6, max_safe: 55, storage_rh_max: 30, enclosure: "vent", max_chamber: 35 }],
+  [/^(TPU|TPE|TPC)/, { label: "TPU", temp: 50, hours: 6, max_safe: 60, storage_rh_max: 20, enclosure: "vent", max_chamber: 40 }],
+  [/^(PVA|BVOH)/, { label: "PVA / BVOH", temp: 50, hours: 8, max_safe: 55, storage_rh_max: 15, enclosure: "either", max_chamber: 45 }],
+  [/^PVB/, { label: "PVB", temp: 55, hours: 6, max_safe: 60, storage_rh_max: 25, enclosure: "vent", max_chamber: 40 }],
+  [/^HIPS/, { label: "HIPS", temp: 60, hours: 6, max_safe: 75, storage_rh_max: 25, enclosure: "closed" }],
+  [/^ABS/, { label: "ABS", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
+  [/^ASA/, { label: "ASA", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
+  [/^PC/, { label: "PC", temp: 70, hours: 8, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PA|PPA|NYLON)/, { label: "PA / Nylon", temp: 70, hours: 12, max_safe: 90, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PEEK|PEKK|PEI|ULTEM)/, { label: "PEEK / PEI", temp: 120, hours: 8, max_safe: 150, storage_rh_max: 10, enclosure: "closed" }],
 ];
 
 /** Everything in the picker, in a friendly order. */
@@ -40,23 +47,40 @@ export function careFor(material?: string): MaterialCare | undefined {
   return m ? CARE.find(([re]) => re.test(m))?.[1] : undefined;
 }
 
+/** Target maximum storage RH (%) for a reagent, preferring explicit `storage_rh_max` over family defaults. */
+export function materialStorageRhMax(reagent?: { storage_rh_max?: number; family?: string; material?: string }): number | undefined {
+  if (reagent?.storage_rh_max != null && Number.isFinite(reagent.storage_rh_max)) {
+    return reagent.storage_rh_max;
+  }
+  return careFor(reagent?.material ?? reagent?.family)?.storage_rh_max;
+}
+
+/** Spool-safe max drying temperature (°C) for a reagent, preferring explicit `drying.max_c` over family defaults. */
+export function materialMaxDryC(reagent?: { drying?: { max_c?: number }; family?: string; material?: string }): number | undefined {
+  if (reagent?.drying?.max_c != null && Number.isFinite(reagent.drying.max_c)) {
+    return reagent.drying.max_c;
+  }
+  return careFor(reagent?.material ?? reagent?.family)?.max_safe;
+}
+
 /** The temperature an ACE-type dryer can be set to, in SpoolBook (the unit may cap it lower). */
 export const DRYER_MIN = 35;
 export const DRYER_MAX = 70;
 
 /** Loaded spools that the temperature would harm: softening, sticking, warped spools. */
-export function harmedBy(temp: number, loaded: { slot: number; material?: string }[]): { slot: number; label: string; max: number }[] {
+export function harmedBy(temp: number, loaded: { slot: number; material?: string; max_c?: number }[]): { slot: number; label: string; max: number }[] {
   const out: { slot: number; label: string; max: number }[] = [];
   for (const l of loaded) {
     const c = careFor(l.material);
-    if (c && temp > c.max_safe) out.push({ slot: l.slot, label: l.material ?? c.label, max: c.max_safe });
+    const max = l.max_c ?? c?.max_safe;
+    if (max != null && temp > max) out.push({ slot: l.slot, label: l.material ?? c?.label ?? `Slot ${l.slot + 1}`, max });
   }
   return out;
 }
 
 /** The warmest temperature that's safe for everything loaded (or undefined if nothing is known). */
-export function safeForAll(loaded: { material?: string }[]): number | undefined {
-  const maxes = loaded.map((l) => careFor(l.material)?.max_safe).filter((x): x is number => x !== undefined);
+export function safeForAll(loaded: { material?: string; max_c?: number }[]): number | undefined {
+  const maxes = loaded.map((l) => l.max_c ?? careFor(l.material)?.max_safe).filter((x): x is number => x !== undefined);
   return maxes.length ? Math.max(DRYER_MIN, Math.min(...maxes) - 5) : undefined;
 }
 

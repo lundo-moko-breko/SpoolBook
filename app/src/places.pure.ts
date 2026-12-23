@@ -1,6 +1,7 @@
 // Pure portable container, conditions, partial-fault capability, and unit-catalog helpers.
 // Zero DOM/API imports so `node --test` can execute directly.
 
+import { materialStorageRhMax } from "./drying.ts";
 import { feedOf, feedStorage, placeStorage } from "./exposure.pure.ts";
 import type {
   Companion,
@@ -115,7 +116,7 @@ export function storageUnitDryRange(u: StorageUnit): { max_dry_c?: number; dry_t
 export function storageUnitCanDry(u: StorageUnit): boolean {
   if (u.can_dry !== undefined) return u.can_dry;
   const kind = storageUnitKind(u);
-  if (kind === "dryer") return true;
+  if (kind === "dryer" || kind === "inline_dryer" || kind === "drying_cabinet") return true;
   if (u.dry_temps_c != null || u.max_dry_c != null) return true;
   return false;
 }
@@ -235,7 +236,9 @@ export function applyUnitToFeed(
     can_dry: canDry,
     ...(dry_temps_c?.length ? { dry_temps_c } : {}),
     ...(max_dry_c !== undefined ? { max_dry_c } : {}),
+    ...(unit.heated_slots?.length ? { heated_slots: [...unit.heated_slots] } : {}),
     ...(unit.max_spool_kg !== undefined ? { max_spool_kg: unit.max_spool_kg } : {}),
+    ...(unit.max_spool_mm ? { max_spool_mm: { ...unit.max_spool_mm } } : {}),
     ...(unit.refuses_spool_kinds?.length ? { refuses_spool_kinds: [...unit.refuses_spool_kinds] } : {}),
     unit: {
       id: newUnitId(unit.id),
@@ -249,7 +252,7 @@ export function applyUnitToFeed(
 
 /** Maps a StorageUnit.type to the closest PlaceKind. */
 function storageUnitToPlaceKind(kind: string): Place["kind"] {
-  if (kind === "dryer") return "dryer";
+  if (kind === "dryer" || kind === "inline_dryer" || kind === "drying_cabinet") return "dryer";
   if (kind === "dry_box") return "dry_box";
   if (kind === "feeder_box") return "feeder_box";
   if (kind === "dehumidifier_cabinet") return "humidity_bin";
@@ -274,19 +277,22 @@ export function applyUnitToPlace(unit: StorageUnit): Partial<Place> {
     ...(feedPort ? { feed_port: feedPort } : {}),
     ...(dry_temps_c?.length ? { dry_temps_c } : {}),
     ...(max_dry_c !== undefined ? { max_dry_c } : {}),
+    ...(unit.heated_slots?.length ? { heated_slots: [...unit.heated_slots] } : {}),
+    ...(unit.max_spool_mm ? { max_spool_mm: { ...unit.max_spool_mm } } : {}),
     catalog_id: unit.id,
   };
 }
 
 /** Returns warnings if a spool's kind or weight conflicts with a feed unit's limits. */
 export function spoolFeedWarnings(
-  spool: Pick<SpoolRecord, "spool_kind" | "weight_g">,
+  spool: Pick<SpoolRecord, "spool_kind" | "weight_g" | "spool_dia_mm" | "spool_width_mm">,
   feed: Feed,
   storageUnits?: StorageUnit[],
 ): string[] {
   const unit = findStorageUnit(storageUnits, feed.unit?.catalog_id, feed.unit?.model ?? feed.name);
   const refuses: SpoolKind[] = feed.refuses_spool_kinds ?? unit?.refuses_spool_kinds ?? [];
   const maxKg = feed.max_spool_kg ?? unit?.max_spool_kg;
+  const maxMm = feed.max_spool_mm ?? unit?.max_spool_mm;
   const out: string[] = [];
   if (spool.spool_kind && refuses.includes(spool.spool_kind)) {
     out.push(`${feed.name} does not accept ${spool.spool_kind} spools.`);
@@ -294,6 +300,17 @@ export function spoolFeedWarnings(
   if (maxKg != null && spool.weight_g != null && spool.weight_g > maxKg * 1000) {
     const kg = Math.round((spool.weight_g / 1000) * 10) / 10;
     out.push(`${feed.name} takes up to ${maxKg} kg spools (this spool is ${kg} kg).`);
+  }
+  if (maxMm) {
+    const tooWide = spool.spool_width_mm != null && spool.spool_width_mm > maxMm.width;
+    const tooTall = spool.spool_dia_mm != null && spool.spool_dia_mm > maxMm.dia;
+    if (tooWide || tooTall) {
+      const dims = [
+        spool.spool_dia_mm != null ? `Ø ${spool.spool_dia_mm}` : null,
+        spool.spool_width_mm != null ? `${spool.spool_width_mm}` : null,
+      ].filter(Boolean).join(" × ");
+      out.push(`${feed.name} fits spools up to Ø ${maxMm.dia} × ${maxMm.width} mm (this spool is ${dims} mm).`);
+    }
   }
   return out;
 }
@@ -325,8 +342,9 @@ export interface Capabilities {
   disabled_list: CapabilityDisable[];
   max_dry_c?: number;
   dry_temps_c?: number[];
+  heated_slots?: number[];
   unit_name: string;
-  can_dry_for: (reagent?: Reagent) => DryForResult;
+  can_dry_for: (reagent?: Reagent, slot?: number) => DryForResult;
 }
 
 export interface CapabilitiesContext {
@@ -397,6 +415,7 @@ function buildCapabilities(
   matchingTickets: Ticket[],
   maxDryC?: number,
   dryTempsC?: number[],
+  heatedSlots?: number[],
 ): Capabilities {
   const disabled: Record<string, CapabilityDisable> = {};
   for (const t of matchingTickets) {
@@ -419,12 +438,19 @@ function buildCapabilities(
   const can_camera = base.can_camera && !disabled.camera;
   const can_rfid = base.can_rfid && !disabled.rfid;
 
-  const can_dry_for = (reagent?: Reagent): DryForResult => {
+  const can_dry_for = (reagent?: Reagent, slot?: number): DryForResult => {
     if (disabled.dry) {
       return { status: "disabled", reason: disabled.dry.reason, max_c: maxDryC };
     }
     if (!base.can_dry) {
       return { status: "cannot_dry", reason: `${unitName} doesn't have a built-in dryer.` };
+    }
+    if (heatedSlots?.length && slot != null && !heatedSlots.includes(slot)) {
+      return {
+        status: "cannot_dry",
+        max_c: maxDryC,
+        reason: `Slot ${slot} in ${unitName} isn't heated (heated slots: ${heatedSlots.join(", ")}).`,
+      };
     }
     const needed = reagent?.drying?.temp;
     if (needed == null || !Number.isFinite(needed) || needed <= 0) {
@@ -456,6 +482,7 @@ function buildCapabilities(
     disabled_list: Object.values(disabled),
     max_dry_c: maxDryC,
     dry_temps_c: dryTempsC,
+    ...(heatedSlots?.length ? { heated_slots: [...heatedSlots] } : {}),
     unit_name: unitName,
     can_dry_for,
   };
@@ -474,6 +501,7 @@ export function capabilities(
   const unit = findStorageUnit(ctx.storageUnits, f.unit?.catalog_id, f.unit?.model ?? f.name);
   const baseDry = f.can_dry ?? (unit ? storageUnitCanDry(unit) : undefined) ?? feedStorage(f) === "drying";
   const { max_dry_c, dry_temps_c } = resolveMaxDryC(f.dry_temps_c, f.max_dry_c, unit);
+  const heatedSlots = f.heated_slots ?? unit?.heated_slots;
   const matching = ticketsForFeed(companion, f, ctx.tickets);
   return buildCapabilities(
     f.unit?.model ?? f.name,
@@ -487,6 +515,7 @@ export function capabilities(
     matching,
     max_dry_c,
     dry_temps_c,
+    heatedSlots,
   );
 }
 
@@ -502,6 +531,7 @@ export function placeCapabilities(
     (unit ? storageUnitCanDry(unit) : false) ||
     placeStorage(place) === "drying";
   const { max_dry_c, dry_temps_c } = resolveMaxDryC(place.dry_temps_c, place.max_dry_c, unit);
+  const heatedSlots = place.heated_slots ?? unit?.heated_slots;
   const matching = ticketsForPlace(place, ctx.tickets);
   return buildCapabilities(
     place.name,
@@ -515,6 +545,7 @@ export function placeCapabilities(
     matching,
     max_dry_c,
     dry_temps_c,
+    heatedSlots,
   );
 }
 
@@ -572,6 +603,8 @@ export interface ConditionsContext extends CapabilitiesContext {
   sensors?: Record<string, SensorReadingPoint>;
   /** Live feeder telemetry keyed by `${companionId}:${feedId}` or `${companionId}:${unitNameLower}`. */
   liveFeeders?: Record<string, SensorReadingPoint>;
+  /** Optional reagent to compare current RH against `storage_rh_max`. */
+  reagent?: Reagent;
   now?: number;
 }
 
@@ -587,6 +620,20 @@ export interface Conditions {
   no_sensor?: boolean;
   /** Set when drying is currently disabled on the deciding container or feed unit. */
   drying_disabled?: string;
+  /** Target maximum storage RH (%) for the checked reagent, when known. */
+  storage_rh_max?: number;
+  /** Warning when current RH exceeds the reagent's target storage RH. */
+  rh_warning?: string;
+}
+
+/** Returns a warning when a condition's RH is above the material's target storage RH. */
+export function rhWarningFor(cond: Conditions, reagent?: Pick<Reagent, "storage_rh_max" | "family" | "material" | "name">): string | undefined {
+  if (!reagent || cond.rh == null) return undefined;
+  const target = materialStorageRhMax(reagent);
+  if (target == null || cond.rh <= target) return undefined;
+  const mat = reagent.family || reagent.material || reagent.name || "This filament";
+  const where = cond.from_name ? cond.from_name : "this spot";
+  return `${mat} wants under ${target} % RH; ${where} is at ${Math.round(cond.rh)} %`;
 }
 
 function estimateFromDesiccant(
@@ -724,12 +771,24 @@ function walkPlaces(
  * 3. If nothing along the chain is sealed, use the nearest place with a sensor (`source: "room"`).
  * 4. Otherwise return `source: "unknown"`.
  */
+function withRhWarning(cond: Conditions, reagent?: Reagent): Conditions {
+  if (!reagent) return cond;
+  const target = materialStorageRhMax(reagent);
+  const warning = rhWarningFor(cond, reagent);
+  if (target == null && !warning) return cond;
+  return {
+    ...cond,
+    ...(target != null ? { storage_rh_max: target } : {}),
+    ...(warning ? { rh_warning: warning } : {}),
+  };
+}
+
 export function conditionsFor(
   target: SpoolRecord | Place,
   ctx: ConditionsContext,
 ): Conditions {
   if (!isSpool(target)) {
-    return walkPlaces(target.id, ctx, true);
+    return withRhWarning(walkPlaces(target.id, ctx, true), ctx.reagent);
   }
 
   const loc = target.location;
@@ -737,12 +796,12 @@ export function conditionsFor(
 
   // 1. Spool loaded from a docked container (`location.box`).
   if (loc.box) {
-    return walkPlaces(loc.box, ctx, true);
+    return withRhWarning(walkPlaces(loc.box, ctx, true), ctx.reagent);
   }
 
   // 2. Spool sitting in a place.
   if (loc.place) {
-    return walkPlaces(loc.place, ctx, true);
+    return withRhWarning(walkPlaces(loc.place, ctx, true), ctx.reagent);
   }
 
   // 3. Spool loaded on a printer slot.
@@ -762,7 +821,7 @@ export function conditionsFor(
     if (dockedBox) {
       const effBox = effectivePlaceStorage(dockedBox, ctx);
       if (effBox !== "open") {
-        return walkPlaces(dockedBox.id, ctx, true);
+        return withRhWarning(walkPlaces(dockedBox.id, ctx, true), ctx.reagent);
       }
     }
 
@@ -773,7 +832,7 @@ export function conditionsFor(
       const fromId = `${comp.id}:${feed.id}`;
       const fromName = `${comp.nickname} · ${feed.name}`;
       if (live) {
-        return {
+        return withRhWarning({
           c: live.c,
           rh: live.rh,
           source: "sensor",
@@ -782,10 +841,10 @@ export function conditionsFor(
           at: live.at,
           storage: effFeed,
           ...(caps.disabled.dry ? { drying_disabled: caps.disabled.dry.reason } : {}),
-        };
+        }, ctx.reagent);
       }
       const est = estimateFromDesiccant(effFeed, feed.desiccant, undefined, ctx.now);
-      return {
+      return withRhWarning({
         rh: est.rh,
         source: "estimate",
         from_place_id: fromId,
@@ -794,11 +853,11 @@ export function conditionsFor(
         storage: effFeed,
         no_sensor: true,
         ...(caps.disabled.dry ? { drying_disabled: caps.disabled.dry.reason } : {}),
-      };
+      }, ctx.reagent);
     }
 
     // Open feed (spool holder, AMS Lite, MMU3, Co Print): walk up from feed.in or companion.in.
-    return walkPlaces(feed.in ?? comp.in, ctx, false);
+    return withRhWarning(walkPlaces(feed.in ?? comp.in, ctx, false), ctx.reagent);
   }
 
   return { source: "unknown" };

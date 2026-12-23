@@ -4,6 +4,7 @@
 mod forward;
 mod ble;
 mod media;
+mod notifications;
 mod sensors;
 mod network;
 mod scrying;
@@ -50,6 +51,46 @@ mod keep_awake {
     #[tauri::command]
     pub fn keep_awake_set(_enabled: bool) -> Result<KeepAwake, String> {
         Err("Keep awake is only available on desktop.".into())
+    }
+}
+#[cfg(desktop)]
+mod donate;
+#[cfg(not(desktop))]
+mod donate {
+    #[derive(Debug, Default, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+    pub(crate) struct DonateSettings {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub(crate) last_prompt_version: Option<String>,
+        #[serde(default)]
+        pub(crate) donated: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub(crate) donated_at: Option<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub(crate) use_days: Vec<String>,
+    }
+    #[derive(serde::Serialize)]
+    pub struct DonateStatus {
+        pub desktop: bool,
+        pub app_version: String,
+        pub last_prompt_version: Option<String>,
+        pub donated: bool,
+        pub donated_at: Option<String>,
+        pub use_days: Vec<String>,
+    }
+    #[tauri::command]
+    pub fn donate_get() -> DonateStatus {
+        DonateStatus {
+            desktop: false,
+            app_version: String::new(),
+            last_prompt_version: None,
+            donated: false,
+            donated_at: None,
+            use_days: Vec::new(),
+        }
+    }
+    #[tauri::command]
+    pub fn donate_set(_last_prompt_version: Option<String>, _donated: Option<bool>, _donated_at: Option<String>) -> Result<DonateStatus, String> {
+        Err("Support SpoolBook is only available on desktop.".into())
     }
 }
 
@@ -99,6 +140,9 @@ pub(crate) struct Settings {
     /// Listen for passive BLE hygrometers on this computer (default off, never synced).
     #[serde(default)]
     pub(crate) ble_listening: bool,
+    /// Local-only donation prompt and "I've donated" settings (never synced).
+    #[serde(default)]
+    pub(crate) donate: donate::DonateSettings,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -574,6 +618,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("media_") => return media::dispatch(state, c, args),
+        c if c.starts_with("notifications_") => return notifications::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
@@ -744,6 +789,7 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
     hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(&c.state::<AppState>(), id)));
     let fwd = app.state::<AppState>().forwarder.clone();
     hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
+    hub.set_notify_pic(Some(std::sync::Arc::new(notifications::take_picture_by_token)));
     *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
     #[cfg(desktop)]
     {
@@ -866,7 +912,9 @@ fn find_lore_dir(app: &AppHandle) -> PathBuf {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
     let builder = builder.plugin(window_state::plugin());
     builder
@@ -918,6 +966,7 @@ pub fn run() {
             ble::start(app.handle().clone());
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
+            notifications::start(app.handle().clone());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || loop {
@@ -1064,7 +1113,17 @@ pub fn run() {
             ble::ble_sensor_add,
             ble::ble_sensor_link_radio,
             ble::ble_sensor_update,
-            ble::ble_sensor_forget
+            ble::ble_sensor_forget,
+            notifications::notifications_get,
+            notifications::notifications_save,
+            notifications::notifications_set_secret,
+            notifications::notifications_clear_secret,
+            notifications::notifications_generate_topic,
+            notifications::notifications_test,
+            notifications::notifications_log,
+            notifications::notifications_phone_info,
+            donate::donate_get,
+            donate::donate_set
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")

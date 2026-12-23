@@ -236,6 +236,7 @@ const minutesText = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${Math.ro
 export interface LoadedForDry {
   slot: number;
   material?: string;
+  max_c?: number;
   maker?: { name: string; temp?: number; hours?: number };
 }
 

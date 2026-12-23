@@ -868,8 +868,8 @@ pub(crate) fn process_homebridge_poll(
     now_secs: i64,
 ) -> CmdResult<usize> {
     *state.last_homebridge_sensors.lock().unwrap() = sensors.to_vec();
-    let lib = state.library.read().unwrap();
-    let Some(lib) = lib.as_ref() else { return Ok(0) };
+    let lib_guard = state.library.read().unwrap();
+    let Some(lib) = lib_guard.as_ref() else { return Ok(0) };
     let device = state.settings.lock().unwrap().device_id.clone();
     let _ = reconcile_source_sensors(lib, &device, sensors, Some("homebridge"), now_secs);
     let ids = linked(lib);
@@ -898,6 +898,14 @@ pub(crate) fn process_homebridge_poll(
             .write(&path, &data, Expect::Any)
             .map_err(|e| format!("Couldn't save readings: {e}"))?;
     }
+    let readings: Vec<Reading> = sensors
+        .iter()
+        .filter(|s| ids.contains(&s.id))
+        .map(|s| Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct })
+        .collect();
+    // Notifications read the library themselves: let go of it first.
+    drop(lib_guard);
+    crate::notifications::check_sensor_readings(state, &readings);
     Ok(count)
 }
 
@@ -1062,8 +1070,8 @@ fn familiar_report_at(state: &AppState, args: Value, now_secs: i64) -> CmdResult
         printers: a.printers.map(crate::network::clean_finds),
         notes: a.notes.into_iter().take(10).map(|n| short(n, 300)).collect(),
     };
-    let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("The Hub has no library open.")?;
+    let lib_guard = state.library.read().unwrap();
+    let lib = lib_guard.as_ref().ok_or("The Hub has no library open.")?;
     let json_bytes = serde_json::to_vec_pretty(&report).map_err(err)?;
     lib.store()
         .write(&format!("{FAMILIARS_DIR}{}.json", report.id), &json_bytes, Expect::Any)
@@ -1099,10 +1107,20 @@ fn familiar_report_at(state: &AppState, args: Value, now_secs: i64) -> CmdResult
     }
     // How often to report: the Homebridge setting, else every 5 minutes.
     let every = homebridge_settings(lib).map(|h| h.every_min).unwrap_or(5);
+    let linked_count = report.sensors.iter().filter(|s| ids.contains(&s.id)).count();
+    let readings: Vec<Reading> = report
+        .sensors
+        .iter()
+        .filter(|s| ids.contains(&s.id) && (s.temperature_c.is_some() || s.humidity_pct.is_some()))
+        .map(|s| Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct })
+        .collect();
+    // Notifications read the library themselves: let go of it first.
+    drop(lib_guard);
+    crate::notifications::check_sensor_readings(state, &readings);
     Ok(json!({
         "ok": true,
         "every_min": every,
-        "linked": report.sensors.iter().filter(|s| ids.contains(&s.id)).count()
+        "linked": linked_count
     }))
 }
 

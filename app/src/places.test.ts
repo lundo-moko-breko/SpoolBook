@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
+import { harmedBy, materialMaxDryC, materialStorageRhMax } from "./drying.ts";
 import {
   appendMove,
   applyUnitToFeed,
@@ -15,6 +16,7 @@ import {
   isContainer,
   isOnOrder,
   placeCapabilities,
+  rhWarningFor,
   searchStorageUnits,
   spoolFeedWarnings,
 } from "./places.pure.ts";
@@ -478,5 +480,91 @@ describe("unit catalog, drying temp, and spool limits", () => {
     assert.equal(isOnOrder({ status: "on_order" }), true);
     assert.equal(isOnOrder({ status: "active" }), false);
     assert.equal(isOnOrder({}), false);
+  });
+
+  it("heated_slots limits can_dry_for to heated slots only", () => {
+    const ams3hUnit = CATALOG_UNITS.find((u) => u.id === "bambu-ams-3h")!;
+    assert.deepEqual(ams3hUnit.heated_slots, [1, 2]);
+    const ams3hFeed = { id: "ams3h", ...applyUnitToFeed(ams3hUnit) } as Feed;
+    const h3c: Companion = { id: "h3c", nickname: "H3C", brand: "Bambu Lab", model: "H3C", feeds: [ams3hFeed] };
+    const caps = capabilities(h3c, ams3hFeed, { storageUnits: CATALOG_UNITS });
+    const pa: Reagent = { id: "pa", brand: "X", name: "PA6", family: "PA", drying: { temp: 80, hours: 8 } };
+
+    assert.equal(caps.can_dry_for(pa, 1).status, "ok");
+    assert.equal(caps.can_dry_for(pa, 2).status, "ok");
+    const slot3 = caps.can_dry_for(pa, 3);
+    assert.equal(slot3.status, "cannot_dry");
+    assert.match(slot3.reason ?? "", /Slot 3/);
+    assert.match(slot3.reason ?? "", /1, 2/);
+
+    const ams3pAddon = CATALOG_UNITS.find((u) => u.id === "bambu-ams-3p-dryer-addon")!;
+    assert.deepEqual(ams3pAddon.heated_slots, [2, 4]);
+    assert.equal(ams3pAddon.upgrades, "bambu-ams-3p");
+  });
+
+  it("flags RH above material storage_rh_max in conditionsFor and rhWarningFor", () => {
+    const pa: Reagent = { id: "pa-1", brand: "X", name: "PA6", family: "PA" };
+    assert.equal(materialStorageRhMax(pa), 15);
+    const customRh: Reagent = { id: "pa-custom", brand: "X", name: "PA-CF", family: "PA", storage_rh_max: 10 };
+    assert.equal(materialStorageRhMax(customRh), 10);
+
+    const dampBox: Place = {
+      id: "damp-box",
+      name: "Box 2",
+      kind: "dry_box",
+      sensor: { source: "ble", id: "ble-damp", name: "Box 2" },
+    };
+    const cond = conditionsFor(spool({ place: "damp-box" }), {
+      places: [dampBox],
+      sensors: { "ble-damp": { c: 22, rh: 32, at: "2026-12-22T11:55:00Z" } },
+      reagent: pa,
+      now: NOW,
+    });
+    assert.equal(cond.storage_rh_max, 15);
+    assert.equal(cond.rh_warning, "PA wants under 15 % RH; Box 2 is at 32 %");
+    assert.equal(rhWarningFor({ source: "sensor", rh: 12, from_name: "Dry box" }, pa), undefined);
+  });
+
+  it("warns in harmedBy when drying temp exceeds drying.max_c or family max", () => {
+    const pla: Reagent = { id: "pla-1", brand: "X", name: "PLA", family: "PLA" };
+    assert.equal(materialMaxDryC(pla), 55);
+    const explicit: Reagent = { id: "tpu-soft", brand: "X", name: "TPU 85A", family: "TPU", drying: { max_c: 50 } };
+    assert.equal(materialMaxDryC(explicit), 50);
+
+    const warned = harmedBy(60, [
+      { slot: 0, material: "PLA" },
+      { slot: 1, material: "TPU", max_c: 50 },
+      { slot: 2, material: "PETG" },
+    ]);
+    assert.equal(warned.length, 2);
+    assert.equal(warned[0].slot, 0);
+    assert.equal(warned[0].max, 55);
+    assert.equal(warned[1].slot, 1);
+    assert.equal(warned[1].max, 50);
+  });
+
+  it("warns on oversized spools via max_spool_mm", () => {
+    const amsUnit = CATALOG_UNITS.find((u) => u.id === "bambu-ams")!;
+    const amsFeed = { id: "ams1", ...applyUnitToFeed(amsUnit) } as Feed;
+    const warnings = spoolFeedWarnings(
+      { spool_dia_mm: 215, spool_width_mm: 72 },
+      amsFeed,
+      CATALOG_UNITS,
+    );
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /Ø 202 × 68 mm/);
+    assert.match(warnings[0], /Ø 215 × 72 mm/);
+  });
+
+  it("includes Creality Dry Box 2.0 -> Space Pi SE and splits Space Pi V2 Plus", () => {
+    const db2 = CATALOG_UNITS.find((u) => u.id === "creality-filament-dry-box-2-0")!;
+    assert.equal(db2.status, "discontinued");
+    assert.equal(db2.successor, "creality-space-pi-se");
+    assert.ok(CATALOG_UNITS.some((u) => u.id === "creality-space-pi-se"));
+
+    const spp = CATALOG_UNITS.find((u) => u.id === "creality-space-pi-plus")!;
+    assert.equal(spp.aliases?.includes("Space Pi V2 Plus"), false);
+    const v2p = CATALOG_UNITS.find((u) => u.id === "creality-space-pi-v2-plus")!;
+    assert.equal(v2p.dry_temps_c && !Array.isArray(v2p.dry_temps_c) ? v2p.dry_temps_c.max : undefined, 75);
   });
 });
