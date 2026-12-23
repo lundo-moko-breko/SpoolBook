@@ -20,8 +20,14 @@ use crate::CmdResult;
 
 /// Allowed export frame rates.
 pub const ALLOWED_FPS: [u32; 3] = [15, 24, 30];
-/// Allowed hold durations (seconds) for the last frame.
-pub const ALLOWED_HOLD_SECS: [u32; 3] = [0, 2, 4];
+/// Default hold duration (seconds) for the last frame (0..=5).
+pub const DEFAULT_HOLD_SECS: f64 = 1.5;
+/// Default finish ease speed (seconds, 1..=8).
+pub const DEFAULT_EASE_SECS: f64 = 3.0;
+/// Allowed ease curve presets.
+pub const ALLOWED_EASE_CURVES: [&str; 3] = ["gentle", "normal", "sharp"];
+/// Mean BT.601 luma difference (0..255) below which consecutive finish-burst frames are considered static.
+const DEAD_FRAME_DIFF_THRESH: f32 = 1.8;
 /// Maximum output video width in pixels.
 pub const MAX_VIDEO_WIDTH: u32 = 1920;
 /// Reference bitrate (~8 Mbit/s) at 1920x1080.
@@ -32,8 +38,16 @@ fn default_fps() -> u32 {
     24
 }
 
-fn default_hold_secs() -> u32 {
-    2
+fn default_hold_secs() -> f64 {
+    DEFAULT_HOLD_SECS
+}
+
+fn default_ease_secs() -> f64 {
+    DEFAULT_EASE_SECS
+}
+
+fn default_ease_curve() -> String {
+    "normal".into()
 }
 
 fn default_true() -> bool {
@@ -46,7 +60,7 @@ pub struct ExportOptions {
     #[serde(default = "default_fps")]
     pub fps: u32,
     #[serde(default = "default_hold_secs")]
-    pub hold_secs: u32,
+    pub hold_secs: f64,
     #[serde(default)]
     pub trim_start: usize,
     #[serde(default)]
@@ -62,6 +76,12 @@ pub struct ExportOptions {
     /// `None` defaults to `true` when finish frames are present.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ease_end: Option<bool>,
+    /// Finish ease speed in seconds (`1.0..=8.0`, default `3.0`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ease_secs: Option<f64>,
+    /// Finish ease curve preset (`"gentle"`, `"normal"`, or `"sharp"`; default `"normal"`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ease_curve: Option<String>,
 }
 
 impl Default for ExportOptions {
@@ -75,6 +95,8 @@ impl Default for ExportOptions {
             deflicker: true,
             target_secs: None,
             ease_end: None,
+            ease_secs: None,
+            ease_curve: None,
         }
     }
 }
@@ -92,14 +114,18 @@ pub struct OutputFrameSpec {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValidatedExport {
     pub fps: u32,
-    pub hold_secs: u32,
+    pub hold_secs: f64,
     pub trim_start: usize,
     pub trim_end: usize,
     pub align: bool,
     pub deflicker: bool,
     pub target_secs: Option<f64>,
     pub ease_end: bool,
+    pub ease_secs: f64,
+    pub ease_curve: String,
     pub selected_frames: usize,
+    /// Per-frame finish-phase flags for the trimmed slice `0..selected_frames`.
+    pub selected_is_finish: Vec<bool>,
     /// Primary source indices into the trimmed slice `0..selected_frames` (before end hold).
     pub frame_indices: Vec<usize>,
     /// Output frame specs (including optional linear RGB blends for eased finish frames).
@@ -112,7 +138,7 @@ pub struct ValidatedExport {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TimelapseExportMeta {
     pub fps: u32,
-    pub hold_secs: u32,
+    pub hold_secs: f64,
     pub trim_start: usize,
     pub trim_end: usize,
     pub align: bool,
@@ -121,10 +147,20 @@ pub struct TimelapseExportMeta {
     pub target_secs: Option<f64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ease_end: bool,
+    #[serde(default = "default_ease_secs")]
+    pub ease_secs: f64,
+    #[serde(default = "default_ease_curve")]
+    pub ease_curve: String,
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub dropped_dead_frames: usize,
     pub width: u32,
     pub height: u32,
     pub size_bytes: u64,
     pub exported_at: String,
+}
+
+fn is_zero_usize(v: &usize) -> bool {
+    *v == 0
 }
 
 /// Status returned by `media_export_status` and `media_export_cancel`.
@@ -135,6 +171,8 @@ pub struct ExportJobStatus {
     pub state: String,
     pub frame: usize,
     pub total: usize,
+    #[serde(default, skip_serializing_if = "is_zero_usize")]
+    pub dropped_dead_frames: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -176,13 +214,118 @@ pub fn pick_frames(n_frames: usize, fps: u32, target_s: f64) -> Vec<usize> {
         .collect()
 }
 
+fn ease_exponent(curve: &str) -> f64 {
+    match curve {
+        "gentle" => 1.8,
+        "sharp" => 5.0,
+        _ => 3.0,
+    }
+}
+
+/// Computes mean absolute BT.601 luminance difference (0..255) on a 64x36 sample grid.
+pub fn mean_frame_luma_diff(a: &RgbImage, b: &RgbImage) -> f32 {
+    let (aw, ah) = (a.width(), a.height());
+    let (bw, bh) = (b.width(), b.height());
+    if aw == 0 || ah == 0 || bw == 0 || bh == 0 {
+        return 0.0;
+    }
+    const GX: u32 = 64;
+    const GY: u32 = 36;
+    let mut sum = 0.0f64;
+    let mut count = 0u32;
+    for gy in 0..GY {
+        let ay = ((gy as f64 + 0.5) * ah as f64 / GY as f64) as u32;
+        let by = ((gy as f64 + 0.5) * bh as f64 / GY as f64) as u32;
+        let ay = ay.min(ah - 1);
+        let by = by.min(bh - 1);
+        for gx in 0..GX {
+            let ax = ((gx as f64 + 0.5) * aw as f64 / GX as f64) as u32;
+            let bx = ((gx as f64 + 0.5) * bw as f64 / GX as f64) as u32;
+            let ax = ax.min(aw - 1);
+            let bx = bx.min(bw - 1);
+            let pa = a.get_pixel(ax, ay).0;
+            let pb = b.get_pixel(bx, by).0;
+            let la = 0.299 * pa[0] as f64 + 0.587 * pa[1] as f64 + 0.114 * pa[2] as f64;
+            let lb = 0.299 * pb[0] as f64 + 0.587 * pb[1] as f64 + 0.114 * pb[2] as f64;
+            sum += (la - lb).abs();
+            count += 1;
+        }
+    }
+    if count == 0 { 0.0 } else { (sum / count as f64) as f32 }
+}
+
+/// Drops finish-burst frames that are near-identical to the previous kept finish frame,
+/// returning `(kept_indices, dropped_count)`.
+#[cfg_attr(not(test), allow(dead_code))]
+pub fn drop_dead_finish_from_images(images: &[RgbImage], is_finish: &[bool]) -> (Vec<usize>, usize) {
+    let n = images.len().min(is_finish.len());
+    if n == 0 {
+        return (Vec::new(), 0);
+    }
+    let mut finish_start = n;
+    while finish_start > 0 && is_finish[finish_start - 1] {
+        finish_start -= 1;
+    }
+    if finish_start >= n {
+        return ((0..n).collect(), 0);
+    }
+    let mut kept: Vec<usize> = (0..finish_start).collect();
+    kept.push(finish_start);
+    let mut last_kept = finish_start;
+    let mut dropped = 0usize;
+    for i in (finish_start + 1)..n {
+        if mean_frame_luma_diff(&images[last_kept], &images[i]) < DEAD_FRAME_DIFF_THRESH {
+            dropped += 1;
+        } else {
+            kept.push(i);
+            last_kept = i;
+        }
+    }
+    (kept, dropped)
+}
+
+/// Loads trailing finish-burst frames from disk and drops consecutive near-identical static frames.
+fn filter_dead_finish_frames(slice: &[PathBuf], is_finish: &[bool]) -> (Vec<usize>, usize) {
+    let n = slice.len().min(is_finish.len());
+    let mut finish_start = n;
+    while finish_start > 0 && is_finish[finish_start - 1] {
+        finish_start -= 1;
+    }
+    if finish_start + 1 >= n {
+        return ((0..n).collect(), 0);
+    }
+    let mut kept: Vec<usize> = (0..finish_start).collect();
+    let Ok(mut prev_img) = image::open(&slice[finish_start]).map(|im| im.to_rgb8()) else {
+        return ((0..n).collect(), 0);
+    };
+    kept.push(finish_start);
+    let mut dropped = 0usize;
+    for i in (finish_start + 1)..n {
+        let Ok(curr_img) = image::open(&slice[i]).map(|im| im.to_rgb8()) else {
+            kept.push(i);
+            continue;
+        };
+        if mean_frame_luma_diff(&prev_img, &curr_img) < DEAD_FRAME_DIFF_THRESH {
+            dropped += 1;
+        } else {
+            kept.push(i);
+            prev_img = curr_img;
+        }
+    }
+    (kept, dropped)
+}
+
 /// Builds the output frame schedule for a trimmed slice, optionally easing finish-burst frames
-/// smoothly from timelapse speed down to ~1:1 real time (1 s capture ~ 1 s video).
+/// smoothly from timelapse speed down to ~1:1 real time (1 s capture ~ 1 s video),
+/// honoring `ease_secs`, `ease_curve`, and capping the finish burst to `ease_secs + hold_secs`.
 pub fn plan_frames_with_ease(
     selected_is_finish: &[bool],
     fps: u32,
     target_secs: Option<f64>,
     ease_end: bool,
+    ease_secs: f64,
+    ease_curve: &str,
+    hold_secs: f64,
 ) -> Vec<OutputFrameSpec> {
     let n = selected_is_finish.len();
     if n == 0 || fps == 0 {
@@ -218,18 +361,26 @@ pub fn plan_frames_with_ease(
     }
 
     let finish_len = n - finish_start;
-    let ramp_len = ((finish_len as f64) * 0.6).ceil().max(1.0);
+    let exp = ease_exponent(ease_curve);
+    // Target ~ease_secs of ramp duration: average span across the ramp is roughly (1 + fps) / 2.
+    let avg_span = (1.0 + fps as f64) * 0.5;
+    let ramp_len = ((ease_secs.max(1.0) * fps as f64) / avg_span)
+        .clamp(1.0, (finish_len.saturating_sub(1)).max(1) as f64);
+    let max_finish_out = ((ease_secs.max(1.0) + hold_secs.max(0.0)) * fps as f64)
+        .round()
+        .max(1.0) as usize;
+    let mut finish_specs = Vec::new();
     for k in 0..finish_len {
         let src_idx = finish_start + k;
         if k + 1 == finish_len {
-            specs.push(OutputFrameSpec {
+            finish_specs.push(OutputFrameSpec {
                 src_a: src_idx,
                 blend: None,
             });
             break;
         }
         let u = ((k + 1) as f64 / ramp_len).min(1.0);
-        let eased = 1.0 - (1.0 - u).powi(3);
+        let eased = 1.0 - (1.0 - u).powf(exp);
         let span = (1.0 + (fps.saturating_sub(1) as f64) * eased)
             .round()
             .max(1.0) as usize;
@@ -239,12 +390,38 @@ pub fn plan_frames_with_ease(
             } else {
                 Some((src_idx + 1, (j as f32) / (span as f32)))
             };
-            specs.push(OutputFrameSpec {
+            finish_specs.push(OutputFrameSpec {
                 src_a: src_idx,
                 blend,
             });
         }
     }
+    if finish_specs.len() > max_finish_out {
+        // Cap finish burst output to ease_secs + hold_secs while preserving the start and final frame.
+        let keep = max_finish_out.max(1);
+        if keep == 1 {
+            let last = *finish_specs.last().unwrap();
+            finish_specs = vec![last];
+        } else {
+            let last_idx = finish_specs.len() - 1;
+            let denom = (keep - 1) as f64;
+            finish_specs = (0..keep)
+                .map(|i| {
+                    let pick = if i == 0 {
+                        0
+                    } else if i + 1 == keep {
+                        last_idx
+                    } else {
+                        (((i as f64) * (last_idx as f64)) / denom)
+                            .round()
+                            .clamp(0.0, last_idx as f64) as usize
+                    };
+                    finish_specs[pick]
+                })
+                .collect();
+        }
+    }
+    specs.extend(finish_specs);
     specs
 }
 
@@ -287,8 +464,16 @@ pub fn validate_options_with_flags(
     if !ALLOWED_FPS.contains(&opts.fps) {
         return Err(format!("Frame rate must be 15, 24, or 30 fps (got {}).", opts.fps));
     }
-    if !ALLOWED_HOLD_SECS.contains(&opts.hold_secs) {
-        return Err(format!("Hold duration must be 0, 2, or 4 seconds (got {}).", opts.hold_secs));
+    if !opts.hold_secs.is_finite() || !(0.0..=5.0).contains(&opts.hold_secs) {
+        return Err(format!("Hold duration must be between 0 and 5 seconds (got {}).", opts.hold_secs));
+    }
+    let ease_secs = opts.ease_secs.unwrap_or(DEFAULT_EASE_SECS);
+    if !ease_secs.is_finite() || !(1.0..=8.0).contains(&ease_secs) {
+        return Err(format!("Ease speed must be between 1 and 8 seconds (got {ease_secs})."));
+    }
+    let ease_curve = opts.ease_curve.as_deref().unwrap_or("normal").to_string();
+    if !ALLOWED_EASE_CURVES.contains(&ease_curve.as_str()) {
+        return Err(format!("Ease curve must be gentle, normal, or sharp (got {ease_curve})."));
     }
     if let Some(target_s) = opts.target_secs {
         if !target_s.is_finite() || !(1.0..=3600.0).contains(&target_s) {
@@ -305,13 +490,21 @@ pub fn validate_options_with_flags(
     if opts.trim_start > trim_end {
         return Err("Trim start must be before or equal to trim end.".into());
     }
-    let selected_flags = &is_finish[opts.trim_start..=trim_end];
+    let selected_flags = is_finish[opts.trim_start..=trim_end].to_vec();
     let selected_frames = selected_flags.len();
     let has_trailing_finish = selected_flags.last().copied().unwrap_or(false);
     let ease_end = opts.ease_end.unwrap_or(has_trailing_finish) && has_trailing_finish;
-    let frame_specs = plan_frames_with_ease(selected_flags, opts.fps, opts.target_secs, ease_end);
+    let frame_specs = plan_frames_with_ease(
+        &selected_flags,
+        opts.fps,
+        opts.target_secs,
+        ease_end,
+        ease_secs,
+        &ease_curve,
+        opts.hold_secs,
+    );
     let frame_indices: Vec<usize> = frame_specs.iter().map(|s| s.src_a).collect();
-    let hold_frames = (opts.hold_secs as usize) * (opts.fps as usize);
+    let hold_frames = (opts.hold_secs * opts.fps as f64).round().max(0.0) as usize;
     let total_frames = frame_specs.len() + hold_frames;
     Ok(ValidatedExport {
         fps: opts.fps,
@@ -322,7 +515,10 @@ pub fn validate_options_with_flags(
         deflicker: opts.deflicker,
         target_secs: opts.target_secs,
         ease_end,
+        ease_secs,
+        ease_curve,
         selected_frames,
+        selected_is_finish: selected_flags,
         frame_indices,
         frame_specs,
         hold_frames,
@@ -643,6 +839,8 @@ fn bgra_to_rgb(bgra: &[u8], out_w: u32, out_h: u32) -> RgbImage {
 struct JobEntry {
     status: ExportJobStatus,
     cancel: Arc<AtomicBool>,
+    sidecar_rel: String,
+    video_rel: String,
 }
 
 static JOBS: OnceLock<Mutex<HashMap<String, JobEntry>>> = OnceLock::new();
@@ -684,6 +882,44 @@ pub fn export_cancel(job_id: &str) -> CmdResult<ExportJobStatus> {
     Ok(entry.status.clone())
 }
 
+pub(crate) fn is_timelapse_exporting(base_folder: &str) -> bool {
+    let sidecar = format!("{base_folder}.json");
+    let video = format!("{base_folder}.m4v");
+    let map = jobs_map().lock().unwrap();
+    map.values().any(|e| {
+        e.status.state == "running" && (e.sidecar_rel == sidecar || e.video_rel == video)
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn set_test_running_export(job_id: &str, base_folder: &str) {
+    let mut map = jobs_map().lock().unwrap();
+    map.insert(
+        job_id.to_string(),
+        JobEntry {
+            status: ExportJobStatus {
+                job: job_id.to_string(),
+                state: "running".into(),
+                frame: 0,
+                total: 10,
+                dropped_dead_frames: 0,
+                error: None,
+                video_path: None,
+                size_bytes: None,
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            sidecar_rel: format!("{base_folder}.json"),
+            video_rel: format!("{base_folder}.m4v"),
+        },
+    );
+}
+
+#[cfg(test)]
+pub(crate) fn clear_test_export(job_id: &str) {
+    let mut map = jobs_map().lock().unwrap();
+    map.remove(job_id);
+}
+
 /// Inputs prepared on the caller thread before spawning the background export worker.
 pub struct ExportJobInput {
     pub lib_root: PathBuf,
@@ -707,6 +943,7 @@ pub fn start_export(input: ExportJobInput) -> CmdResult<String> {
         state: "running".into(),
         frame: 0,
         total: input.plan.total_frames,
+        dropped_dead_frames: 0,
         error: None,
         video_path: None,
         size_bytes: None,
@@ -722,6 +959,8 @@ pub fn start_export(input: ExportJobInput) -> CmdResult<String> {
             JobEntry {
                 status: initial,
                 cancel: Arc::clone(&cancel),
+                sidecar_rel: input.sidecar_rel.clone(),
+                video_rel: input.video_rel.clone(),
             },
         );
     }
@@ -731,8 +970,8 @@ pub fn start_export(input: ExportJobInput) -> CmdResult<String> {
         .name(format!("tl-export-{id}"))
         .spawn(move || {
             match run_export(&job_id, &input, &cancel) {
-                Ok((width, height, size_bytes)) => {
-                    if let Err(e) = update_sidecar_export(&input, width, height, size_bytes) {
+                Ok((width, height, size_bytes, dropped_dead_frames)) => {
+                    if let Err(e) = update_sidecar_export(&input, width, height, size_bytes, dropped_dead_frames) {
                         update_job(&job_id, |s| {
                             s.state = "failed".into();
                             s.error = Some(e);
@@ -741,6 +980,7 @@ pub fn start_export(input: ExportJobInput) -> CmdResult<String> {
                         update_job(&job_id, |s| {
                             s.state = "done".into();
                             s.frame = s.total;
+                            s.dropped_dead_frames = dropped_dead_frames;
                             s.video_path = Some(input.video_rel.clone());
                             s.size_bytes = Some(size_bytes);
                         });
@@ -774,6 +1014,7 @@ fn update_sidecar_export(
     width: u32,
     height: u32,
     size_bytes: u64,
+    dropped_dead_frames: usize,
 ) -> Result<(), String> {
     let sc_abs = input.lib_root.join(&input.sidecar_rel);
     let Ok(bytes) = std::fs::read(&sc_abs) else {
@@ -791,6 +1032,9 @@ fn update_sidecar_export(
         deflicker: input.plan.deflicker,
         target_secs: input.plan.target_secs,
         ease_end: input.plan.ease_end,
+        ease_secs: input.plan.ease_secs,
+        ease_curve: input.plan.ease_curve.clone(),
+        dropped_dead_frames,
         width,
         height,
         size_bytes,
@@ -856,14 +1100,47 @@ fn run_export(
     job_id: &str,
     input: &ExportJobInput,
     cancel: &AtomicBool,
-) -> Result<(u32, u32, u64), ExportRunError> {
-    let slice = &input.frame_paths[input.plan.trim_start..=input.plan.trim_end];
-    if slice.is_empty() {
+) -> Result<(u32, u32, u64, usize), ExportRunError> {
+    let raw_slice = &input.frame_paths[input.plan.trim_start..=input.plan.trim_end];
+    if raw_slice.is_empty() {
         return Err(ExportRunError::Failed("No frames selected.".into()));
     }
     if cancel.load(Ordering::SeqCst) {
         return Err(ExportRunError::Cancelled);
     }
+
+    // Drop near-identical static frames from the finish burst so the end doesn't hang.
+    let (kept_indices, dropped_dead) = if input.plan.selected_is_finish.iter().any(|&f| f) {
+        filter_dead_finish_frames(raw_slice, &input.plan.selected_is_finish)
+    } else {
+        ((0..raw_slice.len()).collect(), 0)
+    };
+    let filtered_paths: Vec<PathBuf>;
+    let filtered_specs: Vec<OutputFrameSpec>;
+    let (slice, frame_specs): (&[PathBuf], &[OutputFrameSpec]) = if dropped_dead > 0 {
+        filtered_paths = kept_indices.iter().map(|&i| raw_slice[i].clone()).collect();
+        let filtered_flags: Vec<bool> = kept_indices
+            .iter()
+            .map(|&i| input.plan.selected_is_finish.get(i).copied().unwrap_or(false))
+            .collect();
+        filtered_specs = plan_frames_with_ease(
+            &filtered_flags,
+            input.plan.fps,
+            input.plan.target_secs,
+            input.plan.ease_end,
+            input.plan.ease_secs,
+            &input.plan.ease_curve,
+            input.plan.hold_secs,
+        );
+        let new_total = filtered_specs.len() + input.plan.hold_frames;
+        update_job(job_id, |s| {
+            s.total = new_total;
+            s.dropped_dead_frames = dropped_dead;
+        });
+        (&filtered_paths, &filtered_specs)
+    } else {
+        (raw_slice, &input.plan.frame_specs)
+    };
 
     // Probe first frame for dimensions.
     let first_img = image::open(&slice[0])
@@ -896,7 +1173,7 @@ fn run_export(
     let encode_res = encode_platform(
         &tmp,
         slice,
-        &input.plan.frame_specs,
+        frame_specs,
         first_img,
         &corrs,
         crop_scale,
@@ -935,7 +1212,7 @@ fn run_export(
         .map(|m| m.len())
         .unwrap_or(0);
 
-    Ok((out_w, out_h, size_bytes))
+    Ok((out_w, out_h, size_bytes, dropped_dead))
 }
 
 // ---------------------------------------------------------------------------
@@ -1566,39 +1843,46 @@ mod tests {
     fn options_validation_and_trim_maths() {
         let def = ExportOptions::default();
         assert_eq!(def.fps, 24);
-        assert_eq!(def.hold_secs, 2);
+        assert!((def.hold_secs - 1.5).abs() < 1e-6);
 
         let plan = validate_options(&def, 100).unwrap();
         assert_eq!(plan.trim_start, 0);
         assert_eq!(plan.trim_end, 99);
         assert_eq!(plan.selected_frames, 100);
-        assert_eq!(plan.hold_frames, 48);
-        assert_eq!(plan.total_frames, 148);
+        assert_eq!(plan.hold_frames, 36);
+        assert_eq!(plan.total_frames, 136);
+        assert!((plan.ease_secs - 3.0).abs() < 1e-6);
+        assert_eq!(plan.ease_curve, "normal");
 
         let trimmed = ExportOptions {
             fps: 30,
-            hold_secs: 4,
+            hold_secs: 4.0,
             trim_start: 10,
             trim_end: Some(19),
             align: true,
             deflicker: false,
             target_secs: None,
             ease_end: None,
+            ease_secs: Some(5.0),
+            ease_curve: Some("gentle".into()),
         };
         let plan2 = validate_options(&trimmed, 100).unwrap();
         assert_eq!(plan2.selected_frames, 10);
         assert_eq!(plan2.hold_frames, 120);
         assert_eq!(plan2.total_frames, 130);
+        assert_eq!(plan2.ease_curve, "gentle");
 
         let zero_hold = ExportOptions {
             fps: 15,
-            hold_secs: 0,
+            hold_secs: 0.0,
             trim_start: 5,
             trim_end: Some(5),
             align: false,
             deflicker: false,
             target_secs: None,
             ease_end: None,
+            ease_secs: None,
+            ease_curve: None,
         };
         let plan3 = validate_options(&zero_hold, 10).unwrap();
         assert_eq!(plan3.selected_frames, 1);
@@ -1608,8 +1892,12 @@ mod tests {
         // Invalid FPS
         assert!(validate_options(&ExportOptions { fps: 60, ..def.clone() }, 10).is_err());
         assert!(validate_options(&ExportOptions { fps: 0, ..def.clone() }, 10).is_err());
-        // Invalid hold_secs
-        assert!(validate_options(&ExportOptions { hold_secs: 3, ..def.clone() }, 10).is_err());
+        // Invalid hold_secs, ease_secs, ease_curve
+        assert!(validate_options(&ExportOptions { hold_secs: 6.0, ..def.clone() }, 10).is_err());
+        assert!(validate_options(&ExportOptions { hold_secs: -0.5, ..def.clone() }, 10).is_err());
+        assert!(validate_options(&ExportOptions { ease_secs: Some(0.5), ..def.clone() }, 10).is_err());
+        assert!(validate_options(&ExportOptions { ease_secs: Some(9.0), ..def.clone() }, 10).is_err());
+        assert!(validate_options(&ExportOptions { ease_curve: Some("weird".into()), ..def.clone() }, 10).is_err());
         // Empty timelapse
         assert!(validate_options(&def, 0).is_err());
         // Trim bounds
@@ -1752,23 +2040,25 @@ mod tests {
         assert!(validate_options(&ExportOptions { target_secs: Some(0.0), ..def.clone() }, 100).is_err());
         assert!(validate_options(&ExportOptions { target_secs: Some(-5.0), ..def.clone() }, 100).is_err());
         assert!(validate_options(&ExportOptions { target_secs: Some(f64::NAN), ..def.clone() }, 100).is_err());
-        let plan = validate_options(&ExportOptions { fps: 24, hold_secs: 2, target_secs: Some(15.0), ..def }, 100).unwrap();
+        let plan = validate_options(&ExportOptions { fps: 24, hold_secs: 2.0, target_secs: Some(15.0), ..def }, 100).unwrap();
         assert_eq!(plan.frame_indices.len(), 360);
         assert_eq!(plan.hold_frames, 48);
         assert_eq!(plan.total_frames, 408);
     }
 
     #[test]
-    fn ease_end_keeps_finish_in_full_ends_at_real_time_and_fit_excludes_finish() {
+    fn ease_end_honors_curve_caps_finish_burst_and_fit_excludes_finish() {
         let mut flags = vec![false; 100];
-        flags.extend(vec![true; 20]);
+        flags.extend(vec![true; 8]);
         let fps = 24u32;
 
         let opts = ExportOptions {
             fps,
-            hold_secs: 2,
+            hold_secs: 2.0,
             target_secs: Some(5.0),
             ease_end: None,
+            ease_secs: Some(4.0),
+            ease_curve: Some("normal".into()),
             ..Default::default()
         };
         let plan = validate_options_with_flags(&opts, &flags).unwrap();
@@ -1779,18 +2069,20 @@ mod tests {
         assert_eq!(main_specs.len(), 120);
         assert_eq!(main_specs.first().unwrap().src_a, 0);
         assert_eq!(main_specs.last().unwrap().src_a, 99);
-
-        for idx in 100..120 {
-            assert!(
-                finish_specs.iter().any(|s| s.src_a == idx),
-                "missing finish frame {idx}"
-            );
-        }
-        let second_last_count = finish_specs.iter().filter(|s| s.src_a == 118).count();
-        assert_eq!(second_last_count, fps as usize);
-        let first_finish_count = finish_specs.iter().filter(|s| s.src_a == 100).count();
-        assert!(first_finish_count < second_last_count);
+        // Finish burst is capped at (ease_secs + hold_secs) * fps.
+        assert!(finish_specs.len() <= ((4.0 + 2.0) * fps as f64).round() as usize);
+        assert_eq!(finish_specs.last().unwrap().src_a, 107);
         assert!(finish_specs.iter().any(|s| s.blend.is_some()));
+
+        // Long finish burst (40 frames) is capped cleanly to ease_secs + hold_secs.
+        let mut long_flags = vec![false; 50];
+        long_flags.extend(vec![true; 40]);
+        let capped = validate_options_with_flags(
+            &ExportOptions { fps: 24, hold_secs: 1.5, ease_secs: Some(3.0), ..Default::default() },
+            &long_flags,
+        ).unwrap();
+        let capped_finish = capped.frame_specs.iter().filter(|s| s.src_a >= 50).count();
+        assert_eq!(capped_finish, ((3.0 + 1.5) * 24.0_f64).round() as usize);
 
         let flat_plan = validate_options_with_flags(
             &ExportOptions {
@@ -1803,5 +2095,20 @@ mod tests {
         assert!(!flat_plan.ease_end);
         assert_eq!(flat_plan.frame_specs.len(), 120);
         assert!(flat_plan.frame_specs.iter().all(|s| s.blend.is_none()));
+    }
+
+    #[test]
+    fn drop_dead_finish_frames_trims_static_tail_and_keeps_motion() {
+        let mk = |luma: u8| RgbImage::from_pixel(64, 36, image::Rgb([luma, luma, luma]));
+        // 3 main frames (even if identical, main frames are never dropped) + 6 finish frames
+        // where frames 3->4->5 move (+30 luma each) and frames 6, 7, 8 are static copies of 5.
+        let images = vec![
+            mk(40), mk(40), mk(40),
+            mk(60), mk(90), mk(120), mk(120), mk(121), mk(120),
+        ];
+        let is_finish = vec![false, false, false, true, true, true, true, true, true];
+        let (kept, dropped) = drop_dead_finish_from_images(&images, &is_finish);
+        assert_eq!(dropped, 3);
+        assert_eq!(kept, vec![0, 1, 2, 3, 4, 5]);
     }
 }

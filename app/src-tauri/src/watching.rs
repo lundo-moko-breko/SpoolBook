@@ -65,6 +65,18 @@ pub struct WatchSettings {
     /// Save a finished-print picture to the library when a print ends.
     #[serde(default = "yes")]
     pub finished_picture: bool,
+    /// Allow paired phones/tablets to move Media items to Trash (off by default).
+    #[serde(default)]
+    pub phone_media_delete: bool,
+    /// Default finish ease speed (seconds, 1..=8) for timelapse export.
+    #[serde(default = "default_ease_secs")]
+    pub timelapse_ease_secs: f64,
+    /// Default finish ease curve (`"gentle"`, `"normal"`, `"sharp"`) for timelapse export.
+    #[serde(default = "default_ease_curve")]
+    pub timelapse_ease_curve: String,
+    /// Default hold duration at the end of a timelapse export (seconds, 0..=5).
+    #[serde(default = "default_hold_secs")]
+    pub timelapse_hold_secs: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -79,9 +91,33 @@ fn yes() -> bool {
 fn ten() -> u32 {
     10
 }
+fn default_ease_secs() -> f64 {
+    3.0
+}
+fn default_ease_curve() -> String {
+    "normal".into()
+}
+fn default_hold_secs() -> f64 {
+    1.5
+}
 impl Default for WatchSettings {
     fn default() -> Self {
-        WatchSettings { id: setting_id(), on: false, runs_on: None, runs_on_name: None, every_secs: 10, sensitivity: Sensitivity::Normal, plate_check: true, finished_picture: true, updated_at: None, updated_by: None }
+        WatchSettings {
+            id: setting_id(),
+            on: false,
+            runs_on: None,
+            runs_on_name: None,
+            every_secs: 10,
+            sensitivity: Sensitivity::Normal,
+            plate_check: true,
+            finished_picture: true,
+            phone_media_delete: false,
+            timelapse_ease_secs: default_ease_secs(),
+            timelapse_ease_curve: default_ease_curve(),
+            timelapse_hold_secs: default_hold_secs(),
+            updated_at: None,
+            updated_by: None,
+        }
     }
 }
 
@@ -165,7 +201,7 @@ pub(crate) fn default_finished_wait_secs(rec: &Value) -> u32 {
     }
 }
 
-fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
+pub(crate) fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
@@ -1049,6 +1085,8 @@ struct SettingsArgs {
     plate_check: Option<bool>,
     #[serde(default)]
     finished_picture: Option<bool>,
+    #[serde(default)]
+    phone_media_delete: Option<bool>,
     /// Watch from this computer instead of the Hub's.
     #[serde(default)]
     here: Option<bool>,
@@ -1187,7 +1225,7 @@ fn status_now(state: &AppState) -> CmdResult<Value> {
     }))
 }
 
-fn settings_save(state: &AppState, a: SettingsArgs) -> CmdResult<Value> {
+fn settings_save(state: &AppState, a: SettingsArgs, device: Option<&Value>) -> CmdResult<Value> {
     let (mut s, rec) = load_settings(state)?;
     if let Some(on) = a.on {
         s.on = on;
@@ -1203,6 +1241,11 @@ fn settings_save(state: &AppState, a: SettingsArgs) -> CmdResult<Value> {
     }
     if let Some(x) = a.finished_picture {
         s.finished_picture = x;
+    }
+    if device.is_none() {
+        if let Some(x) = a.phone_media_delete {
+            s.phone_media_delete = x;
+        }
     }
     let hub = hub_host(state);
     if a.here == Some(true) || (s.on && s.runs_on.is_none() && hub.is_none()) {
@@ -1358,10 +1401,11 @@ fn test_result(state: &AppState, a: IdArgs) -> CmdResult<Value> {
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
+    let device = args.get("_device").cloned();
     let args = args.get("args").cloned().filter(Value::is_object).unwrap_or(args);
     match cmd {
         "watch_status" => status_now(state),
-        "watch_settings" => settings_save(state, serde_json::from_value(args).map_err(parse)?),
+        "watch_settings" => settings_save(state, serde_json::from_value(args).map_err(parse)?, device.as_ref()),
         "watch_printer" => printer_save(state, serde_json::from_value(args).map_err(parse)?),
         "watch_feedback" => feedback(state, serde_json::from_value(args).map_err(parse)?),
         "watch_frame" => frame(state, serde_json::from_value(args).map_err(parse)?),
@@ -2554,6 +2598,95 @@ pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> Cmd
     }
 }
 
+const TIMELAPSE_SNAPSHOT_STALE_SECS: i64 = 300;
+
+pub(crate) fn is_timelapse_active_in_memory(base_folder: &str) -> bool {
+    let base = base_folder.trim_end_matches('/');
+    let sidecar = format!("{base}.json");
+    let m = mem().lock().unwrap();
+    for p in m.printers.values() {
+        let active = p.timelapse.recording
+            || p.timelapse.burst_in_flight
+            || p.timelapse.finish_burst_in_flight;
+        if active && (p.timelapse.folder == base || p.timelapse.sidecar_path == sidecar) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Returns true if `base_folder` (e.g. `"media/kobra/2026/20261223-100000-timelapse"`)
+/// is actively recording a timelapse in memory or in a fresh (`<= 5 min`) library snapshot.
+pub(crate) fn is_timelapse_recording_in(
+    lib: &spoolbook_core::library::Library,
+    base_folder: &str,
+) -> bool {
+    let base = base_folder.trim_end_matches('/');
+    if is_timelapse_active_in_memory(base) {
+        return true;
+    }
+    let sidecar = format!("{base}.json");
+    if let Ok(entries) = lib.store().list("watching/timelapse") {
+        for e in entries {
+            if !e.path.ends_with(".json") {
+                continue;
+            }
+            if let Ok(Some(bytes)) = lib.store().read(&e.path) {
+                if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
+                    if matches!(s.state.as_str(), "recording" | "waiting_first_layer")
+                        && (s.folder.as_deref() == Some(base)
+                            || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
+                        && secs_since(&s.updated_at).is_some_and(|age| age <= TIMELAPSE_SNAPSHOT_STALE_SECS)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Returns true if `base_folder` is actively recording a timelapse in memory or in a fresh snapshot.
+pub(crate) fn is_timelapse_recording(state: &AppState, base_folder: &str) -> bool {
+    let lib = state.library.read().unwrap();
+    if let Some(lib) = lib.as_ref() {
+        is_timelapse_recording_in(lib, base_folder)
+    } else {
+        is_timelapse_active_in_memory(base_folder)
+    }
+}
+
+/// Removes any stale (`> 5 min` or unparseable) `watching/timelapse/*.json` snapshot
+/// pointing to `base_folder` when no in-memory recorder is active for it.
+pub(crate) fn clear_stale_timelapse_snapshots_in(
+    lib: &spoolbook_core::library::Library,
+    base_folder: &str,
+) {
+    let base = base_folder.trim_end_matches('/');
+    if is_timelapse_active_in_memory(base) {
+        return;
+    }
+    let sidecar = format!("{base}.json");
+    if let Ok(entries) = lib.store().list("watching/timelapse") {
+        for e in entries {
+            if !e.path.ends_with(".json") {
+                continue;
+            }
+            if let Ok(Some(bytes)) = lib.store().read(&e.path) {
+                if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
+                    if (s.folder.as_deref() == Some(base)
+                        || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
+                        && secs_since(&s.updated_at).is_none_or(|age| age > TIMELAPSE_SNAPSHOT_STALE_SECS)
+                    {
+                        let _ = lib.store().remove(&e.path, Expect::Any);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Called when the user manually toggles a printer's light through SpoolBook.
 /// Stops automatic timelapse light control for the rest of the active print.
 pub(crate) fn note_manual_light_change(printer_id: &str, on: bool) {
@@ -2874,6 +3007,7 @@ impl TimelapseTracker {
             first_frame: self.first_frame.clone(),
             last_frame: self.last_frame.clone(),
             frames: self.frame_meta.clone(),
+            trim: None,
             export: None,
             reason: reason.map(String::from),
             reason_detail: detail,

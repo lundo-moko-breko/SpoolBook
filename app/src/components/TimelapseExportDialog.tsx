@@ -1,12 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, inHub } from "../api";
-import { estimateEasedExportFrames, splitFinishIndex } from "../timelapseTiming";
-import type { ExportJobStatus, ExportOptions, MediaItem, TimelapseFrameMeta } from "../types";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
+import {
+  DEFAULT_EASE_CURVE,
+  DEFAULT_EASE_SECS,
+  DEFAULT_HOLD_SECS,
+  estimateEasedExportFrames,
+  splitFinishIndex,
+} from "../timelapseTiming";
+import type { EaseCurve, ExportJobStatus, ExportOptions, MediaItem, TimelapseFrameMeta, TimelapseTrim } from "../types";
+import { useWatch } from "./CameraWatch";
 import { portal } from "./portal";
 
 const FPS_OPTIONS: readonly (15 | 24 | 30)[] = [15, 24, 30];
-const HOLD_OPTIONS: readonly (0 | 2 | 4)[] = [0, 2, 4];
 const LENGTH_PRESETS: readonly (15 | 30 | 60)[] = [15, 30, 60];
+const CURVE_OPTIONS: readonly { id: EaseCurve; label: string }[] = [
+  { id: "gentle", label: "Gentle" },
+  { id: "normal", label: "Normal" },
+  { id: "sharp", label: "Sharp" },
+];
 type LengthMode = "all" | 15 | 30 | 60 | "custom";
 
 function formatBytes(bytes?: number | null): string {
@@ -31,6 +42,7 @@ export default function TimelapseExportDialog(props: {
   title?: string;
   initialFrames?: string[];
   initialMeta?: TimelapseFrameMeta[];
+  initialTrim?: TimelapseTrim | null;
   initialVideo?: string | null;
   initialVideoSize?: number | null;
   initialEncoderAvailable?: boolean;
@@ -41,22 +53,35 @@ export default function TimelapseExportDialog(props: {
   onClose: () => void;
 }) {
   const { item } = props;
+  const watch = useWatch();
+  const defaultEaseSecs = watch?.settings.timelapse_ease_secs ?? DEFAULT_EASE_SECS;
+  const defaultEaseCurve = watch?.settings.timelapse_ease_curve ?? DEFAULT_EASE_CURVE;
+  const defaultHoldSecs = watch?.settings.timelapse_hold_secs ?? DEFAULT_HOLD_SECS;
+  const canDownload = !wallLink && !bridgePrinter;
+
   const [frames, setFrames] = useState<string[]>(props.initialFrames ?? []);
   const [meta, setMeta] = useState<TimelapseFrameMeta[]>(props.initialMeta ?? []);
   const [loading, setLoading] = useState(!(props.initialFrames && props.initialFrames.length > 0));
   const [loadErr, setLoadErr] = useState<string | null>(null);
 
   const [fps, setFps] = useState<15 | 24 | 30>(24);
-  const [holdSecs, setHoldSecs] = useState<0 | 2 | 4>(2);
+  const [holdSecs, setHoldSecs] = useState<number>(defaultHoldSecs);
+  const [easeSecs, setEaseSecs] = useState<number>(defaultEaseSecs);
+  const [easeCurve, setEaseCurve] = useState<EaseCurve>(defaultEaseCurve);
   const [lengthMode, setLengthMode] = useState<LengthMode>("all");
   const [customSecs, setCustomSecs] = useState<string>("20");
   const [align, setAlign] = useState(props.initialAlign ?? true);
   const [deflicker, setDeflicker] = useState(props.initialDeflicker ?? true);
   const [easeEnd, setEaseEnd] = useState(true);
-  const [trimStart, setTrimStart] = useState(0);
-  const [trimEnd, setTrimEnd] = useState(Math.max(0, (props.initialFrames?.length ?? 1) - 1));
-  const [previewIdx, setPreviewIdx] = useState(Math.max(0, (props.initialFrames?.length ?? 1) - 1));
+  const [trimStart, setTrimStart] = useState(props.initialTrim?.start ?? 0);
+  const [trimEnd, setTrimEnd] = useState(
+    props.initialTrim?.end ?? Math.max(0, (props.initialFrames?.length ?? 1) - 1),
+  );
+  const [previewIdx, setPreviewIdx] = useState(
+    props.initialTrim?.end ?? Math.max(0, (props.initialFrames?.length ?? 1) - 1),
+  );
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
+  const [droppedDeadFrames, setDroppedDeadFrames] = useState<number>(0);
 
   const [encoderAvailable, setEncoderAvailable] = useState<boolean>(props.initialEncoderAvailable ?? true);
   const [encoderNote, setEncoderNote] = useState<string | null>(props.initialEncoderNote ?? null);
@@ -67,6 +92,7 @@ export default function TimelapseExportDialog(props: {
   const [starting, setStarting] = useState(false);
   const [exportErr, setExportErr] = useState<string | null>(null);
   const [revealErr, setRevealErr] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   const cacheRef = useRef<Map<string, string>>(new Map());
   const pollRef = useRef<number | null>(null);
@@ -77,9 +103,11 @@ export default function TimelapseExportDialog(props: {
       setFrames(props.initialFrames);
       setMeta(props.initialMeta ?? []);
       const last = props.initialFrames.length - 1;
-      setTrimStart(0);
-      setTrimEnd(last);
-      setPreviewIdx(last);
+      const s = props.initialTrim ? Math.min(Math.max(0, props.initialTrim.start), last) : 0;
+      const e = props.initialTrim ? Math.min(Math.max(props.initialTrim.end, s), last) : last;
+      setTrimStart(s);
+      setTrimEnd(e);
+      setPreviewIdx(e);
       setLoading(false);
       return;
     }
@@ -98,9 +126,12 @@ export default function TimelapseExportDialog(props: {
         setFrames(res.frames);
         setMeta(res.meta ?? []);
         const last = Math.max(0, res.frames.length - 1);
-        setTrimStart(0);
-        setTrimEnd(last);
-        setPreviewIdx(last);
+        let initStart = 0;
+        let initEnd = last;
+        if (res.trim && res.frames.length > 0) {
+          initStart = Math.min(Math.max(0, res.trim.start), last);
+          initEnd = Math.min(Math.max(res.trim.end, initStart), last);
+        }
         if (res.video !== undefined) setVideoPath(res.video ?? null);
         if (res.video_size !== undefined) setVideoSize(res.video_size ?? null);
         if (res.encoder_available !== undefined) setEncoderAvailable(res.encoder_available);
@@ -109,8 +140,17 @@ export default function TimelapseExportDialog(props: {
           if (res.export.fps === 15 || res.export.fps === 24 || res.export.fps === 30) {
             setFps(res.export.fps);
           }
-          if (res.export.hold_secs === 0 || res.export.hold_secs === 2 || res.export.hold_secs === 4) {
+          if (typeof res.export.hold_secs === "number" && res.export.hold_secs >= 0 && res.export.hold_secs <= 5) {
             setHoldSecs(res.export.hold_secs);
+          }
+          if (typeof res.export.ease_secs === "number" && res.export.ease_secs >= 1 && res.export.ease_secs <= 8) {
+            setEaseSecs(res.export.ease_secs);
+          }
+          if (res.export.ease_curve === "gentle" || res.export.ease_curve === "normal" || res.export.ease_curve === "sharp") {
+            setEaseCurve(res.export.ease_curve);
+          }
+          if (res.export.dropped_dead_frames) {
+            setDroppedDeadFrames(res.export.dropped_dead_frames);
           }
           if (res.export.target_secs && res.export.target_secs > 0) {
             if (res.export.target_secs === 15 || res.export.target_secs === 30 || res.export.target_secs === 60) {
@@ -124,14 +164,14 @@ export default function TimelapseExportDialog(props: {
           }
           setAlign(res.export.align);
           setDeflicker(res.export.deflicker);
-          if (res.frames.length > 0) {
-            const s = Math.min(res.export.trim_start, last);
-            const e = Math.min(Math.max(res.export.trim_end, s), last);
-            setTrimStart(s);
-            setTrimEnd(e);
-            setPreviewIdx(e);
+          if (!res.trim && res.frames.length > 0) {
+            initStart = Math.min(res.export.trim_start, last);
+            initEnd = Math.min(Math.max(res.export.trim_end, initStart), last);
           }
         }
+        setTrimStart(initStart);
+        setTrimEnd(initEnd);
+        setPreviewIdx(initEnd);
         if (res.frames.length === 0) {
           setLoadErr("No frames were saved for this timelapse.");
         }
@@ -145,7 +185,7 @@ export default function TimelapseExportDialog(props: {
     return () => {
       dead = true;
     };
-  }, [item.path, props.initialFrames, props.initialMeta]);
+  }, [item.path, props.initialFrames, props.initialMeta, props.initialTrim]);
 
   // Load current preview frame image.
   useEffect(() => {
@@ -257,14 +297,18 @@ export default function TimelapseExportDialog(props: {
     fps,
     resolvedTargetSecs,
     hasFinish && easeEnd,
+    easeSecs,
+    easeCurve,
+    holdSecs,
   );
-  const holdFrames = holdSecs * fps;
+  const holdFrames = Math.round(holdSecs * fps);
   const totalOutFrames = bodyOutFrames + holdFrames;
 
   const startExport = useCallback(async () => {
     if (!item.path || frames.length === 0 || customInvalid) return;
     setExportErr(null);
     setRevealErr(null);
+    setDroppedDeadFrames(0);
     setStarting(true);
     const opts: ExportOptions = {
       fps,
@@ -275,6 +319,8 @@ export default function TimelapseExportDialog(props: {
       deflicker,
       target_secs: resolvedTargetSecs,
       ease_end: hasFinish ? easeEnd : false,
+      ease_secs: easeSecs,
+      ease_curve: easeCurve,
     };
     try {
       const jobId = await api.mediaTimelapseExport(item.path, opts);
@@ -284,6 +330,9 @@ export default function TimelapseExportDialog(props: {
         try {
           const st = await api.mediaExportStatus(jobId);
           setJob(st);
+          if (st.dropped_dead_frames) {
+            setDroppedDeadFrames(st.dropped_dead_frames);
+          }
           if (st.state !== "running") {
             stopPolling();
             if (st.state === "done" && st.video_path) {
@@ -310,6 +359,8 @@ export default function TimelapseExportDialog(props: {
     customInvalid,
     fps,
     holdSecs,
+    easeSecs,
+    easeCurve,
     trimStart,
     trimEnd,
     align,
@@ -343,10 +394,24 @@ export default function TimelapseExportDialog(props: {
     }
   }, [videoPath]);
 
+  const downloadVideo = useCallback(async () => {
+    if (!videoPath || downloading) return;
+    setDownloading(true);
+    setRevealErr(null);
+    try {
+      await api.downloadMedia(videoPath);
+    } catch (e) {
+      setRevealErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setDownloading(false);
+    }
+  }, [videoPath, downloading]);
+
   const isRunning = starting || job?.state === "running";
   const pct = job && job.total > 0 ? Math.min(100, Math.round((job.frame / job.total) * 100)) : 0;
   const rangeLeftPct = maxIdx > 0 ? (trimStart / maxIdx) * 100 : 0;
   const rangeRightPct = maxIdx > 0 ? (trimEnd / maxIdx) * 100 : 100;
+  const deadDropped = job?.dropped_dead_frames ?? droppedDeadFrames;
 
   return portal(
     <div
@@ -373,8 +438,13 @@ export default function TimelapseExportDialog(props: {
           <>
             <div className="tl-export-preview">
               {previewSrc ? (
-                <div className="tl-frame-clip">
-                  <img src={previewSrc} style={previewStyle} alt={`Preview frame ${previewIdx + 1}`} />
+                <div className="tl-export-frame-clip">
+                  <img
+                    className="tl-export-preview-img"
+                    src={previewSrc}
+                    style={previewStyle}
+                    alt={`Preview frame ${previewIdx + 1}`}
+                  />
                 </div>
               ) : (
                 <div className="muted small">Loading preview…</div>
@@ -429,7 +499,7 @@ export default function TimelapseExportDialog(props: {
               </div>
             </div>
 
-            <div className="tl-export-grid">
+            <div className="tl-export-controls-row">
               <div className="tl-export-field">
                 <span className="small muted">Frame rate</span>
                 <div className="tl-seg" role="group" aria-label="Export frame rate">
@@ -448,135 +518,143 @@ export default function TimelapseExportDialog(props: {
               </div>
 
               <div className="tl-export-field">
-                <span className="small muted">Hold last frame</span>
-                <div className="tl-seg" role="group" aria-label="Hold last frame">
-                  {HOLD_OPTIONS.map((v) => (
+                <span className="small muted">Length</span>
+                <div className="tl-seg" role="group" aria-label="Export length">
+                  <button
+                    type="button"
+                    className={`btn small-btn${lengthMode === "all" ? " primary" : ""}`}
+                    disabled={isRunning}
+                    onClick={() => setLengthMode("all")}
+                  >
+                    All
+                  </button>
+                  {LENGTH_PRESETS.map((v) => (
                     <button
                       key={v}
                       type="button"
-                      className={`btn small-btn${holdSecs === v ? " primary" : ""}`}
+                      className={`btn small-btn${lengthMode === v ? " primary" : ""}`}
                       disabled={isRunning}
-                      onClick={() => setHoldSecs(v)}
+                      onClick={() => setLengthMode(v)}
                     >
-                      {v === 0 ? "None" : `${v} s`}
+                      {v}s
                     </button>
                   ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="tl-export-field">
-              <span className="small muted">Length</span>
-              <div className="tl-seg" role="group" aria-label="Export length">
-                <button
-                  type="button"
-                  className={`btn small-btn${lengthMode === "all" ? " primary" : ""}`}
-                  disabled={isRunning}
-                  onClick={() => setLengthMode("all")}
-                >
-                  All frames
-                </button>
-                {LENGTH_PRESETS.map((v) => (
                   <button
-                    key={v}
                     type="button"
-                    className={`btn small-btn${lengthMode === v ? " primary" : ""}`}
+                    className={`btn small-btn${lengthMode === "custom" ? " primary" : ""}`}
                     disabled={isRunning}
-                    onClick={() => setLengthMode(v)}
+                    onClick={() => setLengthMode("custom")}
                   >
-                    {v} s
+                    Custom
                   </button>
-                ))}
-                <button
-                  type="button"
-                  className={`btn small-btn${lengthMode === "custom" ? " primary" : ""}`}
-                  disabled={isRunning}
-                  onClick={() => setLengthMode("custom")}
-                >
-                  Custom
-                </button>
-                {lengthMode === "custom" && (
-                  <label className="tl-len-custom small muted">
-                    <input
-                      type="number"
-                      aria-label="Custom length in seconds"
-                      min={1}
-                      max={3600}
-                      step={1}
-                      value={customSecs}
-                      disabled={isRunning}
-                      onChange={(e) => setCustomSecs(e.target.value)}
-                    />
-                    <span>s</span>
-                  </label>
+                  {lengthMode === "custom" && (
+                    <label className="tl-len-custom small muted">
+                      <input
+                        type="number"
+                        aria-label="Custom length in seconds"
+                        min={1}
+                        max={3600}
+                        step={1}
+                        value={customSecs}
+                        disabled={isRunning}
+                        onChange={(e) => setCustomSecs(e.target.value)}
+                      />
+                      <span>s</span>
+                    </label>
+                  )}
+                </div>
+                {customInvalid && (
+                  <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
                 )}
               </div>
-              {customInvalid && (
-                <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
-              )}
+
+              <div className="tl-export-field tl-export-field-hold">
+                <span className="small muted">End hold ({holdSecs === 0 ? "None" : `${holdSecs}s`})</span>
+                <input
+                  type="range"
+                  aria-label="Hold at the end (seconds)"
+                  min={0}
+                  max={5}
+                  step={0.5}
+                  value={holdSecs}
+                  disabled={isRunning}
+                  onChange={(e) => setHoldSecs(Number(e.target.value))}
+                />
+              </div>
             </div>
 
-            <div className="tl-export-checks">
-              {hasFinish && (
-                <label
-                  className="check small"
-                  title="Slow down smoothly into real time over the finish frames. Fit-to-length applies only to the main part."
-                >
+            <div className="tl-export-options-row">
+              <div className="tl-export-checks">
+                {hasFinish && (
+                  <label
+                    className="check small"
+                    title="Slow down smoothly into real time over the finish frames. Fit-to-length applies only to the main part."
+                  >
+                    <input
+                      type="checkbox"
+                      checked={easeEnd}
+                      disabled={isRunning}
+                      onChange={(e) => setEaseEnd(e.target.checked)}
+                    />
+                    Ease end
+                  </label>
+                )}
+                <label className="check small">
                   <input
                     type="checkbox"
-                    checked={easeEnd}
+                    checked={align}
                     disabled={isRunning}
-                    onChange={(e) => setEaseEnd(e.target.checked)}
+                    onChange={(e) => setAlign(e.target.checked)}
                   />
-                  Ease into real time at the end
+                  Align
                 </label>
-              )}
-              <label className="check small">
-                <input
-                  type="checkbox"
-                  checked={align}
-                  disabled={isRunning}
-                  onChange={(e) => setAlign(e.target.checked)}
-                />
-                Align frames
-              </label>
-              <label className="check small">
-                <input
-                  type="checkbox"
-                  checked={deflicker}
-                  disabled={isRunning}
-                  onChange={(e) => setDeflicker(e.target.checked)}
-                />
-                Deflicker
-              </label>
-            </div>
+                <label className="check small">
+                  <input
+                    type="checkbox"
+                    checked={deflicker}
+                    disabled={isRunning}
+                    onChange={(e) => setDeflicker(e.target.checked)}
+                  />
+                  Deflicker
+                </label>
+              </div>
 
-            <div className="tl-export-summary muted small">
-              Output: {formatDuration(totalOutFrames, fps)} at {fps} fps ({totalOutFrames} output frames
-              {resolvedTargetSecs !== null ? ` sampled from ${selectedFrames} source frames` : ""}
-              {holdSecs > 0 ? `, incl. ${holdSecs}s end hold` : ""}) · H.264 .m4v (up to 1080p)
+              {hasFinish && easeEnd && (
+                <div className="tl-export-ease-inline">
+                  <label className="tl-export-ease-speed small muted">
+                    <span>Ease {easeSecs}s</span>
+                    <input
+                      type="range"
+                      aria-label="Ease speed (seconds)"
+                      min={1}
+                      max={8}
+                      step={0.5}
+                      value={easeSecs}
+                      disabled={isRunning}
+                      onChange={(e) => setEaseSecs(Number(e.target.value))}
+                    />
+                  </label>
+                  <div className="tl-seg" role="group" aria-label="Ease curve">
+                    {CURVE_OPTIONS.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`btn small-btn${easeCurve === c.id ? " primary" : ""}`}
+                        disabled={isRunning}
+                        onClick={() => setEaseCurve(c.id)}
+                      >
+                        {c.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {!encoderAvailable && (
               <div className="notice small">
                 {encoderNote || "Install ffmpeg to export timelapse videos on Linux."}
               </div>
-            )}
-
-            {isRunning && (
-              <div className="tl-export-progress">
-                <div className="tl-export-progress-bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="tl-export-progress-fill" style={{ width: `${pct}%` }} />
-                </div>
-                <div className="tl-export-progress-meta small muted">
-                  <span>Encoding frame {job?.frame ?? 0} of {job?.total ?? totalOutFrames}</span>
-                  <span>{pct}%</span>
-                </div>
-              </div>
-            )}
-
-            {job?.state === "cancelled" && (
-              <div className="small muted">Export cancelled.</div>
             )}
             {exportErr && <div className="notice error small">{exportErr}</div>}
             {revealErr && <div className="notice error small">{revealErr}</div>}
@@ -586,17 +664,17 @@ export default function TimelapseExportDialog(props: {
                 <div className="small">
                   <strong>{job?.state === "done" ? "Video exported" : "Exported video ready"}</strong>
                   {videoSize ? <span className="muted"> · {formatBytes(videoSize)}</span> : null}
+                  {deadDropped > 0 ? (
+                    <span className="muted"> · Trimmed {deadDropped} static end frame{deadDropped === 1 ? "" : "s"}</span>
+                  ) : null}
                 </div>
                 <div className="tl-export-ready-actions">
-                  {inHub ? (
-                    <a
-                      className="btn small-btn"
-                      href={api.mediaVideoDownloadUrl(videoPath, true)}
-                      download
-                    >
-                      Download video
-                    </a>
-                  ) : (
+                  {canDownload && (
+                    <button type="button" className="btn small-btn" disabled={downloading} onClick={downloadVideo}>
+                      {downloading ? "Saving…" : "Download"}
+                    </button>
+                  )}
+                  {!inHub && (
                     <button type="button" className="btn small-btn" onClick={revealVideo}>
                       {isMac ? "Show in Finder" : "Show in folder"}
                     </button>
@@ -606,27 +684,55 @@ export default function TimelapseExportDialog(props: {
             )}
 
             <div className="tl-export-footer">
-              {isRunning ? (
-                <button type="button" className="btn small" onClick={cancelExport}>
-                  Cancel export
-                </button>
-              ) : (
-                <>
-                  <button type="button" className="btn ghost small" onClick={props.onClose}>
-                    Close
-                  </button>
-                  {!inHub && (
-                    <button
-                      type="button"
-                      className="btn primary small"
-                      disabled={!encoderAvailable || frames.length === 0 || customInvalid}
-                      onClick={startExport}
+              <div className="tl-export-status-slot">
+                {isRunning ? (
+                  <div className="tl-export-progress-inline">
+                    <div
+                      className="tl-export-progress-bar"
+                      role="progressbar"
+                      aria-valuenow={pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
                     >
-                      {videoPath ? "Re-export video" : "Export .m4v"}
+                      <div className="tl-export-progress-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="tl-export-progress-text small muted">
+                      Encoding {job?.frame ?? 0}/{job?.total ?? totalOutFrames} ({pct}%)
+                    </span>
+                  </div>
+                ) : job?.state === "cancelled" ? (
+                  <span className="small muted">Export cancelled.</span>
+                ) : (
+                  <span className="tl-export-summary muted small">
+                    {formatDuration(totalOutFrames, fps)} · {fps} fps · {totalOutFrames} frames · H.264 .m4v
+                    {deadDropped > 0 ? ` · -${deadDropped} static` : ""}
+                  </span>
+                )}
+              </div>
+
+              <div className="tl-export-footer-actions">
+                {isRunning ? (
+                  <button type="button" className="btn small" onClick={cancelExport}>
+                    Cancel export
+                  </button>
+                ) : (
+                  <>
+                    <button type="button" className="btn ghost small" onClick={props.onClose}>
+                      Cancel
                     </button>
-                  )}
-                </>
-              )}
+                    {!inHub && (
+                      <button
+                        type="button"
+                        className="btn primary small"
+                        disabled={!encoderAvailable || frames.length === 0 || customInvalid}
+                        onClick={startExport}
+                      >
+                        {videoPath ? "Re-export" : "Export .m4v"}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </>
         )}

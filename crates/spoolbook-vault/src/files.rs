@@ -383,6 +383,26 @@ pub fn restore(root: &Path, a: &Artifact, device: &str, file: &str) -> Result<Ar
     refresh_files(root, &a, device)
 }
 
+/// Permanently removes one file from the model's trash folder.
+pub fn purge(root: &Path, a: &Artifact, file: &str) -> Result<()> {
+    if file.is_empty() || file.contains('/') || file.contains('\\') || file.contains("..") {
+        return Err("That isn't in the trash.".into());
+    }
+    let d = trash_dir(root, a);
+    let src = d.join(file);
+    if src.is_file() {
+        fs::remove_file(&src).map_err(|e| format!("Couldn't delete it: {e}"))?;
+    }
+    let mut b = trash_book(&d);
+    if b.remove(file).is_some() {
+        let _ = fs::write(
+            d.join(TRASH_BOOK),
+            serde_json::to_vec_pretty(&b).unwrap_or_default(),
+        );
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

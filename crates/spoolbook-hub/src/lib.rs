@@ -59,7 +59,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "notifications_phone_info", "notifications_log", "printer_watch_info"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -76,6 +76,16 @@ pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_p
 
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
+/// How long a signed media download token stays valid.
+const DOWNLOAD_TOKEN_TTL: Duration = Duration::from_secs(5 * 60);
+
+#[derive(Clone)]
+struct DownloadEntry {
+    path: String,
+    filename: String,
+    content_type: String,
+    expires_at: Instant,
+}
 
 pub struct Options {
     /// Preferred port; 8443 is tried next if it's taken or not allowed.
@@ -131,6 +141,8 @@ struct Shared {
     urls: Mutex<Vec<String>>,
     /// Where sliced files wait for their printer (`<printer-id>/`).
     bridge_dir: PathBuf,
+    /// Short-lived signed tokens for `/api/media/download/{token}` (owner & paired devices only).
+    download_tokens: Mutex<HashMap<String, DownloadEntry>>,
 }
 
 impl Shared {
@@ -366,6 +378,7 @@ impl Hub {
             library_id: opts.library_id.clone(),
             urls: Mutex::new(Vec::new()),
             bridge_dir: opts.data_dir.join("bridge"),
+            download_tokens: Mutex::new(HashMap::new()),
         });
         let app = router(shared.clone());
         let handle = axum_server::Handle::new();
@@ -565,6 +578,8 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/sliced", get(sliced_bytes))
         // An exported timelapse video (.m4v), streamed in chunks with Range support.
         .route("/api/media/video", get(media_video_bytes))
+        // Short-lived signed media download URL (pictures and clips; paired devices only).
+        .route("/api/media/download/{token}", get(media_download_bytes))
         // Short-lived tokenized notification snapshots for webhook receivers.
         .route("/api/notify-pic/{token}", get(notify_pic))
         .route("/spoolbook-ca.crt", get(ca_cert))
@@ -722,12 +737,104 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
         args = json!({ "_device": { "id": device.id, "name": device.name, "kind": device.kind } });
     }
     let dispatch = s.dispatch.clone();
+    if cmd == "media_download_token" {
+        let located = tokio::task::spawn_blocking(move || dispatch("media_download_where", args)).await;
+        let at = match located {
+            Ok(Ok(v)) => v,
+            Ok(Err(e)) => return fail(StatusCode::BAD_REQUEST, &e),
+            Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+        };
+        let Some(fs_path) = at.get("path").and_then(Value::as_str).map(String::from) else {
+            return fail(StatusCode::NOT_FOUND, "That file isn't there any more.");
+        };
+        let filename = upload_name(at.get("filename").and_then(Value::as_str).unwrap_or("media"));
+        let content_type = at
+            .get("content_type")
+            .and_then(Value::as_str)
+            .unwrap_or("application/octet-stream")
+            .to_string();
+        let size = at.get("size").and_then(Value::as_u64).unwrap_or(0);
+        let tok = random_token(24);
+        let now = Instant::now();
+        {
+            let mut map = s.download_tokens.lock().unwrap();
+            map.retain(|_, v| v.expires_at > now);
+            map.insert(
+                tok.clone(),
+                DownloadEntry {
+                    path: fs_path,
+                    filename: filename.clone(),
+                    content_type: content_type.clone(),
+                    expires_at: now + DOWNLOAD_TOKEN_TTL,
+                },
+            );
+        }
+        return Json(json!({
+            "token": tok,
+            "url": format!("/api/media/download/{tok}"),
+            "filename": filename,
+            "content_type": content_type,
+            "size": size,
+            "expires_in_s": DOWNLOAD_TOKEN_TTL.as_secs(),
+        }))
+        .into_response();
+    }
     // Commands read and write files; keep them off the async threads.
     match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
         Ok(Ok(v)) => Json(v).into_response(),
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
+}
+
+/// Streams a picture or clip using a short-lived signed token minted by `media_download_token`.
+pub(crate) async fn media_download_bytes(
+    State(s): State<Arc<Shared>>,
+    Path(token): Path<String>,
+) -> Response {
+    let entry = {
+        let now = Instant::now();
+        let mut map = s.download_tokens.lock().unwrap();
+        map.retain(|_, v| v.expires_at > now);
+        map.get(&token).cloned()
+    };
+    let Some(entry) = entry else {
+        return fail(StatusCode::NOT_FOUND, "That download link has expired.");
+    };
+    let mut file = match std::fs::File::open(&entry.path) {
+        Ok(f) => f,
+        Err(_) => return fail(StatusCode::NOT_FOUND, "That file isn't there any more."),
+    };
+    let size = file.metadata().map(|m| m.len()).unwrap_or(0);
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(4);
+    tokio::task::spawn_blocking(move || {
+        let mut buf = vec![0u8; 64 * 1024];
+        loop {
+            match file.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    if tx.blocking_send(Ok(buf[..n].to_vec())).is_err() {
+                        break;
+                    }
+                }
+                Err(e) => {
+                    let _ = tx.blocking_send(Err(e));
+                    break;
+                }
+            }
+        }
+    });
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, entry.content_type)
+        .header(header::CONTENT_LENGTH, size.to_string())
+        .header(
+            header::CONTENT_DISPOSITION,
+            format!("attachment; filename=\"{}\"", upload_name(&entry.filename)),
+        )
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(Body::from_stream(ChunkStream(rx)))
+        .unwrap_or_else(|_| fail(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't stream the file."))
 }
 
 #[derive(Deserialize)]
@@ -1666,6 +1773,102 @@ mod tests {
             assert!(!serialized.contains(bad_token), "audit event leaked bad token: {serialized}");
             assert!(!serialized.contains(&secret), "audit event leaked pairing secret: {serialized}");
             assert!(!serialized.contains(bad_secret), "audit event leaked bad pairing secret: {serialized}");
+        }
+        hub.stop();
+    }
+
+    #[tokio::test]
+    async fn media_download_tokens_delete_trim_and_trash_permissions() {
+        let dir = tempfile::tempdir().unwrap();
+        let pic = dir.path().join("20261223-100000-finished.jpg");
+        let pic_bytes = b"\xff\xd8\xff\xe0test-jpeg-bytes";
+        std::fs::write(&pic, pic_bytes).unwrap();
+        let pic_at = pic.to_string_lossy().into_owned();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| match cmd {
+            "media_download_where" if args["path"] == "media/kobra/2026/20261223-100000-finished.jpg" => Ok(json!({
+                "path": pic_at,
+                "size": pic_bytes.len(),
+                "filename": "20261223-100000-finished.jpg",
+                "content_type": "image/jpeg",
+            })),
+            "media_download_where" => Err("Invalid media path.".into()),
+            "media_delete" => Ok(json!({ "trashed": true })),
+            "media_timelapse_trim" => Ok(json!({ "frames": [] })),
+            _ => Ok(Value::Null),
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(
+            Options {
+                port: 0,
+                data_dir: dir.path().into(),
+                library_name: "Test".into(),
+                library_id: "lib1".into(),
+                address: None,
+                bridge_port: Some(0),
+            },
+            &ca,
+            dispatch,
+            assets,
+        )
+        .await
+        .unwrap();
+        let s = hub.shared.clone();
+        let (_, phone_tok) = s.devices.lock().unwrap().add("iPhone", None).unwrap();
+        let (_, fam_tok) = s.devices.lock().unwrap().add("Mini", Some("familiar")).unwrap();
+        let (slicer_tok, _) = hub.add_slicer("kobra", "OrcaSlicer").unwrap();
+        let viewer_link = hub.add_viewer("Wall TV").unwrap();
+        let viewer_tok = viewer_link.rsplit("t=").next().unwrap().to_string();
+
+        let hdr = |t: &str| {
+            let mut h = HeaderMap::new();
+            h.insert(header::AUTHORIZATION, format!("Bearer {t}").parse().unwrap());
+            h
+        };
+        let ph = hdr(&phone_tok);
+        let vh = hdr(&viewer_tok);
+        let sh = hdr(&slicer_tok);
+        let fh = hdr(&fam_tok);
+
+        // 1. Download token: paired phone succeeds and token streams exact bytes; viewer/slicer/familiar denied.
+        let pic_arg = Some(Json(json!({ "path": "media/kobra/2026/20261223-100000-finished.jpg" })));
+        let r = call(State(s.clone()), Path("media_download_token".into()), ph.clone(), pic_arg.clone()).await;
+        assert_eq!(r.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(r.into_body(), 1 << 16).await.unwrap();
+        let tok_json: Value = serde_json::from_slice(&body).unwrap();
+        let dl_tok = tok_json["token"].as_str().unwrap().to_string();
+        assert_eq!(tok_json["url"], format!("/api/media/download/{dl_tok}"));
+
+        let dl_res = media_download_bytes(State(s.clone()), Path(dl_tok)).await;
+        assert_eq!(dl_res.status(), StatusCode::OK);
+        assert_eq!(dl_res.headers()[header::CONTENT_TYPE], "image/jpeg");
+        assert!(dl_res.headers()[header::CONTENT_DISPOSITION].to_str().unwrap().starts_with("attachment;"));
+        let dl_body = axum::body::to_bytes(dl_res.into_body(), 1 << 16).await.unwrap();
+        assert_eq!(dl_body.as_ref(), pic_bytes);
+
+        // Bad/expired token -> 404.
+        assert_eq!(media_download_bytes(State(s.clone()), Path("no-such-token".into())).await.status(), StatusCode::NOT_FOUND);
+
+        // Viewer, slicer, and familiar cannot mint download tokens.
+        assert_eq!(call(State(s.clone()), Path("media_download_token".into()), vh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("media_download_token".into()), sh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN);
+        assert_eq!(call(State(s.clone()), Path("media_download_token".into()), fh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN);
+
+        // 2. media_delete & media_timelapse_trim: Hub allows paired phone through to app (where setting is checked),
+        //    and blocks viewer, slicer, and familiar.
+        for cmd in ["media_delete", "media_timelapse_trim"] {
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), ph.clone(), pic_arg.clone()).await.status(), StatusCode::OK, "phone {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), vh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN, "viewer {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), sh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN, "slicer {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), fh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN, "familiar {cmd}");
+        }
+
+        // 3. Trash page commands are strictly owner-only (never allowed over Hub, even for paired phones).
+        for cmd in ["trash_list", "trash_restore", "trash_delete", "trash_empty"] {
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), ph.clone(), None).await.status(), StatusCode::FORBIDDEN, "phone {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN, "viewer {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), sh.clone(), None).await.status(), StatusCode::FORBIDDEN, "slicer {cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), fh.clone(), None).await.status(), StatusCode::FORBIDDEN, "familiar {cmd}");
         }
         hub.stop();
     }

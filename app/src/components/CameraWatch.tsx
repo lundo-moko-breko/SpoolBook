@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, inHub } from "../api";
-import type { PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import type { EaseCurve, PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
 import { portal } from "./portal";
 import CloseX from "./CloseX";
 
@@ -525,6 +525,68 @@ export default function CameraWatchSettings() {
         <label className="check small" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={s.settings.finished_picture ?? true} onChange={(e) => save({ finished_picture: e.target.checked })} /> Save a finished-print picture to the library when a print ends (shown in Lore › Print log)
         </label>
+        <div className="watch-opts small" style={{ marginTop: 12 }}>
+          <span className="muted" style={{ flexBasis: "100%" }}>Timelapse finish ease defaults</span>
+          <label title="How long the end of a timelapse takes to slow down into real time (1–8 s).">
+            Ease speed{" "}
+            <input
+              type="number"
+              min={1}
+              max={8}
+              step={0.5}
+              style={{ width: 64 }}
+              key={String(s.settings.timelapse_ease_secs ?? 3)}
+              defaultValue={s.settings.timelapse_ease_secs ?? 3}
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(8, Math.max(1, Math.round(n * 2) / 2));
+                if (clamped !== (s.settings.timelapse_ease_secs ?? 3)) void save({ timelapse_ease_secs: clamped });
+              }}
+            />{" "}
+            s
+          </label>
+          <label title="How quickly the slowdown bends toward real time.">
+            Curve{" "}
+            <select
+              value={s.settings.timelapse_ease_curve ?? "normal"}
+              onChange={(e) => save({ timelapse_ease_curve: e.target.value as EaseCurve })}
+            >
+              <option value="gentle">Gentle</option>
+              <option value="normal">Normal</option>
+              <option value="sharp">Sharp</option>
+            </select>
+          </label>
+          <label title="How long to hold on the final frame at the end of an exported video (0–5 s).">
+            Hold at the end{" "}
+            <input
+              type="number"
+              min={0}
+              max={5}
+              step={0.5}
+              style={{ width: 64 }}
+              key={String(s.settings.timelapse_hold_secs ?? 1.5)}
+              defaultValue={s.settings.timelapse_hold_secs ?? 1.5}
+              onBlur={(e) => {
+                const n = Number(e.target.value);
+                if (!Number.isFinite(n)) return;
+                const clamped = Math.min(5, Math.max(0, Math.round(n * 2) / 2));
+                if (clamped !== (s.settings.timelapse_hold_secs ?? 1.5)) void save({ timelapse_hold_secs: clamped });
+              }}
+            />{" "}
+            s
+          </label>
+        </div>
+        {!inHub && (
+          <label className="check small" style={{ marginTop: 10 }}>
+            <input
+              type="checkbox"
+              checked={s.settings.phone_media_delete ?? false}
+              onChange={(e) => save({ phone_media_delete: e.target.checked })}
+            />{" "}
+            Allow paired phones and tablets to delete media (moves items to Trash for 30 days)
+          </label>
+        )}
       </div>
       <h2>Printers</h2>
       {s.printers.length === 0 && <div className="muted small">No printers with live status yet. Set it up in My printers › Edit › Live status.</div>}

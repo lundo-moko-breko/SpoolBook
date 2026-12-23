@@ -15,6 +15,7 @@ mod slicers;
 mod slicing;
 mod timelapse;
 mod timelapse_export;
+mod trash;
 mod vault;
 mod watchers;
 mod watching;
@@ -446,21 +447,42 @@ fn save_record(
     version: Option<String>,
 ) -> CmdResult<Saved> {
     let t = timing_on().then(std::time::Instant::now);
-    let res = save_now(&state, kind, record, path, version);
+    let res = save_now(&state, kind, record, path, version, None);
     if let Some(t) = t {
         eprintln!("[timing] save_record kind={kind:?} count=1 ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
     }
     res
 }
 
-fn save_now(state: &AppState, kind: RecordKind, mut record: Value, path: Option<String>, version: Option<String>) -> CmdResult<Saved> {
+fn save_now(
+    state: &AppState,
+    kind: RecordKind,
+    mut record: Value,
+    path: Option<String>,
+    version: Option<String>,
+    device: Option<&Value>,
+) -> CmdResult<Saved> {
+    let targets_camera_watch = (kind == RecordKind::Setting
+        && record.get("id").and_then(Value::as_str) == Some("camera-watch"))
+        || path.as_deref().map(|p| p.trim_start_matches('/')) == Some("settings/camera-watch.json");
+    if device.is_some() && targets_camera_watch {
+        if record.get("id").and_then(Value::as_str) != Some("camera-watch") {
+            return Err("Only the computer that keeps the library can replace camera watch settings.".into());
+        }
+        let cur = watching::load_settings(state)
+            .map(|(s, _)| s.phone_media_delete)
+            .unwrap_or(false);
+        if let Some(obj) = record.as_object_mut() {
+            obj.insert("phone_media_delete".into(), Value::Bool(cur));
+        }
+    }
     if kind == RecordKind::Print {
         watching::apply_timelapse_skipped(&mut record);
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
-    let device = state.settings.lock().unwrap().device_id.clone();
-    let saved = lib.save_record_full(kind, record, path.as_deref(), version, &device).map_err(err)?;
+    let dev_id = state.settings.lock().unwrap().device_id.clone();
+    let saved = lib.save_record_full(kind, record, path.as_deref(), version, &dev_id).map_err(err)?;
     if kind == RecordKind::Print {
         if !media::on_print_saved(lib, &saved.record) {
             watching::on_print_saved_if_not_watching(state, lib, &saved.record);
@@ -499,17 +521,17 @@ fn save_records(state: State<'_, AppState>, items: Vec<SaveItem>) -> CmdResult<V
         Some(_) => "mixed".to_string(),
         None => "none".to_string(),
     };
-    let out = save_many(&state, items);
+    let out = save_many(&state, items, None);
     if let Some(t) = t {
         eprintln!("[timing] save_records kind={kind} count={count} ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
     }
     Ok(out)
 }
 
-fn save_many(state: &AppState, items: Vec<SaveItem>) -> Vec<SaveOutcome> {
+fn save_many(state: &AppState, items: Vec<SaveItem>, device: Option<&Value>) -> Vec<SaveOutcome> {
     items
         .into_iter()
-        .map(|i| match save_now(state, i.kind, i.record, i.path, i.version) {
+        .map(|i| match save_now(state, i.kind, i.record, i.path, i.version, device) {
             Ok(s) => SaveOutcome::Saved(s),
             Err(error) => SaveOutcome::Failed { error },
         })
@@ -518,10 +540,13 @@ fn save_many(state: &AppState, items: Vec<SaveItem>) -> Vec<SaveOutcome> {
 
 #[tauri::command]
 fn delete_record(state: State<'_, AppState>, path: String, version: String) -> CmdResult<()> {
-    delete_now(&state, path, version)
+    delete_now(&state, path, version, None)
 }
 
-fn delete_now(state: &AppState, path: String, version: String) -> CmdResult<()> {
+fn delete_now(state: &AppState, path: String, version: String, device: Option<&Value>) -> CmdResult<()> {
+    if device.is_some() && path.trim_start_matches('/') == "settings/camera-watch.json" {
+        return Err("Only the computer that keeps the library can delete camera watch settings.".into());
+    }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
     lib.delete_record(&path, version).map_err(err)
@@ -600,6 +625,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         version: String,
     }
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
+    let device = args.get("_device").cloned();
     let v = match cmd {
         "get_status" => serde_json::to_value(status_now(state)),
         "load_reagents_cmd" => {
@@ -617,7 +643,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         }
         "save_record" => {
             let a: Save = serde_json::from_value(args).map_err(parse)?;
-            serde_json::to_value(save_now(state, a.kind, a.record, a.path, a.version)?)
+            serde_json::to_value(save_now(state, a.kind, a.record, a.path, a.version, device.as_ref())?)
         }
         "save_records" => {
             #[derive(Deserialize)]
@@ -625,12 +651,12 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
                 items: Vec<SaveItem>,
             }
             let a: Many = serde_json::from_value(args).map_err(parse)?;
-            serde_json::to_value(save_many(state, a.items))
+            serde_json::to_value(save_many(state, a.items, device.as_ref()))
         }
         "rescan_library" => serde_json::to_value(rescan_now(state)?),
         "delete_record" => {
             let a: Delete = serde_json::from_value(args).map_err(parse)?;
-            delete_now(state, a.path, a.version)?;
+            delete_now(state, a.path, a.version, device.as_ref())?;
             Ok(Value::Null)
         }
         "sensor_readings" => {
@@ -647,6 +673,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("media_") => return media::dispatch(state, c, args),
+        c if c.starts_with("trash_") => return trash::dispatch(state, c, args),
         c if c.starts_with("notifications_") => return notifications::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
@@ -1086,12 +1113,19 @@ pub fn run() {
             media::media_timelapse_live,
             media::media_timelapse_control,
             media::media_timelapse_analyse,
+            media::media_timelapse_trim,
             media::media_timelapse_export,
             media::media_export_status,
             media::media_export_cancel,
             media::media_video,
+            media::media_save_copy,
+            media::media_delete,
             media::media_reveal,
             media::media_picture,
+            trash::trash_list,
+            trash::trash_restore,
+            trash::trash_delete,
+            trash::trash_empty,
             portals::portal_open,
             portals::portal_go,
             portals::portal_sites,
@@ -1169,4 +1203,147 @@ pub fn run() {
                 ble::stop(&handle.state::<AppState>());
             }
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn test_app() -> (tempfile::TempDir, AppState) {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        let state = AppState::for_test(lib, dir.path().to_path_buf());
+        state.settings.lock().unwrap().library_path = Some(dir.path().display().to_string());
+        (dir, state)
+    }
+
+    #[test]
+    fn phone_cannot_enable_or_overwrite_phone_media_delete() {
+        let (_dir, state) = test_app();
+        let phone = json!({ "id": "p1", "name": "iPhone", "kind": null });
+
+        // Phone tries save_record on camera-watch setting -> phone_media_delete stays false.
+        dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "setting",
+                "record": { "id": "camera-watch", "phone_media_delete": true }
+            }),
+        )
+        .unwrap();
+        assert!(!watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        // Phone tries save_records batch -> phone_media_delete stays false.
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        dispatch(
+            &state,
+            "save_records",
+            json!({
+                "_device": phone,
+                "items": [{
+                    "kind": "setting",
+                    "path": rec.path,
+                    "version": rec.version,
+                    "record": { "id": "camera-watch", "phone_media_delete": true }
+                }]
+            }),
+        )
+        .unwrap();
+        assert!(!watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        // Phone tries watch_settings -> phone_media_delete stays false.
+        dispatch(
+            &state,
+            "watch_settings",
+            json!({
+                "_device": phone,
+                "args": { "phone_media_delete": true }
+            }),
+        )
+        .unwrap();
+        assert!(!watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        // Phone tries delete_record on settings/camera-watch.json -> rejected.
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        let del_err = dispatch(
+            &state,
+            "delete_record",
+            json!({
+                "_device": phone,
+                "path": rec.path,
+                "version": rec.version
+            }),
+        )
+        .unwrap_err();
+        assert!(del_err.to_lowercase().contains("camera watch"), "{del_err}");
+
+        // Owner (no _device) can enable phone_media_delete via watch_settings.
+        dispatch(
+            &state,
+            "watch_settings",
+            json!({ "args": { "phone_media_delete": true } }),
+        )
+        .unwrap();
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        // Phone cannot overwrite it back to false via save_record (even with a different id or kind) or watch_settings.
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        let _ = dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "print",
+                "path": rec.path,
+                "version": rec.version,
+                "record": { "id": "camera-watch", "companion": "c1", "status": "completed", "start": "2026-12-23T00:00:00Z", "phone_media_delete": false }
+            }),
+        );
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        let err_other = dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "setting",
+                "path": rec.path,
+                "version": rec.version,
+                "record": { "id": "other-id", "phone_media_delete": false }
+            }),
+        )
+        .unwrap_err();
+        assert!(err_other.to_lowercase().contains("camera watch"), "{err_other}");
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        let rec = watching::load_settings(&state).unwrap().1.unwrap();
+        dispatch(
+            &state,
+            "save_record",
+            json!({
+                "_device": phone,
+                "kind": "setting",
+                "path": rec.path,
+                "version": rec.version,
+                "record": { "id": "camera-watch", "phone_media_delete": false }
+            }),
+        )
+        .unwrap();
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+
+        dispatch(
+            &state,
+            "watch_settings",
+            json!({
+                "_device": phone,
+                "args": { "phone_media_delete": false }
+            }),
+        )
+        .unwrap();
+        assert!(watching::load_settings(&state).unwrap().0.phone_media_delete);
+    }
 }

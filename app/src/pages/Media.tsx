@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { api, inHub } from "../api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { useWorkshop } from "../workshop";
 import type { Artifact, MediaFilter, MediaItem, StoredRecord } from "../types";
 import type { PrintRecord } from "../prints";
 import { isRun } from "../printRuns";
+import { useWatch } from "../components/CameraWatch";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 import TimelapseExportDialog from "../components/TimelapseExportDialog";
+import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
+import { THUMB_SIZES, groupMediaByModel, mediaStatusLabel, readBoolPref, writeBoolPref } from "../partB.pure";
 
 const PAGE_SIZE = 100;
 
@@ -23,10 +26,9 @@ function fmtShortDate(iso: string): string {
 
 function statusLabel(s?: string | null): string {
   if (!s) return "";
-  if (s === "finished" || s === "complete") return "Finished";
-  if (s === "cancelled") return "Cancelled";
+  if (s === "finished" || s === "complete" || s === "completed") return "Finished";
   if (s === "failed" || s === "error") return "Failed";
-  return s;
+  return mediaStatusLabel(s) || s;
 }
 
 function printFilaments(p?: PrintRecord): string {
@@ -55,12 +57,20 @@ function MediaThumb(props: { path: string; alt: string }) {
 
 export default function MediaPage(props: { focus?: string }) {
   const ws = useWorkshop();
+  const watch = useWatch();
+  const canDownload = !wallLink && !bridgePrinter;
+  const canDelete = !inHub || (!wallLink && !bridgePrinter && !!watch?.settings.phone_media_delete);
+
   const [printer, setPrinter] = useState("");
   const [modelQuery, setModelQuery] = useState("");
   const [status, setStatus] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
+  const [groupByModel, setGroupByModelState] = useState<boolean>(() => readBoolPref("spoolbook.media.groupByModel", false));
+  const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
+  const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.media);
+  const savedScrollRef = useRef<number>(0);
   const [page, setPage] = useState(0);
 
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -71,6 +81,30 @@ export default function MediaPage(props: { focus?: string }) {
   const [exportItem, setExportItem] = useState<MediaItem | null>(null);
   const [openSrc, setOpenSrc] = useState<string | null>(null);
   const [focusHandled, setFocusHandled] = useState<string | undefined>(undefined);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const setGroupByModel = (next: boolean) => {
+    setGroupByModelState(next);
+    writeBoolPref("spoolbook.media.groupByModel", next);
+    setSelectedGroupKey(null);
+  };
+
+  const openGroup = (key: string) => {
+    // The Media page itself scrolls (see .media-page in styles.css).
+    const page = document.querySelector(".media-page");
+    savedScrollRef.current = page?.scrollTop ?? 0;
+    setSelectedGroupKey(key);
+    if (page) page.scrollTop = 0;
+  };
+
+  const closeGroup = () => {
+    setSelectedGroupKey(null);
+    requestAnimationFrame(() => {
+      const page = document.querySelector(".media-page");
+      if (page) page.scrollTop = savedScrollRef.current;
+    });
+  };
 
   const markVideoExported = (sidecarPath: string | null, videoPath: string, sizeBytes: number) => {
     if (!sidecarPath) return;
@@ -83,6 +117,34 @@ export default function MediaPage(props: { focus?: string }) {
     setExportItem((prev) =>
       prev && prev.path === sidecarPath ? { ...prev, video: videoPath, video_size: sizeBytes } : prev,
     );
+  };
+
+  const removeItem = (path: string | null) => {
+    if (!path) return;
+    setItems((prev) => prev.filter((it) => it.path !== path));
+    setOpenItem((prev) => (prev?.path === path ? null : prev));
+    setExportItem((prev) => (prev?.path === path ? null : prev));
+  };
+
+  const triggerDownload = (path: string) => {
+    setErr(null);
+    api.downloadMedia(path).catch((e) => setErr(String(e).replace(/^Error:\s*/, "")));
+  };
+
+  const deleteOpenItem = async () => {
+    if (!openItem?.path || deleting) return;
+    setDeleting(true);
+    setErr(null);
+    try {
+      await api.mediaDelete(openItem.path);
+      const p = openItem.path;
+      setConfirmDeleteOpen(false);
+      removeItem(p);
+    } catch (e) {
+      setErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   useEffect(() => {
@@ -155,6 +217,7 @@ export default function MediaPage(props: { focus?: string }) {
   }, [props.focus, focusHandled, loading, items]);
 
   useEffect(() => {
+    setConfirmDeleteOpen(false);
     if (!openItem?.path || openItem.kind === "timelapse") {
       setOpenSrc(null);
       return;
@@ -194,12 +257,132 @@ export default function MediaPage(props: { focus?: string }) {
   const openPrinterName = openItem?.companion ? (companionById.get(openItem.companion) ?? openItem.companion) : "";
   const openFilament = printFilaments(openPrint);
 
+  const modelTitleMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const a of artifacts) m.set(a.record.id, a.record.title);
+    return m;
+  }, [artifacts]);
+
+  const mediaGroups = useMemo(() => {
+    if (!groupByModel) return [];
+    const wrapped = items
+      .filter((it) => !!it.path)
+      .map((it) => ({
+        id: it.path!,
+        model_id: it.model_id,
+        job_name: it.file,
+        taken_at: it.taken_at,
+        item: it,
+      }));
+    return groupMediaByModel(wrapped, modelTitleMap);
+  }, [groupByModel, items, modelTitleMap]);
+
+  const activeGroup = useMemo(
+    () => (groupByModel && selectedGroupKey ? mediaGroups.find((g) => g.key === selectedGroupKey) ?? null : null),
+    [groupByModel, selectedGroupKey, mediaGroups],
+  );
+
+  const renderMediaCard = (item: MediaItem) => {
+    if (!item.path) return null;
+    const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
+    const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
+    const st = statusLabel(item.status);
+    const isTl = item.kind === "timelapse";
+    const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
+    const showCardActions = isTl ? (!inHub || (canDownload && !!item.video)) : canDownload;
+    return (
+      <div
+        key={item.path}
+        className={`media-card${isTl ? " media-card-tl" : ""}`}
+      >
+        <button
+          type="button"
+          className="media-card-open"
+          onClick={() => setOpenItem(item)}
+        >
+          <div className="media-card-img">
+            {thumbPath ? (
+              <MediaThumb path={thumbPath} alt={mTitle || item.file || (isTl ? "Timelapse" : "Print picture")} />
+            ) : (
+              <div className="media-thumb-ph" aria-hidden="true" />
+            )}
+            {isTl && (
+              <span className="tl-badge">
+                ▶ <span className="tl-badge-frames">{item.frame_count ?? 0} frames · </span>{timelapseDuration(item.frame_count, 15)}
+              </span>
+            )}
+            {isTl && item.video && (
+              <span className="tl-video-badge">Video</span>
+            )}
+            {item.favourite && (
+              <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
+            )}
+            {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+          </div>
+          <div className="media-card-meta">
+            <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
+            <div className="media-card-sub muted small">
+              {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+            </div>
+          </div>
+        </button>
+        {showCardActions && (
+          <div className="media-card-actions">
+            {isTl ? (
+              <>
+                {!inHub && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    onClick={() => setExportItem(item)}
+                  >
+                    {item.video ? "Re-export…" : "Export video…"}
+                  </button>
+                )}
+                {!inHub && item.video && (
+                  <button
+                    type="button"
+                    className="btn ghost small-btn"
+                    onClick={() => api.mediaReveal(item.video!).catch(() => {})}
+                  >
+                    Show
+                  </button>
+                )}
+                {canDownload && item.video && (
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    onClick={() => triggerDownload(item.video!)}
+                  >
+                    Download
+                  </button>
+                )}
+              </>
+            ) : (
+              canDownload && (
+                <button
+                  type="button"
+                  className="btn small-btn"
+                  onClick={() => triggerDownload(item.path!)}
+                >
+                  Download
+                </button>
+              )
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const gridStyle = { "--media-thumb-min": `${thumbSize}px` } as React.CSSProperties;
+
   return (
     <div className="page media-page">
       <div className="page-head">
         <div>
           <h1>Media</h1>
-          <p className="muted">Finished print pictures across your workshop, newest first.</p>
+          <p className="muted">Finished print pictures and timelapses across your workshop, newest first.</p>
         </div>
       </div>
 
@@ -247,6 +430,17 @@ export default function MediaPage(props: { focus?: string }) {
           <span>★ Favourites only</span>
         </label>
 
+        <label className="media-fav-toggle">
+          <input
+            type="checkbox"
+            checked={groupByModel}
+            onChange={(e) => setGroupByModel(e.target.checked)}
+          />
+          <span>Group by model</span>
+        </label>
+
+        <ThumbSizeSlider config={THUMB_SIZES.media} value={thumbSize} onChange={setThumbSize} label="Thumbnail size" />
+
         {hasFilters && (
           <button type="button" className="btn ghost small" onClick={clearFilters}>
             Clear
@@ -269,86 +463,82 @@ export default function MediaPage(props: { focus?: string }) {
             <p className="muted small">Finished pictures appear here automatically once camera watching takes them at the end of a print.</p>
           )}
         </div>
-      ) : (
+      ) : groupByModel && activeGroup ? (
         <>
-          <div className="media-grid">
-            {items.map((item) => {
-              if (!item.path) return null;
-              const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
-              const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
-              const st = statusLabel(item.status);
-              const isTl = item.kind === "timelapse";
-              const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
+          <div className="media-group-head">
+            <button type="button" className="btn small" onClick={closeGroup}>
+              ‹ All media
+            </button>
+            <h2>{activeGroup.title}</h2>
+            <span className="muted small">({activeGroup.count})</span>
+            <span style={{ flex: 1 }} />
+            {activeGroup.modelId && (
+              <button type="button" className="btn small" onClick={() => ws.go("vault", activeGroup.modelId!)}>
+                Open in Vault →
+              </button>
+            )}
+          </div>
+          <div className="media-grid" style={gridStyle}>
+            {activeGroup.items.map((w) => renderMediaCard(w.item))}
+          </div>
+        </>
+      ) : groupByModel ? (
+        <>
+          <div className="media-grid media-stack-grid" style={gridStyle}>
+            {mediaGroups.map((g) => {
+              const top = g.newest.item;
+              const isTl = top.kind === "timelapse";
+              const thumbPath = isTl ? (top.last_frame || top.first_frame || null) : top.path;
               return (
-                <div
-                  key={item.path}
-                  className={`media-card${isTl ? " media-card-tl" : ""}`}
+                <button
+                  key={g.key}
+                  type="button"
+                  className={`media-stack-card${g.count > 1 ? " has-stack" : ""}`}
+                  onClick={() => openGroup(g.key)}
                 >
-                  <button
-                    type="button"
-                    className="media-card-open"
-                    onClick={() => setOpenItem(item)}
-                  >
+                  <div className="media-stack-layers" aria-hidden="true">
+                    {g.count > 2 && <span className="media-stack-layer media-stack-layer-2" />}
+                    {g.count > 1 && <span className="media-stack-layer media-stack-layer-1" />}
+                  </div>
+                  <div className="media-stack-front">
                     <div className="media-card-img">
                       {thumbPath ? (
-                        <MediaThumb path={thumbPath} alt={mTitle || item.file || (isTl ? "Timelapse" : "Print picture")} />
+                        <MediaThumb path={thumbPath} alt={g.title} />
                       ) : (
                         <div className="media-thumb-ph" aria-hidden="true" />
                       )}
-                      {isTl && (
-                        <span className="tl-badge">
-                          ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
-                        </span>
-                      )}
-                      {isTl && item.video && (
-                        <span className="tl-video-badge">Video</span>
-                      )}
-                      {item.favourite && (
-                        <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
-                      )}
-                      {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+                      <span className="media-stack-count" aria-label={`${g.count} items`}>
+                        {g.count}
+                      </span>
                     </div>
                     <div className="media-card-meta">
-                      <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
+                      <div className="media-card-title">{g.title}</div>
                       <div className="media-card-sub muted small">
-                        {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+                        {[g.kind === "model" ? "Vault model" : g.kind === "other" ? "Unlinked" : "File", top.taken_at ? fmtShortDate(top.taken_at) : ""].filter(Boolean).join(" · ")}
                       </div>
                     </div>
-                  </button>
-                  {isTl && (!inHub || item.video) && (
-                    <div className="media-card-actions">
-                      {!inHub && (
-                        <button
-                          type="button"
-                          className="btn small-btn"
-                          onClick={() => setExportItem(item)}
-                        >
-                          {item.video ? "Re-export…" : "Export video…"}
-                        </button>
-                      )}
-                      {!inHub && item.video && (
-                        <button
-                          type="button"
-                          className="btn ghost small-btn"
-                          onClick={() => api.mediaReveal(item.video!).catch(() => {})}
-                        >
-                          Show
-                        </button>
-                      )}
-                      {inHub && item.video && (
-                        <a
-                          className="btn small-btn"
-                          href={api.mediaVideoDownloadUrl(item.video, true)}
-                          download
-                        >
-                          Download video
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
+                  </div>
+                </button>
               );
             })}
+          </div>
+
+          {(page > 0 || items.length === PAGE_SIZE) && (
+            <div className="media-pager">
+              <button type="button" className="btn small" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+                Previous
+              </button>
+              <span className="muted small">Page {page + 1}</span>
+              <button type="button" className="btn small" disabled={items.length < PAGE_SIZE} onClick={() => setPage((p) => p + 1)}>
+                Next
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="media-grid" style={gridStyle}>
+            {items.map((item) => renderMediaCard(item))}
           </div>
 
           {(page > 0 || items.length === PAGE_SIZE) && (
@@ -371,6 +561,7 @@ export default function MediaPage(props: { focus?: string }) {
           title={openModel?.title || openItem.file || "Timelapse"}
           subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
           onVideoExported={(vp, sz) => markVideoExported(openItem.path, vp, sz)}
+          onDeleted={() => removeItem(openItem.path)}
           onClose={() => setOpenItem(null)}
         />
       )}
@@ -422,7 +613,40 @@ export default function MediaPage(props: { focus?: string }) {
               )}
             </div>
 
+            {confirmDeleteOpen && (
+              <div className="notice error small" role="alert" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <span style={{ flex: 1 }}>
+                  Move this picture and its sidecar to Trash? It stays in Trash for 30 days and its link is cleared from the print log.
+                </span>
+                <button type="button" className="btn small-btn danger" disabled={deleting} onClick={deleteOpenItem}>
+                  {deleting ? "Moving…" : "Move to Trash"}
+                </button>
+                <button type="button" className="btn small-btn" disabled={deleting} onClick={() => setConfirmDeleteOpen(false)}>
+                  Cancel
+                </button>
+              </div>
+            )}
+
             <div className="media-lightbox-actions">
+              {canDownload && openItem.path && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => triggerDownload(openItem.path!)}
+                >
+                  Download
+                </button>
+              )}
+              {canDelete && openItem.path && (
+                <button
+                  type="button"
+                  className="btn small danger"
+                  disabled={deleting}
+                  onClick={() => setConfirmDeleteOpen((v) => !v)}
+                >
+                  Delete
+                </button>
+              )}
               {openItem.model_id && (
                 <button
                   type="button"

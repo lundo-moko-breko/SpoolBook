@@ -1855,8 +1855,22 @@ export interface WatchRunner {
   watching: number;
 }
 
+export type EaseCurve = "gentle" | "normal" | "sharp";
+
 export interface WatchStatus {
-  settings: { on: boolean; runs_on?: string; runs_on_name?: string; every_secs: number; sensitivity: WatchSensitivity; plate_check: boolean; finished_picture?: boolean };
+  settings: {
+    on: boolean;
+    runs_on?: string;
+    runs_on_name?: string;
+    every_secs: number;
+    sensitivity: WatchSensitivity;
+    plate_check: boolean;
+    finished_picture?: boolean;
+    phone_media_delete?: boolean;
+    timelapse_ease_secs?: number;
+    timelapse_ease_curve?: EaseCurve;
+    timelapse_hold_secs?: number;
+  };
   runner: WatchRunner | null;
   model: { id: string; size: number; credit: string; license: string };
   device: string;
@@ -1891,6 +1905,11 @@ export interface MediaItem {
   late?: boolean;
 }
 
+export interface TimelapseTrim {
+  start: number;
+  end: number;
+}
+
 export interface TimelapseFrameMeta {
   file: string;
   score?: number;
@@ -1911,6 +1930,9 @@ export interface TimelapseExportMeta {
   deflicker: boolean;
   target_secs?: number | null;
   ease_end?: boolean;
+  ease_secs?: number;
+  ease_curve?: EaseCurve;
+  dropped_dead_frames?: number;
   width: number;
   height: number;
   size_bytes: number;
@@ -1919,13 +1941,15 @@ export interface TimelapseExportMeta {
 
 export interface ExportOptions {
   fps: 15 | 24 | 30;
-  hold_secs: 0 | 2 | 4;
+  hold_secs: number;
   trim_start: number;
   trim_end?: number | null;
   align: boolean;
   deflicker: boolean;
   target_secs?: number | null;
   ease_end?: boolean;
+  ease_secs?: number;
+  ease_curve?: EaseCurve;
 }
 
 export interface ExportJobStatus {
@@ -1933,6 +1957,7 @@ export interface ExportJobStatus {
   state: "running" | "done" | "cancelled" | "failed";
   frame: number;
   total: number;
+  dropped_dead_frames?: number;
   error?: string | null;
   video_path?: string | null;
   size_bytes?: number | null;
@@ -1945,10 +1970,38 @@ export interface MediaVideoInfo {
   url?: string | null;
 }
 
+export interface MediaDownloadToken {
+  token: string;
+  url: string;
+  filename: string;
+  content_type: string;
+  size: number;
+}
+
+export interface TrashItem {
+  id: string;
+  kind: "vault_file" | "media_picture" | "media_timelapse" | "unknown";
+  title: string;
+  from: string;
+  deleted_at: string;
+  days_left?: number | null;
+  size: number;
+  thumbnail?: string | null;
+  artifact_id?: string | null;
+  trash_name?: string | null;
+}
+
+export interface TrashListResponse {
+  items: TrashItem[];
+  covers?: Record<string, string>;
+  vault_error?: string | null;
+}
+
 export interface MediaTimelapse {
   frames: string[];
   style_used?: string;
   meta?: TimelapseFrameMeta[];
+  trim?: TimelapseTrim | null;
   video?: string | null;
   video_size?: number | null;
   export?: TimelapseExportMeta | null;

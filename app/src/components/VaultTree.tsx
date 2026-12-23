@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TreeNode, VaultTreeShortcut } from "../vaultTree.pure";
 import { BRANCH_EXPANDABLE_ATTR, BRANCH_KEY_ATTR } from "../vaultDrag.pure";
 import type { DragStartProps } from "../useModelDrag";
-import CloseX from "./CloseX";
 
 export interface VaultTreeProps {
   nodes: TreeNode[];
@@ -261,7 +260,7 @@ export default function VaultTree(props: VaultTreeProps) {
           <span className="vault-tree-title">Folders</span>
           {mobileOpen && (
             <button type="button" className="modal-x vault-tree-close" onClick={onCloseMobile} aria-label="Close folders">
-              <CloseX />
+              ×
             </button>
           )}
         </div>
