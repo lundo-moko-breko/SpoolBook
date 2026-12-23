@@ -33,17 +33,26 @@ jobs:
           ref: ${{ env.TAG }}
       - run: scripts/set-version.sh --check "${TAG#v}"
 
+  step-helper:
+    name: STEP converter
+    needs: check
+    uses: ./.github/workflows/step-helper.yml
+    with:
+      ref: ${{ inputs.tag || github.ref_name }}
+
   build:
     name: Build on ${{ matrix.os }}
-    needs: check
+    needs: [check, step-helper]
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             bundles: nsis,msi
+            target: x86_64-pc-windows-msvc
           - os: ubuntu-22.04
             bundles: appimage,deb
+            target: x86_64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +72,13 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
         working-directory: app
+      - name: STEP converter into the app
+        uses: actions/download-artifact@v4
+        with:
+          name: spoolbook-step-${{ matrix.target }}
+          path: app/src-tauri/binaries
+      - run: chmod +x app/src-tauri/binaries/* || true
+        shell: bash
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -72,7 +88,7 @@ jobs:
           releaseName: SpoolBook ${{ env.TAG }}
           prerelease: true
           releaseDraft: false
-          args: --bundles ${{ matrix.bundles }}
+          args: --bundles ${{ matrix.bundles }} --config src-tauri/tauri.step.conf.json
           releaseBody: |
             **Early preview.** SpoolBook changes fast. Back up your library folder before trying a new version.
 

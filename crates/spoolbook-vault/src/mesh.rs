@@ -50,7 +50,7 @@ pub(crate) fn safe_zip_entry_name(raw: &str) -> Option<String> {
 /// uncompressed, and stops reading once `MAX_ZIP_TOTAL_BYTES` have been read.
 pub(crate) fn read_zip_entries_filtered<F>(
     path: &Path,
-    mut want: F,
+    want: F,
 ) -> Result<Vec<(String, Vec<u8>)>, String>
 where
     F: FnMut(&str) -> bool,
@@ -58,6 +58,17 @@ where
     let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
     let mut z =
         zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+    read_zip_entries_from_archive(&mut z, want)
+}
+
+fn read_zip_entries_from_archive<R, F>(
+    z: &mut zip::ZipArchive<R>,
+    mut want: F,
+) -> Result<Vec<(String, Vec<u8>)>, String>
+where
+    R: Read + std::io::Seek,
+    F: FnMut(&str) -> bool,
+{
     if z.len() > MAX_ZIP_ENTRIES {
         return Err(format!(
             "That .3mf has too many entries (more than {MAX_ZIP_ENTRIES})."
@@ -324,12 +335,26 @@ fn emit(
     }
 }
 
+/// The printable triangles of a `.3mf` from bytes, as placed on the plate(s).
+pub fn read_3mf_bytes(bytes: &[u8], cap: usize) -> Result<Vec<Tri>, String> {
+    let cursor = std::io::Cursor::new(bytes);
+    let mut z =
+        zip::ZipArchive::new(cursor).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+    let entries =
+        read_zip_entries_from_archive(&mut z, |n| n.to_ascii_lowercase().ends_with(".model"))?;
+    tris_from_model_entries(&entries, cap)
+}
+
 /// The printable triangles of a `.3mf` as placed on the plate(s).
 pub fn read_3mf(path: &Path, cap: usize) -> Result<Vec<Tri>, String> {
     let entries = read_zip_entries_filtered(path, |n| n.to_ascii_lowercase().ends_with(".model"))?;
+    tris_from_model_entries(&entries, cap)
+}
+
+fn tris_from_model_entries(entries: &[(String, Vec<u8>)], cap: usize) -> Result<Vec<Tri>, String> {
     let mut objs = HashMap::new();
     let mut items = Vec::new();
-    for (n, bytes) in &entries {
+    for (n, bytes) in entries {
         let Ok(s) = std::str::from_utf8(bytes) else {
             continue;
         };

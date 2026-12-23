@@ -28,11 +28,15 @@ fi
 # keychain profile instead of handing Tauri a password. CI=true skips the
 # cosmetic Finder step that lays out the DMG window, which can fail over SSH.
 unset APPLE_ID APPLE_PASSWORD APPLE_API_KEY APPLE_API_ISSUER 2>/dev/null || true
+# The STEP converter, built by the "STEP helper" workflow, goes inside the app and
+# is signed with it.
+( cd .. && scripts/fetch-step-helper.sh "${TARGET:-$(rustc -vV | sed -n 's/^host: //p')}" )
+STEP_CONF=(--config src-tauri/tauri.step.conf.json)
 if [ -n "${TARGET:-}" ]; then
-  CI=true NODE_ENV= npx tauri build --target "$TARGET"
+  CI=true NODE_ENV= npx tauri build --target "$TARGET" "${STEP_CONF[@]}"
   OUT="src-tauri/../../target/$TARGET/release/bundle"
 else
-  CI=true NODE_ENV= npx tauri build
+  CI=true NODE_ENV= npx tauri build "${STEP_CONF[@]}"
   OUT="src-tauri/../../target/release/bundle"
 fi
 
