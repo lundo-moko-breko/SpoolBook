@@ -107,7 +107,9 @@ export interface Reagent {
   max_volumetric_speed?: number;
   flow_ratio?: number;
   fan?: { min?: number; max?: number; overhang?: number };
-  drying?: { temp?: number; hours?: number };
+  drying?: { temp?: number; hours?: number; max_c?: number };
+  /** Target maximum storage relative humidity (%). */
+  storage_rh_max?: number;
   /** Days an opened spool is fine in open air before it's worth drying. */
   open_air_days?: number;
   needs_enclosure?: boolean;
@@ -244,6 +246,8 @@ export interface FeederLimits {
 export type StorageUnitKind =
   | "feed_unit"
   | "dryer"
+  | "inline_dryer"
+  | "drying_cabinet"
   | "dry_box"
   | "feeder_box"
   | "dehumidifier_cabinet"
@@ -252,6 +256,8 @@ export type StorageUnitKind =
   | "add_on";
 
 export type SpoolKind = "plastic" | "cardboard" | "metal" | "other";
+
+export type ExhaustType = "auto_vent" | "manual" | "passive" | "none";
 
 /** A cataloged feed unit, dryer, dry box, cabinet, rack or add-on (Lore). */
 export interface StorageUnit {
@@ -266,11 +272,15 @@ export interface StorageUnit {
   /** Alias for `type` in personal overrides. */
   kind?: StorageUnitKind | string;
   slots?: number;
+  /** Subset of 1-based slot numbers that have active heating (e.g. AMS 3H: [1, 2]; AMS 3P add-on: [2, 4]). */
+  heated_slots?: number[];
   powered?: boolean;
   can_dry?: boolean;
   max_dry_c?: number;
   dry_temps_c?: number[] | { min?: number; max?: number };
   dries_while_printing?: boolean;
+  power_w?: number;
+  exhaust?: ExhaustType;
   storage?: Storage;
   feed_ports?: "ptfe" | "spigot" | "none" | string;
   feed_port?: "ptfe" | "none";
@@ -279,11 +289,13 @@ export interface StorageUnit {
   bypass_outlet?: boolean;
   neutral_storage?: boolean;
   max_spool_kg?: number;
+  max_spool_mm?: { dia: number; width: number };
   refuses_spool_kinds?: SpoolKind[];
   zones?: { id: string; name: string; slots: number[] }[];
   printers?: string[];
   works_with?: string[];
   upgrades?: string;
+  successor?: string;
   feeder_limits_id?: string;
   status?: string;
   note?: string;
@@ -626,6 +638,10 @@ export interface SpoolRecord {
   location?: { companion?: string; feed?: string; slot?: number; place?: string; box?: string };
   /** Physical spool body material (some feed units refuse cardboard spools). */
   spool_kind?: SpoolKind;
+  /** Outer spool diameter (mm), when measured or known. */
+  spool_dia_mm?: number;
+  /** Spool width (mm), when measured or known. */
+  spool_width_mm?: number;
   /** Move history, newest last (capped at 50). */
   moves?: MoveRecord[];
   notes?: string;
@@ -702,6 +718,10 @@ export interface Place {
   /** Drying temperatures supported by this dryer/container (°C), or max temperature. */
   dry_temps_c?: number[];
   max_dry_c?: number;
+  /** Subset of 1-based slot numbers with active heating. */
+  heated_slots?: number[];
+  /** Maximum spool dimensions accepted (mm). */
+  max_spool_mm?: { dia: number; width: number };
   /** Optional catalog id from storage-units.json. */
   catalog_id?: string;
   /** Move history, newest last (capped at 50). */
@@ -755,8 +775,12 @@ export interface Feed {
   /** Drying temperatures supported by this feed unit (°C), or max temperature. */
   dry_temps_c?: number[];
   max_dry_c?: number;
+  /** Subset of 1-based slot numbers with active heating. */
+  heated_slots?: number[];
   /** Max spool weight supported (kg), e.g. 1 for InfiMech MX Pro feeder. */
   max_spool_kg?: number;
+  /** Maximum spool dimensions accepted (mm). */
+  max_spool_mm?: { dia: number; width: number };
   /** Spool body kinds this feed unit refuses (e.g. ["cardboard"] for QIDI Box). */
   refuses_spool_kinds?: SpoolKind[];
   /** Persistent identity of a powered feed unit so it can move between printers. */

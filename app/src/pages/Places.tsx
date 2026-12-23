@@ -8,7 +8,7 @@ import { SensorCard, SensorLine, useLatestSensors } from "../components/Sensors"
 import Spool from "../components/Spool";
 import PrinterPicture from "../components/PrinterPicture";
 import { holdersAt } from "../desiccant";
-import { conditionsFor, effectivePlaceStorage, formatConditionsLine, isActiveCompanion, isContainer, placeCapabilities } from "../places.pure";
+import { conditionsFor, effectivePlaceStorage, formatConditionsLine, isActiveCompanion, isContainer, placeCapabilities, rhWarningFor } from "../places.pure";
 import { feedSlots, feedsOf, kindLabel, placeName, placeParents, slotLabel, spoolColor, spoolState, storageLabel, storeSpool, type SpoolRec } from "../spools";
 import type { Companion, LabelTarget, Place, StoredRecord } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
@@ -284,6 +284,15 @@ function PlaceView(props: { p: PlaceRec; open: (id: string | null) => void }) {
           <LabelChip target={{ kind: "place", id: p.record.id }} compact />
         </div>
         {caps.disabled.dry && <div className="notice warn">{caps.disabled.dry.reason}</div>}
+        {(() => {
+          if (area || cond.rh == null) return null;
+          const warns = [...new Set(
+            [...c.spools, ...docked]
+              .map((sp) => rhWarningFor(cond, ws.reagentById.get(sp.record.reagent_id)?.reagent))
+              .filter((w): w is string => !!w),
+          )];
+          return warns.map((w) => <div key={w} className="notice warn small">⚠ {w}</div>);
+        })()}
         <div className="actions">
           <button className="btn" onClick={() => setEditing(editing ? false : "edit")}>{editing ? "Close settings" : "Settings…"}</button>
           {portable && (

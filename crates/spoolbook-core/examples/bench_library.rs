@@ -126,7 +126,7 @@ fn make_reagent(i: usize) -> Value {
         max_volumetric_speed: Some(18.0),
         flow_ratio: Some(0.98),
         fan: Some(Fan { min: Some(60.0), max: Some(100.0), overhang: Some(100.0), extra: Default::default() }),
-        drying: Some(Drying { temp: Some(55.0), hours: Some(6.0), extra: Default::default() }),
+        drying: Some(Drying { temp: Some(55.0), hours: Some(6.0), max_c: None, extra: Default::default() }),
         needs_enclosure: Some(family == "ABS" || family == "ASA"),
         abrasive: Some(false),
         soluble: Some(false),
