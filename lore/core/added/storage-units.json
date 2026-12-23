@@ -1,0 +1,759 @@
+{
+  "schema": 1,
+  "about": "Filament feed units, dryers, dry boxes, dehumidifying cabinets, storage racks, vacuum bags, and heater/enclosure add-ons. Searchable when adding a printer feed or container place. Facts summarized in our own words from maker pages and All3DP (CC BY 4.0) / 3DWithUs bare specs; unconfirmed fields are left unset.",
+  "units": [
+    {
+      "id": "bambu-ams",
+      "maker": "Bambu Lab",
+      "model": "AMS",
+      "aliases": ["Bambu AMS", "AMS 1", "AMS Gen 1"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "printers": ["Bambu Lab X1", "Bambu Lab X1 Carbon", "Bambu Lab X1E", "Bambu Lab P1P", "Bambu Lab P1S"],
+      "feeder_limits_id": "bambu-ams",
+      "status": "released",
+      "sources": [
+        "Bambu Lab wiki, AMS: https://wiki.bambulab.com/en/x1/manual/intro-ams",
+        "Bambu Lab wiki, Filament guide: https://wiki.bambulab.com/en/general/filament-guide-material-table"
+      ],
+      "note": "Sealed passive desiccant enclosure; no active heater. Up to 4 units (16 colors) via AMS Hub."
+    },
+    {
+      "id": "bambu-ams-lite",
+      "maker": "Bambu Lab",
+      "model": "AMS lite",
+      "aliases": ["AMS Lite", "Bambu AMS Lite"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 1,
+      "printers": ["Bambu Lab A1", "Bambu Lab A1 mini"],
+      "feeder_limits_id": "bambu-ams-lite",
+      "status": "released",
+      "sources": [
+        "Bambu Lab wiki, AMS lite FAQ: https://wiki.bambulab.com/en/ams-lite/manual/faq"
+      ],
+      "note": "Open-air rotary spool holders with RFID; no enclosure or dryer unless paired with an add-on enclosure."
+    },
+    {
+      "id": "bambu-ams-2-pro",
+      "maker": "Bambu Lab",
+      "model": "AMS 2 Pro",
+      "aliases": ["Bambu AMS 2 Pro", "AMS2 Pro", "AMS 2"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 65 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "printers": ["Bambu Lab X1", "Bambu Lab P1", "Bambu Lab P2", "Bambu Lab H2", "Bambu Lab A1", "Bambu Lab A2"],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Active drying up to 65 °C with spool rotation and temp/humidity sensing; Bambu notes 65 °C is not enough to fully dry ABS, ASA, PA, PC, PET, PVA, BVOH, POM, HIPS, or CF-filled filaments."
+    },
+    {
+      "id": "bambu-ams-ht",
+      "maker": "Bambu Lab",
+      "model": "AMS HT",
+      "aliases": ["Bambu AMS HT", "AMS High Temp"],
+      "type": "feed_unit",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 85 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "bypass_outlet": true,
+      "printers": ["Bambu Lab"],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool high-temp unit (up to 85 °C) for engineering filaments, with a bypass outlet for soft TPU."
+    },
+    {
+      "id": "anycubic-ace-pro",
+      "maker": "Anycubic",
+      "model": "ACE Pro",
+      "aliases": ["Anycubic ACE Pro", "ACE", "Color Engine Pro"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 55 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 2,
+      "printers": ["Anycubic"],
+      "status": "released",
+      "sources": [
+        "Anycubic ACE Pro product documentation: https://www.anycubic.com/"
+      ],
+      "note": "Active drying up to 55 °C while printing; RFID support. Max temperature on first-gen ACE Pro is 55 °C."
+    },
+    {
+      "id": "anycubic-ace-2-pro",
+      "maker": "Anycubic",
+      "model": "ACE 2 Pro",
+      "aliases": ["ACE2", "ACE2 Pro", "Anycubic ACE 2 Pro", "ACE 2"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 65 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "printers": ["Anycubic"],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Active drying 35–65 °C while printing (needs printer connected and powered on), temp/humidity sensors, up to 4 units (16 colors). Compatible with ACE-capable Anycubic printers (Kobra 3/S1/S1 Max/Kobra 4 series and newer)."
+    },
+    {
+      "id": "creality-cfs",
+      "maker": "Creality",
+      "model": "CFS",
+      "aliases": ["Creality CFS", "Color Filament System"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "printers": ["Creality K2", "Creality Hi"],
+      "status": "released",
+      "sources": [
+        "Creality CFS product documentation: https://www.creality.com/"
+      ],
+      "note": "Sealed 4-slot multi-material system with desiccant, temp/humidity display, and RFID; no active heater."
+    },
+    {
+      "id": "creality-cfs-2",
+      "maker": "Creality",
+      "model": "CFS 2",
+      "aliases": ["Creality CFS 2", "CFS2"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 40, "max": 85 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "zones": [
+        { "id": "zone-1", "name": "Left chamber", "slots": [1, 2] },
+        { "id": "zone-2", "name": "Right chamber", "slots": [3, 4] }
+      ],
+      "printers": ["Creality K2"],
+      "status": "released",
+      "sources": [
+        "Unconfirmed maker page — from user table (confirm on Creality product page)"
+      ],
+      "note": "Two independent 2-spool heated chambers up to 85 °C; dries while printing."
+    },
+    {
+      "id": "qidi-box",
+      "maker": "QIDI",
+      "model": "QIDI Box",
+      "aliases": ["Qidi Box", "QIDI Multi-Color Box"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 65 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "chainable": 4,
+      "printers": ["QIDI Plus4", "QIDI Plus5", "QIDI Q2", "QIDI Q2C", "QIDI Max4"],
+      "feeder_limits_id": "qidi-box",
+      "refuses_spool_kinds": ["cardboard"],
+      "variant_per_printer": true,
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Dries up to 65 °C while printing; sold in printer-specific hub/cable variants. Does not support TPU or lightweight cardboard spools."
+    },
+    {
+      "id": "phrozen-chroma-kit",
+      "maker": "Phrozen",
+      "model": "Chroma Kit",
+      "aliases": ["Phrozen Chroma Kit", "Chroma"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 40, "max": 70 },
+      "feed_ports": "ptfe",
+      "printers": ["Phrozen ARCO"],
+      "status": "released",
+      "sources": [
+        "Unconfirmed maker page — from user table (confirm on Phrozen product page)"
+      ],
+      "note": "4-tube direct feed with 6 drying presets up to 70 °C and runout auto-switch."
+    },
+    {
+      "id": "btt-vivid",
+      "maker": "BIGTREETECH",
+      "model": "ViViD",
+      "aliases": ["BTT ViViD", "BIGTREETECH ViViD"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 40, "max": 65 },
+      "feed_ports": "ptfe",
+      "rfid": true,
+      "printers": ["Klipper", "Voron", "Rat Rig"],
+      "status": "released",
+      "sources": [
+        "Unconfirmed maker page — from user table (confirm on BIGTREETECH product page)"
+      ],
+      "note": "Dual-gear feed for open Klipper printers, print-while-drying (65 °C+), RFID, backup spool on runout."
+    },
+    {
+      "id": "prusa-mmu3",
+      "maker": "Prusa",
+      "model": "MMU3",
+      "aliases": ["Prusa MMU3", "Multi Material Upgrade 3"],
+      "type": "feed_unit",
+      "slots": 5,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "printers": ["Prusa MK4", "Prusa MK4S", "Prusa CORE One", "Prusa MK3.9", "Prusa MK3.5"],
+      "status": "released",
+      "sources": [
+        "Prusa Research: https://www.prusa3d.com/"
+      ],
+      "note": "Open-air unheated 5-spool selector and buffer; spools take room conditions unless fed from sealed dry boxes."
+    },
+    {
+      "id": "flashforge-ifs",
+      "maker": "Flashforge",
+      "model": "IFS",
+      "aliases": ["Flashforge IFS", "Intelligent Filament System"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "printers": ["Flashforge AD5X"],
+      "status": "released",
+      "sources": [
+        "Flashforge: https://www.flashforge.com/"
+      ],
+      "note": "Side-mounted unheated 4-spool feeder with auto-refill; often fed from a separate 4-spool dryer or printable dry boxes."
+    },
+    {
+      "id": "coprint-chromaset",
+      "maker": "Co Print",
+      "model": "ChromaSet / KCM Set",
+      "aliases": ["ChromaSet", "KCM Set", "Co Print"],
+      "type": "feed_unit",
+      "slots": 4,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "chainable": 5,
+      "printers": ["Klipper", "Marlin"],
+      "status": "released",
+      "sources": [
+        "Co Print: https://coprint3d.com/"
+      ],
+      "note": "Universal open, unheated 4–20 spool feed kit for Klipper/Marlin printers; pair with a separate dryer."
+    },
+    {
+      "id": "infimech-mx-pro-feeder",
+      "maker": "InfiMech",
+      "model": "MX Pro Automated Filament Feeder",
+      "aliases": ["MX Pro Feeder", "InfiMech Feeder", "MX Pro 8-color feeder"],
+      "type": "feed_unit",
+      "slots": 8,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "printers": ["InfiMech MX Pro"],
+      "feeder_limits_id": "infimech-mx-pro-feeder",
+      "max_spool_kg": 1,
+      "neutral_storage": true,
+      "status": "preorder",
+      "sources": [
+        "InfiMech MX Pro Kickstarter FAQ (2026-12-10, pre-release — confirm when shipping)"
+      ],
+      "note": "8 sealed desiccant chambers with motorized active buffer (no heater, no built-in hygrometer as of Dec 2026). Supports 1 kg spools only; neutral mode lets boxes serve as plain sealed storage."
+    },
+    {
+      "id": "sunlu-ams-lite-heater",
+      "maker": "Sunlu",
+      "model": "AMS Lite Heater",
+      "aliases": ["Sunlu AMS Heater", "Sunlu AMS Lite Enclosure"],
+      "type": "add_on",
+      "upgrades": "bambu-ams-lite",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 70 },
+      "feed_ports": "ptfe",
+      "printers": ["Bambu Lab A1", "Bambu Lab A1 mini"],
+      "status": "preorder",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Heated enclosure add-on for Bambu AMS Lite up to 70 °C with auto vent and humidity-triggered heating."
+    },
+    {
+      "id": "eibos-series-x-tetras",
+      "maker": "Eibos",
+      "model": "Series X Tetras",
+      "aliases": ["Eibos Tetras", "Tetras AMS Heater"],
+      "type": "add_on",
+      "upgrades": "bambu-ams",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 20, "max": 65 },
+      "feed_ports": "ptfe",
+      "printers": ["Bambu Lab"],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Own-power 20–65 °C per-chamber heater add-on for Bambu AMS (AMS 1, and AMS 2 Pro with adapter) with humidity restart."
+    },
+    {
+      "id": "sovol-sh01",
+      "maker": "Sovol",
+      "model": "SH01",
+      "aliases": ["Sovol SH01", "SH01"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": [40, 45, 50],
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions",
+        "Hardware owner confirmation (Ryan, 2026-12-22: 2 slots, feeder spigots, 40/45/50 °C steps)"
+      ],
+      "note": "2-spool dryer with 4 feeder outlet holes and temp/humidity display. Active drying steps are 40, 45, and 50 °C (suitable for PLA drying; store-and-feed only for higher-temp materials like PETG/ABS)."
+    },
+    {
+      "id": "sovol-sh02",
+      "maker": "Sovol",
+      "model": "SH02",
+      "aliases": ["Sovol SH02", "SH02"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": { "min": 40, "max": 70 },
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "2-spool dryer (40–70 °C) with 9 presets and triple seal."
+    },
+    {
+      "id": "sovol-sh03",
+      "maker": "Sovol",
+      "model": "SH03",
+      "aliases": ["Sovol SH03", "SH03"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 85 },
+      "feed_ports": "ptfe",
+      "zones": [
+        { "id": "chamber-1", "name": "Chamber 1", "slots": [1, 2] },
+        { "id": "chamber-2", "name": "Chamber 2", "slots": [3, 4] }
+      ],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "4-spool dryer (45–85 °C) with 2 independent chambers, humidity monitor, and 10 presets."
+    },
+    {
+      "id": "sovol-sh04",
+      "maker": "Sovol",
+      "model": "SH04",
+      "aliases": ["Sovol SH04", "SH04"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": [50],
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "4-spool dryer fixed around 50 °C (45–55 °C range) with timer up to 120 min or Stay On."
+    },
+    {
+      "id": "sunlu-filadryer-s2",
+      "maker": "Sunlu",
+      "model": "FilaDryer S2",
+      "aliases": ["Sunlu S2", "FilaDryer S2"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 70 },
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool dryer (35–70 °C) with presets; supports 1.75/2.85/3 mm filament."
+    },
+    {
+      "id": "sunlu-filadryer-s4",
+      "maker": "Sunlu",
+      "model": "FilaDryer S4",
+      "aliases": ["Sunlu S4", "FilaDryer S4"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 70 },
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "4-spool heated dryer with PTFE feed outlets."
+    },
+    {
+      "id": "sunlu-filadryer-s4-pro",
+      "maker": "Sunlu",
+      "model": "FilaDryer S4 Pro",
+      "aliases": ["Sunlu S4 Pro", "FilaDryer S4 Pro"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 85 },
+      "feed_ports": "ptfe",
+      "zones": [
+        { "id": "zone-1", "name": "Zone 1", "slots": [1, 2] },
+        { "id": "zone-2", "name": "Zone 2", "slots": [3, 4] }
+      ],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "4-spool dryer up to 85 °C with 2 independent heating zones."
+    },
+    {
+      "id": "sunlu-filadryer-e2",
+      "maker": "Sunlu",
+      "model": "FilaDryer E2",
+      "aliases": ["Sunlu E2", "FilaDryer E2"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 110 },
+      "feed_ports": "ptfe",
+      "max_spool_kg": 3,
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "2-spool (or one 3 kg spool) high-temp dryer up to 110 °C capable of annealing."
+    },
+    {
+      "id": "sunlu-filadryer-sp2",
+      "maker": "Sunlu",
+      "model": "FilaDryer SP2",
+      "aliases": ["Sunlu SP2", "FilaDryer SP2"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "max_spool_kg": 3,
+      "neutral_storage": true,
+      "status": "released",
+      "sources": [
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "Modular heated dryer with airtight storage boxes (2 × 1 kg or 1 × 2–3 kg) and extra desiccant space. Exact max temperature unconfirmed."
+    },
+    {
+      "id": "sunlu-filadc-i10",
+      "maker": "Sunlu",
+      "model": "FilaDC i10",
+      "aliases": ["Sunlu Inslogic FilaDC i10", "FilaDC i10"],
+      "type": "dehumidifier_cabinet",
+      "powered": true,
+      "feed_ports": "none",
+      "status": "released",
+      "sources": [
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "Active molecular-sieve dehumidifying cabinet (not heated). Keeps dry spools dry over weeks; does not thermally dry wet spools."
+    },
+    {
+      "id": "creality-space-pi",
+      "maker": "Creality",
+      "model": "Space Pi",
+      "aliases": ["Creality Space Pi", "Space Pi 1"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 70 },
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool dryer up to 70 °C."
+    },
+    {
+      "id": "creality-space-pi-plus",
+      "maker": "Creality",
+      "model": "Space Pi Plus",
+      "aliases": ["Creality Space Pi Plus", "Space Pi V2 Plus", "Space Pi 2"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 70 },
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "2-spool dryer up to 70 °C with 12 presets."
+    },
+    {
+      "id": "creality-space-pi-x4",
+      "maker": "Creality",
+      "model": "Space Pi X4",
+      "aliases": ["Creality Space Pi X4", "Space Pi X4"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 45, "max": 85 },
+      "feed_ports": "ptfe",
+      "zones": [
+        { "id": "chamber-1", "name": "Left chamber", "slots": [1, 2] },
+        { "id": "chamber-2", "name": "Right chamber", "slots": [3, 4] }
+      ],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "4-spool dryer up to 85 °C with 2 independent airtight chambers and PTFE feed outlets."
+    },
+    {
+      "id": "polymaker-polydryer",
+      "maker": "Polymaker",
+      "model": "PolyDryer",
+      "aliases": ["Polymaker PolyDryer", "PolyDryer Box"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "neutral_storage": true,
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Heated dock (3 power levels, no set °C target) plus removable sealed desiccant dry box."
+    },
+    {
+      "id": "polymaker-polydryer-box-xl",
+      "maker": "Polymaker",
+      "model": "PolyDryer Box XL",
+      "aliases": ["PolyDryer XL"],
+      "type": "feeder_box",
+      "slots": 1,
+      "powered": false,
+      "feed_ports": "ptfe",
+      "max_spool_kg": 3,
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Sealed passive dry box for spools up to 3 kg with built-in hygrometer, ~110 g silica gel, and sealed feed ports (docks on PolyDryer with adapter)."
+    },
+    {
+      "id": "esun-ebox-lite",
+      "maker": "eSun",
+      "model": "eBox Lite",
+      "aliases": ["eSun eBox Lite", "eBOX Lite"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": [40, 50, 55],
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool dryer with ~40/50/55 °C steps."
+    },
+    {
+      "id": "esun-ebox-pro",
+      "maker": "eSun",
+      "model": "eBox Pro",
+      "aliases": ["eSun eBox Pro", "eBOX Pro"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 40, "max": 70 },
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool dryer up to 70 °C with humidity display and timer up to 99 h."
+    },
+    {
+      "id": "chitu-filapartner-e1",
+      "maker": "Chitu",
+      "model": "FilaPartner E1",
+      "aliases": ["Chitu E1", "FilaPartner E1"],
+      "type": "dryer",
+      "slots": 4,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 70 },
+      "feed_ports": "ptfe",
+      "zones": [
+        { "id": "chamber-1", "name": "Chamber 1", "slots": [1, 2] },
+        { "id": "chamber-2", "name": "Chamber 2", "slots": [3, 4] }
+      ],
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "4-spool dryer up to ~70 °C with 2 removable chambers and humidity auto-dry."
+    },
+    {
+      "id": "printdry-pro-4",
+      "maker": "PrintDry",
+      "model": "Pro 4",
+      "aliases": ["PrintDry Pro 4"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": [35, 45, 55, 65, 75, 85],
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "2-spool (4 with expansion kit) dryer with 35–85 °C steps, humidity monitor, and 48 h timer."
+    },
+    {
+      "id": "eibos-easydry",
+      "maker": "Eibos",
+      "model": "EasyDry",
+      "aliases": ["Eibos EasyDry"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 65 },
+      "feed_ports": "spigot",
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "Single-spool dryer up to 65 °C with desiccant compartments."
+    },
+    {
+      "id": "eibos-polyphemus",
+      "maker": "Eibos",
+      "model": "Polyphemus",
+      "aliases": ["Eibos Polyphemus"],
+      "type": "dryer",
+      "slots": 2,
+      "powered": true,
+      "dry_temps_c": { "min": 30, "max": 70 },
+      "feed_ports": "spigot",
+      "max_spool_kg": 3,
+      "status": "released",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/",
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "2 × 1 kg or 1 × 3 kg dryer with motorized spool rotation and 8 outlets (30–70 °C and 30–80 °C versions exist)."
+    },
+    {
+      "id": "elegoo-h1-ht",
+      "maker": "Elegoo",
+      "model": "H1 HT",
+      "aliases": ["Elegoo H1", "Elegoo H1 HT"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "dry_temps_c": { "min": 35, "max": 85 },
+      "feed_ports": "ptfe",
+      "bypass_outlet": true,
+      "status": "preorder",
+      "sources": [
+        "All3DP, CC BY 4.0: https://all3dp.com/2/best-filament-dryer-diy-dry-box/"
+      ],
+      "note": "High-temp single-spool dryer up to 85 °C with 11 presets and bypass outlet for TPU/CF."
+    },
+    {
+      "id": "snapmaker-snapdryer",
+      "maker": "Snapmaker",
+      "model": "SnapDryer",
+      "aliases": ["SnapDryer", "Snapmaker Dryer"],
+      "type": "dryer",
+      "slots": 1,
+      "powered": true,
+      "feed_ports": "ptfe",
+      "printers": ["Snapmaker U1"],
+      "neutral_storage": true,
+      "status": "released",
+      "sources": [
+        "Snapmaker (bare facts): https://www.snapmaker.com/"
+      ],
+      "note": "Heated dock with sealed dry boxes that feed Snapmaker U1 or other printers directly."
+    },
+    {
+      "id": "repkord-repbox",
+      "maker": "Repkord",
+      "model": "RepBox",
+      "aliases": ["RepBox", "Repkord RepBox"],
+      "type": "storage_rack",
+      "slots": 6,
+      "powered": false,
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "Wall-mounted multi-spool storage enclosure with desiccant; passive moisture protection."
+    },
+    {
+      "id": "generic-cereal-feeder-box",
+      "maker": "Generic",
+      "model": "Cereal-box PTFE feeder",
+      "aliases": ["Cereal box", "Dry box feeder", "PTFE dry box"],
+      "type": "feeder_box",
+      "slots": 1,
+      "powered": false,
+      "feed_ports": "ptfe",
+      "status": "released",
+      "sources": [
+        "SpoolBook built-in template"
+      ],
+      "note": "Sealed 1-spool cereal container with desiccant and a PTFE feed fitting."
+    },
+    {
+      "id": "generic-vacuum-bag",
+      "maker": "Generic",
+      "model": "Vacuum storage bag",
+      "aliases": ["Vacuum bag", "Sealed bag"],
+      "type": "vacuum_bag",
+      "slots": 1,
+      "powered": false,
+      "feed_ports": "none",
+      "status": "released",
+      "sources": [
+        "3DWithUs (bare facts): https://3dwithus.com/filament-dryer-boxes-and-diy-solutions"
+      ],
+      "note": "Passive single-spool vacuum bag with desiccant."
+    }
+  ]
+}

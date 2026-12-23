@@ -172,6 +172,10 @@ fn no_chamber_sensor(kind: &str, record: &Value) -> bool {
     kind == "bambu" && matches!(model, "a1" | "a1 mini" | "p1p" | "p1s")
 }
 
+fn is_inactive_companion(record: &Value) -> bool {
+    matches!(record.get("status").and_then(Value::as_str), Some("on_order" | "retired"))
+}
+
 fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
     let lib = state.library.read().unwrap();
     let Some(lib) = lib.as_ref() else { return Ok(Vec::new()) };
@@ -179,6 +183,9 @@ fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
     Ok(records
         .into_iter()
         .filter_map(|r| {
+            if is_inactive_companion(&r.record) {
+                return None;
+            }
             let route: Route = serde_json::from_value(r.record.get("scrying")?.clone()).ok()?;
             if !matches!(route.kind.as_str(), "moonraker" | "bambu" | "anycubic") {
                 return None;
@@ -891,6 +898,9 @@ pub fn check_fits(state: &AppState, id: &str, info: &spoolbook_slicers::sliced::
         let (records, _) = lib.list_records(RecordKind::Companion).map_err(crate::err)?;
         records.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).map(|r| r.record).ok_or("That printer isn't in the library.")?
     };
+    if rec.get("status").and_then(Value::as_str) == Some("on_order") {
+        return Err("This printer is still on order and can't start a print yet.".into());
+    }
     let s = |k: &str| rec.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let (nick, brand, model) = (s("nickname"), s("brand"), s("model"));
     let kind = format!("{brand} {}", spoolbook_slicers::sliced::model_without_brand(&brand, &model)).trim().to_string();
@@ -951,6 +961,21 @@ pub fn printer_down(state: &AppState, id: &str) -> Option<String> {
 }
 
 fn check_not_down(state: &AppState, id: &str) -> CmdResult<()> {
+    let on_order = {
+        let lib = state.library.read().ok();
+        lib.as_ref()
+            .and_then(|g| g.as_ref())
+            .and_then(|l| l.list_records(RecordKind::Companion).ok())
+            .is_some_and(|(recs, _)| {
+                recs.into_iter().any(|r| {
+                    r.record.get("id").and_then(Value::as_str) == Some(id)
+                        && r.record.get("status").and_then(Value::as_str) == Some("on_order")
+                })
+            })
+    };
+    if on_order {
+        return Err("This printer is still on order and can't start a print yet.".into());
+    }
     if let Some(title) = printer_down(state, id) {
         return Err(format!("This printer is under maintenance (ticket: {title}). Resolve the ticket or untick 'down' first."));
     }
@@ -1492,5 +1517,47 @@ mod tests {
         ] {
             map.remove(id);
         }
+    }
+
+    #[test]
+    fn on_order_printers_are_skipped_by_watcher_and_rejected_by_print_start() {
+        use serde_json::json;
+        use spoolbook_core::library::{Library, RecordKind};
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "mx-pro-preorder",
+                "nickname": "MX Pro",
+                "brand": "InfiMech",
+                "model": "MX Pro",
+                "status": "on_order",
+                "scrying": { "kind": "moonraker", "host": "10.255.255.2:7125" }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let list = super::watched(&state).unwrap();
+        assert!(list.is_empty(), "on_order printer must be skipped by watched()");
+
+        let live = super::live_now(&state).unwrap();
+        assert!(live.is_empty(), "on_order printer must not appear in live_now()");
+
+        let info = spoolbook_slicers::sliced::SlicedInfo::default();
+        let err = super::check_fits(&state, "mx-pro-preorder", &info, true, true).unwrap_err();
+        assert!(err.contains("on order"), "unexpected error: {err}");
+
+        let err2 = super::check_not_down(&state, "mx-pro-preorder").unwrap_err();
+        assert!(err2.contains("on order"), "unexpected error: {err2}");
     }
 }

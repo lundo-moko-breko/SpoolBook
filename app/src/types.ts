@@ -239,12 +239,64 @@ export interface FeederLimits {
   note?: string;
 }
 
+export type StorageUnitKind =
+  | "feed_unit"
+  | "dryer"
+  | "dry_box"
+  | "feeder_box"
+  | "dehumidifier_cabinet"
+  | "storage_rack"
+  | "vacuum_bag"
+  | "add_on";
+
+export type SpoolKind = "plastic" | "cardboard" | "metal" | "other";
+
+/** A cataloged feed unit, dryer, dry box, cabinet, rack or add-on (Lore). */
+export interface StorageUnit {
+  id: string;
+  maker?: string;
+  model?: string;
+  /** Optional display name (personal overrides); falls back to `maker` + `model`. */
+  name?: string;
+  aliases?: string[];
+  /** Canonical lore field (`feed_unit`, `dryer`, `feeder_box`, `dehumidifier_cabinet`, `storage_rack`, `vacuum_bag`, `add_on`). */
+  type?: StorageUnitKind | string;
+  /** Alias for `type` in personal overrides. */
+  kind?: StorageUnitKind | string;
+  slots?: number;
+  powered?: boolean;
+  can_dry?: boolean;
+  max_dry_c?: number;
+  dry_temps_c?: number[] | { min?: number; max?: number };
+  dries_while_printing?: boolean;
+  storage?: Storage;
+  feed_ports?: "ptfe" | "spigot" | "none" | string;
+  feed_port?: "ptfe" | "none";
+  rfid?: boolean;
+  chainable?: number;
+  bypass_outlet?: boolean;
+  neutral_storage?: boolean;
+  max_spool_kg?: number;
+  refuses_spool_kinds?: SpoolKind[];
+  zones?: { id: string; name: string; slots: number[] }[];
+  printers?: string[];
+  works_with?: string[];
+  upgrades?: string;
+  feeder_limits_id?: string;
+  status?: string;
+  note?: string;
+  notes?: string;
+  sources?: string[];
+  [k: string]: unknown;
+}
+
 export interface Catalog {
   schema: number;
   source: { name: string; url: string; ref: string; commit?: string };
   printers: CatalogPrinter[];
   support_interfaces?: SupportInterface[];
   feeder_limits?: FeederLimits[];
+  storage_units?: StorageUnit[];
 }
 
 export interface Status {
@@ -401,6 +453,8 @@ export interface StoredRecord<T> {
 }
 
 /** One of your printers. */
+export type CompanionStatus = "on_order" | "active" | "retired";
+
 export interface Companion {
   id: string;
   schema?: number;
@@ -448,6 +502,8 @@ export interface Companion {
   slicers?: { preferred?: string; off?: string[]; /** Per slicer: the name of the printer preset made in that slicer (with its connection) projects should open with. "" = the slicer's own. */ connection?: Record<string, string> };
   /** How SpoolBook reads its live status (Printer monitor). Unset: it doesn't. */
   scrying?: ScryingRoute;
+  /** Printer lifecycle status. Unset = active. */
+  status?: "on_order" | "active" | "retired";
   /** Starred: shown first where you pick a printer. */
   favorite?: boolean;
   notes?: string;
@@ -564,6 +620,10 @@ export interface SpoolRecord {
   /** Loaded in a printer slot, or kept in one of your places. Unset = on the shelf. */
   /** Where it is. Loaded from a docked box: `box` is that box, and unloading puts it back in. */
   location?: { companion?: string; feed?: string; slot?: number; place?: string; box?: string };
+  /** Physical spool body material (some feed units refuse cardboard spools). */
+  spool_kind?: SpoolKind;
+  /** Move history, newest last (capped at 50). */
+  moves?: MoveRecord[];
   notes?: string;
   /** What you paid, in the library's currency. */
   price?: number;
@@ -592,10 +652,28 @@ export interface SpoolRune {
   removed?: string;
 }
 
+/** One recorded move for a container, spool, or powered feed unit. */
+export interface MoveRecord {
+  at: string;
+  from?: string;
+  to: string;
+  by?: string;
+}
+
+/** Identity and move history of a powered feed unit (AMS, ACE, CFS...). */
+export interface FeedUnit {
+  id: string;
+  model?: string;
+  serial?: string;
+  added_at?: string;
+  catalog_id?: string;
+  moves?: MoveRecord[];
+}
+
 /** open air, enclosed without desiccant, enclosed with desiccant, actively dried. */
 export type Storage = "open" | "enclosed" | "desiccant" | "drying";
 
-export type PlaceKind = "site" | "room" | "shelf" | "dry_box" | "humidity_bin" | "dryer" | "vacuum_bag" | "cabinet" | "other";
+export type PlaceKind = "site" | "room" | "shelf" | "dry_box" | "feeder_box" | "humidity_bin" | "dryer" | "vacuum_bag" | "cabinet" | "other";
 
 /** A place where you keep spools, in stash/places/<id>.json. */
 export interface Place {
@@ -613,8 +691,17 @@ export interface Place {
   in?: string;
   /** A box docked to a printer slot, feeding it (its spool shows as loaded there). */
   docked?: { companion: string; feed?: string; slot?: number };
+  /** How filament exits a docked container: "ptfe" stays sealed, "none" counts as open while docked. */
+  feed_port?: "ptfe" | "none";
   /** Dries what's in it on demand, like a humidity bin with a heater (dryers always do). */
   can_dry?: boolean;
+  /** Drying temperatures supported by this dryer/container (°C), or max temperature. */
+  dry_temps_c?: number[];
+  max_dry_c?: number;
+  /** Optional catalog id from storage-units.json. */
+  catalog_id?: string;
+  /** Move history, newest last (capped at 50). */
+  moves?: MoveRecord[];
   desiccant?: Desiccant;
   /**
    * A site: the library's default site. Anything else: the default shelf for
@@ -623,8 +710,8 @@ export interface Place {
   default?: boolean;
   /** A site's street address, optional. */
   address?: string;
-  /** A temperature/humidity sensor read for this location (Homebridge for now). */
-  sensor?: { source: "homebridge" | "familiar"; id: string; name: string };
+  /** A temperature/humidity sensor read for this location (Homebridge, Familiar, or Bluetooth). */
+  sensor?: { source: "homebridge" | "familiar" | "ble"; id: string; name: string; maker?: string; model?: string };
   notes?: string;
   [k: string]: unknown;
 }
@@ -661,6 +748,15 @@ export interface Feed {
   ext_port?: boolean;
   /** Dries what's in it (ACE 2 Pro, AMS 2 Pro). Unset = the usual for that unit. */
   can_dry?: boolean;
+  /** Drying temperatures supported by this feed unit (°C), or max temperature. */
+  dry_temps_c?: number[];
+  max_dry_c?: number;
+  /** Max spool weight supported (kg), e.g. 1 for InfiMech MX Pro feeder. */
+  max_spool_kg?: number;
+  /** Spool body kinds this feed unit refuses (e.g. ["cardboard"] for QIDI Box). */
+  refuses_spool_kinds?: SpoolKind[];
+  /** Persistent identity of a powered feed unit so it can move between printers. */
+  unit?: FeedUnit;
   desiccant?: Desiccant;
   [k: string]: unknown;
 }
@@ -1732,7 +1828,7 @@ export interface PlateCheckResult {
 }
 
 /** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
-export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "other";
+export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "sensor_relinked" | "other";
 
 /**
  * Something that wants your attention (spec §6g): `notices/<id>.json` in the
@@ -1810,6 +1906,14 @@ export interface Ticket {
   status: TicketStatus;
   kind: TicketKind;
   companion: string;
+  /** Optional feed id on `companion` when this ticket targets a specific feed unit. */
+  feed?: string;
+  /** Optional standalone dryer/container place id when not targeting a printer. */
+  place?: string;
+  /** Optional stable `FeedUnit.id` so the ticket follows a moved feed unit across printers. */
+  unit_id?: string;
+  /** Capabilities disabled while this ticket is open (e.g. "dry", "feed", "heat", "camera", "rfid", or zone names). */
+  disables?: string[];
   down: boolean;
   opened_at: string;
   down_from?: string;
@@ -1840,6 +1944,10 @@ export interface Maintenance {
   id: string;
   schema: number;
   companion: string;
+  /** Optional feed id on `companion` for feed-unit maintenance. */
+  feed?: string;
+  /** Optional stable `FeedUnit.id` so maintenance follows a moved feed unit across printers. */
+  unit_id?: string;
   task: string;
   every: MaintenanceEvery;
   created_at: string;
@@ -1975,4 +2083,62 @@ export interface KeepAwake {
   enabled: boolean;
   active: boolean;
   note?: string | null;
+}
+
+// ---- Passive Bluetooth sensors (Settings › Sensors, desktop-only) -----------
+
+export interface BleSettings {
+  listening: boolean;
+  running: boolean;
+  error?: string | null;
+}
+
+export interface BleSensorRecord {
+  id: string;
+  name: string;
+  model?: string;
+  last_battery_pct?: number;
+  last_heard?: string;
+  radios?: Record<string, string>;
+  per_computer?: boolean;
+  aliases?: string[];
+  serial?: string;
+  note?: string;
+  short_id?: string;
+}
+
+export interface BleHeardSensor {
+  id: string;
+  radio_id: string;
+  stable_key?: string | null;
+  short_id?: string | null;
+  name?: string | null;
+  model: string;
+  temp_c?: number | null;
+  rh?: number | null;
+  battery_pct?: number | null;
+  rssi?: number | null;
+  last_heard: string;
+  added: boolean;
+  added_id?: string | null;
+  clash_with_id?: string | null;
+  clash_with_name?: string | null;
+}
+
+export interface BleHeardResponse {
+  listening: boolean;
+  running: boolean;
+  error?: string | null;
+  heard: BleHeardSensor[];
+  added: BleSensorRecord[];
+}
+
+/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Settings › Sensors). */
+export interface RelinkPrompt {
+  old_id: string;
+  old_name: string;
+  place_id: string;
+  place_name: string;
+  source: string;
+  candidates: SensorNow[];
 }
