@@ -81,6 +81,8 @@ async function polishPage(page) {
       style.textContent = `
         .lib-none { display: none !important; }
         .notice.error { display: none !important; }
+        .update-btn { display: none !important; }
+        img.vault-thumb { object-fit: cover !important; }
       `;
       document.head.appendChild(style);
     }
@@ -163,6 +165,14 @@ const DESKTOP_SHOTS = [
     run: async (p) => {
       await openNav(p, "Media");
       await p.waitForTimeout(500);
+      // The sample pictures are plain shapes: show the made-up models instead.
+      await p.evaluate((covers) => {
+        document.querySelectorAll(".main img").forEach((img, i) => {
+          img.src = covers[i % covers.length];
+          img.style.objectFit = "cover";
+        });
+      }, VAULT_COVERS.map(svgDataUri));
+      await p.waitForTimeout(200);
     },
   },
   {

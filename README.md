@@ -1,6 +1,6 @@
 # SpoolBook
 
-*Your filament spellbook.* Website: [spoolbook.net](https://spoolbook.net) · Help: `spoolbook.net/help`
+*Your filament spellbook.* Website: [spoolbook.net](https://spoolbook.net) · Help: [spoolbook.net/help](https://spoolbook.net/help)
 
 SpoolBook keeps track of your 3D printing: every spool you own, where it is, what's loaded in which printer, the slicer settings that work for it, and the models you print. It can set up a project for a printer, slice it, send it to the printer over your network, watch the print live, save finished pictures and timelapses, and take the grams off the right spools. It's a desktop app for macOS, Windows and Linux, with a phone companion for scanning spools at the shelf and watching prints.
 
@@ -30,7 +30,7 @@ SpoolBook keeps track of your 3D printing: every spool you own, where it is, wha
 **Models (the Vault)**
 - **A plain-folder model store** in a folder you choose (your computer, a NAS), one folder per model with readable file names, so you can browse it without SpoolBook. Add `.3mf`, STL, STEP, OBJ, folders and zips, or link folders that stay where they are.
 - **Folder tree, categories and list columns.** Browse your store's folder tree beside the grid or an open model, drag models between folders with undo, filter by category/genre/scale, and resize, choose and save custom list columns.
-- **STEP files built in.** Import `.step` and `.stp` CAD files with the bundled OpenCascade converter — no separate install needed — with automatic mesh rebuilds when a file changes.
+- **STEP files built in.** Import `.step` and `.stp` CAD files with the bundled OpenCascade converter (no separate install needed) with automatic mesh rebuilds when a file changes.
 - **Revisions, variants and `.3mf` project viewer.** Track revisions and variants, open working copies in a slicer, inspect parts in the 3D viewer and preview multi-plate `.3mf` projects with real bed dimensions and filament colors.
 - **Slice in SpoolBook** with OrcaSlicer (live progress and per-plate stats), then print. Sliced files come back into the Vault with a wrong-printer check first.
 - **Watchers, Model sites and Trash.** Watch folders add new downloads into an Incoming review list, Model sites lets you browse MakerWorld, Printables and Thingiverse inside SpoolBook, and Trash lets you restore deleted Vault models and Media.
@@ -74,7 +74,7 @@ sudo rm /etc/apt/sources.list.d/spoolbook.sources /etc/apt/keyrings/spoolbook.as
 
 ### Help and guides
 
-All guides are available online at `spoolbook.net/help` and offline inside SpoolBook under **Lore › Help**:
+All guides are available online at [spoolbook.net/help](https://spoolbook.net/help) and offline inside SpoolBook under **Lore › Help**:
 
 - [Getting started](docs/guide/getting-started.md) — Install, library folder, first printer, spools and phone pairing
 - [Connect a printer](docs/guide/connect-a-printer.md) — Bambu Lab, Anycubic LAN Mode and Klipper/Moonraker setup
@@ -88,7 +88,7 @@ All guides are available online at `spoolbook.net/help` and offline inside Spool
 
 ## Your data
 
-Your library is a folder of plain files that you choose: on your computer, a NAS, or a cloud-synced folder (iCloud Drive, OneDrive, Google Drive, Dropbox). Nothing is sent anywhere unless you turn it on. Secrets (printer access codes, notification tokens and Hub keys) stay in your computer's OS keychain and are never written into the library folder. Optional connections (the Hub, network printer discovery, home sensors, update checks) are off or opt-in until you switch them on.
+Your library is a folder of plain files that you choose: on your computer, a NAS, or a cloud-synced folder (iCloud Drive, OneDrive, Google Drive, Dropbox). Once a day SpoolBook checks for a new version, which you can turn off in Settings. Nothing else is sent anywhere unless you turn it on. Secrets (printer access codes, notification tokens and Hub keys) stay in your computer's OS keychain and are never written into the library folder. Optional connections (the Hub, network printer discovery, home sensors) are off until you switch them on.
 
 ## Building from source
 
