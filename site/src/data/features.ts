@@ -83,7 +83,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     items: [
       {
         title: "All your printers, whatever the make",
-        summary: "Live status, cameras, queues, loaded spools and print logs for every printer in one app. Bambu Lab and Anycubic printers connect over your local network, and Klipper printers through Moonraker.",
+        summary: "Live status, cameras, queues, loaded spools and print logs for every printer in one app. Bambu Lab and Anycubic printers connect over your local network, and Klipper printers through Moonraker. We're adding more as fast as we can.",
         since: "0.3.0",
       },
       {
