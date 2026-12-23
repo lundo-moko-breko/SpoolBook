@@ -136,6 +136,12 @@ fn runner_device(state: &AppState, s: &WatchSettings) -> Option<String> {
     s.runs_on.clone().or_else(|| hub_host(state).map(|(d, _)| d))
 }
 
+/// The device that owns the watcher (`runs_on`, else the running Hub host).
+pub(crate) fn owner_device(state: &AppState) -> Option<String> {
+    let (s, _) = load_settings(state).ok()?;
+    runner_device(state, &s)
+}
+
 fn this_computer() -> String {
     gethostname::gethostname().to_string_lossy().trim_end_matches(".local").to_string()
 }
@@ -685,6 +691,7 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
                     let verdict = rules::verdict(&st.camera, print, sens);
                     // Someone said "Ignore" or "Not a problem" for this print: keep quiet until it ends.
                     let muted = st.alerts.first().is_some_and(|a| st.alert.is_none() && matches!(a.status.as_str(), "ignored" | "not_a_problem") && a.file == st.file);
+                    let mut opened_new_alert = false;
                     if verdict != Verdict::Fine && st.alert.is_none() && !muted {
                         let aid = new_alert_id();
                         let frame = format!("watching/frames/{id}/{aid}.jpg");
@@ -707,6 +714,7 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
                         };
                         notice_open(state, &id, &nickname(&rec.record), &a);
                         st.alert = Some(a);
+                        opened_new_alert = true;
                     }
                     if verdict == Verdict::Pause && pw.pause_when_sure {
                         if let Some(a) = st.alert.as_mut().filter(|a| a.status == "open" && !a.paused_by_spoolbook && a.pause_error.is_none()) {
@@ -719,6 +727,21 @@ fn check_one(state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRe
                                 Err(e) => a.pause_error = Some(e),
                             }
                             notice_update(state, &id, a);
+                        }
+                    }
+                    if opened_new_alert {
+                        if let Some(a) = st.alert.as_ref() {
+                            crate::notifications::notify_camera_alert(
+                                state,
+                                &id,
+                                &nickname(&rec.record),
+                                rec.record.get("model").and_then(Value::as_str).map(String::from),
+                                a.file.clone(),
+                                a.progress,
+                                a.layer,
+                                a.paused_by_spoolbook,
+                                jpeg,
+                            );
                         }
                     }
                     st.state = if st.alert.as_ref().is_some_and(Alert::is_open) {
@@ -1413,14 +1436,16 @@ fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live, 
             let Ok(now_url) = crate::scrying::camera_now(state, id) else { return };
             let Ok((_, bytes)) = decode_data_url(&now_url) else { return };
             let Ok(check) = plate::compare(&empty, &bytes) else { return };
-            let sidecar_path = {
+            let (sidecar_path, became_clear) = {
                 let mut m = mem().lock().unwrap();
                 if let Some(p) = m.printers.get_mut(id) {
+                    let was_clear = p.plate.watch.as_ref().is_some_and(|w| w.state == PlateState::Clear);
                     let (next, _) = plate_step(&p.plate, PlateEvent::Checked(check.verdict), now_unix_secs(), &now_rfc3339());
+                    let is_clear = next.watch.as_ref().is_some_and(|w| w.state == PlateState::Clear);
                     p.plate = next;
-                    p.finished_media_sidecar.clone()
+                    (p.finished_media_sidecar.clone(), !was_clear && is_clear)
                 } else {
-                    None
+                    (None, false)
                 }
             };
             if let Some(path) = sidecar_path {
@@ -1430,6 +1455,14 @@ fn step_plate_watch(state: &AppState, id: &str, live: &spoolbook_scrying::Live, 
                     plate::PlateVerdict::Unsure => "unsure",
                 };
                 crate::media::update_sidecar_plate(state, &path, verdict_str);
+            }
+            if became_clear {
+                let (nick, model) = cached_printers(state)
+                    .into_iter()
+                    .find(|r| r.record.get("id").and_then(Value::as_str) == Some(id))
+                    .map(|r| (nickname(&r.record), r.record.get("model").and_then(Value::as_str).map(String::from)))
+                    .unwrap_or_else(|| (id.to_string(), None));
+                crate::notifications::notify_plate_cleared(state, id, &nick, model);
             }
         }
     }

@@ -237,23 +237,30 @@ fn poll_once(app: &AppHandle) {
     };
     *state.sensor_error.lock().unwrap() = None;
     let t = now_rfc3339();
-    let lines: String = sensors
+    let readings: Vec<Reading> = sensors
         .iter()
         .filter(|s| ids.contains(&s.id))
-        .filter_map(|s| serde_json::to_string(&Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct }).ok())
+        .map(|s| Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct })
+        .collect();
+    let lines: String = readings
+        .iter()
+        .filter_map(|r| serde_json::to_string(r).ok())
         .map(|l| l + "\n")
         .collect();
     if lines.is_empty() {
         return;
     }
-    let lib = state.library.read().unwrap();
-    let Some(lib) = lib.as_ref() else { return };
-    let path = format!("{READINGS_DIR}{}.jsonl", &t[..10]);
-    let mut data = lib.store().read(&path).ok().flatten().unwrap_or_default();
-    data.extend_from_slice(lines.as_bytes());
-    if let Err(e) = lib.store().write(&path, &data, Expect::Any) {
-        *state.sensor_error.lock().unwrap() = Some(format!("Couldn't save readings: {e}"));
+    {
+        let lib = state.library.read().unwrap();
+        let Some(lib) = lib.as_ref() else { return };
+        let path = format!("{READINGS_DIR}{}.jsonl", &t[..10]);
+        let mut data = lib.store().read(&path).ok().flatten().unwrap_or_default();
+        data.extend_from_slice(lines.as_bytes());
+        if let Err(e) = lib.store().write(&path, &data, Expect::Any) {
+            *state.sensor_error.lock().unwrap() = Some(format!("Couldn't save readings: {e}"));
+        }
     }
+    crate::notifications::check_sensor_readings(&state, &readings);
 }
 
 /// Starts the background check, once a minute.
@@ -362,28 +369,39 @@ pub fn familiar_report(state: &AppState, args: Value) -> CmdResult<Value> {
         printers: a.printers.map(crate::network::clean_finds),
         notes: a.notes.into_iter().take(10).map(|n| short(n, 300)).collect(),
     };
-    let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("The Hub has no library open.")?;
-    let json = serde_json::to_vec_pretty(&report).map_err(err)?;
-    lib.store().write(&format!("{FAMILIARS_DIR}{}.json", report.id), &json, Expect::Any).map_err(err)?;
-    // Readings for the sensors linked to a location, like Homebridge's.
-    let ids = linked(lib);
-    let lines: String = report
-        .sensors
-        .iter()
-        .filter(|s| ids.contains(&s.id) && (s.temperature_c.is_some() || s.humidity_pct.is_some()))
-        .filter_map(|s| serde_json::to_string(&Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct }).ok())
-        .map(|l| l + "\n")
-        .collect();
-    if !lines.is_empty() {
-        let path = format!("{READINGS_DIR}{}.jsonl", &t[..10]);
-        let mut data = lib.store().read(&path).ok().flatten().unwrap_or_default();
-        data.extend_from_slice(lines.as_bytes());
-        lib.store().write(&path, &data, Expect::Any).map_err(err)?;
+    let (readings, every, linked_count) = {
+        let lib_guard = state.library.read().unwrap();
+        let lib = lib_guard.as_ref().ok_or("The Hub has no library open.")?;
+        let json = serde_json::to_vec_pretty(&report).map_err(err)?;
+        lib.store().write(&format!("{FAMILIARS_DIR}{}.json", report.id), &json, Expect::Any).map_err(err)?;
+        // Readings for the sensors linked to a location, like Homebridge's.
+        let ids = linked(lib);
+        let readings: Vec<Reading> = report
+            .sensors
+            .iter()
+            .filter(|s| ids.contains(&s.id) && (s.temperature_c.is_some() || s.humidity_pct.is_some()))
+            .map(|s| Reading { t: t.clone(), id: s.id.clone(), c: s.temperature_c, rh: s.humidity_pct })
+            .collect();
+        let lines: String = readings
+            .iter()
+            .filter_map(|r| serde_json::to_string(r).ok())
+            .map(|l| l + "\n")
+            .collect();
+        if !lines.is_empty() {
+            let path = format!("{READINGS_DIR}{}.jsonl", &t[..10]);
+            let mut data = lib.store().read(&path).ok().flatten().unwrap_or_default();
+            data.extend_from_slice(lines.as_bytes());
+            lib.store().write(&path, &data, Expect::Any).map_err(err)?;
+        }
+        // How often to report: the Homebridge setting, else every 5 minutes.
+        let every = homebridge_settings(lib).map(|h| h.every_min).unwrap_or(5);
+        let linked_count = report.sensors.iter().filter(|s| ids.contains(&s.id)).count();
+        (readings, every, linked_count)
+    };
+    if !readings.is_empty() {
+        crate::notifications::check_sensor_readings(state, &readings);
     }
-    // How often to report: the Homebridge setting, else every 5 minutes.
-    let every = homebridge_settings(lib).map(|h| h.every_min).unwrap_or(5);
-    Ok(json!({ "ok": true, "every_min": every, "linked": report.sensors.iter().filter(|s| ids.contains(&s.id)).count() }))
+    Ok(json!({ "ok": true, "every_min": every, "linked": linked_count }))
 }
 
 pub fn familiars_now(state: &AppState) -> CmdResult<Vec<FamiliarReport>> {

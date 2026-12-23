@@ -167,6 +167,32 @@ class Bridge(private val context: Context) {
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastNetSig: String? = null
+    private var pendingGo: Pair<String, String>? = null
+    private var pageReady: Boolean = false
+
+    fun openDeepLink(uri: Uri?) {
+        if (uri == null || !uri.scheme.equals("spoolbook", ignoreCase = true)) return
+        val host = uri.host?.lowercase() ?: return
+        val id = uri.pathSegments.firstOrNull { it.isNotBlank() } ?: return
+        if (host == "printer") {
+            mainHandler.post {
+                if (pageReady && webView != null) {
+                    emit("spoolbook-go", JSONObject().put("page", "monitor").put("focus", id))
+                } else {
+                    pendingGo = "monitor" to id
+                }
+            }
+        }
+    }
+
+    fun flushPendingGo() {
+        mainHandler.post {
+            pageReady = true
+            val target = pendingGo ?: return@post
+            pendingGo = null
+            emit("spoolbook-go", JSONObject().put("page", target.first).put("focus", target.second))
+        }
+    }
 
     fun scanOnce(mode: ScanMode, done: (Reading?) -> Unit) {
         mainHandler.post {

@@ -11,6 +11,9 @@ struct SpoolBookApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(bridge)
+                .onOpenURL { url in
+                    bridge.openDeepLink(url)
+                }
         }
     }
 }

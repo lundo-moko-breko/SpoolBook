@@ -46,6 +46,7 @@ struct HubWebView: UIViewRepresentable {
             let origin = HubAddresses.origin(of: url)
             MainActor.assumeIsolated {
                 bridge.origin = origin
+                bridge.flushPendingGo()
             }
             HubAddresses.add([origin], first: true)
             // Learn the Hub's other addresses for next time.
