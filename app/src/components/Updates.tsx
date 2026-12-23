@@ -102,7 +102,7 @@ function UpdateDialog(props: { status: UpdateStatus; onStatus: (s: UpdateStatus)
           <MarkdownView source={v.notes || "No notes for this version."} ws={ws} artifacts={[]} noLinks />
         </div>
         {status.way === "itself" && !working && (
-          <div className="small muted">SpoolBook closes and opens again. Phones and Familiars connected to this computer lose it for a minute.</div>
+          <div className="small muted" style={{ marginBottom: 8 }}>SpoolBook closes and opens again. Phones and Familiars connected to this computer lose it for a minute.</div>
         )}
         {status.way === "package" && status.apt && (
           <div className="small">
@@ -191,7 +191,7 @@ export function UpdateSettings() {
         </button>
       </div>
       {problem && <div className="notice error" role="alert" style={{ marginTop: 8 }}>{problem}</div>}
-      <label className="check" style={{ marginTop: 8 }}>
+      <label className="check" style={{ marginTop: 12, display: "block" }}>
         <input type="checkbox" checked={status.auto} onChange={(e) => void run(() => api.updateSet({ auto: e.target.checked }))} />
         Check for new versions once a day
       </label>
