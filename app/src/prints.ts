@@ -41,6 +41,10 @@ export interface PrintRecord {
   start_warning?: string;
   /** Reason a requested SpoolBook timelapse was skipped (e.g. camera watching off). */
   timelapse_skipped?: string;
+  /** True when the end time was estimated after closing a print late (app was off). */
+  end_estimated?: boolean;
+  /** Last UTC timestamp when this print was observed printing. */
+  last_seen_printing?: string;
   [k: string]: unknown;
 }
 

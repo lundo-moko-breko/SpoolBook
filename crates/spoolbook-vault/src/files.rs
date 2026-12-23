@@ -109,21 +109,22 @@ pub fn edit(root: &Path, a: &Artifact, path: &str, e: &FileEdit) -> Result<Artif
     Ok(a)
 }
 
-/// Renames a file in its folder. Not a revision's file, and not in a linked model.
+/// Renames a file in its folder (including .3mf project/revision files),
+/// keeping its extension, refusing collisions, updating references, and
+/// recording a short-lived rename alias in the work folder. Not allowed in a
+/// linked model.
 fn rename(root: &Path, a: &Artifact, path: &str, new: &str) -> Result<Artifact> {
     if a.is_linked() {
         return Err("This model is linked where it is, so SpoolBook doesn't rename files in your folder. Give it a label instead.".into());
     }
-    let f = a
+    let _f = a
         .files
         .iter()
         .find(|f| f.path == path)
         .ok_or("That file isn't in this model.")?;
-    if is_revision_role(&f.role) {
-        return Err("A revision's file name keeps the revisions in order, so it can't be renamed. Give it a label instead.".into());
-    }
     if new.contains(['/', '\\', ':'])
         || new.starts_with('.')
+        || new.contains("..")
         || new.len() > 150
         || naming::is_junk(new)
     {
@@ -162,7 +163,11 @@ fn rename(root: &Path, a: &Artifact, path: &str, new: &str) -> Result<Artifact> 
         return Ok(a.clone());
     }
     let base = root.join(&a.folder);
-    if base.join(&new_path).exists() {
+    if base.join(&new_path).exists()
+        || a.files
+            .iter()
+            .any(|x| x.path != path && x.path.eq_ignore_ascii_case(&new_path))
+    {
         return Err(format!("There's already a {name} there."));
     }
     fs::rename(base.join(path), base.join(&new_path))
@@ -177,6 +182,15 @@ fn rename(root: &Path, a: &Artifact, path: &str, new: &str) -> Result<Artifact> 
     if a.cover.as_deref() == Some(path) {
         a.cover = Some(new_path.clone());
     }
+    let mut rev_id: Option<String> = None;
+    for r in a.revisions.iter_mut().filter(|r| r.file == path) {
+        if !r.renamed_from.iter().any(|old| old == path) {
+            r.renamed_from.push(path.to_string());
+        }
+        r.file = new_path.clone();
+        rev_id = Some(r.id.clone());
+    }
+    work::on_renamed(root, &a, path, &new_path, rev_id.as_deref())?;
     write_mirror(root, &a)?;
     Ok(a)
 }
@@ -367,4 +381,163 @@ pub fn restore(root: &Path, a: &Artifact, device: &str, file: &str) -> Result<Ar
         }
     }
     refresh_files(root, &a, device)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{FileEntry, Revision};
+    use std::collections::BTreeMap;
+
+    fn mk_tmp(tag: &str) -> std::path::PathBuf {
+        let p = std::env::temp_dir().join(format!(
+            "spoolbook-vault-rename-{tag}-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&p).unwrap();
+        p
+    }
+
+    fn seed_artifact(root: &Path) -> Artifact {
+        let folder = "personal/other/widget";
+        let model_dir = root.join(folder);
+        fs::create_dir_all(&model_dir).unwrap();
+        let bytes = b"fake-3mf-v1";
+        fs::write(model_dir.join("widget.3mf"), bytes).unwrap();
+        fs::write(model_dir.join("other.3mf"), b"other-3mf").unwrap();
+        let (size, sha) = crate::sha_file(&model_dir.join("widget.3mf")).unwrap();
+        let (osize, osha) = crate::sha_file(&model_dir.join("other.3mf")).unwrap();
+        let mut branches = BTreeMap::new();
+        branches.insert("main".into(), "r1".into());
+        Artifact {
+            id: "art1".into(),
+            title: "Widget".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "s1".into(),
+            folder: folder.into(),
+            files: vec![
+                FileEntry {
+                    path: "widget.3mf".into(),
+                    size,
+                    sha256: sha.clone(),
+                    role: "base".into(),
+                    ..Default::default()
+                },
+                FileEntry {
+                    path: "other.3mf".into(),
+                    size: osize,
+                    sha256: osha,
+                    role: "revision".into(),
+                    ..Default::default()
+                },
+            ],
+            branches,
+            revisions: vec![Revision {
+                id: "r1".into(),
+                branch: "main".into(),
+                parents: vec![],
+                file: "widget.3mf".into(),
+                sha256: sha,
+                created_at: "2026-12-22T00:00:00Z".into(),
+                ..Default::default()
+            }],
+            created_at: "2026-12-22T00:00:00Z".into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn rename_3mf_updates_refs_history_and_refuses_collision() {
+        let root = mk_tmp("refs");
+        let a = seed_artifact(&root);
+        let model_dir = root.join(&a.folder);
+
+        // Collision refused (case-insensitive too)
+        let err = edit(
+            &root,
+            &a,
+            "widget.3mf",
+            &FileEdit {
+                rename: Some("other".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap_err();
+        assert!(err.contains("already"), "unexpected err: {err}");
+        assert!(model_dir.join("widget.3mf").is_file());
+
+        // Rename without extension preserves .3mf and updates files + revisions + renamed_from
+        let next = edit(
+            &root,
+            &a,
+            "widget.3mf",
+            &FileEdit {
+                rename: Some("widget-tall".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(!model_dir.join("widget.3mf").exists());
+        assert!(model_dir.join("widget-tall.3mf").is_file());
+        assert_eq!(next.files[0].path, "widget-tall.3mf");
+        assert_eq!(next.revisions[0].file, "widget-tall.3mf");
+        assert_eq!(next.revisions[0].renamed_from, vec!["widget.3mf"]);
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn save_to_old_path_and_sliced_return_still_match_after_rename() {
+        let root = mk_tmp("alias");
+        let a = seed_artifact(&root);
+
+        // Open a working copy before rename (simulates OrcaSlicer holding old path open)
+        let copy = work::open_copy(&root, &a, "dev1", "widget.3mf").unwrap();
+        assert_eq!(copy.file_name().unwrap(), "widget.3mf");
+
+        // Rename the kept 3MF while slicer still has old path open
+        let next = edit(
+            &root,
+            &a,
+            "widget.3mf",
+            &FileEdit {
+                rename: Some("widget-v2".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        // Slicer saves updated bytes to the old working copy path
+        fs::write(&copy, b"fake-3mf-v2-saved-from-orca").unwrap();
+        let listed = work::list(&root, &next);
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].from, "widget-v2.3mf");
+        assert_eq!(listed[0].rev.as_deref(), Some("r1"));
+        assert!(listed[0].changed);
+
+        // Overwrite from old working copy still targets the renamed revision
+        let overwritten = work::overwrite(&root, &next, "widget.3mf", "Tweaked supports", "dev1").unwrap();
+        assert_eq!(overwritten.revisions[0].file, "widget-v2.3mf");
+        assert_eq!(
+            fs::read(root.join(&overwritten.folder).join("widget-v2.3mf")).unwrap(),
+            b"fake-3mf-v2-saved-from-orca"
+        );
+
+        // Returning sliced file with old stem still matches the renamed model/file
+        let matched = crate::sliced::find_model(&root, &[overwritten.clone()], "widget_PLA_12m.gcode.3mf", None);
+        assert_eq!(matched, Some((0, "widget-v2.3mf".into())));
+
+        // Even a fresh save to the old filename in .spoolbook/work/ (without work.json entry) is caught via alias
+        let work_old = work::dir(&root, &overwritten).join("widget.3mf");
+        fs::write(&work_old, b"fresh-save-to-old-name").unwrap();
+        let listed2 = work::list(&root, &overwritten);
+        assert_eq!(listed2[0].from, "widget-v2.3mf");
+        assert_eq!(listed2[0].rev.as_deref(), Some("r1"));
+
+        let _ = fs::remove_dir_all(&root);
+    }
 }

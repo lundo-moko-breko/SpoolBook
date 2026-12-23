@@ -628,6 +628,7 @@ pub fn ingest(
                         created_by: device.into(),
                         amended: Vec::new(),
                         removed: false,
+                        renamed_from: Vec::new(),
                     });
                     a.branches.insert("main".into(), "r1".into());
                     let info = pictures::read_3mf(src)?;
@@ -967,6 +968,7 @@ pub fn add_revision(
         created_by: device.into(),
         amended: Vec::new(),
         removed: false,
+        renamed_from: Vec::new(),
     });
     a.branches.insert(branch.clone(), id);
     if branch == "main" {

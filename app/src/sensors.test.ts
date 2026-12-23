@@ -116,6 +116,10 @@ test("sensor QR payload round-trips and sensorLast4 extracts last 4 characters",
 
   assert.equal(parseSensorQr("spoolbook:spool/123"), null);
   assert.equal(parseSensorQr("spoolbook:sensor/"), null);
+  assert.equal(parseSensorQr("spoolbook:sensor/homebridge:123"), null);
+  assert.equal(parseSensorQr("spoolbook:sensor/ble:"), null);
+  assert.equal(parseSensorQr("spoolbook:sensor/ble:govee H5074"), null);
+  assert.equal(parseSensorQr("spoolbook:sensor/not-ble-id"), null);
 });
 
 test("sensorRatedC and sensorTempWarning warn at and above rated max for Govee H5074", () => {

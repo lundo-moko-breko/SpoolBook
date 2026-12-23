@@ -123,11 +123,11 @@ function PhoneNotificationSettings() {
               <p>Subscribe to your SpoolBook topic in the <b>ntfy</b> app to get push alerts on this phone.</p>
               <ol className="notify-steps-list">
                 <li>Install the <b>ntfy</b> app from the App Store or Google Play.</li>
-                <li>Scan this QR code with your <b>phone's camera</b>, or in the ntfy app tap <b>+</b> and enter this topic.</li>
+                <li>Scan this with your <b>phone's camera</b>. It opens the ntfy app and subscribes.</li>
                 <li>Tap any printer alert to jump straight to that printer in SpoolBook.</li>
               </ol>
               <div className="notify-topic-box">
-                <div className="small muted">Topic</div>
+                <div className="small muted">Or in the ntfy app, tap <b>+</b>, and enter this topic{!info.is_public_ntfy && info.ntfy_server ? " and server" : ""}:</div>
                 <div className="notify-topic-box-row">
                   <code className="notify-topic-code">{info.ntfy_topic}</code>
                   <button type="button" className="btn small" onClick={() => void copyTopic(info.ntfy_topic!)}>
@@ -615,10 +615,10 @@ function DesktopNotificationSettings() {
                           <QrBox value={qrUrl} size={168} />
                           <div className="notify-qr-info">
                             <div className="small">
-                              Scan with your <b>phone's camera</b>, or in the <b>ntfy</b> app tap <b>+</b> and enter this topic. Tapping alerts opens the printer directly in SpoolBook.
+                              Scan this with your <b>phone's camera</b>. It opens the ntfy app and subscribes.
                             </div>
                             <div className="notify-topic-box">
-                              <div className="small muted">Topic</div>
+                              <div className="small muted">Or in the ntfy app, tap <b>+</b>, and enter this topic{!isPublic ? " and server" : ""}:</div>
                               <div className="notify-topic-box-row">
                                 <code className="notify-topic-code">{dest.ntfy_topic?.trim()}</code>
                                 <button

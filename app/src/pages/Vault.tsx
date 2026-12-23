@@ -1469,6 +1469,9 @@ function ArtifactView(props: {
                           {desktop && here && useSlicer && (
                             <button className="btn small-btn" onClick={() => run(async () => { await api.vaultOpen(a.id, "slicer", f.path, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f.path} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f.path} stays as it is.`)}>Open in {useSlicer.name}</button>
                           )}
+                          {desktop && here && !a.link && (
+                            <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Rename…</button>
+                          )}
                           <button className="btn small-btn" onClick={() => setSheetFor(f.path)}>Details…</button>
                         </td>
                       </tr>

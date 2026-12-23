@@ -107,12 +107,13 @@ export function sensorQrPayload(bleId: string): string {
   return `${SENSOR_QR_PREFIX}${bleId.trim()}`;
 }
 
-/** Parses a `spoolbook:sensor/<ble id>` QR payload; returns the BLE id or null. */
+/** Parses a `spoolbook:sensor/<ble id>` QR payload; returns the `ble:...` id or null. */
 export function parseSensorQr(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed.toLowerCase().startsWith(SENSOR_QR_PREFIX)) return null;
   const id = trimmed.slice(SENSOR_QR_PREFIX.length).trim();
-  return id || null;
+  if (!/^ble:[a-zA-Z0-9:._-]+$/.test(id)) return null;
+  return id;
 }
 
 export interface PlannedPlaceChange {

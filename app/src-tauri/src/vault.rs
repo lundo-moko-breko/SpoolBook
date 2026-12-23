@@ -1210,13 +1210,65 @@ struct FileEditArgs {
     path: String,
     #[serde(flatten)]
     edit: vault::files::FileEdit,
+    /// Injected by the Hub on remote requests; only the local owner may rename files.
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+/// Updates `RecordKind::Print` records whose `file` references `old_path` (or
+/// its filename) so print history stays linked after a 3MF rename.
+fn update_print_log_refs(state: &AppState, old_path: &str, new_path: &str) {
+    let old_name = old_path.rsplit('/').next().unwrap_or(old_path);
+    let new_name = new_path.rsplit('/').next().unwrap_or(new_path);
+    let prints = {
+        let lib = state.library.read().unwrap();
+        let Some(lib) = lib.as_ref() else { return };
+        lib.list_records(RecordKind::Print).map(|(recs, _)| recs).unwrap_or_default()
+    };
+    for rec in prints {
+        let Some(cur) = rec.record.get("file").and_then(Value::as_str) else { continue };
+        let updated = if cur == old_path {
+            Some(new_path.to_string())
+        } else if cur == old_name {
+            Some(new_name.to_string())
+        } else {
+            None
+        };
+        if let Some(next_file) = updated {
+            let mut v = rec.record.clone();
+            v["file"] = Value::String(next_file);
+            if let Some(o) = v.as_object_mut() {
+                o.remove("updated_at");
+                o.remove("updated_by");
+            }
+            let _ = save(state, RecordKind::Print, v, Some(&rec));
+        }
+    }
 }
 
 fn file_edit(state: &AppState, a: FileEditArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some()
+        && a.edit
+            .rename
+            .as_deref()
+            .map(str::trim)
+            .is_some_and(|s| !s.is_empty())
+    {
+        return Err("Only the computer that keeps the library can rename files.".into());
+    }
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, &a.id)?;
+    let old_idx = art.files.iter().position(|f| f.path == a.path);
     let next = vault::files::edit(&root, &art, &a.path, &a.edit)?;
-    keep(state, &next, Some(&rec))
+    let saved = keep(state, &next, Some(&rec))?;
+    if let Some(idx) = old_idx {
+        if let Some(new_path) = next.files.get(idx).map(|f| f.path.as_str()) {
+            if new_path != a.path {
+                update_print_log_refs(state, &a.path, new_path);
+            }
+        }
+    }
+    Ok(saved)
 }
 
 fn file_delete(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
@@ -1408,4 +1460,109 @@ pub async fn vault(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
         return Err(format!("Unknown command: {cmd}"));
     }
     tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use spoolbook_core::library::Library;
+    use spoolbook_core::store::FolderStore;
+
+    fn test_state() -> (tempfile::TempDir, AppState, PathBuf) {
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = AppState::for_test(lib, dir.path().to_path_buf());
+        state.settings.lock().unwrap().library_path = Some(lib_dir.display().to_string());
+        (dir, state, lib_dir)
+    }
+
+    #[test]
+    fn hub_rename_rejected_and_owner_rename_updates_print_log() {
+        let (_dir, state, lib_dir) = test_state();
+        let store_root = lib_dir.join("models");
+        let folder = "personal/other/widget";
+        let model_dir = store_root.join(folder);
+        std::fs::create_dir_all(&model_dir).unwrap();
+        std::fs::write(model_dir.join("widget.3mf"), b"3mf-bytes").unwrap();
+        let (size, sha) = vault::sha_file(&model_dir.join("widget.3mf")).unwrap();
+
+        let art = Artifact {
+            id: "art1".into(),
+            title: "Widget".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "s1".into(),
+            folder: folder.into(),
+            files: vec![vault::FileEntry {
+                path: "widget.3mf".into(),
+                size,
+                sha256: sha.clone(),
+                role: "base".into(),
+                ..Default::default()
+            }],
+            revisions: vec![vault::Revision {
+                id: "r1".into(),
+                branch: "main".into(),
+                parents: vec![],
+                file: "widget.3mf".into(),
+                sha256: sha,
+                created_at: "2026-12-22T00:00:00Z".into(),
+                ..Default::default()
+            }],
+            created_at: "2026-12-22T00:00:00Z".into(),
+            ..Default::default()
+        };
+        keep(&state, &art, None).unwrap();
+
+        // Seed a print log record referencing the old 3MF filename
+        save(
+            &state,
+            RecordKind::Print,
+            json!({
+                "id": "p1",
+                "companion": "printer1",
+                "file": "widget.3mf",
+                "status": "completed",
+                "start": "2026-12-22T10:00:00Z",
+                "end": "2026-12-22T11:00:00Z"
+            }),
+            None,
+        )
+        .unwrap();
+
+        // Hub call (_device present) MUST be rejected when rename is requested
+        let hub_err = dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art1",
+                "path": "widget.3mf",
+                "rename": "widget-new",
+                "_device": { "id": "phone-1", "name": "iPhone", "kind": "phone" }
+            }),
+        )
+        .unwrap_err();
+        assert!(hub_err.contains("Only the computer that keeps the library can rename files"), "err: {hub_err}");
+        assert!(model_dir.join("widget.3mf").is_file());
+
+        // Desktop owner call (no _device) succeeds and updates the print log entry
+        dispatch(
+            &state,
+            "vault_file_edit",
+            json!({
+                "id": "art1",
+                "path": "widget.3mf",
+                "rename": "widget-new"
+            }),
+        )
+        .unwrap();
+        assert!(model_dir.join("widget-new.3mf").is_file());
+        let prints = {
+            let lib = state.library.read().unwrap();
+            lib.as_ref().unwrap().list_records(RecordKind::Print).unwrap().0
+        };
+        assert_eq!(prints[0].record.get("file").and_then(Value::as_str), Some("widget-new.3mf"));
+    }
 }

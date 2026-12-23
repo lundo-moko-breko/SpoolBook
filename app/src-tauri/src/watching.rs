@@ -339,6 +339,9 @@ pub struct PrinterState {
     /// The camera's normal level this print is measured against.
     #[serde(default)]
     pub baseline: f64,
+    /// Last UTC timestamp when the watcher observed this printer actively printing or paused.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_printing_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -677,11 +680,13 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let pw = printer_watch(&rec.record);
     let sens = pw.sensitivity.unwrap_or(s.sensitivity);
     // First sight since start: bring back the camera's level and the open alert.
+    let mut first_load = false;
     {
         let mut m = mem().lock().unwrap();
         let p = m.printers.entry(id.clone()).or_default();
         if !p.loaded {
             p.loaded = true;
+            first_load = true;
             drop(m);
             let saved: Option<PrinterState> = read_json(state, &state_path(&id));
             let mut m = mem().lock().unwrap();
@@ -697,6 +702,9 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let Some(live) = live else { return };
     let printing = live.state == "printing";
     let busy = printing || live.state == "paused";
+    if busy {
+        st.last_printing_at = Some(now_rfc3339());
+    }
     if !live.online {
         st.state = "offline".into();
     } else if !busy {
@@ -852,6 +860,9 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let tl_finish_secs = pw.timelapse_finish_secs.unwrap_or(DEFAULT_TIMELAPSE_FINISH_SECS).clamp(10, 120);
     step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
     step_plate_watch(app, state, &id, &live, s.finished_picture, wait_secs);
+    if first_load && live.online && !busy && live.camera && s.finished_picture {
+        maybe_capture_late_finished(state, &id);
+    }
 }
 
 fn push_history(st: &mut PrinterState, a: Alert) {
@@ -1789,6 +1800,112 @@ pub(crate) fn on_print_saved_if_not_watching(
         "not_watching",
         None,
         print_id,
+    );
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct LateFinishedTarget {
+    print_id: String,
+    job: Option<String>,
+    file: Option<String>,
+    status: String,
+    end_iso: String,
+}
+
+/// Picks the newest print on `companion` if it ended within 2 hours, isn't still printing,
+/// and has no finished-picture sidecar yet.
+fn late_finished_candidate(
+    prints: &[Value],
+    sidecars: &[crate::media::MediaSidecar],
+    companion: &str,
+    now_secs: i64,
+) -> Option<LateFinishedTarget> {
+    let newest = prints
+        .iter()
+        .filter(|p| p.get("companion").and_then(Value::as_str) == Some(companion))
+        .max_by(|a, b| {
+            let ka = a
+                .get("start")
+                .and_then(Value::as_str)
+                .or_else(|| a.get("end").and_then(Value::as_str))
+                .unwrap_or("");
+            let kb = b
+                .get("start")
+                .and_then(Value::as_str)
+                .or_else(|| b.get("end").and_then(Value::as_str))
+                .unwrap_or("");
+            ka.cmp(kb)
+        })?;
+    let status = newest.get("status").and_then(Value::as_str).unwrap_or("");
+    if status == "printing" {
+        return None;
+    }
+    let print_id = newest.get("id").and_then(Value::as_str).filter(|s| !s.is_empty())?.to_string();
+    let end_iso = newest.get("end").and_then(Value::as_str).filter(|s| !s.is_empty())?.to_string();
+    let end_secs = crate::media::parse_rfc3339_secs(&end_iso)?;
+    if now_secs < end_secs || now_secs - end_secs > crate::media::LATE_WINDOW_SECS {
+        return None;
+    }
+    let already_has_pic = sidecars.iter().any(|sc| {
+        sc.companion == companion
+            && sc.picture.is_some()
+            && (sc.print_id.as_deref() == Some(print_id.as_str()) || crate::media::matches_print(sc, newest))
+    });
+    if already_has_pic {
+        return None;
+    }
+    Some(LateFinishedTarget {
+        print_id,
+        job: newest.get("job").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from),
+        file: newest.get("file").and_then(Value::as_str).filter(|s| !s.is_empty()).map(String::from),
+        status: if status.is_empty() { "complete".into() } else { status.to_string() },
+        end_iso,
+    })
+}
+
+/// On watcher startup, if a printer finished within the last ~2 hours while the app was off,
+/// no finished picture exists yet, and the plate hasn't been cleared, capture a late finished picture.
+fn maybe_capture_late_finished(state: &AppState, id: &str) {
+    let target = {
+        let lib = state.library.read().unwrap();
+        let Some(lib) = lib.as_ref() else { return };
+        let prints: Vec<Value> = lib
+            .list_records(RecordKind::Print)
+            .ok()
+            .map(|(recs, _)| recs.into_iter().map(|r| r.record).collect())
+            .unwrap_or_default();
+        let sidecars: Vec<crate::media::MediaSidecar> = lib
+            .store()
+            .list("media")
+            .ok()
+            .into_iter()
+            .flatten()
+            .filter(|e| e.path.ends_with(".json") && !e.path.ends_with("-timelapse.json"))
+            .filter_map(|e| lib.store().read(&e.path).ok().flatten())
+            .filter_map(|b| serde_json::from_slice::<crate::media::MediaSidecar>(&b).ok())
+            .collect();
+        late_finished_candidate(&prints, &sidecars, id, now_unix_secs())
+    };
+    let Some(target) = target else { return };
+    let Ok(pic) = crate::scrying::camera_now(state, id) else { return };
+    let Ok((_, bytes)) = decode_data_url(&pic) else { return };
+    if let Some(empty) = empty_plate_bytes(state, id) {
+        if let Ok(check) = plate::compare(&empty, &bytes) {
+            if check.verdict == plate::PlateVerdict::Clear {
+                return;
+            }
+        }
+    }
+    let taken_at = now_rfc3339();
+    let _ = crate::media::save_finished_picture_late(
+        state,
+        id,
+        target.job,
+        target.file,
+        &target.status,
+        Some(&taken_at),
+        target.print_id,
+        &bytes,
     );
 }
 
@@ -4730,5 +4847,57 @@ mod tests {
         let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
         let status = status_now(&state).unwrap();
         assert_eq!(status["printers"].as_array().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn late_finished_candidate_checks_window_existing_media_and_newest_print() {
+        let end_iso = "2026-12-22T10:00:00Z";
+        let end_secs = crate::media::parse_rfc3339_secs(end_iso).unwrap();
+        let recent_print = json!({
+            "id": "kobra-1",
+            "companion": "kobra",
+            "status": "completed",
+            "start": "2026-12-22T09:00:00Z",
+            "end": end_iso,
+            "file": "benchy.3mf"
+        });
+
+        // Within 2 hours and no picture -> returns candidate.
+        let hit = late_finished_candidate(&[recent_print.clone()], &[], "kobra", end_secs + 3600);
+        assert_eq!(hit.as_ref().map(|t| t.print_id.as_str()), Some("kobra-1"));
+
+        // Past 2 hours -> None.
+        let old = late_finished_candidate(&[recent_print.clone()], &[], "kobra", end_secs + crate::media::LATE_WINDOW_SECS + 1);
+        assert!(old.is_none());
+
+        // Already has a finished picture -> None.
+        let existing = crate::media::MediaSidecar {
+            schema: 1,
+            kind: "picture".into(),
+            role: "finished".into(),
+            companion: "kobra".into(),
+            job: None,
+            file: Some("benchy.3mf".into()),
+            status: "complete".into(),
+            taken_at: "2026-12-22T10:01:00Z".into(),
+            plate: None,
+            print_id: Some("kobra-1".into()),
+            model_id: None,
+            picture: Some("media/kobra/2026/20261222-100100-finished.jpg".into()),
+            reason: None,
+            reason_detail: None,
+            late: false,
+        };
+        assert!(late_finished_candidate(&[recent_print.clone()], &[existing], "kobra", end_secs + 1800).is_none());
+
+        // Newer print started (still printing) -> None.
+        let newer_printing = json!({
+            "id": "kobra-2",
+            "companion": "kobra",
+            "status": "printing",
+            "start": "2026-12-22T10:15:00Z",
+            "file": "vase.3mf"
+        });
+        assert!(late_finished_candidate(&[recent_print, newer_printing], &[], "kobra", end_secs + 1800).is_none());
     }
 }
