@@ -1,6 +1,6 @@
 # SpoolBook
 
-*Your filament spellbook.*
+*Your filament spellbook.* Website: [spoolbook.net](https://spoolbook.net)
 
 SpoolBook keeps track of your 3D printing: every spool you own, where it is, what's loaded in which printer, the slicer settings that work for it, and the models you print. It can set up a project for a printer, slice it, send it to the printer over your network, watch the print live and take the grams off the right spools. It's a desktop app for macOS, Windows and Linux, with a phone companion for scanning spools at the shelf and watching prints.
 

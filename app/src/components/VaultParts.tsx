@@ -3,8 +3,12 @@ import { api } from "../api";
 import type { Artifact, StoredRecord, VaultPart } from "../types";
 import CloseX from "./CloseX";
 
-/** Files the 3D viewer and the parts project can read. */
+/** Files the 3D viewer can read directly. */
 export const viewable = (path: string) => /\.(stl|obj|3mf)$/i.test(path) && !/\.gcode\.3mf$/i.test(path);
+/** STEP/STP CAD parts (converted to a cached STL for projects). */
+export const isStep = (path: string) => /\.(step|stp)$/i.test(path);
+/** Files that can go into a parts project. */
+export const projectable = (path: string) => viewable(path) || isStep(path);
 
 const STATUS: { value: string; label: string }[] = [
   { value: "", label: "Not set" },
@@ -83,6 +87,8 @@ export function PartsBrowser(props: {
   onProject: (parts: VaultPart[]) => void;
   onShow: (p: VaultPart) => void;
   onAdd?: () => void;
+  onRebuildStep?: (p: VaultPart) => void;
+  rebuildingStep?: string | null;
 }) {
   const a = props.a;
   const parts = a.parts ?? [];
@@ -133,7 +139,7 @@ export function PartsBrowser(props: {
     setSel(n);
   };
   const isOpen = (g: string) => words.length > 0 || !folded.includes(g);
-  const printable = (picked.length ? picked : parts).filter((p) => viewable(p.path));
+  const printable = (picked.length ? picked : parts).filter((p) => projectable(p.path));
 
   return (
     <div className={`card vault-parts-card ${whole ? "whole" : ""}`}>
@@ -198,6 +204,17 @@ export function PartsBrowser(props: {
                       </button>
                       <input className="vault-part-check" type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} />
                       {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
+                      {props.onRebuildStep && isStep(p.path) && (
+                        <button
+                          type="button"
+                          className="btn small-btn"
+                          disabled={props.rebuildingStep === p.path}
+                          onClick={() => props.onRebuildStep?.(p)}
+                          title="Convert this STEP part to a fresh cached STL mesh"
+                        >
+                          {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -214,7 +231,21 @@ export function PartsBrowser(props: {
                           {p.notes && <div className="muted small">{p.notes}</div>}
                         </td>
                         <td className="small">{[p.material, p.color, p.supports ? "supports" : ""].filter(Boolean).join(" · ")}</td>
-                        <td className="small">{p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}</td>
+                        <td className="small">
+                          {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
+                          {props.onRebuildStep && isStep(p.path) && (
+                            <button
+                              type="button"
+                              className="btn small-btn"
+                              style={{ marginLeft: p.status ? 6 : 0 }}
+                              disabled={props.rebuildingStep === p.path}
+                              onClick={() => props.onRebuildStep?.(p)}
+                              title="Convert this STEP part to a fresh cached STL mesh"
+                            >
+                              {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
+                            </button>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

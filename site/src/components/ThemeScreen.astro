@@ -1,0 +1,72 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { ScreenId } from "../data/features";
+
+interface Props {
+  name: ScreenId;
+  alt: string;
+  eager?: boolean;
+  phone?: boolean;
+  /** Which side of a desktop screen to zoom in on, instead of showing all of it. "top" is for phones. */
+  focus?: "left" | "right" | "top";
+}
+
+const { name, alt, eager = false, phone = false, focus } = Astro.props;
+
+const modules = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp", {
+  eager: true,
+});
+
+const darkMeta = modules[`../assets/screens/${name}-dark.webp`]?.default;
+const lightMeta = modules[`../assets/screens/${name}-light.webp`]?.default ?? darkMeta;
+
+if (!darkMeta) {
+  throw new Error(`Missing screenshot asset: ${name}-dark.webp`);
+}
+
+const widths = phone ? [360, 680] : [720, 1080, 1440, 2160];
+const sizes = phone ? "(max-width: 640px) 86vw, 340px" : focus
+    ? "(max-width: 860px) 165vw, 1000px"
+    : "(max-width: 640px) 165vw, (max-width: 1160px) 100vw, 1120px";
+
+const darkAvif = await getImage({ src: darkMeta, widths, format: "avif", quality: 72 });
+const darkWebp = await getImage({ src: darkMeta, widths, format: "webp", quality: 82 });
+const lightAvif = await getImage({ src: lightMeta, widths, format: "avif", quality: 72 });
+const lightWebp = await getImage({ src: lightMeta, widths, format: "webp", quality: 82 });
+---
+<figure class={`screen-frame${phone ? " phone-frame" : ""}${focus ? ` focus-${focus}` : ""}`}>
+  <picture>
+    <source
+      media="(prefers-color-scheme: light)"
+      type="image/avif"
+      srcset={lightAvif.srcSet.attribute}
+      sizes={sizes}
+    />
+    <source
+      media="(prefers-color-scheme: light)"
+      type="image/webp"
+      srcset={lightWebp.srcSet.attribute}
+      sizes={sizes}
+    />
+    <source
+      type="image/avif"
+      srcset={darkAvif.srcSet.attribute}
+      sizes={sizes}
+    />
+    <source
+      type="image/webp"
+      srcset={darkWebp.srcSet.attribute}
+      sizes={sizes}
+    />
+    <img
+      src={darkWebp.src}
+      width={darkMeta.width}
+      height={darkMeta.height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding={eager ? "sync" : "async"}
+      fetchpriority={eager ? "high" : undefined}
+    />
+  </picture>
+</figure>

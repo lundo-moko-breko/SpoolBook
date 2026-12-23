@@ -208,7 +208,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
-  const [made, setMade] = useState<{ source: string; output: string; printer: string } | null>(null);
+  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = printers.find((x) => x.id === pid);
@@ -303,6 +303,9 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
           </>
         ) : (
           <>
+            {(made.rebuilt?.length ?? 0) > 0 && (
+              <div className="notice">Mesh rebuilt from the updated STEP ({made.rebuilt!.join(", ")}).</div>
+            )}
             <PrintLauncher
               initialSource={made.source}
               printerId={made.printer}
