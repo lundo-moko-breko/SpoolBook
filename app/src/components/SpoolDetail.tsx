@@ -72,14 +72,15 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
     sensors: latestSensors,
     tickets,
     storageUnits,
+    reagent,
   });
   const loadedComp = r.location?.companion ? ws.companions.find((c) => c.record.id === r.location!.companion)?.record : undefined;
   const loadedFeed = loadedComp ? feedOf(loadedComp, r.location?.feed) : undefined;
-  const feedWarnings = loadedFeed ? spoolFeedWarnings({ spool_kind: (draft.spool_kind || r.spool_kind) as SpoolRecord["spool_kind"], weight_g: Number(draft.weight_g) || r.weight_g }, loadedFeed, storageUnits) : [];
+  const feedWarnings = loadedFeed ? spoolFeedWarnings({ spool_kind: (draft.spool_kind || r.spool_kind) as SpoolRecord["spool_kind"], weight_g: Number(draft.weight_g) || r.weight_g, spool_dia_mm: r.spool_dia_mm, spool_width_mm: r.spool_width_mm }, loadedFeed, storageUnits) : [];
   const dryCheck = (() => {
     if (loadedComp && loadedFeed) {
-      const res = capabilities(loadedComp, loadedFeed, { tickets, storageUnits }).can_dry_for(reagent);
-      return res.status === "disabled" || res.status === "too_cool" ? res.reason : null;
+      const res = capabilities(loadedComp, loadedFeed, { tickets, storageUnits }).can_dry_for(reagent, r.location?.slot);
+      return res.status === "disabled" || res.status === "too_cool" || res.status === "cannot_dry" ? res.reason : null;
     }
     if (r.location?.place) {
       const pl = ws.places.find((p) => p.record.id === r.location!.place)?.record;
@@ -198,6 +199,7 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
             )}
             <div className="small">{spoolState(r, ws.companions, ws.places)}</div>
             {!r.emptied && <div className="small conditions-line">{formatConditionsLine(cond)}</div>}
+            {!r.emptied && cond.rh_warning && <div className="small warn-text">⚠ {cond.rh_warning}</div>}
             {feedWarnings.map((w) => <div key={w} className="small warn-text">⚠ {w}</div>)}
             {dryCheck && <div className="small warn-text">⚠ {dryCheck}</div>}
             <div className="small" style={{ marginTop: 4 }}>

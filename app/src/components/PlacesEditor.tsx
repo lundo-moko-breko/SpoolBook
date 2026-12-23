@@ -167,7 +167,7 @@ export function PlaceForm(props: {
   const site = kind === "site";
   const container = isContainer(kind);
   const catalogMatches = !p && unitQuery.trim()
-    ? searchStorageUnits(ws.catalog?.storage_units, unitQuery, ["dryer", "dry_box", "feeder_box", "dehumidifier_cabinet", "storage_rack", "vacuum_bag"]).slice(0, 6)
+    ? searchStorageUnits(ws.catalog?.storage_units, unitQuery, ["dryer", "inline_dryer", "drying_cabinet", "dry_box", "feeder_box", "dehumidifier_cabinet", "storage_rack", "vacuum_bag"]).slice(0, 6)
     : [];
   const pickCatalogUnit = (u: StorageUnit) => {
     const applied = applyUnitToPlace(u);

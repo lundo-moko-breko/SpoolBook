@@ -43,6 +43,8 @@ pub struct Reagent {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drying: Option<Drying>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub storage_rh_max: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub needs_enclosure: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub abrasive: Option<bool>,
@@ -127,6 +129,8 @@ pub struct Drying {
     pub temp: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hours: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_c: Option<f64>,
     #[serde(flatten)]
     pub extra: Map<String, Value>,
 }

@@ -944,7 +944,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     slots.filter((s) => s.status === "loaded").map((s) => {
       const sp = spoolIn(s);
       const rg = sp ? ws.reagentById.get(sp.record.reagent_id)?.reagent : undefined;
-      return { slot: s.index, material: rg?.material ?? s.material, ...(rg?.drying?.temp ? { maker: { name: `${rg.brand} ${rg.name}`, temp: rg.drying.temp, hours: rg.drying.hours } } : {}) };
+      return { slot: s.index, material: rg?.material ?? s.material, ...(rg?.drying?.max_c != null ? { max_c: rg.drying.max_c } : {}), ...(rg?.drying?.temp ? { maker: { name: `${rg.brand} ${rg.name}`, temp: rg.drying.temp, hours: rg.drying.hours } } : {}) };
     });
   // Enclosed printers: tips for what's printing (the feeding slot), else for what's loaded.
   const enclosed = (enclosureOf(printer, ws.catalog) ?? (l.temps.some((t) => t.name === "chamber") ? "enclosed" : "open")) !== "open";
