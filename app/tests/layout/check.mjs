@@ -72,6 +72,29 @@ const PAGES = [
     await p.click(".vault-view-toggle button:has-text('List')");
     await p.waitForSelector(".vault-list-row");
   } },
+  { name: "vault-list-quick-pick", nav: "Vault", then: async (p) => {
+    await p.click(".vault-view-toggle button:has-text('List')");
+    await p.waitForSelector(".vault-list-row");
+    const phoneBtn = p.locator(".vault-cols-phone-btn");
+    if (await phoneBtn.isVisible()) {
+      await phoneBtn.click();
+    } else {
+      await p.locator(".vault-cols-arrow").click();
+    }
+    await p.waitForSelector(".vault-cols-menu");
+  } },
+  { name: "vault-list-columns-editor", nav: "Vault", then: async (p) => {
+    await p.click(".vault-view-toggle button:has-text('List')");
+    await p.waitForSelector(".vault-list-row");
+    const mainBtn = p.locator(".vault-cols-main");
+    if (await mainBtn.isVisible()) {
+      await mainBtn.click();
+      await p.waitForSelector(".vault-cols-modal");
+    } else {
+      await p.locator(".vault-cols-phone-btn").click();
+      await p.waitForSelector(".vault-cols-menu");
+    }
+  } },
   { name: "vault-tree", nav: "Vault", then: async (p) => {
     const gridBtn = p.locator(".vault-view-toggle button:has-text('Grid')");
     if (await gridBtn.isVisible()) await gridBtn.click();
@@ -87,6 +110,46 @@ const PAGES = [
     const close = p.locator(".vault-tree-close");
     if (await close.isVisible()) await close.click();
     await p.click(".vault-card:has-text('Swing Bin')");
+    await p.waitForSelector(".vault-desc");
+    await p.waitForSelector(".vault-desc-toggle");
+    // Description and long links must stay inside the About card.
+    const boxCheck = await p.evaluate(() => {
+      const card = document.querySelector(".vault-facts")?.getBoundingClientRect();
+      const desc = document.querySelector(".vault-desc")?.getBoundingClientRect();
+      const link = document.querySelector(".vault-desc-link");
+      const linkRect = link?.getBoundingClientRect();
+      return {
+        ok: Boolean(card && desc && link && desc.right <= card.right + 1 && (!linkRect || linkRect.right <= card.right + 1)),
+        href: link?.getAttribute("href") ?? "",
+        collapsedH: desc ? Math.round(desc.height) : 0,
+      };
+    });
+    if (!boxCheck.ok) throw new Error("vault description or link overflows its card");
+    if (boxCheck.href.endsWith(")") || boxCheck.href.endsWith(".") || boxCheck.href.endsWith(",")) {
+      throw new Error(`vault description link kept trailing punctuation: ${boxCheck.href}`);
+    }
+    const toggle = p.locator(".vault-desc-toggle");
+    await toggle.click();
+    await p.waitForTimeout(100);
+    const expandedCheck = await p.evaluate(() => {
+      const card = document.querySelector(".vault-facts")?.getBoundingClientRect();
+      const desc = document.querySelector(".vault-desc")?.getBoundingClientRect();
+      const btn = document.querySelector(".vault-desc-toggle")?.textContent?.trim() ?? "";
+      return {
+        btn,
+        expandedH: desc ? Math.round(desc.height) : 0,
+        inside: Boolean(card && desc && desc.right <= card.right + 1),
+      };
+    });
+    if (expandedCheck.btn !== "Show less" || expandedCheck.expandedH <= boxCheck.collapsedH || !expandedCheck.inside) {
+      throw new Error(`Show more did not expand cleanly: ${JSON.stringify(expandedCheck)}`);
+    }
+    await toggle.click();
+    await p.waitForTimeout(100);
+    const collapsedAgain = await toggle.textContent();
+    if (collapsedAgain?.trim() !== "Show more") {
+      throw new Error(`Show less did not collapse back: ${collapsedAgain}`);
+    }
   } },
   { name: "vault-model-tree", nav: "Vault", then: async (p) => {
     const mob = p.locator(".vault-tree-toggle-mob");
