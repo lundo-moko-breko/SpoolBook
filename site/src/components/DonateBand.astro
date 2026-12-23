@@ -1,0 +1,16 @@
+---
+import wizardStaffSvg from "../assets/art/wizard-staff.svg?raw";
+import { DONATE } from "../links";
+---
+<section class="section" aria-labelledby="donate-heading">
+  <div class="wrap">
+    <div class="donate-band">
+      <div class="donate-art" aria-hidden="true" set:html={wizardStaffSvg} />
+      <div class="donate-copy">
+        <h2 id="donate-heading">Support SpoolBook</h2>
+        <p>SpoolBook is free and open source. If it's useful to you, you can help keep it going.</p>
+      </div>
+      <a class="btn btn-donate btn-donate-lg" href={DONATE}>Donate on Ko-fi</a>
+    </div>
+  </div>
+</section>

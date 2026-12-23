@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import DonateBand from "../../components/DonateBand.astro";
+import { loadGuides, type GuideDoc } from "../../lib/guides";
+
+export function getStaticPaths() {
+  const guides = loadGuides();
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: GuideDoc;
+}
+
+const { guide } = Astro.props;
+---
+<Base
+  title={`${guide.title} | SpoolBook guides`}
+  description={guide.description}
+  path={`/guides/${guide.slug}`}
+>
+  <section class="section">
+    <div class="wrap">
+      <p style="margin-bottom: 14px;">
+        <a href="/guides">← All guides</a>
+      </p>
+      <h1>{guide.title}</h1>
+      <article class="prose" set:html={guide.html} />
+    </div>
+  </section>
+
+  <DonateBand />
+</Base>

@@ -1,0 +1,209 @@
+[
+ {
+  "id": "bambu-lab-pla-basic",
+  "reagent_id": "bambu-lab-pla-basic",
+  "colors": [
+   {
+    "name": "Jade White",
+    "spools": 0,
+    "hex": "#f4f4f1"
+   },
+   {
+    "name": "Cyan",
+    "spools": 0,
+    "hex": "#18b5d8"
+   },
+   {
+    "name": "Magenta",
+    "spools": 0,
+    "hex": "#cc2f8f"
+   },
+   {
+    "name": "Sunflower Yellow",
+    "spools": 0,
+    "hex": "#f4c430"
+   },
+   {
+    "name": "Bambu Green",
+    "spools": 0,
+    "hex": "#2ea853"
+   }
+  ]
+ },
+ {
+  "id": "sunlu-petg",
+  "reagent_id": "sunlu-petg",
+  "colors": [
+   {
+    "name": "Black",
+    "spools": 0,
+    "hex": "#1b1b1b"
+   },
+   {
+    "name": "White",
+    "spools": 0,
+    "hex": "#f4f4f1"
+   },
+   {
+    "name": "Light Green",
+    "spools": 0,
+    "hex": "#8fd46b"
+   },
+   {
+    "name": "Red",
+    "spools": 0,
+    "hex": "#c8312b"
+   },
+   {
+    "name": "Blue",
+    "spools": 0,
+    "hex": "#2866c4"
+   }
+  ]
+ },
+ {
+  "id": "inland-pla",
+  "reagent_id": "inland-pla",
+  "colors": [
+   {
+    "name": "Blue",
+    "spools": 0,
+    "hex": "#2a5fc9"
+   },
+   {
+    "name": "Yellow",
+    "spools": 0,
+    "hex": "#f2c531"
+   },
+   {
+    "name": "Orange",
+    "spools": 0,
+    "hex": "#ee7d2b"
+   }
+  ]
+ },
+ {
+  "id": "jayo-high-speed-matte-petg",
+  "reagent_id": "jayo-high-speed-matte-petg",
+  "colors": [
+   {
+    "name": "Slate Gray",
+    "spools": 0,
+    "hex": "#6c737f"
+   },
+   {
+    "name": "Black",
+    "spools": 0,
+    "hex": "#1b1b1b"
+   }
+  ]
+ },
+ {
+  "id": "sunlu-silk-pla-plus",
+  "reagent_id": "sunlu-silk-pla-plus",
+  "colors": [
+   {
+    "name": "Silk Gold",
+    "spools": 0,
+    "hex": "#c9a43a"
+   },
+   {
+    "name": "Silk Copper",
+    "spools": 0,
+    "hex": "#b86b3a"
+   },
+   {
+    "name": "Silk Silver",
+    "spools": 0,
+    "hex": "#b8bfc7"
+   }
+  ]
+ },
+ {
+  "id": "jayo-pla-meta",
+  "reagent_id": "jayo-pla-meta",
+  "colors": [
+   {
+    "name": "Sakura Pink",
+    "spools": 0,
+    "hex": "#f0a6be"
+   },
+   {
+    "name": "Mint Green",
+    "spools": 0,
+    "hex": "#7fd4b8"
+   },
+   {
+    "name": "Taro Purple",
+    "spools": 0,
+    "hex": "#9b82d6"
+   }
+  ]
+ },
+ {
+  "id": "inland-matte-pla",
+  "reagent_id": "inland-matte-pla",
+  "colors": [
+   {
+    "name": "Dual Yellow-Red",
+    "spools": 0,
+    "hex": "#F3E325",
+    "hexes": [
+     "#F3E325",
+     "#F31D1D"
+    ],
+    "pattern": "split"
+   },
+   {
+    "name": "Rainbow",
+    "spools": 0,
+    "hex": "#e8473c",
+    "hexes": [
+     "#e8473c",
+     "#f2d84a",
+     "#4fbf6a",
+     "#3b8fe0"
+    ],
+    "pattern": "gradient"
+   }
+  ]
+ },
+ {
+  "id": "jayo-asa",
+  "reagent_id": "jayo-asa",
+  "colors": [
+   {
+    "name": "Black",
+    "spools": 0,
+    "hex": "#1b1b1b"
+   },
+   {
+    "name": "Mocha Mousse",
+    "spools": 0,
+    "hex": "#8c6b54"
+   }
+  ]
+ },
+ {
+  "id": "sunlu-petg-glow-in-the-dark",
+  "reagent_id": "sunlu-petg-glow-in-the-dark",
+  "colors": [
+   {
+    "name": "Glow Green",
+    "spools": 0,
+    "hex": "#a8f08a"
+   }
+  ]
+ },
+ {
+  "id": "anycubic-tpu",
+  "reagent_id": "anycubic-tpu",
+  "colors": [
+   {
+    "name": "Black",
+    "spools": 0,
+    "hex": "#1b1b1b"
+   }
+  ]
+ }
+]

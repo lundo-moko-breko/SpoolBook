@@ -1273,6 +1273,7 @@ function ArtifactView(props: {
       props.onSaved(await f());
     }, done);
   const [making, setMaking] = useState<"plate" | "orient" | null>(null);
+  const [rebuildingStep, setRebuildingStep] = useState<string | null>(null);
   const makeProject = async (orient: boolean) => {
     setMaking(orient ? "orient" : "plate");
     setError(null);
@@ -1285,6 +1286,19 @@ function ArtifactView(props: {
       setError(errText(e));
     } finally {
       setMaking(null);
+    }
+  };
+  const rebuildStep = async (p: VaultPart) => {
+    setRebuildingStep(p.path);
+    setError(null);
+    setNote(null);
+    try {
+      await api.vaultStepRebuild(a.id, p.path);
+      setNote(`Rebuilt mesh for ${p.name}.`);
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setRebuildingStep(null);
     }
   };
 
@@ -1412,7 +1426,7 @@ function ArtifactView(props: {
           onFit={desktop && here ? (printer) => {
             const base = a.files.find((f) => f.role === "base");
             if (base) setFitting({ from: base.path, printer });
-            else setFitting({ parts: (a.parts ?? []).map((p) => p.path).filter((p) => /\.(stl|obj|3mf)$/i.test(p)), printer });
+            else setFitting({ parts: (a.parts ?? []).map((p) => p.path).filter((p) => /\.(stl|obj|3mf|step|stp)$/i.test(p)), printer });
           } : undefined}
         />
 
@@ -1477,8 +1491,8 @@ function ArtifactView(props: {
             <div className="vault-make-btns">
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
-              {(a.parts ?? []).some((p) => /\.(stl|obj)$/i.test(p.path)) && (
-                <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">
+              {(a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
+                <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">
                   For a printer, pick filaments…
                 </button>
               )}
@@ -1488,13 +1502,15 @@ function ArtifactView(props: {
         {(a.parts?.length ?? 0) > 0 && (
           <PartsBrowser
             a={a}
-            canOpen={desktop && here}
+            canOpen={here}
             canEdit={true}
             onView={(p) => here && setViewing({ path: p.path, title: p.name })}
             onShow={(p) => desktop && here && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}
             onProject={(ps) => setFitting({ parts: ps.map((p) => p.path) })}
             onAdd={desktop && !a.link ? () => setAddingFiles("part") : undefined}
+            onRebuildStep={here ? rebuildStep : undefined}
+            rebuildingStep={rebuildingStep}
           />
         )}
         {(a.parts?.length ?? 0) === 0 && desktop && !a.link && (

@@ -1,0 +1,11 @@
+---
+import staffSvg from "../assets/art/staff.svg?raw";
+interface Props {
+  since: string;
+}
+const { since } = Astro.props;
+---
+<span class="coming-tag">
+  <span aria-hidden="true" set:html={staffSvg} />
+  <span>Coming in {since}</span>
+</span>

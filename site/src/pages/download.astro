@@ -1,0 +1,84 @@
+---
+import Base from "../layouts/Base.astro";
+import GitHubButton from "../components/GitHubButton.astro";
+import DonateBand from "../components/DonateBand.astro";
+import { DOWNLOADS, GITHUB, RELEASE, RELEASE_TAG, RELEASE_URL } from "../links";
+
+const mac = DOWNLOADS.filter((d) => d.platform === "mac");
+const windows = DOWNLOADS.filter((d) => d.platform === "windows");
+const linux = DOWNLOADS.filter((d) => d.platform === "linux");
+---
+<Base
+  title="Download | SpoolBook"
+  description={`Download SpoolBook ${RELEASE_TAG} for macOS, Windows and Linux from GitHub.`}
+  path="/download"
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>Download SpoolBook</h1>
+      <p>
+        Current preview: <strong>{RELEASE_TAG}</strong>. All the code is on GitHub, so you can look through it or build it yourself.
+      </p>
+      <div class="cta-strip" style="margin-top: 22px;">
+        <GitHubButton href={RELEASE_URL} label={`Get ${RELEASE_TAG} on GitHub`} />
+        <a class="btn" href={GITHUB}>Source on GitHub</a>
+      </div>
+
+      <div class="download-grid">
+        <div class="download-card">
+          <h2>Mac</h2>
+          <p>Apple silicon and Intel in one universal app. Signed and notarized by Apple.</p>
+          <div class="download-links">
+            {mac.map((item) => (
+              <a class="btn" href={item.url}>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+          {mac.map((item) => <span class="download-file">{item.file}</span>)}
+        </div>
+
+        <div class="download-card">
+          <h2>Windows</h2>
+          <p>64-bit installers for Windows 10 and 11.</p>
+          <div class="download-links">
+            {windows.map((item) => (
+              <a class="btn" href={item.url}>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+          {windows.map((item) => <span class="download-file">{item.file}</span>)}
+        </div>
+
+        <div class="download-card">
+          <h2>Linux</h2>
+          <p>AppImage (make it executable, then run it) or a Debian/Ubuntu package.</p>
+          <div class="download-links">
+            {linux.map((item) => (
+              <a class="btn" href={item.url}>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+          {linux.map((item) => <span class="download-file">{item.file}</span>)}
+        </div>
+      </div>
+
+      <div class="note-band">
+        <h2>What to expect</h2>
+        <ul class="prose" style="margin: 0; padding-left: 1.35rem;">
+          <li><strong>Early preview.</strong> SpoolBook {RELEASE} is an early release and changes quickly. Back up your library folder before updating.</li>
+          <li><strong>Windows warning.</strong> The Windows installers are not code-signed yet, so Windows SmartScreen may warn about an unknown publisher. Choose <em>More info</em> and then <em>Run anyway</em> if you want to install it.</li>
+          <li><strong>Mac notarization.</strong> The macOS <code>.dmg</code> is signed with a Developer ID and notarized by Apple, so it opens normally.</li>
+          <li><strong>Phones.</strong> Today, the phone experience works by pairing your phone's browser with the Hub on your computer. Native phone apps are in testing and are not offered as downloads yet.</li>
+        </ul>
+        <p style="margin-top: 16px; margin-bottom: 0;">
+          New to SpoolBook? Start with the <a href="/guides/getting-started">getting started guide</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <DonateBand />
+</Base>
