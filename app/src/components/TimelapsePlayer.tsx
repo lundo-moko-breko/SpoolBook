@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, inHub } from "../api";
+import { frameDelayMs, splitFinishIndex } from "../timelapseTiming";
 import type { MediaItem, TimelapseFrameMeta } from "../types";
 import { portal } from "./portal";
 import TimelapseExportDialog from "./TimelapseExportDialog";
@@ -60,6 +61,7 @@ export default function TimelapsePlayer(props: {
   const [loop, setLoop] = useState(true);
   const [alignOn, setAlignOn] = useState(true);
   const [deflickerOn, setDeflickerOn] = useState(true);
+  const [easeEnd, setEaseEnd] = useState(true);
   const [analysing, setAnalysing] = useState(false);
   const [analyseErr, setAnalyseErr] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -135,6 +137,9 @@ export default function TimelapsePlayer(props: {
     for (const entry of meta) m.set(entry.file, entry);
     return m;
   }, [meta]);
+
+  const finishStart = useMemo(() => splitFinishIndex(frames, meta), [frames, meta]);
+  const hasFinish = finishStart < frames.length;
 
   const { hasAlign, hasGain, cropScale } = useMemo(() => {
     let anyAlign = false;
@@ -214,11 +219,11 @@ export default function TimelapsePlayer(props: {
     };
   }, [frames, index, loop, loadFrame]);
 
-  // Advance frames while playing.
+  // Advance frames while playing, easing smoothly into real time over finish frames.
   useEffect(() => {
     if (!playing || frames.length <= 1) return;
-    const ms = Math.max(16, Math.round(1000 / fps));
-    const t = window.setInterval(() => {
+    const ms = frameDelayMs(index, frames.length, finishStart, fps, easeEnd && hasFinish);
+    const t = window.setTimeout(() => {
       setIndex((i) => {
         if (i + 1 < frames.length) return i + 1;
         if (loop) return 0;
@@ -226,8 +231,8 @@ export default function TimelapsePlayer(props: {
         return i;
       });
     }, ms);
-    return () => window.clearInterval(t);
-  }, [playing, fps, loop, frames.length]);
+    return () => window.clearTimeout(t);
+  }, [playing, index, fps, loop, frames.length, finishStart, easeEnd, hasFinish]);
 
   // Fullscreen state listener.
   useEffect(() => {
@@ -390,6 +395,12 @@ export default function TimelapsePlayer(props: {
                   <input type="checkbox" checked={deflickerOn} onChange={(e) => setDeflickerOn(e.target.checked)} />
                   Deflicker
                 </label>
+                {hasFinish && (
+                  <label className="check small" title="Slow down smoothly into real time over the finish frames">
+                    <input type="checkbox" checked={easeEnd} onChange={(e) => setEaseEnd(e.target.checked)} />
+                    Ease into real time
+                  </label>
+                )}
                 {!inHub && frames.length > 1 && (
                   <button
                     type="button"

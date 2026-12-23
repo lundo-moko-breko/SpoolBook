@@ -75,6 +75,12 @@ pub struct TimelapseFrameMeta {
     pub align: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gain: Option<f64>,
+    /// Optional capture phase marker (e.g. `"finish"` for the ending real-time burst).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    /// Optional marker when a frame was captured without steady selection (`Some(false)`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steady: Option<bool>,
 }
 
 /// Sidecar JSON stored beside each SpoolBook timelapse folder (or alone when it could not start).
@@ -1470,22 +1476,23 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
     let sc_path = format!("{folder}.json");
     if let Some(bytes) = lib.store().read(&sc_path).map_err(err)? {
         if let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) {
-            let mut existing_scores: HashMap<String, f64> = HashMap::new();
+            let mut existing_meta: HashMap<String, (Option<f64>, Option<String>, Option<bool>)> = HashMap::new();
             for m in &sc.frames {
-                if let Some(s) = m.score {
-                    existing_scores.insert(frame_key(&m.file).to_string(), s);
-                }
+                existing_meta.insert(frame_key(&m.file).to_string(), (m.score, m.phase.clone(), m.steady));
             }
             let mut merged = Vec::with_capacity(frames.len());
             for f in &frames {
                 let key = frame_key(f).to_string();
                 let analysis = by_file.remove(&key);
+                let (score, phase, steady) = existing_meta.remove(&key).unwrap_or((None, None, None));
                 merged.push(TimelapseFrameMeta {
-                    score: existing_scores.get(&key).copied(),
+                    score,
                     dx: analysis.as_ref().map(|a| a.dx),
                     dy: analysis.as_ref().map(|a| a.dy),
                     align: analysis.as_ref().and_then(|a| a.align.clone()),
                     gain: analysis.as_ref().map(|a| a.gain),
+                    phase,
+                    steady,
                     file: key,
                 });
             }
@@ -1506,6 +1513,8 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
                 dy: analysis.as_ref().map(|a| a.dy),
                 align: analysis.as_ref().and_then(|a| a.align.clone()),
                 gain: analysis.as_ref().map(|a| a.gain),
+                phase: None,
+                steady: None,
                 file: key,
             }
         })
@@ -1651,7 +1660,7 @@ pub fn media_timelapse_export(
         (tl.frames, tl.meta)
     };
     let opts = options.unwrap_or_default();
-    let plan = crate::timelapse_export::validate_options(&opts, frames_rel.len())?;
+    let plan = crate::timelapse_export::validate_options_with_meta(&opts, &frames_rel, &frame_meta)?;
     let frame_paths: Vec<std::path::PathBuf> = frames_rel
         .iter()
         .map(|rel| lib_root.join(rel))

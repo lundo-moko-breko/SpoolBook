@@ -706,9 +706,9 @@ export const api = {
     return previewWatch;
   },
   /** A printer's own choices: watched or not, sensitivity (null = the default), Pause when sure. */
-  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null }): Promise<WatchStatus> {
+  async watchPrinter(a: { id: string; on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; area?: WatchArea | null; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null; timelapse_light?: "keep" | "whole_print" | "per_frame" | null; timelapse_finish_secs?: number | null }): Promise<WatchStatus> {
     if (remote) return wcall("watch_printer", a);
-    if (a.area !== undefined || a.finished_wait_secs !== undefined || a.timelapse_default !== undefined || a.timelapse_every_secs !== undefined || a.timelapse_style !== undefined) {
+    if (a.area !== undefined || a.finished_wait_secs !== undefined || a.timelapse_default !== undefined || a.timelapse_every_secs !== undefined || a.timelapse_style !== undefined || a.timelapse_light !== undefined || a.timelapse_finish_secs !== undefined) {
       previewWatch = {
         ...previewWatch,
         printers: previewWatch.printers.map((p) =>
@@ -722,6 +722,8 @@ export const api = {
                   ...(a.timelapse_default !== undefined ? { timelapse_default: a.timelapse_default } : {}),
                   ...(a.timelapse_every_secs !== undefined ? { timelapse_every_secs: a.timelapse_every_secs ?? undefined } : {}),
                   ...(a.timelapse_style !== undefined ? { timelapse_style: a.timelapse_style ?? undefined } : {}),
+                  ...(a.timelapse_light !== undefined ? { timelapse_light: a.timelapse_light ?? undefined } : {}),
+                  ...(a.timelapse_finish_secs !== undefined ? { timelapse_finish_secs: a.timelapse_finish_secs ?? undefined } : {}),
                 },
               }
             : p,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, inHub } from "../api";
+import { estimateEasedExportFrames, splitFinishIndex } from "../timelapseTiming";
 import type { ExportJobStatus, ExportOptions, MediaItem, TimelapseFrameMeta } from "../types";
 import { portal } from "./portal";
 
@@ -51,6 +52,7 @@ export default function TimelapseExportDialog(props: {
   const [customSecs, setCustomSecs] = useState<string>("20");
   const [align, setAlign] = useState(props.initialAlign ?? true);
   const [deflicker, setDeflicker] = useState(props.initialDeflicker ?? true);
+  const [easeEnd, setEaseEnd] = useState(true);
   const [trimStart, setTrimStart] = useState(0);
   const [trimEnd, setTrimEnd] = useState(Math.max(0, (props.initialFrames?.length ?? 1) - 1));
   const [previewIdx, setPreviewIdx] = useState(Math.max(0, (props.initialFrames?.length ?? 1) - 1));
@@ -242,12 +244,20 @@ export default function TimelapseExportDialog(props: {
 
   const maxIdx = Math.max(0, frames.length - 1);
   const selectedFrames = frames.length > 0 ? Math.max(1, trimEnd - trimStart + 1) : 0;
-  const bodyOutFrames =
-    selectedFrames === 0
-      ? 0
-      : resolvedTargetSecs !== null
-        ? Math.max(1, Math.round(resolvedTargetSecs * fps))
-        : selectedFrames;
+  const { selectedMainCount, selectedFinishCount } = useMemo(() => {
+    if (frames.length === 0) return { selectedMainCount: 0, selectedFinishCount: 0 };
+    const sliced = frames.slice(trimStart, trimEnd + 1);
+    const finStart = splitFinishIndex(sliced, meta);
+    return { selectedMainCount: finStart, selectedFinishCount: sliced.length - finStart };
+  }, [frames, meta, trimStart, trimEnd]);
+  const hasFinish = selectedFinishCount > 0;
+  const bodyOutFrames = estimateEasedExportFrames(
+    selectedMainCount,
+    selectedFinishCount,
+    fps,
+    resolvedTargetSecs,
+    hasFinish && easeEnd,
+  );
   const holdFrames = holdSecs * fps;
   const totalOutFrames = bodyOutFrames + holdFrames;
 
@@ -264,6 +274,7 @@ export default function TimelapseExportDialog(props: {
       align,
       deflicker,
       target_secs: resolvedTargetSecs,
+      ease_end: hasFinish ? easeEnd : false,
     };
     try {
       const jobId = await api.mediaTimelapseExport(item.path, opts);
@@ -304,6 +315,8 @@ export default function TimelapseExportDialog(props: {
     align,
     deflicker,
     resolvedTargetSecs,
+    hasFinish,
+    easeEnd,
     totalOutFrames,
     stopPolling,
     props.onVideoExported,
@@ -504,6 +517,20 @@ export default function TimelapseExportDialog(props: {
             </div>
 
             <div className="tl-export-checks">
+              {hasFinish && (
+                <label
+                  className="check small"
+                  title="Slow down smoothly into real time over the finish frames. Fit-to-length applies only to the main part."
+                >
+                  <input
+                    type="checkbox"
+                    checked={easeEnd}
+                    disabled={isRunning}
+                    onChange={(e) => setEaseEnd(e.target.checked)}
+                  />
+                  Ease into real time at the end
+                </label>
+              )}
               <label className="check small">
                 <input
                   type="checkbox"

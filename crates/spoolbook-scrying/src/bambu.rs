@@ -632,9 +632,82 @@ impl Watch {
                     return Ok(Some(v));
                 }
             }
-            std::thread::sleep(Duration::from_millis(100));
+            std::thread::sleep(Duration::from_millis(50));
         }
         Ok(None)
+    }
+
+    /// Sends `ledctrl` and returns as soon as either the printer acknowledges it or
+    /// `lights_report` reflects the new state, instead of always waiting out a long timeout.
+    pub(crate) fn set_light_with_timeout(&self, on: bool, wait: Duration) -> Result<bool, String> {
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(20000);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed).to_string();
+        let msg = json!({
+            "system": {
+                "sequence_id": seq,
+                "command": "ledctrl",
+                "led_node": "chamber_light",
+                "led_mode": if on { "on" } else { "off" },
+                "led_on_time": 500,
+                "led_off_time": 500,
+                "loop_times": 1,
+                "interval_time": 1000
+            }
+        });
+        let (was_printing, before_light) = {
+            let mut g = self.shared.lock().unwrap();
+            if !g.got {
+                if let Some(p) = &g.problem {
+                    return Err(p.clone());
+                }
+            }
+            let live = if g.got { Some(live_from(&g.report)) } else { None };
+            let printing = live.as_ref().is_some_and(|l| l.state == "printing" || l.state == "paused");
+            let prev = live.and_then(|l| l.light);
+            g.touched = Some(Instant::now());
+            g.outbox.push(msg.to_string().into_bytes());
+            (printing, prev)
+        };
+        let started = Instant::now();
+        let until = started + wait;
+        while Instant::now() < until {
+            {
+                let mut g = self.shared.lock().unwrap();
+                if let Some(i) = g.answers.iter().position(|(s, _)| *s == seq) {
+                    let (_, v) = g.answers.remove(i);
+                    let result = v.get("result").and_then(Value::as_str).unwrap_or("success");
+                    if !result.eq_ignore_ascii_case("success") {
+                        let why = v.get("reason").and_then(Value::as_str).filter(|r| !r.is_empty() && !r.eq_ignore_ascii_case("fail"));
+                        if was_printing && why.is_none() {
+                            return Err("This printer doesn't allow light changes while printing".into());
+                        }
+                        let why = why.unwrap_or("no reason given");
+                        return Err(format!("The printer said no ({why}). Printing and controls from SpoolBook need LAN Only Mode and Developer Mode on the printer."));
+                    }
+                    return Ok(on);
+                }
+                if g.got {
+                    let cur_light = live_from(&g.report).light;
+                    if cur_light == Some(on) && (before_light != Some(on) || started.elapsed() >= Duration::from_millis(150)) {
+                        return Ok(on);
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(40));
+        }
+        let g = self.shared.lock().unwrap();
+        if g.got {
+            let cur = live_from(&g.report);
+            if cur.light == Some(on) {
+                return Ok(on);
+            }
+            if was_printing && cur.light == Some(!on) {
+                return Err("This printer doesn't allow light changes while printing".into());
+            }
+        } else if let Some(p) = &g.problem {
+            return Err(p.clone());
+        }
+        Err("The printer didn't answer the light command in time.".into())
     }
 
     /// The printer's certificate fingerprint, once connected.
@@ -647,6 +720,10 @@ impl Drop for Watch {
     fn drop(&mut self) {
         self.shared.lock().unwrap().stop = true;
     }
+}
+
+fn seq_id_str(v: &Value) -> Option<String> {
+    v.as_str().map(str::to_string).or_else(|| v.as_u64().map(|n| n.to_string()))
 }
 
 fn run(t: Target, sh: Arc<Mutex<Shared>>) {
@@ -664,8 +741,8 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
                 }
                 backoff = Duration::from_secs(2);
                 let mut last_ping = Instant::now();
-                // Short reads, so commands go out promptly.
-                s.sock.set_read_timeout(Some(Duration::from_millis(700))).ok();
+                // Short reads so queued commands go out within ~150 ms.
+                s.sock.set_read_timeout(Some(Duration::from_millis(150))).ok();
                 let request = format!("device/{}/request", t.serial.trim());
                 loop {
                     let out = {
@@ -673,15 +750,18 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
                         if g.stop || g.touched.is_some_and(|x| x.elapsed() > IDLE) {
                             g.stop = true;
                             let _ = s.write_all(&[0xE0, 0]); // DISCONNECT
+                            let _ = s.flush();
                             return;
                         }
                         std::mem::take(&mut g.outbox)
                     };
-                    if out.iter().any(|m| s.write_all(&publish_packet(&request, m)).is_err()) {
-                        break;
+                    if !out.is_empty() {
+                        if out.iter().any(|m| s.write_all(&publish_packet(&request, m)).is_err()) || s.flush().is_err() {
+                            break;
+                        }
                     }
                     if last_ping.elapsed() > Duration::from_secs(30) {
-                        if s.write_all(&[0xC0, 0]).is_err() {
+                        if s.write_all(&[0xC0, 0]).is_err() || s.flush().is_err() {
                             break;
                         }
                         last_ping = Instant::now();
@@ -691,12 +771,12 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
                             if let Some((_, payload)) = parse_publish(k, &body) {
                                 if let Ok(v) = serde_json::from_slice::<Value>(payload) {
                                     let mut g = sh.lock().unwrap();
-                                    // An answer to a command carries its sequence id back.
+                                    // An answer to a command carries its sequence id back (string or number).
                                     for part in ["print", "system"] {
                                         let p = v.get(part);
-                                        if let (Some(seq), Some(_)) = (p.and_then(|p| p.get("sequence_id")).and_then(Value::as_str), p.and_then(|p| p.get("command"))) {
+                                        if let (Some(seq), Some(_)) = (p.and_then(|p| p.get("sequence_id")).and_then(seq_id_str), p.and_then(|p| p.get("command"))) {
                                             if seq.parse::<u64>().is_ok_and(|n| n >= 20000) {
-                                                g.answers.push((seq.to_string(), p.unwrap().clone()));
+                                                g.answers.push((seq, p.unwrap().clone()));
                                                 if g.answers.len() > 30 {
                                                     g.answers.remove(0);
                                                 }
@@ -940,11 +1020,7 @@ pub fn job(w: &Watch, action: &str) -> Result<(), String> {
 
 /// The chamber light on or off.
 pub fn set_light(w: &Watch, on: bool) -> Result<bool, String> {
-    w.command(
-        json!({"system": {"command": "ledctrl", "led_node": "chamber_light", "led_mode": if on { "on" } else { "off" }, "led_on_time": 500, "led_off_time": 500, "loop_times": 0, "interval_time": 0}}),
-        Duration::from_secs(6),
-    )?;
-    Ok(on)
+    w.set_light_with_timeout(on, Duration::from_millis(2500))
 }
 
 // ---- Camera (A1 and P1 series: JPEG pictures on port 6000) ---------------------
@@ -1128,5 +1204,49 @@ mod tests {
         assert_eq!(idle_neg.stage_idle, Some(true));
         let idle_255 = live_from(&json!({"print": {"gcode_state": "FINISH", "stg_cur": 255}}));
         assert_eq!(idle_255.stage_idle, Some(true));
+    }
+
+    #[test]
+    fn set_light_returns_promptly_on_lights_report_and_reports_rejection_while_printing() {
+        let target = Target {
+            host: "127.0.0.1".into(),
+            serial: "TEST".into(),
+            code: "12345678".into(),
+            pin: None,
+        };
+        // 1. Lights report flips while printing -> completes promptly (< 500 ms) without waiting full timeout.
+        let sh = Arc::new(Mutex::new(Shared {
+            report: json!({"print": {"gcode_state": "RUNNING", "lights_report": [{"node": "chamber_light", "mode": "off"}]}}),
+            got: true,
+            touched: Some(Instant::now()),
+            ..Default::default()
+        }));
+        let w = Watch { target: target.clone(), shared: sh.clone() };
+        let sh_bg = sh.clone();
+        let bg = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(60));
+            let mut g = sh_bg.lock().unwrap();
+            assert!(!g.outbox.is_empty(), "ledctrl should be queued");
+            merge(&mut g.report, &json!({"print": {"lights_report": [{"node": "chamber_light", "mode": "on"}]}}));
+        });
+        let started = Instant::now();
+        let res = w.set_light_with_timeout(true, Duration::from_secs(2));
+        bg.join().unwrap();
+        assert_eq!(res, Ok(true));
+        assert!(started.elapsed() < Duration::from_millis(500), "took {:?}", started.elapsed());
+
+        // 2. Printer ignores ledctrl while printing -> returns clear message instead of Ok(true).
+        let sh2 = Arc::new(Mutex::new(Shared {
+            report: json!({"print": {"gcode_state": "RUNNING", "lights_report": [{"node": "chamber_light", "mode": "off"}]}}),
+            got: true,
+            touched: Some(Instant::now()),
+            ..Default::default()
+        }));
+        let w2 = Watch { target, shared: sh2 };
+        let err = w2.set_light_with_timeout(true, Duration::from_millis(120)).unwrap_err();
+        assert!(
+            err.contains("doesn't allow light changes while printing"),
+            "unexpected error: {err}"
+        );
     }
 }

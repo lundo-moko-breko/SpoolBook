@@ -1684,12 +1684,16 @@ export interface WatchTest {
   by?: string;
 }
 
+export type TimelapseLightMode = "keep" | "whole_print" | "per_frame";
+
 export interface WatchPrinter {
   id: string;
   nickname: string;
-  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number; timelapse_style?: "interval" | "steady" };
+  watch: { on?: boolean; sensitivity?: WatchSensitivity; pause_when_sure: boolean; area?: WatchArea; finished_wait_secs?: number; timelapse_default?: boolean; timelapse_every_secs?: number; timelapse_style?: "interval" | "steady"; timelapse_light?: TimelapseLightMode; timelapse_finish_secs?: number };
   default_finished_wait_secs?: number;
   default_timelapse_every_secs?: number;
+  default_timelapse_finish_secs?: number;
+  has_light?: boolean;
   bedslinger?: boolean;
   default_timelapse_style?: "interval" | "steady";
   state: WatchPrinterState;
@@ -1751,6 +1755,8 @@ export interface TimelapseFrameMeta {
   dy?: number;
   align?: string;
   gain?: number;
+  phase?: "finish" | string;
+  steady?: boolean;
 }
 
 export interface TimelapseExportMeta {
@@ -1761,6 +1767,7 @@ export interface TimelapseExportMeta {
   align: boolean;
   deflicker: boolean;
   target_secs?: number | null;
+  ease_end?: boolean;
   width: number;
   height: number;
   size_bytes: number;
@@ -1775,6 +1782,7 @@ export interface ExportOptions {
   align: boolean;
   deflicker: boolean;
   target_secs?: number | null;
+  ease_end?: boolean;
 }
 
 export interface ExportJobStatus {
@@ -1818,6 +1826,9 @@ export interface LiveTimelapseStatus {
   started_at?: string | null;
   reason?: string | null;
   reason_detail?: string | null;
+  light_mode?: TimelapseLightMode | null;
+  light_overridden?: boolean;
+  finishing?: boolean;
   can_start: boolean;
   cannot_start_reason?: string | null;
 }

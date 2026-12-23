@@ -540,6 +540,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const [view, setView] = useState<"camera" | "file" | "off">(() => (l.camera ? "camera" : l.thumbnail ? "file" : "off"));
   const [img, setImg] = useState<string | null>(null);
   const [imgError, setImgError] = useState<string | null>(null);
+  const [lightError, setLightError] = useState<string | null>(null);
   const [jobs, setJobs] = useState<PrinterJob[] | null>(null);
   const busy = active(l);
 
@@ -892,7 +893,16 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
               const frameLabel = `${tl.frame_count} ${tl.frame_count === 1 ? "frame" : "frames"}`;
               let statusText: string;
               if (tl.state === "recording") {
-                statusText = `Recording · ${frameLabel} · ${modeLabel}`;
+                const lightLabel =
+                  tl.light_overridden
+                    ? ""
+                    : tl.light_mode === "per_frame"
+                      ? "light on for frames"
+                      : tl.light_mode === "whole_print"
+                        ? "light on for print"
+                        : "";
+                const phaseLabel = tl.finishing ? "finishing" : "";
+                statusText = [`Recording`, frameLabel, modeLabel, lightLabel, phaseLabel].filter(Boolean).join(" · ");
               } else if (tl.state === "waiting_first_layer") {
                 statusText = "Waiting for first layer";
               } else if (tl.state === "stopped") {
@@ -1093,10 +1103,11 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             title={`Light: ${light ? "on" : "off"} (click to switch)`}
             onClick={async () => {
               setLightBusy(true);
+              setLightError(null);
               try {
                 setLightNow(await api.printerLight(entry.id, !light));
               } catch (e) {
-                setImgError(String(e));
+                setLightError(String(e).replace(/^Error:\s*/, ""));
               } finally {
                 setLightBusy(false);
               }
@@ -1106,6 +1117,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </button>
         )}
         </div>
+        {lightError && <div className="small bad-text" role="alert" style={{ marginTop: 4 }}>{lightError}</div>}
         {underCamera.length > 0 && <div className="mon-under">{underCamera.map(section)}</div>}
       </div>
 

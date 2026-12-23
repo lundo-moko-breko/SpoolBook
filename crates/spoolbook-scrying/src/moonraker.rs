@@ -34,7 +34,7 @@ pub struct Objects {
 impl Objects {
     /// The objects worth asking for: job, progress, heaters, the ACE/MMU.
     pub fn wanted(&self) -> Vec<String> {
-        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks", "fan", "toolhead"]
+        let mut out: Vec<String> = ["print_stats", "display_status", "virtual_sdcard", "heater_bed", "mmu", "webhooks", "fan", "toolhead", "idle_timeout"]
             .iter()
             .filter(|n| self.names.iter().any(|x| x == *n))
             .map(|s| s.to_string())
@@ -468,6 +468,13 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
             l.toolhead_pos = Some([x, y, z]);
         }
     }
+    if let Some(idle_st) = status.pointer("/idle_timeout/state").and_then(Value::as_str) {
+        l.stage_idle = match idle_st {
+            "Printing" => Some(false),
+            "Ready" | "Idle" => Some(true),
+            _ => None,
+        };
+    }
     l
 }
 
@@ -900,6 +907,16 @@ mod tests {
     fn parses_toolhead_position() {
         let l = parse(&json!({ "print_stats": { "state": "complete" }, "toolhead": { "position": [10.5, 220.0, 45.25, 0.0] } }), None, None);
         assert_eq!(l.toolhead_pos, Some([10.5, 220.0, 45.25]));
+    }
+
+    #[test]
+    fn parses_idle_timeout_into_stage_idle() {
+        let busy = parse(&json!({ "print_stats": { "state": "complete" }, "idle_timeout": { "state": "Printing" } }), None, None);
+        assert_eq!(busy.stage_idle, Some(false));
+        let ready = parse(&json!({ "print_stats": { "state": "complete" }, "idle_timeout": { "state": "Ready" } }), None, None);
+        assert_eq!(ready.stage_idle, Some(true));
+        let idle = parse(&json!({ "print_stats": { "state": "complete" }, "idle_timeout": { "state": "Idle" } }), None, None);
+        assert_eq!(idle.stage_idle, Some(true));
     }
 
     #[test]

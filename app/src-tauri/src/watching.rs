@@ -113,9 +113,22 @@ pub struct PrinterWatch {
     /// Unset: `"steady"` for bedslingers, `"interval"` otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timelapse_style: Option<String>,
+    /// Light behaviour during timelapse recording: `"keep"` (default), `"whole_print"`, or `"per_frame"`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timelapse_light: Option<String>,
+    /// Seconds to keep recording finish frames (~1/s) after the print leaves `printing` (10..=120, default 30).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timelapse_finish_secs: Option<u32>,
 }
 
 pub(crate) const DEFAULT_TIMELAPSE_EVERY_SECS: u32 = 20;
+pub(crate) const DEFAULT_TIMELAPSE_FINISH_SECS: u32 = 30;
+pub(crate) const TIMELAPSE_FINISH_FRAME_CAP: usize = 240;
+const FINISH_BURST_REMAINING_SECS: f64 = 90.0;
+const FINISH_BURST_PROGRESS_THRESH: f64 = 0.99;
+const FINISH_STAGE_TAIL_SECS: i64 = 5;
+const LIGHT_MANUAL_GRACE_SECS: i64 = 4;
+const PER_FRAME_EXPOSURE_WAIT: Duration = Duration::from_secs(1);
 
 pub(crate) fn is_bedslinger(rec: &Value) -> bool {
     if let Some(b) = rec.get("bedslinger").and_then(Value::as_bool) {
@@ -800,7 +813,13 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
     let wait_secs = pw.finished_wait_secs.unwrap_or_else(|| default_finished_wait_secs(&rec.record)) as i64;
     let tl_every = pw.timelapse_every_secs.unwrap_or(DEFAULT_TIMELAPSE_EVERY_SECS).clamp(5, 120);
     let tl_style = pw.timelapse_style.as_deref().unwrap_or_else(|| default_timelapse_style(&rec.record));
-    step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style);
+    let tl_light = if crate::scrying::has_switchable_light(state, &id) {
+        pw.timelapse_light.as_deref().unwrap_or("keep")
+    } else {
+        "keep"
+    };
+    let tl_finish_secs = pw.timelapse_finish_secs.unwrap_or(DEFAULT_TIMELAPSE_FINISH_SECS).clamp(10, 120);
+    step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
     step_plate_watch(app, state, &id, &live, s.finished_picture, wait_secs);
 }
 
@@ -955,6 +974,12 @@ struct PrinterArgs {
     /// Some(None) resets to the printer's default style (steady for bedslingers, interval otherwise).
     #[serde(default)]
     timelapse_style: Option<Option<String>>,
+    /// Some(None) resets to `"keep"`.
+    #[serde(default)]
+    timelapse_light: Option<Option<String>>,
+    /// Some(None) resets to default (30 s).
+    #[serde(default)]
+    timelapse_finish_secs: Option<Option<u32>>,
 }
 
 #[derive(Deserialize)]
@@ -1038,6 +1063,8 @@ fn status_now(state: &AppState) -> CmdResult<Value> {
             "watch": printer_watch(&rec.record),
             "default_finished_wait_secs": default_finished_wait_secs(&rec.record),
             "default_timelapse_every_secs": DEFAULT_TIMELAPSE_EVERY_SECS,
+            "default_timelapse_finish_secs": DEFAULT_TIMELAPSE_FINISH_SECS,
+            "has_light": crate::scrying::has_switchable_light(state, id),
             "bedslinger": is_bedslinger(&rec.record),
             "default_timelapse_style": default_timelapse_style(&rec.record),
             "state": st,
@@ -1118,6 +1145,18 @@ fn printer_save(state: &AppState, a: PrinterArgs) -> CmdResult<Value> {
             None | Some("") => None,
             Some(_) => return Err("Unknown timelapse style.".into()),
         };
+    }
+    if let Some(lt) = a.timelapse_light {
+        pw.timelapse_light = match lt.as_deref() {
+            Some("keep") => Some("keep".into()),
+            Some("whole_print") => Some("whole_print".into()),
+            Some("per_frame") => Some("per_frame".into()),
+            None | Some("") => None,
+            Some(_) => return Err("Unknown timelapse light setting.".into()),
+        };
+    }
+    if let Some(fs) = a.timelapse_finish_secs {
+        pw.timelapse_finish_secs = fs.map(|v| v.clamp(10, 120));
     }
     let mut v = rec.record.clone();
     v["watch"] = serde_json::to_value(&pw).map_err(err)?;
@@ -2006,6 +2045,12 @@ pub(crate) struct LiveTimelapseSnapshot {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_mode: Option<String>,
+    #[serde(default)]
+    pub light_overridden: bool,
+    #[serde(default)]
+    pub finishing: bool,
     pub updated_at: String,
 }
 
@@ -2033,6 +2078,12 @@ pub(crate) struct LiveTimelapseStatus {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_mode: Option<String>,
+    #[serde(default)]
+    pub light_overridden: bool,
+    #[serde(default)]
+    pub finishing: bool,
     pub can_start: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cannot_start_reason: Option<String>,
@@ -2106,6 +2157,9 @@ pub(crate) fn timelapse_live_status(state: &AppState, id: &str) -> CmdResult<Liv
             started_at: s.started_at,
             reason: s.reason,
             reason_detail: s.reason_detail,
+            light_mode: s.light_mode,
+            light_overridden: s.light_overridden,
+            finishing: s.finishing,
             can_start,
             cannot_start_reason,
         });
@@ -2124,6 +2178,9 @@ pub(crate) fn timelapse_live_status(state: &AppState, id: &str) -> CmdResult<Liv
         started_at: None,
         reason: None,
         reason_detail: None,
+        light_mode: None,
+        light_overridden: false,
+        finishing: false,
         can_start,
         cannot_start_reason,
     })
@@ -2152,6 +2209,9 @@ pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> Cmd
                     started_at: Some(now_rfc3339()),
                     reason: None,
                     reason_detail: None,
+                    light_mode: None,
+                    light_overridden: false,
+                    finishing: false,
                     updated_at: now_rfc3339(),
                 };
                 let _ = write_json(state, &live_timelapse_path(id), &snap);
@@ -2166,6 +2226,28 @@ pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> Cmd
     }
 }
 
+/// Called when the user manually toggles a printer's light through SpoolBook.
+/// Stops automatic timelapse light control for the rest of the active print.
+pub(crate) fn note_manual_light_change(printer_id: &str, on: bool) {
+    let mut m = mem().lock().unwrap();
+    if let Some(p) = m.printers.get_mut(printer_id) {
+        p.timelapse.mark_manual_light_change(printer_id, on);
+    }
+}
+
+fn is_timelapse_light_overridden(printer_id: &str) -> bool {
+    let m = mem().lock().unwrap();
+    m.printers.get(printer_id).is_some_and(|p| p.timelapse.light_overridden)
+}
+
+fn note_auto_light_mem(printer_id: &str, on: bool) {
+    let now_s = now_unix_secs();
+    let mut m = mem().lock().unwrap();
+    if let Some(p) = m.printers.get_mut(printer_id) {
+        p.timelapse.note_auto_light(on, now_s);
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct TimelapseLive {
     pub online: bool,
@@ -2173,9 +2255,17 @@ pub(crate) struct TimelapseLive {
     pub job_id: Option<String>,
     pub file: Option<String>,
     pub layer: Option<u32>,
+    pub layers: Option<u32>,
+    pub progress: Option<f64>,
+    pub remaining_s: Option<f64>,
+    pub light: Option<bool>,
+    pub stage_idle: Option<bool>,
     pub has_camera: bool,
     pub interval_secs: u32,
     pub style: String,
+    pub light_mode: String,
+    /// Seconds to keep recording finish frames after leaving `printing`. 0 = disabled (legacy tests).
+    pub finish_secs: u32,
     pub wants_timelapse: bool,
     pub stop_requested: bool,
     pub request_at: Option<String>,
@@ -2186,7 +2276,15 @@ pub(crate) struct TimelapseLive {
 pub(crate) enum TimelapseAction {
     None,
     StartFailed { started_at: String, reason: &'static str, detail: Option<String> },
-    Capture { folder: String, sidecar_path: String, index: usize, is_first: bool },
+    Capture {
+        folder: String,
+        sidecar_path: String,
+        index: usize,
+        is_first: bool,
+        light_on_start: bool,
+        pulse_light: bool,
+        light_restore: Option<bool>,
+    },
     CaptureBurst {
         folder: String,
         sidecar_path: String,
@@ -2195,8 +2293,22 @@ pub(crate) enum TimelapseAction {
         layer: Option<u32>,
         reference: Option<crate::timelapse::GrayBuf>,
         kept_ys: Vec<f64>,
+        light_on_start: bool,
+        pulse_light: bool,
+        light_restore: Option<bool>,
     },
-    Finish { sidecar_path: String, sidecar: Box<crate::media::TimelapseSidecar> },
+    StartFinishBurst {
+        folder: String,
+        sidecar_path: String,
+        finish_secs: u32,
+        keep_light_on: bool,
+        light_restore: Option<bool>,
+    },
+    Finish {
+        sidecar_path: String,
+        sidecar: Box<crate::media::TimelapseSidecar>,
+        restore_light: Option<bool>,
+    },
 }
 
 #[derive(Debug, Clone, Default)]
@@ -2217,7 +2329,15 @@ pub(crate) struct TimelapseTracker {
     pub interval_secs: u32,
     pub pacing: String,
     pub style_used: String,
+    pub light_mode: String,
+    pub light_original: Option<bool>,
+    pub light_managed: bool,
+    pub light_overridden: bool,
+    pub light_expected: Option<bool>,
+    pub light_cmd_secs: Option<i64>,
+    pub light_held_on: bool,
     pub frame_count: usize,
+    pub finish_frame_count: usize,
     pub gaps: usize,
     pub last_layer: Option<u32>,
     pub last_capture_secs: Option<i64>,
@@ -2227,11 +2347,119 @@ pub(crate) struct TimelapseTracker {
     pub recent_grays: Vec<crate::timelapse::GrayBuf>,
     pub kept_ys: Vec<f64>,
     pub burst_in_flight: bool,
+    pub finish_burst_in_flight: bool,
+    pub finish_entered: bool,
+    pub finish_secs: u32,
+    pub print_ended_secs: Option<i64>,
+    pub stage_busy_seen: bool,
+    pub stage_idle_since_secs: Option<i64>,
     /// Kept after print end so the finished picture can be appended as the final frame.
     pub last_completed: Option<(String, String)>,
 }
 
 impl TimelapseTracker {
+    fn normalized_light_mode(mode: &str) -> &'static str {
+        match mode {
+            "whole_print" => "whole_print",
+            "per_frame" => "per_frame",
+            _ => "keep",
+        }
+    }
+
+    pub fn mark_manual_light_change(&mut self, printer_id: &str, on: bool) {
+        if self.recording || self.finish_burst_in_flight {
+            if !self.light_overridden {
+                eprintln!("[timelapse-light] printer={printer_id} manual light change (on={on}), stopping automatic light control for this print");
+            }
+            self.light_overridden = true;
+            self.light_held_on = false;
+            self.light_expected = Some(on);
+        }
+    }
+
+    pub fn note_auto_light(&mut self, on: bool, now_secs: i64) {
+        self.light_expected = Some(on);
+        self.light_cmd_secs = Some(now_secs);
+    }
+
+    fn check_external_light_change(&mut self, companion: &str, live_light: Option<bool>, now_secs: i64) {
+        if !(self.recording || self.finish_burst_in_flight) || self.light_overridden || self.light_mode == "keep" || self.light_mode.is_empty() {
+            return;
+        }
+        if let (Some(obs), Some(exp)) = (live_light, self.light_expected) {
+            if obs != exp && self.light_cmd_secs.is_none_or(|t| now_secs.saturating_sub(t) >= LIGHT_MANUAL_GRACE_SECS) {
+                self.light_overridden = true;
+                self.light_held_on = false;
+                self.light_expected = Some(obs);
+                eprintln!(
+                    "[timelapse-light] printer={companion} external light change observed (expected={exp} actual={obs}), stopping automatic light control for this print"
+                );
+            }
+        }
+    }
+
+    pub fn restore_light_target(&mut self) -> Option<bool> {
+        if self.light_managed && !self.light_overridden && self.light_held_on {
+            self.light_held_on = false;
+            return Some(self.light_original.unwrap_or(false));
+        }
+        None
+    }
+
+    pub fn should_enter_finish_burst(live: &TimelapseLive) -> bool {
+        if let (Some(l), Some(ls)) = (live.layer, live.layers) {
+            if ls > 0 && l >= ls {
+                return true;
+            }
+        }
+        if let Some(rem) = live.remaining_s {
+            if rem.is_finite() && rem >= 0.0 && rem <= FINISH_BURST_REMAINING_SECS {
+                return true;
+            }
+        }
+        if let Some(p) = live.progress {
+            if p.is_finite() && p >= FINISH_BURST_PROGRESS_THRESH {
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Evaluates whether an active finish burst should keep capturing frames at `now_secs`.
+    pub fn should_continue_finish_burst(&mut self, live: &TimelapseLive, now_secs: i64) -> bool {
+        if !live.online || live.stop_requested || self.finish_frame_count >= TIMELAPSE_FINISH_FRAME_CAP {
+            return false;
+        }
+        if matches!(live.state.as_str(), "printing" | "paused") {
+            // If we already observed print end and it's printing again, a new print started.
+            return self.print_ended_secs.is_none();
+        }
+        if matches!(live.state.as_str(), "cancelled" | "error") {
+            return false;
+        }
+        let ended_at = *self.print_ended_secs.get_or_insert(now_secs);
+        if live.stage_idle == Some(false) {
+            self.stage_busy_seen = true;
+            self.stage_idle_since_secs = None;
+        } else if self.stage_busy_seen && self.stage_idle_since_secs.is_none() {
+            self.stage_idle_since_secs = Some(now_secs);
+        }
+        let wait_secs = if self.finish_secs == 0 {
+            DEFAULT_TIMELAPSE_FINISH_SECS
+        } else {
+            self.finish_secs.clamp(10, 120)
+        } as i64;
+        let base_done = now_secs.saturating_sub(ended_at) >= wait_secs;
+        let stage_done = if !self.stage_busy_seen {
+            true
+        } else if live.stage_idle == Some(false) {
+            false
+        } else {
+            self.stage_idle_since_secs.is_some_and(|t| now_secs.saturating_sub(t) >= FINISH_STAGE_TAIL_SECS)
+        };
+        !(base_done && stage_done)
+    }
+
     pub fn record_capture_ok(
         &mut self,
         frame_path: String,
@@ -2267,6 +2495,26 @@ impl TimelapseTracker {
         self.last_layer = layer;
     }
 
+    pub fn record_finish_frame_ok(&mut self, frame_path: String, now_secs: i64, layer: Option<u32>) {
+        if self.first_frame.is_none() {
+            self.first_frame = Some(frame_path.clone());
+        }
+        let file = frame_path.rsplit('/').next().unwrap_or(&frame_path).to_string();
+        self.frame_meta.push(crate::media::TimelapseFrameMeta {
+            file,
+            phase: Some("finish".into()),
+            steady: Some(false),
+            ..Default::default()
+        });
+        self.last_frame = Some(frame_path);
+        self.frame_count += 1;
+        self.finish_frame_count += 1;
+        self.last_capture_secs = Some(now_secs);
+        if layer.is_some() {
+            self.last_layer = layer;
+        }
+    }
+
     pub fn record_capture_gap(&mut self, now_secs: i64, layer: Option<u32>) {
         self.gaps += 1;
         self.last_capture_secs = Some(now_secs);
@@ -2275,7 +2523,7 @@ impl TimelapseTracker {
         }
     }
 
-    fn build_sidecar(&self, status: &str, ended_at: Option<String>, reason: Option<&str>, detail: Option<String>) -> crate::media::TimelapseSidecar {
+    pub fn build_sidecar(&self, status: &str, ended_at: Option<String>, reason: Option<&str>, detail: Option<String>) -> crate::media::TimelapseSidecar {
         crate::media::TimelapseSidecar {
             schema: 1,
             kind: "timelapse".into(),
@@ -2303,7 +2551,7 @@ impl TimelapseTracker {
     }
 
     pub fn snapshot(&self, companion: &str, now_iso: &str) -> LiveTimelapseSnapshot {
-        let (state, reason, reason_detail) = if self.recording {
+        let (state, reason, reason_detail) = if self.recording || self.finish_burst_in_flight {
             ("recording".to_string(), None, None)
         } else if self.waiting_first_layer {
             ("waiting_first_layer".to_string(), None, None)
@@ -2327,28 +2575,108 @@ impl TimelapseTracker {
             started_at: if self.started_at.is_empty() { None } else { Some(self.started_at.clone()) },
             reason,
             reason_detail,
+            light_mode: if self.light_mode.is_empty() { None } else { Some(self.light_mode.clone()) },
+            light_overridden: self.light_overridden,
+            finishing: self.finish_burst_in_flight,
             updated_at: now_iso.to_string(),
         }
     }
 
+    fn reset_active_state(&mut self) {
+        self.recording = false;
+        self.waiting_first_layer = false;
+        self.burst_in_flight = false;
+        self.finish_burst_in_flight = false;
+        self.finish_entered = false;
+        self.finish_frame_count = 0;
+        self.print_ended_secs = None;
+        self.stage_busy_seen = false;
+        self.stage_idle_since_secs = None;
+        self.light_managed = false;
+        self.light_held_on = false;
+        self.light_expected = None;
+        self.light_cmd_secs = None;
+        self.recent_grays.clear();
+        self.kept_ys.clear();
+    }
+
     fn finish_stopped(&mut self, now_iso: &str) -> TimelapseAction {
+        let restore_light = self.restore_light_target();
         let sidecar_path = self.sidecar_path.clone();
         let sc = self.build_sidecar("stopped", Some(now_iso.to_string()), None, None);
         if self.frame_count > 0 {
             self.last_completed = Some((self.folder.clone(), sidecar_path.clone()));
         }
-        self.recording = false;
-        self.waiting_first_layer = false;
+        self.reset_active_state();
         self.stopped_by_user = true;
-        self.recent_grays.clear();
-        self.kept_ys.clear();
-        TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc) }
+        TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc), restore_light }
+    }
+
+    pub fn complete_finish_burst(&mut self, final_state: &str, stopped: bool, now_iso: &str) -> (String, crate::media::TimelapseSidecar, Option<bool>) {
+        let restore_light = self.restore_light_target();
+        let status = if stopped {
+            "stopped".to_string()
+        } else {
+            outcome_from_live(final_state, None)
+        };
+        let reason = if self.frame_count == 0 { Some("camera_failed") } else { None };
+        let sidecar_path = self.sidecar_path.clone();
+        let sc = self.build_sidecar(&status, Some(now_iso.to_string()), reason, None);
+        if self.frame_count > 0 {
+            self.last_completed = Some((self.folder.clone(), sidecar_path.clone()));
+        }
+        self.reset_active_state();
+        self.refused = false;
+        if stopped {
+            self.stopped_by_user = true;
+        } else {
+            self.was_printing = false;
+            self.stopped_by_user = false;
+            self.last_req_at = None;
+            self.last_fail = None;
+        }
+        (sidecar_path, sc, restore_light)
+    }
+
+    fn begin_finish_burst(&mut self, finish_secs: u32, now_secs: i64) -> TimelapseAction {
+        self.finish_entered = true;
+        self.finish_burst_in_flight = true;
+        self.finish_secs = finish_secs.clamp(10, 120);
+        self.finish_frame_count = 0;
+        self.print_ended_secs = None;
+        self.stage_busy_seen = false;
+        self.stage_idle_since_secs = None;
+
+        let keep_light_on = self.light_mode == "per_frame" && !self.light_overridden;
+        if keep_light_on {
+            self.light_held_on = true;
+            self.note_auto_light(true, now_secs);
+        }
+        let light_restore = if (self.light_mode == "whole_print" || self.light_mode == "per_frame") && !self.light_overridden {
+            Some(self.light_original.unwrap_or(false))
+        } else {
+            None
+        };
+        TimelapseAction::StartFinishBurst {
+            folder: self.folder.clone(),
+            sidecar_path: self.sidecar_path.clone(),
+            finish_secs: self.finish_secs,
+            keep_light_on,
+            light_restore,
+        }
     }
 
     pub fn step(&mut self, companion: &str, live: &TimelapseLive, now_secs: i64, now_iso: &str) -> TimelapseAction {
         if !live.online {
             return TimelapseAction::None;
         }
+        self.check_external_light_change(companion, live.light, now_secs);
+
+        if self.finish_burst_in_flight {
+            // The dedicated finish-burst thread polls live state every ~1 s and finalizes when done.
+            return TimelapseAction::None;
+        }
+
         if live.state == "paused" {
             self.was_printing = true;
             if live.stop_requested {
@@ -2416,6 +2744,7 @@ impl TimelapseTracker {
                     return TimelapseAction::None;
                 }
                 let (folder, sidecar_path) = crate::media::timelapse_paths(companion, now_iso);
+                let lmode = Self::normalized_light_mode(&live.light_mode);
                 self.recording = true;
                 self.waiting_first_layer = false;
                 self.last_fail = None;
@@ -2426,7 +2755,18 @@ impl TimelapseTracker {
                 self.file = live.file.clone();
                 self.started_at = now_iso.to_string();
                 self.interval_secs = live.interval_secs.clamp(5, 120);
+                self.light_mode = lmode.to_string();
+                self.light_original = Some(live.light.unwrap_or(false));
+                self.light_managed = lmode != "keep";
+                self.light_overridden = false;
+                self.light_expected = live.light;
+                self.light_cmd_secs = None;
+                self.light_held_on = lmode == "whole_print";
+                if lmode == "whole_print" {
+                    self.note_auto_light(true, now_secs);
+                }
                 self.frame_count = 0;
+                self.finish_frame_count = 0;
                 self.gaps = 0;
                 self.last_layer = None;
                 self.last_capture_secs = None;
@@ -2436,7 +2776,18 @@ impl TimelapseTracker {
                 self.recent_grays.clear();
                 self.kept_ys.clear();
                 self.burst_in_flight = false;
+                self.finish_burst_in_flight = false;
+                self.finish_entered = false;
+                self.finish_secs = live.finish_secs;
+                self.print_ended_secs = None;
+                self.stage_busy_seen = false;
+                self.stage_idle_since_secs = None;
                 self.last_completed = None;
+
+                let light_on_start = lmode == "whole_print";
+                let pulse_light = lmode == "per_frame";
+                let light_restore = if pulse_light { self.light_original } else { None };
+
                 if want_steady {
                     if live.layer.is_some() {
                         self.pacing = "layer".into();
@@ -2450,6 +2801,9 @@ impl TimelapseTracker {
                             layer: live.layer,
                             reference: None,
                             kept_ys: Vec::new(),
+                            light_on_start,
+                            pulse_light,
+                            light_restore,
                         };
                     }
                     self.pacing = "interval".into();
@@ -2459,6 +2813,9 @@ impl TimelapseTracker {
                         sidecar_path,
                         index: 1,
                         is_first: true,
+                        light_on_start,
+                        pulse_light,
+                        light_restore,
                     };
                 }
                 self.pacing = if live.layer.is_some() { "layer".into() } else { "interval".into() };
@@ -2468,6 +2825,9 @@ impl TimelapseTracker {
                     sidecar_path,
                     index: 1,
                     is_first: true,
+                    light_on_start,
+                    pulse_light,
+                    light_restore,
                 };
             }
 
@@ -2477,14 +2837,13 @@ impl TimelapseTracker {
 
             // Already recording: enforce 6000 frame cap.
             if self.frame_count >= TIMELAPSE_FRAME_CAP {
+                let restore_light = self.restore_light_target();
                 let sidecar_path = self.sidecar_path.clone();
                 let sc = self.build_sidecar("complete", Some(now_iso.to_string()), Some("frame_cap"), None);
                 self.last_completed = Some((self.folder.clone(), sidecar_path.clone()));
-                self.recording = false;
+                self.reset_active_state();
                 self.refused = true; // don't restart mid-print
-                self.recent_grays.clear();
-                self.kept_ys.clear();
-                return TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc) };
+                return TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc), restore_light };
             }
 
             // Update job/file if reported later.
@@ -2494,6 +2853,14 @@ impl TimelapseTracker {
             if self.file.is_none() && live.file.is_some() {
                 self.file = live.file.clone();
             }
+
+            // Approaching the end of the print: switch to ~1/s finish burst.
+            if !self.finish_entered && live.finish_secs > 0 && Self::should_enter_finish_burst(live) {
+                return self.begin_finish_burst(live.finish_secs, now_secs);
+            }
+
+            let pulse_light = self.light_mode == "per_frame" && !self.light_overridden;
+            let light_restore = if pulse_light { self.light_original } else { None };
 
             if want_steady {
                 if let Some(layer) = live.layer {
@@ -2518,6 +2885,9 @@ impl TimelapseTracker {
                         layer: Some(layer),
                         reference,
                         kept_ys: self.kept_ys.clone(),
+                        light_on_start: false,
+                        pulse_light,
+                        light_restore,
                     };
                 }
                 self.pacing = "interval".into();
@@ -2537,6 +2907,9 @@ impl TimelapseTracker {
                     sidecar_path: self.sidecar_path.clone(),
                     index: self.frame_count + 1,
                     is_first: false,
+                    light_on_start: false,
+                    pulse_light,
+                    light_restore,
                 };
             }
 
@@ -2562,16 +2935,28 @@ impl TimelapseTracker {
                 sidecar_path: self.sidecar_path.clone(),
                 index: self.frame_count + 1,
                 is_first: false,
+                light_on_start: false,
+                pulse_light,
+                light_restore,
             };
         }
 
         // Print ended / cancelled / error / idle.
+        if self.recording && !self.finish_entered && live.finish_secs > 0 && matches!(live.state.as_str(), "complete" | "idle") {
+            let action = self.begin_finish_burst(live.finish_secs, now_secs);
+            self.print_ended_secs = Some(now_secs);
+            if live.stage_idle == Some(false) {
+                self.stage_busy_seen = true;
+            }
+            return action;
+        }
         self.was_printing = false;
         self.waiting_first_layer = false;
         self.stopped_by_user = false;
         self.last_req_at = None;
         self.last_fail = None;
         if self.recording {
+            let restore_light = self.restore_light_target();
             let status = outcome_from_live(&live.state, None);
             let reason = if self.frame_count == 0 { Some("camera_failed") } else { None };
             let sidecar_path = self.sidecar_path.clone();
@@ -2579,12 +2964,9 @@ impl TimelapseTracker {
             if self.frame_count > 0 {
                 self.last_completed = Some((self.folder.clone(), sidecar_path.clone()));
             }
-            self.recording = false;
+            self.reset_active_state();
             self.refused = false;
-            self.burst_in_flight = false;
-            self.recent_grays.clear();
-            self.kept_ys.clear();
-            return TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc) };
+            return TimelapseAction::Finish { sidecar_path, sidecar: Box::new(sc), restore_light };
         }
         self.refused = false;
         TimelapseAction::None
@@ -2609,10 +2991,28 @@ fn spawn_steady_burst(
     layer: Option<u32>,
     reference: Option<crate::timelapse::GrayBuf>,
     kept_ys: Vec<f64>,
+    light_on_start: bool,
+    pulse_light: bool,
+    light_restore: Option<bool>,
 ) {
     std::thread::spawn(move || {
         use tauri::Manager;
         let state = app.state::<AppState>();
+
+        if light_on_start && !is_timelapse_light_overridden(&id) {
+            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+                note_auto_light_mem(&id, true);
+            }
+        }
+        let mut pulsed = false;
+        if pulse_light && !is_timelapse_light_overridden(&id) {
+            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+                note_auto_light_mem(&id, true);
+                pulsed = true;
+                std::thread::sleep(PER_FRAME_EXPOSURE_WAIT);
+            }
+        }
+
         let started = Instant::now();
         let mut raw_frames: Vec<Vec<u8>> = Vec::with_capacity(BURST_MAX_FRAMES);
         let mut candidates: Vec<crate::timelapse::BurstCandidate> = Vec::with_capacity(BURST_MAX_FRAMES);
@@ -2642,6 +3042,14 @@ fn spawn_steady_burst(
                 let remain = BURST_MIN_GAP - elapsed;
                 let left = BURST_MAX_DURATION.saturating_sub(started.elapsed());
                 std::thread::sleep(remain.min(left));
+            }
+        }
+
+        if pulsed && !is_timelapse_light_overridden(&id) {
+            if let Some(restore) = light_restore {
+                if crate::scrying::light_auto(&state, &id, restore).is_ok() {
+                    note_auto_light_mem(&id, restore);
+                }
             }
         }
 
@@ -2690,6 +3098,143 @@ fn spawn_steady_burst(
     });
 }
 
+fn spawn_finish_burst(
+    app: tauri::AppHandle,
+    id: String,
+    folder: String,
+    sidecar_path: String,
+    finish_secs: u32,
+    keep_light_on: bool,
+    light_restore: Option<bool>,
+) {
+    std::thread::spawn(move || {
+        use tauri::Manager;
+        let state = app.state::<AppState>();
+
+        if keep_light_on && !is_timelapse_light_overridden(&id) {
+            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+                note_auto_light_mem(&id, true);
+            }
+        }
+
+        let mut last_state = String::from("complete");
+        let mut stopped = false;
+
+        loop {
+            let loop_started = Instant::now();
+            let now_s = now_unix_secs();
+            let now_iso = now_rfc3339();
+            let live_opt = crate::scrying::live_one(&state, &id);
+            let req: Option<JobTimelapseRequest> = read_json(&state, &job_request_path(&id));
+            let stop_req = req.as_ref().is_some_and(|r| r.stop_requested);
+            if stop_req {
+                stopped = true;
+            }
+
+            let Some(live) = live_opt else {
+                break;
+            };
+            last_state = live.state.clone();
+            let tl_live = TimelapseLive {
+                online: live.online,
+                state: live.state.clone(),
+                layer: live.layer,
+                layers: live.layers,
+                progress: live.progress,
+                remaining_s: live.remaining_s,
+                light: live.light,
+                stage_idle: live.stage_idle,
+                has_camera: live.camera,
+                finish_secs,
+                stop_requested: stop_req,
+                ..Default::default()
+            };
+
+            let (keep_going, next_index) = {
+                let mut m = mem().lock().unwrap();
+                let p = m.printers.entry(id.clone()).or_default();
+                p.timelapse.check_external_light_change(&id, live.light, now_s);
+                let cont = p.timelapse.should_continue_finish_burst(&tl_live, now_s);
+                (cont, p.timelapse.frame_count + 1)
+            };
+            if !keep_going {
+                break;
+            }
+
+            if live.camera {
+                if let Ok(jpeg) = crate::scrying::camera_now(&state, &id).and_then(|url| {
+                    let (_, bytes) = decode_data_url(&url)?;
+                    crate::media::encode_jpeg_max_1280(&bytes)
+                }) {
+                    let frame_res = {
+                        let lib = state.library.read().unwrap();
+                        lib.as_ref().ok_or_else(|| "No library".into()).and_then(|lib| {
+                            crate::media::save_timelapse_frame_in(lib, &folder, next_index, &jpeg)
+                        })
+                    };
+                    if let Ok(frame_path) = frame_res {
+                        let (write_sc, snap) = {
+                            let mut m = mem().lock().unwrap();
+                            let p = m.printers.entry(id.clone()).or_default();
+                            p.timelapse.record_finish_frame_ok(frame_path, now_s, live.layer);
+                            let sc = if p.timelapse.finish_frame_count == 1 || p.timelapse.finish_frame_count.is_multiple_of(5) {
+                                Some(p.timelapse.build_sidecar("recording", None, None, None))
+                            } else {
+                                None
+                            };
+                            (sc, p.timelapse.snapshot(&id, &now_iso))
+                        };
+                        if let Some(sc) = write_sc {
+                            let lib = state.library.read().unwrap();
+                            if let Some(lib) = lib.as_ref() {
+                                let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
+                            }
+                        }
+                        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
+                    }
+                }
+            }
+
+            let elapsed = loop_started.elapsed();
+            let target = Duration::from_secs(1);
+            if elapsed < target {
+                std::thread::sleep(target - elapsed);
+            }
+        }
+
+        let now_iso = now_rfc3339();
+        let (final_sidecar_path, final_sidecar, restore_target) = {
+            let mut m = mem().lock().unwrap();
+            let p = m.printers.entry(id.clone()).or_default();
+            p.timelapse.complete_finish_burst(&last_state, stopped, &now_iso)
+        };
+        let restore = restore_target.or_else(|| {
+            if !is_timelapse_light_overridden(&id) { light_restore } else { None }
+        });
+        if let Some(on) = restore {
+            let _ = crate::scrying::light_auto(&state, &id, on);
+        }
+
+        let has_frames = final_sidecar.frame_count > 0;
+        let final_folder = final_sidecar.folder.clone();
+        {
+            let lib = state.library.read().unwrap();
+            if let Some(lib) = lib.as_ref() {
+                let _ = crate::media::save_timelapse_sidecar_in(lib, &final_sidecar_path, &final_sidecar);
+            }
+        }
+        clear_live_timelapse_snapshot(&state, &id);
+        if !stopped {
+            clear_job_timelapse_request(&state, &id);
+        }
+        if has_frames {
+            if let Some(f) = final_folder {
+                spawn_timelapse_analysis(app.clone(), f);
+            }
+        }
+    });
+}
+
 #[allow(clippy::too_many_arguments)]
 fn step_timelapse(
     app: &tauri::AppHandle,
@@ -2699,6 +3244,8 @@ fn step_timelapse(
     interval_secs: u32,
     timelapse_default: bool,
     style: &str,
+    light_mode: &str,
+    finish_secs: u32,
 ) {
     let now_s = now_unix_secs();
     let now_iso = now_rfc3339();
@@ -2723,21 +3270,29 @@ fn step_timelapse(
         job_id: live.job_id.clone(),
         file: live.file.clone(),
         layer: live.layer,
+        layers: live.layers,
+        progress: live.progress,
+        remaining_s: live.remaining_s,
+        light: live.light,
+        stage_idle: live.stage_idle,
         has_camera: live.camera,
         interval_secs,
         style: style.to_string(),
+        light_mode: light_mode.to_string(),
+        finish_secs,
         wants_timelapse: wants,
         stop_requested,
         request_at,
         enough_space,
     };
 
-    let (was_printing_before, action) = {
+    let (was_printing_before, finish_in_flight, action) = {
         let mut m = mem().lock().unwrap();
         let p = m.printers.entry(id.to_string()).or_default();
         let was_p = p.timelapse.was_printing;
         let act = p.timelapse.step(id, &tl_live, now_s, &now_iso);
-        (was_p, act)
+        let fin = p.timelapse.finish_burst_in_flight;
+        (was_p, fin, act)
     };
 
     match action {
@@ -2758,7 +3313,18 @@ fn step_timelapse(
                 );
             }
         }
-        TimelapseAction::CaptureBurst { folder, sidecar_path, index, is_first, layer, reference, kept_ys } => {
+        TimelapseAction::CaptureBurst {
+            folder,
+            sidecar_path,
+            index,
+            is_first,
+            layer,
+            reference,
+            kept_ys,
+            light_on_start,
+            pulse_light,
+            light_restore,
+        } => {
             spawn_steady_burst(
                 app.clone(),
                 id.to_string(),
@@ -2769,13 +3335,45 @@ fn step_timelapse(
                 layer,
                 reference,
                 kept_ys,
+                light_on_start,
+                pulse_light,
+                light_restore,
             );
         }
-        TimelapseAction::Capture { folder, sidecar_path, index, is_first } => {
-            match crate::scrying::camera_now(state, id).and_then(|url| {
+        TimelapseAction::Capture {
+            folder,
+            sidecar_path,
+            index,
+            is_first,
+            light_on_start,
+            pulse_light,
+            light_restore,
+        } => {
+            if light_on_start && !is_timelapse_light_overridden(id) {
+                if crate::scrying::light_auto(state, id, true).is_ok() {
+                    note_auto_light_mem(id, true);
+                }
+            }
+            let mut pulsed = false;
+            if pulse_light && !is_timelapse_light_overridden(id) {
+                if crate::scrying::light_auto(state, id, true).is_ok() {
+                    note_auto_light_mem(id, true);
+                    pulsed = true;
+                    std::thread::sleep(PER_FRAME_EXPOSURE_WAIT);
+                }
+            }
+            let capture_res = crate::scrying::camera_now(state, id).and_then(|url| {
                 let (_, bytes) = decode_data_url(&url)?;
                 crate::media::encode_jpeg_max_1280(&bytes)
-            }) {
+            });
+            if pulsed && !is_timelapse_light_overridden(id) {
+                if let Some(restore) = light_restore {
+                    if crate::scrying::light_auto(state, id, restore).is_ok() {
+                        note_auto_light_mem(id, restore);
+                    }
+                }
+            }
+            match capture_res {
                 Ok(jpeg) => {
                     let frame_res = {
                         let lib = state.library.read().unwrap();
@@ -2812,7 +3410,27 @@ fn step_timelapse(
                 }
             }
         }
-        TimelapseAction::Finish { sidecar_path, sidecar } => {
+        TimelapseAction::StartFinishBurst {
+            folder,
+            sidecar_path,
+            finish_secs,
+            keep_light_on,
+            light_restore,
+        } => {
+            spawn_finish_burst(
+                app.clone(),
+                id.to_string(),
+                folder,
+                sidecar_path,
+                finish_secs,
+                keep_light_on,
+                light_restore,
+            );
+        }
+        TimelapseAction::Finish { sidecar_path, sidecar, restore_light } => {
+            if let Some(on) = restore_light {
+                let _ = crate::scrying::light_auto(state, id, on);
+            }
             let folder = sidecar.folder.clone();
             let has_frames = sidecar.frame_count > 0;
             {
@@ -2829,7 +3447,7 @@ fn step_timelapse(
         }
     }
 
-    if active {
+    if active || finish_in_flight {
         let snap = {
             let m = mem().lock().unwrap();
             m.printers.get(id).map(|p| p.timelapse.snapshot(id, &now_iso))
@@ -3525,6 +4143,7 @@ mod tests {
             stop_requested: false,
             request_at: None,
             enough_space: true,
+            ..Default::default()
         };
         assert_eq!(tr.step("kobra", &l, 100, "2026-12-22T10:00:00Z"), TimelapseAction::None);
         assert!(!tr.recording);
@@ -3616,5 +4235,235 @@ mod tests {
         let err = timelapse_control(&state, "nocam", "start").unwrap_err();
         assert!(err.to_lowercase().contains("camera"), "{err}");
         assert!(read_json::<JobTimelapseRequest>(&state, &job_request_path("nocam")).is_none());
+    }
+
+    #[test]
+    fn timelapse_light_whole_print_turns_on_at_start_and_restores_on_end_or_stop() {
+        let mut tr = TimelapseTracker::default();
+        let mut l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            light_mode: "whole_print".into(),
+            light: Some(false),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        match tr.step("a1", &l, 100, "2026-12-22T10:00:00Z") {
+            TimelapseAction::Capture { light_on_start, pulse_light, light_restore, .. } => {
+                assert!(light_on_start, "whole_print must turn light on at start");
+                assert!(!pulse_light);
+                assert_eq!(light_restore, None);
+            }
+            other => panic!("expected Capture, got {other:?}"),
+        }
+        tr.record_capture_ok("f1.jpg".into(), 100, Some(1), None, None, None);
+
+        // Next frame does not pulse or re-turn-on.
+        l.layer = Some(2);
+        l.light = Some(true);
+        match tr.step("a1", &l, 125, "2026-12-22T10:00:25Z") {
+            TimelapseAction::Capture { light_on_start, pulse_light, .. } => {
+                assert!(!light_on_start);
+                assert!(!pulse_light);
+            }
+            other => panic!("expected Capture, got {other:?}"),
+        }
+        tr.record_capture_ok("f2.jpg".into(), 125, Some(2), None, None, None);
+
+        // Print ends -> restores original light state (false).
+        l.state = "complete".into();
+        match tr.step("a1", &l, 150, "2026-12-22T10:00:50Z") {
+            TimelapseAction::Finish { restore_light, .. } => {
+                assert_eq!(restore_light, Some(false));
+            }
+            other => panic!("expected Finish, got {other:?}"),
+        }
+
+        // Also test user stop mid-print when original light was true -> restores true.
+        let mut tr2 = TimelapseTracker::default();
+        let mut l2 = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            light_mode: "whole_print".into(),
+            light: Some(true),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        assert!(matches!(tr2.step("a1", &l2, 200, "2026-12-22T10:03:20Z"), TimelapseAction::Capture { light_on_start: true, .. }));
+        l2.stop_requested = true;
+        match tr2.step("a1", &l2, 210, "2026-12-22T10:03:30Z") {
+            TimelapseAction::Finish { restore_light, .. } => {
+                assert_eq!(restore_light, Some(true));
+            }
+            other => panic!("expected Finish on stop, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn timelapse_light_per_frame_pulses_around_each_burst_and_restores() {
+        let mut tr = TimelapseTracker::default();
+        let mut l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            layer: Some(1),
+            has_camera: true,
+            interval_secs: 20,
+            style: "steady".into(),
+            light_mode: "per_frame".into(),
+            light: Some(false),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        match tr.step("a1", &l, 100, "2026-12-22T10:00:00Z") {
+            TimelapseAction::CaptureBurst { light_on_start, pulse_light, light_restore, .. } => {
+                assert!(!light_on_start);
+                assert!(pulse_light);
+                assert_eq!(light_restore, Some(false));
+            }
+            other => panic!("expected CaptureBurst, got {other:?}"),
+        }
+        tr.burst_in_flight = false;
+        tr.record_capture_ok("f1.jpg".into(), 100, Some(1), Some(0.1), None, None);
+
+        l.layer = Some(2);
+        match tr.step("a1", &l, 110, "2026-12-22T10:00:10Z") {
+            TimelapseAction::CaptureBurst { pulse_light, light_restore, .. } => {
+                assert!(pulse_light);
+                assert_eq!(light_restore, Some(false));
+            }
+            other => panic!("expected CaptureBurst, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn timelapse_light_manual_or_external_change_stops_automatic_control() {
+        let mut tr = TimelapseTracker::default();
+        let mut l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            layer: Some(1),
+            has_camera: true,
+            interval_secs: 20,
+            style: "steady".into(),
+            light_mode: "per_frame".into(),
+            light: Some(false),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        assert!(matches!(tr.step("a1", &l, 100, "2026-12-22T10:00:00Z"), TimelapseAction::CaptureBurst { pulse_light: true, .. }));
+        tr.burst_in_flight = false;
+        tr.record_capture_ok("f1.jpg".into(), 100, Some(1), Some(0.1), None, None);
+
+        // User manually toggles the light via SpoolBook.
+        tr.mark_manual_light_change("a1", true);
+        assert!(tr.light_overridden);
+
+        // Next burst must NOT pulse or restore the light.
+        l.layer = Some(2);
+        match tr.step("a1", &l, 110, "2026-12-22T10:00:10Z") {
+            TimelapseAction::CaptureBurst { pulse_light, light_restore, .. } => {
+                assert!(!pulse_light, "manual change must stop automatic pulsing");
+                assert_eq!(light_restore, None);
+            }
+            other => panic!("expected CaptureBurst, got {other:?}"),
+        }
+
+        // Also verify external light change detection in whole_print mode.
+        let mut tr2 = TimelapseTracker::default();
+        let mut l2 = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            light_mode: "whole_print".into(),
+            light: Some(false),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        assert!(matches!(tr2.step("a1", &l2, 100, "2026-12-22T10:00:00Z"), TimelapseAction::Capture { light_on_start: true, .. }));
+        tr2.record_capture_ok("f1.jpg".into(), 100, None, None, None, None);
+        // After grace window (>= 4 s), printer reports light=false (user turned it off externally).
+        l2.light = Some(false);
+        l2.state = "complete".into();
+        match tr2.step("a1", &l2, 110, "2026-12-22T10:00:10Z") {
+            TimelapseAction::Finish { restore_light, .. } => {
+                assert_eq!(restore_light, None, "must not fight external manual light change");
+            }
+            other => panic!("expected Finish, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn timelapse_finish_burst_triggers_waits_for_stage_idle_and_marks_sidecar_phase() {
+        let mut tr = TimelapseTracker::default();
+        let mut l = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            layer: Some(1),
+            layers: Some(10),
+            progress: Some(0.1),
+            remaining_s: Some(600.0),
+            has_camera: true,
+            interval_secs: 20,
+            style: "steady".into(),
+            light_mode: "per_frame".into(),
+            light: Some(false),
+            finish_secs: 30,
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        assert!(matches!(tr.step("a1", &l, 100, "2026-12-22T10:00:00Z"), TimelapseAction::CaptureBurst { .. }));
+        tr.burst_in_flight = false;
+        tr.record_capture_ok("timelapses/a1/00001.jpg".into(), 100, Some(1), Some(0.1), None, None);
+
+        // Approaching end (remaining_s <= 90) triggers StartFinishBurst with light kept ON.
+        l.layer = Some(9);
+        l.remaining_s = Some(85.0);
+        match tr.step("a1", &l, 500, "2026-12-22T10:06:40Z") {
+            TimelapseAction::StartFinishBurst { finish_secs, keep_light_on, light_restore, .. } => {
+                assert_eq!(finish_secs, 30);
+                assert!(keep_light_on, "per_frame keeps light ON through finish burst");
+                assert_eq!(light_restore, Some(false));
+            }
+            other => panic!("expected StartFinishBurst, got {other:?}"),
+        }
+
+        // Still printing -> continue finish burst.
+        assert!(tr.should_continue_finish_burst(&l, 510));
+        tr.record_finish_frame_ok("timelapses/a1/00002.jpg".into(), 510, Some(10));
+
+        // State leaves printing at t=520, printer end sequence busy (stage_idle = Some(false)).
+        l.state = "complete".into();
+        l.stage_idle = Some(false);
+        assert!(tr.should_continue_finish_burst(&l, 520));
+        assert!(tr.should_continue_finish_burst(&l, 549)); // 29 s < 30 s
+        assert!(tr.should_continue_finish_burst(&l, 555)); // 35 s >= 30 s, but stage still busy
+
+        // End sequence finishes at t=556 -> must wait 5 s tail (until t=561).
+        l.stage_idle = Some(true);
+        assert!(tr.should_continue_finish_burst(&l, 556));
+        assert!(tr.should_continue_finish_burst(&l, 560));
+        assert!(!tr.should_continue_finish_burst(&l, 561));
+
+        // Sidecar marks finish frames with phase="finish" and steady=Some(false).
+        let (_path, sc, restore) = tr.complete_finish_burst("complete", false, "2026-12-22T10:07:41Z");
+        assert_eq!(restore, Some(false));
+        assert_eq!(sc.frame_count, 2);
+        let finish_meta = sc.frames.iter().find(|f| f.file == "00002.jpg").expect("finish frame meta");
+        assert_eq!(finish_meta.phase.as_deref(), Some("finish"));
+        assert_eq!(finish_meta.steady, Some(false));
     }
 }

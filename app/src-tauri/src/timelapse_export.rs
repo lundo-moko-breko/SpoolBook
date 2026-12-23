@@ -55,9 +55,13 @@ pub struct ExportOptions {
     pub align: bool,
     #[serde(default = "default_true")]
     pub deflicker: bool,
-    /// Optional target duration in seconds (excluding end hold). `None` = use all trimmed frames.
+    /// Optional target duration in seconds (excluding end hold and eased finish). `None` = use all trimmed frames.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_secs: Option<f64>,
+    /// Ease playback rate smoothly into real time over finish-burst frames.
+    /// `None` defaults to `true` when finish frames are present.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ease_end: Option<bool>,
 }
 
 impl Default for ExportOptions {
@@ -70,8 +74,18 @@ impl Default for ExportOptions {
             align: true,
             deflicker: true,
             target_secs: None,
+            ease_end: None,
         }
     }
+}
+
+/// One output video frame mapped to source frame index(es) in the trimmed slice `0..selected_frames`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OutputFrameSpec {
+    /// Primary source frame index in `0..selected_frames`.
+    pub src_a: usize,
+    /// Optional linear RGB blend `(src_b, alpha)` with `0.0 < alpha < 1.0`.
+    pub blend: Option<(usize, f32)>,
 }
 
 /// Validated export plan derived from [`ExportOptions`] and the timelapse's frame count.
@@ -84,9 +98,12 @@ pub struct ValidatedExport {
     pub align: bool,
     pub deflicker: bool,
     pub target_secs: Option<f64>,
+    pub ease_end: bool,
     pub selected_frames: usize,
-    /// Indices into the trimmed slice `0..selected_frames` to encode (before end hold).
+    /// Primary source indices into the trimmed slice `0..selected_frames` (before end hold).
     pub frame_indices: Vec<usize>,
+    /// Output frame specs (including optional linear RGB blends for eased finish frames).
+    pub frame_specs: Vec<OutputFrameSpec>,
     pub hold_frames: usize,
     pub total_frames: usize,
 }
@@ -102,6 +119,8 @@ pub struct TimelapseExportMeta {
     pub deflicker: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target_secs: Option<f64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub ease_end: bool,
     pub width: u32,
     pub height: u32,
     pub size_bytes: u64,
@@ -157,8 +176,111 @@ pub fn pick_frames(n_frames: usize, fps: u32, target_s: f64) -> Vec<usize> {
         .collect()
 }
 
-/// Validates export options and computes trim, fit-to-length, and hold frame counts.
+/// Builds the output frame schedule for a trimmed slice, optionally easing finish-burst frames
+/// smoothly from timelapse speed down to ~1:1 real time (1 s capture ~ 1 s video).
+pub fn plan_frames_with_ease(
+    selected_is_finish: &[bool],
+    fps: u32,
+    target_secs: Option<f64>,
+    ease_end: bool,
+) -> Vec<OutputFrameSpec> {
+    let n = selected_is_finish.len();
+    if n == 0 || fps == 0 {
+        return Vec::new();
+    }
+    let mut finish_start = n;
+    while finish_start > 0 && selected_is_finish[finish_start - 1] {
+        finish_start -= 1;
+    }
+    let has_finish = finish_start < n;
+    if !ease_end || !has_finish {
+        let indices = match target_secs {
+            Some(target_s) => pick_frames(n, fps, target_s),
+            None => (0..n).collect(),
+        };
+        return indices
+            .into_iter()
+            .map(|src_a| OutputFrameSpec { src_a, blend: None })
+            .collect();
+    }
+
+    let mut specs = Vec::new();
+    if finish_start > 0 {
+        let main_indices = match target_secs {
+            Some(target_s) => pick_frames(finish_start, fps, target_s),
+            None => (0..finish_start).collect(),
+        };
+        specs.extend(
+            main_indices
+                .into_iter()
+                .map(|src_a| OutputFrameSpec { src_a, blend: None }),
+        );
+    }
+
+    let finish_len = n - finish_start;
+    let ramp_len = ((finish_len as f64) * 0.6).ceil().max(1.0);
+    for k in 0..finish_len {
+        let src_idx = finish_start + k;
+        if k + 1 == finish_len {
+            specs.push(OutputFrameSpec {
+                src_a: src_idx,
+                blend: None,
+            });
+            break;
+        }
+        let u = ((k + 1) as f64 / ramp_len).min(1.0);
+        let eased = 1.0 - (1.0 - u).powi(3);
+        let span = (1.0 + (fps.saturating_sub(1) as f64) * eased)
+            .round()
+            .max(1.0) as usize;
+        for j in 0..span {
+            let blend = if j == 0 {
+                None
+            } else {
+                Some((src_idx + 1, (j as f32) / (span as f32)))
+            };
+            specs.push(OutputFrameSpec {
+                src_a: src_idx,
+                blend,
+            });
+        }
+    }
+    specs
+}
+
+/// Validates export options without frame metadata (no finish-phase easing).
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<ValidatedExport, String> {
+    validate_options_with_flags(opts, &vec![false; frame_count])
+}
+
+/// Validates export options using frame paths and sidecar metadata (for finish-phase easing).
+pub fn validate_options_with_meta(
+    opts: &ExportOptions,
+    frame_paths: &[String],
+    frame_meta: &[TimelapseFrameMeta],
+) -> Result<ValidatedExport, String> {
+    let finish_files: std::collections::HashSet<&str> = frame_meta
+        .iter()
+        .filter(|m| m.phase.as_deref() == Some("finish"))
+        .map(|m| m.file.rsplit('/').next().unwrap_or(m.file.as_str()))
+        .collect();
+    let is_finish: Vec<bool> = frame_paths
+        .iter()
+        .map(|p| {
+            let key = p.rsplit('/').next().unwrap_or(p.as_str());
+            finish_files.contains(key)
+        })
+        .collect();
+    validate_options_with_flags(opts, &is_finish)
+}
+
+/// Validates export options given per-frame finish-phase flags.
+pub fn validate_options_with_flags(
+    opts: &ExportOptions,
+    is_finish: &[bool],
+) -> Result<ValidatedExport, String> {
+    let frame_count = is_finish.len();
     if frame_count == 0 {
         return Err("This timelapse has no frames to export.".into());
     }
@@ -183,13 +305,14 @@ pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<Vali
     if opts.trim_start > trim_end {
         return Err("Trim start must be before or equal to trim end.".into());
     }
-    let selected_frames = trim_end - opts.trim_start + 1;
-    let frame_indices = match opts.target_secs {
-        Some(target_s) => pick_frames(selected_frames, opts.fps, target_s),
-        None => (0..selected_frames).collect(),
-    };
+    let selected_flags = &is_finish[opts.trim_start..=trim_end];
+    let selected_frames = selected_flags.len();
+    let has_trailing_finish = selected_flags.last().copied().unwrap_or(false);
+    let ease_end = opts.ease_end.unwrap_or(has_trailing_finish) && has_trailing_finish;
+    let frame_specs = plan_frames_with_ease(selected_flags, opts.fps, opts.target_secs, ease_end);
+    let frame_indices: Vec<usize> = frame_specs.iter().map(|s| s.src_a).collect();
     let hold_frames = (opts.hold_secs as usize) * (opts.fps as usize);
-    let total_frames = frame_indices.len() + hold_frames;
+    let total_frames = frame_specs.len() + hold_frames;
     Ok(ValidatedExport {
         fps: opts.fps,
         hold_secs: opts.hold_secs,
@@ -198,8 +321,10 @@ pub fn validate_options(opts: &ExportOptions, frame_count: usize) -> Result<Vali
         align: opts.align,
         deflicker: opts.deflicker,
         target_secs: opts.target_secs,
+        ease_end,
         selected_frames,
         frame_indices,
+        frame_specs,
         hold_frames,
         total_frames,
     })
@@ -419,16 +544,89 @@ fn render_frame_bgra(
     out
 }
 
-/// Renders a decoded RGB frame into an [`RgbImage`] of `(out_w, out_h)` (used by the Linux `ffmpeg` path).
-#[cfg(target_os = "linux")]
-fn render_frame_rgb(
-    src: &RgbImage,
+/// Linearly blends two same-sized BGRA8 buffers (`(1 - alpha) * a + alpha * b`).
+fn blend_bgra(a: &[u8], b: &[u8], alpha: f32) -> Vec<u8> {
+    let w1 = alpha.clamp(0.0, 1.0);
+    let w0 = 1.0 - w1;
+    let mut out = vec![0u8; a.len()];
+    for i in (0..a.len()).step_by(4) {
+        out[i] = (a[i] as f32 * w0 + b[i] as f32 * w1).round().clamp(0.0, 255.0) as u8;
+        out[i + 1] = (a[i + 1] as f32 * w0 + b[i + 1] as f32 * w1).round().clamp(0.0, 255.0) as u8;
+        out[i + 2] = (a[i + 2] as f32 * w0 + b[i + 2] as f32 * w1).round().clamp(0.0, 255.0) as u8;
+        out[i + 3] = 255;
+    }
+    out
+}
+
+/// Small cache of rendered BGRA frames by source slice index so eased/repeated
+/// finish frames decode and align each JPEG at most once.
+struct RenderedFrameCache<'a> {
+    slice: &'a [PathBuf],
+    first_img: &'a RgbImage,
+    corrs: &'a [FrameCorrection],
+    crop_scale: f32,
     out_w: u32,
     out_h: u32,
-    corr: FrameCorrection,
-    crop_scale: f32,
-) -> RgbImage {
-    let bgra = render_frame_bgra(src, out_w, out_h, corr, crop_scale);
+    slots: Vec<(usize, Arc<Vec<u8>>)>,
+}
+
+impl<'a> RenderedFrameCache<'a> {
+    fn new(
+        slice: &'a [PathBuf],
+        first_img: &'a RgbImage,
+        corrs: &'a [FrameCorrection],
+        crop_scale: f32,
+        out_w: u32,
+        out_h: u32,
+    ) -> Self {
+        Self {
+            slice,
+            first_img,
+            corrs,
+            crop_scale,
+            out_w,
+            out_h,
+            slots: Vec::with_capacity(3),
+        }
+    }
+
+    fn get(&mut self, src_idx: usize) -> Result<Arc<Vec<u8>>, ExportRunError> {
+        if let Some((_, buf)) = self.slots.iter().find(|(i, _)| *i == src_idx) {
+            return Ok(Arc::clone(buf));
+        }
+        let rendered = if src_idx == 0 {
+            render_frame_bgra(self.first_img, self.out_w, self.out_h, self.corrs[0], self.crop_scale)
+        } else {
+            let img = image::open(&self.slice[src_idx])
+                .map_err(|e| {
+                    ExportRunError::Failed(format!("Could not read frame {}: {e}", src_idx + 1))
+                })?
+                .to_rgb8();
+            render_frame_bgra(&img, self.out_w, self.out_h, self.corrs[src_idx], self.crop_scale)
+        };
+        let arc = Arc::new(rendered);
+        if self.slots.len() >= 2 {
+            self.slots.remove(0);
+        }
+        self.slots.push((src_idx, Arc::clone(&arc)));
+        Ok(arc)
+    }
+
+    fn render_spec(&mut self, spec: OutputFrameSpec) -> Result<Arc<Vec<u8>>, ExportRunError> {
+        let a = self.get(spec.src_a)?;
+        match spec.blend {
+            Some((src_b, alpha)) if alpha > 0.001 && alpha < 0.999 => {
+                let b = self.get(src_b)?;
+                Ok(Arc::new(blend_bgra(&a, &b, alpha)))
+            }
+            _ => Ok(a),
+        }
+    }
+}
+
+/// Converts a BGRA8 buffer into an [`RgbImage`] of `(out_w, out_h)` (used by the Linux `ffmpeg` path).
+#[cfg(target_os = "linux")]
+fn bgra_to_rgb(bgra: &[u8], out_w: u32, out_h: u32) -> RgbImage {
     let mut rgb = vec![0u8; (out_w as usize) * (out_h as usize) * 3];
     for i in 0..(out_w as usize * out_h as usize) {
         rgb[i * 3] = bgra[i * 4 + 2];
@@ -586,6 +784,7 @@ fn update_sidecar_export(
         align: input.plan.align,
         deflicker: input.plan.deflicker,
         target_secs: input.plan.target_secs,
+        ease_end: input.plan.ease_end,
         width,
         height,
         size_bytes,
@@ -668,14 +867,8 @@ fn run_export(
     let (out_w, out_h) = output_dimensions(src_w, src_h);
     let bitrate = target_bitrate(out_w, out_h);
 
-    let picked_paths: Vec<PathBuf> = input
-        .plan
-        .frame_indices
-        .iter()
-        .map(|&i| slice[i].clone())
-        .collect();
     let (corrs, max_dx, max_dy) = build_corrections(
-        &picked_paths,
+        slice,
         &input.frame_meta,
         input.plan.align,
         input.plan.deflicker,
@@ -696,7 +889,8 @@ fn run_export(
 
     let encode_res = encode_platform(
         &tmp,
-        &picked_paths,
+        slice,
+        &input.plan.frame_specs,
         first_img,
         &corrs,
         crop_scale,
@@ -746,7 +940,8 @@ fn run_export(
 #[allow(clippy::too_many_arguments)]
 fn encode_platform(
     output: &Path,
-    frame_paths: &[PathBuf],
+    slice: &[PathBuf],
+    specs: &[OutputFrameSpec],
     first_img: RgbImage,
     corrs: &[FrameCorrection],
     crop_scale: f32,
@@ -760,32 +955,23 @@ fn encode_platform(
 ) -> Result<(), ExportRunError> {
     let writer = MacAssetWriter::new(output, out_w, out_h, fps, bitrate)
         .map_err(ExportRunError::Failed)?;
+    let mut cache = RenderedFrameCache::new(slice, &first_img, corrs, crop_scale, out_w, out_h);
 
-    let mut last_bgra: Option<Vec<u8>> = None;
+    let mut last_bgra: Option<Arc<Vec<u8>>> = None;
     let mut frame_index: usize = 0;
 
-    for (idx, path) in frame_paths.iter().enumerate() {
+    for (idx, &spec) in specs.iter().enumerate() {
         if cancel.load(Ordering::SeqCst) {
             writer.cancel();
             return Err(ExportRunError::Cancelled);
         }
-        let img = if idx == 0 {
-            first_img.clone()
-        } else {
-            image::open(path)
-                .map_err(|e| {
-                    writer.cancel();
-                    ExportRunError::Failed(format!("Could not read frame {}: {e}", idx + 1))
-                })?
-                .to_rgb8()
-        };
-        let bgra = render_frame_bgra(&img, out_w, out_h, corrs[idx], crop_scale);
+        let bgra = cache.render_spec(spec).inspect_err(|_| writer.cancel())?;
         writer
             .append_bgra(&bgra, frame_index, cancel)
             .inspect_err(|_| writer.cancel())?;
         frame_index += 1;
         on_progress(frame_index);
-        if idx + 1 == frame_paths.len() {
+        if idx + 1 == specs.len() {
             last_bgra = Some(bgra);
         }
     }
@@ -1051,7 +1237,8 @@ impl MacAssetWriter {
 #[allow(clippy::too_many_arguments)]
 fn encode_platform(
     output: &Path,
-    frame_paths: &[PathBuf],
+    slice: &[PathBuf],
+    specs: &[OutputFrameSpec],
     first_img: RgbImage,
     corrs: &[FrameCorrection],
     crop_scale: f32,
@@ -1185,27 +1372,19 @@ fn encode_platform(
             Ok(())
         };
 
-        let mut last_bgra: Option<Vec<u8>> = None;
+        let mut cache = RenderedFrameCache::new(slice, &first_img, corrs, crop_scale, out_w, out_h);
+        let mut last_bgra: Option<Arc<Vec<u8>>> = None;
         let mut frame_index: usize = 0;
 
-        for (idx, path) in frame_paths.iter().enumerate() {
+        for (idx, &spec) in specs.iter().enumerate() {
             if cancel.load(Ordering::SeqCst) {
                 return Err(ExportRunError::Cancelled);
             }
-            let img = if idx == 0 {
-                first_img.clone()
-            } else {
-                image::open(path)
-                    .map_err(|e| {
-                        ExportRunError::Failed(format!("Could not read frame {}: {e}", idx + 1))
-                    })?
-                    .to_rgb8()
-            };
-            let bgra = render_frame_bgra(&img, out_w, out_h, corrs[idx], crop_scale);
+            let bgra = cache.render_spec(spec)?;
             write_one(&bgra, frame_index)?;
             frame_index += 1;
             on_progress(frame_index);
-            if idx + 1 == frame_paths.len() {
+            if idx + 1 == specs.len() {
                 last_bgra = Some(bgra);
             }
         }
@@ -1236,7 +1415,8 @@ fn encode_platform(
 #[allow(clippy::too_many_arguments)]
 fn encode_platform(
     output: &Path,
-    frame_paths: &[PathBuf],
+    slice: &[PathBuf],
+    specs: &[OutputFrameSpec],
     first_img: RgbImage,
     corrs: &[FrameCorrection],
     crop_scale: f32,
@@ -1268,23 +1448,16 @@ fn encode_platform(
     }
     let _guard = DirGuard(tmp_dir.clone());
 
+    let mut cache = RenderedFrameCache::new(slice, &first_img, corrs, crop_scale, out_w, out_h);
     let mut frame_index: usize = 0;
     let mut last_jpeg: Option<Vec<u8>> = None;
 
-    for (idx, path) in frame_paths.iter().enumerate() {
+    for (idx, &spec) in specs.iter().enumerate() {
         if cancel.load(Ordering::SeqCst) {
             return Err(ExportRunError::Cancelled);
         }
-        let img = if idx == 0 {
-            first_img.clone()
-        } else {
-            image::open(path)
-                .map_err(|e| {
-                    ExportRunError::Failed(format!("Could not read frame {}: {e}", idx + 1))
-                })?
-                .to_rgb8()
-        };
-        let rgb = render_frame_rgb(&img, out_w, out_h, corrs[idx], crop_scale);
+        let bgra = cache.render_spec(spec)?;
+        let rgb = bgra_to_rgb(&bgra, out_w, out_h);
         let mut buf = Vec::new();
         image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, 92)
             .encode_image(&rgb)
@@ -1294,7 +1467,7 @@ fn encode_platform(
         std::fs::write(&out_frame, &buf)
             .map_err(|e| ExportRunError::Failed(format!("Could not write temp frame: {e}")))?;
         on_progress(frame_index / 2);
-        if idx + 1 == frame_paths.len() {
+        if idx + 1 == specs.len() {
             last_jpeg = Some(buf);
         }
     }
@@ -1361,7 +1534,8 @@ fn encode_platform(
 #[allow(clippy::too_many_arguments)]
 fn encode_platform(
     _output: &Path,
-    _frame_paths: &[PathBuf],
+    _slice: &[PathBuf],
+    _specs: &[OutputFrameSpec],
     _first_img: RgbImage,
     _corrs: &[FrameCorrection],
     _crop_scale: f32,
@@ -1403,6 +1577,7 @@ mod tests {
             align: true,
             deflicker: false,
             target_secs: None,
+            ease_end: None,
         };
         let plan2 = validate_options(&trimmed, 100).unwrap();
         assert_eq!(plan2.selected_frames, 10);
@@ -1417,6 +1592,7 @@ mod tests {
             align: false,
             deflicker: false,
             target_secs: None,
+            ease_end: None,
         };
         let plan3 = validate_options(&zero_hold, 10).unwrap();
         assert_eq!(plan3.selected_frames, 1);
@@ -1511,10 +1687,14 @@ mod tests {
             };
             paths.len()
         ];
+        let specs: Vec<OutputFrameSpec> = (0..paths.len())
+            .map(|src_a| OutputFrameSpec { src_a, blend: None })
+            .collect();
         let cancel = AtomicBool::new(false);
         encode_platform(
             &out_m4v,
             &paths,
+            &specs,
             first,
             &corrs,
             1.0,
@@ -1570,5 +1750,52 @@ mod tests {
         assert_eq!(plan.frame_indices.len(), 360);
         assert_eq!(plan.hold_frames, 48);
         assert_eq!(plan.total_frames, 408);
+    }
+
+    #[test]
+    fn ease_end_keeps_finish_in_full_ends_at_real_time_and_fit_excludes_finish() {
+        let mut flags = vec![false; 100];
+        flags.extend(vec![true; 20]);
+        let fps = 24u32;
+
+        let opts = ExportOptions {
+            fps,
+            hold_secs: 2,
+            target_secs: Some(5.0),
+            ease_end: None,
+            ..Default::default()
+        };
+        let plan = validate_options_with_flags(&opts, &flags).unwrap();
+        assert!(plan.ease_end);
+
+        let main_specs: Vec<_> = plan.frame_specs.iter().filter(|s| s.src_a < 100).collect();
+        let finish_specs: Vec<_> = plan.frame_specs.iter().filter(|s| s.src_a >= 100).collect();
+        assert_eq!(main_specs.len(), 120);
+        assert_eq!(main_specs.first().unwrap().src_a, 0);
+        assert_eq!(main_specs.last().unwrap().src_a, 99);
+
+        for idx in 100..120 {
+            assert!(
+                finish_specs.iter().any(|s| s.src_a == idx),
+                "missing finish frame {idx}"
+            );
+        }
+        let second_last_count = finish_specs.iter().filter(|s| s.src_a == 118).count();
+        assert_eq!(second_last_count, fps as usize);
+        let first_finish_count = finish_specs.iter().filter(|s| s.src_a == 100).count();
+        assert!(first_finish_count < second_last_count);
+        assert!(finish_specs.iter().any(|s| s.blend.is_some()));
+
+        let flat_plan = validate_options_with_flags(
+            &ExportOptions {
+                ease_end: Some(false),
+                ..opts
+            },
+            &flags,
+        )
+        .unwrap();
+        assert!(!flat_plan.ease_end);
+        assert_eq!(flat_plan.frame_specs.len(), 120);
+        assert!(flat_plan.frame_specs.iter().all(|s| s.blend.is_none()));
     }
 }

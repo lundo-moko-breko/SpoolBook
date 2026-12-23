@@ -119,12 +119,12 @@ fn run_moonraker(host: String, sh: Arc<Mutex<MoonrakerShared>>) {
 #[derive(Default)]
 struct Conn {
     host: String,
-    /// Bambu: the open MQTT watch.
-    watch: Option<bambu::Watch>,
+    /// Bambu: the open MQTT watch (Arc so callers drop Conn's lock before blocking I/O).
+    watch: Option<Arc<bambu::Watch>>,
     /// Anycubic LAN Mode: the open MQTT watch (status for `anycubic` routes, commands for any Anycubic printer).
-    lan: Option<anycubic::Watch>,
+    lan: Option<Arc<anycubic::Watch>>,
     /// Moonraker: the background poller.
-    moonraker: Option<MoonrakerWatch>,
+    moonraker: Option<Arc<MoonrakerWatch>>,
     /// Whether the printer answers as an Anycubic in LAN Mode, and when that was last checked.
     lan_seen: Option<(Instant, bool)>,
     /// Anycubic LAN Mode routes: whether Rinkhals' Moonraker lists a camera, and when checked.
@@ -389,27 +389,27 @@ pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
 }
 
 /// The Bambu watch for a printer, started (or restarted) as needed.
-fn bambu_watch(c: &mut Conn, t: bambu::Target) -> &bambu::Watch {
+fn bambu_watch(c: &mut Conn, t: bambu::Target) -> Arc<bambu::Watch> {
     if c.watch.as_ref().is_none_or(|x| x.target() != &t || !x.alive()) {
-        c.watch = Some(bambu::Watch::start(t));
+        c.watch = Some(Arc::new(bambu::Watch::start(t)));
     }
-    c.watch.as_ref().unwrap()
+    c.watch.as_ref().unwrap().clone()
 }
 
 /// The LAN Mode watch for a printer, started (or restarted) as needed.
-fn lan_watch<'a>(c: &'a mut Conn, host: &str) -> &'a anycubic::Watch {
+fn lan_watch(c: &mut Conn, host: &str) -> Arc<anycubic::Watch> {
     if c.lan.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
-        c.lan = Some(anycubic::Watch::start(host));
+        c.lan = Some(Arc::new(anycubic::Watch::start(host)));
     }
-    c.lan.as_ref().unwrap()
+    c.lan.as_ref().unwrap().clone()
 }
 
 /// The Moonraker background poller for a printer, started (or restarted) as needed.
-fn moonraker_watch<'a>(c: &'a mut Conn, host: &str) -> &'a MoonrakerWatch {
+fn moonraker_watch(c: &mut Conn, host: &str) -> Arc<MoonrakerWatch> {
     if c.moonraker.as_ref().is_none_or(|x| x.host() != host || !x.alive()) {
-        c.moonraker = Some(MoonrakerWatch::start(host));
+        c.moonraker = Some(Arc::new(MoonrakerWatch::start(host)));
     }
-    c.moonraker.as_ref().unwrap()
+    c.moonraker.as_ref().unwrap().clone()
 }
 
 /// Whether Rinkhals' Moonraker lists a camera for an Anycubic LAN Mode printer.
@@ -693,23 +693,76 @@ pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u3
     tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<AppState>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
 }
 
-/// Switches a printer's light (Moonraker power device).
+/// Whether SpoolBook can switch this printer's chamber/case light.
+pub(crate) fn has_switchable_light(state: &AppState, id: &str) -> bool {
+    if let Some(c) = conns().lock().unwrap().get(id).cloned() {
+        if let Some((_, live, _)) = &c.lock().unwrap().last {
+            if live.light.is_some() {
+                return true;
+            }
+        }
+    }
+    if let Ok((w, _)) = find(state, id) {
+        return matches!(w.route.kind.as_str(), "bambu" | "anycubic");
+    }
+    false
+}
+
+fn invalidate_last(id: &str) {
+    if let Some(c) = conns().lock().unwrap().get(id).cloned() {
+        c.lock().unwrap().last = None;
+    }
+}
+
+fn light_set_inner(state: &AppState, id: &str, on: bool, manual: bool) -> CmdResult<bool> {
+    let started = Instant::now();
+    if manual {
+        crate::watching::note_manual_light_change(id, on);
+    }
+    let res: CmdResult<bool> = (|| {
+        let (w, host) = find(state, id)?;
+        if w.route.kind == "bambu" {
+            let t = bambu_target(&w, &host)?;
+            let watch = {
+                let c = conn(id);
+                let mut c = c.lock().unwrap();
+                bambu_watch(&mut c, t)
+            };
+            let out = bambu::set_light(&watch, on)?;
+            invalidate_last(id);
+            return Ok(out);
+        }
+        if w.route.kind == "anycubic" {
+            let watch = {
+                let c = conn(id);
+                let mut c = c.lock().unwrap();
+                lan_watch(&mut c, &host)
+            };
+            let out = anycubic::set_light(&watch, on)?;
+            invalidate_last(id);
+            return Ok(out);
+        }
+        let out = moonraker::Client::new(&host).set_light(on)?;
+        invalidate_last(id);
+        Ok(out)
+    })();
+    let elapsed_ms = started.elapsed().as_millis();
+    let mode = if manual { "manual" } else { "auto" };
+    match &res {
+        Ok(v) => eprintln!("[light] printer={id} target={} mode={mode} result=ok actual={} elapsed_ms={elapsed_ms}", if on { "on" } else { "off" }, if *v { "on" } else { "off" }),
+        Err(e) => eprintln!("[light] printer={id} target={} mode={mode} result=err({e}) elapsed_ms={elapsed_ms}", if on { "on" } else { "off" }),
+    }
+    res
+}
+
+/// Switches a printer's light (manual user action; yields timelapse light automation for this print).
 pub fn light_now(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
-    let (w, host) = find(state, id)?;
-    if w.route.kind == "bambu" {
-        let t = bambu_target(&w, &host)?;
-        let c = conn(id);
-        let mut c = c.lock().unwrap();
-        let on = bambu::set_light(bambu_watch(&mut c, t), on)?;
-        c.last = None;
-        return Ok(on);
-    }
-    if w.route.kind == "anycubic" {
-        let c = conn(id);
-        let mut c = c.lock().unwrap();
-        return anycubic::set_light(lan_watch(&mut c, &host), on);
-    }
-    moonraker::Client::new(&host).set_light(on)
+    light_set_inner(state, id, on, true)
+}
+
+/// Switches a printer's light from timelapse automation (does not mark manual override).
+pub(crate) fn light_auto(state: &AppState, id: &str, on: bool) -> CmdResult<bool> {
+    light_set_inner(state, id, on, false)
 }
 
 const NO_LAN_CAMERA: &str = "Anycubic LAN Mode sends its camera as a video stream SpoolBook can't show yet. With Rinkhals, use its Moonraker route for the camera.";
@@ -743,15 +796,18 @@ fn control(state: &AppState, id: &str) -> CmdResult<Control> {
 pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
     match control(state, id)? {
         Control::Lan(c, host) => {
-            let mut c = c.lock().unwrap();
-            anycubic::job(lan_watch(&mut c, &host), action)?;
-            c.last = None;
+            let w = lan_watch(&mut c.lock().unwrap(), &host);
+            anycubic::job(&w, action)?;
+            c.lock().unwrap().last = None;
         }
-        Control::Moonraker(host) => moonraker::Client::new(&host).job(action)?,
+        Control::Moonraker(host) => {
+            moonraker::Client::new(&host).job(action)?;
+            invalidate_last(id);
+        }
         Control::Bambu(c, t) => {
-            let mut c = c.lock().unwrap();
-            bambu::job(bambu_watch(&mut c, t), action)?;
-            c.last = None;
+            let w = bambu_watch(&mut c.lock().unwrap(), t);
+            bambu::job(&w, action)?;
+            c.lock().unwrap().last = None;
         }
     }
     Ok(true)
@@ -761,11 +817,14 @@ pub fn job_now(state: &AppState, id: &str, action: &str) -> CmdResult<bool> {
 pub fn fan_now(state: &AppState, id: &str, fan: &str, pct: u32) -> CmdResult<bool> {
     match control(state, id)? {
         Control::Lan(c, host) => {
-            let mut c = c.lock().unwrap();
-            anycubic::set_fan(lan_watch(&mut c, &host), fan, pct)?;
-            c.last = None;
+            let w = lan_watch(&mut c.lock().unwrap(), &host);
+            anycubic::set_fan(&w, fan, pct)?;
+            c.lock().unwrap().last = None;
         }
-        Control::Moonraker(host) => moonraker::Client::new(&host).set_fan(fan, pct)?,
+        Control::Moonraker(host) => {
+            moonraker::Client::new(&host).set_fan(fan, pct)?;
+            invalidate_last(id);
+        }
         Control::Bambu(..) => return Err("Setting fans on Bambu printers from SpoolBook isn't built yet.".into()),
     }
     Ok(true)
@@ -776,9 +835,9 @@ pub fn dry_now(state: &AppState, a: &DryBoxArgs) -> CmdResult<bool> {
     let Control::Lan(c, host) = control(state, &a.id)? else {
         return Err("Drying from SpoolBook needs the printer's LAN Mode.".into());
     };
-    let mut c = c.lock().unwrap();
-    anycubic::dry(lan_watch(&mut c, &host), a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
-    c.last = None;
+    let w = lan_watch(&mut c.lock().unwrap(), &host);
+    anycubic::dry(&w, a.unit, a.on, a.temp.unwrap_or(45).clamp(35, 70), a.minutes.unwrap_or(240).clamp(30, 24 * 60))?;
+    c.lock().unwrap().last = None;
     Ok(true)
 }
 
@@ -1023,12 +1082,11 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
     let md5 = anycubic::md5_of(&bytes);
     let size = bytes.len() as u64;
     let url = crate::handoff::serve_once(bytes, &name, &host)?;
-    let mut c = c.lock().unwrap();
-    let w = lan_watch(&mut c, &host);
+    let w = lan_watch(&mut c.lock().unwrap(), &host);
     if let Some(want) = a.spoolbook_timelapse {
         crate::watching::write_job_timelapse_request(state, &a.id, want, Some(name.clone()));
     }
-    let start_res = anycubic::start(w, &url, &md5, size, &name, &a.map, &a.opts);
+    let start_res = anycubic::start(&w, &url, &md5, size, &name, &a.map, &a.opts);
     let calibration_taken = match start_res {
         Ok(v) => v,
         Err(e) => {
@@ -1043,12 +1101,12 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
         boxes.sort_unstable();
         boxes.dedup();
         for b in boxes {
-            if let Err(e) = anycubic::dry(w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
+            if let Err(e) = anycubic::dry(&w, b, true, d.temp.clamp(35, 70), d.minutes.clamp(30, 24 * 60)) {
                 dry_problem = Some(e);
             }
         }
     }
-    c.last = None;
+    c.lock().unwrap().last = None;
     if let Some(e) = dry_problem {
         return Err(format!("The print started, but the dryer didn't: {e}"));
     }
@@ -1062,8 +1120,7 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
         return Err("Bambu printers take a sliced .gcode.3mf. In Bambu Studio or Orca, use Export plate sliced file.".into());
     }
     let file = bambu::storage_name(a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).unwrap_or(name));
-    let mut c = c.lock().unwrap();
-    let w = bambu_watch(&mut c, t);
+    let w = bambu_watch(&mut c.lock().unwrap(), t);
     let live = w.live(Duration::from_secs(6));
     // The external spool holder is tray 254; AMS slots are unit × 4 + slot.
     let map: Vec<(u32, i32)> = a
@@ -1080,8 +1137,8 @@ fn bambu_print(c: Arc<Mutex<Conn>>, t: bambu::Target, a: &StartArgs, name: &str,
         vibration_calibration: a.opts.vibration_compensation.unwrap_or(false),
         timelapse: a.opts.timelapse,
     };
-    bambu::print(w, &file, bytes, plate, &map, &o)?;
-    c.last = None;
+    bambu::print(&w, &file, bytes, plate, &map, &o)?;
+    c.lock().unwrap().last = None;
     Ok(true)
 }
 
@@ -1581,5 +1638,41 @@ mod tests {
             state.library.read().unwrap().as_ref().unwrap().store().read(&path).unwrap().is_none(),
             "pre-send upload error must clear watching/jobs/<printer>.json"
         );
+    }
+
+    #[test]
+    fn conn_light_handle_does_not_block_on_long_running_op() {
+        use std::time::{Duration, Instant};
+        let conn = super::conn("test-nonblocking-light");
+        let shared = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let slow_started = std::sync::Arc::new(std::sync::Barrier::new(2));
+
+        let slow_flag = shared.clone();
+        let slow_barrier = slow_started.clone();
+        let slow_conn = conn.clone();
+        let slow_handle = std::thread::spawn(move || {
+            let _guard_released = {
+                let mut c = slow_conn.lock().unwrap();
+                c.last = Some((Instant::now(), spoolbook_scrying::Live::default(), String::new()));
+                slow_flag.clone()
+            };
+            slow_barrier.wait();
+            std::thread::sleep(Duration::from_millis(600));
+            _guard_released.store(true, std::sync::atomic::Ordering::SeqCst);
+        });
+
+        slow_started.wait();
+        let t0 = Instant::now();
+        super::invalidate_last("test-nonblocking-light");
+        let elapsed = t0.elapsed();
+        assert!(
+            elapsed < Duration::from_millis(200),
+            "light command waited {elapsed:?} for long-running op"
+        );
+        assert!(
+            !shared.load(std::sync::atomic::Ordering::SeqCst),
+            "light command should finish well before the 600 ms op finishes"
+        );
+        slow_handle.join().unwrap();
     }
 }
