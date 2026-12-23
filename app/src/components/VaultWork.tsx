@@ -12,6 +12,7 @@ import { materialOf } from "../supports";
 import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
+import { slicerOpenedToast } from "../homeMonitor.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -328,9 +329,8 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                   }
                   return;
                 }
-                // Nothing to read: close, and say where it went. Warnings keep it open.
-                if (attention.length) return props.onOpened();
-                props.onOpened(`Opened ${fileName} in ${slicer}. When you save it there, it shows under Working copies; slice it and send it to ${p?.nickname ?? "the printer"} to keep the sliced file here.`);
+                // Handed off to the slicer: close the print-setup sheet and show a toast.
+                props.onOpened(slicerOpenedToast(slicer, attention));
                 props.onClose();
               }}
             />

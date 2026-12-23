@@ -5,6 +5,7 @@ import { LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
 import { labelAddress, saveLabelSettings } from "../labels";
 import { CURRENCIES } from "../ledger";
+import { formatLibraryFolderError } from "../homeMonitor.pure";
 
 /** Settings, Library: the library's name and folder, how you keep track, and where its data comes from. */
 export default function LibraryTab(props: { onChanged: (s: Status) => Promise<void> }) {
@@ -30,15 +31,26 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
     }
   };
 
-  const choose = async () => {
+  const [joined, setJoined] = useState<string | null>(null);
+
+  const choose = async (mode: "existing" | "new" = "existing") => {
     setError(null);
+    setJoined(null);
     const path = await api.pickFolder();
     if (!path) return;
     setBusy(true);
     try {
-      await onChanged(await api.setLibrary(path));
+      const next = await api.setLibrary(path);
+      await onChanged(next);
+      if (mode === "existing" && next.library) {
+        const [printers, stash] = await Promise.all([
+          api.listRecords("companion").then((r) => r.records.length).catch(() => 0),
+          api.listRecords("stash_filament").then((r) => r.records.length).catch(() => 0),
+        ]);
+        setJoined(`Joined ${next.library.name} (${printers} printer${printers === 1 ? "" : "s"}, ${stash} filament${stash === 1 ? "" : "s"}).`);
+      }
     } catch (e) {
-      setError(String(e));
+      setError(formatLibraryFolderError(String(e), path));
     } finally {
       setBusy(false);
     }
@@ -50,6 +62,7 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
   return (
     <>
       <div>
+        {joined && <div className="notice">{joined}</div>}
         {status?.library_error && <div className="notice error">{status.library_error}</div>}
         {status?.library ? (
           <>
@@ -60,7 +73,7 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
               <span className="from">Where the files live. Every computer that points here shares this library.</span>
             </div>
             <div className="actions" style={{ marginTop: 12 }}>
-              <button className="btn" disabled={busy} onClick={choose}>Switch folder…</button>
+              <button className="btn" disabled={busy} onClick={() => choose("existing")}>Switch folder…</button>
               <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
                 {rescanning ? "Rescanning…" : "Rescan library"}
               </button>
@@ -78,9 +91,15 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
               inside iCloud Drive, OneDrive or Google Drive and it syncs between your computers for free. Each record is
               its own small file, so sync conflicts stay small and readable.
             </p>
-            <p className="muted">Pick an empty folder to start a new library, or a folder that already has one.</p>
-            <div className="actions">
-              <button className="btn primary" disabled={busy || isPreview} onClick={choose}>Choose library folder…</button>
+            <div className="actions" style={{ flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
+              <div>
+                <button className="btn primary" disabled={busy || isPreview} onClick={() => choose("existing")}>Use my existing library…</button>
+                <div className="small muted" style={{ marginTop: 4 }}>The SpoolBook_Library folder on your NAS or cloud drive, the same one your other computers use.</div>
+              </div>
+              <div>
+                <button className="btn" disabled={busy || isPreview} onClick={() => choose("new")}>Start a new library…</button>
+                <div className="small muted" style={{ marginTop: 4 }}>An empty folder.</div>
+              </div>
             </div>
             {isPreview && <div className="notice">Folder picking works in the desktop app (npm run tauri dev).</div>}
           </>
