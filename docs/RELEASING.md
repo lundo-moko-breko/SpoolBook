@@ -122,6 +122,15 @@ hides the notary password while the screen is locked, so a build that comes due
 overnight runs within half an hour of the Mac being unlocked.
 The script's first lines list the settings.
 
+The **Test builds** workflow does the same for Windows and Linux on GitHub. The
+Mac script collects its installers. Set `SHARE_DIR` when installing to also keep
+the newest of each in another folder, such as one on a NAS, with older ones moved
+to `Archive` inside it:
+
+```sh
+SHARE_DIR=/Volumes/Share/SpoolBook scripts/test-build-mac.sh install
+```
+
 ## Windows (later)
 
 Sign with Azure Trusted Signing or an OV code-signing certificate, set through

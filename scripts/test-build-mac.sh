@@ -2,6 +2,7 @@
 # Saves a dated Mac DMG of main every day, so there's always a recent build to
 # try on another Mac. One app for Apple silicon and Intel, signed and notarized
 # by scripts/release-mac.sh. It never installs, opens or restarts SpoolBook.
+# It also collects the Windows and Linux builds GitHub makes (test-builds.yml).
 #
 #   scripts/test-build-mac.sh install     # one build a day, from 4:00 on (HOUR=2 to change it)
 #   scripts/test-build-mac.sh uninstall   # stop; saved builds stay
@@ -10,11 +11,13 @@
 #
 # Builds from its own clone, so your checkouts are left alone. Settings:
 #   BUILDS_DIR  where DMGs go           (default ~/Developer/SpoolBook-test-builds)
-#   KEEP        how many to keep        (default 7)
+#   KEEP        how many of each to keep (default 7)
+#   SHARE_DIR   also put the newest of each here, for example on a NAS, and move
+#               older ones to its Archive folder (default: nowhere)
 #   BRANCH      what to build           (default main)
 #   HOUR        earliest hour, 0-23     (default 4, install only)
 #   APPLE_SIGNING_IDENTITY              (default: the Developer ID in your keychain)
-# install remembers the first three. Needs what docs/RELEASING.md lists.
+# install remembers the first four. Needs what docs/RELEASING.md lists.
 #
 # macOS hides the notary password while the screen is locked, so the daily job
 # looks every half hour from HOUR on and builds once the Mac is unlocked.
@@ -24,7 +27,9 @@ export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/us
 BUILDS_DIR="${BUILDS_DIR:-$HOME/Developer/SpoolBook-test-builds}"
 KEEP="${KEEP:-7}"
 BRANCH="${BRANCH:-main}"
-REPO="https://github.com/lundo-moko-breko/SpoolBook.git"
+SHARE_DIR="${SHARE_DIR:-}"
+SLUG="lundo-moko-breko/SpoolBook"
+REPO="https://github.com/$SLUG.git"
 LABEL="app.spoolbook.test-build"
 SUPPORT="$HOME/Library/Application Support/SpoolBook Test Builds"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
@@ -70,6 +75,7 @@ install_job() {
     <key>BUILDS_DIR</key><string>$(xml "$BUILDS_DIR")</string>
     <key>KEEP</key><string>$(xml "$KEEP")</string>
     <key>BRANCH</key><string>$(xml "$BRANCH")</string>
+    <key>SHARE_DIR</key><string>$(xml "$SHARE_DIR")</string>
   </dict>
   <key>StartCalendarInterval</key><array>$times
   </array>
@@ -132,15 +138,77 @@ build() {
   # Spotlight and in the privacy lists.
   rm -rf "$out" "$SRC/target/universal-apple-darwin/release/SpoolBook.app"
   say "Saved $BUILDS_DIR/$name"
+}
 
-  # Only files this script names are ever deleted. The date in the name sorts them.
-  ls "$BUILDS_DIR" | grep -E '^SpoolBook_.+_[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}_[0-9a-f]{8}\.dmg$' \
-    | awk '{ d = $0; sub(/_[0-9a-f]+\.dmg$/, "", d); print substr(d, length(d) - 14) "\t" $0 }' \
-    | sort -r | tail -n "+$((KEEP + 1))" | cut -f2- \
-    | while IFS= read -r old; do
-        rm -f "$BUILDS_DIR/$old"
-        say "Removed the old build $old"
+# Only files named like SpoolBook_<version>_<date>_<time>_<commit><ending> are
+# ever moved or deleted. These are the endings, as patterns.
+ENDINGS='\.dmg _windows-setup\.exe _linux\.AppImage _linux\.deb'
+
+# This script's builds with one ending in a folder, newest first.
+saved() {
+  ls "$1" | sed -nE "s/^(SpoolBook_[^ ]+_([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4})_[0-9a-f]{8}$2)\$/\2 \1/p" | sort -r | cut -d' ' -f2
+}
+
+# The newest installers GitHub built from main, into BUILDS_DIR.
+collect() {
+  for system in windows linux; do
+    # Pull requests build too, forks included: take only this repository's main.
+    found=$(gh api "repos/$SLUG/actions/artifacts?name=spoolbook-$system&per_page=50" -q \
+      '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0] | select(.) | "\(.id) \(.workflow_run.head_sha[0:8])"' 2>/dev/null) || continue
+    [ -n "$found" ] || continue
+    id=${found% *}; sha=${found#* }
+    if ls "$BUILDS_DIR"/SpoolBook_*_"$sha"_"$system"* >/dev/null 2>&1; then continue; fi
+    tmp=$(mktemp -d)
+    if gh api "repos/$SLUG/actions/artifacts/$id/zip" > "$tmp/a.zip" && unzip -q "$tmp/a.zip" -d "$tmp/files"; then
+      find "$tmp/files" -type f | while IFS= read -r f; do
+        case "$f" in
+          *-setup.exe) ending=_windows-setup.exe ;;
+          *.AppImage) ending=_linux.AppImage; chmod +x "$f" ;;
+          *.deb) ending=_linux.deb ;;
+          *) continue ;;
+        esac
+        version=$(basename "$f" | cut -d_ -f2)
+        name="SpoolBook_${version}_$(date +%Y-%m-%d_%H%M)_$sha$ending"
+        mv "$f" "$BUILDS_DIR/$name" && say "Saved $BUILDS_DIR/$name"
       done
+    else
+      say "Couldn't download the $system build."
+    fi
+    rm -rf "$tmp"
+  done
+}
+
+prune() {
+  for ending in $ENDINGS; do
+    saved "$BUILDS_DIR" "$ending" | tail -n "+$((KEEP + 1))" | while IFS= read -r old; do
+      rm -f "$BUILDS_DIR/$old"
+      say "Removed the old build $old"
+    done
+  done
+}
+
+# The newest of each into SHARE_DIR, older ones into its Archive folder.
+share() {
+  # A NAS that isn't connected is tried again next time. Never make the folder:
+  # that would leave a plain folder where the NAS belongs.
+  [ -n "$SHARE_DIR" ] && [ -d "$SHARE_DIR" ] || return 0
+  for ending in $ENDINGS; do
+    new=$(saved "$BUILDS_DIR" "$ending" | head -1)
+    [ -n "$new" ] || continue
+    if [ ! -e "$SHARE_DIR/$new" ]; then
+      if cp "$BUILDS_DIR/$new" "$SHARE_DIR/.$new.part" && mv "$SHARE_DIR/.$new.part" "$SHARE_DIR/$new"; then
+        say "Shared $SHARE_DIR/$new"
+      else
+        rm -f "$SHARE_DIR/.$new.part"
+        say "Couldn't copy $new to $SHARE_DIR."
+        continue
+      fi
+    fi
+    saved "$SHARE_DIR" "$ending" | while IFS= read -r old; do
+      [ "$old" != "$new" ] || continue
+      mkdir -p "$SHARE_DIR/Archive" && mv "$SHARE_DIR/$old" "$SHARE_DIR/Archive/$old" && say "Archived $old"
+    done
+  done
 }
 
 run_job() {
@@ -157,39 +225,48 @@ run_job() {
   trap 'rm -rf "$LOCK"' EXIT
   trap 'exit 1' INT TERM HUP
 
+  failed=0
+  mac_build "$1" || failed=1
+  collect
+  prune
+  share
+  exit $failed
+}
+
+mac_build() {
   today=$(date +%Y-%m-%d)
   if [ "$1" = daily ]; then
-    if ls "$BUILDS_DIR"/SpoolBook_*_"$today"_????_????????.dmg >/dev/null 2>&1; then exit 0; fi
-    if screen_locked; then exit 0; fi
+    if ls "$BUILDS_DIR"/SpoolBook_*_"$today"_????_????????.dmg >/dev/null 2>&1; then return 0; fi
+    if screen_locked; then return 0; fi
   fi
-  fetch || { say "Couldn't get $BRANCH from GitHub."; exit 1; }
+  fetch || { say "Couldn't get $BRANCH from GitHub."; return 1; }
   if [ -z "${FORCE:-}" ] && already_saved; then
-    [ "$1" = daily ] || say "$BRANCH is still $commit, which is already saved. Nothing to do."
-    exit 0
+    [ "$1" = daily ] || say "$BRANCH is still $commit, which is already saved."
+    return 0
   fi
   # Don't try a commit that failed today again every half hour.
-  if [ "$1" = daily ] && [ "$(cat "$FAILED" 2>/dev/null)" = "$today $commit" ]; then exit 0; fi
+  if [ "$1" = daily ] && [ "$(cat "$FAILED" 2>/dev/null)" = "$today $commit" ]; then return 0; fi
 
   log="$BUILDS_DIR/last-build.log"
   if build > "$log" 2>&1; then
     rm -f "$FAILED"
     tail -1 "$log"
-    exit 0
+    return 0
   fi
   rm -rf "$SRC/target/universal-apple-darwin/release/bundle"   # no half-finished app left for Spotlight
   if [ "$1" = daily ] && screen_locked; then
     say "The screen was locked during the build. Trying again later." | tee -a "$log"
-    exit 0
+    return 0
   fi
   echo "$today $commit" > "$FAILED"
   say "The test build failed. See $log" | tee -a "$log"
   osascript -e 'display notification "The log is in the test builds folder." with title "SpoolBook test build failed"' >/dev/null 2>&1 || true
-  exit 1
+  return 1
 }
 
 case "${1:-}" in
   install) install_job ;;
   uninstall) uninstall_job ;;
   run | daily) run_job "$1" ;;
-  *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
