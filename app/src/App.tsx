@@ -6,6 +6,7 @@ import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
+import DonatePrompt from "./components/DonatePrompt";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
 import type { PrintRecord } from "./prints";
@@ -535,6 +536,7 @@ export default function App() {
           {page === "sites" && <SitesPage />}
         </main>
         <LoreSidebar open={loreSidebar.open} onClose={() => loreSidebar.setOpen(false)} />
+        {!inHub && !wallLink && !bridgePrinter && <DonatePrompt page={page} />}
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">

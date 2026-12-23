@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { DonateStatus, ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1696,6 +1696,27 @@ export const api = {
     previewKeepAwake = { ...previewKeepAwake, enabled, active: enabled };
     return { ...previewKeepAwake };
   },
+  async donateGet(): Promise<DonateStatus> {
+    if (inTauri) return call("donate_get");
+    if (inHub) return { desktop: false, app_version: "", donated: false, use_days: [] };
+    return { ...previewDonate, use_days: [...previewDonate.use_days] };
+  },
+  async donateSet(args: { lastPromptVersion?: string; donated?: boolean; donatedAt?: string }): Promise<DonateStatus> {
+    if (inTauri) {
+      return call("donate_set", {
+        lastPromptVersion: args.lastPromptVersion ?? null,
+        donated: args.donated ?? null,
+        donatedAt: args.donatedAt ?? null,
+      });
+    }
+    if (inHub) throw new Error("Support SpoolBook is only available on desktop.");
+    if (args.lastPromptVersion !== undefined) previewDonate.last_prompt_version = args.lastPromptVersion || undefined;
+    if (args.donated !== undefined) {
+      previewDonate.donated = args.donated;
+      previewDonate.donated_at = args.donated ? (args.donatedAt ?? new Date().toISOString()) : undefined;
+    }
+    return { ...previewDonate, use_days: [...previewDonate.use_days] };
+  },
 };
 
 let previewForwardDests: ForwardDestination[] = [
@@ -1771,4 +1792,11 @@ let previewKeepAwake: KeepAwake = {
   enabled: false,
   active: false,
   note: "On a laptop, closing the lid can still put this Mac to sleep unless it is on power with an external display.",
+};
+
+const previewDonate: DonateStatus = {
+  desktop: true,
+  app_version: "0.3.0",
+  donated: false,
+  use_days: [],
 };

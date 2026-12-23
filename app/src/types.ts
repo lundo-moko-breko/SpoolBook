@@ -1976,3 +1976,13 @@ export interface KeepAwake {
   active: boolean;
   note?: string | null;
 }
+
+/** Local desktop-only donation prompt and About-page state. */
+export interface DonateStatus {
+  desktop: boolean;
+  app_version: string;
+  last_prompt_version?: string;
+  donated: boolean;
+  donated_at?: string;
+  use_days: string[];
+}

@@ -49,6 +49,46 @@ mod keep_awake {
         Err("Keep awake is only available on desktop.".into())
     }
 }
+#[cfg(desktop)]
+mod donate;
+#[cfg(not(desktop))]
+mod donate {
+    #[derive(Debug, Default, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+    pub(crate) struct DonateSettings {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub(crate) last_prompt_version: Option<String>,
+        #[serde(default)]
+        pub(crate) donated: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub(crate) donated_at: Option<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pub(crate) use_days: Vec<String>,
+    }
+    #[derive(serde::Serialize)]
+    pub struct DonateStatus {
+        pub desktop: bool,
+        pub app_version: String,
+        pub last_prompt_version: Option<String>,
+        pub donated: bool,
+        pub donated_at: Option<String>,
+        pub use_days: Vec<String>,
+    }
+    #[tauri::command]
+    pub fn donate_get() -> DonateStatus {
+        DonateStatus {
+            desktop: false,
+            app_version: String::new(),
+            last_prompt_version: None,
+            donated: false,
+            donated_at: None,
+            use_days: Vec::new(),
+        }
+    }
+    #[tauri::command]
+    pub fn donate_set(_last_prompt_version: Option<String>, _donated: Option<bool>, _donated_at: Option<String>) -> Result<DonateStatus, String> {
+        Err("Support SpoolBook is only available on desktop.".into())
+    }
+}
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -93,6 +133,9 @@ pub(crate) struct Settings {
     /// Keep this computer awake while it is acting as the Hub (default off).
     #[serde(default)]
     pub(crate) keep_awake: bool,
+    /// Local-only donation prompt and "I've donated" settings (never synced).
+    #[serde(default)]
+    pub(crate) donate: donate::DonateSettings,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -1012,7 +1055,9 @@ pub fn run() {
             os_permissions::os_permissions,
             os_permissions::os_open_settings,
             keep_awake::keep_awake_get,
-            keep_awake::keep_awake_set
+            keep_awake::keep_awake_set,
+            donate::donate_get,
+            donate::donate_set
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")
