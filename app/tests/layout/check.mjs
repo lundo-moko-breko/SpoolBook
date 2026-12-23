@@ -104,6 +104,14 @@ const PAGES = [
         await mob.click();
       }
       await p.waitForSelector(".vault-tree-panel.mobile-open");
+      // Its × must close it; then open it again for the check.
+      const x = p.locator(".vault-tree-close");
+      if (await x.isVisible()) {
+        await x.click();
+        await p.waitForSelector(".vault-tree-panel.mobile-open", { state: "detached", timeout: 3000 });
+        await mob.click();
+        await p.waitForSelector(".vault-tree-panel.mobile-open");
+      }
     } else {
       if (!(await p.locator(".vault-tree-panel").isVisible())) {
         await p.locator(".vault-tree-toggle-desk").click();
@@ -123,7 +131,22 @@ const PAGES = [
     await p.click(".vault-move-pick:not(:disabled) >> nth=0");
     await p.waitForSelector(".vault-move-confirm");
   } },
-  { name: "media", nav: "Media" },
+  { name: "media", nav: "Media", then: async (p) => {
+    await p.waitForSelector(".media-card");
+    // With more pictures than fit, the page must scroll.
+    const scrolls = await p.evaluate(() => {
+      const page = document.querySelector(".media-page");
+      const tall = document.createElement("div");
+      tall.style.cssText = "height:3000px;flex:none";
+      page.append(tall);
+      page.scrollTop = 500;
+      const ok = page.scrollTop > 0;
+      page.scrollTop = 0;
+      tall.remove();
+      return ok;
+    });
+    if (!scrolls) throw new Error("the Media page doesn't scroll");
+  } },
   { name: "media-lightbox", nav: "Media", then: async (p) => {
     await p.waitForSelector(".media-card");
     await p.click(".media-card >> nth=0");
@@ -139,6 +162,12 @@ const PAGES = [
     await p.waitForSelector(".media-card-tl");
     await p.click(".media-card-tl button:has-text('Export video') >> nth=0");
     await p.waitForSelector(".tl-export-modal");
+    // The window scrolls its own overflow, so the general check can't see a cut-off button.
+    const cut = await p.evaluate(() => {
+      const m = document.querySelector(".tl-export-modal").getBoundingClientRect();
+      return [...document.querySelectorAll(".tl-export-footer button")].some((b) => b.getBoundingClientRect().right > m.right);
+    });
+    if (cut) throw new Error("an export window button is cut off");
   } },
   { name: "vault-crop", nav: "Vault", then: async (p) => {
     const back = p.locator("button:has-text('‹ Vault')");

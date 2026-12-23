@@ -413,7 +413,7 @@ mod tests {
             "visibility": "private",
             "created_at": "2026-12-21T10:00:00Z"
         });
-        let saved = save_now(&state, RecordKind::Note, note, None, None).unwrap();
+        let saved = save_now(&state, RecordKind::Note, note, None, None, None).unwrap();
         assert!(event_from_saved(RecordKind::Note, &saved.record).is_none());
 
         let mut buf = [0u8; 2048];
@@ -440,7 +440,7 @@ mod tests {
             "down": true,
             "opened_at": "2026-12-21T10:00:00Z"
         });
-        let first = save_now(&state, RecordKind::Ticket, ticket.clone(), None, None).unwrap();
+        let first = save_now(&state, RecordKind::Ticket, ticket.clone(), None, None, None).unwrap();
 
         let mut buf = [0u8; 4096];
         let (n, _) = sock.recv_from(&mut buf).unwrap();
@@ -451,7 +451,7 @@ mod tests {
         // Re-save the same ticket with the same status/down state.
         let mut updated = ticket;
         updated["tags"] = json!(["hotend"]);
-        let _second = save_now(&state, RecordKind::Ticket, updated, Some(first.path), Some(first.version)).unwrap();
+        let _second = save_now(&state, RecordKind::Ticket, updated, Some(first.path), Some(first.version), None).unwrap();
 
         sock.set_read_timeout(Some(Duration::from_millis(250))).unwrap();
         assert!(sock.recv_from(&mut buf).is_err(), "re-saving unchanged ticket status must not emit a duplicate event");

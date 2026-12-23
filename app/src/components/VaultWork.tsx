@@ -13,6 +13,7 @@ import PrintLauncher from "./PrintLauncher";
 import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
 import { slicerOpenedToast } from "../homeMonitor.pure";
+import { readBoolPref, visibleReadyToPrint, writeBoolPref } from "../partB.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -460,11 +461,21 @@ type Ready = { path: string; work: boolean; info: SlicedFile | null | undefined;
  * Sliced files grouped by the printer they were made for, with a big Print
  * button, and the printers nothing has been sliced for yet.
  */
-export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
+const READY_EXPANDED_KEY = "spoolbook.vault.readyExpanded";
+
+export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; justSliced?: string | null; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
   const ws = useWorkshop();
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
   const [infos, setInfos] = useState<Record<string, SlicedFile | null>>({});
+  const [expanded, setExpanded] = useState<boolean>(() => readBoolPref(READY_EXPANDED_KEY, false));
+  const toggleExpanded = () => {
+    setExpanded((prev) => {
+      const next = !prev;
+      writeBoolPref(READY_EXPANDED_KEY, next);
+      return next;
+    });
+  };
   useEffect(() => {
     let gone = false;
     const load = () => api.vaultWork(a.id).then((w) => !gone && setWork(w)).catch(() => {});
@@ -475,9 +486,13 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
       window.clearInterval(t);
     };
   }, [a.id, props.stamp]);
-  const files: { path: string; work: boolean }[] = [
-    ...work.filter((w) => w.kind === "sliced").map((w) => ({ path: w.file, work: true })),
-    ...a.files.filter((f) => f.role === "sliced").map((f) => ({ path: f.path, work: false })),
+  const files: { path: string; work: boolean; modified: number }[] = [
+    ...work.filter((w) => w.kind === "sliced").map((w, i) => ({ path: w.file, work: true, modified: Date.now() - i })),
+    ...a.files.filter((f) => f.role === "sliced").map((f, i) => ({
+      path: f.path,
+      work: false,
+      modified: f.sliced?.kept_at ? Date.parse(f.sliced.kept_at) || i : i,
+    })),
   ];
   const keyOf = (f: { path: string; work: boolean }) => `${f.work ? "w" : "k"}:${f.path}`;
   const want = files.map(keyOf).join("|");
@@ -505,7 +520,13 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
     if (s?.kept_at && r.amended?.some((m) => m.at > s.kept_at!)) return `${r.id} was changed after this was sliced`;
     return "";
   };
-  const rows: Ready[] = files.map((f) => ({ ...f, info: infos[keyOf(f)], stale: f.work ? "" : staleOf(f.path) }));
+  const justName = props.justSliced ? props.justSliced.split(/[\\/]/).pop() : null;
+  const rows: (Ready & { modified: number; justSliced: boolean })[] = files.map((f) => ({
+    ...f,
+    info: infos[keyOf(f)],
+    stale: f.work ? "" : staleOf(f.path),
+    justSliced: !!justName && (f.path === props.justSliced || f.path.endsWith(`/${justName}`) || f.path === justName),
+  }));
   const printers = ws.companions.map((c) => c.record);
   const groupOf = (r: Ready): string => {
     const raw = r.info?.printer ?? a.files.find((f) => f.path === r.path)?.sliced?.printer;
@@ -514,22 +535,48 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
     const mine = printers.filter((c) => fitsPrinter(p, c.brand, c.model)).map((c) => c.nickname);
     return mine.length ? `${mine.join(", ")} (${p.replace(/\s+\d+(\.\d+)?\s*mm?\s*nozzle$/i, "")})` : `${p} (none of your printers)`;
   };
-  const groups = new Map<string, Ready[]>();
+  const groups = new Map<string, (Ready & { modified: number; justSliced: boolean })[]>();
   for (const r of rows) groups.set(groupOf(r), [...(groups.get(groupOf(r)) ?? []), r]);
   const missing = printers.filter((c) => !rows.some((r) => r.info?.printer && fitsPrinter(r.info.printer, c.brand, c.model)));
   return (
     <div className="card vault-ready">
       <h3>Ready to print</h3>
-      {[...groups.entries()].map(([g, rs]) => (
-        <div key={g} className="vault-ready-group">
-          <div className="vault-group-name">For {g}</div>
-          <div className="vault-ready-list">
-            {rs.map((r) => (
-              <SlicedRow key={keyOf(r)} r={r} file={r.work ? undefined : a.files.find((f) => f.path === r.path)} canPrint={props.canPrint} onPrint={() => props.onPrint(r.path, r.work)} onPreview={props.onPreview ? () => props.onPreview!(r.path, r.work) : undefined} onEdit={!r.work && props.onEdit ? () => props.onEdit!(r.path) : undefined} />
-            ))}
+      {[...groups.entries()].map(([g, rs]) => {
+        const sortable = rs.map((r) => ({
+          item: r,
+          path: r.path,
+          stale: Boolean(r.stale),
+          working: r.work,
+          modified: r.modified,
+          justSliced: r.justSliced,
+        }));
+        const { visible, hidden } = visibleReadyToPrint(sortable, false, 3);
+        const renderRow = (r: Ready) => (
+          <SlicedRow key={keyOf(r)} r={r} file={r.work ? undefined : a.files.find((f) => f.path === r.path)} canPrint={props.canPrint} onPrint={() => props.onPrint(r.path, r.work)} onPreview={props.onPreview ? () => props.onPreview!(r.path, r.work) : undefined} onEdit={!r.work && props.onEdit ? () => props.onEdit!(r.path) : undefined} />
+        );
+        return (
+          <div key={g} className="vault-ready-group">
+            <div className="vault-group-name">For {g}</div>
+            <div className="vault-ready-list">
+              {visible.map((x) => renderRow(x.item))}
+            </div>
+            {hidden.length > 0 && (
+              <>
+                <div className={`slide-collapse${expanded ? " open" : ""}`} aria-hidden={!expanded}>
+                  <div className="slide-collapse-inner">
+                    <div className="vault-ready-list vault-ready-list-extra">
+                      {hidden.map((x) => renderRow(x.item))}
+                    </div>
+                  </div>
+                </div>
+                <button type="button" className="btn ghost small vault-show-more" onClick={toggleExpanded}>
+                  {expanded ? "Show less" : `Show more (${hidden.length})`}
+                </button>
+              </>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
       {missing.length > 0 && rows.every((r) => r.info !== undefined) && (
         <div className="vault-ready-missing small">
           {missing.map((c) => (

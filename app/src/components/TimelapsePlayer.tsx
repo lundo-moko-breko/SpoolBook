@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, inHub } from "../api";
-import { frameDelayMs, splitFinishIndex } from "../timelapseTiming";
-import type { MediaItem, TimelapseFrameMeta } from "../types";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
+import { DEFAULT_EASE_CURVE, DEFAULT_EASE_SECS, frameDelayMs, splitFinishIndex } from "../timelapseTiming";
+import type { MediaItem, TimelapseFrameMeta, TimelapseTrim } from "../types";
+import { useWatch } from "./CameraWatch";
 import { portal } from "./portal";
 import TimelapseExportDialog from "./TimelapseExportDialog";
 
@@ -42,9 +43,16 @@ export default function TimelapsePlayer(props: {
   title?: string;
   subtitle?: string;
   onVideoExported?: (videoPath: string, sizeBytes: number) => void;
+  onDeleted?: () => void;
   onClose: () => void;
 }) {
   const { item } = props;
+  const watch = useWatch();
+  const canDownload = !wallLink && !bridgePrinter;
+  const canDelete = !inHub || (!wallLink && !bridgePrinter && !!watch?.settings.phone_media_delete);
+  const easeSecs = watch?.settings.timelapse_ease_secs ?? DEFAULT_EASE_SECS;
+  const easeCurve = watch?.settings.timelapse_ease_curve ?? DEFAULT_EASE_CURVE;
+
   const [frames, setFrames] = useState<string[]>([]);
   const [meta, setMeta] = useState<TimelapseFrameMeta[]>([]);
   const [styleUsed, setStyleUsed] = useState<string | null>(null);
@@ -66,6 +74,17 @@ export default function TimelapsePlayer(props: {
   const [analyseErr, setAnalyseErr] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [currentSrc, setCurrentSrc] = useState<string | null>(null);
+
+  const [savedTrim, setSavedTrim] = useState<TimelapseTrim | null>(null);
+  const [trimStart, setTrimStart] = useState(0);
+  const [trimEnd, setTrimEnd] = useState(0);
+  const [trimOpen, setTrimOpen] = useState(false);
+  const [trimSaving, setTrimSaving] = useState(false);
+  const [trimNote, setTrimNote] = useState<string | null>(null);
+
+  const [downloading, setDownloading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const cacheRef = useRef<Map<string, string>>(new Map());
   const inflightRef = useRef<Set<string>>(new Set());
@@ -100,6 +119,11 @@ export default function TimelapsePlayer(props: {
     setCurrentSrc(null);
     setError(null);
     setAnalyseErr(null);
+    setSavedTrim(null);
+    setTrimStart(0);
+    setTrimEnd(0);
+    setTrimNote(null);
+    setConfirmDelete(false);
     if (!item.path) {
       setLoadingList(false);
       setError("No timelapse file is linked to this print.");
@@ -117,6 +141,14 @@ export default function TimelapsePlayer(props: {
         setVideoSize(res.video_size ?? item.video_size ?? null);
         setEncoderAvailable(res.encoder_available ?? true);
         setEncoderNote(res.encoder_note ?? null);
+        const last = Math.max(0, res.frames.length - 1);
+        const tr = res.trim ?? null;
+        setSavedTrim(tr);
+        const s = tr ? Math.min(Math.max(0, tr.start), last) : 0;
+        const e = tr ? Math.min(Math.max(tr.end, s), last) : last;
+        setTrimStart(s);
+        setTrimEnd(e);
+        setIndex(s);
         if (res.frames.length === 0) {
           setError(item.reason_detail || "No frames were saved for this timelapse.");
         }
@@ -193,6 +225,10 @@ export default function TimelapsePlayer(props: {
     }
   };
 
+  const maxIdx = Math.max(0, frames.length - 1);
+  const playStart = frames.length > 0 ? Math.min(Math.max(0, trimStart), maxIdx) : 0;
+  const playEnd = frames.length > 0 ? Math.min(Math.max(playStart, trimEnd), maxIdx) : 0;
+
   // Load current frame and progressively preload a small window ahead.
   useEffect(() => {
     if (!frames.length) return;
@@ -206,33 +242,35 @@ export default function TimelapsePlayer(props: {
         if (!dead && url) setCurrentSrc(url);
       });
     }
+    const span = Math.max(1, playEnd - playStart + 1);
     for (let offset = 1; offset <= 4; offset++) {
       const nextIdx = index + offset;
-      if (nextIdx < frames.length) {
+      if (nextIdx <= playEnd) {
         void loadFrame(frames[nextIdx]);
-      } else if (loop && frames.length > 0) {
-        void loadFrame(frames[nextIdx % frames.length]);
+      } else if (loop && span > 0) {
+        const wrapped = playStart + ((nextIdx - playStart) % span);
+        if (frames[wrapped]) void loadFrame(frames[wrapped]);
       }
     }
     return () => {
       dead = true;
     };
-  }, [frames, index, loop, loadFrame]);
+  }, [frames, index, loop, loadFrame, playStart, playEnd]);
 
-  // Advance frames while playing, easing smoothly into real time over finish frames.
+  // Advance frames while playing within [playStart, playEnd], easing smoothly into real time over finish frames.
   useEffect(() => {
-    if (!playing || frames.length <= 1) return;
-    const ms = frameDelayMs(index, frames.length, finishStart, fps, easeEnd && hasFinish);
+    if (!playing || frames.length <= 1 || playEnd <= playStart) return;
+    const ms = frameDelayMs(index, playEnd + 1, finishStart, fps, easeEnd && hasFinish, easeSecs, easeCurve);
     const t = window.setTimeout(() => {
       setIndex((i) => {
-        if (i + 1 < frames.length) return i + 1;
-        if (loop) return 0;
+        if (i + 1 <= playEnd) return i + 1;
+        if (loop) return playStart;
         setPlaying(false);
         return i;
       });
     }, ms);
     return () => window.clearTimeout(t);
-  }, [playing, index, fps, loop, frames.length, finishStart, easeEnd, hasFinish]);
+  }, [playing, index, fps, loop, frames.length, finishStart, easeEnd, hasFinish, easeSecs, easeCurve, playStart, playEnd]);
 
   // Fullscreen state listener.
   useEffect(() => {
@@ -255,12 +293,12 @@ export default function TimelapsePlayer(props: {
       setPlaying(false);
       setIndex((i) => {
         const next = i + delta;
-        if (next < 0) return loop ? frames.length - 1 : 0;
-        if (next >= frames.length) return loop ? 0 : frames.length - 1;
+        if (next < playStart) return loop ? playEnd : playStart;
+        if (next > playEnd) return loop ? playStart : playEnd;
         return next;
       });
     },
-    [frames.length, loop],
+    [frames.length, loop, playStart, playEnd],
   );
 
   // Keyboard shortcuts.
@@ -271,7 +309,12 @@ export default function TimelapsePlayer(props: {
         props.onClose();
       } else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) {
         e.preventDefault();
-        if (frames.length > 1) setPlaying((p) => !p);
+        if (frames.length > 1) {
+          setPlaying((p) => {
+            if (!p && (index < playStart || index >= playEnd)) setIndex(playStart);
+            return !p;
+          });
+        }
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         step(-1);
@@ -282,10 +325,80 @@ export default function TimelapsePlayer(props: {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [props.onClose, frames.length, step, exportOpen]);
+  }, [props.onClose, frames.length, step, exportOpen, index, playStart, playEnd]);
+
+  const saveTrim = async () => {
+    if (!item.path || trimSaving) return;
+    setTrimSaving(true);
+    setAnalyseErr(null);
+    setTrimNote(null);
+    try {
+      const fullRange = trimStart === 0 && trimEnd === maxIdx;
+      const res = await api.mediaTimelapseTrim(item.path, fullRange ? null : trimStart, fullRange ? null : trimEnd);
+      setSavedTrim(res.trim ?? null);
+      setTrimNote(fullRange ? "Trim cleared (using all frames)." : `Trim saved (frames ${trimStart + 1}–${trimEnd + 1}). Original frames are kept.`);
+    } catch (e) {
+      setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setTrimSaving(false);
+    }
+  };
+
+  const resetTrim = async () => {
+    if (!item.path || trimSaving) return;
+    setTrimStart(0);
+    setTrimEnd(maxIdx);
+    setIndex(0);
+    setTrimNote(null);
+    if (!savedTrim) return;
+    setTrimSaving(true);
+    setAnalyseErr(null);
+    try {
+      await api.mediaTimelapseTrim(item.path, null, null);
+      setSavedTrim(null);
+      setTrimNote("Trim reset to all frames.");
+    } catch (e) {
+      setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setTrimSaving(false);
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!videoPath || downloading) return;
+    setDownloading(true);
+    setAnalyseErr(null);
+    try {
+      await api.downloadMedia(videoPath);
+    } catch (e) {
+      setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!item.path || deleting) return;
+    setDeleting(true);
+    setAnalyseErr(null);
+    try {
+      await api.mediaDelete(item.path);
+      props.onDeleted?.();
+      props.onClose();
+    } catch (e) {
+      setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
+      setDeleting(false);
+    }
+  };
 
   const total = frames.length || item.frame_count || 0;
-  const maxIdx = Math.max(0, frames.length - 1);
+  const trimmedCount = frames.length > 0 ? Math.max(1, playEnd - playStart + 1) : total;
+  const isTrimmed = savedTrim !== null || (frames.length > 1 && (playStart > 0 || playEnd < maxIdx));
+  const trimDirty =
+    (savedTrim === null && (playStart > 0 || playEnd < maxIdx)) ||
+    (savedTrim !== null && (savedTrim.start !== playStart || savedTrim.end !== playEnd));
+  const rangeLeftPct = maxIdx > 0 ? (playStart / maxIdx) * 100 : 0;
+  const rangeRightPct = maxIdx > 0 ? (playEnd / maxIdx) * 100 : 100;
   const styleLabel =
     styleUsed === "steady"
       ? "Steady"
@@ -300,7 +413,15 @@ export default function TimelapsePlayer(props: {
           <div className="tl-title-wrap">
             <h3>{props.title || item.file || "Timelapse"}</h3>
             <p className="muted small">
-              {[props.subtitle, styleLabel, total ? `${total} frame${total === 1 ? "" : "s"}` : "", total ? `${timelapseDuration(total, fps)} at ${fps} fps` : ""].filter(Boolean).join(" · ")}
+              {[
+                props.subtitle,
+                styleLabel,
+                total ? `${total} frame${total === 1 ? "" : "s"}` : "",
+                trimmedCount ? `${timelapseDuration(trimmedCount, fps)} at ${fps} fps` : "",
+                savedTrim ? `trimmed ${savedTrim.start + 1}–${savedTrim.end + 1}` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
           <button type="button" className="btn ghost small" onClick={props.onClose} aria-label="Close">×</button>
@@ -327,18 +448,89 @@ export default function TimelapsePlayer(props: {
                 type="range"
                 className="tl-scrub"
                 aria-label="Timelapse position"
-                min={0}
-                max={maxIdx}
-                value={Math.min(index, maxIdx)}
+                min={playStart}
+                max={playEnd}
+                value={Math.min(Math.max(index, playStart), playEnd)}
                 onChange={(e) => {
                   setPlaying(false);
                   setIndex(Number(e.target.value));
                 }}
               />
               <span className="tl-counter small muted">
-                {index + 1} / {frames.length}
+                {index + 1} / {frames.length} · {timelapseDuration(index - playStart, fps)}
               </span>
             </div>
+
+            {trimOpen && frames.length > 1 && (
+              <div className="tl-trim-block" style={{ marginTop: 4 }}>
+                <div className="tl-trim-labels small">
+                  <span>
+                    Trim: Frame {playStart + 1} ({timelapseDuration(playStart, fps)}) – Frame {playEnd + 1} ({timelapseDuration(playEnd + 1, fps)})
+                  </span>
+                  <span className="muted">
+                    {trimmedCount} frame{trimmedCount === 1 ? "" : "s"} · {timelapseDuration(trimmedCount, fps)}
+                  </span>
+                </div>
+                <div className="tl-trim-slider">
+                  <div className="tl-trim-track" aria-hidden="true">
+                    <div
+                      className="tl-trim-range"
+                      style={{ left: `${rangeLeftPct}%`, width: `${Math.max(0, rangeRightPct - rangeLeftPct)}%` }}
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    className="tl-trim-input tl-trim-start"
+                    aria-label="Trim start frame"
+                    min={0}
+                    max={maxIdx}
+                    value={playStart}
+                    onChange={(e) => {
+                      setPlaying(false);
+                      const next = Math.min(Number(e.target.value), playEnd);
+                      setTrimStart(next);
+                      setIndex(next);
+                      setTrimNote(null);
+                    }}
+                  />
+                  <input
+                    type="range"
+                    className="tl-trim-input tl-trim-end"
+                    aria-label="Trim end frame"
+                    min={0}
+                    max={maxIdx}
+                    value={playEnd}
+                    onChange={(e) => {
+                      setPlaying(false);
+                      const next = Math.max(Number(e.target.value), playStart);
+                      setTrimEnd(next);
+                      setIndex(next);
+                      setTrimNote(null);
+                    }}
+                  />
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
+                  <button
+                    type="button"
+                    className="btn small-btn primary"
+                    disabled={trimSaving || !trimDirty}
+                    onClick={saveTrim}
+                  >
+                    {trimSaving ? "Saving…" : "Save trim"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn small-btn"
+                    disabled={trimSaving || !isTrimmed}
+                    onClick={resetTrim}
+                  >
+                    Reset trim
+                  </button>
+                  <span className="small muted">Keeps all original frames; playback and export use this range.</span>
+                </div>
+                {trimNote && <div className="small muted">{trimNote}</div>}
+              </div>
+            )}
 
             <div className="tl-btn-row">
               <div className="tl-transport">
@@ -348,9 +540,9 @@ export default function TimelapsePlayer(props: {
                 <button
                   type="button"
                   className="btn primary small-btn tl-play"
-                  disabled={frames.length <= 1}
+                  disabled={frames.length <= 1 || playEnd <= playStart}
                   onClick={() => {
-                    if (!playing && index >= maxIdx) setIndex(0);
+                    if (!playing && (index < playStart || index >= playEnd)) setIndex(playStart);
                     setPlaying((p) => !p);
                   }}
                 >
@@ -381,7 +573,7 @@ export default function TimelapsePlayer(props: {
                       <option key={s} value={s}>{s} fps</option>
                     ))}
                   </select>
-                  {total > 0 && <span className="tl-speed-len">({formatApproxLength(total, fps)})</span>}
+                  {trimmedCount > 0 && <span className="tl-speed-len">({formatApproxLength(trimmedCount, fps)})</span>}
                 </label>
                 <label className="check small">
                   <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
@@ -400,6 +592,15 @@ export default function TimelapsePlayer(props: {
                     <input type="checkbox" checked={easeEnd} onChange={(e) => setEaseEnd(e.target.checked)} />
                     Ease into real time
                   </label>
+                )}
+                {frames.length > 1 && !wallLink && !bridgePrinter && (
+                  <button
+                    type="button"
+                    className={`btn small-btn${trimOpen || savedTrim ? " primary" : ""}`}
+                    onClick={() => setTrimOpen((o) => !o)}
+                  >
+                    {trimOpen ? "Done trimming" : savedTrim ? "Trim…" : "Trim"}
+                  </button>
                 )}
                 {!inHub && frames.length > 1 && (
                   <button
@@ -437,20 +638,44 @@ export default function TimelapsePlayer(props: {
                     {isMac ? "Show in Finder" : "Show in folder"}
                   </button>
                 )}
-                {inHub && videoPath && (
-                  <a
+                {canDownload && videoPath && (
+                  <button
+                    type="button"
                     className="btn small-btn"
-                    href={api.mediaVideoDownloadUrl(videoPath, true)}
-                    download
+                    disabled={downloading}
+                    onClick={handleDownload}
                   >
-                    Download video
-                  </a>
+                    {downloading ? "Saving…" : "Download"}
+                  </button>
+                )}
+                {canDelete && item.path && (
+                  <button
+                    type="button"
+                    className="btn small-btn danger"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete((v) => !v)}
+                  >
+                    Delete
+                  </button>
                 )}
                 <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
                   {isFullscreen ? "Exit full screen" : "Full screen"}
                 </button>
               </div>
             </div>
+            {confirmDelete && (
+              <div className="notice error small" role="alert" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 6 }}>
+                <span style={{ flex: 1 }}>
+                  Move this timelapse to Trash? This moves its frames folder, sidecar{videoPath ? ", and exported video" : ""} to Trash for 30 days and clears its link from the print log.
+                </span>
+                <button type="button" className="btn small-btn danger" disabled={deleting} onClick={handleDelete}>
+                  {deleting ? "Moving…" : "Move to Trash"}
+                </button>
+                <button type="button" className="btn small-btn" disabled={deleting} onClick={() => setConfirmDelete(false)}>
+                  Cancel
+                </button>
+              </div>
+            )}
             {!inHub && !encoderAvailable && encoderNote && (
               <div className="small muted">{encoderNote}</div>
             )}
@@ -470,6 +695,7 @@ export default function TimelapsePlayer(props: {
           title={props.title}
           initialFrames={frames}
           initialMeta={meta}
+          initialTrim={savedTrim ?? (playStart > 0 || playEnd < maxIdx ? { start: playStart, end: playEnd } : null)}
           initialVideo={videoPath}
           initialVideoSize={videoSize}
           initialEncoderAvailable={encoderAvailable}

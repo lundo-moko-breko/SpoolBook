@@ -24,8 +24,8 @@ import {
   type ReasonGroup,
   type Verdict,
 } from "../prints";
-import type { MediaItem, StoredRecord, WatchAlert } from "../types";
-import { api } from "../api";
+import type { Artifact, MediaItem, StoredRecord, WatchAlert } from "../types";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useLoreContext } from "../loreContext";
@@ -33,6 +33,8 @@ import { useWorkshop } from "../workshop";
 import { useWatch } from "../components/CameraWatch";
 import ZoomView from "../components/ZoomView";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
+import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
+import { THUMB_SIZES, collectArtifactStems, printMatchesArtifact } from "../partB.pure";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -68,13 +70,20 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [printer, setPrinter] = useState(props.focus ?? "");
+  const initialModelId = props.focus?.startsWith("model:") ? props.focus.slice("model:".length) : "";
+  const [printer, setPrinter] = useState(initialModelId ? "" : (props.focus ?? ""));
+  const [modelFilterId, setModelFilterId] = useState(initialModelId);
+  const [modelArtifact, setModelArtifact] = useState<Artifact | null>(null);
+  const [modelLinkedPrintIds, setModelLinkedPrintIds] = useState<Set<string>>(() => new Set());
+  const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.prints);
   const [room, setRoom] = useState("");
   const [status, setStatus] = useState<PrintStatus | "">("");
-  const [period, setPeriod] = useState("30");
+  const [period, setPeriod] = useState(initialModelId ? "" : "30");
   const [verdict, setVerdictFilter] = useState<Verdict | "none" | "">("");
   // Camera watch alerts, as a suggested verdict on the print they happened in.
   const watch = useWatch();
+  const canDownload = !wallLink && !bridgePrinter;
+  const canDelete = !inHub || (!wallLink && !bridgePrinter && !!watch?.settings.phone_media_delete);
   const watchSaw = (r: PrintRecord): WatchAlert | undefined => {
     if (r.verdict) return undefined;
     const st = watch?.printers.find((x) => x.id === r.companion)?.state;
@@ -89,23 +98,83 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [mediaByPrint, setMediaByPrint] = useState<Record<string, MediaItem[]>>({});
   const [picUrl, setPicUrl] = useState<Record<string, string>>({});
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
-  const [playingTl, setPlayingTl] = useState<{ item: MediaItem; title: string; subtitle: string } | null>(null);
+  const [playingTl, setPlayingTl] = useState<{ printId: string; item: MediaItem; title: string; subtitle: string } | null>(null);
   const askedPrints = useRef<Set<string>>(new Set());
   const askedPics = useRef<Set<string>>(new Set());
+
+  const removeMediaItem = (printId: string, path: string) => {
+    setMediaByPrint((prev) => {
+      const list = prev[printId];
+      if (!list) return prev;
+      return { ...prev, [printId]: list.filter((m) => m.path !== path) };
+    });
+  };
+
+  const clearModelFilter = () => {
+    setModelFilterId("");
+    setModelArtifact(null);
+    setModelLinkedPrintIds(new Set());
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("model");
+      window.history.replaceState({ page: "lore", loreTab: "prints", focus: undefined }, "", url.toString());
+    } catch {
+      /* ignore */
+    }
+  };
+
+  useEffect(() => {
+    if (!modelFilterId) {
+      setModelArtifact(null);
+      setModelLinkedPrintIds(new Set());
+      return;
+    }
+    let alive = true;
+    Promise.all([
+      api.vaultList().catch(() => [] as StoredRecord<Artifact>[]),
+      api.mediaForModel(modelFilterId).catch(() => [] as MediaItem[]),
+    ]).then(([list, media]) => {
+      if (!alive) return;
+      const found = list.find((r) => r.record.id === modelFilterId)?.record ?? null;
+      setModelArtifact(found);
+      const ids = new Set<string>();
+      for (const m of media) {
+        if (m.print_id) ids.add(m.print_id);
+      }
+      setModelLinkedPrintIds(ids);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [modelFilterId]);
+
+  const modelStems = useMemo(
+    () => (modelArtifact ? collectArtifactStems(modelArtifact) : new Set<string>()),
+    [modelArtifact],
+  );
 
   useEffect(() => {
     if (props.focus === undefined) return;
     const f = props.focus ?? "";
     if (!f) {
       setPrinter("");
+      setModelFilterId("");
+      return;
+    }
+    if (f.startsWith("model:")) {
+      setModelFilterId(f.slice("model:".length));
+      setPrinter("");
+      setPeriod("");
       return;
     }
     const byId = prints.find((p) => p.record.id === f);
     if (byId) {
       setPrinter("");
+      setModelFilterId("");
       setPeriod("");
       setOpen(byId.path);
     } else if (ws.companions.some((c) => c.record.id === f)) {
+      setModelFilterId("");
       setPrinter(f);
     }
   }, [props.focus, prints, ws.companions]);
@@ -165,6 +234,12 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const shown = useMemo(() => {
     const since = period ? dayOf(new Date(Date.now() - Number(period) * 86400000)) : "";
     return prints.filter(({ record: p }) => {
+      if (modelFilterId) {
+        const matched = modelArtifact
+          ? printMatchesArtifact(p, modelArtifact, modelLinkedPrintIds, modelStems)
+          : modelLinkedPrintIds.has(p.id);
+        if (!matched) return false;
+      }
       if (printer && p.companion !== printer) return false;
       if (room && roomOf(ws.places, companion(p.companion))?.id !== room) return false;
       if (status && p.status !== status) return false;
@@ -175,7 +250,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
       return true;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prints, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
+  }, [prints, modelFilterId, modelArtifact, modelLinkedPrintIds, modelStems, printer, room, status, period, verdict, cause, fixesOnly, ws.places, ws.companions]);
 
   // Load finished-print pictures lazily for the visible rows.
   useEffect(() => {
@@ -311,11 +386,32 @@ export default function PrintsPage(props: { focus?: string | null }) {
         <label className="check small" title="Prints whose model or slicer settings still need fixing">
           <input type="checkbox" checked={fixesOnly} onChange={(e) => setFixesOnly(e.target.checked)} /> Open fixes{openFixes ? ` (${openFixes})` : ""}
         </label>
+        <ThumbSizeSlider config={THUMB_SIZES.prints} value={thumbSize} onChange={setThumbSize} label="Picture size" />
         <button className="btn" disabled={busy || !watched.length} onClick={() => refresh(true)} title={watched.length ? "Read each monitored printer's recent jobs" : "Set up the Printer monitor for a printer first"}>
           {busy ? "Reading printers…" : "Get from printers"}
         </button>
       </div>
-      <div className="prints-page">
+      <div className="prints-page" style={{ "--prints-thumb": `${thumbSize}px` } as React.CSSProperties}>
+        {modelFilterId && (
+          <div className="prints-active-filters">
+            <span className="prints-model-chip">
+              Model: <b>{modelArtifact?.title ?? modelFilterId}</b>
+              <button
+                type="button"
+                className="prints-model-chip-x"
+                aria-label="Remove model filter"
+                onClick={clearModelFilter}
+              >
+                ×
+              </button>
+            </span>
+            {modelArtifact && (
+              <button type="button" className="linkish small" onClick={() => ws.go("vault", modelArtifact.id)}>
+                Open in Vault →
+              </button>
+            )}
+          </div>
+        )}
         {error && <div className="notice error">{error}</div>}
         {note && <div className="muted small">{note}</div>}
         <div className="prints-totals">
@@ -397,7 +493,41 @@ export default function PrintsPage(props: { focus?: string | null }) {
                     {isOpen && (
                       <tr className="prints-detail-row">
                         <td colSpan={7}>
-                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} onPlayTimelapse={(item) => setPlayingTl({ item, title: r.file, subtitle: [companion(r.companion)?.nickname ?? r.companion, showWhen(r.start)].filter(Boolean).join(" · ") })} onOpenMedia={(path) => ws.go("media", path)} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                          <PrintDetail
+                            p={p}
+                            groups={groups}
+                            media={pics}
+                            picUrl={picUrl}
+                            canDownload={canDownload}
+                            canDelete={canDelete}
+                            onZoom={(src, alt) => setZoom({ src, alt })}
+                            onPlayTimelapse={(item) =>
+                              setPlayingTl({
+                                printId: r.id,
+                                item,
+                                title: r.file,
+                                subtitle: [companion(r.companion)?.nickname ?? r.companion, showWhen(r.start)].filter(Boolean).join(" · "),
+                              })
+                            }
+                            onOpenMedia={(path) => ws.go("media", path)}
+                            onDownload={(path) => {
+                              setError(null);
+                              api.downloadMedia(path).catch((e) => setError(String(e).replace(/^Error:\s*/, "")));
+                            }}
+                            onDeleteMedia={async (path) => {
+                              setError(null);
+                              try {
+                                await api.mediaDelete(path);
+                                removeMediaItem(r.id, path);
+                              } catch (e) {
+                                setError(String(e).replace(/^Error:\s*/, ""));
+                              }
+                            }}
+                            toggle={(k) => toggleReason(p, k)}
+                            change={(patch) => change(p, patch)}
+                            judge={judge}
+                            onEditReasons={() => setEditingReasons(true)}
+                          />
                         </td>
                       </tr>
                     )}
@@ -425,7 +555,17 @@ export default function PrintsPage(props: { focus?: string | null }) {
         </div>
       </div>
       {zoom && <ZoomView src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
-      {playingTl && <TimelapsePlayer item={playingTl.item} title={playingTl.title} subtitle={playingTl.subtitle} onClose={() => setPlayingTl(null)} />}
+      {playingTl && (
+        <TimelapsePlayer
+          item={playingTl.item}
+          title={playingTl.title}
+          subtitle={playingTl.subtitle}
+          onDeleted={() => {
+            if (playingTl.item.path) removeMediaItem(playingTl.printId, playingTl.item.path);
+          }}
+          onClose={() => setPlayingTl(null)}
+        />
+      )}
     </>
   );
 }
@@ -452,9 +592,13 @@ function PrintDetail(props: {
   groups: ReasonGroup[];
   media: MediaItem[];
   picUrl: Record<string, string>;
+  canDownload: boolean;
+  canDelete: boolean;
   onZoom: (src: string, alt: string) => void;
   onPlayTimelapse: (item: MediaItem) => void;
   onOpenMedia: (path: string) => void;
+  onDownload: (path: string) => void;
+  onDeleteMedia: (path: string) => Promise<void>;
   toggle: (key: string) => void;
   change: (patch: Parameters<typeof updatePrint>[1]) => void;
   judge: (p: PrintRec, v: Verdict) => void;
@@ -462,6 +606,8 @@ function PrintDetail(props: {
 }) {
   const r = props.p.record;
   const [note, setNote] = useState(r.note ?? "");
+  const [confirmPath, setConfirmPath] = useState<string | null>(null);
+  const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
   const readyPics = props.media
     .filter((m) => m.kind !== "timelapse")
@@ -483,13 +629,55 @@ function PrintDetail(props: {
               >
                 <img src={url} alt={`${r.file} — finished print`} />
               </button>
-              <button
-                type="button"
-                className="linkish small"
-                onClick={() => props.onOpenMedia(item.path)}
-              >
-                Open in Media
-              </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="linkish small"
+                  onClick={() => props.onOpenMedia(item.path)}
+                >
+                  Open in Media
+                </button>
+                {props.canDownload && (
+                  <button
+                    type="button"
+                    className="linkish small"
+                    onClick={() => props.onDownload(item.path)}
+                  >
+                    Download
+                  </button>
+                )}
+                {props.canDelete && (
+                  <button
+                    type="button"
+                    className="linkish small warn-text"
+                    onClick={() => setConfirmPath(confirmPath === item.path ? null : item.path)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+              {confirmPath === item.path && (
+                <div className="notice error small" role="alert" style={{ marginTop: 4 }}>
+                  Move this picture to Trash (30 days) and clear its link from this print?{" "}
+                  <button
+                    type="button"
+                    className="btn small-btn danger"
+                    disabled={deletingPath === item.path}
+                    onClick={async () => {
+                      setDeletingPath(item.path);
+                      try {
+                        await props.onDeleteMedia(item.path);
+                        setConfirmPath(null);
+                      } finally {
+                        setDeletingPath(null);
+                      }
+                    }}
+                  >
+                    {deletingPath === item.path ? "Moving…" : "Move to Trash"}
+                  </button>{" "}
+                  <button type="button" className="btn small-btn" onClick={() => setConfirmPath(null)}>Cancel</button>
+                </div>
+              )}
             </div>
           ))}
           {timelapses.map((item) => {
@@ -505,16 +693,27 @@ function PrintDetail(props: {
                 >
                   {url ? <img src={url} alt={`${r.file} — timelapse`} /> : <div className="media-thumb-ph" />}
                   <span className="tl-badge">
-                    ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
+                    ▶ <span className="tl-badge-frames">{item.frame_count ?? 0} frames · </span>{timelapseDuration(item.frame_count, 15)}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  className="linkish small"
-                  onClick={() => props.onOpenMedia(item.path!)}
-                >
-                  Open in Media
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className="linkish small"
+                    onClick={() => props.onOpenMedia(item.path!)}
+                  >
+                    Open in Media
+                  </button>
+                  {props.canDownload && item.video && (
+                    <button
+                      type="button"
+                      className="linkish small"
+                      onClick={() => props.onDownload(item.video!)}
+                    >
+                      Download
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}
