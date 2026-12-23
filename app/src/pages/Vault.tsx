@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, inHub, wallLink } from "../api";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
@@ -23,6 +23,42 @@ import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
 import { onSiteDownload, takeSiteDownload } from "../siteDownloads";
 import { useLoreContext } from "../loreContext";
+import VaultTree from "../components/VaultTree";
+import { VaultMoveConfirm, VaultMovePicker } from "../components/VaultMove";
+import { useModelDrag } from "../useModelDrag";
+import {
+  DEFAULT_VAULT_LIST_SORT,
+  loadModelTreeOpen,
+  loadVaultViewMode,
+  ownershipDisplay,
+  partsCountOf,
+  saveModelTreeOpen,
+  saveVaultViewMode,
+  sortVaultList,
+  toggleVaultListSort,
+  type VaultListSort,
+  type VaultListSortKey,
+  type VaultViewMode,
+} from "../vaultList.pure";
+import {
+  branchPathLabel,
+  buildVaultTree,
+  collectBranchKeys,
+  fieldsForBranch,
+  loadVaultTreeState,
+  locationFieldsOf,
+  modelsUnder,
+  RECENT_LIMIT,
+  recentlyAddedIds,
+  sameLocation,
+  serializeVaultTreeState,
+  treeTrail,
+  VAULT_MOVE_SKIP_CONFIRM_KEY,
+  VAULT_TREE_STORAGE_KEY,
+  type BranchFields,
+  type VaultTreeShortcut,
+} from "../vaultTree.pure";
+import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -62,11 +98,48 @@ export default function VaultPage(props: { focus?: string | null }) {
   const ws = useWorkshop();
   const [store, setStore] = useState<VaultStore | null>(null);
   const [list, setList] = useState<StoredRecord<Artifact>[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [tag, setTag] = useState("");
+  const [genre, setGenre] = useState("");
+  const [scale, setScale] = useState("");
+  const [kind, setKind] = useState("");
+  const [universe, setUniverse] = useState("");
   const [openId, setOpenId] = useState<string | null>(props.focus ?? null);
+  const [treeState, setTreeState] = useState(() => {
+    try {
+      return loadVaultTreeState(window.localStorage.getItem(VAULT_TREE_STORAGE_KEY));
+    } catch {
+      return loadVaultTreeState(null);
+    }
+  });
+  const [modelTreeOpen, setModelTreeOpen] = useState<boolean>(() =>
+    loadModelTreeOpen(typeof window !== "undefined" ? window.localStorage : null),
+  );
+  const [viewMode, setViewMode] = useState<VaultViewMode>(() =>
+    loadVaultViewMode(typeof window !== "undefined" ? window.localStorage : null),
+  );
+  const [listSort, setListSort] = useState<VaultListSort>(DEFAULT_VAULT_LIST_SORT);
+  const [mobileTreeOpen, setMobileTreeOpen] = useState(false);
+  const [movePickerModelId, setMovePickerModelId] = useState<string | null>(null);
+  const [pendingMove, setPendingMove] = useState<{
+    model: Artifact;
+    branchKey: string;
+    targetPath: string;
+    fields: BranchFields;
+  } | null>(null);
+  const [moving, setMoving] = useState(false);
+  const [moveError, setMoveError] = useState<string | null>(null);
+  const [undoToast, setUndoToast] = useState<{
+    modelId: string;
+    title: string;
+    targetPath: string;
+    prev: Required<BranchFields>;
+    undoing?: boolean;
+  } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
   const closeModel = useCallback(() => setOpenId(null), []);
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
@@ -87,12 +160,22 @@ export default function VaultPage(props: { focus?: string | null }) {
     return onSiteDownload(pick);
   }, []);
   const desktop = !inHub;
+  const canMove = !wallLink && !bridgePrinter;
+
+  const clearUndoTimer = useCallback(() => {
+    if (undoTimerRef.current !== null) {
+      window.clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => () => clearUndoTimer(), [clearUndoTimer]);
 
   const load = useCallback(async () => {
     try {
       const [s, l] = await Promise.all([api.vaultStore(), api.vaultList()]);
       setStore(s);
       setList(l.sort((a, b) => a.record.title.localeCompare(b.record.title)));
+      setLoaded(true);
       setError(null);
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -132,78 +215,411 @@ export default function VaultPage(props: { focus?: string | null }) {
   }, []);
 
   const cats = store?.categories ?? [];
+  const models = useMemo(() => list.map((r) => r.record), [list]);
   const tags = useMemo(() => [...new Set(list.flatMap((r) => r.record.tags ?? []))].filter((t) => t !== REVIEW_TAG).sort(), [list]);
   const toReview = useMemo(() => list.filter((r) => (r.record.tags ?? []).includes(REVIEW_TAG)).length, [list]);
+  const treeNodes = useMemo(() => {
+    const catName = (folder: string) => cats.find((c) => c.folder === folder)?.name ?? folder;
+    const subName = (catFolder: string, subFolder: string) =>
+      cats.find((c) => c.folder === catFolder)?.subs.find((s) => s.folder === subFolder)?.name ?? subFolder;
+    return buildVaultTree(models, catName, subName);
+  }, [models, cats]);
+  const validBranchKeys = useMemo(() => collectBranchKeys(treeNodes), [treeNodes]);
+  const expandedSet = useMemo(() => new Set(treeState.expanded), [treeState.expanded]);
+
+  // Persist per-device tree and view state.
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VAULT_TREE_STORAGE_KEY, serializeVaultTreeState(treeState));
+    } catch {
+      // Ignore storage errors (private mode / quota).
+    }
+  }, [treeState]);
+  useEffect(() => {
+    saveModelTreeOpen(modelTreeOpen, typeof window !== "undefined" ? window.localStorage : null);
+  }, [modelTreeOpen]);
+  useEffect(() => {
+    saveVaultViewMode(viewMode, typeof window !== "undefined" ? window.localStorage : null);
+  }, [viewMode]);
+
+  // Silently drop any remembered branch or review shortcut that no longer exists.
+  useEffect(() => {
+    if (!loaded) return;
+    const staleSelected = treeState.selected !== null && !validBranchKeys.has(treeState.selected);
+    const staleReview = !treeState.selected && treeState.shortcut === "review" && toReview === 0;
+    const nextExpanded = treeState.expanded.filter((k) => validBranchKeys.has(k));
+    const expandedChanged = nextExpanded.length !== treeState.expanded.length;
+    if (!staleSelected && !staleReview && !expandedChanged) return;
+    setTreeState((prev) => ({
+      ...prev,
+      selected: staleSelected ? null : prev.selected,
+      shortcut: staleReview ? "all" : prev.shortcut,
+      expanded: expandedChanged ? nextExpanded : prev.expanded,
+    }));
+  }, [loaded, validBranchKeys, toReview, treeState.selected, treeState.shortcut, treeState.expanded]);
+
+  const activeBranch = treeState.selected && validBranchKeys.has(treeState.selected) ? treeState.selected : null;
+  const activeShortcut: VaultTreeShortcut = activeBranch
+    ? "all"
+    : treeState.shortcut === "review" && toReview === 0
+      ? "all"
+      : treeState.shortcut;
+  const branchIds = useMemo(() => (activeBranch ? modelsUnder(treeNodes, activeBranch) : null), [treeNodes, activeBranch]);
+  const recentIds = useMemo(() => (activeShortcut === "recent" ? recentlyAddedIds(models, RECENT_LIMIT) : null), [models, activeShortcut]);
+  const breadcrumb = useMemo(() => (activeBranch ? treeTrail(treeNodes, activeBranch) : []), [treeNodes, activeBranch]);
+
+  const toggleExpand = useCallback((key: string) => {
+    setTreeState((prev) => {
+      const has = prev.expanded.includes(key);
+      return {
+        ...prev,
+        expanded: has ? prev.expanded.filter((k) => k !== key) : [...prev.expanded, key],
+      };
+    });
+  }, []);
+  const expandBranch = useCallback((key: string) => {
+    setTreeState((prev) => (prev.expanded.includes(key) ? prev : { ...prev, expanded: [...prev.expanded, key] }));
+  }, []);
+  const selectBranch = useCallback((key: string) => {
+    setTreeState((prev) => ({ ...prev, selected: key, shortcut: "all" }));
+    setOpenId(null);
+  }, []);
+  const selectShortcut = useCallback((shortcut: VaultTreeShortcut) => {
+    setTreeState((prev) => ({ ...prev, selected: null, shortcut }));
+    setOpenId(null);
+  }, []);
+  const clearTreeFilter = useCallback(() => {
+    setTreeState((prev) => ({ ...prev, selected: null, shortcut: "all" }));
+  }, []);
+
+  const vaultValues = useMemo<VaultDetailValues>(() => ({
+    genres: distinctValues(list.map((r) => r.record.genre)),
+    universes: distinctValues(list.map((r) => r.record.universe)),
+    scales: distinctValues(list.map((r) => r.record.scale)),
+    kinds: distinctValues(list.map((r) => r.record.kind)),
+  }), [list]);
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return list.filter(({ record: a }) => {
+    const filtered = list.filter(({ record: a }) => {
+      if (branchIds && !branchIds.has(a.id)) return false;
+      if (activeShortcut === "review" && !(a.tags ?? []).includes(REVIEW_TAG)) return false;
+      if (recentIds && !recentIds.has(a.id)) return false;
       if (cat && a.category !== cat) return false;
       if (tag && !(a.tags ?? []).includes(tag)) return false;
-      const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
+      if (genre && a.genre !== genre) return false;
+      if (scale && a.scale !== scale) return false;
+      if (kind && a.kind !== kind) return false;
+      if (universe && a.universe !== universe) return false;
+      const hay = [a.title, a.description, a.source.designer, a.category, a.subcategory, a.genre, a.universe, a.scale, a.kind, ...(a.tags ?? []), ...(a.parts ?? []).map((p) => p.name)].join(" ").toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [list, q, cat, tag]);
+    if (activeShortcut === "recent") {
+      return [...filtered].sort((a, b) => (b.record.created_at ?? "").localeCompare(a.record.created_at ?? ""));
+    }
+    return filtered;
+  }, [list, q, cat, tag, genre, scale, kind, universe, branchIds, activeShortcut, recentIds]);
+  const shownList = useMemo(
+    () => sortVaultList(shown, listSort, (a) => placeOf(a, cats)),
+    [shown, listSort, cats],
+  );
   const open = list.find((r) => r.record.id === openId);
   useBack(open ? closeModel : null);
 
-  const onSaved = (r: StoredRecord<Artifact>) => {
+  const onSaved = useCallback((r: StoredRecord<Artifact>) => {
     setList((l) => [...l.filter((x) => x.record.id !== r.record.id), r].sort((a, b) => a.record.title.localeCompare(b.record.title)));
-  };
+  }, []);
 
-  if (open && store) {
+  const executeMove = useCallback(
+    async (model: Artifact, targetPath: string, fields: BranchFields) => {
+      const prev = locationFieldsOf(model);
+      setMoving(true);
+      setMoveError(null);
+      clearUndoTimer();
+      setUndoToast(null);
+      try {
+        const updated = await api.vaultUpdate(model.id, fields);
+        onSaved(updated);
+        setPendingMove(null);
+        setUndoToast({ modelId: model.id, title: model.title, targetPath, prev });
+        undoTimerRef.current = window.setTimeout(() => {
+          undoTimerRef.current = null;
+          setUndoToast(null);
+        }, 10000);
+      } catch (e) {
+        setMoveError(errText(e));
+        setPendingMove(null);
+      } finally {
+        setMoving(false);
+        load();
+      }
+    },
+    [clearUndoTimer, load, onSaved],
+  );
+
+  const requestMoveToBranch = useCallback(
+    (modelId: string, branchKey: string) => {
+      if (!canMove) return;
+      const model = models.find((m) => m.id === modelId);
+      if (!model) return;
+      const fields = fieldsForBranch(treeNodes, branchKey);
+      if (!fields || sameLocation(model, fields)) return;
+      const targetPath = branchPathLabel(treeNodes, branchKey);
+      setMovePickerModelId(null);
+      setMoveError(null);
+      let skip = false;
+      try {
+        skip = window.localStorage.getItem(VAULT_MOVE_SKIP_CONFIRM_KEY) === "1";
+      } catch {
+        skip = false;
+      }
+      if (skip) {
+        void executeMove(model, targetPath, fields);
+      } else {
+        setPendingMove({ model, branchKey, targetPath, fields });
+      }
+    },
+    [canMove, executeMove, models, treeNodes],
+  );
+
+  const { dragging, dropTargetKey, dragProps } = useModelDrag({
+    enabled: canMove,
+    onDrop: requestMoveToBranch,
+    onExpandBranch: expandBranch,
+  });
+
+  const confirmPendingMove = useCallback(
+    (skipFuture: boolean) => {
+      if (!pendingMove) return;
+      if (skipFuture) {
+        try {
+          window.localStorage.setItem(VAULT_MOVE_SKIP_CONFIRM_KEY, "1");
+        } catch {
+          // Ignore storage errors (private mode / quota).
+        }
+      }
+      void executeMove(pendingMove.model, pendingMove.targetPath, pendingMove.fields);
+    },
+    [executeMove, pendingMove],
+  );
+
+  const runUndo = useCallback(async () => {
+    if (!undoToast || undoToast.undoing) return;
+    clearUndoTimer();
+    const snap = undoToast;
+    setUndoToast({ ...snap, undoing: true });
+    setMoveError(null);
+    try {
+      const updated = await api.vaultUpdate(snap.modelId, snap.prev);
+      onSaved(updated);
+      setUndoToast(null);
+    } catch (e) {
+      setUndoToast(null);
+      setMoveError(errText(e));
+    } finally {
+      load();
+    }
+  }, [clearUndoTimer, load, onSaved, undoToast]);
+
+  const movePickerModel = movePickerModelId ? models.find((m) => m.id === movePickerModelId) ?? null : null;
+
+  const moveOverlays = (
+    <>
+      {movePickerModel && (
+        <VaultMovePicker
+          model={movePickerModel}
+          nodes={treeNodes}
+          onPick={(branchKey) => requestMoveToBranch(movePickerModel.id, branchKey)}
+          onClose={() => setMovePickerModelId(null)}
+        />
+      )}
+      {pendingMove && (
+        <VaultMoveConfirm
+          model={pendingMove.model}
+          targetPath={pendingMove.targetPath}
+          busy={moving}
+          error={moveError}
+          onConfirm={confirmPendingMove}
+          onCancel={() => setPendingMove(null)}
+        />
+      )}
+      {undoToast && (
+        <div className="notice-toast vault-move-toast" role="status" aria-live="polite">
+          <span className="vault-move-toast-msg">
+            Moved “{undoToast.title}” to {undoToast.targetPath}
+          </span>
+          <span className="vault-move-toast-acts">
+            <button type="button" className="btn small-btn" disabled={undoToast.undoing} onClick={runUndo}>
+              {undoToast.undoing ? "Undoing…" : "Undo"}
+            </button>
+            <button
+              type="button"
+              className="vault-tree-crumb-clear"
+              aria-label="Dismiss"
+              onClick={() => {
+                clearUndoTimer();
+                setUndoToast(null);
+              }}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      )}
+      {dragging && (
+        <div
+          className="vault-drag-chip"
+          style={{ left: `${dragging.x + 14}px`, top: `${dragging.y + 14}px` }}
+          aria-hidden="true"
+        >
+          {dragging.label}
+        </div>
+      )}
+    </>
+  );
+
+  const isModelOpen = Boolean(open && store);
+  const sortBtn = (key: VaultListSortKey, label: string, colClass: string) => {
+    const active = listSort.key === key;
     return (
-      <ArtifactView
-        key={open.record.id}
-        rec={open}
-        store={store}
-        onBack={() => setOpenId(null)}
-        onSaved={onSaved}
-        onRemoved={() => {
-          setOpenId(null);
-          load();
-        }}
-      />
+      <th className={colClass} aria-sort={active ? (listSort.dir === "asc" ? "ascending" : "descending") : "none"}>
+        <button
+          type="button"
+          className={`vault-list-sort${active ? " active" : ""}`}
+          onClick={() => setListSort((cur) => toggleVaultListSort(cur, key))}
+        >
+          <span>{label}</span>
+          {active && <span className="vault-list-sort-arrow" aria-hidden="true">{listSort.dir === "asc" ? "▲" : "▼"}</span>}
+        </button>
+      </th>
     );
-  }
+  };
 
   return (
     <>
-      <div className="page-head">
-        <h1>Vault</h1>
-        <input className="search" type="search" placeholder="Search models, parts, tags" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Vault" />
-        {cats.length > 0 && (
-          <select className="area-filter" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>
-            <option value="">All categories</option>
-            {cats.map((c) => (
-              <option key={c.folder} value={c.folder}>{c.name}</option>
-            ))}
-          </select>
-        )}
-        {desktop && (
-          <button className="btn primary" disabled={!ws.status?.library || !store?.ready} onClick={() => setAdding(true)}>
-            + Add model
+      {!isModelOpen && (
+        <div className="page-head">
+          <h1>Vault</h1>
+          <button
+            type="button"
+            className={`btn vault-tree-toggle-desk${treeState.open ? " active" : ""}`}
+            aria-pressed={treeState.open}
+            onClick={() => setTreeState((prev) => ({ ...prev, open: !prev.open }))}
+            title={treeState.open ? "Hide folders panel" : "Show folders panel"}
+          >
+            Folders
           </button>
-        )}
-        <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
-          Watchers
-        </button>
-        <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
-          Preview G-code…
-          <input
-            type="file"
-            accept=".gcode,.gco,.3mf,.gcode.3mf"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
-            }}
-          />
-        </label>
-      </div>
-      {localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
-      <div className="grid-wrap vault-wrap">
-        {error && <div className="notice error">{error}</div>}
+          <button
+            type="button"
+            className="btn vault-tree-toggle-mob"
+            aria-expanded={mobileTreeOpen}
+            onClick={() => setMobileTreeOpen(true)}
+          >
+            Folders
+          </button>
+          <div className="vault-view-toggle" role="group" aria-label="Vault view">
+            <button
+              type="button"
+              className={`btn${viewMode === "grid" ? " active" : ""}`}
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setViewMode("grid")}
+            >
+              Grid
+            </button>
+            <button
+              type="button"
+              className={`btn${viewMode === "list" ? " active" : ""}`}
+              aria-pressed={viewMode === "list"}
+              onClick={() => setViewMode("list")}
+            >
+              List
+            </button>
+          </div>
+          <input className="search" type="search" placeholder="Search models, parts, tags" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Vault" />
+          {cats.length > 0 && (
+            <select className="area-filter" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>
+              <option value="">All categories</option>
+              {cats.map((c) => (
+                <option key={c.folder} value={c.folder}>{c.name}</option>
+              ))}
+            </select>
+          )}
+          {desktop && (
+            <button className="btn primary" disabled={!ws.status?.library || !store?.ready} onClick={() => setAdding(true)}>
+              + Add model
+            </button>
+          )}
+          <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
+            Watchers
+          </button>
+          <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
+            Preview G-code…
+            <input
+              type="file"
+              accept=".gcode,.gco,.3mf,.gcode.3mf"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
+              }}
+            />
+          </label>
+        </div>
+      )}
+      {!isModelOpen && localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
+      <div className="vault-layout">
+        <VaultTree
+          nodes={treeNodes}
+          totalCount={list.length}
+          reviewCount={toReview}
+          recentCount={Math.min(RECENT_LIMIT, list.length)}
+          expanded={expandedSet}
+          selected={activeBranch}
+          activeModelId={open?.record.id ?? null}
+          shortcut={activeShortcut}
+          desktopOpen={isModelOpen ? modelTreeOpen : treeState.open}
+          mobileOpen={mobileTreeOpen}
+          canMove={canMove}
+          dropTargetKey={dropTargetKey}
+          dragProps={canMove ? dragProps : undefined}
+          onToggleExpand={toggleExpand}
+          onSelectBranch={selectBranch}
+          onSelectShortcut={selectShortcut}
+          onOpenModel={(id) => setOpenId(id)}
+          onMoveModel={(id) => setMovePickerModelId(id)}
+          onCloseMobile={() => setMobileTreeOpen(false)}
+        />
+        {open && store ? (
+          <div className="vault-model-main">
+            <ArtifactView
+              key={open.record.id}
+              rec={open}
+              store={store}
+              vaultValues={vaultValues}
+              moveError={moveError}
+              onClearMoveError={() => setMoveError(null)}
+              onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
+              treeOpen={modelTreeOpen}
+              onToggleTree={() => setModelTreeOpen((v) => !v)}
+              mobileTreeOpen={mobileTreeOpen}
+              onOpenMobileTree={() => setMobileTreeOpen(true)}
+              onBack={() => setOpenId(null)}
+              onSaved={onSaved}
+              onRemoved={() => {
+                setOpenId(null);
+                load();
+              }}
+            />
+          </div>
+        ) : (
+        <div className="grid-wrap vault-wrap vault-main">
+          {error && <div className="notice error">{error}</div>}
+          {moveError && (
+            <div className="notice error vault-move-error">
+              <span>{moveError}</span>
+              <button type="button" className="btn small-btn" onClick={() => setMoveError(null)}>Dismiss</button>
+            </div>
+          )}
         {store && !store.ready && (
           <div className="notice">
             {store.problem}{" "}
@@ -238,6 +654,34 @@ export default function VaultPage(props: { focus?: string | null }) {
             {desktop && <div className="muted small">Or drop a file or folder on this window.</div>}
           </div>
         )}
+        {(vaultValues.genres.length > 0 || vaultValues.scales.length > 0 || vaultValues.kinds.length > 0 || vaultValues.universes.length > 0) && (
+          <div className="vault-filters">
+            {vaultValues.genres.length > 0 && (
+              <select className="area-filter" aria-label="Genre" value={genre} onChange={(e) => setGenre(e.target.value)}>
+                <option value="">All genres</option>
+                {vaultValues.genres.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.scales.length > 0 && (
+              <select className="area-filter" aria-label="Scale" value={scale} onChange={(e) => setScale(e.target.value)}>
+                <option value="">All scales</option>
+                {vaultValues.scales.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.kinds.length > 0 && (
+              <select className="area-filter" aria-label="Type" value={kind} onChange={(e) => setKind(e.target.value)}>
+                <option value="">All types</option>
+                {vaultValues.kinds.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+            {vaultValues.universes.length > 0 && (
+              <select className="area-filter" aria-label="Universe" value={universe} onChange={(e) => setUniverse(e.target.value)}>
+                <option value="">All universes</option>
+                {vaultValues.universes.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+          </div>
+        )}
         {(tags.length > 0 || toReview > 0) && (
           <div className="chips vault-tags" role="group" aria-label="Tags">
             {toReview > 0 && (
@@ -252,33 +696,134 @@ export default function VaultPage(props: { focus?: string | null }) {
             ))}
           </div>
         )}
-        {list.length > 0 && shown.length === 0 && (
-          <div className="muted small">
-            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); }}>Show all</button>
+        {(breadcrumb.length > 0 || activeShortcut !== "all") && (
+          <div className="vault-tree-crumb" aria-label="Active folder filter">
+            {breadcrumb.length > 0 ? (
+              <span className="vault-tree-crumb-path">
+                {breadcrumb.map((node, i) => (
+                  <span key={node.key} className="vault-tree-crumb-seg">
+                    {i > 0 && <span className="vault-tree-crumb-sep" aria-hidden="true">›</span>}
+                    {i < breadcrumb.length - 1 ? (
+                      <button type="button" className="linkish" onClick={() => selectBranch(node.key)}>
+                        {node.label}
+                      </button>
+                    ) : (
+                      <span className="vault-tree-crumb-cur">{node.label}</span>
+                    )}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className="vault-tree-crumb-cur">
+                {activeShortcut === "review" ? "Incoming review" : "Recently added"}
+              </span>
+            )}
+            <button
+              type="button"
+              className="vault-tree-crumb-clear"
+              onClick={clearTreeFilter}
+              aria-label="Clear folder filter"
+              title="Clear folder filter"
+            >
+              ×
+            </button>
           </div>
         )}
-        <div className="vault-grid">
-          {shown.map(({ record: a }) => (
-            <button key={a.id} className="vault-card" onClick={() => setOpenId(a.id)}>
-              <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
-              <span className="vault-card-text">
-                <span className="vault-title">{a.title}</span>
-                <span className="small muted">{placeOf(a, cats)}</span>
-                <span className="chips">
-                  {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
-                  {kindTags(a).map((t) => (
-                    <span key={t} className="tag">{t}</span>
-                  ))}
+        {list.length > 0 && shown.length === 0 && (
+          <div className="muted small">
+            Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); setGenre(""); setScale(""); setKind(""); setUniverse(""); clearTreeFilter(); }}>Show all</button>
+          </div>
+        )}
+        {viewMode === "list" ? (
+          shownList.length > 0 && (
+            <div className="vault-list-wrap">
+              <table className="vault-list">
+                <thead>
+                  <tr>
+                    <th className="vault-col-thumb" aria-label="Thumbnail" />
+                    {sortBtn("title", "Title", "vault-col-title")}
+                    {sortBtn("category", "Category", "vault-col-category")}
+                    {sortBtn("designer", "Designer", "vault-col-designer")}
+                    {sortBtn("genre", "Genre", "vault-col-genre")}
+                    {sortBtn("scale", "Scale", "vault-col-scale")}
+                    {sortBtn("kind", "Kind", "vault-col-kind")}
+                    {sortBtn("parts", "Parts", "vault-col-parts")}
+                    {sortBtn("added", "Added", "vault-col-added")}
+                    {sortBtn("ownership", "Ownership", "vault-col-ownership")}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shownList.map(({ record: a }) => {
+                    const parts = partsCountOf(a);
+                    return (
+                      <tr
+                        key={a.id}
+                        className="vault-list-row"
+                        tabIndex={0}
+                        onClick={() => setOpenId(a.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setOpenId(a.id);
+                          }
+                        }}
+                        {...dragProps(a.id, a.title)}
+                      >
+                        <td className="vault-col-thumb">
+                          <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
+                        </td>
+                        <td className="vault-col-title">
+                          <span className="vault-list-title">{a.title}</span>
+                          {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review vault-list-review">Review</span>}
+                        </td>
+                        <td className="vault-col-category">{placeOf(a, cats)}</td>
+                        <td className="vault-col-designer">{a.source?.designer || ""}</td>
+                        <td className="vault-col-genre">{a.genre || ""}</td>
+                        <td className="vault-col-scale">{a.scale || ""}</td>
+                        <td className="vault-col-kind">{a.kind || ""}</td>
+                        <td className="vault-col-parts">{parts > 0 ? parts : ""}</td>
+                        <td className="vault-col-added">{a.created_at ? showWhen(a.created_at) : ""}</td>
+                        <td className="vault-col-ownership">{ownershipDisplay(a)}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : (
+          <div className="vault-grid">
+            {shown.map(({ record: a }) => (
+              <button
+                key={a.id}
+                className="vault-card"
+                onClick={() => setOpenId(a.id)}
+                {...dragProps(a.id, a.title)}
+              >
+                <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
+                <span className="vault-card-text">
+                  <span className="vault-title">{a.title}</span>
+                  <span className="small muted">{placeOf(a, cats)}</span>
+                  <span className="chips">
+                    {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
+                    {kindTags(a).map((t) => (
+                      <span key={t} className="tag">{t}</span>
+                    ))}
+                  </span>
                 </span>
-              </span>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
+        )}
         </div>
+        )}
       </div>
-      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />}
+      {moveOverlays}
+      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel
           store={store}
+          vaultValues={vaultValues}
           start={typeof adding === "string" ? adding : null}
           startUrl={fromPage}
           onClose={() => {
@@ -386,9 +931,61 @@ export function CategoryPick(props: { cats: VaultCategory[]; category: string; s
 
 const tagList = (s: string) => s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
 
+interface VaultDetailValues {
+  genres: string[];
+  universes: string[];
+  scales: string[];
+  kinds: string[];
+}
+
+function DetailsFields(props: {
+  idPrefix: string;
+  vaultValues: VaultDetailValues;
+  genre: string;
+  universe: string;
+  scale: string;
+  kind: string;
+  onGenre: (v: string) => void;
+  onUniverse: (v: string) => void;
+  onScale: (v: string) => void;
+  onKind: (v: string) => void;
+}) {
+  const genreOpts = useMemo(() => suggestValues(props.vaultValues.genres, GENRE_DEFAULTS), [props.vaultValues.genres]);
+  const universeOpts = useMemo(() => distinctValues(props.vaultValues.universes), [props.vaultValues.universes]);
+  const scaleOpts = useMemo(() => suggestValues(props.vaultValues.scales, SCALE_DEFAULTS), [props.vaultValues.scales]);
+  const kindOpts = useMemo(() => suggestValues(props.vaultValues.kinds, KIND_DEFAULTS), [props.vaultValues.kinds]);
+  return (
+    <div className="field wide">
+      <span>Details</span>
+      <div className="vault-details-row">
+        <label className="field">
+          <span>Genre</span>
+          <input list={`${props.idPrefix}-genre`} value={props.genre} onChange={(e) => props.onGenre(e.target.value)} placeholder="Sci-fi, Fantasy…" />
+          <datalist id={`${props.idPrefix}-genre`}>{genreOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Universe</span>
+          <input list={`${props.idPrefix}-universe`} value={props.universe} onChange={(e) => props.onUniverse(e.target.value)} placeholder="Star Wars, D&D…" />
+          <datalist id={`${props.idPrefix}-universe`}>{universeOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Scale</span>
+          <input list={`${props.idPrefix}-scale`} value={props.scale} onChange={(e) => props.onScale(e.target.value)} placeholder="28 mm, 1:48…" />
+          <datalist id={`${props.idPrefix}-scale`}>{scaleOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+        <label className="field">
+          <span>Type</span>
+          <input list={`${props.idPrefix}-kind`} value={props.kind} onChange={(e) => props.onKind(e.target.value)} placeholder="Game piece, Kit…" />
+          <datalist id={`${props.idPrefix}-kind`}>{kindOpts.map((v) => <option key={v} value={v} />)}</datalist>
+        </label>
+      </div>
+    </div>
+  );
+}
+
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -397,6 +994,10 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("other");
   const [sub, setSub] = useState("");
+  const [genre, setGenre] = useState("");
+  const [universe, setUniverse] = useState("");
+  const [scale, setScale] = useState("");
+  const [kind, setKind] = useState("");
   const [tags, setTags] = useState("");
   const [designer, setDesigner] = useState("");
   const [license, setLicense] = useState("");
@@ -445,7 +1046,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
     setBusy(link ? "Linking…" : "Copying into the model store…");
     setError(null);
     try {
-      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, url, description, link });
+      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link });
       props.onAdded(r);
     } catch (e) {
       setError(errText(e));
@@ -497,6 +1098,7 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
                 <input value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
               </label>
               <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
+              <DetailsFields idPrefix="vault-add" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
               <label className="field wide">
                 <span>Tags (commas between)</span>
                 <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="gift, multicolor, tested" />
@@ -546,7 +1148,21 @@ function AddModel(props: { store: VaultStore; start: string | null; startUrl?: s
 
 const ROLE_ORDER = ["base", "variant", "revision"];
 
-function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; onBack: () => void; onSaved: (r: StoredRecord<Artifact>) => void; onRemoved: () => void }) {
+function ArtifactView(props: {
+  rec: StoredRecord<Artifact>;
+  store: VaultStore;
+  vaultValues: VaultDetailValues;
+  moveError?: string | null;
+  onClearMoveError?: () => void;
+  onMoveTo?: () => void;
+  treeOpen?: boolean;
+  onToggleTree?: () => void;
+  mobileTreeOpen?: boolean;
+  onOpenMobileTree?: () => void;
+  onBack: () => void;
+  onSaved: (r: StoredRecord<Artifact>) => void;
+  onRemoved: () => void;
+}) {
   const a = props.rec.record;
   const ws = useWorkshop();
   useLoreContext({
@@ -693,15 +1309,43 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
     <>
       <div className="page-head">
         <button className="btn" onClick={props.onBack}>‹ Vault</button>
+        {props.onToggleTree && (
+          <button
+            type="button"
+            className={`btn vault-tree-toggle-desk${props.treeOpen ? " active" : ""}`}
+            aria-pressed={Boolean(props.treeOpen)}
+            onClick={props.onToggleTree}
+            title={props.treeOpen ? "Hide folders panel" : "Show folders panel"}
+          >
+            Folders
+          </button>
+        )}
+        {props.onOpenMobileTree && (
+          <button
+            type="button"
+            className="btn vault-tree-toggle-mob"
+            aria-expanded={Boolean(props.mobileTreeOpen)}
+            onClick={props.onOpenMobileTree}
+          >
+            Folders
+          </button>
+        )}
         <h1>{a.title}</h1>
         <span className="muted small">{placeOf(a, cats)}</span>
         <span style={{ flex: 1 }} />
+        {props.onMoveTo && <button className="btn" onClick={props.onMoveTo}>Move to…</button>}
         {desktop && here && <button className="btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
         {desktop && <button className="btn" onClick={() => setEditing(true)}>Edit details</button>}
         {!desktop && <button className="btn" onClick={() => setEditing(true)}>Edit</button>}
       </div>
       <div className="grid-wrap vault-view">
         {error && <div className="notice error">{error}</div>}
+        {props.moveError && (
+          <div className="notice error vault-move-error">
+            <span>{props.moveError}</span>
+            {props.onClearMoveError && <button type="button" className="btn small-btn" onClick={props.onClearMoveError}>Dismiss</button>}
+          </div>
+        )}
         {note && <div className="notice">{note}</div>}
         {slice && !slicing && (
           <div className={`notice vault-slicing ${slice.state === "failed" ? "error" : ""}`}>
@@ -753,6 +1397,10 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
             <h3>About</h3>
             {a.description ? <p className="vault-desc">{readableText(a.description)}</p> : <p className="muted small">No notes yet.</p>}
             <dl>
+              {a.genre && (<><dt>Genre</dt><dd>{a.genre}</dd></>)}
+              {a.universe && (<><dt>Universe</dt><dd>{a.universe}</dd></>)}
+              {a.scale && (<><dt>Scale</dt><dd>{a.scale}</dd></>)}
+              {a.kind && (<><dt>Type</dt><dd>{a.kind}</dd></>)}
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{matchLicense(a.source.license)?.label ?? a.source.license}{matchLicense(a.source.license) && <span className="muted small"> · {matchLicense(a.source.license)!.note}</span>}</dd></>)}
               {a.source.url && (<><dt>From</dt><dd><a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a></dd></>)}
@@ -941,7 +1589,7 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
           </div>
         )}
       </div>
-      {editing && <EditDetails a={a} cats={cats} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
+      {editing && <EditDetails a={a} cats={cats} vaultValues={props.vaultValues} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {sheetFor && (
         <ProjectSheet
@@ -993,11 +1641,15 @@ function ArtifactView(props: { rec: StoredRecord<Artifact>; store: VaultStore; o
   );
 }
 
-function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+function EditDetails(props: { a: Artifact; cats: VaultCategory[]; vaultValues: VaultDetailValues; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
   const a = props.a;
   const [title, setTitle] = useState(a.title);
   const [category, setCategory] = useState(a.category);
   const [sub, setSub] = useState(a.subcategory ?? "");
+  const [genre, setGenre] = useState(a.genre ?? "");
+  const [universe, setUniverse] = useState(a.universe ?? "");
+  const [scale, setScale] = useState(a.scale ?? "");
+  const [kind, setKind] = useState(a.kind ?? "");
   const [tags, setTags] = useState(a.tags.join(", "));
   const [designer, setDesigner] = useState(a.source.designer ?? "");
   const [license, setLicense] = useState(a.source.license ?? "");
@@ -1010,7 +1662,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
     setBusy(true);
     setError(null);
     try {
-      const changes: Parameters<typeof api.vaultUpdate>[1] = { title, tags: tagList(tags), designer, license, url, description };
+      const changes: Parameters<typeof api.vaultUpdate>[1] = { title, tags: tagList(tags), designer, license, genre, universe, scale, kind, url, description };
       if (moves) Object.assign(changes, { category, subcategory: sub });
       props.onSaved(await api.vaultUpdate(a.id, changes));
     } catch (e) {
@@ -1028,6 +1680,7 @@ function EditDetails(props: { a: Artifact; cats: VaultCategory[]; onClose: () =>
           <label className="field wide"><span>Name</span><input value={title} onChange={(e) => setTitle(e.target.value)} /></label>
           {!inHub && <CategoryPick cats={props.cats} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />}
           {moves && <div className="field wide"><span className="from">Its folder moves to {["personal", category, sub].filter(Boolean).join("/")}/ in the model store.</span></div>}
+          <DetailsFields idPrefix="vault-edit" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
           <label className="field wide"><span>Tags (commas between)</span><input value={tags} onChange={(e) => setTags(e.target.value)} /></label>
           <label className="field"><span>Designer</span><input value={designer} onChange={(e) => setDesigner(e.target.value)} /></label>
           <LicensePicker value={license} onChange={setLicense} />

@@ -234,7 +234,7 @@ let previewStore: VaultStore = {
 const previewFile = (path: string, role: string, size = 900_000): VaultFile => ({ path, role, size, sha256: "0".repeat(64) });
 let previewArtifacts: Artifact[] = [
   { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front.\nPrints without supports.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
-  { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
+  { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Volumes/Old NAS/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
 const previewMedia: MediaItem[] = [
@@ -391,21 +391,21 @@ function previewLiveOne(host = "", idle = false): Live {
       { index: 0, status: "loaded", material: "TPU", color: "#000000", remain_pct: 86, unit: "ACE" },
       { index: 1, status: "loaded", material: "PETG", color: "#ffffff", name: "PETG White", unit: "ACE" },
       { index: 2, status: "loaded", material: "PETG", color: "#f2f2f2", name: "Anycubic PETG White", vendor: "Anycubic", remain_pct: 50, unit: "ACE" },
-      { index: 3, status: "loaded", material: "PETG", color: "#808080", name: "Anycubic PETG Grey", vendor: "Anycubic", remain_pct: 23, unit: "ACE" },
+      { index: 3, status: "loaded", material: "PETG", color: "#3a3a3a", name: "Anycubic PETG Dark Grey", vendor: "Anycubic", remain_pct: 23, unit: "ACE" },
     ],
     active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
     options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
     fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
     ...(host === "h2d" ? {
-      model: "Bambu Lab H2D", control: "bambu", options: undefined, feeders: undefined, active_slot: 1, nozzle_slots: [1, 4], active_nozzle: 1,
-      temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "nozzle2", actual: 160, target: 250 }, { name: "bed", actual: 65.1, target: 65 }, { name: "chamber", actual: 34 }],
+      model: "Bambu Lab H2D", control: "bambu", options: undefined, feeders: undefined, active_slot: 4, nozzle_slots: [3, 4], active_nozzle: 2,
+      temps: [{ name: "nozzle", actual: 219.6, target: 220 }, { name: "nozzle2", actual: 220, target: 250 }, { name: "bed", actual: 65.1, target: 65 }, { name: "chamber", actual: 34 }],
       slots: [
         { index: 0, status: "loaded", material: "PLA", color: "#2f6fd6", name: "PLA Basic", remain_pct: 70, unit: "AMS 1" },
         { index: 1, status: "loaded", material: "PLA", color: "#e8442e", name: "PLA Basic", remain_pct: 35, unit: "AMS 1" },
         { index: 2, status: "empty", unit: "AMS 1" },
         { index: 3, status: "loaded", material: "PETG", color: "#f2f2f2", name: "PETG HF", unit: "AMS 1" },
-        { index: 4, status: "loaded", material: "PLA-CF", color: "#333333", name: "PLA-CF", remain_pct: 80, unit: "AMS HT" },
+        { index: 4, status: "loaded", material: "PLA-CF", color: "#3a3a3a", name: "PLA-CF Dark Grey", remain_pct: 80, unit: "AMS HT" },
         { index: 5, status: "loaded", material: "TPU", color: "#f5c518", name: "TPU 95A", unit: "External spool" },
       ],
     } : {}),
@@ -950,7 +950,7 @@ export const api = {
   async vaultAdd(path: string, plan: VaultPlan): Promise<StoredRecord<Artifact>> {
     if (remote) return vcall("vault_add", { path, plan });
     const id = plan.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
-    const a: Artifact = { id, title: plan.title, tags: plan.tags, ownership: "personal", category: plan.category, subcategory: plan.subcategory ?? undefined, store: "preview", folder: `personal/${plan.category}/${id}`, source: { kind: "3mf", original_name: path }, files: [], created_at: new Date().toISOString() };
+    const a: Artifact = { id, title: plan.title, tags: plan.tags, ownership: "personal", category: plan.category, subcategory: plan.subcategory ?? undefined, genre: plan.genre?.trim() || undefined, universe: plan.universe?.trim() || undefined, scale: plan.scale?.trim() || undefined, kind: plan.kind?.trim() || undefined, store: "preview", folder: `personal/${plan.category}/${id}`, source: { kind: "3mf", original_name: path }, files: [], created_at: new Date().toISOString() };
     previewArtifacts.push(a);
     return { path: `artifacts/${id}.json`, version: "v", record: a };
   },
@@ -958,12 +958,30 @@ export const api = {
     if (remote) return vcall("vault_revision", { id, path, branch, notes });
     throw new Error("Revisions need the desktop app.");
   },
-  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; category: string; subcategory: string; cover: string; parts: VaultPart[]; print_pictures: PrintPicture[] }>): Promise<StoredRecord<Artifact>> {
+  async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; ownership: string; owner: string; category: string; subcategory: string; genre: string; universe: string; scale: string; kind: string; cover: string; parts: VaultPart[]; print_pictures: PrintPicture[] }>): Promise<StoredRecord<Artifact>> {
     if (remote) return vcall("vault_update", { id, ...changes });
-    const a = previewArtifacts.find((x) => x.id === id)!;
-    Object.assign(a, changes);
+    const a = previewArtifacts.find((x) => x.id === id);
+    if (!a) throw new Error(`No model ${id} in the Vault.`);
+    const { ownership, owner, category, subcategory, ...rest } = changes;
+    Object.assign(a, rest);
+    if (changes.genre !== undefined) a.genre = changes.genre.trim() || undefined;
+    if (changes.universe !== undefined) a.universe = changes.universe.trim() || undefined;
+    if (changes.scale !== undefined) a.scale = changes.scale.trim() || undefined;
+    if (changes.kind !== undefined) a.kind = changes.kind.trim() || undefined;
+    if (ownership !== undefined) a.ownership = ownership;
+    if (owner !== undefined) a.owner = owner.trim() ? owner.trim() : undefined;
+    if (category !== undefined) a.category = category;
+    if (subcategory !== undefined) a.subcategory = subcategory.trim() ? subcategory.trim() : undefined;
+    if (ownership !== undefined || owner !== undefined || category !== undefined || subcategory !== undefined) {
+      const slug = a.folder.split("/").pop() || a.id;
+      const ownSeg = a.ownership || "personal";
+      const hasOwner = ownSeg === "for-sale" || ownSeg === "client-owned" || ownSeg === "client";
+      const ownerSeg = hasOwner && a.owner ? a.owner.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "";
+      const catSeg = a.category || "other";
+      const subSeg = a.subcategory || "";
+      a.folder = [ownSeg, ownerSeg, catSeg, subSeg, slug].filter(Boolean).join("/");
+    }
     if (changes.cover?.startsWith("media/")) a.cover = "images/print-cover.jpg";
-    a.updated_at = new Date().toISOString();
     if (changes.url !== undefined || changes.designer !== undefined || changes.license !== undefined) a.source = { ...a.source, url: changes.url ?? a.source.url, designer: changes.designer ?? a.source.designer, license: changes.license ?? a.source.license };
     return { path: `artifacts/${id}.json`, version: "v", record: { ...a } };
   },

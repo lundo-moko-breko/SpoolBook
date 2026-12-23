@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { colorHex, isMulticolor, multiHexes, patternOf } from "../colors";
+import type { SpinDir } from "../feedInk.pure";
 import type { ColorPattern } from "../types";
 
 /** A spool seen from the side: dark flange, wound filament in the color, hub in the middle. */
@@ -13,6 +14,8 @@ export default function Spool(props: {
   fill?: number;
   /** Turning, as while it feeds the printer. */
   spinning?: boolean;
+  /** Spin direction so the rim follows the feed line (default clockwise). */
+  spin?: SpinDir;
 }) {
   const { color, size = 40, traits = [] } = props;
   // Outer edge of the wound filament: 44 full, down to just over the hub (15) when nearly empty.
@@ -30,7 +33,7 @@ export default function Spool(props: {
 
   return (
     <svg
-      className={`spool ${props.spinning ? "spinning" : ""}`}
+      className={`spool ${props.spinning ? `spinning${props.spin === "ccw" ? " ccw" : ""}` : ""}`}
       width={size}
       height={size}
       viewBox="0 0 100 100"
