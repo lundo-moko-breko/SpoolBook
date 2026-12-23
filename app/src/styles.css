@@ -2239,9 +2239,13 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .slot-spool .spool { width: 100%; height: 100%; }
 .slot-spool-empty { width: 46px; height: 46px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 50%; flex: none; }
 .spool.spinning .spool-turn { transform-box: view-box; transform-origin: 50px 50px; animation: spool-turn 3.5s linear infinite; }
+.spool.spinning.ccw .spool-turn { animation-direction: reverse; }
 @keyframes spool-turn { to { transform: rotate(360deg); } }
 /* The strand leaves the top of the wound filament and runs off to the right. */
-.feed-strand { position: absolute; left: 50%; width: 26px; height: 3px; margin-top: -1px; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--strand) 0 7px, color-mix(in srgb, var(--strand) 55%, transparent) 7px 10px); background-size: 20px 3px; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.35); animation: strand-run 0.6s linear infinite; pointer-events: none; }
+.feed-strand { position: absolute; left: 50%; width: 26px; height: 3px; margin-top: -1px; border-radius: 2px; background-color: var(--strand); background-image: repeating-linear-gradient(90deg, transparent 0 7px, var(--strand-ink, rgba(255, 255, 255, 0.85)) 7px 10px); background-size: 20px 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); animation: strand-run 0.6s linear infinite; pointer-events: none; }
+.feed-strand.ink-light { --strand-ink: rgba(255, 255, 255, 0.85); }
+.feed-strand.ink-dark { --strand-ink: rgba(0, 0, 0, 0.7); }
+.feed-strand.reverse { animation-direction: reverse; }
 @keyframes strand-run { to { background-position: 20px 0; } }
 @media (prefers-reduced-motion: reduce) {
   .spool.spinning .spool-turn, .feed-strand { animation: none; }
@@ -2499,7 +2503,10 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .feedmap-line-edge { stroke: var(--ink-3); stroke-opacity: 0.6; stroke-width: 7.5; }
 .feedmap-active .feedmap-line, .feedmap-active .feedmap-line-edge { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s ease-in-out; }
 .feedmap-active.out .feedmap-line, .feedmap-active.out .feedmap-line-edge { stroke-dashoffset: 0; }
-.feedmap-flow { stroke: rgba(255, 255, 255, 0.75); stroke-width: 2; stroke-dasharray: 3 11; animation: feed-flow 0.7s linear infinite; mix-blend-mode: difference; }
+.feedmap-flow { stroke: rgba(255, 255, 255, 0.85); stroke-width: 2; stroke-dasharray: 3 11; animation: feed-flow 0.7s linear infinite; }
+.feedmap-flow.ink-light { stroke: rgba(255, 255, 255, 0.85); }
+.feedmap-flow.ink-dark { stroke: rgba(0, 0, 0, 0.7); }
+.feedmap-flow.reverse { animation-direction: reverse; }
 @keyframes feed-flow { to { stroke-dashoffset: -14; } }
 .feedmap-ext-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .feedmap-ext-pick select { max-width: 180px; }

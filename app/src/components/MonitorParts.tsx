@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import type { Live, LiveFan, LiveFeeder, TrendSample } from "../types";
 import Spool from "./Spool";
+import { feedInkForColor, spoolSpin, type SpinDir } from "../feedInk.pure";
 import { SECTIONS, type MonitorLayout, type SectionId } from "../monitorLayout";
 import { CARE_LIST, careFor, DRYER_MAX, DRYER_MIN, harmedBy, safeForAll, type EnclosureTip, type MaterialCare } from "../drying";
 
@@ -370,13 +371,22 @@ export function EnclosureTips(props: { tips: EnclosureTip[] }) {
 }
 
 /** A slot's spool: as full as what's left, turning with a strand running out while it feeds. */
-export function SlotSpool(props: { color: { name: string; hex?: string | null; hexes?: string[] }; fill?: number; feeding: boolean; size?: number; title?: string; strand?: boolean }) {
+export function SlotSpool(props: { color: { name: string; hex?: string | null; hexes?: string[] }; fill?: number; feeding: boolean; size?: number; title?: string; strand?: boolean; spin?: SpinDir; reverse?: boolean }) {
   const size = props.size ?? 46;
   const hex = props.color.hex ?? "#9a9a9a";
+  const ink = feedInkForColor(props.color.hex, props.color.hexes);
+  // Standalone strand leaves the top of the wound filament going right -> clockwise (reversed on retract).
+  const spin = props.spin ?? spoolSpin("top", "right", !!props.reverse);
   return (
     <span className={`slot-spool ${props.feeding ? "feeding" : ""}`} style={{ width: size, height: size }}>
-      <Spool color={props.color} size={size} fill={props.fill} spinning={props.feeding} title={props.title} />
-      {props.feeding && props.strand !== false && <span className="feed-strand" style={{ ["--strand" as string]: hex, top: `${50 - (props.fill === undefined ? 44 : 17 + 27 * Math.min(1, props.fill))}%` }} aria-hidden />}
+      <Spool color={props.color} size={size} fill={props.fill} spinning={props.feeding} spin={spin} title={props.title} />
+      {props.feeding && props.strand !== false && (
+        <span
+          className={`feed-strand ink-${ink}${props.reverse ? " reverse" : ""}`}
+          style={{ ["--strand" as string]: hex, top: `${50 - (props.fill === undefined ? 44 : 17 + 27 * Math.min(1, props.fill))}%` }}
+          aria-hidden
+        />
+      )}
     </span>
   );
 }
