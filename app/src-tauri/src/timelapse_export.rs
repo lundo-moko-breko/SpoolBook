@@ -666,6 +666,12 @@ pub fn export_status(job_id: &str) -> CmdResult<ExportJobStatus> {
         .ok_or_else(|| "Export job not found.".into())
 }
 
+/// Whether a video is being made right now.
+#[cfg(desktop)]
+pub(crate) fn any_running() -> bool {
+    jobs_map().lock().unwrap().values().any(|e| e.status.state == "running")
+}
+
 pub fn export_cancel(job_id: &str) -> CmdResult<ExportJobStatus> {
     let mut map = jobs_map().lock().unwrap();
     let entry = map

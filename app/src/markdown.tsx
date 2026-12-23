@@ -9,6 +9,8 @@ export interface MarkdownViewProps {
   ws: Workshop;
   artifacts: Artifact[];
   className?: string;
+  /** Show links as plain words, for text that comes from the internet. */
+  noLinks?: boolean;
 }
 
 /**
@@ -21,7 +23,8 @@ export interface MarkdownViewProps {
  */
 export default function MarkdownView(props: MarkdownViewProps) {
   const { source, ws, artifacts, className } = props;
-  const blocks = parseMarkdownBlocks(source ?? "");
+  const parsed = parseMarkdownBlocks(source ?? "");
+  const blocks = props.noLinks ? parsed.map(withoutLinks) : parsed;
 
   if (blocks.length === 0) {
     return <div className={`md-view muted small ${className ?? ""}`.trim()}>Nothing written yet.</div>;
@@ -32,6 +35,20 @@ export default function MarkdownView(props: MarkdownViewProps) {
       {blocks.map((block, idx) => renderBlock(block, idx, ws, artifacts))}
     </div>
   );
+}
+
+/** The same block with links and @-tags as the words they show. */
+function withoutLinks(b: MarkdownBlock): MarkdownBlock {
+  const words = (tokens: InlineToken[]): InlineToken[] =>
+    tokens.map((t) => {
+      if (t.type === "link" || t.type === "mention") return { type: "text", text: t.label };
+      if (t.type === "strong" || t.type === "em") return { ...t, children: words(t.children) };
+      return t;
+    });
+  if (b.type === "heading" || b.type === "paragraph") return { ...b, inlines: words(b.inlines) };
+  if (b.type === "ul" || b.type === "ol") return { ...b, items: b.items.map(words) };
+  if (b.type === "blockquote") return { ...b, blocks: b.blocks.map(withoutLinks) };
+  return b;
 }
 
 function renderBlock(block: MarkdownBlock, key: number, ws: Workshop, artifacts: Artifact[]): ReactNode {

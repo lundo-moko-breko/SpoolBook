@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrendSample, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -2103,6 +2103,48 @@ export const api = {
     }
     return { ...previewDonate, use_days: [...previewDonate.use_days] };
   },
+
+  // ---- New versions of SpoolBook (desktop-only) ----
+  async updateStatus(): Promise<UpdateStatus> {
+    if (inTauri) return call("update_status");
+    if (inHub) throw new Error("SpoolBook updates itself on the computer running it.");
+    return { ...previewUpdate };
+  },
+  async updateCheck(): Promise<UpdateStatus> {
+    if (inTauri) return call("update_check");
+    if (inHub) throw new Error("SpoolBook updates itself on the computer running it.");
+    previewUpdate = { ...previewUpdate, last_checked: new Date().toISOString() };
+    return { ...previewUpdate };
+  },
+  async updateSet(args: { auto?: boolean; skip?: string }): Promise<UpdateStatus> {
+    if (inTauri) return call("update_set", { auto: args.auto ?? null, skip: args.skip ?? null });
+    if (inHub) throw new Error("SpoolBook updates itself on the computer running it.");
+    if (args.auto !== undefined) previewUpdate = { ...previewUpdate, auto: args.auto };
+    if (args.skip !== undefined) previewUpdate = { ...previewUpdate, skipped: args.skip === previewUpdate.available?.version };
+    return { ...previewUpdate };
+  },
+  async updateInstall(version: string): Promise<void> {
+    if (inTauri) return call("update_install", { version });
+    throw new Error("The browser preview can't install a new version.");
+  },
+};
+
+let previewUpdate: UpdateStatus = {
+  current: "0.4.0",
+  way: "itself",
+  apt: false,
+  auto: true,
+  last_checked: "2026-12-23T15:00:00Z",
+  phase: "idle",
+  available: {
+    version: "0.5.0",
+    notes: "### What's new\n\n- A sample of what changed, for the browser preview.\n- **Timelapses** can be shared from your phone.\n\n### Fixed\n\n- Spools keep their place when you move a shelf.",
+    date: "2026-12-23T12:00:00Z",
+  },
+  skipped: false,
+  downloaded: 0,
+  total: null,
+  error: null,
 };
 
 let previewForwardDests: ForwardDestination[] = [

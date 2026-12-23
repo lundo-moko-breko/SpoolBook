@@ -94,6 +94,32 @@ mod donate {
     }
 }
 
+#[cfg(desktop)]
+mod updates;
+#[cfg(not(desktop))]
+mod updates {
+    //! Phones get new versions from their app store.
+    #[derive(Debug, Default, Clone, serde::Serialize, serde::Deserialize)]
+    pub(crate) struct UpdateSettings {}
+    const NO: &str = "SpoolBook updates itself only on a computer.";
+    #[tauri::command]
+    pub fn update_status() -> Result<(), String> {
+        Err(NO.into())
+    }
+    #[tauri::command]
+    pub fn update_check() -> Result<(), String> {
+        Err(NO.into())
+    }
+    #[tauri::command]
+    pub fn update_set() -> Result<(), String> {
+        Err(NO.into())
+    }
+    #[tauri::command]
+    pub fn update_install() -> Result<(), String> {
+        Err(NO.into())
+    }
+}
+
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 
@@ -143,6 +169,9 @@ pub(crate) struct Settings {
     /// Local-only donation prompt and "I've donated" settings (never synced).
     #[serde(default)]
     pub(crate) donate: donate::DonateSettings,
+    /// Checking for new versions of SpoolBook (this computer only, never synced).
+    #[serde(default)]
+    pub(crate) updates: updates::UpdateSettings,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -916,7 +945,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
-    let builder = builder.plugin(window_state::plugin());
+    let builder = builder.plugin(window_state::plugin()).plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
             let config_dir = app.path().app_config_dir()?;
@@ -967,6 +996,8 @@ pub fn run() {
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
             notifications::start(app.handle().clone());
+            #[cfg(desktop)]
+            updates::start(app.handle().clone());
             {
                 let handle = app.handle().clone();
                 std::thread::spawn(move || loop {
@@ -1123,7 +1154,11 @@ pub fn run() {
             notifications::notifications_log,
             notifications::notifications_phone_info,
             donate::donate_get,
-            donate::donate_set
+            donate::donate_set,
+            updates::update_status,
+            updates::update_check,
+            updates::update_set,
+            updates::update_install
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")

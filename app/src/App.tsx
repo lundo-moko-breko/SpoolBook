@@ -1,12 +1,13 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { DOCK_QUERY } from "./dock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onHubLink, wallLink } from "./api";
+import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onComputer, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import DonatePrompt from "./components/DonatePrompt";
+import { UpdateButton } from "./components/Updates";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
 import type { PrintRecord } from "./prints";
@@ -483,6 +484,7 @@ export default function App() {
             })}
           </nav>
           <div className="nav-bottom">
+            {onComputer && <UpdateButton />}
             {navBtn("settings", "Settings", "rune")}
           </div>
           <div className="sidebar-foot">
