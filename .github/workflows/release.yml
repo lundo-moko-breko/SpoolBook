@@ -111,3 +111,12 @@ jobs:
             target/release/bundle/msi/*.msi
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/deb/*.deb
+
+  linux-repo:
+    name: apt repository
+    needs: build
+    permissions:
+      contents: write
+    uses: ./.github/workflows/linux-repo.yml
+    secrets:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}

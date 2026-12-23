@@ -48,6 +48,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "linux": {
+      "deb": {
+        "provides": ["spoolbook"]
+      }
+    },
     "macOS": {
       "entitlements": "Entitlements.plist",
       "hardenedRuntime": true,

@@ -1,0 +1,67 @@
+name: Linux repository
+
+# Rebuilds the signed apt index at https://spoolbook.net/linux/ from the released
+# .deb files. The Release workflow calls it, and it can be run by hand. The index
+# lives on the GitHub release named "apt"; the packages stay on their own
+# releases. Test builds never go in. See docs/RELEASING.md.
+on:
+  workflow_call:
+    secrets:
+      LINUX_SIGNING_KEY:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-repo
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  apt:
+    name: apt index
+    runs-on: ubuntu-latest
+    env:
+      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - id: key
+        name: Is there a signing key?
+        run: |
+          if [ -n "$LINUX_SIGNING_KEY" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No LINUX_SIGNING_KEY secret, so the apt repository was not updated. See docs/RELEASING.md."
+          fi
+      - if: steps.key.outputs.ready == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - if: steps.key.outputs.ready == 'true'
+        name: Get the released packages
+        run: |
+          # Plain versions only: apt would sort 0.5.0-beta.1 above 0.5.0.
+          gh release list --limit 100 --exclude-drafts --json tagName -q '.[].tagName' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -Vr | head -5 > "$RUNNER_TEMP/tags"
+          while read -r tag; do
+            gh release download "$tag" --pattern '*_amd64.deb' --dir "$RUNNER_TEMP/debs/$tag"
+          done < "$RUNNER_TEMP/tags"
+      - if: steps.key.outputs.ready == 'true'
+        name: Build and sign the index
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq apt-utils gnupg
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --batch --quiet --import
+          scripts/apt-repo.sh "$RUNNER_TEMP/debs" "$RUNNER_TEMP/apt"
+      - if: steps.key.outputs.ready == 'true'
+        name: Post it
+        run: |
+          gh release view apt > /dev/null 2>&1 || gh release create apt --prerelease --target "$GITHUB_SHA" \
+            --title "apt repository" \
+            --notes "The index that lets Debian and Ubuntu update SpoolBook with apt. Nothing to download here by hand: see the README for the commands."
+          cd "$RUNNER_TEMP/apt"
+          # InRelease last, since it names the others by checksum.
+          gh release upload apt --clobber Packages Packages.gz spoolbook.asc spoolbook.sources
+          gh release upload apt --clobber InRelease
