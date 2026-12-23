@@ -65,7 +65,13 @@ const PAGES = [
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "vault", nav: "Vault" },
+  { name: "vault-list", nav: "Vault", then: async (p) => {
+    await p.click(".vault-view-toggle button:has-text('List')");
+    await p.waitForSelector(".vault-list-row");
+  } },
   { name: "vault-tree", nav: "Vault", then: async (p) => {
+    const gridBtn = p.locator(".vault-view-toggle button:has-text('Grid')");
+    if (await gridBtn.isVisible()) await gridBtn.click();
     const mob = p.locator(".vault-tree-toggle-mob");
     if (await mob.isVisible()) {
       await mob.click();
@@ -74,8 +80,37 @@ const PAGES = [
     }
     await p.waitForSelector(".vault-tree-panel");
   } },
-  { name: "vault-model", nav: "Vault", then: (p) => p.click(".vault-card:has-text('Swing Bin')") },
+  { name: "vault-model", nav: "Vault", then: async (p) => {
+    const close = p.locator(".vault-tree-close");
+    if (await close.isVisible()) await close.click();
+    await p.click(".vault-card:has-text('Swing Bin')");
+  } },
+  { name: "vault-model-tree", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible()) {
+      await mob.click();
+    } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
+      await p.locator(".vault-tree-toggle-desk").click();
+    }
+    await p.waitForSelector(".vault-tree-panel");
+  } },
+  { name: "vault-drawer", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible()) {
+      if (!(await p.locator(".vault-tree-panel.mobile-open").isVisible())) {
+        await mob.click();
+      }
+      await p.waitForSelector(".vault-tree-panel.mobile-open");
+    } else {
+      if (!(await p.locator(".vault-tree-panel").isVisible())) {
+        await p.locator(".vault-tree-toggle-desk").click();
+      }
+      await p.waitForSelector(".vault-tree-panel");
+    }
+  } },
   { name: "vault-move-picker", nav: "Vault", then: async (p) => {
+    const close = p.locator(".vault-tree-close");
+    if (await close.isVisible()) await close.click();
     await p.click("button:has-text('Move to…')");
     await p.waitForSelector(".vault-move-picker");
   } },

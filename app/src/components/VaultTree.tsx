@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TreeNode, VaultTreeShortcut } from "../vaultTree.pure";
+import { BRANCH_EXPANDABLE_ATTR, BRANCH_KEY_ATTR } from "../vaultDrag.pure";
+import type { DragStartProps } from "../useModelDrag";
 import CloseX from "./CloseX";
-
-export const VAULT_MODEL_DRAG_MIME = "application/x-spoolbook-vault-model";
-const AUTO_EXPAND_DELAY_MS = 700;
 
 export interface VaultTreeProps {
   nodes: TreeNode[];
@@ -12,17 +11,17 @@ export interface VaultTreeProps {
   recentCount: number;
   expanded: Set<string>;
   selected: string | null;
+  activeModelId?: string | null;
   shortcut: VaultTreeShortcut;
   desktopOpen: boolean;
   mobileOpen: boolean;
   canMove?: boolean;
-  canDrag?: boolean;
+  dropTargetKey?: string | null;
+  dragProps?: (modelId: string, label: string) => DragStartProps;
   onToggleExpand: (key: string) => void;
-  onExpandBranch?: (key: string) => void;
   onSelectBranch: (key: string) => void;
   onSelectShortcut: (shortcut: VaultTreeShortcut) => void;
   onOpenModel: (modelId: string) => void;
-  onDropModelOnBranch?: (modelId: string, branchKey: string) => void;
   onMoveModel?: (modelId: string) => void;
   onCloseMobile: () => void;
 }
@@ -43,13 +42,7 @@ function flattenVisible(nodes: TreeNode[], expanded: Set<string>, parentKey: str
   return out;
 }
 
-function isModelDrag(dt: DataTransfer | null): boolean {
-  if (!dt) return false;
-  const types = Array.from(dt.types ?? []);
-  return types.includes(VAULT_MODEL_DRAG_MIME) || types.includes("text/plain");
-}
-
-/** Folder tree sidebar (and mobile slide-out drawer) for the Vault list view. */
+/** Folder tree sidebar (and mobile slide-out drawer) for the Vault list and model views. */
 export default function VaultTree(props: VaultTreeProps) {
   const {
     nodes,
@@ -58,52 +51,34 @@ export default function VaultTree(props: VaultTreeProps) {
     recentCount,
     expanded,
     selected,
+    activeModelId = null,
     shortcut,
     desktopOpen,
     mobileOpen,
     canMove = false,
-    canDrag = false,
+    dropTargetKey = null,
+    dragProps,
     onToggleExpand,
-    onExpandBranch,
     onSelectBranch,
     onSelectShortcut,
     onOpenModel,
-    onDropModelOnBranch,
     onMoveModel,
     onCloseMobile,
   } = props;
 
   const flat = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
   const [focusedKey, setFocusedKey] = useState<string | null>(selected ?? flat[0]?.node.key ?? null);
-  const [dropTargetKey, setDropTargetKey] = useState<string | null>(null);
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
-  const hoverTimerRef = useRef<{ key: string; id: number } | null>(null);
-
-  const clearHoverExpand = useCallback(() => {
-    if (hoverTimerRef.current !== null) {
-      window.clearTimeout(hoverTimerRef.current.id);
-      hoverTimerRef.current = null;
-    }
-  }, []);
-
-  const clearDragState = useCallback(() => {
-    clearHoverExpand();
-    setDropTargetKey(null);
-  }, [clearHoverExpand]);
-
-  useEffect(() => {
-    return () => clearHoverExpand();
-  }, [clearHoverExpand]);
-
-  useEffect(() => {
-    if (!canDrag) clearDragState();
-  }, [canDrag, clearDragState]);
 
   const activeFocusKey = useMemo(() => {
     if (focusedKey && flat.some((f) => f.node.key === focusedKey)) return focusedKey;
+    if (activeModelId) {
+      const leaf = flat.find((f) => f.node.modelId === activeModelId);
+      if (leaf) return leaf.node.key;
+    }
     if (selected && flat.some((f) => f.node.key === selected)) return selected;
     return flat[0]?.node.key ?? null;
-  }, [flat, focusedKey, selected]);
+  }, [activeModelId, flat, focusedKey, selected]);
 
   const focusNode = useCallback((key: string) => {
     setFocusedKey(key);
@@ -185,55 +160,22 @@ export default function VaultTree(props: VaultTreeProps) {
     }
   };
 
-  const onBranchDragOver = (e: React.DragEvent<HTMLDivElement>, node: TreeNode, isExpanded: boolean) => {
-    if (!canDrag || node.modelId || !onDropModelOnBranch) return;
-    if (!isModelDrag(e.dataTransfer)) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    if (dropTargetKey !== node.key) {
-      setDropTargetKey(node.key);
-    }
-    if (!isExpanded && node.children.length > 0 && onExpandBranch) {
-      if (hoverTimerRef.current?.key !== node.key) {
-        clearHoverExpand();
-        hoverTimerRef.current = {
-          key: node.key,
-          id: window.setTimeout(() => {
-            hoverTimerRef.current = null;
-            onExpandBranch(node.key);
-          }, AUTO_EXPAND_DELAY_MS),
-        };
-      }
-    } else if (hoverTimerRef.current?.key !== node.key) {
-      clearHoverExpand();
-    }
-  };
-
-  const onBranchDragLeave = (e: React.DragEvent<HTMLDivElement>, node: TreeNode) => {
-    if (!canDrag || node.modelId) return;
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
-    if (hoverTimerRef.current?.key === node.key) clearHoverExpand();
-    setDropTargetKey((prev) => (prev === node.key ? null : prev));
-  };
-
-  const onBranchDrop = (e: React.DragEvent<HTMLDivElement>, node: TreeNode) => {
-    if (!canDrag || node.modelId || !onDropModelOnBranch) return;
-    const modelId =
-      e.dataTransfer.getData(VAULT_MODEL_DRAG_MIME) || e.dataTransfer.getData("text/plain");
-    clearDragState();
-    if (!modelId) return;
-    e.preventDefault();
-    onDropModelOnBranch(modelId, node.key);
-  };
-
   const renderNodes = (list: TreeNode[], depth: number, parentKey: string | null) =>
     list.map((node) => {
       const isLeaf = Boolean(node.modelId);
       const isExpanded = !isLeaf && expanded.has(node.key);
       const isSelected = !isLeaf && selected === node.key;
+      const isActiveModel = isLeaf && Boolean(activeModelId && node.modelId === activeModelId);
       const isDropTarget = !isLeaf && dropTargetKey === node.key;
       const isFocusable = activeFocusKey === node.key;
       const flatItem: FlatItem = { node, parentKey };
+      const leafDrag = isLeaf && node.modelId && dragProps ? dragProps(node.modelId, node.label) : undefined;
+      const branchAttrs = !isLeaf
+        ? {
+            [BRANCH_KEY_ATTR]: node.key,
+            [BRANCH_EXPANDABLE_ATTR]: !isExpanded && node.children.length > 0 ? "true" : undefined,
+          }
+        : undefined;
 
       return (
         <div key={node.key} className="vault-tree-branch">
@@ -244,27 +186,16 @@ export default function VaultTree(props: VaultTreeProps) {
             }}
             role="treeitem"
             aria-expanded={isLeaf ? undefined : isExpanded}
-            aria-selected={isSelected}
+            aria-selected={isSelected || isActiveModel}
+            aria-current={isActiveModel ? "page" : undefined}
             tabIndex={isFocusable ? 0 : -1}
-            draggable={isLeaf && canDrag}
-            className={`vault-tree-row${isSelected ? " active" : ""}${isLeaf ? " leaf" : ""}${isDropTarget ? " drop-target" : ""}`}
+            className={`vault-tree-row${isSelected || isActiveModel ? " active" : ""}${isLeaf ? " leaf" : ""}${isDropTarget ? " drop-target" : ""}`}
             style={{ paddingLeft: `${8 + depth * 14}px` }}
             onClick={() => (node.modelId ? pickModel(node.modelId, node.key) : pickBranch(node.key))}
             onFocus={() => setFocusedKey(node.key)}
             onKeyDown={(e) => onTreeKeyDown(e, flatItem)}
-            onDragStart={
-              isLeaf && canDrag && node.modelId
-                ? (e) => {
-                    e.dataTransfer.setData(VAULT_MODEL_DRAG_MIME, node.modelId!);
-                    e.dataTransfer.setData("text/plain", node.modelId!);
-                    e.dataTransfer.effectAllowed = "move";
-                  }
-                : undefined
-            }
-            onDragEnd={isLeaf && canDrag ? clearDragState : undefined}
-            onDragOver={!isLeaf && canDrag ? (e) => onBranchDragOver(e, node, isExpanded) : undefined}
-            onDragLeave={!isLeaf && canDrag ? (e) => onBranchDragLeave(e, node) : undefined}
-            onDrop={!isLeaf && canDrag ? (e) => onBranchDrop(e, node) : undefined}
+            {...branchAttrs}
+            {...leafDrag}
           >
             {isLeaf ? (
               <span className="vault-tree-leaf-dot" aria-hidden="true" />
