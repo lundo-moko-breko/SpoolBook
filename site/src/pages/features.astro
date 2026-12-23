@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import GitHubButton from "../components/GitHubButton.astro";
 import DonateBand from "../components/DonateBand.astro";
 import ThemeScreen from "../components/ThemeScreen.astro";
-import staffSvg from "../assets/art/staff.svg?raw";
+import ComingTag from "../components/ComingTag.astro";
 import { FEATURE_GROUPS, isComingSoon } from "../data/features";
 import { RELEASE } from "../links";
 ---
@@ -39,10 +39,7 @@ import { RELEASE } from "../links";
               <div class="feature-item-head">
                 <h3>{item.title}</h3>
                 {isComingSoon(item.since) && (
-                  <span class="coming-tag">
-                    <span aria-hidden="true" set:html={staffSvg} />
-                    <span>Coming in {item.since}</span>
-                  </span>
+                  <ComingTag since={item.since} />
                 )}
               </div>
               <p>{item.summary}</p>

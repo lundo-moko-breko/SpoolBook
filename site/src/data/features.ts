@@ -82,6 +82,11 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     screenAlt: "SpoolBook Printer monitor showing live print progress, temperatures and loaded filament slots",
     items: [
       {
+        title: "All your printers, whatever the make",
+        summary: "Live status, cameras, queues, loaded spools and print logs for every printer in one app. Bambu Lab and Anycubic printers connect over your local network, and Klipper printers through Moonraker.",
+        since: "0.3.0",
+      },
+      {
         title: "Printers",
         summary: "Pick from hundreds of printer models with their feed systems (AMS, ACE, CFS and others), dual nozzles, tool changers and build plates, with optional local network discovery.",
         since: "0.3.0",
@@ -117,8 +122,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.4.0",
       },
       {
-        title: "Camera watch and notifications",
-        summary: "On-device failed-print detection and plate-cleared checks on the Hub, paired with in-app notifications when a printer needs attention.",
+        title: "Spaghetti detection on your own computer",
+        summary: "Camera watch looks for spaghetti, blobs and parts that came loose, using Obico's open detection model on your own computer. Pictures stay there. Alerts show on your computer and phone, and SpoolBook can pause the print if you allow it. It also checks that the plate is clear.",
+        since: "0.4.0",
+      },
+      {
+        title: "Notifications",
+        summary: "The wizard's staff lights up when a print finishes, fails or needs you.",
         since: "0.4.0",
       },
       {

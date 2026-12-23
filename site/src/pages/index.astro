@@ -2,8 +2,10 @@
 import Base from "../layouts/Base.astro";
 import GitHubButton from "../components/GitHubButton.astro";
 import DonateBand from "../components/DonateBand.astro";
+import ComingTag from "../components/ComingTag.astro";
 import ThemeScreen from "../components/ThemeScreen.astro";
 import wizardReadingSvg from "../assets/art/wizard-reading.svg?raw";
+import { isComingSoon } from "../data/features";
 import { DONATE, RELEASE_URL } from "../links";
 ---
 <Base
@@ -20,7 +22,7 @@ import { DONATE, RELEASE_URL } from "../links";
     >
       <path
         id="filament-line"
-        d="M 805 300 C 805 380, 640 380, 640 440 L 640 700 C 640 800, 408 760, 408 880 L 408 1187 C 408 1250, 794 1210, 794 1275 L 794 1545 C 794 1610, 408 1570, 408 1632 L 408 1904 C 408 1970, 794 1930, 794 1992 L 794 2437 C 794 2510, 600 2450, 600 2523 L 600 2655 C 600 2750, 243 2690, 243 2790 L 243 3060"
+        d="M 805 300 C 805 345, 640 320, 640 370 L 640 660 L 640 675 C 640 725, 407 710, 407 780 L 407 986 C 407 1045, 793 1021, 793 1080 L 793 1293 C 793 1352, 407 1328, 407 1388 L 407 1601 C 407 1668, 793 1644, 793 1712 L 793 1868 C 793 1936, 407 1912, 407 1980 L 407 2193 C 407 2252, 793 2228, 793 2287 L 793 2645 C 793 2715, 600 2670, 600 2740 L 600 2870 C 600 2935, 243 2890, 243 2955 L 243 3120"
       />
     </svg>
 
@@ -29,7 +31,7 @@ import { DONATE, RELEASE_URL } from "../links";
         <div>
           <h1>Your filament spellbook</h1>
           <p class="hero-lead">
-            SpoolBook keeps track of every spool you own, what's loaded in each printer, the slicer settings that work for it, and the models you print.
+            SpoolBook keeps track of every spool you own and runs all your printers from one place, whatever make they are. It works on your own network, from your computer or your phone.
           </p>
           <div class="hero-cta">
             <GitHubButton label="Get it on GitHub" />
@@ -73,6 +75,24 @@ import { DONATE, RELEASE_URL } from "../links";
       <div class="wrap feature-row flip">
         <div class="feature-media">
           <ThemeScreen
+            name="printers"
+            focus="left"
+            alt="SpoolBook My printers page with Bambu Lab, Anycubic and Snapmaker printers side by side and the spools loaded in each"
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Mix printer makes, use one app</h2>
+          <p>
+            Keep every printer's spools, slicer presets, queue and print log together, even when they come from different makers. SpoolBook watches Bambu Lab and Anycubic printers over your local network, and Klipper printers through Moonraker. No maker's cloud in between.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row">
+        <div class="feature-media">
+          <ThemeScreen
             name="monitor"
             focus="right"
             alt="SpoolBook Printer monitor showing live print progress, temperatures, camera feed and loaded filament map"
@@ -81,7 +101,27 @@ import { DONATE, RELEASE_URL } from "../links";
         <div class="feature-copy">
           <h2>Print from SpoolBook and watch it live</h2>
           <p>
-            Set up projects for your printer, send prints over your local network with no cloud login, and watch live temperatures, cameras and slot mapping in one place. After a print, SpoolBook takes the grams off the right spools and keeps the run in your print log.
+            Send prints straight to Bambu Lab and Anycubic printers in LAN mode, with no cloud login. Then watch temperatures, cameras and which spool feeds which nozzle. After a print, SpoolBook takes the grams off the right spools and keeps the run in your print log.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap feature-row flip">
+        <div class="feature-media">
+          <ThemeScreen
+            name="phone-monitor"
+            focus="top"
+            phone
+            alt="SpoolBook on a phone: the printer monitor marks a print on one printer as possible spaghetti while another printer is idle"
+          />
+        </div>
+        <div class="feature-copy">
+          <h2>Spaghetti detection on your own computer</h2>
+          {isComingSoon("0.4.0") && <p><ComingTag since="0.4.0" /></p>}
+          <p>
+            Turn on camera watch and your own computer looks for failed prints. The pictures never leave it, and there's no subscription. When something looks wrong, the monitor shows you the picture, and you can pause the print from your computer or your phone. It can also pause by itself if you allow it.
           </p>
         </div>
       </div>
@@ -117,7 +157,7 @@ import { DONATE, RELEASE_URL } from "../links";
         <div class="feature-copy">
           <h2>Use your phone at the shelf</h2>
           <p>
-            Turn on the Hub on one computer and pair your phone's browser with a QR code. Scan, add, move and look up spools right at the rack, and keep an eye on your printers from another room.
+            Turn on the Hub on one computer and pair your phone's browser with a QR code. Scan, add, move and look up spools right at the rack, and watch every printer and its camera from another room.
           </p>
         </div>
       </div>

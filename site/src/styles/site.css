@@ -486,6 +486,12 @@ main {
   }
 }
 
+.screen-frame.phone-frame.focus-top img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
 .feature-row {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);

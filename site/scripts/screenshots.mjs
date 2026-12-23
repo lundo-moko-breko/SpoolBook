@@ -143,6 +143,7 @@ const DESKTOP_SHOTS = [
   },
   {
     name: "printers",
+    size: { width: 1040, height: 780 },
     run: async (p) => {
       await openNav(p, "My printers");
       await p.waitForTimeout(500);
@@ -150,6 +151,7 @@ const DESKTOP_SHOTS = [
   },
   {
     name: "vault",
+    size: { width: 1040, height: 780 },
     run: async (p) => {
       await openNav(p, "Vault");
       await p.waitForTimeout(500);
@@ -243,6 +245,8 @@ try {
     await dPage.waitForTimeout(700);
     for (const shot of DESKTOP_SHOTS) {
       await cleanupOverlays(dPage);
+      // A smaller window where a page would otherwise be mostly empty.
+      await dPage.setViewportSize(shot.size ?? { width: 1440, height: 900 });
       await shot.run(dPage);
       await polishPage(dPage);
       await dPage.waitForTimeout(250);
