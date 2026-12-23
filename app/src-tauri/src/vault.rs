@@ -30,6 +30,9 @@ struct StoreSettings {
     /// Your own categories, in place of the starter list once changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     categories: Option<Vec<naming::Category>>,
+    /// Starter category/sub folder keys already offered to this Vault.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    starter_offered: Vec<String>,
 }
 
 const SETTING_ID: &str = "models";
@@ -48,6 +51,21 @@ fn store_settings(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRe
     let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
     let rec = recs.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(SETTING_ID));
     let s = rec.as_ref().and_then(|r| serde_json::from_value::<StoreSettings>(r.record.clone()).ok()).unwrap_or_default();
+    Ok((s, rec))
+}
+
+fn store_settings_merged(state: &AppState) -> CmdResult<(StoreSettings, Option<StoredRecord>)> {
+    let (mut s, mut rec) = store_settings(state)?;
+    if let Some(ref mut cats) = s.categories {
+        if naming::merge_starter_categories(cats, &mut s.starter_offered, &naming::starter_categories()) {
+            if let Ok(mut v) = serde_json::to_value(&s) {
+                v["id"] = json!(SETTING_ID);
+                if let Ok(saved) = save(state, RecordKind::Setting, v, rec.as_ref()) {
+                    rec = Some(saved);
+                }
+            }
+        }
+    }
     Ok((s, rec))
 }
 
@@ -103,7 +121,7 @@ struct StoreInfo {
 }
 
 fn store_info(state: &AppState) -> CmdResult<StoreInfo> {
-    let (s, _) = store_settings(state)?;
+    let (s, _) = store_settings_merged(state)?;
     let default_path = library_path(state).map(|p| p.join("models").display().to_string()).unwrap_or_default();
     let (path, problem) = match store_root(state) {
         Ok((_, p)) => {
@@ -146,6 +164,12 @@ fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
     if let Some(c) = a.categories {
         if !c.iter().any(|c| c.folder == "other") {
             return Err("Keep the Other category: models without one go there.".into());
+        }
+        let mut seen: std::collections::HashSet<String> = s.starter_offered.iter().cloned().collect();
+        for key in naming::starter_keys(&naming::starter_categories()) {
+            if seen.insert(key.clone()) {
+                s.starter_offered.push(key);
+            }
         }
         s.categories = Some(c);
     }
@@ -250,6 +274,10 @@ struct UpdateArgs {
     owner: Option<String>,
     category: Option<String>,
     subcategory: Option<String>,
+    genre: Option<String>,
+    universe: Option<String>,
+    scale: Option<String>,
+    kind: Option<String>,
     cover: Option<String>,
     parts: Option<Vec<vault::Part>>,
 }
@@ -282,9 +310,9 @@ pub(crate) fn ready_store(state: &AppState) -> CmdResult<(String, PathBuf, Vec<n
     let (s, root) = store_root(state)?;
     let s = if s.store_id.is_empty() {
         store_set(state, StoreSet { location: "library".into(), path: None, categories: None })?;
-        store_root(state)?.0
+        store_settings_merged(state)?.0
     } else {
-        s
+        store_settings_merged(state)?.0
     };
     std::fs::create_dir_all(&root).map_err(|e| format!("Couldn't make the model store at {}: {e}", root.display()))?;
     Ok((s.store_id, root, s.categories.unwrap_or_else(naming::starter_categories)))
@@ -292,7 +320,7 @@ pub(crate) fn ready_store(state: &AppState) -> CmdResult<(String, PathBuf, Vec<n
 
 /// The categories, for names and pickers (works without a reachable store).
 pub(crate) fn categories(state: &AppState) -> Vec<naming::Category> {
-    store_settings(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
+    store_settings_merged(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
 }
 
 fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
@@ -418,6 +446,18 @@ fn update_now(state: &AppState, u: UpdateArgs) -> CmdResult<StoredRecord> {
     }
     if let Some(x) = u.license {
         a.source.license = opt(x);
+    }
+    if let Some(x) = u.genre {
+        a.genre = opt(x);
+    }
+    if let Some(x) = u.universe {
+        a.universe = opt(x);
+    }
+    if let Some(x) = u.scale {
+        a.scale = opt(x);
+    }
+    if let Some(x) = u.kind {
+        a.kind = opt(x);
     }
     if let Some(c) = u.cover {
         if !a.files.iter().any(|f| f.path == c && f.role == "image") {

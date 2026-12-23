@@ -1438,6 +1438,10 @@ export interface Artifact {
   owner?: string;
   category: string;
   subcategory?: string;
+  genre?: string;
+  universe?: string;
+  scale?: string;
+  kind?: string;
   store: string;
   folder: string;
   link?: { paths: Record<string, string> };
@@ -1549,6 +1553,10 @@ export interface VaultPlan {
   url?: string | null;
   designer?: string | null;
   license?: string | null;
+  genre?: string | null;
+  universe?: string | null;
+  scale?: string | null;
+  kind?: string | null;
   link: boolean;
 }
 
