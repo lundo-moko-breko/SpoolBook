@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { DeliveryLogEntry, ForwardDestination, ForwardDestStatus, KeepAwake, MediaItem, NotificationSettings, NotificationView, NotifyLastResult, PhoneNotifyInfo, PermissionGroup, PlateCheckResult, WatchArea, WatchSensitivity, WatchStatus, WatchTest, Artifact, VaultWatcher, VaultWatchers, WatcherPreviewRow, VaultMesh, ProjectView, ProjectMesh, VaultWork, VaultCategory, VaultFile, VaultInspect, VaultPart, VaultPlan, VaultStore, SyncLane, QueueChoices, QueuedJob, SlicerConnection, AddedPreset, AddedRef, InOutDone, CastPlan, Catalog, FilamentIn, FilamentPresetDetail, FilamentPresetRow, RecipeIn, RecipePresetRow, ValueSource, FamiliarReport, NetFind, NetworkSettings, PresetKind, SlicerAccount, SlicerInfo, SlicerPresets, SlicerStandards, StandardPreset, HomebridgeStatus, HubStatus, ProjectInfo, SensorNow, SensorReading, Loaded, RecordKind, Status, StoredRecord, Companion, CameraHealth, Live, LiveEntry, PlateWatch, PrinterJob, ScryingRoute, ProjectSheet, SlicedFile, SliceStatus, SlotMap, TrendSample } from "./types";
+import type { AddedPreset, AddedRef, Artifact, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, Loaded, MediaItem, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrendSample, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1764,6 +1764,27 @@ export const api = {
       configured_hosts: [],
     };
   },
+  async donateGet(): Promise<DonateStatus> {
+    if (inTauri) return call("donate_get");
+    if (inHub) return { desktop: false, app_version: "", donated: false, use_days: [] };
+    return { ...previewDonate, use_days: [...previewDonate.use_days] };
+  },
+  async donateSet(args: { lastPromptVersion?: string; donated?: boolean; donatedAt?: string }): Promise<DonateStatus> {
+    if (inTauri) {
+      return call("donate_set", {
+        lastPromptVersion: args.lastPromptVersion ?? null,
+        donated: args.donated ?? null,
+        donatedAt: args.donatedAt ?? null,
+      });
+    }
+    if (inHub) throw new Error("Support SpoolBook is only available on desktop.");
+    if (args.lastPromptVersion !== undefined) previewDonate.last_prompt_version = args.lastPromptVersion || undefined;
+    if (args.donated !== undefined) {
+      previewDonate.donated = args.donated;
+      previewDonate.donated_at = args.donated ? (args.donatedAt ?? new Date().toISOString()) : undefined;
+    }
+    return { ...previewDonate, use_days: [...previewDonate.use_days] };
+  },
 };
 
 let previewForwardDests: ForwardDestination[] = [
@@ -1888,3 +1909,9 @@ function previewNotificationsView(): NotificationView {
     is_sender_owner: true,
   };
 }
+const previewDonate: DonateStatus = {
+  desktop: true,
+  app_version: "0.3.0",
+  donated: false,
+  use_days: [],
+};
