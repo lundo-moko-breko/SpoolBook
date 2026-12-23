@@ -2,7 +2,7 @@ export const SITE_URL = "https://spoolbook.net";
 export const GITHUB = "https://github.com/lundo-moko-breko/SpoolBook";
 export const DONATE = "/donate";
 export const KOFI = "https://ko-fi.com/lundo";
-export const RELEASE = "0.3.0";
+export const RELEASE = "0.4.0";
 
 export const RELEASE_TAG = `v${RELEASE}`;
 export const RELEASE_URL = `${GITHUB}/releases/tag/${RELEASE_TAG}`;

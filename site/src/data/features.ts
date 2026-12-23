@@ -48,7 +48,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "filament",
     heading: "Filament",
-    lead: "Keep every spool accounted for, from the catalog entry to the shelf and slicer preset.",
+    lead: "Keep every spool accounted for, from the catalog entry to dry storage, sensors and slicer presets.",
     screen: "filaments",
     screenAlt: "SpoolBook My filaments screen listing spools grouped by material, color and dry storage status",
     items: [
@@ -58,9 +58,14 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.3.0",
       },
       {
-        title: "Locations",
-        summary: "Organize sites, rooms, shelves, dry boxes and printer slots so you can find any spool. SpoolBook nudges you when an open spool has been out of dry storage too long for its material.",
-        since: "0.3.0",
+        title: "Locations, containers and dry boxes",
+        summary: "Organize sites, rooms, shelves, portable dry boxes, dryers and powered feed units (AMS, ACE, CFS) with move history, dryer temperature limits and material storage RH targets. SpoolBook warns when a dryer runs hotter than a spool can take or a filament stays out of dry storage too long.",
+        since: "0.4.0",
+      },
+      {
+        title: "Bluetooth humidity sensors",
+        summary: "Read temperature and humidity passively from Bluetooth dry-box hygrometers (including Govee, Xiaomi/PVVX and SwitchBot). Link a sensor right from its container, identify it with a quick breath test, print optional sensor QR labels and keep stable sensor IDs across computers.",
+        since: "0.4.0",
       },
       {
         title: "Slicer presets",
@@ -77,7 +82,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "printers",
     heading: "Printers and printing",
-    lead: "Set up projects, send prints over your local network, watch them live and deduct the grams afterward.",
+    lead: "Set up projects, send prints over your local network, watch them live and record finished pictures and timelapses.",
     screen: "monitor",
     screenAlt: "SpoolBook Printer monitor showing live print progress, temperatures and loaded filament slots",
     items: [
@@ -87,53 +92,53 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.3.0",
       },
       {
-        title: "Printers",
-        summary: "Pick from hundreds of printer models with their feed systems (AMS, ACE, CFS and others), dual nozzles, tool changers and build plates, with optional local network discovery.",
+        title: "My printers",
+        summary: "Pick from hundreds of printer models with their feed systems (AMS, ACE, CFS and others), dual nozzles, tool changers and build plates, plan printers marked On order, and optionally discover printers on your network.",
         since: "0.3.0",
       },
       {
-        title: "Print setup and Transmogrify",
-        summary: "Choose a printer, process, build plate and filament for each slot and open a new project in your slicer. Transmogrify adapts an existing .3mf for another printer, mapping only the filaments the model uses.",
-        since: "0.3.0",
+        title: "Print setup, Enchantments and Transmogrify",
+        summary: "Choose a printer, process, build plate, filament for each slot and quick Enchantments (including bed adhesion brims, mouse ears, fuzzy skin and draft shields). Transmogrify adapts an existing .3mf for another printer, mapping only the filaments the model uses.",
+        since: "0.4.0",
       },
       {
         title: "Print from SpoolBook",
-        summary: "Send prints over your local network to Anycubic printers in LAN Mode and Bambu Lab printers in LAN Only with Developer Mode, with slot mapping and printer options. No cloud login.",
+        summary: "Send prints over your local network to Anycubic printers in LAN Mode, Bambu Lab printers in LAN Only with Developer Mode, and Klipper/Moonraker printers, with slot mapping and printer options. No cloud login.",
         since: "0.3.0",
       },
       {
         title: "Slicer bridge",
-        summary: "Print from OrcaSlicer through SpoolBook with a Start print card, Filament Sync that reads what is loaded, per-printer queues and watch folders for sliced files.",
+        summary: "Print from OrcaSlicer through SpoolBook with a Start print card, Filament Sync (OrcaSlicer 2.5+) that reads what is loaded, per-printer queues and watch folders for sliced files.",
         since: "0.3.0",
       },
       {
-        title: "Monitor and all cameras",
-        summary: "Watch live status, temperature history, cameras and a filament map showing which spool feeds which nozzle, or open all cameras on a wall display.",
+        title: "Printer monitor and all cameras",
+        summary: "Watch live status, temperature history, one shared camera relay per printer and a contrast-aware filament map whose spools spin with the feed line, or open all cameras on a wall display.",
         since: "0.3.0",
       },
       {
-        title: "Spool use and print log",
-        summary: "Takes the grams off the right spools after a print, and keeps a log of what worked and what didn't.",
-        since: "0.3.0",
+        title: "Media: finished pictures, timelapses and video export",
+        summary: "Automatically save a finished-print picture and record steady layer timelapses with frame alignment and deflicker. Browse photos and timelapses in Media, crop a print picture as a model cover, trim timelapses and export .m4v videos using your system's encoder.",
+        since: "0.4.0",
       },
       {
-        title: "Lore",
-        summary: "The workshop's memory: the print log with finished-print pictures, plus tickets, alerts, maintenance reminders, notes and reports in one place.",
+        title: "Spool use and Lore",
+        summary: "Takes the grams off the right spools after a print, and keeps everything in Lore: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes, CSV/PDF reports and built-in offline Help.",
         since: "0.4.0",
       },
       {
         title: "Spaghetti detection on your own computer",
-        summary: "Camera watch looks for spaghetti, blobs and parts that came loose, using Obico's open detection model on your own computer. Pictures stay there. Alerts show on your computer and phone, and SpoolBook can pause the print if you allow it. It also checks that the plate is clear.",
+        summary: "Camera watch looks for spaghetti, blobs and parts that came loose, using Obico's open detection model on your own computer. Pictures stay there. Alerts show on your computer and phone, and SpoolBook can pause the print if you allow it. It also detects when the plate is cleared.",
         since: "0.4.0",
       },
       {
-        title: "Notifications",
-        summary: "The wizard's staff lights up when a print finishes, fails or needs you.",
+        title: "Notifications and phone push",
+        summary: "The wizard's staff lights up in the app, and Settings › Notifications sends native desktop alerts, phone push alerts via ntfy (with QR code setup and optional snapshots), Pushover or webhooks — with quiet hours, rate limits and delivery logs.",
         since: "0.4.0",
       },
       {
         title: "G-code layer preview",
-        summary: "Inspect sliced .gcode and .gcode.3mf files layer by layer before sending them to a printer.",
+        summary: "Inspect sliced .gcode and .gcode.3mf files layer by layer, colored by feature or filament slot, before sending them to a printer.",
         since: "0.4.0",
       },
     ],
@@ -141,7 +146,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   {
     id: "vault",
     heading: "Models (the Vault)",
-    lead: "Keep every 3D model in a plain folder structure you own, with revisions, parts and slicing built in.",
+    lead: "Keep every 3D model in a plain folder structure you own, with folder browsing, STEP support, revisions and slicing built in.",
     screen: "vault",
     screenAlt: "SpoolBook Vault showing saved 3D models organized by category with thumbnails and tags",
     items: [
@@ -151,37 +156,42 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.3.0",
       },
       {
-        title: "Revisions, variants and 3D viewer",
-        summary: "Track revisions and variants, open working copies in your slicer, browse parts and inspect models in the built-in 3D viewer.",
-        since: "0.3.0",
+        title: "Folder tree, categories and list columns",
+        summary: "Browse your Vault's folder tree beside the grid or an open model, drag models to move folders with undo, filter by categories, genre or scale, and resize, choose and save custom list columns.",
+        since: "0.4.0",
       },
       {
-        title: ".3mf project viewer",
-        summary: "Inspect multi-plate .3mf projects with real bed dimensions and mapped filament colors before printing.",
+        title: "STEP files built in",
+        summary: "Import .step and .stp CAD files with the bundled OpenCascade converter — no separate install needed. Build projects, preview parts and rebuild meshes automatically if a STEP file changes.",
+        since: "0.4.0",
+      },
+      {
+        title: "Revisions, variants and .3mf project viewer",
+        summary: "Track revisions and variants, open working copies in your slicer, inspect parts in the 3D viewer and preview multi-plate .3mf projects with real bed dimensions and mapped filament colors.",
         since: "0.4.0",
       },
       {
         title: "Slice in SpoolBook",
-        summary: "Slice with OrcaSlicer and send straight to a printer. Sliced files come back into the Vault with a wrong-printer check first.",
+        summary: "Slice with OrcaSlicer right from your library with live progress and per-plate stats, then send straight to a printer. Sliced files come back into the Vault with a wrong-printer check first.",
         since: "0.3.0",
       },
       {
-        title: "Watchers and model sites",
-        summary: "Watch folders automatically import new downloads into an Incoming review list, or browse MakerWorld, Printables and Thingiverse inside SpoolBook with the source page kept.",
-        since: "0.3.0",
+        title: "Watchers, Model sites and Trash",
+        summary: "Watch folders import new downloads into an Incoming review list, Model sites lets you browse MakerWorld, Printables and Thingiverse inside SpoolBook, and Trash lets you restore deleted Vault models and Media.",
+        since: "0.4.0",
       },
     ],
   },
   {
     id: "phone",
     heading: "Phone and home",
-    lead: "Carry your spool shelf and printer status in your pocket on your local network.",
+    lead: "Carry your spool shelf, printer cameras and alerts in your pocket on your local network.",
     screen: "phone-home",
     screenAlt: "SpoolBook phone layout showing quick access to printers, spools and monitoring",
     items: [
       {
         title: "Phone and Hub",
-        summary: "Turn on the Hub on one computer and pair your phone's browser with a QR code to scan, add, move and look up spools and watch printers from the shelf. Native phone apps are in testing.",
+        summary: "Turn on the Hub on one computer and pair your phone's browser with a QR code to scan, add, move and look up spools, slice models and watch printers from the shelf. Native iOS and Android apps are in testing.",
         since: "0.3.0",
       },
       {
@@ -191,8 +201,13 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Home sensors",
-        summary: "Read humidity and temperature per location from Homebridge or Apple Home.",
+        summary: "Read humidity and temperature per location from Homebridge, Apple Home or passive Bluetooth hygrometers.",
         since: "0.3.0",
+      },
+      {
+        title: "OS permissions and signed updates",
+        summary: "Check local network, Bluetooth and OS permissions in Settings › This computer, and get notified when a signed SpoolBook update is ready on macOS, Windows or Linux.",
+        since: "0.4.0",
       },
       {
         title: "Log forwarding",
