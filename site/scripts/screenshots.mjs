@@ -158,6 +158,14 @@ const DESKTOP_SHOTS = [
     },
   },
   {
+    name: "media",
+    size: { width: 1040, height: 780 },
+    run: async (p) => {
+      await openNav(p, "Media");
+      await p.waitForTimeout(500);
+    },
+  },
+  {
     name: "vault-model-3d",
     run: async (p) => {
       await openNav(p, "Vault");

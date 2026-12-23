@@ -68,8 +68,8 @@ const PAGES = [
   { name: "home", path: "/" },
   { name: "features", path: "/features" },
   { name: "download", path: "/download" },
-  { name: "guides", path: "/guides" },
-  { name: "guide-start", path: "/guides/getting-started" },
+  { name: "help", path: "/help" },
+  { name: "help-start", path: "/help/getting-started" },
   { name: "not-found", path: "/404" },
 ];
 
