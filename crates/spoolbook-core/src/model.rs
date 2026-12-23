@@ -425,7 +425,7 @@ pub struct SpoolLocation {
 }
 
 /// Kinds of storage place. Free text is allowed too; these are the ones the app offers.
-pub const PLACE_KINDS: &[&str] = &["shelf", "dry_box", "humidity_bin", "dryer", "vacuum_bag", "cabinet", "other"];
+pub const PLACE_KINDS: &[&str] = &["shelf", "dry_box", "feeder_box", "humidity_bin", "dryer", "vacuum_bag", "cabinet", "other"];
 
 /// A place where you keep spools (spec §4.2b): a shelf, a dry box, a dryer...
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -597,6 +597,7 @@ pub struct Ticket {
     pub title: String,
     pub status: String,
     pub kind: String,
+    #[serde(default)]
     pub companion: String,
     #[serde(default)]
     pub down: bool,

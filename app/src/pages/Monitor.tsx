@@ -30,6 +30,7 @@ import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 import { useLoreContext } from "../loreContext";
+import { capabilities, isActiveCompanion } from "../places.pure";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -329,8 +330,8 @@ function MonitorPages(props: { focus?: string }) {
   useEffect(() => {
     if (props.focus) touchPrinter(props.focus);
   }, [props.focus]);
-  const watched = ws.companions.filter((c) => c.record.scrying);
-  const notWatched = ws.companions.filter((c) => !c.record.scrying);
+  const watched = ws.companions.filter((c) => c.record.scrying && isActiveCompanion(c.record));
+  const notWatched = ws.companions.filter((c) => !c.record.scrying && isActiveCompanion(c.record));
   const sorted = [...(list ?? [])].sort(byActivity);
   const focus = props.focus && watched.some((c) => c.record.id === props.focus) ? props.focus : undefined;
   const entry = focus ? list?.find((e) => e.id === focus) : undefined;
@@ -1113,12 +1114,28 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         const feedGroups: FeedGroup[] = groups.map(([unit, slots], i) => {
           const feeder = l.feeders?.find((f) => f.unit === unit);
           const name = unit === "External spool" ? "Spool holder" : unit || "Slots";
+          const feedRec = printer.feeds?.[i];
+          const caps = feedRec
+            ? capabilities(printer, feedRec, {
+                tickets: ws.tickets.map((t) => t.record),
+                storageUnits: ws.catalog?.storage_units,
+              })
+            : undefined;
           return {
             key: name,
             name,
-            head: Math.min(heads, printer.feeds?.[i]?.head ?? 1),
+            head: Math.min(heads, feedRec?.head ?? 1),
             slots: slots.map((s) => s.index),
-            env: feeder ? <FeederEnv f={feeder} printerId={entry.id} canDry={l.control === "anycubic"} loaded={loadedForDry(slots)} /> : undefined,
+            env: feeder ? (
+              <FeederEnv
+                f={feeder}
+                printerId={entry.id}
+                canDry={l.control === "anycubic"}
+                loaded={loadedForDry(slots)}
+                dryDisabledReason={caps?.disabled.dry?.reason}
+                maxDryC={caps?.max_dry_c}
+              />
+            ) : undefined,
           };
         });
         const colors: Record<number, string> = {};

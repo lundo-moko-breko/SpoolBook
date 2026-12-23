@@ -18,7 +18,7 @@ spoolbook-core = { path = "../../crates/spoolbook-core" }
 spoolbook-forward = { path = "../../crates/spoolbook-forward" }
 spoolbook-hub = { path = "../../crates/spoolbook-hub" }
 spoolbook-vision = { path = "../../crates/spoolbook-vision" }
-spoolbook-sensors = { path = "../../crates/spoolbook-sensors" }
+spoolbook-sensors = { path = "../../crates/spoolbook-sensors", features = ["radio"] }
 spoolbook-slicers = { path = "../../crates/spoolbook-slicers" }
 spoolbook-discovery = { path = "../../crates/spoolbook-discovery" }
 spoolbook-scrying = { path = "../../crates/spoolbook-scrying" }

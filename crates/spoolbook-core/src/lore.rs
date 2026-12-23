@@ -401,7 +401,49 @@ pub fn printer_catalog(lore_dir: &std::path::Path) -> std::result::Result<serde_
             o.insert("feeder_limits".into(), list.clone());
         }
     }
+    // Searchable feed units, dryers, dry boxes and add-ons (`core/added/storage-units.json`).
+    if let Some(units) = read(lore_dir.join("core/added/storage-units.json"))? {
+        if let (Some(o), Some(list)) = (cat.as_object_mut(), units.get("units")) {
+            o.insert("storage_units".into(), list.clone());
+        }
+    }
     Ok(cat)
+}
+
+/// Overlays a personal `added/storage-units.json` onto a loaded catalog.
+/// Matching unit `id`s are replaced (or merged field-by-field); new `id`s are appended.
+pub fn merge_storage_units(cat: &mut serde_json::Value, personal: &serde_json::Value) {
+    let Some(extra) = personal.get("units").and_then(|v| v.as_array()) else {
+        return;
+    };
+    let Some(obj) = cat.as_object_mut() else {
+        return;
+    };
+    let list = obj
+        .entry("storage_units")
+        .or_insert_with(|| serde_json::Value::Array(Vec::new()));
+    let Some(arr) = list.as_array_mut() else {
+        return;
+    };
+    for u in extra {
+        let Some(id) = u.get("id").and_then(|v| v.as_str()) else {
+            continue;
+        };
+        if let Some(existing) = arr
+            .iter_mut()
+            .find(|x| x.get("id").and_then(|v| v.as_str()) == Some(id))
+        {
+            if let (Some(dst), Some(src)) = (existing.as_object_mut(), u.as_object()) {
+                for (k, v) in src {
+                    if !v.is_null() {
+                        dst.insert(k.clone(), v.clone());
+                    }
+                }
+            }
+        } else {
+            arr.push(u.clone());
+        }
+    }
 }
 
 /// Infers whether a printer is a bedslinger (moving-Y bed) from its frame `structure`
@@ -466,5 +508,34 @@ mod printer_catalog_tests {
         assert_eq!(c["printers"][1]["mixed_temps"], false);
         assert_eq!(c["support_interfaces"][0]["interface"], "PETG");
         assert!(c.get("feeder_limits").is_none());
+    }
+
+    #[test]
+    fn loads_and_merges_storage_units() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("core/orca")).unwrap();
+        std::fs::create_dir_all(d.path().join("core/added")).unwrap();
+        std::fs::write(d.path().join("core/orca/printers.json"), r#"{"printers":[]}"#).unwrap();
+        std::fs::write(
+            d.path().join("core/added/storage-units.json"),
+            r#"{"schema":1,"units":[{"id":"sovol-sh01","name":"Sovol SH01","slots":2,"max_dry_c":50},{"id":"sunlu-s4","name":"SUNLU S4","slots":4,"max_dry_c":70}]}"#,
+        )
+        .unwrap();
+        let mut c = super::printer_catalog(d.path()).unwrap();
+        assert_eq!(c["storage_units"].as_array().unwrap().len(), 2);
+        let personal = serde_json::json!({
+            "units": [
+                { "id": "sovol-sh01", "max_dry_c": 52, "note": "Modded" },
+                { "id": "custom-diy-box", "name": "My DIY Dry Box", "slots": 3 }
+            ]
+        });
+        super::merge_storage_units(&mut c, &personal);
+        let arr = c["storage_units"].as_array().unwrap();
+        assert_eq!(arr.len(), 3);
+        let sh01 = arr.iter().find(|u| u["id"] == "sovol-sh01").unwrap();
+        assert_eq!(sh01["name"], "Sovol SH01");
+        assert_eq!(sh01["max_dry_c"], 52);
+        assert_eq!(sh01["note"], "Modded");
+        assert!(arr.iter().any(|u| u["id"] == "custom-diy-box"));
     }
 }

@@ -208,6 +208,10 @@ fn printer_watch(rec: &Value) -> PrinterWatch {
     rec.get("watch").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default()
 }
 
+fn is_inactive_companion(rec: &Value) -> bool {
+    matches!(rec.get("status").and_then(Value::as_str), Some("on_order" | "retired"))
+}
+
 fn printers(state: &AppState) -> Vec<StoredRecord> {
     let lib = state.library.read().unwrap();
     lib.as_ref().and_then(|l| l.list_records(RecordKind::Companion).ok()).map(|(r, _)| r).unwrap_or_default()
@@ -564,12 +568,16 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
         return;
     };
     let list = cached_printers(state);
-    let ids: Vec<String> = list.iter().filter(|r| r.record.get("scrying").is_some()).filter_map(|r| r.record.get("id").and_then(Value::as_str).map(String::from)).collect();
+    let ids: Vec<String> = list
+        .iter()
+        .filter(|r| !is_inactive_companion(&r.record) && r.record.get("scrying").is_some())
+        .filter_map(|r| r.record.get("id").and_then(Value::as_str).map(String::from))
+        .collect();
     answer_tests(state, &det, &ids);
     let mut watching = 0;
     for rec in &list {
         let Some(id) = rec.record.get("id").and_then(Value::as_str) else { continue };
-        if rec.record.get("scrying").is_none() || printer_watch(&rec.record).on == Some(false) {
+        if is_inactive_companion(&rec.record) || rec.record.get("scrying").is_none() || printer_watch(&rec.record).on == Some(false) {
             continue;
         }
         watching += 1;
@@ -1038,7 +1046,7 @@ fn status_now(state: &AppState) -> CmdResult<Value> {
     let mut out = Vec::new();
     for rec in &list {
         let Some(id) = rec.record.get("id").and_then(Value::as_str) else { continue };
-        if rec.record.get("scrying").is_none() {
+        if is_inactive_companion(&rec.record) || rec.record.get("scrying").is_none() {
             continue;
         }
         let mut st: PrinterState = read_json(state, &state_path(id)).unwrap_or_default();
@@ -4307,6 +4315,8 @@ mod tests {
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir.path().join("data"), vec![])),
             #[cfg(desktop)]
             keep_awake: Mutex::new(crate::keep_awake::KeepAwakeController::new_platform(false)),
+            ble: Arc::new(crate::ble::BleManager::new()),
+            last_homebridge_sensors: Mutex::new(Vec::new()),
         };
         write_json(
             &state,
@@ -4658,5 +4668,34 @@ mod tests {
         assert!(matches!(act, TimelapseAction::Capture { is_first: true, .. }));
         let sc = tr.build_sidecar("recording", None, None, None);
         assert_eq!(sc.print_id.as_deref(), Some("prn-123"));
+    }
+
+    #[test]
+    fn status_now_skips_on_order_printers() {
+        use spoolbook_core::library::{Library, RecordKind};
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "mx-pro-order",
+                "nickname": "MX Pro",
+                "brand": "InfiMech",
+                "model": "MX Pro",
+                "status": "on_order",
+                "scrying": { "kind": "moonraker", "host": "10.0.0.99" }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let status = status_now(&state).unwrap();
+        assert_eq!(status["printers"].as_array().unwrap().len(), 0);
     }
 }

@@ -2,7 +2,7 @@ import { portal } from "./portal";
 import SlicerSend, { WatchFolder } from "./SlicerSend";
 import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { api, inHub } from "../api";
-import type { CatalogPrinter, Companion, Live, NetFind, ScryingRoute, StoredRecord } from "../types";
+import type { CatalogPrinter, Companion, CompanionStatus, Live, NetFind, ScryingRoute, StorageUnit, StoredRecord } from "../types";
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
 import { slugify } from "../util";
 import { useWorkshop } from "../workshop";
@@ -12,6 +12,8 @@ import type { Enclosure, Feed, Storage } from "../types";
 import CloseX from "./CloseX";
 import { channelsOf, gearOf, gearForHeads, installedNozzles, withGear, HEAD_KINDS, NOZZLE_SIZES, NOZZLE_TYPES } from "../gear";
 import type { HeadKind } from "../types";
+import { applyUnitToFeed, searchStorageUnits, storageUnitCanDry, storageUnitDryRange, storageUnitLabel } from "../places.pure";
+import { ensureFeedUnitIds, moveFeedUnit } from "../boxes";
 
 const UNITS = ["None", "Bambu AMS", "Bambu AMS Lite", "Bambu AMS 2 Pro", "Anycubic ACE Pro", "Creality CFS", "Creality QuarTeks", "Other"];
 
@@ -35,6 +37,8 @@ export default function PrinterForm(props: {
   /** Open on "Find on my network". */
   startOnNetwork?: boolean;
   existing?: StoredRecord<Companion>;
+  /** Optional override for initial status (e.g. "active" when clicking Set up connection). */
+  initialStatus?: CompanionStatus;
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
@@ -141,6 +145,48 @@ export default function PrinterForm(props: {
       for (let n = 2; fs.some((f) => f.id === id); n++) id = `box-${n}`;
       return [...fs, { id, name: "Filament box", kind: "unit", slots: heads, storage: "enclosed", slot_heads: oneToOne(heads) }];
     });
+  const [status, setStatus] = useState<CompanionStatus | "">(props.initialStatus ?? c?.status ?? "");
+  const [pickingUnit, setPickingUnit] = useState(false);
+  const [unitQuery, setUnitQuery] = useState("");
+  const [movingFeedId, setMovingFeedId] = useState<string | null>(null);
+  const [moveTargetId, setMoveTargetId] = useState("");
+  const [moveBusy, setMoveBusy] = useState(false);
+  const otherPrinters = useMemo(
+    () => ws.companions.filter((x) => x.record.id !== existing?.record.id).sort((a, b) => a.record.nickname.localeCompare(b.record.nickname)),
+    [ws.companions, existing?.record.id],
+  );
+  const unitCatalogResults = useMemo(
+    () => searchStorageUnits(ws.catalog?.storage_units, unitQuery, ["feed_unit", "add_on"]).slice(0, 20),
+    [ws.catalog?.storage_units, unitQuery],
+  );
+  const addCatalogUnit = (u: StorageUnit) => {
+    const patch = applyUnitToFeed(u);
+    const label = patch.name ?? storageUnitLabel(u);
+    setFeeds((fs) => {
+      let id = slugify(label) || "unit";
+      for (let n = 2; fs.some((f) => f.id === id); n++) id = `${slugify(label) || "unit"}-${n}`;
+      return [...fs, { id, name: label, kind: patch.kind ?? "unit", slots: patch.slots ?? 4, ...patch }];
+    });
+    setPickingUnit(false);
+    setUnitQuery("");
+  };
+  const doMoveFeedUnit = async (feedId: string) => {
+    if (!existing || !moveTargetId || moveBusy) return;
+    const target = ws.companions.find((x) => x.record.id === moveTargetId);
+    if (!target) return;
+    setMoveBusy(true);
+    setError(null);
+    try {
+      await moveFeedUnit(ws, existing, feedId, target);
+      setFeeds((fs) => fs.filter((f) => f.id !== feedId));
+      setMovingFeedId(null);
+      setMoveTargetId("");
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setMoveBusy(false);
+    }
+  };
   const [slicerPrintMode, setSlicerPrintMode] = useState<"ask" | "auto">(c?.slicer_print_mode ?? "ask");
   const [notes, setNotes] = useState(c?.notes ?? "");
   const [place, setPlace] = useState(c?.in ?? "");
@@ -186,16 +232,8 @@ export default function PrinterForm(props: {
     if (!c && ws.companions.some((x) => x.record.id === id)) {
       return setError(`You already have a printer called "${name}". Pick another name.`);
     }
-    const record: Companion = {
-      ...(c ?? {}),
-      id,
-      nickname: name,
-      catalog_id: model?.id,
-      brand: model?.brand ?? c?.brand ?? "",
-      model: modelName.trim() || model?.model || "",
-      nozzles,
-      unit: unit === "None" ? undefined : unit,
-      feeds: feeds.map((f) => ({
+    const normalizedFeeds = ensureFeedUnitIds(
+      feeds.map((f) => ({
         ...f,
         name: f.name.trim() || "Feed",
         slots: Math.max(1, Math.round(f.slots || 1)),
@@ -203,6 +241,18 @@ export default function PrinterForm(props: {
         manual: f.manual || undefined,
         ext_port: (liveKind === "bambu" && f.kind !== "unit" && f.ext_port) || undefined,
       })),
+    );
+    const record: Companion = {
+      ...(c ?? {}),
+      id,
+      nickname: name,
+      catalog_id: model?.id,
+      brand: model?.brand ?? c?.brand ?? "",
+      model: modelName.trim() || model?.model || "",
+      status: status || undefined,
+      nozzles,
+      unit: unit === "None" ? undefined : unit,
+      feeds: normalizedFeeds,
       heads: heads > 1 ? heads : undefined,
       head_kind: headKind,
       nozzle_channels: headKind === "channels" ? Math.max(2, Math.min(8, Math.round(channels || 2))) : undefined,
@@ -214,11 +264,13 @@ export default function PrinterForm(props: {
       slicer_print_mode: slicerPrintMode === "ask" ? undefined : slicerPrintMode,
       notes: notes.trim() || undefined,
       in: place || undefined,
-      scrying: liveKind
-        ? liveKind === "bambu"
-          ? { kind: "bambu", host: liveHost.trim() || undefined, serial: bambuSerial.trim() || undefined, pin: bambuPin || undefined }
-          : { kind: liveKind, host: liveHost.trim() || undefined }
-        : undefined,
+      scrying: status === "on_order"
+        ? undefined
+        : liveKind
+          ? liveKind === "bambu"
+            ? { kind: "bambu", host: liveHost.trim() || undefined, serial: bambuSerial.trim() || undefined, pin: bambuPin || undefined }
+            : { kind: liveKind, host: liveHost.trim() || undefined }
+          : undefined,
       ...(fromFind ? { network: networkOfFind(fromFind) } : {}),
     };
     // The nozzles you own: the sizes ticked below, plus what sits on each head.
@@ -337,16 +389,25 @@ export default function PrinterForm(props: {
               </label>
             </div>
             <div className="form-grid">
-            <label className="field">
-              Enclosure
-              <select value={enclosure} onChange={(e) => setEnclosure(e.target.value as Enclosure | "")}>
-                <option value="">{stock ? `As it comes: ${enclosureLabel(stock).toLowerCase()}` : "Not set"}</option>
-                {ENCLOSURES.map((x) => (
-                  <option key={x.id} value={x.id}>{x.label}</option>
-                ))}
-              </select>
-              <span className="from">Added an enclosure or a chamber heater yourself? Set it here.</span>
-            </label>
+              <label className="field">
+                Status
+                <select value={status} onChange={(e) => setStatus(e.target.value as CompanionStatus | "")}>
+                  <option value="">Active</option>
+                  <option value="on_order">On order (not here yet)</option>
+                  <option value="retired">Retired</option>
+                </select>
+                <span className="from">Mark as On order to plan feeds, gear, presets, and spools before it arrives.</span>
+              </label>
+              <label className="field">
+                Enclosure
+                <select value={enclosure} onChange={(e) => setEnclosure(e.target.value as Enclosure | "")}>
+                  <option value="">{stock ? `As it comes: ${enclosureLabel(stock).toLowerCase()}` : "Not set"}</option>
+                  {ENCLOSURES.map((x) => (
+                    <option key={x.id} value={x.id}>{x.label}</option>
+                  ))}
+                </select>
+                <span className="from">Added an enclosure or a chamber heater yourself? Set it here.</span>
+              </label>
             </div>
             <div className="field">Heads and nozzles</div>
             <div className="feed-edit heads-edit">
@@ -438,10 +499,38 @@ export default function PrinterForm(props: {
                 <div className="feed-card">
                   <div className="feed-card-top">
                     <input className="feed-name" value={f.name} onChange={(e) => setFeedField(i, { name: e.target.value })} aria-label="Feed name" />
+                    {existing && f.kind === "unit" && otherPrinters.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn small-btn"
+                        onClick={() => {
+                          setMovingFeedId(movingFeedId === f.id ? null : f.id);
+                          setMoveTargetId(otherPrinters[0]?.record.id ?? "");
+                        }}
+                      >
+                        Move unit…
+                      </button>
+                    )}
                     {feeds.length > 1 && (
                       <button className="btn danger small-btn" onClick={() => setFeeds((fs) => fs.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}>Remove</button>
                     )}
                   </div>
+                  {movingFeedId === f.id && (
+                    <div className="move-picker small">
+                      <label>
+                        Move unit to:
+                        <select value={moveTargetId} onChange={(e) => setMoveTargetId(e.target.value)} disabled={moveBusy}>
+                          {otherPrinters.map((p) => (
+                            <option key={p.record.id} value={p.record.id}>{p.record.nickname} ({p.record.model})</option>
+                          ))}
+                        </select>
+                      </label>
+                      <button type="button" className="btn primary small-btn" disabled={moveBusy || !moveTargetId} onClick={() => doMoveFeedUnit(f.id)}>
+                        {moveBusy ? "Moving…" : "Move unit"}
+                      </button>
+                      <button type="button" className="btn small-btn" disabled={moveBusy} onClick={() => setMovingFeedId(null)}>Cancel</button>
+                    </div>
+                  )}
                   <div className="feed-fields">
                     <label>
                       Kind
@@ -532,10 +621,11 @@ export default function PrinterForm(props: {
               ))}
             </div>
             <div className="chips" style={{ margin: "6px 0 4px" }}>
+              <button className="chip" onClick={() => setPickingUnit((v) => !v)}>+ Unit from catalog…</button>
               <button className="chip" onClick={() => addFeed("port", "Side port")}>+ Side port or hub</button>
               <button className="chip" onClick={() => addFeed("holder", "Spool holder")}>+ Spool holder</button>
               <button className="chip" onClick={() => addFeed("direct", "Direct to head")}>+ Direct to the head</button>
-              <button className="chip" onClick={() => addFeed("unit", "Second unit")}>+ Another unit</button>
+              <button className="chip" onClick={() => addFeed("unit", "Second unit")}>+ Custom unit</button>
               {heads > 1 && (
                 <button className="chip" onClick={addSharedBox} title="One box whose slots go to different nozzles: 1 to 1, or several into one through a hub">
                   + Box for several nozzles
@@ -547,91 +637,131 @@ export default function PrinterForm(props: {
                 </button>
               )}
             </div>
+            {pickingUnit && (
+              <div className="unit-picker">
+                <div className="unit-picker-head">
+                  <input
+                    className="search"
+                    autoFocus
+                    placeholder="Search AMS, ACE, CFS, QIDI Box, InfiMech…"
+                    value={unitQuery}
+                    onChange={(e) => setUnitQuery(e.target.value)}
+                  />
+                  <button type="button" className="btn small-btn" onClick={() => { addFeed("unit", unitQuery.trim() || "Custom unit"); setPickingUnit(false); setUnitQuery(""); }}>
+                    Custom
+                  </button>
+                  <button type="button" className="btn small-btn" onClick={() => setPickingUnit(false)}>Close</button>
+                </div>
+                <div className="unit-picker-list">
+                  {unitCatalogResults.map((u) => {
+                    const { max_dry_c } = storageUnitDryRange(u);
+                    const dries = storageUnitCanDry(u);
+                    return (
+                      <button key={u.id} type="button" className="pick-row" onClick={() => addCatalogUnit(u)}>
+                        <strong>{storageUnitLabel(u)}</strong>
+                        <span className="muted small">
+                          {[u.slots ? `${u.slots} slots` : null, dries ? (max_dry_c ? `dries to ${max_dry_c} °C` : "dries") : null].filter(Boolean).join(" · ")}
+                        </span>
+                      </button>
+                    );
+                  })}
+                  {unitCatalogResults.length === 0 && <div className="muted small">No matching unit. Use Custom to add it manually.</div>}
+                </div>
+              </div>
+            )}
             <div className="muted small" style={{ marginBottom: 12 }}>
               Several units feed at the same time (two AMS units = 8 colors). {liveKind === "bambu" && <>Tick <b>External port</b> on each feed that goes into the printer's External spool input (two through a Y splitter is fine). </>}Tick <b>By hand</b> for a feed you switch over to yourself, like the A1's spool holder
               or a top TPU mount: while it's in use, the units on that nozzle pause. Added an enclosure, like SUNLU's for the AMS Lite? Set that feed to
               "Enclosed with desiccant".
             </div>
-            <div className="field">Live status</div>
-            <div className="form-grid">
-              <label className="field">
-                Read it from the printer
-                <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker" | "bambu" | "anycubic"); setLiveTest(null); }}>
-                  <option value="">Off</option>
-                  <option value="moonraker">Klipper (Moonraker), including Rinkhals</option>
-                  <option value="bambu">Bambu Lab (local network, access code)</option>
-                  <option value="anycubic">Anycubic LAN Mode (Kobra S1, S1 Max, Kobra X, 3, 4)</option>
-                </select>
-                <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Printing, pause and stop from SpoolBook always ask you first.</span>
-              </label>
-              {liveKind && (
-                <label className="field">
-                  Address
-                  <input value={liveHost} onChange={(e) => { setLiveHost(e.target.value); setLiveTest(null); }} placeholder={linkedIp ? `${linkedIp} (from Find on my network)` : "192.168.1.50 or printer.local"} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-                  <span className="from">Leave blank to follow the address Find on my network linked.{liveKind === "moonraker" && <> Add <b>:port</b> if it isn't 7125.</>}</span>
-                </label>
-              )}
-              {liveKind === "bambu" && (
-                <>
-                  <label className="field">
-                    Serial number
-                    <input value={bambuSerial} onChange={(e) => { setBambuSerial(e.target.value); setLiveTest(null); }} placeholder={linkedSerial ? `${linkedSerial} (from Find on my network)` : "On the printer: Settings › Device"} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
-                  </label>
-                  <label className="field">
-                    Access code
-                    {inHub ? (
-                      <span className="from">Set this on the computer running the Hub. It stays in that computer's keychain and never goes to phones.</span>
-                    ) : (
-                      <>
-                        <input type="password" value={bambuCode} onChange={(e) => { setBambuCode(e.target.value); setLiveTest(null); }} placeholder={hasCode ? "Saved in the keychain (type to replace)" : "8 characters, on the printer's screen"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-                        <span className="from">On the printer: Settings › Network (WLAN), "Access Code". Kept in this computer's keychain, never in your library. It changes when LAN mode is switched.</span>
-                      </>
-                    )}
-                  </label>
-                </>
-              )}
-            </div>
-            {liveKind === "bambu" && (
-              <div className="muted small" style={{ marginBottom: 8 }}>
-                Reads status, AMS slots and the camera straight from the printer, no Bambu account needed, and works with cloud mode on. Printing from SpoolBook needs LAN Only Mode and Developer Mode on (printer: Settings › Network), and a sliced .gcode.3mf.
-                {bambuPin && <> Trusted certificate <code>{bambuPin.slice(0, 12)}…</code>{" "}<button className="btn" style={{ padding: "0 6px" }} onClick={() => { setBambuPin(""); setLiveTest(null); }}>Trust again</button></>}
+            {status === "on_order" ? (
+              <div className="notice small" style={{ marginBottom: 12 }}>
+                Connection settings are hidden while this printer is <b>On order</b>. You can set up feeds, gear, presets, and planned spools now, and connect it when it arrives.
               </div>
-            )}
-            {liveKind === "anycubic" && (
-              <div className="muted small" style={{ marginBottom: 8 }}>
-                Turn on LAN Mode at the printer (Settings › Network › LAN Mode). It disconnects the printer from Anycubic's cloud and app until you turn it off. SpoolBook needs no Anycubic account: the printer hands out a login that's only kept in memory. Prints, pause and stop work from SpoolBook; the camera's video stream can't be shown yet.
-              </div>
-            )}
-            {liveKind === "moonraker" && (
-              <div className="muted small" style={{ marginBottom: 8 }}>
-                An Anycubic printer with Rinkhals and LAN Mode both on: status and the camera come from Rinkhals, and printing goes through LAN Mode.
-              </div>
-            )}
-            {liveKind && (
-              <div className="live-test">
-                <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp) || (liveKind === "bambu" && (inHub || (!bambuSerial.trim() && !linkedSerial)))} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
-                {liveTest?.error && <span className="small bad-text">{liveTest.error}</span>}
-                {liveTest?.live && (
-                  <span className="small">
-                    {liveTest.live.online
-                      ? `Found ${liveTest.live.model ?? (liveKind === "moonraker" ? "a Klipper printer" : "the printer")}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.${liveKind === "bambu" && bambuCode.trim() ? " Save to keep the access code in the keychain." : ""}`
-                      : liveTest.live.problem}
-                  </span>
-                )}
-              </div>
-            )}
-            {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
+            ) : (
               <>
-                <SlicerSend id={c.id} nickname={c.nickname} />
-                <label className="field wide">
-                  When the slicer says Print
-                  <select value={slicerPrintMode} onChange={(e) => setSlicerPrintMode(e.target.value as "ask" | "auto")}>
-                    <option value="ask">Ask me (show the sheet)</option>
-                    <option value="auto">Start right away if everything matches</option>
-                  </select>
-                  <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot.</span>
-                </label>
-                <WatchFolder id={c.id} />
+                <div className="field">Live status</div>
+                <div className="form-grid">
+                  <label className="field">
+                    Read it from the printer
+                    <select value={liveKind} onChange={(e) => { setLiveKind(e.target.value as "" | "moonraker" | "bambu" | "anycubic"); setLiveTest(null); }}>
+                      <option value="">Off</option>
+                      <option value="moonraker">Klipper (Moonraker), including Rinkhals</option>
+                      <option value="bambu">Bambu Lab (local network, access code)</option>
+                      <option value="anycubic">Anycubic LAN Mode (Kobra S1, S1 Max, Kobra X, 3, 4)</option>
+                    </select>
+                    <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Printing, pause and stop from SpoolBook always ask you first.</span>
+                  </label>
+                  {liveKind && (
+                    <label className="field">
+                      Address
+                      <input value={liveHost} onChange={(e) => { setLiveHost(e.target.value); setLiveTest(null); }} placeholder={linkedIp ? `${linkedIp} (from Find on my network)` : "192.168.1.50 or printer.local"} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                      <span className="from">Leave blank to follow the address Find on my network linked.{liveKind === "moonraker" && <> Add <b>:port</b> if it isn't 7125.</>}</span>
+                    </label>
+                  )}
+                  {liveKind === "bambu" && (
+                    <>
+                      <label className="field">
+                        Serial number
+                        <input value={bambuSerial} onChange={(e) => { setBambuSerial(e.target.value); setLiveTest(null); }} placeholder={linkedSerial ? `${linkedSerial} (from Find on my network)` : "On the printer: Settings › Device"} autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
+                      </label>
+                      <label className="field">
+                        Access code
+                        {inHub ? (
+                          <span className="from">Set this on the computer running the Hub. It stays in that computer's keychain and never goes to phones.</span>
+                        ) : (
+                          <>
+                            <input type="password" value={bambuCode} onChange={(e) => { setBambuCode(e.target.value); setLiveTest(null); }} placeholder={hasCode ? "Saved in the keychain (type to replace)" : "8 characters, on the printer's screen"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                            <span className="from">On the printer: Settings › Network (WLAN), "Access Code". Kept in this computer's keychain, never in your library. It changes when LAN mode is switched.</span>
+                          </>
+                        )}
+                      </label>
+                    </>
+                  )}
+                </div>
+                {liveKind === "bambu" && (
+                  <div className="muted small" style={{ marginBottom: 8 }}>
+                    Reads status, AMS slots and the camera straight from the printer, no Bambu account needed, and works with cloud mode on. Printing from SpoolBook needs LAN Only Mode and Developer Mode on (printer: Settings › Network), and a sliced .gcode.3mf.
+                    {bambuPin && <> Trusted certificate <code>{bambuPin.slice(0, 12)}…</code>{" "}<button className="btn" style={{ padding: "0 6px" }} onClick={() => { setBambuPin(""); setLiveTest(null); }}>Trust again</button></>}
+                  </div>
+                )}
+                {liveKind === "anycubic" && (
+                  <div className="muted small" style={{ marginBottom: 8 }}>
+                    Turn on LAN Mode at the printer (Settings › Network › LAN Mode). It disconnects the printer from Anycubic's cloud and app until you turn it off. SpoolBook needs no Anycubic account: the printer hands out a login that's only kept in memory. Prints, pause and stop work from SpoolBook; the camera's video stream can't be shown yet.
+                  </div>
+                )}
+                {liveKind === "moonraker" && (
+                  <div className="muted small" style={{ marginBottom: 8 }}>
+                    An Anycubic printer with Rinkhals and LAN Mode both on: status and the camera come from Rinkhals, and printing goes through LAN Mode.
+                  </div>
+                )}
+                {liveKind && (
+                  <div className="live-test">
+                    <button className="btn" disabled={liveTest?.busy || (!liveHost.trim() && !linkedIp) || (liveKind === "bambu" && (inHub || (!bambuSerial.trim() && !linkedSerial)))} onClick={testLive}>{liveTest?.busy ? "Asking the printer…" : "Test"}</button>
+                    {liveTest?.error && <span className="small bad-text">{liveTest.error}</span>}
+                    {liveTest?.live && (
+                      <span className="small">
+                        {liveTest.live.online
+                          ? `Found ${liveTest.live.model ?? (liveKind === "moonraker" ? "a Klipper printer" : "the printer")}: ${liveTest.live.state}${liveTest.live.slots.length ? `, ${liveTest.live.slots.length} slots` : ""}.${liveKind === "bambu" && bambuCode.trim() ? " Save to keep the access code in the keychain." : ""}`
+                          : liveTest.live.problem}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
+                  <>
+                    <SlicerSend id={c.id} nickname={c.nickname} />
+                    <label className="field wide">
+                      When the slicer says Print
+                      <select value={slicerPrintMode} onChange={(e) => setSlicerPrintMode(e.target.value as "ask" | "auto")}>
+                        <option value="ask">Ask me (show the sheet)</option>
+                        <option value="auto">Start right away if everything matches</option>
+                      </select>
+                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot.</span>
+                    </label>
+                    <WatchFolder id={c.id} />
+                  </>
+                )}
               </>
             )}
             <label className="field wide">

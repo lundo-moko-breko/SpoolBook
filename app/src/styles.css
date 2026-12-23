@@ -6097,3 +6097,249 @@ body.vault-dragging * {
 }
 
 
+
+
+/* Bluetooth sensors (Settings › Sensors) */
+.ble-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card, var(--bg-2));
+  margin-bottom: 14px;
+}
+.ble-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ble-head-text {
+  min-width: 0;
+  flex: 1 1 200px;
+  display: grid;
+  gap: 2px;
+}
+.ble-head-text h3 {
+  margin: 0;
+}
+.ble-section {
+  display: grid;
+  gap: 8px;
+}
+.ble-section h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.ble-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.ble-row-info {
+  min-width: 0;
+  flex: 1 1 180px;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.ble-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ble-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+.ble-row-actions select {
+  max-width: 100%;
+  min-width: 0;
+}
+.ble-rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ble-rename input {
+  min-width: 120px;
+  flex: 1 1 140px;
+  max-width: 100%;
+}
+.ble-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--bg-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.ble-badge.warn {
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+@media (max-width: 599px) {
+  .ble-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ble-row-actions {
+    width: 100%;
+  }
+  .ble-row-actions select {
+    flex: 1 1 140px;
+  }
+}
+
+/* Portable containers, conditions, unit catalog picker, and printers on order */
+.tag.portable {
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+  border-color: rgba(14, 165, 233, 0.35);
+}
+.tag.on-order {
+  background: rgba(139, 92, 246, 0.14);
+  color: #6d28d9;
+  border-color: rgba(139, 92, 246, 0.35);
+}
+.tag.cond-chip {
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+}
+.conditions-line {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}
+.unit-picker {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--bg-2);
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.unit-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.unit-picker-head input {
+  flex: 1 1 160px;
+  min-width: 0;
+  max-width: 100%;
+}
+.unit-picker-list {
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.unit-picker-list button {
+  text-align: left;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.move-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+.move-picker select {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Stable BLE IDs, search, edit form, clash & relink prompts */
+.ble-search-row {
+  margin-bottom: 10px;
+}
+.ble-search-row .search {
+  width: 100%;
+  max-width: 420px;
+}
+.ble-short-id {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink-2);
+  letter-spacing: 0.03em;
+}
+.ble-edit-form {
+  display: grid;
+  gap: 6px;
+  max-width: 380px;
+}
+.ble-edit-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+.ble-edit-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ble-row-clash {
+  border-color: var(--warn);
+}
+.ble-clash-prompt {
+  font-size: 0.85rem;
+  color: var(--warn);
+  margin-top: 2px;
+}
+.ble-relink-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn) 6%, var(--panel));
+  margin-bottom: 14px;
+}
+.ble-relink-card h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.ble-relink-prompt {
+  display: grid;
+  gap: 6px;
+}
+.ble-relink-head {
+  display: grid;
+  gap: 2px;
+}

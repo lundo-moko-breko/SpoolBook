@@ -10,6 +10,8 @@ import type { ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "
 import { useWorkshop } from "../workshop";
 import Spool from "./Spool";
 import PlacesEditor from "./PlacesEditor";
+import { useLatestSensors } from "./Sensors";
+import { conditionsFor, formatConditionsLine, spoolFeedWarnings } from "../places.pure";
 import {
   activeSpools,
   addSpools,
@@ -49,6 +51,11 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
   const [placesOpen, setPlacesOpen] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   const [usingUp, setUsingUp] = useState<SpoolRec | null>(null);
+  const latestSensors = useLatestSensors();
+  const allPlaces = ws.places.map((p) => p.record);
+  const allComps = ws.companions.map((c) => c.record);
+  const allTickets = ws.tickets.map((t) => t.record);
+  const storageUnits = ws.catalog?.storage_units;
   const home = defaultShelf(ws.places);
   const locKey = (r: SpoolRecord) => {
     const l = r.location;
@@ -95,6 +102,11 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
     const full = r.weight_g ?? 1000;
     const pct = left === undefined ? null : Math.max(0, Math.min(100, (left / full) * 100));
     const alerts = spoolAlerts(ws.notices, r.id);
+    const cond = !r.emptied
+      ? conditionsFor(r, { places: allPlaces, companions: allComps, sensors: latestSensors, tickets: allTickets, storageUnits })
+      : null;
+    const loadedComp = r.location?.companion ? allComps.find((c) => c.id === r.location!.companion) : undefined;
+    const feedWarns = loadedComp ? spoolFeedWarnings(r, feedOf(loadedComp, r.location?.feed), storageUnits) : [];
     return (
       <div
         key={r.id}
@@ -108,6 +120,11 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
             <button className="spool-name" onClick={() => setDetail(r.id)} title="Details, notes and edits">
               {r.color} <span className="muted">#{spoolNo(r)}</span>
             </button>
+            {cond && cond.source !== "unknown" && (
+              <span className={`tag cond-chip ${cond.source}`} title={formatConditionsLine(cond)}>
+                {cond.rh != null ? `${cond.source === "estimate" ? "~" : ""}${Math.round(cond.rh)}%` : "sealed"}
+              </span>
+            )}
             {alerts && (
               <button
                 type="button"
@@ -134,6 +151,9 @@ export default function SpoolList(props: { stash: StoredRecord<StashFilament>; r
           {exposure(r, reagent.reagent, ws.companions, ws.places) && (
             <div className="exposure">💧 {exposure(r, reagent.reagent, ws.companions, ws.places)}</div>
           )}
+          {feedWarns.map((w) => (
+            <div key={w} className="small warn-text">⚠ {w}</div>
+          ))}
         </div>
         {!r.emptied ? (
           <div className="spool-actions">

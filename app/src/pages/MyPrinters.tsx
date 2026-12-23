@@ -25,6 +25,7 @@ import { sortTickets, TICKET_KIND_LABEL, underMaintenance } from "../tickets";
 import { printerCode } from "../printerCode";
 import { buildPrinterReport } from "../reports.pure";
 import { useLoreContext } from "../loreContext";
+import { capabilities, isOnOrder } from "../places.pure";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -114,6 +115,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
   const ws = useWorkshop();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<StoredRecord<Companion> | null>(null);
+  const [activateOnEdit, setActivateOnEdit] = useState(false);
   const [openId, setOpenId] = useState<string | undefined>(props.focus);
   const [labelsFor, setLabelsFor] = useState<string | null>(null);
   const [ticketFor, setTicketFor] = useState<string | null>(null);
@@ -207,7 +209,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
               {listed.map(({ record: c }) => (
                 <tr key={c.id} className={openId === c.id ? "sel" : ""} onClick={() => openOne(c.id)}>
                   <td><PrinterPicture c={c} size={36} /></td>
-                  <td><b>{c.nickname}</b> {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}</td>
+                  <td><b>{c.nickname}</b> {isOnOrder(c) && <span className="tag on-order">On order</span>} {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}</td>
                   <td className="muted">{c.model}</td>
                   <td className="muted">{whereOf(c)}</td>
                   <td>{onNow(c)}</td>
@@ -231,6 +233,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   <button key={c.id} className={`printer-tree-row ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                     <PrinterPicture c={c} size={28} />
                     <b>{c.nickname}</b>
+                    {isOnOrder(c) && <span className="tag on-order">On order</span>}
                     {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}
                     <span className="muted small">{c.model}</span>
                     {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
@@ -248,6 +251,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
               <button key={c.id} className={`pcard companion ${openId === c.id ? "sel" : ""}`} onClick={() => openOne(c.id)}>
                 <PrinterPicture c={c} size={88} className="pcard-pic" />
                 <span className="pm big-name">{c.nickname} {rec && <FavStar rec={rec} onSaved={ws.reload} />}</span>
+                {isOnOrder(c) && <span className="tag on-order">On order</span>}
                 {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />}
                 <span className="pb">{c.model} <span className="printer-code">{printerCode(c.brand, c.model)}</span></span>
                 <span className="small muted">
@@ -260,7 +264,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   {c.unit && <span className="tag">{c.unit}</span>}
                 </span>
                 {!ws.colorsOnly && <LoadedStrip companion={c.id} />}
-                {c.scrying && (
+                {c.scrying && !isOnOrder(c) && (
                   <span
                     role="button"
                     tabIndex={0}
@@ -286,15 +290,19 @@ export default function MyPrintersPage(props: { focus?: string }) {
                 <div className="printer-head">
                   <PrinterPicture c={c} size={120} />
                   <div>
-                    <h2 style={{ margin: 0 }}>{c.nickname} {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
+                    <h2 style={{ margin: 0 }}>{c.nickname} {isOnOrder(c) && <span className="tag on-order">On order</span>} {underMaintenance(c.id, ws.tickets) && <MaintenanceBadge />} <LabelChip target={{ kind: "companion", id: c.id }} /></h2>
                     <div className="muted">{c.brand} · {c.model} <span className="printer-code" title="Short code for this printer model, used in file names">{printerCode(c.brand, c.model)}</span></div>
                     <PictureControls rec={open} onSaved={() => ws.reload()} />
                   </div>
                 </div>
                 <div className="actions" style={{ margin: 0 }}>
-                  {c.scrying && <button className="btn primary" onClick={() => ws.go("monitor", c.id)}>Monitor</button>}
+                  {isOnOrder(c) ? (
+                    <button className="btn primary" onClick={() => { setActivateOnEdit(true); setEditing(open); }}>Set up connection</button>
+                  ) : (
+                    c.scrying && <button className="btn primary" onClick={() => ws.go("monitor", c.id)}>Monitor</button>
+                  )}
                   <button className="btn" onClick={() => setTicketFor(c.id)}>Mark down for repair…</button>
-                  <button className="btn" onClick={() => setEditing(open)}>Edit</button>
+                  <button className="btn" onClick={() => { setActivateOnEdit(false); setEditing(open); }}>Edit</button>
                   <button className="btn" onClick={() => setLabelsFor(c.id)} title="QR labels for this printer's slots">Slot labels…</button>
                   <button
                     className="btn danger"
@@ -351,24 +359,32 @@ export default function MyPrintersPage(props: { focus?: string }) {
                   {cat?.structure && <div className="kv"><span className="k">Frame</span><span className="v">{FRAMES[cat.structure] ?? cat.structure}</span></div>}
                   {(c.heads ?? 1) > 1 && <div className="kv"><span className="k">Nozzles that print</span><span className="v">{c.heads}</span></div>}
                 </div>
-                <div className="card">
-                  <h3>Network</h3>
-                  {(() => {
-                    const n = c.network;
-                    const seen = finds.find((f) => isLinked(c, f));
-                    if (!n) return <div className="muted small">Not linked. Use Add printer, Find on my network to link it and follow its address.</div>;
-                    return (
-                      <>
-                        <div className="kv"><span className="k">Address</span><span className="v">{seen?.ip ?? n.ip ?? "–"}</span></div>
-                        {n.mac && <div className="kv"><span className="k">MAC</span><span className="v">{n.mac}</span></div>}
-                        {n.serial && <div className="kv"><span className="k">Serial</span><span className="v">{n.serial}</span></div>}
-                        {n.name && <div className="kv"><span className="k">Calls itself</span><span className="v">{n.name}</span></div>}
-                        <div className="kv"><span className="k">Last seen</span><span className="v">{seen ? new Date(seen.t).toLocaleString() : n.last_seen ? new Date(n.last_seen).toLocaleString() : "–"}</span></div>
-                        <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; const updated = rest as Companion; const saved = await api.saveRecord("companion", updated, open.path, open.version); ws.patchRecord("companion", saved); }}>Unlink</button>
-                      </>
-                    );
-                  })()}
-                </div>
+                {isOnOrder(c) ? (
+                  <div className="card">
+                    <h3>On order</h3>
+                    <div className="muted small" style={{ marginBottom: 8 }}>This printer hasn't arrived yet. Set up feeds, gear, presets, and planned spools now, then connect it when it's here.</div>
+                    <button className="btn small-btn primary" onClick={() => { setActivateOnEdit(true); setEditing(open); }}>Set up connection</button>
+                  </div>
+                ) : (
+                  <div className="card">
+                    <h3>Network</h3>
+                    {(() => {
+                      const n = c.network;
+                      const seen = finds.find((f) => isLinked(c, f));
+                      if (!n) return <div className="muted small">Not linked. Use Add printer, Find on my network to link it and follow its address.</div>;
+                      return (
+                        <>
+                          <div className="kv"><span className="k">Address</span><span className="v">{seen?.ip ?? n.ip ?? "–"}</span></div>
+                          {n.mac && <div className="kv"><span className="k">MAC</span><span className="v">{n.mac}</span></div>}
+                          {n.serial && <div className="kv"><span className="k">Serial</span><span className="v">{n.serial}</span></div>}
+                          {n.name && <div className="kv"><span className="k">Calls itself</span><span className="v">{n.name}</span></div>}
+                          <div className="kv"><span className="k">Last seen</span><span className="v">{seen ? new Date(seen.t).toLocaleString() : n.last_seen ? new Date(n.last_seen).toLocaleString() : "–"}</span></div>
+                          <button className="linkish small" onClick={async () => { const { network: _n, ...rest } = c; void _n; const updated = rest as Companion; const saved = await api.saveRecord("companion", updated, open.path, open.version); ws.patchRecord("companion", saved); }}>Unlink</button>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
                 <div className="card">
                   <h3>Connect (later)</h3>
                   {(cat?.control ?? []).map((r) => (
@@ -406,7 +422,11 @@ export default function MyPrintersPage(props: { focus?: string }) {
               })}
               <PrinterMaintenanceCard companion={c} catalogPrinter={cat} />
               {(() => {
-                const pt = sortTickets(ws.tickets.filter((t) => t.record.companion === c.id));
+                const unitIds = new Set(feedsOf(c).map((f) => f.unit?.id).filter((id): id is string => !!id));
+                const pt = sortTickets(ws.tickets.filter((t) => t.record.companion === c.id || (t.record.unit_id && unitIds.has(t.record.unit_id))));
+                const disabledNotes = feedsOf(c).flatMap((f) =>
+                  capabilities(c, f, { tickets: ws.tickets.map((x) => x.record), storageUnits: ws.catalog?.storage_units }).disabled_list.map((d) => `${f.name}: ${d.reason}`),
+                );
                 return (
                   <div className="card">
                     <div className="card-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
@@ -416,6 +436,9 @@ export default function MyPrintersPage(props: { focus?: string }) {
                         <button className="btn small" onClick={() => ws.go("lore", "tickets")}>All tickets</button>
                       </div>
                     </div>
+                    {disabledNotes.length > 0 && (
+                      <div className="small warn-text" style={{ marginTop: 6 }}>{[...new Set(disabledNotes)].join(" · ")}</div>
+                    )}
                     {pt.length === 0 ? (
                       <p className="muted small" style={{ margin: "8px 0 0" }}>No tickets for {c.nickname} yet.</p>
                     ) : (
@@ -429,6 +452,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
                                   <b>{t.title}</b>
                                   <span className="chips">
                                     {t.status === "open" && t.down && <MaintenanceBadge />}
+                                    {t.status === "open" && (t.disables ?? []).map((d) => <span key={d} className="tag">no {d}</span>)}
                                     <span className="tag">{TICKET_KIND_LABEL[t.kind] ?? t.kind}</span>
                                     <span className={`tag ${t.status === "open" ? "on" : ""}`}>{t.status}</span>
                                   </span>
@@ -461,16 +485,19 @@ export default function MyPrintersPage(props: { focus?: string }) {
       {(adding || editing) && (
         <PrinterForm
           existing={editing ?? undefined}
+          initialStatus={activateOnEdit ? "active" : undefined}
           network={inHub ? undefined : net}
           startOnNetwork={addFromNetwork}
           onClose={() => {
             setAdding(false);
             setEditing(null);
+            setActivateOnEdit(false);
             net.refresh();
           }}
           onSaved={(id) => {
             setAdding(false);
             setEditing(null);
+            setActivateOnEdit(false);
             setOpenId(id);
             net.refresh();
           }}

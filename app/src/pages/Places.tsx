@@ -1,20 +1,22 @@
 import { useState, type ReactNode } from "react";
 import { api } from "../api";
+import { canHold, moveBox } from "../boxes";
 import DesiccantCard from "../components/DesiccantCard";
 import LabelChip from "../components/LinkLabel";
 import { PlaceForm } from "../components/PlacesEditor";
-import { SensorCard, SensorLine } from "../components/Sensors";
+import { SensorCard, SensorLine, useLatestSensors } from "../components/Sensors";
 import Spool from "../components/Spool";
 import PrinterPicture from "../components/PrinterPicture";
 import { holdersAt } from "../desiccant";
-import { feedsOf, kindLabel, placeParents, placeStorage, spoolColor, spoolState, storageLabel, storeSpool, type SpoolRec } from "../spools";
-import type { Companion, Place, StoredRecord } from "../types";
+import { conditionsFor, effectivePlaceStorage, formatConditionsLine, isActiveCompanion, isContainer, placeCapabilities } from "../places.pure";
+import { feedSlots, feedsOf, kindLabel, placeName, placeParents, slotLabel, spoolColor, spoolState, storageLabel, storeSpool, type SpoolRec } from "../spools";
+import type { Companion, LabelTarget, Place, StoredRecord } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
 import { AREA_KINDS, defaultShelf, defaultSite, useHere } from "../sites";
 
 type PlaceRec = StoredRecord<Place>;
 
-const KIND_GLYPH: Record<string, string> = { site: "◈", room: "⌂", shelf: "☰", dry_box: "▣", humidity_bin: "▤", dryer: "♨", vacuum_bag: "◫", cabinet: "▥", other: "□" };
+const KIND_GLYPH: Record<string, string> = { site: "◈", room: "⌂", shelf: "☰", dry_box: "▣", feeder_box: "▣", humidity_bin: "▤", dryer: "♨", vacuum_bag: "◫", cabinet: "▥", other: "□" };
 const glyph = (k: string) => KIND_GLYPH[k] ?? "□";
 
 /**
@@ -165,6 +167,7 @@ function PlaceBox(props: { ws: Workshop; p: PlaceRec; open: (id: string) => void
       <div className="place-box-head">
         <span className="place-glyph">{glyph(p.record.kind)}</span>
         <b>{p.record.name}</b>
+        {isContainer(p.record.kind) && <span className="tag portable">Portable</span>}
         {p.record.default && <span className="tag">Default</span>}
         {here === p.record.id && <span className="tag here">You're here</span>}
         {due && <span className="place-due" title="Desiccant due">◍</span>}
@@ -228,24 +231,64 @@ function PlaceView(props: { p: PlaceRec; open: (id: string | null) => void }) {
   const others = ws.companions.filter((k) => k.record.in !== p.record.id);
   const [here, setHere] = useHere(ws.places);
   const area = AREA_KINDS.has(p.record.kind);
+  const portable = isContainer(p.record.kind);
+  const [moving, setMoving] = useState(false);
+  const latestSensors = useLatestSensors();
+  const tickets = ws.tickets.map((t) => t.record);
+  const storageUnits = ws.catalog?.storage_units;
+  const effStorage = effectivePlaceStorage(p.record, { tickets, storageUnits });
+  const caps = placeCapabilities(p.record, { tickets, storageUnits });
+  const cond = conditionsFor(p.record, {
+    places: ws.places.map((x) => x.record),
+    companions: ws.companions.map((x) => x.record),
+    sensors: latestSensors,
+    tickets,
+    storageUnits,
+  });
+  const moveTargets = ws.places.filter((x) => canHold(ws, p.record.id, { kind: "place", id: x.record.id }));
+  const dockPrinters = ws.companions.filter((k) => isActiveCompanion(k.record));
+  const handleMove = (val: string) => {
+    if (!val) return;
+    let target: LabelTarget | null = null;
+    if (val === "__top") target = null;
+    else if (val.startsWith("place:")) target = { kind: "place", id: val.slice(6) };
+    else if (val.startsWith("slot:")) {
+      const [compId, feedId, slotStr] = val.slice(5).split("#");
+      target = { kind: "slot", id: compId, feed: feedId || undefined, slot: Number(slotStr) || 1 };
+    }
+    run(async () => {
+      await moveBox(ws, p, target, c.spools[0]);
+      setMoving(false);
+    });
+  };
   return (
     <div className="place-view">
       <div className="place-card">
         <div className="place-box-head">
           <span className="place-glyph large">{glyph(p.record.kind)}</span>
           <div className="flow-card-text">
-            <b className="place-title">{p.record.name}</b>
+            <div className="place-title-row">
+              <b className="place-title">{p.record.name}</b>
+              {portable && <span className="tag portable">Portable</span>}
+            </div>
             <span className="small muted">
-              {kindLabel(p.record.kind).split(" (")[0]}{p.record.default ? (p.record.kind === "site" ? " · default site" : " · default shelf") : ""}{area ? "" : ` · ${storageLabel(placeStorage(p.record))}`}
+              {kindLabel(p.record.kind).split(" (")[0]}{p.record.default ? (p.record.kind === "site" ? " · default site" : " · default shelf") : ""}{area ? "" : ` · ${storageLabel(effStorage)}`}
+              {p.record.feed_port ? ` · ${p.record.feed_port === "ptfe" ? "PTFE port" : "no feed port"}` : ""}
+              {p.record.docked ? ` · docked at ${ws.companions.find((k) => k.record.id === p.record.docked!.companion)?.record.nickname ?? p.record.docked.companion}` : ""}
               {p.record.address ? ` · ${p.record.address}` : ""}
               {p.record.humidity_pct !== undefined ? ` · ${p.record.humidity_pct}% RH` : ""}
               {p.record.slots ? ` · ${c.spools.length} of ${p.record.slots} slots used` : ""}
             </span>
+            {!area && <span className="small conditions-line">{formatConditionsLine(cond)}</span>}
           </div>
           <LabelChip target={{ kind: "place", id: p.record.id }} compact />
         </div>
+        {caps.disabled.dry && <div className="notice warn">{caps.disabled.dry.reason}</div>}
         <div className="actions">
           <button className="btn" onClick={() => setEditing(editing ? false : "edit")}>{editing ? "Close settings" : "Settings…"}</button>
+          {portable && (
+            <button className="btn" onClick={() => setMoving(!moving)} disabled={busy}>{moving ? "Cancel move" : "Move…"}</button>
+          )}
           <button className="btn" onClick={() => setAdding(!adding)}>+ Add a location inside</button>
           {area && (here === p.record.id
             ? <button className="btn" onClick={() => setHere("")}>📍 You're here · Clear</button>
@@ -258,6 +301,35 @@ function PlaceView(props: { p: PlaceRec; open: (id: string | null) => void }) {
           )}
           {!editing && <button className="btn danger" onClick={() => setEditing("delete")}>Delete…</button>}
         </div>
+        {moving && portable && (
+          <div className="move-picker">
+            <label className="field wide">
+              Move {p.record.name} to a place or dock it to a printer feed
+              <select defaultValue="" disabled={busy} onChange={(e) => handleMove(e.target.value)}>
+                <option value="">Choose destination…</option>
+                <option value="__top">Top level (undock / no parent)</option>
+                <optgroup label="Locations">
+                  {moveTargets.map((x) => (
+                    <option key={x.record.id} value={`place:${x.record.id}`}>
+                      {placeName(ws.places, x.record.id)}{x.record.id === p.record.in ? " (current)" : ""}
+                    </option>
+                  ))}
+                </optgroup>
+                {dockPrinters.length > 0 && (
+                  <optgroup label="Dock to a printer">
+                    {dockPrinters.flatMap((k) =>
+                      feedSlots(k.record).map((fs) => (
+                        <option key={fs.key} value={fs.key}>
+                          {k.record.nickname} — {slotLabel(k.record, fs.feed.id, fs.slot) || fs.feed.name}
+                        </option>
+                      )),
+                    )}
+                  </optgroup>
+                )}
+              </select>
+            </label>
+          </div>
+        )}
         {editing && <PlaceForm key={`${p.version}-${editing}`} existing={p} busy={busy} run={run} startDeleting={editing === "delete"} onDone={() => setEditing(false)} onDeleted={(to) => props.open(to)} />}
         {adding && <PlaceForm parent={p.record.id} defaultKind={p.record.kind === "site" ? "room" : p.record.kind === "room" ? "shelf" : "dry_box"} busy={busy} run={run} onDone={() => setAdding(false)} />}
         {error && <div className="notice error">{error}</div>}

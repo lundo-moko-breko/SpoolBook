@@ -7,6 +7,7 @@ import { underMaintenance } from "../tickets";
 import { MaintenanceBadge } from "./lore/Tickets";
 import PrinterPicture from "./PrinterPicture";
 import { portal } from "./portal";
+import { isActiveCompanion } from "../places.pure";
 
 const RECENT_KEY = "spoolbook.print.recent";
 const INLINE = 4;
@@ -102,7 +103,9 @@ export default function PrinterPick({ value, onPick }: { value: string; onPick: 
     const r = recent();
     const down = (x: StoredRecord<Companion>) => (underMaintenance(x.record.id, ws.tickets) ? 1 : 0);
     const rank = (x: StoredRecord<Companion>) => (x.record.favorite ? 0 : 1) * 1000 + (r.includes(x.record.id) ? r.indexOf(x.record.id) : 999);
-    return [...ws.companions].sort((a, b) => down(a) - down(b) || rank(a) - rank(b) || a.record.nickname.localeCompare(b.record.nickname));
+    return ws.companions
+      .filter((x) => isActiveCompanion(x.record))
+      .sort((a, b) => down(a) - down(b) || rank(a) - rank(b) || a.record.nickname.localeCompare(b.record.nickname));
   }, [ws.companions, ws.tickets]);
   let inline = ordered.slice(0, INLINE);
   const sel = ws.companions.find((x) => x.record.id === value);

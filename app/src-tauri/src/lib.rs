@@ -2,6 +2,7 @@
 //! the core crate so it stays testable without a window.
 
 mod forward;
+mod ble;
 mod media;
 mod sensors;
 mod network;
@@ -95,6 +96,9 @@ pub(crate) struct Settings {
     /// Keep this computer awake while it is acting as the Hub (default off).
     #[serde(default)]
     pub(crate) keep_awake: bool,
+    /// Listen for passive BLE hygrometers on this computer (default off, never synced).
+    #[serde(default)]
+    pub(crate) ble_listening: bool,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -118,6 +122,8 @@ pub(crate) struct AppState {
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
+    /// Latest Homebridge sensors fetched, for ambiguous ID re-link detection.
+    pub(crate) last_homebridge_sensors: Mutex<Vec<spoolbook_sensors::Sensor>>,
     /// The filament catalog with your own filaments on top, and the stamp of
     /// your reagent files it was built from. Rebuilding it reads thousands of
     /// Lore files, so a reload only does that when your filaments changed.
@@ -127,6 +133,8 @@ pub(crate) struct AppState {
     /// Keeps this computer awake while acting as the Hub (desktop-only).
     #[cfg(desktop)]
     pub(crate) keep_awake: Mutex<keep_awake::KeepAwakeController>,
+    /// Passive BLE hygrometer listener state (local-only).
+    pub(crate) ble: Arc<ble::BleManager>,
 }
 
 #[cfg(test)]
@@ -143,10 +151,12 @@ impl AppState {
             hub_stage: Mutex::new(None),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
+            last_homebridge_sensors: Mutex::new(Vec::new()),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
             #[cfg(desktop)]
             keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(false)),
+            ble: Arc::new(ble::BleManager::new()),
         }
     }
 }
@@ -239,6 +249,7 @@ fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
         s.clone()
     };
     save_settings(&state, &settings)?;
+    state.ble.notify();
     Ok(status_of(&state, None))
 }
 
@@ -327,7 +338,17 @@ fn load_printers(state: State<'_, AppState>) -> CmdResult<Value> {
 }
 
 fn printers_now(state: &AppState) -> CmdResult<Value> {
-    spoolbook_core::lore::printer_catalog(&state.lore_dir)
+    let mut cat = spoolbook_core::lore::printer_catalog(&state.lore_dir)?;
+    if let Ok(lib_guard) = state.library.read() {
+        if let Some(lib) = lib_guard.as_ref() {
+            if let Ok(Some(bytes)) = lib.store().read("added/storage-units.json") {
+                if let Ok(personal) = serde_json::from_slice::<Value>(&bytes) {
+                    spoolbook_core::lore::merge_storage_units(&mut cat, &personal);
+                }
+            }
+        }
+    }
+    Ok(cat)
 }
 
 fn timing_on() -> bool {
@@ -876,10 +897,12 @@ pub fn run() {
                 hub_stage: Mutex::new(None),
                 sensor_poll: Mutex::new(None),
                 sensor_error: Mutex::new(None),
+                last_homebridge_sensors: Mutex::new(Vec::new()),
                 reagents_cache: Mutex::new(None),
                 forwarder,
                 #[cfg(desktop)]
                 keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(settings.keep_awake)),
+                ble: Arc::new(ble::BleManager::new()),
             };
             if settings.device_id.is_empty() {
                 // Random enough to tell this computer's edits apart; not secret.
@@ -892,6 +915,7 @@ pub fn run() {
             app.manage(state);
             scrying::start_watch_folders(app.handle().clone());
             sensors::start_polling(app.handle().clone());
+            ble::start(app.handle().clone());
             watchers::start(app.handle().clone());
             watching::start(app.handle().clone());
             {
@@ -1022,6 +1046,8 @@ pub fn run() {
             network::network_finds,
             sensors::familiar_forget,
             sensors::sensor_error,
+            sensors::sensor_relink_candidates,
+            sensors::sensor_relink_confirm,
             forward::forward_get,
             forward::forward_set,
             forward::forward_status,
@@ -1031,7 +1057,14 @@ pub fn run() {
             os_permissions::os_permissions,
             os_permissions::os_open_settings,
             keep_awake::keep_awake_get,
-            keep_awake::keep_awake_set
+            keep_awake::keep_awake_set,
+            ble::ble_settings,
+            ble::ble_set_listening,
+            ble::ble_heard,
+            ble::ble_sensor_add,
+            ble::ble_sensor_link_radio,
+            ble::ble_sensor_update,
+            ble::ble_sensor_forget
         ])
         .build(tauri::generate_context!())
         .expect("error while building SpoolBook")
@@ -1039,6 +1072,7 @@ pub fn run() {
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(desktop)]
                 keep_awake::release(&handle.state::<AppState>());
+                ble::stop(&handle.state::<AppState>());
             }
         });
 }

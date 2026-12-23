@@ -255,14 +255,15 @@ function pickFrom(label: string, key: string, temp: number, hours: number): DryP
 }
 
 /** The bottom of a feeder box: its temperature, humidity and dryer. */
-export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boolean; loaded: LoadedForDry[] }) {
+export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boolean; loaded: LoadedForDry[]; dryDisabledReason?: string; maxDryC?: number }) {
   const { f, loaded } = props;
+  const maxTemp = props.maxDryC ?? DRYER_MAX;
   const first = careFor(loaded.find((l) => l.material)?.material);
   const [ask, setAsk] = useState(false);
   const [picking, setPicking] = useState(false);
   const [picked, setPicked] = useState<DryPick | null>(null);
   // Mixed loads start at the warmest temperature that's safe for everything in the unit.
-  const [temp, setTemp] = useState(() => Math.min(first?.temp ?? 45, safeForAll(loaded) ?? DRYER_MAX));
+  const [temp, setTemp] = useState(() => Math.min(first?.temp ?? 45, safeForAll(loaded) ?? maxTemp, maxTemp));
   const [hours, setHours] = useState(first?.hours ?? 4);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -277,7 +278,7 @@ export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boo
   for (const c of here) picks.push(pickFrom(c.label, c.label, c.temp, c.hours));
   const others = CARE_LIST.filter((c) => !here.has(c)).map((c) => pickFrom(c.label, c.label, c.temp, c.hours));
   const choose = (p: DryPick) => {
-    setTemp(p.temp);
+    setTemp(Math.min(p.temp, maxTemp));
     setHours(p.hours);
     setPicked(p);
     setPicking(false);
@@ -295,12 +296,14 @@ export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boo
       setBusy(false);
     }
   };
-  if (f.temp === undefined && f.humidity === undefined && !f.drying && !f.can_dry) return null;
+  if (f.temp === undefined && f.humidity === undefined && !f.drying && !f.can_dry && !props.dryDisabledReason) return null;
   return (
     <div className="mon-env small">
       {f.temp !== undefined && <span title="Temperature inside the unit">🌡 {Math.round(f.temp)}°</span>}
       {f.humidity !== undefined && <span title="Humidity inside the unit">💧 {Math.round(f.humidity)}%</span>}
-      {f.drying ? (
+      {props.dryDisabledReason ? (
+        <span className="warn-text" title={props.dryDisabledReason}>{props.dryDisabledReason}</span>
+      ) : f.drying ? (
         <span className="mon-drying">Drying{f.drying.target ? ` at ${Math.round(f.drying.target)}°` : ""}{f.drying.remain_min ? `, ${minutesText(f.drying.remain_min)} left` : ""}</span>
       ) : (
         f.can_dry && <span className="muted">Dryer off</span>
@@ -309,7 +312,7 @@ export function FeederEnv(props: { f: LiveFeeder; printerId: string; canDry: boo
         f.drying ? (
           <button className="btn small-btn" disabled={busy} onClick={() => run(false)}>Stop drying</button>
         ) : (
-          <button className="btn small-btn" onClick={() => setAsk(true)}>Dry…</button>
+          <button className="btn small-btn" disabled={!!props.dryDisabledReason} title={props.dryDisabledReason} onClick={() => setAsk(true)}>Dry…</button>
         )
       )}
       {ask && (
