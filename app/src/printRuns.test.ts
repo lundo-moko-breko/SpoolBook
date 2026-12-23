@@ -32,20 +32,20 @@ describe("resolveEndTime", () => {
     assert.deepEqual(res, { end: "2026-12-22T11:25:00.000Z", end_estimated: false });
   });
 
-  it("uses start + elapsed_s when last_job.end is absent", () => {
+  it("uses start + elapsed_s on late close and marks estimated", () => {
     const res = resolveEndTime({ start }, live({ elapsed_s: 3600 }), undefined, nowMs);
-    assert.deepEqual(res, { end: "2026-12-22T11:00:00.000Z", end_estimated: false });
+    assert.deepEqual(res, { end: "2026-12-22T11:00:00.000Z", end_estimated: true });
   });
 
-  it("uses now (exact) when observed printing within the last 2 minutes", () => {
-    const liveNow = Date.parse("2026-12-22T11:01:00.000Z");
+  it("uses now (exact) when observed printing within the last 2 minutes, even if elapsed_s is present", () => {
+    const liveNow = Date.parse("2026-12-22T11:15:00.000Z");
     const res = resolveEndTime(
-      { start, last_seen_printing: "2026-12-22T11:00:15.000Z" },
-      live(),
+      { start, last_seen_printing: "2026-12-22T11:14:15.000Z" },
+      live({ elapsed_s: 3600 }),
       undefined,
       liveNow,
     );
-    assert.deepEqual(res, { end: "2026-12-22T11:01:00.000Z", end_estimated: false });
+    assert.deepEqual(res, { end: "2026-12-22T11:15:00.000Z", end_estimated: false });
   });
 
   it("uses watcher last_printing_at on late close and never uses now", () => {

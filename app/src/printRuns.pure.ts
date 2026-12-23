@@ -29,9 +29,11 @@ function validIsoAtOrAfter(iso: string | undefined, startMs: number): string | u
  *
  * Precedence:
  * 1. Printer's own `last_job.end` (unix seconds) when present and >= start.
- * 2. Printer's `elapsed_s` added to `start` when present and > 0.
- * 3. Current time (`nowMs`) ONLY if this run was actively observed printing within the
+ * 2. Current time (`nowMs`) if this run was actively observed printing within the
  *    last 2 minutes (i.e. live close during an open session).
+ * 3. Printer's `elapsed_s` added to `start` when present and > 0 (late close;
+ *    marked `end_estimated: true` since `elapsed_s` omits heating and pauses on
+ *    Moonraker).
  * 4. Late-close estimate (never `nowMs`):
  *    - watcher's `last_printing_at`
  *    - print record's `last_seen_printing`
@@ -56,16 +58,16 @@ export function resolveEndTime(
     }
   }
 
-  // 2. Printer's reported elapsed time + start.
-  const elapsed = e.live.elapsed_s;
-  if (typeof elapsed === "number" && Number.isFinite(elapsed) && elapsed > 0 && Number.isFinite(startMs)) {
-    return { end: new Date(startMs + elapsed * 1000).toISOString(), end_estimated: false };
-  }
-
-  // 3. Live-observed close in the current session.
+  // 2. Live-observed close in the current session.
   const seenMs = r.last_seen_printing ? Date.parse(r.last_seen_printing) : NaN;
   if (Number.isFinite(seenMs) && nowMs >= seenMs && nowMs - seenMs <= LIVE_OBSERVE_WINDOW_MS) {
     return { end: new Date(nowMs).toISOString(), end_estimated: false };
+  }
+
+  // 3. Printer's reported elapsed time + start (late close; omits heating/pauses on Moonraker).
+  const elapsed = e.live.elapsed_s;
+  if (typeof elapsed === "number" && Number.isFinite(elapsed) && elapsed > 0 && Number.isFinite(startMs)) {
+    return { end: new Date(startMs + elapsed * 1000).toISOString(), end_estimated: true };
   }
 
   // 4. Late close: never use "now". Pick best sighting, else start, and mark estimated.
