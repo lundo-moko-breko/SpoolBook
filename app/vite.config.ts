@@ -35,6 +35,6 @@ function previewData(): Plugin {
 export default defineConfig({
   plugins: [react(), previewData()],
   clearScreen: false,
-  server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
+  server: { port: 1420, strictPort: true, fs: { allow: [".."] }, watch: { ignored: ["**/src-tauri/**"] } },
   build: { target: "safari15", outDir: "dist" },
 });

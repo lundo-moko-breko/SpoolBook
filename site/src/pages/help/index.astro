@@ -1,0 +1,104 @@
+---
+import Base from "../../layouts/Base.astro";
+import DonateBand from "../../components/DonateBand.astro";
+import { loadGroupedGuides } from "../../lib/guides";
+import { ISSUES_URL } from "../../links";
+
+const groups = loadGroupedGuides();
+---
+<Base
+  title="Help | SpoolBook"
+  description="Guides for setting up SpoolBook, connecting printers, printing from OrcaSlicer, phone notifications, Tailscale, labels, and presets."
+  path="/help"
+>
+  <section class="section">
+    <div class="wrap">
+      <h1>Help</h1>
+      <p>
+        Step-by-step guides for setting up SpoolBook, connecting printers and slicers, pairing your phone, and getting alerts. The same guides are also built into SpoolBook under <strong>Lore › Help</strong>.
+      </p>
+
+      <div class="help-search-wrap">
+        <label class="skip-link" for="help-search">Search help guides</label>
+        <input
+          type="search"
+          id="help-search"
+          class="help-search"
+          placeholder="Search guides and headings…"
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="help-groups">
+        {groups.map((group) => (
+          <div class="guide-group" data-group={group.id}>
+            <h2 class="guide-group-title">{group.title}</h2>
+            <ul class="guide-list">
+              {group.guides.map((guide) => {
+                const searchText = [
+                  guide.title,
+                  guide.description,
+                  ...guide.headings.map((h) => h.text),
+                ]
+                  .join(" ")
+                  .toLowerCase();
+                return (
+                  <li data-search={searchText}>
+                    <a class="guide-card" href={`/help/${guide.slug}`}>
+                      <h3>{guide.title}</h3>
+                      <p>{guide.description}</p>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <p id="help-empty" class="help-empty" hidden>
+        No guides match your search. Try fewer words, or{" "}
+        <a href={ISSUES_URL}>report a problem on GitHub</a>.
+      </p>
+
+      <div class="help-report note-band">
+        <div>
+          <h2>Stuck on something?</h2>
+          <p style="margin-bottom: 0;">
+            If a guide is missing a step or doesn't match what you see, let us know on GitHub.
+          </p>
+        </div>
+        <a class="btn" href={ISSUES_URL}>Report a problem</a>
+      </div>
+    </div>
+  </section>
+
+  <DonateBand />
+
+  <script>
+    const input = document.getElementById("help-search");
+    const groups = Array.from(document.querySelectorAll(".guide-group"));
+    const empty = document.getElementById("help-empty");
+
+    if (input instanceof HTMLInputElement && empty) {
+      const filter = () => {
+        const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let visibleCount = 0;
+        for (const group of groups) {
+          const items = Array.from(group.querySelectorAll("li[data-search]"));
+          let groupVisible = 0;
+          for (const item of items) {
+            const hay = item.getAttribute("data-search") || "";
+            const match = words.every((w) => hay.includes(w));
+            (item as HTMLElement).hidden = !match;
+            if (match) groupVisible++;
+          }
+          (group as HTMLElement).hidden = groupVisible === 0;
+          visibleCount += groupVisible;
+        }
+        empty.hidden = visibleCount > 0;
+      };
+      input.addEventListener("input", filter);
+    }
+  </script>
+</Base>

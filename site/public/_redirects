@@ -1,5 +1,10 @@
 /donate https://ko-fi.com/lundo 302
 /donate/ https://ko-fi.com/lundo 302
 
+# Old guide URLs moved to /help.
+/guides /help 301
+/guides/ /help 301
+/guides/* /help/:splat 301
+
 # The apt repository: the index is on the release named "apt", packages on theirs.
 /linux/* https://github.com/lundo-moko-breko/SpoolBook/releases/download/:splat 302

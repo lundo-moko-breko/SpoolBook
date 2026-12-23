@@ -694,10 +694,45 @@ main {
   word-break: break-all;
 }
 
-/* ---- Guides ---- */
+/* ---- Help & Guides ---- */
+.help-search-wrap {
+  margin: 24px 0 12px;
+  max-width: 480px;
+}
+
+.help-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+.help-search::placeholder {
+  color: var(--ink-2);
+}
+
+.help-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.guide-group {
+  margin-top: 32px;
+}
+
+.guide-group-title {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin-bottom: 14px;
+}
+
 .guide-list {
   list-style: none;
-  margin: 28px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -712,6 +747,7 @@ main {
 
 .guide-card {
   display: block;
+  height: 100%;
   padding: 22px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -725,13 +761,42 @@ main {
   background: var(--panel-2);
 }
 
-.guide-card h2 {
-  font-size: 1.6rem;
+.guide-card h2,
+.guide-card h3 {
+  font-size: 1.45rem;
   margin-bottom: 0.35em;
 }
 
 .guide-card p {
   margin: 0;
+}
+
+.help-empty {
+  margin-top: 28px;
+  color: var(--ink-2);
+}
+
+.help-report {
+  margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.help-report h2 {
+  font-size: 1.65rem;
+  margin-bottom: 0.25em;
+}
+
+.help-article-foot {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .prose {

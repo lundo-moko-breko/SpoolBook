@@ -6,6 +6,8 @@ import type { CatalogPrinter, Companion, CompanionStatus, Live, NetFind, Scrying
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
 import { slugify } from "../util";
 import { useWorkshop } from "../workshop";
+import { HELP_LINK_TARGETS } from "../guides";
+import HelpSheet from "./HelpSheet";
 import { STANDS } from "../sites";
 import { canDry, placeName, ENCLOSURES, enclosureLabel, stockEnclosure, FEED_KINDS, feedsOf, feedStorage, STORAGE, storageLabel, unloadSpool } from "../spools";
 import type { Enclosure, Feed, Storage } from "../types";
@@ -90,6 +92,7 @@ export default function PrinterForm(props: {
   const route = c?.scrying as ScryingRoute | undefined;
   const [liveKind, setLiveKind] = useState<"" | "moonraker" | "bambu" | "anycubic">(route?.kind ?? "");
   const [liveHost, setLiveHost] = useState(route?.host ?? "");
+  const [helpSlug, setHelpSlug] = useState<string | null>(null);
   const [liveTest, setLiveTest] = useState<{ busy?: boolean; live?: Live; error?: string } | null>(null);
   const linkedIp = (fromFind ? networkOfFind(fromFind).ip : c?.network?.ip) ?? "";
   // Bambu: serial (else the linked one), access code (typed now; the saved one stays in the keychain), trusted certificate.
@@ -690,7 +693,7 @@ export default function PrinterForm(props: {
                       <option value="bambu">Bambu Lab (local network, access code)</option>
                       <option value="anycubic">Anycubic LAN Mode (Kobra S1, S1 Max, Kobra X, 3, 4)</option>
                     </select>
-                    <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Printing, pause and stop from SpoolBook always ask you first.</span>
+                    <span className="from">Shows its print, temperatures and loaded slots in Printer monitor, on this computer and paired phones. Printing, pause and stop from SpoolBook always ask you first. <button type="button" className="linkish" onClick={() => setHelpSlug(HELP_LINK_TARGETS.connectPrinter.slug)}>How to set this up</button></span>
                   </label>
                   {liveKind && (
                     <label className="field">
@@ -750,7 +753,7 @@ export default function PrinterForm(props: {
                 )}
                 {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
                   <>
-                    <SlicerSend id={c.id} nickname={c.nickname} />
+                    <SlicerSend id={c.id} nickname={c.nickname} onOpenHelp={setHelpSlug} />
                     <label className="field wide">
                       When the slicer says Print
                       <select value={slicerPrintMode} onChange={(e) => setSlicerPrintMode(e.target.value as "ask" | "auto")}>
@@ -771,6 +774,7 @@ export default function PrinterForm(props: {
           </>
         )}
         {error && <div className="notice error">{error}</div>}
+        {helpSlug && <HelpSheet slug={helpSlug} onClose={() => setHelpSlug(null)} />}
         <div className="modal-foot">
           <button className="btn" onClick={onClose}>Cancel</button>
           {(model || existing) && (

@@ -342,6 +342,16 @@ const PAGES = [
     }));
     if (spill) throw new Error("text runs past the right edge of a plate card");
   } },
+  { name: "lore-help", nav: "Lore", then: async (p) => {
+    await p.click(".lore-tabs button:has-text('Help')");
+    await p.waitForSelector(".help-guide-card");
+  } },
+  { name: "lore-help-guide", nav: "Lore", then: async (p) => {
+    await p.click(".lore-tabs button:has-text('Help')");
+    await p.waitForSelector(".help-guide-card");
+    await p.click(".help-guide-card >> nth=0");
+    await p.waitForSelector(".help-reader-body");
+  } },
   { name: "settings", nav: "Settings" },
   { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },

@@ -1,10 +1,116 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { filterHelpTopics, HELP_TOPICS } from "../../help";
+import {
+  filterGuides,
+  findGuide,
+  groupGuides,
+  GUIDES,
+  parseHelpFocus,
+} from "../../guides";
+import MarkdownView from "../../markdown";
+import { useWorkshop } from "../../workshop";
 
-export default function HelpTab() {
+const HEADING_PREFIX = "help-h-";
+
+export default function HelpTab(props: { focus?: string }) {
+  const ws = useWorkshop();
   const [query, setQuery] = useState("");
-  const hits = useMemo(() => filterHelpTopics(HELP_TOPICS, query), [query]);
+  const parsedFocus = useMemo(() => parseHelpFocus(props.focus), [props.focus]);
+  const [activeSlug, setActiveSlug] = useState<string | null>(() =>
+    parsedFocus && findGuide(parsedFocus.slug) ? parsedFocus.slug : null,
+  );
+  // A new object for every jump, so opening the same heading twice scrolls again.
+  const [jump, setJump] = useState<{ heading?: string }>(() => ({ heading: parsedFocus?.heading }));
+  const readerRef = useRef<HTMLDivElement | null>(null);
+
+  // Sync incoming focus (e.g. from openHelp(ws, slug, heading))
+  useEffect(() => {
+    if (!parsedFocus) return;
+    if (findGuide(parsedFocus.slug)) {
+      setActiveSlug(parsedFocus.slug);
+      setJump({ heading: parsedFocus.heading });
+    }
+  }, [parsedFocus]);
+
+  // Scroll to target heading (or top of reader) whenever active guide/heading changes.
+  useEffect(() => {
+    if (!activeSlug) return;
+    const targetHeading = jump.heading;
+    const timer = window.setTimeout(() => {
+      if (targetHeading) {
+        const el = document.getElementById(`${HEADING_PREFIX}${targetHeading}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      if (readerRef.current) readerRef.current.scrollTop = 0;
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [activeSlug, jump]);
+
+  const activeGuide = useMemo(() => (activeSlug ? findGuide(activeSlug) : undefined), [activeSlug]);
+
+  const handleOpenGuide = useCallback(
+    (slug: string, heading?: string) => {
+      const targetSlug = slug || activeSlug;
+      if (!targetSlug) return;
+      if (findGuide(targetSlug)) {
+        setActiveSlug(targetSlug);
+        setJump({ heading });
+      }
+    },
+    [activeSlug],
+  );
+
+  const filteredGuides = useMemo(() => filterGuides(GUIDES, query), [query]);
+  const groupedGuides = useMemo(() => groupGuides(filteredGuides), [filteredGuides]);
+  const topicHits = useMemo(() => filterHelpTopics(HELP_TOPICS, query), [query]);
   const searching = query.trim().length > 0;
+
+  if (activeGuide) {
+    return (
+      <div className="help-page reading" ref={readerRef}>
+        <div className="help-reader-bar">
+          <button
+            type="button"
+            className="btn small-btn"
+            onClick={() => {
+              setActiveSlug(null);
+              setJump({});
+            }}
+          >
+            ‹ All help
+          </button>
+        </div>
+        <article className="help-reader-body">
+          <h1 className="md-h1">{activeGuide.title}</h1>
+          <MarkdownView
+            source={activeGuide.body}
+            ws={ws}
+            artifacts={[]}
+            allowImages
+            headingIdPrefix={HEADING_PREFIX}
+            onOpenGuide={handleOpenGuide}
+          />
+        </article>
+        <div className="help-reader-foot">
+          <button
+            type="button"
+            className="btn small-btn"
+            onClick={() => {
+              setActiveSlug(null);
+              setJump({});
+            }}
+          >
+            ‹ Back to all help
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const hasAnyHit = groupedGuides.length > 0 || topicHits.length > 0;
 
   return (
     <div className="help-page reading">
@@ -12,8 +118,8 @@ export default function HelpTab() {
         <input
           type="search"
           className="search help-search"
-          placeholder="Search help topics…"
-          aria-label="Search help topics"
+          placeholder="Search guides and quick answers…"
+          aria-label="Search guides and quick answers"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -24,26 +130,56 @@ export default function HelpTab() {
         )}
       </div>
 
-      {hits.length > 0 ? (
-        <div className="help-list">
-          {hits.map((topic) => (
-            <details key={topic.id} className="help-topic">
-              <summary>{topic.title}</summary>
-              <div className="help-topic-body">
-                {topic.body.split("\n\n").map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
-      ) : (
+      {!hasAnyHit ? (
         <div className="empty">
-          No help topics match "{query.trim()}".{" "}
+          No guides or help topics match "{query.trim()}".{" "}
           <button type="button" className="linkish" onClick={() => setQuery("")}>
             Clear search
           </button>
         </div>
+      ) : (
+        <>
+          {groupedGuides.length > 0 && (
+            <section className="help-section" aria-label="Guides">
+              {groupedGuides.map((group) => (
+                <div key={group.id} className="help-group">
+                  <h2 className="help-group-title">{group.title}</h2>
+                  <div className="help-guide-grid">
+                    {group.guides.map((guide) => (
+                      <button
+                        key={guide.slug}
+                        type="button"
+                        className="help-guide-card"
+                        onClick={() => handleOpenGuide(guide.slug)}
+                      >
+                        <div className="help-guide-title">{guide.title}</div>
+                        <div className="help-guide-desc muted small">{guide.description}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {topicHits.length > 0 && (
+            <section className="help-section help-quick-section" aria-label="Quick answers">
+              <h2 className="help-group-title">Quick answers</h2>
+              <div className="help-list">
+                {topicHits.map((topic) => (
+                  <details key={topic.id} className="help-topic">
+                    <summary>{topic.title}</summary>
+                    <div className="help-topic-body">
+                      {topic.body.split("\n\n").map((para, i) => (
+                        <p key={i}>{para}</p>
+                      ))}
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       )}
     </div>
   );
