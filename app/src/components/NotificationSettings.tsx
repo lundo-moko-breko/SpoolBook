@@ -47,6 +47,19 @@ function defaultEvents(): EventToggles {
   };
 }
 
+function isPublicNtfyServer(server: string | null | undefined): boolean {
+  const host = (server ?? "").trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, "").toLowerCase();
+  return host === "" || host === "ntfy" + ".sh";
+}
+
+function ntfyQrUrl(server: string | null | undefined, topic: string | null | undefined): string | null {
+  const t = (topic ?? "").trim();
+  if (!t) return null;
+  const raw = (server ?? "").trim() || DEFAULT_NTFY_SERVER;
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  return `${withScheme.replace(/\/+$/, "")}/${t}`;
+}
+
 function QrBox(props: { value: string; size?: number }) {
   const { d, n } = qrSvgPath(props.value);
   const sz = props.size ?? 180;
@@ -97,32 +110,41 @@ function PhoneNotificationSettings() {
   if (error) return <div className="notice error" role="alert">{error}</div>;
   if (!info) return <div className="small muted">Loading notification settings…</div>;
 
+  const qrUrl = ntfyQrUrl(info.ntfy_server, info.ntfy_topic);
+
   return (
     <div className="notify-settings">
       <h2>Phone notifications</h2>
-      {info.ntfy_enabled && info.ntfy_subscribe_url && info.ntfy_topic ? (
+      {info.ntfy_enabled && qrUrl && info.ntfy_topic ? (
         <div className="card notify-phone-card">
           <div className="notify-phone-grid">
-            <QrBox value={info.ntfy_subscribe_url} size={200} />
+            <QrBox value={qrUrl} size={200} />
             <div className="notify-phone-steps">
               <p>Subscribe to your SpoolBook topic in the <b>ntfy</b> app to get push alerts on this phone.</p>
               <ol className="notify-steps-list">
                 <li>Install the <b>ntfy</b> app from the App Store or Google Play.</li>
-                <li>Scan this QR code (or tap <b>Open in ntfy</b> below) to subscribe.</li>
+                <li>Scan this QR code with your <b>phone's camera</b>, or in the ntfy app tap <b>+</b> and enter this topic.</li>
                 <li>Tap any printer alert to jump straight to that printer in SpoolBook.</li>
               </ol>
-              <div className="notify-kv small">
-                <span className="muted">Server:</span> <code>{info.ntfy_server}</code>
+              <div className="notify-topic-box">
+                <div className="small muted">Topic</div>
+                <div className="notify-topic-box-row">
+                  <code className="notify-topic-code">{info.ntfy_topic}</code>
+                  <button type="button" className="btn small" onClick={() => void copyTopic(info.ntfy_topic!)}>
+                    {copied ? "Copied" : "Copy"}
+                  </button>
+                </div>
               </div>
-              <div className="notify-kv small">
-                <span className="muted">Topic:</span> <code>{info.ntfy_topic}</code>
-              </div>
-              <div className="notify-actions">
-                <a className="btn primary" href={info.ntfy_subscribe_url}>Open in ntfy</a>
-                <button type="button" className="btn" onClick={() => void copyTopic(info.ntfy_topic!)}>
-                  {copied ? "Copied" : "Copy topic"}
-                </button>
-              </div>
+              {!info.is_public_ntfy && info.ntfy_server && (
+                <div className="notify-kv small">
+                  <span className="muted">Server:</span> <code>{info.ntfy_server}</code>
+                </div>
+              )}
+              {info.ntfy_subscribe_url && (
+                <div className="notify-actions">
+                  <a className="btn primary" href={info.ntfy_subscribe_url}>Open in ntfy</a>
+                </div>
+              )}
               {info.is_public_ntfy && (
                 <div className="small muted notify-warn">
                   Using the public ntfy server. Anyone who knows this topic name can read alerts; keep it private or switch to a self-hosted server on the desktop app.
@@ -166,6 +188,18 @@ function DesktopNotificationSettings() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [secretInputs, setSecretInputs] = useState<Record<string, string>>({});
   const [qrOpen, setQrOpen] = useState<Record<string, boolean>>({});
+  const [copiedDestId, setCopiedDestId] = useState<string | null>(null);
+
+  const copyDestTopic = async (destId: string, topic: string) => {
+    if (!topic) return;
+    try {
+      await navigator.clipboard.writeText(topic);
+      setCopiedDestId(destId);
+      window.setTimeout(() => setCopiedDestId((prev) => (prev === destId ? null : prev)), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
 
   const load = useCallback(async () => {
     setError(null);
@@ -459,12 +493,9 @@ function DesktopNotificationSettings() {
           const dv = destViewById.get(dest.id);
           const secrets = dv?.secrets ?? { ntfy_token: false, webhook_secret: false, pushover_user: false, pushover_token: false };
           const serverVal = dest.ntfy_server ?? DEFAULT_NTFY_SERVER;
-          const isPublic = dv?.is_public_ntfy ?? serverVal.includes("ntfy" + ".sh");
+          const isPublic = isPublicNtfyServer(serverVal);
           const effectivePics = dest.include_pictures ?? (dest.kind === "ntfy" ? !isPublic : true);
-          const subscribeUrl =
-            dest.kind === "ntfy" && dest.ntfy_topic
-              ? dv?.ntfy_subscribe_url ?? `${serverVal.replace(/^https?:\/\//, "ntfy://").replace(/\/+$/, "")}/${dest.ntfy_topic}`
-              : null;
+          const qrUrl = dest.kind === "ntfy" ? ntfyQrUrl(serverVal, dest.ntfy_topic) : null;
           const isLanHttp =
             (dest.kind === "ntfy" && serverVal.startsWith("http://")) ||
             (dest.kind === "webhook" && (dest.webhook_url ?? "").startsWith("http://"));
@@ -570,7 +601,7 @@ function DesktopNotificationSettings() {
                     onSave={() => void saveSecret(dest.id, "ntfy_token")}
                     onClear={() => void clearSecret(dest.id, "ntfy_token")}
                   />
-                  {subscribeUrl && (
+                  {qrUrl && (
                     <div className="notify-qr-wrap">
                       <button
                         type="button"
@@ -581,9 +612,29 @@ function DesktopNotificationSettings() {
                       </button>
                       {qrOpen[dest.id] && (
                         <div className="notify-qr-panel">
-                          <QrBox value={subscribeUrl} size={168} />
-                          <div className="small muted">
-                            Scan with the <b>ntfy</b> app on iOS or Android to subscribe to <code>{dest.ntfy_topic}</code>. Tapping alerts opens the printer directly in SpoolBook.
+                          <QrBox value={qrUrl} size={168} />
+                          <div className="notify-qr-info">
+                            <div className="small">
+                              Scan with your <b>phone's camera</b>, or in the <b>ntfy</b> app tap <b>+</b> and enter this topic. Tapping alerts opens the printer directly in SpoolBook.
+                            </div>
+                            <div className="notify-topic-box">
+                              <div className="small muted">Topic</div>
+                              <div className="notify-topic-box-row">
+                                <code className="notify-topic-code">{dest.ntfy_topic?.trim()}</code>
+                                <button
+                                  type="button"
+                                  className="btn small"
+                                  onClick={() => void copyDestTopic(dest.id, dest.ntfy_topic?.trim() ?? "")}
+                                >
+                                  {copiedDestId === dest.id ? "Copied" : "Copy"}
+                                </button>
+                              </div>
+                            </div>
+                            {!isPublic && (
+                              <div className="notify-kv small">
+                                <span className="muted">Server:</span> <code>{serverVal.trim()}</code>
+                              </div>
+                            )}
                           </div>
                         </div>
                       )}
