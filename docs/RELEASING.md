@@ -27,7 +27,7 @@ Apple signing key never leaves it. Nothing secret goes in this repository.
    tag matches the version, builds the Windows installer (`-setup.exe` and
    `.msi`) and the Linux `.AppImage` and `.deb`, and posts them as a pre-release
    named after the tag. It can also be run by hand from the Actions tab for an
-   existing tag.
+   existing tag. It then updates the apt repository (see below).
 3. **Add the Mac build** from the Mac, once the release exists:
 
    ```sh
@@ -47,6 +47,43 @@ The Mac signature carries the name on the Developer ID certificate. Windows
 builds are unsigned for now, so SmartScreen warns on first run; the release
 notes say how to get past it. The iPhone app is not released this way: it will
 go through TestFlight.
+
+## Linux: the apt repository
+
+Debian and Ubuntu users can install and update with apt (the commands are in the
+README). There is no server to run:
+
+- The packages are the `.deb` files already on each GitHub release.
+- The signed index is on a GitHub release named `apt`.
+- `https://spoolbook.net/linux/…` redirects to both (`site/public/_redirects`).
+  People's computers keep that address, so it must keep working even if the
+  files move somewhere else.
+
+The **Linux repository** workflow (`.github/workflows/linux-repo.yml`) rebuilds
+the index with `scripts/apt-repo.sh` at the end of every release, from the five
+newest `vX.Y.Z` releases. Run it by hand from the Actions tab if a `.deb` was
+replaced or a release was deleted. Daily test builds never go in.
+
+### One-time setup: the signing key
+
+apt only accepts an index signed by a key the user has added. Make it once, on
+the maintainer's computer:
+
+```sh
+brew install gnupg gh
+scripts/linux-signing-key.sh
+```
+
+This stores the key as the `LINUX_SIGNING_KEY` secret and writes a backup file.
+Move the backup into a password manager. If the key is lost, every user has to
+add a new one by hand. Without the secret, releases still work and only the apt
+step is skipped, with a warning.
+
+### Fedora and other dnf/yum systems (later)
+
+Tauri can build an `.rpm` beside the `.deb` (`--bundles rpm`). The same key and
+the same address can serve it: a second index made with `createrepo_c` on its
+own release, under `https://spoolbook.net/linux/rpm/`.
 
 ## macOS: signed and notarized
 

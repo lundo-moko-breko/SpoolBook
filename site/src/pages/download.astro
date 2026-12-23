@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import GitHubButton from "../components/GitHubButton.astro";
 import DonateBand from "../components/DonateBand.astro";
-import { DOWNLOADS, GITHUB, RELEASE, RELEASE_TAG, RELEASE_URL } from "../links";
+import { APT_COMMANDS, DOWNLOADS, GITHUB, RELEASE, RELEASE_TAG, RELEASE_URL } from "../links";
 
 const mac = DOWNLOADS.filter((d) => d.platform === "mac");
 const windows = DOWNLOADS.filter((d) => d.platform === "windows");
@@ -63,6 +63,15 @@ const linux = DOWNLOADS.filter((d) => d.platform === "linux");
           </div>
           {linux.map((item) => <span class="download-file">{item.file}</span>)}
         </div>
+      </div>
+
+      <div class="note-band prose" id="apt" style="max-width: none; margin-bottom: 28px;">
+        <h2 style="margin-top: 0;">Debian and Ubuntu: install and update with apt</h2>
+        <p>For 64-bit Intel or AMD computers with Debian 12, Ubuntu 22.04 or newer, and distros based on them. Run these once:</p>
+        <pre tabindex="0"><code>{APT_COMMANDS}</code></pre>
+        <p style="margin-bottom: 0;">
+          New releases then arrive with your normal updates. If you installed the <code>.deb</code> by hand, the same commands switch it to apt and keep your settings.
+        </p>
       </div>
 
       <div class="note-band">
