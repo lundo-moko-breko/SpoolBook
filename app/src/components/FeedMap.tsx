@@ -6,6 +6,7 @@
 // filament its old line pulls back to the spool before the new one runs up.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { mixedColor } from "../colorMix";
+import { feedInk, spoolSpin, type SpinDir } from "../feedInk.pure";
 
 export interface FeedGroup {
   key: string;
@@ -65,6 +66,8 @@ export function FeedMap(props: {
   oneHead?: boolean;
   /** Filament is moving (printing from the active nozzle's slot). */
   feeding: boolean;
+  /** Filament is retracting / unloading (runs spin and dash flow backwards). */
+  reverse?: boolean;
   /** Loaded slots, with their filament color. */
   colors: Record<number, string>;
   /** How full each slot's spool is, 0-1 (where the filament leaves it). */
@@ -77,7 +80,7 @@ export function FeedMap(props: {
   channels?: number;
   /** A problem to show under the nozzle (filaments that can't share its one temperature). */
   warn?: string;
-  tile: (slot: number, side: "l" | "r") => ReactNode;
+  tile: (slot: number, side: "l" | "r", spin: SpinDir) => ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [g, setG] = useState<Geom | null>(null);
@@ -134,6 +137,9 @@ export function FeedMap(props: {
   // One column (phones) with one spool per nozzle listed in nozzle order: lanes
   // run the other way, so no strand crosses a lane on its way in.
   const narrow = !!g && g.ax < g.w / 3;
+  // Strand leaves the bottom of each spool toward the alley: on phones the alley
+  // is always to the left; on desktop left-hand boxes feed right, right-hand left.
+  const spinFor = (side: "l" | "r"): SpinDir => spoolSpin("bottom", narrow || side === "r" ? "left" : "right", !!props.reverse);
   const flip = narrow && packed(props.groups).some((p) => p.kind === "singles");
   const laneX = (h: number) => (g ? g.ax + ((flip ? heads + 1 - h : h) - (heads + 1) / 2) * laneGap : 0);
   const path = (slot: number, h: number): string | null => {
@@ -238,7 +244,7 @@ export function FeedMap(props: {
             {(chans ? halves(pk.g.slots) : pk.g.slots.map((s, i): [number, "l" | "r"] => [s, pk.g.slots.length > 1 && i % 2 === 1 ? "r" : "l"])).map(([s, side]) => {
               return (
                 <div key={s} className={`feedmap-tile ${side}`} data-slot={s}>
-                  {props.tile(s, side)}
+                  {props.tile(s, side, spinFor(side))}
                 </div>
               );
             })}
@@ -251,7 +257,7 @@ export function FeedMap(props: {
               return (
                 <div key={x.key} className={`feedmap-tile single ${side}`} data-slot={x.slots[0]} style={{ ["--ord" as string]: x.head }}>
                   <div className="feedmap-cap small"><b>{x.name}</b>{heads > 1 && <span className="muted"> · to nozzle {x.head}</span>}</div>
-                  {props.tile(x.slots[0], side)}
+                  {props.tile(x.slots[0], side, spinFor(side))}
                 </div>
               );
             })}
@@ -276,16 +282,17 @@ export function FeedMap(props: {
                 const d = chanPath(k);
                 if (!d) return null;
                 const on = k === activeChan;
+                const ink = feedInk(props.colors[k]);
                 return (
                   <g key={k} className={`feedmap-chan ${on ? "on" : ""}`}>
                     <path d={d} className="feedmap-line-edge" />
                     <path d={d} className="feedmap-line" style={{ stroke: props.colors[k] }} />
-                    {on && props.feeding && <path d={d} className="feedmap-flow" />}
+                    {on && props.feeding && <path d={d} className={`feedmap-flow ink-${ink}${props.reverse ? " reverse" : ""}`} />}
                   </g>
                 );
               })
             : want.map((slot, i) => (
-                <FeedLine key={i} want={slot} path={(s) => path(s, i + 1)} colors={props.colors} flowing={props.feeding && printingNozzle === i + 1} />
+                <FeedLine key={i} want={slot} path={(s) => path(s, i + 1)} colors={props.colors} flowing={props.feeding && printingNozzle === i + 1} reverse={props.reverse} />
               ))}
         </svg>
       )}
@@ -349,7 +356,7 @@ function around(gs: FeedGroup[]): [FeedGroup, "l" | "r"][] {
 }
 
 /** One nozzle's line: pulls the old filament back, then runs the new one up. */
-function FeedLine(props: { want?: number; path: (slot: number) => string | null; colors: Record<number, string>; flowing: boolean }) {
+function FeedLine(props: { want?: number; path: (slot: number) => string | null; colors: Record<number, string>; flowing: boolean; reverse?: boolean }) {
   const { want } = props;
   const [drawn, setDrawn] = useState<{ slot?: number; out: boolean }>({ slot: want, out: true });
   useEffect(() => {
@@ -368,11 +375,12 @@ function FeedLine(props: { want?: number; path: (slot: number) => string | null;
   const d = drawn.slot !== undefined ? props.path(drawn.slot) : null;
   const color = drawn.slot !== undefined ? props.colors[drawn.slot] : undefined;
   if (!d || !color) return null;
+  const ink = feedInk(color);
   return (
     <g key={drawn.slot} className={`feedmap-active ${drawn.out ? "out" : ""}`}>
       <path d={d} pathLength={1} className="feedmap-line-edge" />
       <path d={d} pathLength={1} className="feedmap-line" style={{ stroke: color }} />
-      {props.flowing && drawn.out && drawn.slot === want && <path d={d} className="feedmap-flow" />}
+      {props.flowing && drawn.out && drawn.slot === want && <path d={d} className={`feedmap-flow ink-${ink}${props.reverse ? " reverse" : ""}`} />}
     </g>
   );
 }

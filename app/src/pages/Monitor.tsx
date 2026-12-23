@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
+import type { SpinDir } from "../feedInk.pure";
 import { loadPrints } from "../prints";
 import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
@@ -727,7 +728,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     if (g) g[1].push(s);
     else groups.push([u, [s]]);
   }
-  const slotTile = (s: LiveSlot) => {
+  // Printers don't report a live retracting/unloading state yet; FeedMap and SlotSpool
+  // accept `reverse` so spin and dash flow can run backwards once live state exposes it.
+  const retracting = false;
+  const slotTile = (s: LiveSlot, spin?: SpinDir) => {
     const sp = spoolIn(s);
     const c = sp ? spoolColor(ws.stash, sp.record) : undefined;
     const pct = sp ? amountLeft(sp.record).pct : s.remain_pct;
@@ -738,7 +742,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         {s.status === "empty" ? (
           <span className="slot-spool-empty" aria-label="Empty" />
         ) : (
-          <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} strand={false} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
+          <SlotSpool color={c ?? { name: s.material ?? "Filament", hex: s.color ?? null }} fill={pct !== undefined ? pct / 100 : undefined} feeding={feeding} spin={spin} reverse={retracting} strand={false} title={pct !== undefined ? `About ${Math.round(pct)}% left` : "How much is left isn't known"} />
         )}
         <span className="live-slot-text">
           <span>
@@ -899,9 +903,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             activeNozzle={l.active_nozzle}
             oneHead={printer.head_kind === "dual"}
             feeding={l.state === "printing"}
+            reverse={retracting}
             fills={Object.fromEntries(l.slots.map((s) => { const sp = spoolIn(s); const pct = sp ? amountLeft(sp.record).pct : s.remain_pct; return [s.index, pct === undefined ? undefined : pct / 100]; }))}
             colors={colors}
-            tile={(i) => { const s = l.slots.find((x) => x.index === i); return s ? slotTile(s) : null; }}
+            tile={(i, _side, spin) => { const s = l.slots.find((x) => x.index === i); return s ? slotTile(s, spin) : null; }}
           />,
           dots(l.slots),
         );
