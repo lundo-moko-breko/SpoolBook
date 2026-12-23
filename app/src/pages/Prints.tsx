@@ -25,7 +25,7 @@ import {
   type Verdict,
 } from "../prints";
 import type { MediaItem, StoredRecord, WatchAlert } from "../types";
-import { api } from "../api";
+import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useLoreContext } from "../loreContext";
@@ -75,6 +75,8 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [verdict, setVerdictFilter] = useState<Verdict | "none" | "">("");
   // Camera watch alerts, as a suggested verdict on the print they happened in.
   const watch = useWatch();
+  const canDownload = !wallLink && !bridgePrinter;
+  const canDelete = !inHub || (!wallLink && !bridgePrinter && !!watch?.settings.phone_media_delete);
   const watchSaw = (r: PrintRecord): WatchAlert | undefined => {
     if (r.verdict) return undefined;
     const st = watch?.printers.find((x) => x.id === r.companion)?.state;
@@ -89,9 +91,17 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [mediaByPrint, setMediaByPrint] = useState<Record<string, MediaItem[]>>({});
   const [picUrl, setPicUrl] = useState<Record<string, string>>({});
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
-  const [playingTl, setPlayingTl] = useState<{ item: MediaItem; title: string; subtitle: string } | null>(null);
+  const [playingTl, setPlayingTl] = useState<{ printId: string; item: MediaItem; title: string; subtitle: string } | null>(null);
   const askedPrints = useRef<Set<string>>(new Set());
   const askedPics = useRef<Set<string>>(new Set());
+
+  const removeMediaItem = (printId: string, path: string) => {
+    setMediaByPrint((prev) => {
+      const list = prev[printId];
+      if (!list) return prev;
+      return { ...prev, [printId]: list.filter((m) => m.path !== path) };
+    });
+  };
 
   useEffect(() => {
     if (props.focus === undefined) return;
@@ -397,7 +407,41 @@ export default function PrintsPage(props: { focus?: string | null }) {
                     {isOpen && (
                       <tr className="prints-detail-row">
                         <td colSpan={7}>
-                          <PrintDetail p={p} groups={groups} media={pics} picUrl={picUrl} onZoom={(src, alt) => setZoom({ src, alt })} onPlayTimelapse={(item) => setPlayingTl({ item, title: r.file, subtitle: [companion(r.companion)?.nickname ?? r.companion, showWhen(r.start)].filter(Boolean).join(" · ") })} onOpenMedia={(path) => ws.go("media", path)} toggle={(k) => toggleReason(p, k)} change={(patch) => change(p, patch)} judge={judge} onEditReasons={() => setEditingReasons(true)} />
+                          <PrintDetail
+                            p={p}
+                            groups={groups}
+                            media={pics}
+                            picUrl={picUrl}
+                            canDownload={canDownload}
+                            canDelete={canDelete}
+                            onZoom={(src, alt) => setZoom({ src, alt })}
+                            onPlayTimelapse={(item) =>
+                              setPlayingTl({
+                                printId: r.id,
+                                item,
+                                title: r.file,
+                                subtitle: [companion(r.companion)?.nickname ?? r.companion, showWhen(r.start)].filter(Boolean).join(" · "),
+                              })
+                            }
+                            onOpenMedia={(path) => ws.go("media", path)}
+                            onDownload={(path) => {
+                              setError(null);
+                              api.downloadMedia(path).catch((e) => setError(String(e).replace(/^Error:\s*/, "")));
+                            }}
+                            onDeleteMedia={async (path) => {
+                              setError(null);
+                              try {
+                                await api.mediaDelete(path);
+                                removeMediaItem(r.id, path);
+                              } catch (e) {
+                                setError(String(e).replace(/^Error:\s*/, ""));
+                              }
+                            }}
+                            toggle={(k) => toggleReason(p, k)}
+                            change={(patch) => change(p, patch)}
+                            judge={judge}
+                            onEditReasons={() => setEditingReasons(true)}
+                          />
                         </td>
                       </tr>
                     )}
@@ -425,7 +469,17 @@ export default function PrintsPage(props: { focus?: string | null }) {
         </div>
       </div>
       {zoom && <ZoomView src={zoom.src} alt={zoom.alt} onClose={() => setZoom(null)} />}
-      {playingTl && <TimelapsePlayer item={playingTl.item} title={playingTl.title} subtitle={playingTl.subtitle} onClose={() => setPlayingTl(null)} />}
+      {playingTl && (
+        <TimelapsePlayer
+          item={playingTl.item}
+          title={playingTl.title}
+          subtitle={playingTl.subtitle}
+          onDeleted={() => {
+            if (playingTl.item.path) removeMediaItem(playingTl.printId, playingTl.item.path);
+          }}
+          onClose={() => setPlayingTl(null)}
+        />
+      )}
     </>
   );
 }
@@ -452,9 +506,13 @@ function PrintDetail(props: {
   groups: ReasonGroup[];
   media: MediaItem[];
   picUrl: Record<string, string>;
+  canDownload: boolean;
+  canDelete: boolean;
   onZoom: (src: string, alt: string) => void;
   onPlayTimelapse: (item: MediaItem) => void;
   onOpenMedia: (path: string) => void;
+  onDownload: (path: string) => void;
+  onDeleteMedia: (path: string) => Promise<void>;
   toggle: (key: string) => void;
   change: (patch: Parameters<typeof updatePrint>[1]) => void;
   judge: (p: PrintRec, v: Verdict) => void;
@@ -462,6 +520,8 @@ function PrintDetail(props: {
 }) {
   const r = props.p.record;
   const [note, setNote] = useState(r.note ?? "");
+  const [confirmPath, setConfirmPath] = useState<string | null>(null);
+  const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
   const readyPics = props.media
     .filter((m) => m.kind !== "timelapse")
@@ -483,13 +543,55 @@ function PrintDetail(props: {
               >
                 <img src={url} alt={`${r.file} — finished print`} />
               </button>
-              <button
-                type="button"
-                className="linkish small"
-                onClick={() => props.onOpenMedia(item.path)}
-              >
-                Open in Media
-              </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <button
+                  type="button"
+                  className="linkish small"
+                  onClick={() => props.onOpenMedia(item.path)}
+                >
+                  Open in Media
+                </button>
+                {props.canDownload && (
+                  <button
+                    type="button"
+                    className="linkish small"
+                    onClick={() => props.onDownload(item.path)}
+                  >
+                    Download
+                  </button>
+                )}
+                {props.canDelete && (
+                  <button
+                    type="button"
+                    className="linkish small warn-text"
+                    onClick={() => setConfirmPath(confirmPath === item.path ? null : item.path)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+              {confirmPath === item.path && (
+                <div className="notice error small" role="alert" style={{ marginTop: 4 }}>
+                  Move this picture to Trash (30 days) and clear its link from this print?{" "}
+                  <button
+                    type="button"
+                    className="btn small-btn danger"
+                    disabled={deletingPath === item.path}
+                    onClick={async () => {
+                      setDeletingPath(item.path);
+                      try {
+                        await props.onDeleteMedia(item.path);
+                        setConfirmPath(null);
+                      } finally {
+                        setDeletingPath(null);
+                      }
+                    }}
+                  >
+                    {deletingPath === item.path ? "Moving…" : "Move to Trash"}
+                  </button>{" "}
+                  <button type="button" className="btn small-btn" onClick={() => setConfirmPath(null)}>Cancel</button>
+                </div>
+              )}
             </div>
           ))}
           {timelapses.map((item) => {
@@ -508,13 +610,24 @@ function PrintDetail(props: {
                     ▶ {item.frame_count ?? 0} frames · {timelapseDuration(item.frame_count, 15)}
                   </span>
                 </button>
-                <button
-                  type="button"
-                  className="linkish small"
-                  onClick={() => props.onOpenMedia(item.path!)}
-                >
-                  Open in Media
-                </button>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className="linkish small"
+                    onClick={() => props.onOpenMedia(item.path!)}
+                  >
+                    Open in Media
+                  </button>
+                  {props.canDownload && item.video && (
+                    <button
+                      type="button"
+                      className="linkish small"
+                      onClick={() => props.onDownload(item.video!)}
+                    >
+                      Download
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}

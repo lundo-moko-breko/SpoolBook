@@ -1,0 +1,258 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { api } from "../api";
+import { showWhen } from "../time";
+import type { TrashItem } from "../types";
+import { useWorkshop } from "../workshop";
+
+type KindFilter = "all" | TrashItem["kind"];
+
+function formatSize(bytes?: number | null): string {
+  if (!bytes || bytes <= 0) return "";
+  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
+  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
+  if (bytes >= 1e3) return `${Math.round(bytes / 1e3)} KB`;
+  return `${bytes} B`;
+}
+
+function kindLabel(kind: TrashItem["kind"]): string {
+  switch (kind) {
+    case "vault_file":
+      return "Vault file";
+    case "media_picture":
+      return "Picture";
+    case "media_timelapse":
+      return "Timelapse";
+  }
+}
+
+function TrashThumb(props: { item: TrashItem }) {
+  if (props.item.thumbnail) {
+    return (
+      <div className="trash-thumb">
+        <img src={props.item.thumbnail} alt="" loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <div className="trash-thumb trash-thumb-ph" aria-hidden="true">
+      {props.item.kind === "vault_file" ? "📄" : props.item.kind === "media_timelapse" ? "▶" : "🖼"}
+    </div>
+  );
+}
+
+export default function TrashPage() {
+  const ws = useWorkshop();
+  const [items, setItems] = useState<TrashItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<KindFilter>("all");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [emptying, setEmptying] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setItems(await api.trashList());
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load, ws.status?.library?.id]);
+
+  const counts = useMemo(() => {
+    let vault = 0;
+    let pic = 0;
+    let tl = 0;
+    for (const it of items) {
+      if (it.kind === "vault_file") vault++;
+      else if (it.kind === "media_picture") pic++;
+      else if (it.kind === "media_timelapse") tl++;
+    }
+    return { all: items.length, vault_file: vault, media_picture: pic, media_timelapse: tl };
+  }, [items]);
+
+  const shown = useMemo(
+    () => (filter === "all" ? items : items.filter((it) => it.kind === filter)),
+    [items, filter],
+  );
+
+  const keyOf = (it: TrashItem) => `${it.kind}:${it.id}:${it.trash_name ?? ""}`;
+
+  const restore = async (it: TrashItem) => {
+    const k = keyOf(it);
+    setBusyId(k);
+    setError(null);
+    setNote(null);
+    try {
+      await api.trashRestore(it);
+      setItems((prev) => prev.filter((x) => keyOf(x) !== k));
+      setNote(`Restored “${it.title}”.`);
+      void ws.reload();
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const deleteNow = async (it: TrashItem) => {
+    const k = keyOf(it);
+    setBusyId(k);
+    setError(null);
+    setNote(null);
+    try {
+      await api.trashDelete(it);
+      setItems((prev) => prev.filter((x) => keyOf(x) !== k));
+      setConfirmDeleteKey(null);
+      setNote(`Permanently deleted “${it.title}”.`);
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const emptyAll = async () => {
+    setEmptying(true);
+    setError(null);
+    setNote(null);
+    try {
+      const res = await api.trashEmpty();
+      setItems([]);
+      setConfirmEmpty(false);
+      setNote(res.removed === 1 ? "Emptied 1 item from Trash." : `Emptied ${res.removed} items from Trash.`);
+    } catch (e) {
+      setError(String(e).replace(/^Error:\s*/, ""));
+    } finally {
+      setEmptying(false);
+    }
+  };
+
+  return (
+    <div className="page trash-page">
+      <div className="page-head">
+        <div>
+          <h1>Trash</h1>
+          <p className="muted">Deleted Vault files and Media items stay here for 30 days before they are removed.</p>
+        </div>
+        <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          className="btn danger"
+          disabled={loading || items.length === 0 || emptying}
+          onClick={() => setConfirmEmpty(true)}
+        >
+          Empty trash{items.length > 0 ? ` (${items.length})` : ""}
+        </button>
+      </div>
+
+      {confirmEmpty && (
+        <div className="notice error" role="alert" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <span style={{ flex: 1 }}>
+            Permanently delete all {items.length} item{items.length === 1 ? "" : "s"} in Trash? This cannot be undone.
+          </span>
+          <button type="button" className="btn small-btn danger" disabled={emptying} onClick={emptyAll}>
+            {emptying ? "Emptying…" : `Delete all ${items.length}`}
+          </button>
+          <button type="button" className="btn small-btn" disabled={emptying} onClick={() => setConfirmEmpty(false)}>
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {error && <div className="notice error">{error}</div>}
+      {note && <div className="notice">{note}</div>}
+
+      <div className="chips" role="group" aria-label="Filter trash by kind" style={{ marginBottom: 14 }}>
+        {([
+          ["all", `All (${counts.all})`],
+          ["vault_file", `Vault files (${counts.vault_file})`],
+          ["media_picture", `Pictures (${counts.media_picture})`],
+          ["media_timelapse", `Timelapses (${counts.media_timelapse})`],
+        ] as [KindFilter, string][]).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={`chip ${filter === id ? "on" : ""}`}
+            aria-pressed={filter === id}
+            onClick={() => setFilter(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="muted">Loading Trash…</p>
+      ) : shown.length === 0 ? (
+        <div className="empty-state">
+          <p>{items.length === 0 ? "Trash is empty." : "No items of this kind in Trash."}</p>
+        </div>
+      ) : (
+        <div className="trash-list">
+          {shown.map((it) => {
+            const k = keyOf(it);
+            const isBusy = busyId === k;
+            const confirming = confirmDeleteKey === k;
+            return (
+              <div key={k} className="card trash-row">
+                <TrashThumb item={it} />
+                <div className="trash-row-body">
+                  <div className="trash-row-head">
+                    <b>{it.title}</b>
+                    <span className="tag">{kindLabel(it.kind)}</span>
+                  </div>
+                  <div className="small muted">
+                    {[
+                      it.from ? `From ${it.from}` : "",
+                      it.deleted_at ? `Deleted ${showWhen(it.deleted_at)}` : "",
+                      `${it.days_left} day${it.days_left === 1 ? "" : "s"} left`,
+                      formatSize(it.size),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </div>
+                  {confirming && (
+                    <div className="small warn-text" style={{ marginTop: 6 }}>
+                      Permanently delete “{it.title}”? This cannot be undone.
+                    </div>
+                  )}
+                </div>
+                <div className="trash-row-actions">
+                  {confirming ? (
+                    <>
+                      <button type="button" className="btn small-btn danger" disabled={isBusy} onClick={() => deleteNow(it)}>
+                        {isBusy ? "Deleting…" : "Delete permanently"}
+                      </button>
+                      <button type="button" className="btn small-btn" disabled={isBusy} onClick={() => setConfirmDeleteKey(null)}>
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button type="button" className="btn small-btn primary" disabled={isBusy} onClick={() => restore(it)}>
+                        {isBusy ? "Restoring…" : "Restore"}
+                      </button>
+                      <button type="button" className="btn small-btn danger" disabled={isBusy} onClick={() => setConfirmDeleteKey(k)}>
+                        Delete now
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

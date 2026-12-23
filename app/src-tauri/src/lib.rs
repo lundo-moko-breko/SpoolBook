@@ -15,6 +15,7 @@ mod slicers;
 mod slicing;
 mod timelapse;
 mod timelapse_export;
+mod trash;
 mod vault;
 mod watchers;
 mod watching;
@@ -618,6 +619,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "site_download_in" => return vault::site_download_in(state, serde_json::from_value(args).map_err(parse)?),
         c if c.starts_with("watch_") => return watching::dispatch(state, c, args),
         c if c.starts_with("media_") => return media::dispatch(state, c, args),
+        c if c.starts_with("trash_") => return trash::dispatch(state, c, args),
         c if c.starts_with("notifications_") => return notifications::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
@@ -1055,12 +1057,19 @@ pub fn run() {
             media::media_timelapse_live,
             media::media_timelapse_control,
             media::media_timelapse_analyse,
+            media::media_timelapse_trim,
             media::media_timelapse_export,
             media::media_export_status,
             media::media_export_cancel,
             media::media_video,
+            media::media_save_copy,
+            media::media_delete,
             media::media_reveal,
             media::media_picture,
+            trash::trash_list,
+            trash::trash_restore,
+            trash::trash_delete,
+            trash::trash_empty,
             portals::portal_open,
             portals::portal_go,
             portals::portal_sites,

@@ -1,5 +1,5 @@
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrendSample, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrendSample, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -196,7 +196,7 @@ async function wcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T>
 
 // Browser preview: watching on, one printer watching and one with an alert, so the pages can be worked on.
 let previewWatch: WatchStatus = {
-  settings: { on: true, every_secs: 10, sensitivity: "normal", plate_check: true, finished_picture: true },
+  settings: { on: true, every_secs: 10, sensitivity: "normal", plate_check: true, finished_picture: true, phone_media_delete: false, timelapse_ease_secs: 3, timelapse_ease_curve: "normal", timelapse_hold_secs: 1.5 },
   runner: { device: "preview", name: "Preview Mac", at: new Date().toISOString(), model: "ready", done: 0, total: 0, ms_per_picture: 380, capacity: 13, watching: 3 },
   model: { id: "obico-2026-11-23", size: 202223918, credit: "Obico (TheSpaghettiDetective/obico-server)", license: "AGPL-3.0" },
   device: "preview",
@@ -700,7 +700,7 @@ export const api = {
     return previewWatch;
   },
   /** Turns watching on or off, sets how often and how sure, or moves it to this computer (here) or back to the Hub's. */
-  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; here?: boolean }): Promise<WatchStatus> {
+  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; phone_media_delete?: boolean; timelapse_ease_secs?: number; timelapse_ease_curve?: EaseCurve; timelapse_hold_secs?: number; here?: boolean }): Promise<WatchStatus> {
     if (remote) return wcall("watch_settings", a);
     previewWatch = { ...previewWatch, settings: { ...previewWatch.settings, ...a } };
     return previewWatch;
@@ -869,6 +869,112 @@ export const api = {
   async mediaReveal(path: string): Promise<void> {
     if (inTauri) return call("media_reveal", { path });
     if (inHub) throw new Error("Opening the file location is only available on the computer running SpoolBook.");
+  },
+  /** Saves a copy of a library media file to a chosen path on disk (desktop only). */
+  async mediaSaveCopy(path: string, dest: string): Promise<void> {
+    if (inTauri) return call("media_save_copy", { path, dest });
+    if (inHub) throw new Error("Saving to a chosen folder is only available on desktop.");
+  },
+  /** Requests a short-lived signed download URL for a media file from the Hub (owner & paired devices only). */
+  async mediaDownloadToken(path: string): Promise<MediaDownloadToken> {
+    if (inHub) return call("media_download_token", { path });
+    throw new Error("Signed download links are only used through the Hub.");
+  },
+  /**
+   * Downloads a picture or exported video clip:
+   * - Desktop: Save dialog + `media_save_copy`.
+   * - Hub / phone: short-lived signed URL (`/api/media/download/<token>`).
+   *   On iOS / mobile with Web Share Level 2, offers the native share sheet (`Save Image` / `Save Video`),
+   *   falling back to a direct download link.
+   */
+  async downloadMedia(path: string, suggestedName?: string): Promise<boolean> {
+    const fallbackName = suggestedName || path.split("/").pop() || "spoolbook-media";
+    if (inTauri) {
+      const { save } = await import("@tauri-apps/plugin-dialog");
+      const ext = fallbackName.includes(".") ? fallbackName.split(".").pop()! : "";
+      const filters = ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined;
+      const dest = await save({ defaultPath: fallbackName, filters });
+      if (!dest) return false;
+      await this.mediaSaveCopy(path, dest);
+      return true;
+    }
+    if (inHub) {
+      const info = await this.mediaDownloadToken(path);
+      const isIOS = typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+      if (isIOS && typeof navigator !== "undefined" && typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+        try {
+          const res = await fetch(info.url, { cache: "no-store" });
+          if (res.ok) {
+            const blob = await res.blob();
+            const file = new File([blob], info.filename || fallbackName, { type: info.content_type || blob.type });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: info.filename || fallbackName });
+              return true;
+            }
+          }
+        } catch (e) {
+          if (e instanceof DOMException && e.name === "AbortError") return false;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = info.url;
+      a.download = info.filename || fallbackName;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return true;
+    }
+    // Browser preview: download a placeholder.
+    const dataUrl = previewPicture(path);
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = fallbackName;
+    a.click();
+    return true;
+  },
+  /** Saves or clears (`start = null, end = null`) the non-destructive trim range on a timelapse. */
+  async mediaTimelapseTrim(path: string, start: number | null, end: number | null): Promise<MediaTimelapse> {
+    if (remote) return call("media_timelapse_trim", { path, start, end });
+    const res = await this.mediaTimelapse(path);
+    return { ...res, trim: start !== null && end !== null ? { start, end } : null };
+  },
+  /** Soft-deletes a picture or timelapse (frames + video + sidecar) into the library Trash (30-day retention). */
+  async mediaDelete(path: string): Promise<TrashItem> {
+    if (remote) return call("media_delete", { path });
+    const idx = previewMedia.findIndex((m) => m.path === path);
+    const removed = idx >= 0 ? previewMedia.splice(idx, 1)[0] : null;
+    return {
+      id: `preview-${Date.now()}`,
+      kind: removed?.kind === "timelapse" ? "media_timelapse" : "media_picture",
+      title: removed?.file || path.split("/").pop() || "Media",
+      from: path,
+      deleted_at: new Date().toISOString(),
+      days_left: 30,
+      size: removed?.video_size ?? 120_000,
+    };
+  },
+  /** Lists all trashed Vault files and Media items (owner-only, desktop only). */
+  async trashList(): Promise<TrashItem[]> {
+    if (inTauri) return call("trash_list");
+    if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    return [];
+  },
+  /** Restores a trashed Vault file or Media item (owner-only, desktop only). */
+  async trashRestore(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inTauri) return call("trash_restore", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
+    if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+  },
+  /** Permanently deletes one item from Trash (owner-only, desktop only). */
+  async trashDelete(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inTauri) return call("trash_delete", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
+    if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+  },
+  /** Permanently empties all items from Trash (owner-only, desktop only). */
+  async trashEmpty(): Promise<{ removed: number }> {
+    if (inTauri) return call("trash_empty");
+    if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    return { removed: 0 };
   },
   /** Direct Hub streaming/download URL for an exported timelapse `.m4v` video. */
   mediaVideoDownloadUrl(path: string, download = true): string {

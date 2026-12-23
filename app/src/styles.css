@@ -6562,3 +6562,55 @@ body.vault-dragging * {
   word-break: break-all;
   user-select: all;
 }
+
+/* ---- Trash page ---- */
+.trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.trash-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.trash-thumb {
+  width: 64px;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-soft, rgba(127, 127, 127, 0.12));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.trash-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.trash-thumb-ph {
+  font-size: 1.2rem;
+  opacity: 0.7;
+}
+.trash-row-body {
+  flex: 1;
+  min-width: 200px;
+}
+.trash-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+.trash-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+

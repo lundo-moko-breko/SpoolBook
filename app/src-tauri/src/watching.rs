@@ -65,6 +65,18 @@ pub struct WatchSettings {
     /// Save a finished-print picture to the library when a print ends.
     #[serde(default = "yes")]
     pub finished_picture: bool,
+    /// Allow paired phones/tablets to move Media items to Trash (off by default).
+    #[serde(default)]
+    pub phone_media_delete: bool,
+    /// Default finish ease speed (seconds, 1..=8) for timelapse export.
+    #[serde(default = "default_ease_secs")]
+    pub timelapse_ease_secs: f64,
+    /// Default finish ease curve (`"gentle"`, `"normal"`, `"sharp"`) for timelapse export.
+    #[serde(default = "default_ease_curve")]
+    pub timelapse_ease_curve: String,
+    /// Default hold duration at the end of a timelapse export (seconds, 0..=5).
+    #[serde(default = "default_hold_secs")]
+    pub timelapse_hold_secs: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -79,9 +91,33 @@ fn yes() -> bool {
 fn ten() -> u32 {
     10
 }
+fn default_ease_secs() -> f64 {
+    3.0
+}
+fn default_ease_curve() -> String {
+    "normal".into()
+}
+fn default_hold_secs() -> f64 {
+    1.5
+}
 impl Default for WatchSettings {
     fn default() -> Self {
-        WatchSettings { id: setting_id(), on: false, runs_on: None, runs_on_name: None, every_secs: 10, sensitivity: Sensitivity::Normal, plate_check: true, finished_picture: true, updated_at: None, updated_by: None }
+        WatchSettings {
+            id: setting_id(),
+            on: false,
+            runs_on: None,
+            runs_on_name: None,
+            every_secs: 10,
+            sensitivity: Sensitivity::Normal,
+            plate_check: true,
+            finished_picture: true,
+            phone_media_delete: false,
+            timelapse_ease_secs: default_ease_secs(),
+            timelapse_ease_curve: default_ease_curve(),
+            timelapse_hold_secs: default_hold_secs(),
+            updated_at: None,
+            updated_by: None,
+        }
     }
 }
 
@@ -165,7 +201,7 @@ pub(crate) fn default_finished_wait_secs(rec: &Value) -> u32 {
     }
 }
 
-fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
+pub(crate) fn load_settings(state: &AppState) -> CmdResult<(WatchSettings, Option<StoredRecord>)> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Pick a library folder first.")?;
     let (recs, _) = lib.list_records(RecordKind::Setting).map_err(err)?;
@@ -2874,6 +2910,7 @@ impl TimelapseTracker {
             first_frame: self.first_frame.clone(),
             last_frame: self.last_frame.clone(),
             frames: self.frame_meta.clone(),
+            trim: None,
             export: None,
             reason: reason.map(String::from),
             reason_detail: detail,

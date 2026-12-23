@@ -88,6 +88,13 @@ pub struct TimelapseFrameMeta {
     pub steady: Option<bool>,
 }
 
+/// Saved non-destructive trim range (0-based inclusive frame indices) in the timelapse sidecar.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TimelapseTrim {
+    pub start: usize,
+    pub end: usize,
+}
+
 /// Sidecar JSON stored beside each SpoolBook timelapse folder (or alone when it could not start).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct TimelapseSidecar {
@@ -126,6 +133,8 @@ pub struct TimelapseSidecar {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub export: Option<crate::timelapse_export::TimelapseExportMeta>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trim: Option<TimelapseTrim>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
@@ -145,6 +154,8 @@ pub struct MediaTimelapse {
     pub video_size: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub export: Option<crate::timelapse_export::TimelapseExportMeta>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trim: Option<TimelapseTrim>,
     pub encoder_available: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encoder_note: Option<String>,
@@ -880,6 +891,7 @@ pub(crate) fn save_timelapse_missing_in(
         last_frame: None,
         frames: Vec::new(),
         export: None,
+        trim: None,
         reason: Some(reason.to_string()),
         reason_detail: reason_detail.filter(|s| !s.is_empty()),
     };
@@ -1524,14 +1536,14 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         .collect();
     frames.sort();
     let sc_path = format!("{folder}.json");
-    let (style_used, meta, export) = lib
+    let (style_used, meta, export, trim) = lib
         .store()
         .read(&sc_path)
         .ok()
         .flatten()
         .and_then(|b| serde_json::from_slice::<TimelapseSidecar>(&b).ok())
-        .map(|sc| (sc.style_used, sc.frames, sc.export))
-        .unwrap_or((None, Vec::new(), None));
+        .map(|sc| (sc.style_used, sc.frames, sc.export, sc.trim))
+        .unwrap_or((None, Vec::new(), None, None));
     let video = video_exists_in(lib, folder);
     let video_size = if video.is_some() {
         export.as_ref().map(|e| e.size_bytes)
@@ -1546,6 +1558,7 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         video,
         video_size,
         export,
+        trim,
         encoder_available,
         encoder_note,
     })
@@ -1652,6 +1665,7 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
         video,
         video_size: None,
         export: None,
+        trim: None,
         encoder_available,
         encoder_note,
     })
@@ -1777,13 +1791,34 @@ pub fn media_timelapse_export(
         .ok_or("No library is open.")?;
     let lib_root = std::path::PathBuf::from(&root_str);
 
-    let (frames_rel, frame_meta) = {
+    let (frames_rel, frame_meta, saved_trim) = {
         let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("No library is open.")?;
         let tl = media_timelapse_in(lib, &folder)?;
-        (tl.frames, tl.meta)
+        (tl.frames, tl.meta, tl.trim)
     };
-    let opts = options.unwrap_or_default();
+    let ws = crate::watching::load_settings(&state).map(|(s, _)| s).unwrap_or_default();
+    let mut opts = match options {
+        Some(o) => o,
+        None => crate::timelapse_export::ExportOptions {
+            hold_secs: ws.timelapse_hold_secs,
+            ease_secs: Some(ws.timelapse_ease_secs),
+            ease_curve: Some(ws.timelapse_ease_curve.clone()),
+            ..Default::default()
+        },
+    };
+    if opts.ease_secs.is_none() {
+        opts.ease_secs = Some(ws.timelapse_ease_secs);
+    }
+    if opts.ease_curve.is_none() {
+        opts.ease_curve = Some(ws.timelapse_ease_curve.clone());
+    }
+    if opts.trim_start == 0 && opts.trim_end.is_none() {
+        if let Some(t) = saved_trim {
+            opts.trim_start = t.start;
+            opts.trim_end = Some(t.end);
+        }
+    }
     let plan = crate::timelapse_export::validate_options_with_meta(&opts, &frames_rel, &frame_meta)?;
     let frame_paths: Vec<std::path::PathBuf> = frames_rel
         .iter()
@@ -1853,6 +1888,130 @@ pub fn media_reveal(state: State<'_, AppState>, path: String) -> CmdResult<()> {
     crate::vault::reveal(&abs)
 }
 
+/// Resolves a media picture (`.jpg`) or video (`.m4v`) to its absolute path, size, filename, and MIME type.
+pub(crate) fn media_download_where_now(state: &AppState, path: &str) -> CmdResult<Value> {
+    validate_media_path(path)?;
+    let root = state
+        .settings
+        .lock()
+        .unwrap()
+        .library_path
+        .clone()
+        .ok_or("No library is open.")?;
+    let abs = Path::new(&root).join(path);
+    let md = std::fs::metadata(&abs).map_err(|_| "That file isn't there any more.".to_string())?;
+    if !md.is_file() {
+        return Err("That file isn't there any more.".into());
+    }
+    let filename = path.rsplit('/').next().unwrap_or("media").to_string();
+    let content_type = if path.ends_with(".m4v") {
+        "video/x-m4v"
+    } else {
+        "image/jpeg"
+    };
+    Ok(serde_json::json!({
+        "path": abs.to_string_lossy(),
+        "size": md.len(),
+        "filename": filename,
+        "content_type": content_type,
+    }))
+}
+
+/// Desktop-only command to copy a media picture or clip to a user-chosen destination.
+#[tauri::command]
+pub fn media_save_copy(state: State<'_, AppState>, path: String, dest: String) -> CmdResult<()> {
+    validate_media_path(&path)?;
+    if dest.trim().is_empty() {
+        return Err("Pick a destination first.".into());
+    }
+    let root = state
+        .settings
+        .lock()
+        .unwrap()
+        .library_path
+        .clone()
+        .ok_or("No library is open.")?;
+    let src = Path::new(&root).join(&path);
+    if !src.is_file() {
+        return Err("That file isn't there any more.".into());
+    }
+    std::fs::copy(&src, &dest).map_err(|e| format!("Couldn't save the file: {e}"))?;
+    Ok(())
+}
+
+/// Saves or clears a non-destructive trim range (`start..=end`) in the timelapse sidecar JSON.
+pub(crate) fn media_timelapse_trim_in(
+    lib: &Library,
+    path: &str,
+    start: Option<usize>,
+    end: Option<usize>,
+) -> CmdResult<MediaTimelapse> {
+    let folder = path.trim_end_matches('/').trim_end_matches(".json");
+    validate_timelapse_folder(folder)?;
+    let entries = lib.store().list(folder).map_err(err)?;
+    let mut frames: Vec<String> = entries
+        .into_iter()
+        .map(|e| e.path)
+        .filter(|p| p.ends_with(".jpg") && validate_media_path(p).is_ok())
+        .collect();
+    frames.sort();
+    let sc_path = format!("{folder}.json");
+    let bytes = lib
+        .store()
+        .read(&sc_path)
+        .map_err(err)?
+        .ok_or_else(|| "Timelapse sidecar not found.".to_string())?;
+    let mut sc: TimelapseSidecar = serde_json::from_slice(&bytes).map_err(err)?;
+    sc.trim = match (start, end) {
+        (None, None) => None,
+        (s_opt, e_opt) => {
+            if frames.is_empty() {
+                return Err("This timelapse has no frames.".into());
+            }
+            let s = s_opt.unwrap_or(0);
+            let e = e_opt.unwrap_or(frames.len() - 1);
+            if s >= frames.len() || e >= frames.len() || s > e {
+                return Err("Trim range is out of bounds.".into());
+            }
+            if s == 0 && e + 1 == frames.len() {
+                None
+            } else {
+                Some(TimelapseTrim { start: s, end: e })
+            }
+        }
+    };
+    save_timelapse_sidecar_in(lib, &sc_path, &sc)?;
+    media_timelapse_in(lib, folder)
+}
+
+pub(crate) fn media_timelapse_trim_now(
+    state: &AppState,
+    path: &str,
+    start: Option<usize>,
+    end: Option<usize>,
+) -> CmdResult<MediaTimelapse> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("No library is open.")?;
+    media_timelapse_trim_in(lib, path, start, end)
+}
+
+/// Saves or resets the non-destructive trim range for a timelapse.
+#[tauri::command]
+pub fn media_timelapse_trim(
+    state: State<'_, AppState>,
+    path: String,
+    start: Option<usize>,
+    end: Option<usize>,
+) -> CmdResult<MediaTimelapse> {
+    media_timelapse_trim_now(&state, &path, start, end)
+}
+
+/// Moves a picture, clip, or timelapse into `.trash/media/` (30-day retention) and unlinks its print record.
+#[tauri::command]
+pub fn media_delete(state: State<'_, AppState>, path: String) -> CmdResult<Value> {
+    serde_json::to_value(crate::trash::delete_media_now(&state, &path, None)?).map_err(err)
+}
+
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
     match cmd {
@@ -1902,6 +2061,18 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_timelapse_now(state, &a.path)?).map_err(err)
         }
+        "media_timelapse_trim" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+                #[serde(default)]
+                start: Option<usize>,
+                #[serde(default)]
+                end: Option<usize>,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_trim_now(state, &a.path, a.start, a.end)?).map_err(err)
+        }
         "media_timelapse_live" => {
             #[derive(Deserialize)]
             struct Args {
@@ -1934,6 +2105,23 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             media_video_where_now(state, &a.path)
+        }
+        "media_download_where" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            media_download_where_now(state, &a.path)
+        }
+        "media_delete" => {
+            let device = args.get("_device").cloned();
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(crate::trash::delete_media_now(state, &a.path, device.as_ref())?).map_err(err)
         }
         _ => Err(format!("Unknown command: {cmd}")),
     }
@@ -2154,6 +2342,7 @@ mod tests {
                 TimelapseFrameMeta { file: "0002.jpg".into(), score: Some(3.25), ..Default::default() },
             ],
             export: None,
+            trim: None,
             reason: None,
             reason_detail: None,
         };
@@ -2608,6 +2797,7 @@ mod tests {
             last_frame: Some(f1),
             frames: Vec::new(),
             export: None,
+            trim: None,
             reason: None,
             reason_detail: None,
         };
@@ -2684,5 +2874,57 @@ mod tests {
             "end": "2026-12-22T09:00:00Z"
         });
         assert!(!matches_print(&unlinked_late, &p_3h));
+    }
+
+    #[test]
+    fn timelapse_trim_persists_without_modifying_frames() {
+        let (_dir, lib) = temp_lib();
+        let jpg = encode_jpeg_max_1280(&tiny_png(64, 48)).unwrap();
+        let (folder, sc_path) = timelapse_paths("kobra", "2026-12-23T09:00:00Z");
+        let f1 = save_timelapse_frame_in(&lib, &folder, 1, &jpg).unwrap();
+        let f2 = save_timelapse_frame_in(&lib, &folder, 2, &jpg).unwrap();
+        let f3 = save_timelapse_frame_in(&lib, &folder, 3, &jpg).unwrap();
+        let f4 = save_timelapse_frame_in(&lib, &folder, 4, &jpg).unwrap();
+        let sc = TimelapseSidecar {
+            schema: 1,
+            kind: "timelapse".into(),
+            companion: "kobra".into(),
+            job: None,
+            file: Some("part.gcode".into()),
+            status: "complete".into(),
+            started_at: "2026-12-23T09:00:00Z".into(),
+            ended_at: Some("2026-12-23T09:10:00Z".into()),
+            print_id: None,
+            model_id: None,
+            folder: Some(folder.clone()),
+            frame_count: 4,
+            interval_secs: Some(15),
+            pacing: Some("interval".into()),
+            style_used: Some("steady".into()),
+            gaps: 0,
+            first_frame: Some(f1.clone()),
+            last_frame: Some(f4),
+            frames: Vec::new(),
+            export: None,
+            trim: None,
+            reason: None,
+            reason_detail: None,
+        };
+        save_timelapse_sidecar_in(&lib, &sc_path, &sc).unwrap();
+
+        let tl = media_timelapse_trim_in(&lib, &folder, Some(1), Some(2)).unwrap();
+        assert_eq!(tl.trim, Some(TimelapseTrim { start: 1, end: 2 }));
+        assert_eq!(tl.frames.len(), 4, "all original frames must remain on disk");
+        assert_eq!(lib.store().read(&f1).unwrap().unwrap(), jpg);
+        assert_eq!(lib.store().read(&f2).unwrap().unwrap(), jpg);
+        assert_eq!(lib.store().read(&f3).unwrap().unwrap(), jpg);
+
+        // Out-of-bounds trim is rejected.
+        assert!(media_timelapse_trim_in(&lib, &folder, Some(3), Some(1)).is_err());
+        assert!(media_timelapse_trim_in(&lib, &folder, Some(0), Some(10)).is_err());
+
+        // Reset trim clears sidecar field.
+        let reset = media_timelapse_trim_in(&lib, &folder, None, None).unwrap();
+        assert_eq!(reset.trim, None);
     }
 }

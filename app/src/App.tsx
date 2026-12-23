@@ -36,6 +36,7 @@ import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
 import VaultPage from "./pages/Vault";
 import MediaPage from "./pages/Media";
+import TrashPage from "./pages/Trash";
 import SitesPage from "./pages/Sites";
 import { setSiteDownload, type SiteDownload } from "./siteDownloads";
 
@@ -449,7 +450,7 @@ export default function App() {
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
-              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc));
+              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc) && !(inHub && n.id === "trash"));
               if (!items.length) return null;
               const holdsPage = items.some((n) => n.id === page);
               const shut = nav.collapsed.has(sec.id) && !holdsPage;
@@ -507,6 +508,7 @@ export default function App() {
           {page === "monitor" && <MonitorPage focus={focus} />}
           {page === "vault" && <VaultPage key={focus ?? ""} focus={focus} />}
           {page === "media" && <MediaPage key={focus ?? ""} focus={focus} />}
+          {page === "trash" && !inHub && <TrashPage />}
           {page === "my-filaments" && <MyFilamentsPage focus={focus} />}
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}

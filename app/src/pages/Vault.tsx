@@ -3,6 +3,7 @@ import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
+import { useWatch } from "../components/CameraWatch";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 import { isRun } from "../printRuns";
 import ModelViewer from "../components/ModelViewer";
@@ -1751,12 +1752,17 @@ function AddRevision(props: { a: Artifact; onClose: () => void; onSaved: (r: Sto
 
 function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Artifact>, msg?: string) => void; onError: (msg: string) => void }) {
   const ws = useWorkshop();
+  const watch = useWatch();
+  const canDownload = !wallLink && !bridgePrinter;
+  const canDelete = !inHub || (!wallLink && !bridgePrinter && !!watch?.settings.phone_media_delete);
   const [items, setItems] = useState<MediaItem[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<MediaItem | null>(null);
   const [cropping, setCropping] = useState<MediaItem | null>(null);
   const [cropSaving, setCropSaving] = useState(false);
   const [cropError, setCropError] = useState<string | null>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let dead = false;
@@ -1882,29 +1888,44 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
               <div className="vault-print-pic-meta small muted">
                 {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
               </div>
-              {!wallLink && !isTl && (
+              {(!wallLink && !isTl) || (canDownload && isTl && item.video) ? (
                 <div className="vault-print-pic-actions">
-                  <button
-                    type="button"
-                    className={`btn small-btn ${fav ? "primary" : ""}`}
-                    aria-pressed={fav}
-                    title={fav ? "Remove from favourites" : "Mark as favourite"}
-                    onClick={() => toggleFav(item.path!)}
-                  >
-                    {fav ? "★ Favourite" : "☆ Favourite"}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn small-btn"
-                    onClick={() => {
-                      setCropError(null);
-                      setCropping(item);
-                    }}
-                  >
-                    Use as model picture
-                  </button>
+                  {!wallLink && !isTl && (
+                    <>
+                      <button
+                        type="button"
+                        className={`btn small-btn ${fav ? "primary" : ""}`}
+                        aria-pressed={fav}
+                        title={fav ? "Remove from favourites" : "Mark as favourite"}
+                        onClick={() => toggleFav(item.path!)}
+                      >
+                        {fav ? "★ Favourite" : "☆ Favourite"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn small-btn"
+                        onClick={() => {
+                          setCropError(null);
+                          setCropping(item);
+                        }}
+                      >
+                        Use as model picture
+                      </button>
+                    </>
+                  )}
+                  {canDownload && (!isTl || item.video) && (
+                    <button
+                      type="button"
+                      className="btn small-btn"
+                      onClick={() => {
+                        api.downloadMedia(isTl ? item.video! : item.path!).catch((e) => props.onError(errText(e)));
+                      }}
+                    >
+                      Download
+                    </button>
+                  )}
                 </div>
-              )}
+              ) : null}
             </div>
           );
         })}
@@ -1915,6 +1936,9 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
           item={open}
           title={props.a.title}
           subtitle={[companionName(open.companion), open.taken_at ? showWhen(open.taken_at) : "", statusText(open.status)].filter(Boolean).join(" · ")}
+          onDeleted={() => {
+            if (open.path) setItems((prev) => prev.filter((x) => x.path !== open.path));
+          }}
           onClose={() => setOpen(null)}
         />
       )}
@@ -1954,7 +1978,58 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
                 </div>
               )}
             </div>
+            {confirmDeleteOpen && (
+              <div className="notice error small" role="alert" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <span style={{ flex: 1 }}>
+                  Move this picture and its sidecar to Trash? It stays in Trash for 30 days and its link is cleared from the print log.
+                </span>
+                <button
+                  type="button"
+                  className="btn small-btn danger"
+                  disabled={deleting}
+                  onClick={async () => {
+                    if (!open.path) return;
+                    setDeleting(true);
+                    try {
+                      await api.mediaDelete(open.path);
+                      const p = open.path;
+                      setItems((prev) => prev.filter((x) => x.path !== p));
+                      setConfirmDeleteOpen(false);
+                      setOpen(null);
+                    } catch (e) {
+                      props.onError(errText(e));
+                    } finally {
+                      setDeleting(false);
+                    }
+                  }}
+                >
+                  {deleting ? "Moving…" : "Move to Trash"}
+                </button>
+                <button type="button" className="btn small-btn" disabled={deleting} onClick={() => setConfirmDeleteOpen(false)}>Cancel</button>
+              </div>
+            )}
             <div className="media-lightbox-actions">
+              {canDownload && (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    api.downloadMedia(open.path!).catch((e) => props.onError(errText(e)));
+                  }}
+                >
+                  Download
+                </button>
+              )}
+              {canDelete && (
+                <button
+                  type="button"
+                  className="btn small danger"
+                  disabled={deleting}
+                  onClick={() => setConfirmDeleteOpen((v) => !v)}
+                >
+                  Delete
+                </button>
+              )}
               <button
                 type="button"
                 className="btn small"
@@ -1987,7 +2062,7 @@ function PrintPicturesSection(props: { a: Artifact; onSaved: (r: StoredRecord<Ar
                   </button>
                 </>
               )}
-              <button type="button" className="btn primary small" onClick={() => setOpen(null)}>Close</button>
+              <button type="button" className="btn primary small" onClick={() => { setConfirmDeleteOpen(false); setOpen(null); }}>Close</button>
             </div>
           </div>
         </div>
