@@ -9,6 +9,19 @@ export interface MarkdownViewProps {
   ws: Workshop;
   artifacts: Artifact[];
   className?: string;
+  /** Allow safe images (`![alt](src)`) — enabled for bundled help guides, off for user notes. */
+  allowImages?: boolean;
+  /** Handler for relative guide links (`*.md` and `#heading`). Enables guide link parsing when provided. */
+  onOpenGuide?: (slug: string, heading?: string) => void;
+  /** Optional DOM ID prefix for headings (e.g. `help-h-`) to avoid colliding with page IDs. */
+  headingIdPrefix?: string;
+}
+
+interface RenderCtx {
+  ws: Workshop;
+  artifacts: Artifact[];
+  onOpenGuide?: (slug: string, heading?: string) => void;
+  headingIdPrefix: string;
 }
 
 /**
@@ -16,31 +29,37 @@ export interface MarkdownViewProps {
  * - Zero `dangerouslySetInnerHTML`.
  * - Zero third-party Markdown/HTML dependencies.
  * - Raw HTML renders as plain text.
- * - Links allow only `http:` / `https:` URLs, opening in a new tab with `noopener noreferrer`.
+ * - External links allow only `http:` / `https:` URLs, opening in a new tab with `noopener noreferrer`.
+ * - Relative guide links (`*.md`, `#heading`) call `onOpenGuide` when provided.
  * - `@[Label](kind:id)` mentions render as clickable in-app chips (struck-through if missing).
  */
 export default function MarkdownView(props: MarkdownViewProps) {
-  const { source, ws, artifacts, className } = props;
-  const blocks = parseMarkdownBlocks(source ?? "");
+  const { source, ws, artifacts, className, allowImages = false, onOpenGuide, headingIdPrefix = "" } = props;
+  const blocks = parseMarkdownBlocks(source ?? "", {
+    allowImages,
+    allowGuideLinks: !!onOpenGuide,
+  });
 
   if (blocks.length === 0) {
     return <div className={`md-view muted small ${className ?? ""}`.trim()}>Nothing written yet.</div>;
   }
 
+  const ctx: RenderCtx = { ws, artifacts, onOpenGuide, headingIdPrefix };
   return (
     <div className={`md-view ${className ?? ""}`.trim()}>
-      {blocks.map((block, idx) => renderBlock(block, idx, ws, artifacts))}
+      {blocks.map((block, idx) => renderBlock(block, idx, ctx))}
     </div>
   );
 }
 
-function renderBlock(block: MarkdownBlock, key: number, ws: Workshop, artifacts: Artifact[]): ReactNode {
+function renderBlock(block: MarkdownBlock, key: number, ctx: RenderCtx): ReactNode {
   switch (block.type) {
     case "heading": {
-      const content = renderInlines(block.inlines, ws, artifacts);
-      if (block.level === 1) return <h1 key={key} className="md-h1">{content}</h1>;
-      if (block.level === 2) return <h2 key={key} className="md-h2">{content}</h2>;
-      return <h3 key={key} className="md-h3">{content}</h3>;
+      const content = renderInlines(block.inlines, ctx);
+      const id = `${ctx.headingIdPrefix}${block.id}`;
+      if (block.level === 1) return <h1 key={key} id={id} className="md-h1">{content}</h1>;
+      if (block.level === 2) return <h2 key={key} id={id} className="md-h2">{content}</h2>;
+      return <h3 key={key} id={id} className="md-h3">{content}</h3>;
     }
     case "hr":
       return <hr key={key} className="md-hr" />;
@@ -53,14 +72,14 @@ function renderBlock(block: MarkdownBlock, key: number, ws: Workshop, artifacts:
     case "blockquote":
       return (
         <blockquote key={key} className="md-quote">
-          {block.blocks.map((b, i) => renderBlock(b, i, ws, artifacts))}
+          {block.blocks.map((b, i) => renderBlock(b, i, ctx))}
         </blockquote>
       );
     case "ul":
       return (
         <ul key={key} className="md-ul">
           {block.items.map((item, i) => (
-            <li key={i}>{renderInlines(item, ws, artifacts)}</li>
+            <li key={i}>{renderInlines(item, ctx)}</li>
           ))}
         </ul>
       );
@@ -68,16 +87,39 @@ function renderBlock(block: MarkdownBlock, key: number, ws: Workshop, artifacts:
       return (
         <ol key={key} className="md-ol">
           {block.items.map((item, i) => (
-            <li key={i}>{renderInlines(item, ws, artifacts)}</li>
+            <li key={i}>{renderInlines(item, ctx)}</li>
           ))}
         </ol>
       );
+    case "table":
+      return (
+        <div key={key} className="md-table-wrap">
+          <table className="md-table">
+            <thead>
+              <tr>
+                {block.headers.map((cell, ci) => (
+                  <th key={ci}>{renderInlines(cell, ctx)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, ri) => (
+                <tr key={ri}>
+                  {row.map((cell, ci) => (
+                    <td key={ci}>{renderInlines(cell, ctx)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     case "paragraph":
-      return <p key={key} className="md-p">{renderInlines(block.inlines, ws, artifacts)}</p>;
+      return <p key={key} className="md-p">{renderInlines(block.inlines, ctx)}</p>;
   }
 }
 
-function renderInlines(tokens: InlineToken[], ws: Workshop, artifacts: Artifact[]): ReactNode[] {
+function renderInlines(tokens: InlineToken[], ctx: RenderCtx): ReactNode[] {
   return tokens.map((tok, idx) => {
     switch (tok.type) {
       case "text":
@@ -85,15 +127,29 @@ function renderInlines(tokens: InlineToken[], ws: Workshop, artifacts: Artifact[
       case "code":
         return <code key={idx} className="md-code">{tok.text}</code>;
       case "strong":
-        return <strong key={idx}>{renderInlines(tok.children, ws, artifacts)}</strong>;
+        return <strong key={idx}>{renderInlines(tok.children, ctx)}</strong>;
       case "em":
-        return <em key={idx}>{renderInlines(tok.children, ws, artifacts)}</em>;
+        return <em key={idx}>{renderInlines(tok.children, ctx)}</em>;
       case "link":
         return (
           <a key={idx} className="md-link" href={tok.href} target="_blank" rel="noopener noreferrer">
             {tok.label}
           </a>
         );
+      case "guide_link":
+        if (!ctx.onOpenGuide) return <Fragment key={idx}>{tok.label}</Fragment>;
+        return (
+          <button
+            key={idx}
+            type="button"
+            className="md-link md-guide-link"
+            onClick={() => ctx.onOpenGuide!(tok.slug, tok.heading)}
+          >
+            {tok.label}
+          </button>
+        );
+      case "image":
+        return <img key={idx} className="md-img" src={tok.src} alt={tok.alt} loading="lazy" />;
       case "mention":
         return (
           <MentionChip
@@ -101,8 +157,8 @@ function renderInlines(tokens: InlineToken[], ws: Workshop, artifacts: Artifact[
             kind={tok.kind}
             id={tok.id}
             label={tok.label}
-            ws={ws}
-            artifacts={artifacts}
+            ws={ctx.ws}
+            artifacts={ctx.artifacts}
           />
         );
     }

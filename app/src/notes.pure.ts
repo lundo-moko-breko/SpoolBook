@@ -32,6 +32,44 @@ export function isSafeHttpUrl(raw: string): boolean {
   }
 }
 
+/** Safe image sources for bundled help guides: http(s) or clean relative paths. */
+export function isSafeImageSrc(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f\s]/.test(trimmed)) return false;
+  if (isSafeHttpUrl(trimmed)) return true;
+  if (trimmed.includes(":") || trimmed.startsWith("//") || trimmed.includes("..")) return false;
+  return /^[a-zA-Z0-9._/-]+$/.test(trimmed);
+}
+
+/** Deterministic heading anchor ID shared between the app and spoolbook.net. */
+export function slugifyHeading(raw: string): string {
+  const plain = raw
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_~]/g, "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return plain || "section";
+}
+
+/** Parses relative guide links like `connect-a-printer.md#bambu-lab` or `#section`. */
+export function parseGuideLinkTarget(raw: string): { slug: string; heading?: string } | null {
+  const trimmed = raw.trim();
+  const sameDoc = trimmed.match(/^#([a-z0-9-]+)$/i);
+  if (sameDoc) return { slug: "", heading: sameDoc[1].toLowerCase() };
+  const sibling = trimmed.match(/^(?:\.\/)?([a-z0-9-]+)\.md(?:#([a-z0-9-]+))?$/i);
+  if (sibling) {
+    return {
+      slug: sibling[1].toLowerCase(),
+      heading: sibling[2] ? sibling[2].toLowerCase() : undefined,
+    };
+  }
+  return null;
+}
+
 export interface ParsedMentionMatch {
   start: number;
   end: number;
@@ -108,7 +146,14 @@ export function formatMention(label: string, kind: NoteMentionKind, id: string):
   return `@[${cleanLabel}](${kind}:${id})`;
 }
 
-// ---- Safe Markdown AST (no raw HTML, no images, http/https links only) ----
+// ---- Safe Markdown AST (no raw HTML, http/https links + optional images/guide links) ----
+
+export interface MarkdownParseOptions {
+  /** Allow `![alt](src)` images with safe http(s) or relative paths (off by default for notes). */
+  allowImages?: boolean;
+  /** Allow relative guide links like `connect-a-printer.md#bambu-lab` or `#section` (off by default for notes). */
+  allowGuideLinks?: boolean;
+}
 
 export type InlineToken =
   | { type: "text"; text: string }
@@ -116,15 +161,18 @@ export type InlineToken =
   | { type: "strong"; children: InlineToken[] }
   | { type: "em"; children: InlineToken[] }
   | { type: "link"; label: string; href: string }
+  | { type: "guide_link"; label: string; slug: string; heading?: string }
+  | { type: "image"; alt: string; src: string }
   | { type: "mention"; label: string; kind: NoteMentionKind; id: string };
 
 export type MarkdownBlock =
-  | { type: "heading"; level: 1 | 2 | 3; inlines: InlineToken[] }
+  | { type: "heading"; level: 1 | 2 | 3; id: string; inlines: InlineToken[] }
   | { type: "hr" }
   | { type: "code"; lang: string; text: string }
   | { type: "blockquote"; blocks: MarkdownBlock[] }
   | { type: "ul"; items: InlineToken[][] }
   | { type: "ol"; items: InlineToken[][] }
+  | { type: "table"; headers: InlineToken[][]; rows: InlineToken[][][] }
   | { type: "paragraph"; inlines: InlineToken[] };
 
 function pushText(tokens: InlineToken[], text: string) {
@@ -158,24 +206,24 @@ function matchLinkAt(text: string, start: number): { end: number; label: string;
   if (closeParen === -1) return null;
   const url = text.slice(closeBracket + 2, closeParen).trim();
   const label = text.slice(start + 1, closeBracket);
-  if (!label || !url) return null;
+  if (!url) return null;
   return { end: closeParen + 1, label, url };
 }
 
 /**
  * Parses inline Markdown into React-safe AST tokens.
  * Raw HTML is never interpreted and remains plain text.
- * Images (`![...](...)`) are not supported in L5 and stay plain text.
- * Links with non-http/https schemes stay plain text.
+ * Images (`![...](...)`) stay plain text unless `options.allowImages` is true.
+ * Links with non-http/https schemes stay plain text unless `options.allowGuideLinks` matches a `.md` or `#heading` target.
  */
-export function parseInlineTokens(text: string, depth = 0): InlineToken[] {
+export function parseInlineTokens(text: string, depth = 0, options: MarkdownParseOptions = {}): InlineToken[] {
   const tokens: InlineToken[] = [];
   let i = 0;
   while (i < text.length) {
     const ch = text[i];
 
     // Escaped punctuation: \* \` \[ \@ \\
-    if (ch === "\\" && i + 1 < text.length && /[\\`*_{}[\]()#+\-.!@]/.test(text[i + 1])) {
+    if (ch === "\\" && i + 1 < text.length && /[\\`*_{}[\]()#+\-.!@|]/.test(text[i + 1])) {
       pushText(tokens, text[i + 1]);
       i += 2;
       continue;
@@ -201,22 +249,33 @@ export function parseInlineTokens(text: string, depth = 0): InlineToken[] {
       }
     }
 
-    // Image syntax ![alt](src): explicitly unsupported in L5 -> keep as plain text
+    // Image syntax ![alt](src)
     if (ch === "!" && text[i + 1] === "[") {
       const link = matchLinkAt(text, i + 1);
       if (link) {
-        pushText(tokens, text.slice(i, link.end));
+        if (options.allowImages && isSafeImageSrc(link.url)) {
+          tokens.push({ type: "image", alt: link.label, src: link.url });
+        } else {
+          pushText(tokens, text.slice(i, link.end));
+        }
         i = link.end;
         continue;
       }
     }
 
-    // Markdown link: [label](url) — only http: / https: allowed
+    // Markdown link: [label](url)
     if (ch === "[") {
       const link = matchLinkAt(text, i);
-      if (link) {
+      if (link && link.label) {
         if (isSafeHttpUrl(link.url)) {
           tokens.push({ type: "link", label: link.label, href: link.url });
+        } else if (options.allowGuideLinks) {
+          const guide = parseGuideLinkTarget(link.url);
+          if (guide) {
+            tokens.push({ type: "guide_link", label: link.label, slug: guide.slug, heading: guide.heading });
+          } else {
+            pushText(tokens, text.slice(i, link.end));
+          }
         } else {
           pushText(tokens, text.slice(i, link.end));
         }
@@ -229,7 +288,7 @@ export function parseInlineTokens(text: string, depth = 0): InlineToken[] {
     if (depth < 4 && ch === "*" && text[i + 1] === "*") {
       const close = text.indexOf("**", i + 2);
       if (close > i + 2) {
-        tokens.push({ type: "strong", children: parseInlineTokens(text.slice(i + 2, close), depth + 1) });
+        tokens.push({ type: "strong", children: parseInlineTokens(text.slice(i + 2, close), depth + 1, options) });
         i = close + 2;
         continue;
       }
@@ -239,7 +298,7 @@ export function parseInlineTokens(text: string, depth = 0): InlineToken[] {
     if (depth < 4 && ch === "*" && text[i + 1] !== "*" && text[i + 1] !== " ") {
       const close = text.indexOf("*", i + 1);
       if (close > i + 1 && text[close - 1] !== " ") {
-        tokens.push({ type: "em", children: parseInlineTokens(text.slice(i + 1, close), depth + 1) });
+        tokens.push({ type: "em", children: parseInlineTokens(text.slice(i + 1, close), depth + 1, options) });
         i = close + 1;
         continue;
       }
@@ -257,26 +316,63 @@ const FENCE_RE = /^```([a-zA-Z0-9_-]*)\s*$/;
 const UL_RE = /^\s*[-*]\s+(.+)$/;
 const OL_RE = /^\s*\d+\.\s+(.+)$/;
 const BQ_RE = /^\s*>\s?(.*)$/;
+const TABLE_SEP_CELL_RE = /^:?-{3,}:?$/;
 
-function isBlockStart(line: string): boolean {
+function splitTableRow(line: string): string[] {
+  let s = line.trim();
+  if (s.startsWith("|")) s = s.slice(1);
+  if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const cells: string[] = [];
+  let cur = "";
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\" && s[i + 1] === "|") {
+      cur += "|";
+      i++;
+    } else if (s[i] === "|") {
+      cells.push(cur.trim());
+      cur = "";
+    } else {
+      cur += s[i];
+    }
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+function isTableStart(lines: string[], idx: number): boolean {
+  if (idx + 1 >= lines.length) return false;
+  const header = lines[idx];
+  const sep = lines[idx + 1];
+  if (!header.includes("|") || !sep.includes("|")) return false;
+  const headerCells = splitTableRow(header);
+  const sepCells = splitTableRow(sep);
+  if (headerCells.length < 2 || sepCells.length !== headerCells.length) return false;
+  return sepCells.every((c) => TABLE_SEP_CELL_RE.test(c));
+}
+
+function isBlockStart(lines: string[], idx: number): boolean {
+  const line = lines[idx];
   return (
     FENCE_RE.test(line) ||
     HEADING_RE.test(line) ||
     HR_RE.test(line) ||
     UL_RE.test(line) ||
     OL_RE.test(line) ||
-    BQ_RE.test(line)
+    BQ_RE.test(line) ||
+    isTableStart(lines, idx)
   );
 }
 
 /**
  * Parses a safe Markdown subset into block AST nodes.
- * Supports: #–### headings, paragraphs, bold, italic, inline code, fenced code blocks,
- * `-` / `1.` lists, `>` blockquotes, `---` horizontal rules, http(s) links, and `@`-tags.
+ * Supports: #–### headings (with deterministic anchor IDs), paragraphs, bold, italic, inline code,
+ * fenced code blocks, `-` / `1.` lists, `>` blockquotes, `---` horizontal rules, GFM pipe tables,
+ * http(s) links, `@`-tags, and (when enabled) safe images and relative guide links.
  */
-export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
+export function parseMarkdownBlocks(source: string, options: MarkdownParseOptions = {}): MarkdownBlock[] {
   const lines = source.replace(/\r\n?/g, "\n").split("\n");
   const blocks: MarkdownBlock[] = [];
+  const seenHeadingIds = new Map<string, number>();
   let i = 0;
 
   while (i < lines.length) {
@@ -314,8 +410,31 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
     const heading = line.match(HEADING_RE);
     if (heading) {
       const level = heading[1].length as 1 | 2 | 3;
-      blocks.push({ type: "heading", level, inlines: parseInlineTokens(heading[2].trim()) });
+      const rawText = heading[2].trim();
+      const base = slugifyHeading(rawText);
+      const count = (seenHeadingIds.get(base) ?? 0) + 1;
+      seenHeadingIds.set(base, count);
+      const id = count === 1 ? base : `${base}-${count}`;
+      blocks.push({ type: "heading", level, id, inlines: parseInlineTokens(rawText, 0, options) });
       i++;
+      continue;
+    }
+
+    // Pipe table
+    if (isTableStart(lines, i)) {
+      const headerCells = splitTableRow(lines[i]);
+      const headers = headerCells.map((c) => parseInlineTokens(c, 0, options));
+      const rows: InlineToken[][][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|") && !isBlockStart(lines, i)) {
+        const rawRow = splitTableRow(lines[i]);
+        const normalized = Array.from({ length: headers.length }, (_, k) =>
+          parseInlineTokens(rawRow[k] ?? "", 0, options),
+        );
+        rows.push(normalized);
+        i++;
+      }
+      blocks.push({ type: "table", headers, rows });
       continue;
     }
 
@@ -328,7 +447,7 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
         inner.push(m[1]);
         i++;
       }
-      blocks.push({ type: "blockquote", blocks: parseMarkdownBlocks(inner.join("\n")) });
+      blocks.push({ type: "blockquote", blocks: parseMarkdownBlocks(inner.join("\n"), options) });
       continue;
     }
 
@@ -338,7 +457,7 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
       while (i < lines.length) {
         const m = lines[i].match(UL_RE);
         if (!m) break;
-        items.push(parseInlineTokens(m[1]));
+        items.push(parseInlineTokens(m[1], 0, options));
         i++;
       }
       blocks.push({ type: "ul", items });
@@ -351,7 +470,7 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
       while (i < lines.length) {
         const m = lines[i].match(OL_RE);
         if (!m) break;
-        items.push(parseInlineTokens(m[1]));
+        items.push(parseInlineTokens(m[1], 0, options));
         i++;
       }
       blocks.push({ type: "ol", items });
@@ -360,11 +479,11 @@ export function parseMarkdownBlocks(source: string): MarkdownBlock[] {
 
     // Paragraph
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines, i)) {
       para.push(lines[i]);
       i++;
     }
-    blocks.push({ type: "paragraph", inlines: parseInlineTokens(para.join("\n")) });
+    blocks.push({ type: "paragraph", inlines: parseInlineTokens(para.join("\n"), 0, options) });
   }
 
   return blocks;

@@ -55,7 +55,7 @@ const isCurrent = (href: string) =>
         <nav class="nav-desk" aria-label="Main">
           <a class="nav-link" href="/features" aria-current={isCurrent("/features") ? "page" : undefined}>Features</a>
           <a class="nav-link" href="/download" aria-current={isCurrent("/download") ? "page" : undefined}>Download</a>
-          <a class="nav-link" href="/guides" aria-current={isCurrent("/guides") ? "page" : undefined}>Guides</a>
+          <a class="nav-link" href="/help" aria-current={isCurrent("/help") ? "page" : undefined}>Help</a>
           <a class="nav-link" href={GITHUB}>GitHub</a>
         </nav>
 
@@ -66,7 +66,7 @@ const isCurrent = (href: string) =>
             <nav class="nav-mob-panel" aria-label="Mobile menu">
               <a href="/features" aria-current={isCurrent("/features") ? "page" : undefined}>Features</a>
               <a href="/download" aria-current={isCurrent("/download") ? "page" : undefined}>Download</a>
-              <a href="/guides" aria-current={isCurrent("/guides") ? "page" : undefined}>Guides</a>
+              <a href="/help" aria-current={isCurrent("/help") ? "page" : undefined}>Help</a>
               <a href={GITHUB}>GitHub</a>
             </nav>
           </details>

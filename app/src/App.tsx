@@ -307,6 +307,13 @@ export default function App() {
           setLoreTab(redir);
           setPage("lore");
           setFocus(f);
+        } else if (p === "lore" && f?.startsWith("help:")) {
+          nextLoreTab = "help";
+          nextPage = "lore";
+          nextFocus = f.slice("help:".length);
+          setLoreTab("help");
+          setPage("lore");
+          setFocus(nextFocus);
         } else if (p === "lore" && isLoreTab(f)) {
           nextLoreTab = f;
           nextPage = "lore";

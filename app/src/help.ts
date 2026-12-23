@@ -103,8 +103,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "phone-and-hub",
     title: "Using SpoolBook on your phone",
     body:
-      "Your phone connects to the Hub running inside SpoolBook on your Mac rather than talking to printers directly. Pair your phone from Settings › Devices › \"Pair a phone, tablet or Familiar\" so it shares the same library.\n\n" +
-      "The Mac running the Hub needs to stay on and be able to reach your printers for live status, cameras, and updates to come through.",
+      "Your phone connects to the Hub running inside SpoolBook on your computer (Mac, Windows, or Linux) rather than talking to printers directly. Pair your phone from Settings › Devices › \"Pair a phone, tablet or Familiar\" so it shares the same library.\n\n" +
+      "The computer running the Hub needs to stay on and be able to reach your printers for live status, cameras, and updates to come through.",
     tags: ["phone", "mobile", "iphone", "android", "hub", "pair", "pairing", "sync", "devices", "familiar"],
   },
   {

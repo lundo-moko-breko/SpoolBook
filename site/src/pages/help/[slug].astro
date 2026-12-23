@@ -2,10 +2,10 @@
 import Base from "../../layouts/Base.astro";
 import DonateBand from "../../components/DonateBand.astro";
 import { loadGuides, type GuideDoc } from "../../lib/guides";
+import { ISSUES_URL } from "../../links";
 
 export function getStaticPaths() {
-  const guides = loadGuides();
-  return guides.map((guide) => ({
+  return loadGuides().map((guide) => ({
     params: { slug: guide.slug },
     props: { guide },
   }));
@@ -18,17 +18,21 @@ interface Props {
 const { guide } = Astro.props;
 ---
 <Base
-  title={`${guide.title} | SpoolBook guides`}
+  title={`${guide.title} | Help | SpoolBook`}
   description={guide.description}
-  path={`/guides/${guide.slug}`}
+  path={`/help/${guide.slug}`}
 >
   <section class="section">
     <div class="wrap">
-      <p style="margin-bottom: 14px;">
-        <a href="/guides">← All guides</a>
+      <p style="margin-bottom: 18px;">
+        <a class="btn" href="/help">All help guides</a>
       </p>
       <h1>{guide.title}</h1>
       <article class="prose" set:html={guide.html} />
+      <div class="help-article-foot">
+        <a class="btn" href="/help">All help guides</a>
+        <a class="btn" href={ISSUES_URL}>Report a problem</a>
+      </div>
     </div>
   </section>
 

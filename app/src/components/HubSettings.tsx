@@ -3,6 +3,7 @@ import { api, inHub, isPreview } from "../api";
 import type { HubStatus } from "../types";
 import { qrSvgPath } from "../labels";
 import { useWorkshop } from "../workshop";
+import { HELP_LINK_TARGETS, openHelp } from "../guides";
 import LabelAddress from "./LabelAddress";
 
 /**
@@ -126,7 +127,8 @@ export default function HubSettings() {
         </span>
       </label>
       <div className="small muted" style={{ margin: "4px 0 10px 26px" }}>
-        Phones and tablets on your network can then use this library. Only devices you pair can get in, and nothing listens on the network while this is off. Keep SpoolBook open on this computer while you use it. Running it in the background at startup comes later.
+        Phones and tablets on your network can then use this library. Only devices you pair can get in, and nothing listens on the network while this is off. Keep SpoolBook open on this computer while you use it. Running it in the background at startup comes later.{" "}
+        <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.phoneAndHub.slug)}>How to set this up</button>
       </div>
       {error && <div className="notice error">{error}</div>}
       {hub?.enabled && !hub.running && !error && (
