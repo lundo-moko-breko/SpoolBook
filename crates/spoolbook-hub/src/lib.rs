@@ -49,6 +49,9 @@ pub type CameraStream = Arc<dyn Fn(&str) -> Result<(String, Box<dyn std::io::Rea
 /// Receives Hub device & security audit events for log forwarding (never includes bearer tokens).
 pub type Audit = Arc<dyn Fn(LogEvent) + Send + Sync>;
 
+/// Resolves a short-lived notification picture token to JPEG bytes.
+pub type NotifyPic = Arc<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
+
 static AUDIT_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// Most viewers of one printer's camera at once; more would only slow its camera down.
@@ -56,7 +59,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_picture", "printer_watch_info", "media_for_model", "media_list", "media_timelapse", "media_timelapse_live", "media_timelapse_control", "media_video"];
+pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -117,6 +120,7 @@ struct Shared {
     devices: Mutex<Devices>,
     camera: Mutex<Option<CameraStream>>,
     audit: Mutex<Option<Audit>>,
+    notify_pic: Mutex<Option<NotifyPic>>,
     viewers: Mutex<std::collections::HashMap<String, usize>>,
     pairing: Mutex<Option<(String, Instant)>>,
     ca_pem: String,
@@ -354,6 +358,7 @@ impl Hub {
             devices: Mutex::new(Devices::load(opts.data_dir.join("hub-devices.json"))),
             camera: Mutex::new(None),
             audit: Mutex::new(None),
+            notify_pic: Mutex::new(None),
             viewers: Mutex::new(std::collections::HashMap::new()),
             pairing: Mutex::new(None),
             ca_pem: ca.cert_pem.clone(),
@@ -459,6 +464,11 @@ impl Hub {
         *self.shared.audit.lock().unwrap() = audit;
     }
 
+    /// Registers an optional resolver for short-lived notification picture tokens (`/api/notify-pic/{token}`).
+    pub fn set_notify_pic(&self, cb: Option<NotifyPic>) {
+        *self.shared.notify_pic.lock().unwrap() = cb;
+    }
+
     pub fn revoke(&self, id: &str) -> Result<(), String> {
         let removed = {
             let mut devs = self.shared.devices.lock().unwrap();
@@ -555,10 +565,30 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/sliced", get(sliced_bytes))
         // An exported timelapse video (.m4v), streamed in chunks with Range support.
         .route("/api/media/video", get(media_video_bytes))
+        // Short-lived tokenized notification snapshots for webhook receivers.
+        .route("/api/notify-pic/{token}", get(notify_pic))
         .route("/spoolbook-ca.crt", get(ca_cert))
         .route("/spoolbook-ca.mobileconfig", get(ca_profile))
         .fallback(get(asset))
         .with_state(shared)
+}
+
+async fn notify_pic(State(s): State<Arc<Shared>>, Path(token): Path<String>) -> Response {
+    let cb = s.notify_pic.lock().unwrap().clone();
+    let Some(cb) = cb else {
+        return fail(StatusCode::NOT_FOUND, "Picture not found or expired.");
+    };
+    match tokio::task::spawn_blocking(move || cb(&token)).await {
+        Ok(Some(bytes)) => (
+            [
+                (header::CONTENT_TYPE, "image/jpeg"),
+                (header::CACHE_CONTROL, "no-store"),
+            ],
+            Body::from(bytes),
+        )
+            .into_response(),
+        _ => fail(StatusCode::NOT_FOUND, "Picture not found or expired."),
+    }
 }
 
 pub(crate) fn bearer(headers: &HeaderMap) -> Option<&str> {

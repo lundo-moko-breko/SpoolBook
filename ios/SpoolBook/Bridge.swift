@@ -53,6 +53,30 @@ final class Bridge: ObservableObject {
     let localNetwork = LocalNetwork()
     /// The address the page last loaded from, saved by ContentView.
     @Published var origin: String?
+    /// Deep link queued until the Hub page finishes loading.
+    private var pendingGo: (page: String, focus: String)?
+    private var pageReady = false
+
+    func openDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "spoolbook" else { return }
+        let host = url.host?.lowercased() ?? ""
+        let parts = url.pathComponents.filter { $0 != "/" && !$0.isEmpty }
+        if host == "printer", let id = parts.first, !id.isEmpty {
+            let target = (page: "monitor", focus: id)
+            if pageReady, web != nil {
+                emit("spoolbook-go", ["page": target.page, "focus": target.focus])
+            } else {
+                pendingGo = target
+            }
+        }
+    }
+
+    func flushPendingGo() {
+        pageReady = true
+        guard let target = pendingGo else { return }
+        pendingGo = nil
+        emit("spoolbook-go", ["page": target.page, "focus": target.focus])
+    }
 
     /// Made available to the page as `window.spoolbookNative`.
     static func script(token: String?) -> String {

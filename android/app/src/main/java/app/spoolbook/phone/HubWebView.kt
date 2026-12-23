@@ -179,6 +179,7 @@ fun HubWebView(
                         HubAddresses.add(listOf(origin), first = true)
                         registerBridgeBindings(view)
                     }
+                    bridge.flushPendingGo()
                     // Learn the Hub's other addresses for next time.
                     view.evaluateJavascript(
                         "fetch('/api/hub').then(r => r.json()).then(j => j.urls && window.spoolbookNative && window.spoolbookNative.addresses(j.urls)).catch(() => {})",

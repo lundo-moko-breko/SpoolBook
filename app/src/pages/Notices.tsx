@@ -13,10 +13,10 @@ import Icon from "../components/Icon";
 import { clearNotice, clearNotices, NOTICE_KINDS, openNotices, restoreNotice, sortNotices, type NoticeRec } from "../notices";
 import { isSafeHttpUrl } from "../reports.pure";
 import { showWhen } from "../time";
-import type { AlertLog, AlertLogHow, Notice } from "../types";
+import type { AlertLog, AlertLogHow, DeliveryLogEntry, Notice } from "../types";
 import { useWorkshop, type Page } from "../workshop";
 
-type Tab = "now" | "history";
+type Tab = "now" | "history" | "deliveries";
 type DateRange = "all" | "7d" | "30d" | "12m";
 
 const RANGE_OPTIONS: { value: DateRange; label: string }[] = [
@@ -44,7 +44,9 @@ function rangeCutoffMs(range: DateRange, nowMs: number): number | null {
  */
 export default function NoticesPage(props: { focus?: string }) {
   const ws = useWorkshop();
-  const [tab, setTab] = useState<Tab>(() => (props.focus?.startsWith("history") ? "history" : "now"));
+  const [tab, setTab] = useState<Tab>(() =>
+    props.focus === "deliveries" ? "deliveries" : props.focus?.startsWith("history") ? "history" : "now",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -74,9 +76,16 @@ export default function NoticesPage(props: { focus?: string }) {
   const [howFilter, setHowFilter] = useState<"" | AlertLogHow>("");
   const [rangeFilter, setRangeFilter] = useState<DateRange>("all");
 
+  // Deliveries tab state
+  const [deliveries, setDeliveries] = useState<DeliveryLogEntry[] | null>(null);
+  const [deliveriesLoading, setDeliveriesLoading] = useState(false);
+  const [deliveriesError, setDeliveriesError] = useState<string | null>(null);
+
   useEffect(() => {
     if (!props.focus) return;
-    if (props.focus === "history") {
+    if (props.focus === "deliveries") {
+      setTab("deliveries");
+    } else if (props.focus === "history") {
       setTab("history");
       setPrinterFilter("");
     } else if (props.focus.startsWith("history:")) {
@@ -175,11 +184,25 @@ export default function NoticesPage(props: { focus?: string }) {
     }
   }, []);
 
+  const loadDeliveries = useCallback(async () => {
+    setDeliveriesLoading(true);
+    setDeliveriesError(null);
+    try {
+      setDeliveries(await api.notificationsLog(14, 100));
+    } catch (e) {
+      setDeliveriesError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setDeliveriesLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (tab === "history") {
       void loadHistory();
+    } else if (tab === "deliveries") {
+      void loadDeliveries();
     }
-  }, [tab, loadHistory]);
+  }, [tab, loadHistory, loadDeliveries]);
 
   const run = async (f: () => Promise<unknown>) => {
     setBusy(true);
@@ -371,13 +394,25 @@ export default function NoticesPage(props: { focus?: string }) {
           >
             History
           </button>
+          <button
+            role="tab"
+            aria-selected={tab === "deliveries"}
+            className={tab === "deliveries" ? "on" : ""}
+            onClick={() => setTab("deliveries")}
+          >
+            Deliveries
+          </button>
         </div>
         <span className="muted">
           {tab === "now"
             ? (open.length ? `${open.length} waiting` : "All clear")
-            : history
-              ? `${filteredHistory.length} of ${history.length} archived`
-              : historyLoading ? "Loading…" : ""}
+            : tab === "history"
+              ? history
+                ? `${filteredHistory.length} of ${history.length} archived`
+                : historyLoading ? "Loading…" : ""
+              : deliveries
+                ? `${deliveries.length} recent`
+                : deliveriesLoading ? "Loading…" : ""}
         </span>
         <span style={{ flex: 1 }} />
         {tab === "now" && open.length > 1 && (
@@ -386,6 +421,11 @@ export default function NoticesPage(props: { focus?: string }) {
         {tab === "history" && (
           <button className="btn" disabled={historyLoading} onClick={() => void loadHistory()}>
             {historyLoading ? "Refreshing…" : "Refresh"}
+          </button>
+        )}
+        {tab === "deliveries" && (
+          <button className="btn" disabled={deliveriesLoading} onClick={() => void loadDeliveries()}>
+            {deliveriesLoading ? "Refreshing…" : "Refresh"}
           </button>
         )}
       </div>
@@ -435,6 +475,34 @@ export default function NoticesPage(props: { focus?: string }) {
             </div>
           )}
           <p className="small muted notices-foot">The list is kept in your library, so clearing here clears it on every computer and phone. Every cleared or self-resolved alert is archived in History.</p>
+        </div>
+      ) : tab === "deliveries" ? (
+        <div className="notices-page">
+          {deliveriesError && <div className="notice error" role="alert">{deliveriesError}</div>}
+          {deliveriesLoading && deliveries === null ? (
+            <div className="notices-empty"><div className="small muted">Loading notification deliveries…</div></div>
+          ) : !deliveries || deliveries.length === 0 ? (
+            <div className="notices-empty">
+              <div className="notices-empty-title">No notifications sent yet</div>
+              <div className="small muted">When SpoolBook sends desktop, ntfy, webhook, or Pushover alerts, each delivery is recorded here with which computer sent it.</div>
+            </div>
+          ) : (
+            <ul className="notice-list">
+              {deliveries.map((d, i) => (
+                <li key={`${d.at}-${d.destination_id}-${i}`} className={`notice-row ${d.ok ? "info" : "warning"}`}>
+                  <div className="notice-main">
+                    <div className="notice-title">{d.title}</div>
+                    {d.error && <div className="notice-text">{d.error}</div>}
+                    <div className="notice-meta small muted">
+                      <b>{d.destination_name}</b> ({d.destination_kind}) · {d.event.replace(/_/g, " ")} · sent by <b>{d.sent_by_name}</b> · {showWhen(d.at)}
+                      {d.http_status ? ` · HTTP ${d.http_status}` : ""}
+                      {d.ok ? " · delivered" : " · failed"}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
         <div className="notices-page alerts-history-page">
