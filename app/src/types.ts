@@ -1980,15 +1980,21 @@ export interface MediaDownloadToken {
 
 export interface TrashItem {
   id: string;
-  kind: "vault_file" | "media_picture" | "media_timelapse";
+  kind: "vault_file" | "media_picture" | "media_timelapse" | "unknown";
   title: string;
   from: string;
   deleted_at: string;
-  days_left: number;
+  days_left?: number | null;
   size: number;
   thumbnail?: string | null;
   artifact_id?: string | null;
   trash_name?: string | null;
+}
+
+export interface TrashListResponse {
+  items: TrashItem[];
+  covers?: Record<string, string>;
+  vault_error?: string | null;
 }
 
 export interface MediaTimelapse {

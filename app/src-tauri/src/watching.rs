@@ -1085,6 +1085,8 @@ struct SettingsArgs {
     plate_check: Option<bool>,
     #[serde(default)]
     finished_picture: Option<bool>,
+    #[serde(default)]
+    phone_media_delete: Option<bool>,
     /// Watch from this computer instead of the Hub's.
     #[serde(default)]
     here: Option<bool>,
@@ -1223,7 +1225,7 @@ fn status_now(state: &AppState) -> CmdResult<Value> {
     }))
 }
 
-fn settings_save(state: &AppState, a: SettingsArgs) -> CmdResult<Value> {
+fn settings_save(state: &AppState, a: SettingsArgs, device: Option<&Value>) -> CmdResult<Value> {
     let (mut s, rec) = load_settings(state)?;
     if let Some(on) = a.on {
         s.on = on;
@@ -1239,6 +1241,11 @@ fn settings_save(state: &AppState, a: SettingsArgs) -> CmdResult<Value> {
     }
     if let Some(x) = a.finished_picture {
         s.finished_picture = x;
+    }
+    if device.is_none() {
+        if let Some(x) = a.phone_media_delete {
+            s.phone_media_delete = x;
+        }
     }
     let hub = hub_host(state);
     if a.here == Some(true) || (s.on && s.runs_on.is_none() && hub.is_none()) {
@@ -1394,10 +1401,11 @@ fn test_result(state: &AppState, a: IdArgs) -> CmdResult<Value> {
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
+    let device = args.get("_device").cloned();
     let args = args.get("args").cloned().filter(Value::is_object).unwrap_or(args);
     match cmd {
         "watch_status" => status_now(state),
-        "watch_settings" => settings_save(state, serde_json::from_value(args).map_err(parse)?),
+        "watch_settings" => settings_save(state, serde_json::from_value(args).map_err(parse)?, device.as_ref()),
         "watch_printer" => printer_save(state, serde_json::from_value(args).map_err(parse)?),
         "watch_feedback" => feedback(state, serde_json::from_value(args).map_err(parse)?),
         "watch_frame" => frame(state, serde_json::from_value(args).map_err(parse)?),
@@ -2588,6 +2596,45 @@ pub(crate) fn timelapse_control(state: &AppState, id: &str, action: &str) -> Cmd
         }
         _ => Err("Unknown timelapse action.".into()),
     }
+}
+
+/// Returns true if `base_folder` (e.g. `"media/kobra/2026/20261223-100000-timelapse"`)
+/// is actively recording a timelapse in memory or in the library's live snapshot files.
+pub(crate) fn is_timelapse_recording(state: &AppState, base_folder: &str) -> bool {
+    let base = base_folder.trim_end_matches('/');
+    let sidecar = format!("{base}.json");
+    {
+        let m = mem().lock().unwrap();
+        for p in m.printers.values() {
+            let active = p.timelapse.recording
+                || p.timelapse.burst_in_flight
+                || p.timelapse.finish_burst_in_flight;
+            if active && (p.timelapse.folder == base || p.timelapse.sidecar_path == sidecar) {
+                return true;
+            }
+        }
+    }
+    let lib = state.library.read().unwrap();
+    if let Some(lib) = lib.as_ref() {
+        if let Ok(entries) = lib.store().list("watching/timelapse") {
+            for e in entries {
+                if !e.path.ends_with(".json") {
+                    continue;
+                }
+                if let Ok(Some(bytes)) = lib.store().read(&e.path) {
+                    if let Ok(s) = serde_json::from_slice::<LiveTimelapseSnapshot>(&bytes) {
+                        if matches!(s.state.as_str(), "recording" | "waiting_first_layer")
+                            && (s.folder.as_deref() == Some(base)
+                                || s.sidecar_path.as_deref() == Some(sidecar.as_str()))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    false
 }
 
 /// Called when the user manually toggles a printer's light through SpoolBook.

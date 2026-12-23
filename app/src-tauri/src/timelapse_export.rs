@@ -839,6 +839,8 @@ fn bgra_to_rgb(bgra: &[u8], out_w: u32, out_h: u32) -> RgbImage {
 struct JobEntry {
     status: ExportJobStatus,
     cancel: Arc<AtomicBool>,
+    sidecar_rel: String,
+    video_rel: String,
 }
 
 static JOBS: OnceLock<Mutex<HashMap<String, JobEntry>>> = OnceLock::new();
@@ -872,6 +874,44 @@ pub fn export_cancel(job_id: &str) -> CmdResult<ExportJobStatus> {
         entry.status.state = "cancelled".into();
     }
     Ok(entry.status.clone())
+}
+
+pub(crate) fn is_timelapse_exporting(base_folder: &str) -> bool {
+    let sidecar = format!("{base_folder}.json");
+    let video = format!("{base_folder}.m4v");
+    let map = jobs_map().lock().unwrap();
+    map.values().any(|e| {
+        e.status.state == "running" && (e.sidecar_rel == sidecar || e.video_rel == video)
+    })
+}
+
+#[cfg(test)]
+pub(crate) fn set_test_running_export(job_id: &str, base_folder: &str) {
+    let mut map = jobs_map().lock().unwrap();
+    map.insert(
+        job_id.to_string(),
+        JobEntry {
+            status: ExportJobStatus {
+                job: job_id.to_string(),
+                state: "running".into(),
+                frame: 0,
+                total: 10,
+                dropped_dead_frames: 0,
+                error: None,
+                video_path: None,
+                size_bytes: None,
+            },
+            cancel: Arc::new(AtomicBool::new(false)),
+            sidecar_rel: format!("{base_folder}.json"),
+            video_rel: format!("{base_folder}.m4v"),
+        },
+    );
+}
+
+#[cfg(test)]
+pub(crate) fn clear_test_export(job_id: &str) {
+    let mut map = jobs_map().lock().unwrap();
+    map.remove(job_id);
 }
 
 /// Inputs prepared on the caller thread before spawning the background export worker.
@@ -913,6 +953,8 @@ pub fn start_export(input: ExportJobInput) -> CmdResult<String> {
             JobEntry {
                 status: initial,
                 cancel: Arc::clone(&cancel),
+                sidecar_rel: input.sidecar_rel.clone(),
+                video_rel: input.video_rel.clone(),
             },
         );
     }

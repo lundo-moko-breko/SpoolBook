@@ -22,20 +22,31 @@ function kindLabel(kind: TrashItem["kind"]): string {
       return "Picture";
     case "media_timelapse":
       return "Timelapse";
+    case "unknown":
+      return "Unknown";
   }
 }
 
-function TrashThumb(props: { item: TrashItem }) {
-  if (props.item.thumbnail) {
+function TrashThumb(props: { item: TrashItem; covers: Record<string, string> }) {
+  const thumb =
+    props.item.thumbnail ??
+    (props.item.artifact_id ? props.covers[props.item.artifact_id] : null);
+  if (thumb) {
     return (
       <div className="trash-thumb">
-        <img src={props.item.thumbnail} alt="" loading="lazy" />
+        <img src={thumb} alt="" loading="lazy" />
       </div>
     );
   }
   return (
     <div className="trash-thumb trash-thumb-ph" aria-hidden="true">
-      {props.item.kind === "vault_file" ? "📄" : props.item.kind === "media_timelapse" ? "▶" : "🖼"}
+      {props.item.kind === "vault_file"
+        ? "📄"
+        : props.item.kind === "media_timelapse"
+          ? "▶"
+          : props.item.kind === "unknown"
+            ? "⚠"
+            : "🖼"}
     </div>
   );
 }
@@ -43,6 +54,8 @@ function TrashThumb(props: { item: TrashItem }) {
 export default function TrashPage() {
   const ws = useWorkshop();
   const [items, setItems] = useState<TrashItem[]>([]);
+  const [covers, setCovers] = useState<Record<string, string>>({});
+  const [vaultError, setVaultError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<KindFilter>("all");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -56,7 +69,10 @@ export default function TrashPage() {
     setLoading(true);
     setError(null);
     try {
-      setItems(await api.trashList());
+      const res = await api.trashList();
+      setItems(res.items ?? []);
+      setCovers(res.covers ?? {});
+      setVaultError(res.vault_error ?? null);
     } catch (e) {
       setError(String(e).replace(/^Error:\s*/, ""));
     } finally {
@@ -128,6 +144,7 @@ export default function TrashPage() {
     try {
       const res = await api.trashEmpty();
       setItems([]);
+      setCovers({});
       setConfirmEmpty(false);
       setNote(res.removed === 1 ? "Emptied 1 item from Trash." : `Emptied ${res.removed} items from Trash.`);
     } catch (e) {
@@ -142,7 +159,7 @@ export default function TrashPage() {
       <div className="page-head">
         <div>
           <h1>Trash</h1>
-          <p className="muted">Deleted Vault files and Media items stay here for 30 days before they are removed.</p>
+          <p className="muted">Media items are removed after 30 days. Vault files stay until you delete them.</p>
         </div>
         <span style={{ flex: 1 }} />
         <button
@@ -169,6 +186,7 @@ export default function TrashPage() {
         </div>
       )}
 
+      {vaultError && <div className="notice warn" role="status">{vaultError}</div>}
       {error && <div className="notice error">{error}</div>}
       {note && <div className="notice">{note}</div>}
 
@@ -203,9 +221,15 @@ export default function TrashPage() {
             const k = keyOf(it);
             const isBusy = busyId === k;
             const confirming = confirmDeleteKey === k;
+            const retention =
+              it.kind === "vault_file"
+                ? "Kept until you delete it"
+                : it.days_left != null
+                  ? `${it.days_left} day${it.days_left === 1 ? "" : "s"} left`
+                  : "";
             return (
               <div key={k} className="card trash-row">
-                <TrashThumb item={it} />
+                <TrashThumb item={it} covers={covers} />
                 <div className="trash-row-body">
                   <div className="trash-row-head">
                     <b>{it.title}</b>
@@ -215,7 +239,7 @@ export default function TrashPage() {
                     {[
                       it.from ? `From ${it.from}` : "",
                       it.deleted_at ? `Deleted ${showWhen(it.deleted_at)}` : "",
-                      `${it.days_left} day${it.days_left === 1 ? "" : "s"} left`,
+                      retention,
                       formatSize(it.size),
                     ]
                       .filter(Boolean)
@@ -239,9 +263,11 @@ export default function TrashPage() {
                     </>
                   ) : (
                     <>
-                      <button type="button" className="btn small-btn primary" disabled={isBusy} onClick={() => restore(it)}>
-                        {isBusy ? "Restoring…" : "Restore"}
-                      </button>
+                      {it.kind !== "unknown" && (
+                        <button type="button" className="btn small-btn primary" disabled={isBusy} onClick={() => restore(it)}>
+                          {isBusy ? "Restoring…" : "Restore"}
+                        </button>
+                      )}
                       <button type="button" className="btn small-btn danger" disabled={isBusy} onClick={() => setConfirmDeleteKey(k)}>
                         Delete now
                       </button>

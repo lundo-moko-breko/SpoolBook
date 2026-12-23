@@ -83,6 +83,17 @@ pub(crate) fn store_root_path(state: &AppState) -> Option<PathBuf> {
     store_root(state).ok().map(|(_, root)| root)
 }
 
+pub(crate) fn store_root_checked(state: &AppState) -> CmdResult<PathBuf> {
+    let (s, root) = store_root(state)?;
+    if !root.is_dir() && s.location == "elsewhere" {
+        return Err(format!(
+            "The model store isn't reachable at {}. Is the drive or share connected?",
+            root.display()
+        ));
+    }
+    Ok(root)
+}
+
 fn store_root(state: &AppState) -> CmdResult<(StoreSettings, PathBuf)> {
     let (s, _) = store_settings(state)?;
     let here = (!s.store_id.is_empty()).then(|| state.settings.lock().unwrap().model_stores.get(&s.store_id).cloned()).flatten();
