@@ -172,6 +172,10 @@ export default function HubSettings() {
       )}
       <h3 style={{ marginTop: 16 }}>Address</h3>
       <LabelAddress urls={hub?.info?.urls ?? rec?.urls ?? []} port={hub?.running ? hub.info?.port : undefined} restartHub={!!hub?.running} onError={setError} />
+      <div className="small muted" style={{ marginTop: 6 }}>
+        Want to reach SpoolBook away from home over Tailscale?{" "}
+        <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.awayFromHomeTailscale.slug)}>How to set this up</button>
+      </div>
     </div>
   );
 }

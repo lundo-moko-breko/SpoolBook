@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, inHub } from "../api";
+import { HELP_LINK_TARGETS, openHelp } from "../guides";
 import { qrSvgPath } from "../labels";
+import { useWorkshop } from "../workshop";
 import { showWhen } from "../time";
 import type {
   DestinationView,
@@ -86,6 +88,7 @@ export default function NotificationSettings() {
 }
 
 function PhoneNotificationSettings() {
+  const ws = useWorkshop();
   const [info, setInfo] = useState<PhoneNotifyInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -115,6 +118,9 @@ function PhoneNotificationSettings() {
   return (
     <div className="notify-settings">
       <h2>Phone notifications</h2>
+      <div className="small muted" style={{ marginBottom: 8 }}>
+        <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.phoneNotifications.slug)}>How to set this up</button>
+      </div>
       {info.ntfy_enabled && qrUrl && info.ntfy_topic ? (
         <div className="card notify-phone-card">
           <div className="notify-phone-grid">
@@ -179,6 +185,7 @@ function PhoneNotificationSettings() {
 }
 
 function DesktopNotificationSettings() {
+  const ws = useWorkshop();
   const [view, setView] = useState<NotificationView | null>(null);
   const [draft, setDraft] = useState<NotificationSettingsData | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -391,7 +398,8 @@ function DesktopNotificationSettings() {
           <div className="small muted">
             {view.is_sender_owner
               ? "Only one computer sends each alert, and every delivery is logged in Lore › Alerts › Deliveries."
-              : "The computer running the Hub owns background delivery so you don't get duplicates. Changes saved here sync through the library."}
+              : "The computer running the Hub owns background delivery so you don't get duplicates. Changes saved here sync through the library."}{" "}
+            <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.phoneNotifications.slug)}>How to set this up</button>
           </div>
         </div>
         <button type="button" className="btn primary" disabled={!dirty || saving} onClick={() => void save()}>
