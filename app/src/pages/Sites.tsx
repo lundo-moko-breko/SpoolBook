@@ -29,7 +29,7 @@ export default function SitesPage() {
           <h1>Model sites</h1>
         </div>
         <div className="grid-wrap sites-wrap">
-          <p className="muted">Not in the demo. Opening external websites is disabled in the demo.</p>
+          <p className="muted">Not in the demo.</p>
         </div>
       </>
     );

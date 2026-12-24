@@ -515,7 +515,7 @@ export default function App() {
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
-              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc) && !(inHub && n.id === "trash"));
+              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc) && !(inHub && n.id === "trash") && !(inDemo && n.id === "presets"));
               if (!items.length) return null;
               const holdsPage = items.some((n) => n.id === page);
               const shut = nav.collapsed.has(sec.id) && !holdsPage;
@@ -582,7 +582,7 @@ export default function App() {
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
           {page === "labels" && <LabelsPage />}
           {page === "places" && <PlacesPage focus={focus} />}
-          {page === "presets" && <PresetsPage key={focus ?? ""} focus={focus} />}
+          {page === "presets" && (inDemo ? (<><div className="page-head"><h1>Print setup</h1></div><div className="grid-wrap"><p className="muted">Not in the demo.</p></div></>) : <PresetsPage key={focus ?? ""} focus={focus} />)}
           {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}
           {page === "bulk-add" && <ScanPage key="bulk" bulk />}
           {page === "edit-spools" && <EditSpoolsPage from={focus} />}

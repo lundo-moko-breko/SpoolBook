@@ -493,6 +493,66 @@ const runSize = async (size) => {
   }
 };
 
+const DEMO_MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".wasm": "application/wasm",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+};
+
+const DEMO_PAGES = [
+  { name: "home", nav: "Home" },
+  { name: "monitor", nav: "Printer monitor" },
+  { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "camera-full", nav: "Printer monitor", then: async (p) => {
+    await p.click(".live-mini >> nth=0");
+    await p.click("button[aria-label='Full screen']");
+    await p.waitForTimeout(250);
+    const bad = await p.evaluate(() => {
+      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
+      const close = document.querySelector(".zoom-bar button[aria-label='Close full screen']")?.getBoundingClientRect();
+      if (!bar || bar.height < 10) return "demo bar hidden in camera full screen";
+      if (!close) return "close button missing in camera full screen";
+      if (close.top < bar.bottom - 1) return "demo bar overlaps camera full-screen close button";
+      return null;
+    });
+    await p.keyboard.press("Escape");
+    if (bad) throw new Error(bad);
+  } },
+  { name: "wall-full", nav: "Printer monitor", then: async (p) => {
+    await p.click("button:has-text('All cameras')");
+    await p.click("button:has-text('Full screen')");
+    await p.waitForTimeout(250);
+    const bad = await p.evaluate(() => {
+      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
+      const exit = document.querySelector(".wall-exit")?.getBoundingClientRect();
+      if (!bar || bar.height < 10) return "demo bar hidden in wall full screen";
+      if (!exit) return "wall exit button missing";
+      if (exit.top < bar.bottom - 1) return "demo bar overlaps wall full-screen exit button";
+      return null;
+    });
+    await p.click(".wall-exit");
+    if (bad) throw new Error(bad);
+  } },
+  { name: "spools", nav: "Edit spools" },
+  { name: "printers", nav: "My printers" },
+  { name: "filaments", nav: "My filaments" },
+  { name: "locations", nav: "Locations" },
+  { name: "vault", nav: "Vault" },
+  { name: "media", nav: "Media" },
+  { name: "lore", nav: "Lore" },
+  { name: "sites", nav: "Model sites" },
+  { name: "settings", nav: "Settings" },
+];
+
 try {
   for (let i = 0; i < SIZES.length; i += CONCURRENCY) {
     await Promise.all(SIZES.slice(i, i + CONCURRENCY).map(runSize));
@@ -598,32 +658,19 @@ function overflow(page) {
   });
 }
 
-const DEMO_MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "application/javascript; charset=utf-8",
-  ".mjs": "application/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".wasm": "application/wasm",
-  ".json": "application/json; charset=utf-8",
-  ".woff2": "font/woff2",
-};
-
 /** Serves app/dist-demo statically on a localhost ephemeral port. */
 async function startStaticServer(rootDir) {
   const root = resolve(rootDir);
   const srv = createHttpServer((req, res) => {
     const rawPath = (req.url || "/").split("?")[0];
-    let target = resolve(root, "." + (rawPath === "/" ? "/index.html" : rawPath));
+    const target = resolve(root, "." + (rawPath === "/" ? "/index.html" : rawPath));
     if (!target.startsWith(root)) {
       res.writeHead(403).end("Forbidden");
       return;
     }
     if (!existsSync(target) || statSync(target).isDirectory()) {
-      target = join(root, "index.html");
+      res.writeHead(404).end("Not found");
+      return;
     }
     try {
       const body = readFileSync(target);
@@ -638,51 +685,6 @@ async function startStaticServer(rootDir) {
   const addr = srv.address();
   return { srv, url: `http://127.0.0.1:${addr.port}/`, origin: `http://127.0.0.1:${addr.port}` };
 }
-
-const DEMO_PAGES = [
-  { name: "home", nav: "Home" },
-  { name: "monitor", nav: "Printer monitor" },
-  { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
-  { name: "camera-full", nav: "Printer monitor", then: async (p) => {
-    await p.click(".live-mini >> nth=0");
-    await p.click("button[aria-label='Full screen']");
-    await p.waitForTimeout(250);
-    const bad = await p.evaluate(() => {
-      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
-      const close = document.querySelector(".zoom-bar button[aria-label='Close full screen']")?.getBoundingClientRect();
-      if (!bar || bar.height < 10) return "demo bar hidden in camera full screen";
-      if (!close) return "close button missing in camera full screen";
-      if (close.top < bar.bottom - 1) return "demo bar overlaps camera full-screen close button";
-      return null;
-    });
-    await p.keyboard.press("Escape");
-    if (bad) throw new Error(bad);
-  } },
-  { name: "wall-full", nav: "Printer monitor", then: async (p) => {
-    await p.click("button:has-text('All cameras')");
-    await p.click("button:has-text('Full screen')");
-    await p.waitForTimeout(250);
-    const bad = await p.evaluate(() => {
-      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
-      const exit = document.querySelector(".wall-exit")?.getBoundingClientRect();
-      if (!bar || bar.height < 10) return "demo bar hidden in wall full screen";
-      if (!exit) return "wall exit button missing";
-      if (exit.top < bar.bottom - 1) return "demo bar overlaps wall full-screen exit button";
-      return null;
-    });
-    await p.click(".wall-exit");
-    if (bad) throw new Error(bad);
-  } },
-  { name: "spools", nav: "Edit spools" },
-  { name: "printers", nav: "My printers" },
-  { name: "filaments", nav: "My filaments" },
-  { name: "locations", nav: "Locations" },
-  { name: "vault", nav: "Vault" },
-  { name: "media", nav: "Media" },
-  { name: "lore", nav: "Lore" },
-  { name: "sites", nav: "Model sites" },
-  { name: "settings", nav: "Settings" },
-];
 
 async function checkDemoBarClearance(page) {
   return page.evaluate(() => {
@@ -725,6 +727,11 @@ async function runDemoPass(browser, problems, shots) {
       const page = await context.newPage();
       page.setDefaultTimeout(8000);
       page.on("pageerror", (e) => problems.push(`demo/${size.name}: page error: ${e.message}`));
+      page.on("response", (res) => {
+        if (res.status() === 404) {
+          problems.push(`demo/${size.name}/${at}: 404 ${res.url()}`);
+        }
+      });
       page.on("request", (req) => {
         const u = req.url();
         if (u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("about:")) return;

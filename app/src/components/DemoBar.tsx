@@ -31,6 +31,12 @@ export function DemoBar() {
   if (!inDemo) return null;
 
   const leave = () => {
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      // ignore
+    }
     const n = native();
     if (n?.leaveDemo) {
       void n.leaveDemo();

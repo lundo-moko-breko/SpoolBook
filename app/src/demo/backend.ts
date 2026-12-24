@@ -155,7 +155,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       color: "#6B9080",
       material: "PETG",
       slotIndex: 0,
-      spoolId: "sp-sage",
+      spoolId: "sp-sage-5",
       startMs: birchStartMs,
       pauses: [],
       heatingMs: DEMO_HEATING_MS,
@@ -176,7 +176,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
         {
           index: 0,
           slot: 0,
-          spool: "sp-sage",
+          spool: "sp-sage-5",
           material: "PETG",
           color: "#6B9080",
           planned_g: herb.grams,
@@ -335,7 +335,8 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
     const label = status === "completed" ? "Finished" : `Stopped at ${Math.round(snap.shareUsed * 100)}%`;
     const dataUrl = renderedLastFrame || captured || demoModelPicture(job.modelId, job.color, label);
     const ext = dataUrl.startsWith("data:image/png") ? "png" : "svg";
-    const mediaPath = `media/${job.id}/2026/${job.printId}-finished.${ext}`;
+    const mediaYear = new Date(endMs).getUTCFullYear();
+    const mediaPath = `media/${job.id}/${mediaYear}/${job.printId}-finished.${ext}`;
     mediaPictures.set(mediaPath, dataUrl);
     const mediaItem: MediaItem = {
       path: mediaPath,
@@ -544,6 +545,8 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
         plate: 1,
         time_s: Math.round(DEMO_DURATION_MS / 1000),
         total_g: model.grams,
+        printer: "MapleWorks Loom 256",
+        nozzle: 0.4,
         filaments: [
           {
             index: 0,
@@ -680,7 +683,8 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       const takenAt = new Date(getNow()).toISOString();
       const dataUrl = this.printerCamera(printer);
       const ext = dataUrl.startsWith("data:image/png") ? "png" : "svg";
-      const path = `media/${printer}/2026/demo-snapshot-${Date.now()}.${ext}`;
+      const snapYear = new Date(takenAt).getUTCFullYear();
+      const path = `media/${printer}/${snapYear}/demo-snapshot-${Date.now()}.${ext}`;
       mediaPictures.set(path, dataUrl);
       const active = jobs.get(printer);
       const item: MediaItem = {

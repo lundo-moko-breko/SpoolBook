@@ -282,7 +282,7 @@ export default function VaultPage(props: { focus?: string | null }) {
     pick();
     return onSiteDownload(pick);
   }, []);
-  const desktop = !inHub;
+  const desktop = !inHub && !inDemo;
   const canMove = !wallLink && !bridgePrinter;
   const canSaveLayouts = !wallLink && !bridgePrinter && Boolean(ws.status?.library);
 
@@ -951,9 +951,11 @@ export default function VaultPage(props: { focus?: string | null }) {
               + Add model
             </button>
           )}
-          <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
-            Watchers
-          </button>
+          {desktop && (
+            <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
+              Watchers
+            </button>
+          )}
           <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
             Preview G-code…
             <input
@@ -1261,7 +1263,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         )}
       </div>
       {moveOverlays}
-      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
+      {desktop && watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel
           store={store}
@@ -1617,7 +1619,7 @@ function ArtifactView(props: {
       ...(a.revisions ?? []).map((r) => r.file),
     ].filter((x): x is string => Boolean(x)),
   });
-  const desktop = !inHub;
+  const desktop = !inHub && !inDemo;
   const [pic, setPic] = useState<string | undefined>(a.cover);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);

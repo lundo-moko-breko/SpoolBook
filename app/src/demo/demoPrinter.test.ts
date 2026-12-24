@@ -24,7 +24,7 @@ function makeJob(overrides: Partial<DemoPrintJob> = {}): DemoPrintJob {
     color: "#2E7D4F",
     material: "PLA",
     slotIndex: 0,
-    spoolId: "sp-forest",
+    spoolId: "sp-forest-1",
     startMs: 1_000_000,
     pauses: [],
     heatingMs: 15_000,
@@ -154,7 +154,7 @@ test("demoBackend: completes print, deducts spool grams exactly once, logs print
   const backend = createDemoBackend({ now: () => now });
 
   const spoolsBefore = backend.listRecords<{ id: string; remaining_g?: number }>("spool").records;
-  const forestBefore = spoolsBefore.find((s) => s.record.id === "sp-forest")?.record.remaining_g;
+  const forestBefore = spoolsBefore.find((s) => s.record.id === "sp-forest-1")?.record.remaining_g;
   assert.equal(typeof forestBefore, "number");
 
   const printId = "demo-test-complete";
@@ -174,20 +174,25 @@ test("demoBackend: completes print, deducts spool grams exactly once, logs print
   const spoolsAfter1 = backend.listRecords<{ id: string; remaining_g?: number }>("spool").records;
   const spoolsAfter2 = backend.listRecords<{ id: string; remaining_g?: number }>("spool").records;
 
-  const forestAfter1 = spoolsAfter1.find((s) => s.record.id === "sp-forest")?.record.remaining_g;
-  const forestAfter2 = spoolsAfter2.find((s) => s.record.id === "sp-forest")?.record.remaining_g;
+  const forestAfter1 = spoolsAfter1.find((s) => s.record.id === "sp-forest-1")?.record.remaining_g;
+  const forestAfter2 = spoolsAfter2.find((s) => s.record.id === "sp-forest-1")?.record.remaining_g;
   assert.equal(forestAfter1, forestAfter2);
   assert.equal(Math.round(((forestBefore as number) - (forestAfter1 as number)) * 10) / 10, 18.4);
 
   const prints = backend.listRecords<{ id: string; status: string; used_g?: number }>("print").records;
-  const rec = prints.find((p) => p.record.id === printId)?.record;
-  assert.ok(rec, "completed print should be in print log");
+  const matches = prints.filter((p) => p.record.id === printId);
+  assert.equal(matches.length, 1, "completed print should have exactly 1 row in print log");
+  const rec = matches[0].record;
   assert.equal(rec.status, "completed");
   assert.equal(rec.used_g, 18.4);
 
   const pics = backend.mediaForPrint(printId);
   assert.equal(pics.length, 1);
   assert.equal(pics[0].status, "finished");
+  assert.ok(
+    pics[0].path?.includes(`/${new Date(now - 5_000).getUTCFullYear()}/`),
+    "finished media path should use dynamic UTC year",
+  );
 });
 
 test("demoBackend: stop halfway deducts partial share once and records cancelled", () => {
@@ -195,7 +200,7 @@ test("demoBackend: stop halfway deducts partial share once and records cancelled
   const backend = createDemoBackend({ now: () => now });
 
   const spoolsBefore = backend.listRecords<{ id: string; remaining_g?: number }>("spool").records;
-  const forestBefore = spoolsBefore.find((s) => s.record.id === "sp-forest")?.record.remaining_g as number;
+  const forestBefore = spoolsBefore.find((s) => s.record.id === "sp-forest-1")?.record.remaining_g as number;
 
   const printId = "demo-test-stop";
   backend.printerPrintStart({
@@ -213,18 +218,42 @@ test("demoBackend: stop halfway deducts partial share once and records cancelled
   now += 60_000;
   backend.printersLive();
   const spoolsAfter = backend.listRecords<{ id: string; remaining_g?: number }>("spool").records;
-  const forestAfter = spoolsAfter.find((s) => s.record.id === "sp-forest")?.record.remaining_g as number;
+  const forestAfter = spoolsAfter.find((s) => s.record.id === "sp-forest-1")?.record.remaining_g as number;
   assert.equal(Math.round((forestBefore - forestAfter) * 10) / 10, 9.2);
 
   const prints = backend.listRecords<{ id: string; status: string; used_g?: number }>("print").records;
-  const rec = prints.find((p) => p.record.id === printId)?.record;
-  assert.ok(rec, "cancelled print should be in print log");
+  const matches = prints.filter((p) => p.record.id === printId);
+  assert.equal(matches.length, 1, "cancelled print should have exactly 1 row in print log");
+  const rec = matches[0].record;
   assert.equal(rec.status, "cancelled");
   assert.equal(rec.used_g, 9.2);
 
   const pics = backend.mediaForPrint(printId);
   assert.equal(pics.length, 1);
   assert.equal(pics[0].status, "cancelled");
+});
+
+test("demoBackend: printerPrintInfo returns MapleWorks Loom 256 and nozzle 0.4", () => {
+  const backend = createDemoBackend();
+  const info = backend.printerPrintInfo("cable-clip");
+  assert.equal(info.printer, "MapleWorks Loom 256");
+  assert.equal(info.nozzle, 0.4);
+});
+
+test("demoBackend: every demo spool id ends with a number", () => {
+  const backend = createDemoBackend();
+  const spools = backend.listRecords<{ id: string }>("spool").records;
+  assert.ok(spools.length > 0);
+  for (const s of spools) {
+    assert.match(s.record.id, /-\d+$/, `demo spool id "${s.record.id}" should end with -<number>`);
+  }
+});
+
+test("demoBackend: snapshot media path uses dynamic UTC year", () => {
+  const takenAt = Date.UTC(2031, 4, 10, 12, 0, 0);
+  const backend = createDemoBackend({ now: () => takenAt });
+  const pic = backend.mediaSnapshot("maple");
+  assert.ok(pic.path?.includes("/2031/"), `expected /2031/ in snapshot path, got ${pic.path}`);
 });
 
 test("normal build isolation: app/dist contains zero demo strings", () => {
@@ -238,6 +267,7 @@ test("normal build isolation: app/dist contains zero demo strings", () => {
     "SpoolBook Demo",
     "Ribbed_Herb_Planter",
     "Nordic Filament",
+    "PineSpool",
     "MapleWorks",
     "demoPrinter",
     "Leave the demo",
@@ -258,6 +288,39 @@ test("normal build isolation: app/dist contains zero demo strings", () => {
         text.includes(needle),
         false,
         `normal build file ${file} must not contain demo string "${needle}"`,
+      );
+    }
+  }
+});
+
+test("demo build sanitization: app/dist-demo contains zero personal paths or hostnames", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const distDemoDir = join(here, "..", "..", "dist-demo");
+  if (!existsSync(distDemoDir)) {
+    // Only assert when app/dist-demo has been built.
+    return;
+  }
+  const forbidden = [
+    "/Users/lundo",
+    "/Volumes/",
+    "studio-mac",
+  ];
+  const walk = (dir: string): string[] => {
+    const out: string[] = [];
+    for (const entry of readdirSync(dir)) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) out.push(...walk(full));
+      else if (/\.(html|js|css)$/.test(entry)) out.push(full);
+    }
+    return out;
+  };
+  for (const file of walk(distDemoDir)) {
+    const text = readFileSync(file, "utf8");
+    for (const needle of forbidden) {
+      assert.equal(
+        text.includes(needle),
+        false,
+        `demo build file ${file} must not contain preview string "${needle}"`,
       );
     }
   }

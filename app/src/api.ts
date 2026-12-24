@@ -214,8 +214,8 @@ let previewSlice: (SliceStatus & { at: number }) | null = null;
 
 const WATCH_TOKENS = ["FilenameNoExt", "FilenameWithExt", "Ext", "Folder", "Category", "Subcategory", "Ownership", "WatcherName", "IngestDate", "IngestDateTime", "IngestTime", "Counter"];
 let previewWatchers: VaultWatcher[] = [
-  { id: "downloads-1a2b", name: "Downloads", folders: { hub: "/Users/lundo/Downloads" }, runs_on: "hub", paused: false, subfolders: false, types: ["3mf", "stl", "step", "stp"], group: "file", mode: "move", settle_secs: 10, poll_secs: 30, duplicates: "skip", ownership: "personal", category: "", tags: [], review: true, pattern: "[Sidecar:title|FilenameNoExt]", project: "plate", taken: 12, last_taken_at: new Date(Date.now() - 3600e3).toISOString(), problems: [{ path: "broken.3mf", message: "That .3mf couldn't be read.", at: new Date(Date.now() - 7200e3).toISOString(), moved_to: "_spoolbook-failed/broken.3mf" }], recent: [], runs_here: false, folder_here: null, state: "elsewhere", status: null },
-  { id: "kits-9f3e", name: "Gambody kits", folders: { hub: "/Volumes/Models/Incoming/Kits" }, runs_on: "hub", paused: true, subfolders: false, types: ["stl", "zip"], group: "folder", mode: "copy", settle_secs: 30, poll_secs: 60, duplicates: "skip", ownership: "personal", category: "art", subcategory: "figures", tags: ["kit"], review: true, pattern: "[Category]-[FilenameNoExt]_watch", project: "none", taken: 3, recent: [], runs_here: false, folder_here: null, state: "paused", status: null },
+  { id: "downloads-1a2b", name: "Downloads", folders: { hub: "/Users/you/Downloads" }, runs_on: "hub", paused: false, subfolders: false, types: ["3mf", "stl", "step", "stp"], group: "file", mode: "move", settle_secs: 10, poll_secs: 30, duplicates: "skip", ownership: "personal", category: "", tags: [], review: true, pattern: "[Sidecar:title|FilenameNoExt]", project: "plate", taken: 12, last_taken_at: new Date(Date.now() - 3600e3).toISOString(), problems: [{ path: "broken.3mf", message: "That .3mf couldn't be read.", at: new Date(Date.now() - 7200e3).toISOString(), moved_to: "_spoolbook-failed/broken.3mf" }], recent: [], runs_here: false, folder_here: null, state: "elsewhere", status: null },
+  { id: "kits-9f3e", name: "Sample kits", folders: { hub: "/Models/Incoming/Kits" }, runs_on: "hub", paused: true, subfolders: false, types: ["stl", "zip"], group: "folder", mode: "copy", settle_secs: 30, poll_secs: 60, duplicates: "skip", ownership: "personal", category: "art", subcategory: "figures", tags: ["kit"], review: true, pattern: "[Category]-[FilenameNoExt]_watch", project: "none", taken: 3, recent: [], runs_here: false, folder_here: null, state: "paused", status: null },
 ];
 
 // Browser preview: a store and a few models, so the Vault page can be worked on.
@@ -239,7 +239,7 @@ const previewFile = (path: string, role: string, size = 900_000): VaultFile => (
 let previewArtifacts: Artifact[] = [
   { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front. 🧩\nPrints without supports on any textured PEI bed. ✨\n\nRecommended settings:\n- 0.20 mm layer height, 3 walls, 15% gyroid infill\n- PLA or PETG both work great for the hinge pins\n- Keep seam aligned to the back corner for a clean front face\n\nAssembly guide and remix files (https://models.example.test/en/models/12345-stackable-swing-bin-organizer-with-reinforced-hinges-and-modular-labels?ref=spoolbook_preview_long_query_param_0123456789abcdef).\n\nChange log:\n- r2: Thicker hinge pins for smoother swing action 🖨️\n- r3: Added 150 mm tall variant for larger hardware and spools\n- Tip: Lightly chamfer the bottom edge if printing with a brim.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
-  { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Volumes/Old NAS/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
+  { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Archive/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
 const previewMedia: MediaItem[] = [
   { path: "media/kobra/2026/20261222-143000-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-22T14:30:00Z", status: "finished", plate: "Textured PEI", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", favourite: true },
@@ -274,11 +274,13 @@ const mem = new Map<string, StoredRecord<unknown>>();
 let memLoading: Promise<void> | null = null;
 const dirOf = (k: RecordKind) => ({ reagent: "reagents/", companion: "companions/", stash_filament: "stash/filaments/", spool: "stash/spools/", place: "stash/places/", setting: "settings/", label: "labels/", journal: "journal/", preset: "presets/", attunement: "attunements/", pack: "stash/packs/", print: "prints/", artifact: "artifacts/", watcher: "watchers/", notice: "notices/", alert_log: "alert-log/", ticket: "tickets/", maintenance: "maintenance/", note: "notes/" })[k];
 function loadMem(): Promise<void> {
+  if (inDemo) return Promise.resolve();
   // One shared load, so calls made in parallel all wait for the seed data.
   memLoading ??= seedMem();
   return memLoading;
 }
 async function seedMem() {
+  if (inDemo) return;
   for (const [kind, file] of [["companion", "companions.json"], ["stash_filament", "stash.json"], ["spool", "spools.json"], ["place", "places.json"], ["setting", "settings.json"], ["label", "labels.json"], ["journal", "journal.json"], ["notice", "notices.json"], ["alert_log", "alert-log.json"], ["ticket", "tickets.json"], ["maintenance", "maintenance.json"], ["print", "prints.json"], ["note", "notes.json"]] as const) {
     const recs = await preview<{ id: string; at?: string }[]>(file, []);
     for (const r of recs) {
@@ -1045,6 +1047,15 @@ export const api = {
   },
   /** Live timelapse recording status for a printer. */
   async mediaTimelapseLive(printer: string): Promise<LiveTimelapseStatus> {
+    if (inDemo) {
+      return {
+        printer,
+        state: "stopped",
+        frame_count: 0,
+        can_start: false,
+        cannot_start_reason: "Not in the demo.",
+      };
+    }
     if (remote) return call("media_timelapse_live", { printer });
     const cur = previewLiveTimelapse.get(printer);
     if (cur) return cur;
@@ -1066,6 +1077,7 @@ export const api = {
   },
   /** Starts or stops SpoolBook timelapse recording for an active print. */
   async mediaTimelapseControl(printer: string, action: "start" | "stop"): Promise<LiveTimelapseStatus> {
+    if (inDemo) throw new Error("Not in the demo.");
     if (remote) return call("media_timelapse_control", { printer, action });
     const prev = await this.mediaTimelapseLive(printer);
     const next: LiveTimelapseStatus =
@@ -1553,7 +1565,7 @@ export const api = {
   },
   /** Picks a folder (desktop). */
   async pickAnyFolder(title: string): Promise<string | null> {
-    if (!inTauri) return "/Volumes/Models";
+    if (!inTauri) return "/Models";
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
@@ -1723,8 +1735,8 @@ export const api = {
   hubWallLink: (name: string): Promise<string> => call("hub_wall_link", { name }),
   /** A slicer key for one printer and the addresses to paste into the slicer. Replaces the printer's earlier key. */
   hubSlicerKey: (id: string, name?: string): Promise<{ key: string; urls: string[] }> =>
-    remote && !inHub ? call("hub_slicer_key", { id, name: name ?? null }) : Promise.resolve({ key: "preview-key-not-real", urls: [`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`] }),
-  hubSlicerUrls: (id: string): Promise<string[]> => (remote && !inHub ? call("hub_slicer_urls", { id }) : Promise.resolve([`http://127.0.0.1:7130/p/${id}`, `http://studio-mac.local:7130/p/${id}`])),
+    remote && !inHub ? call("hub_slicer_key", { id, name: name ?? null }) : Promise.resolve({ key: "preview-key-not-real", urls: [`http://127.0.0.1:7130/p/${id}`, `http://demo-hub.local:7130/p/${id}`] }),
+  hubSlicerUrls: (id: string): Promise<string[]> => (remote && !inHub ? call("hub_slicer_urls", { id }) : Promise.resolve([`http://127.0.0.1:7130/p/${id}`, `http://demo-hub.local:7130/p/${id}`])),
 
   // ---- each printer's queue: files from a slicer, a watch folder or SpoolBook ----
   async printerQueue(id: string): Promise<QueuedJob[]> {

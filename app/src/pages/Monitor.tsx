@@ -826,7 +826,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     const s = await api.mediaTimelapseLive(entry.id).catch(() => null);
     setTl(s);
   };
-  usePoll(loadTl, 4000, busy, [entry.id]);
+  usePoll(loadTl, 4000, busy && !inDemo, [entry.id]);
   useEffect(() => {
     if (!busy) {
       setTl(null);
@@ -1055,7 +1055,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                 {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
               </div>
             )}
-            {busy && tl && (() => {
+            {!inDemo && busy && tl && (() => {
               const modeLabel = tl.style_used === "steady"
                 ? "steady (per layer)"
                 : tl.style_used === "interval_fallback"

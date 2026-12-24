@@ -48,12 +48,40 @@ function demoCspPlugin(): Plugin {
   };
 }
 
+import { readdir, rm } from "node:fs/promises";
+
+const DEMO_PRINTER_IMAGES = new Set([
+  "demo-maple-loom.webp",
+  "demo-birch-corexy.webp",
+  "demo-cedar-mini.webp",
+]);
+
+function demoPrintersPrunePlugin(): Plugin {
+  return {
+    name: "spoolbook-demo-prune-printers",
+    async closeBundle() {
+      const dir = resolve(__dirname, "dist-demo/printers");
+      let entries: string[];
+      try {
+        entries = await readdir(dir);
+      } catch {
+        return;
+      }
+      await Promise.all(
+        entries
+          .filter((name) => !DEMO_PRINTER_IMAGES.has(name))
+          .map((name) => rm(join(dir, name), { force: true, recursive: true })),
+      );
+    },
+  };
+}
+
 // Tauri expects a fixed dev port and doesn't want Vite to clear its output.
 export default defineConfig(({ mode }) => {
   const isDemo = mode === "demo";
   return {
     base: isDemo ? "./" : "/",
-    plugins: [react(), ...(isDemo ? [demoCspPlugin()] : [previewData()])],
+    plugins: [react(), ...(isDemo ? [demoCspPlugin(), demoPrintersPrunePlugin()] : [previewData()])],
     define: {
       __SPOOLBOOK_DEMO__: JSON.stringify(isDemo),
     },

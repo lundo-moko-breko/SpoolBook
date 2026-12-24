@@ -6,6 +6,35 @@ import { applyAppearance, loadAppearance } from "./theme";
 import { closeTopDialog, macStyle } from "./components/CloseX";
 import { watchDock } from "./dock";
 import { fillInColorMix } from "./colorMix";
+import { inDemo } from "./api";
+
+// In the standalone demo, keep localStorage and sessionStorage strictly in memory
+// so nothing persists across sessions or reloads.
+function createMemoryStorage(): Storage {
+  const store = new Map<string, string>();
+  return {
+    get length() { return store.size; },
+    clear() { store.clear(); },
+    getItem(key: string) { return store.has(String(key)) ? store.get(String(key))! : null; },
+    key(index: number) { return [...store.keys()][index] ?? null; },
+    removeItem(key: string) { store.delete(String(key)); },
+    setItem(key: string, value: string) { store.set(String(key), String(value)); },
+  };
+}
+
+if (inDemo && typeof window !== "undefined") {
+  try {
+    Object.defineProperty(window, "localStorage", { value: createMemoryStorage(), configurable: true });
+    Object.defineProperty(window, "sessionStorage", { value: createMemoryStorage(), configurable: true });
+  } catch {
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch {
+      // ignore
+    }
+  }
+}
 
 // Before the first paint, so the chosen theme doesn't flash.
 applyAppearance(loadAppearance());
