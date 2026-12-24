@@ -76,4 +76,5 @@ export interface DemoBackend {
   vaultSampleModels(): DemoSampleModel[];
   activePrintInfo(printerId: string): DemoActivePrintInfo | null;
   setFrameCapture(printerId: string, fn: (() => string | null) | null): void;
+  consumeSettled(): boolean;
 }

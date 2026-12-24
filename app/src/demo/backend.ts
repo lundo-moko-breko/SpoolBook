@@ -24,6 +24,16 @@ import type {
   WatchStatus,
 } from "../types";
 import type { PrintRecord } from "../prints";
+import type { RunFields, SpoolUse } from "../printRuns";
+import {
+  computeDemoSnapshot,
+  pauseDemoJob,
+  resumeDemoJob,
+  settleDemoSpool,
+  stopDemoJob,
+  type DemoPrintJob,
+  type DemoPrinterSnapshot,
+} from "./demoPrinter.pure";
 import {
   createDemoArtifacts,
   createDemoCatalog,
@@ -66,12 +76,37 @@ const DIR_OF: Record<RecordKind, string> = {
   note: "notes/",
 };
 
-function createDemoBackend(): DemoBackend {
+const DEMO_HEATING_MS = 15_000;
+const DEMO_DURATION_MS = 120_000;
+
+function targetsForMaterial(material?: string): { nozzle: number; bed: number } {
+  const m = (material ?? "PLA").toUpperCase();
+  if (m.includes("PETG")) return { nozzle: 245, bed: 75 };
+  if (m.includes("TPU")) return { nozzle: 230, bed: 45 };
+  if (m.includes("ABS") || m.includes("ASA")) return { nozzle: 260, bed: 100 };
+  return { nozzle: 210, bed: 60 };
+}
+
+export interface DemoBackendOptions {
+  now?: () => number;
+}
+
+export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
+  const originWallMs = Date.now();
+  const getNow = (): number => {
+    if (opts.now) return opts.now();
+    const scale = (globalThis as { __spoolbookDemoClockScale?: number }).__spoolbookDemoClockScale;
+    if (typeof scale === "number" && scale > 1) {
+      return originWallMs + (Date.now() - originWallMs) * scale;
+    }
+    return Date.now();
+  };
+
   let libraryName = "SpoolBook Demo";
   const reagentsData: Loaded = createDemoReagents();
   const catalogData: Catalog = createDemoCatalog();
   const vaultStoreData: VaultStore = createDemoVaultStore();
-  let artifacts: Artifact[] = createDemoArtifacts();
+  const artifacts: Artifact[] = createDemoArtifacts();
   let media: MediaItem[] = createDemoMedia();
   const mediaPictures = new Map<string, string>([
     ["media/maple/2026/demo-cable-clip-finished.svg", demoModelPicture("cable-clip", "#2E7D4F", "Finished")],
@@ -84,6 +119,9 @@ function createDemoBackend(): DemoBackend {
     ["cedar", false],
   ]);
   const frameCapturers = new Map<string, () => string | null>();
+  const jobs = new Map<string, DemoPrintJob>();
+  const settledPrints = new Set<string>();
+  let settledDirty = false;
 
   const mem = new Map<string, StoredRecord<unknown>>();
   function seedKind<T extends { id: string }>(kind: RecordKind, items: T[]) {
@@ -102,6 +140,54 @@ function createDemoBackend(): DemoBackend {
   seedKind("maintenance", createDemoMaintenance());
   seedKind("note", createDemoNotes());
 
+  // Pre-seed Birch with an active print already underway (~50 s in).
+  {
+    const nowMs = getNow();
+    const herb = sampleModelByIdOrFile("herb-planter");
+    const birchStartMs = nowMs - 50_000;
+    const birchPrintId = "demo-print-birch-live";
+    jobs.set("birch", {
+      id: "birch",
+      printId: birchPrintId,
+      modelId: herb.id,
+      file: herb.file,
+      color: "#6B9080",
+      material: "PETG",
+      slotIndex: 0,
+      spoolId: "sp-sage",
+      startMs: birchStartMs,
+      pauses: [],
+      heatingMs: DEMO_HEATING_MS,
+      durationMs: DEMO_DURATION_MS,
+      totalLayers: herb.layers,
+      totalGrams: herb.grams,
+      nozzleTarget: 245,
+      bedTarget: 75,
+    });
+    const birchRec: PrintRecord & RunFields = {
+      id: birchPrintId,
+      companion: "birch",
+      status: "printing",
+      start: new Date(birchStartMs).toISOString(),
+      file: herb.file,
+      source: "spoolbook",
+      plan: [
+        {
+          index: 0,
+          slot: 0,
+          spool: "sp-sage",
+          material: "PETG",
+          color: "#6B9080",
+          planned_g: herb.grams,
+        },
+      ],
+      planned_g: herb.grams,
+      seen_printing: true,
+    };
+    const p = `${DIR_OF.print}${birchPrintId}.json`;
+    mem.set(p, { path: p, version: "1", record: birchRec });
+  }
+
   function spoolsForPrinter(printerId: string): LiveSlot[] {
     const comp = [...mem.values()]
       .filter((r) => r.path.startsWith(DIR_OF.companion))
@@ -119,7 +205,10 @@ function createDemoBackend(): DemoBackend {
       const sp = spools.find((s) => (s.location?.slot ?? 1) === i + 1);
       if (sp) {
         const reagent = reagentsData.reagents.find((r) => r.id === sp.reagent_id)?.reagent;
-        const pct = sp.weight_g && sp.remaining_g !== undefined ? Math.max(0, Math.min(100, Math.round((sp.remaining_g / sp.weight_g) * 100))) : undefined;
+        const pct =
+          sp.weight_g && sp.remaining_g !== undefined
+            ? Math.max(0, Math.min(100, Math.round((sp.remaining_g / sp.weight_g) * 100)))
+            : undefined;
         out.push({
           index: i,
           status: "loaded",
@@ -138,6 +227,121 @@ function createDemoBackend(): DemoBackend {
     return out;
   }
 
+  function settleJobIfNeeded(job: DemoPrintJob, snap: DemoPrinterSnapshot): void {
+    if (snap.phase !== "complete" && snap.phase !== "cancelled") return;
+    if (settledPrints.has(job.printId)) return;
+    settledPrints.add(job.printId);
+    settledDirty = true;
+
+    const endMs = snap.finishedAtMs ?? getNow();
+    const endIso = new Date(endMs).toISOString();
+    const status = snap.phase === "complete" ? "completed" : "cancelled";
+
+    // 1. Deduct grams from the spool once.
+    if (job.spoolId && snap.usedG > 0) {
+      const spoolPath = `${DIR_OF.spool}${job.spoolId}.json`;
+      const stored = mem.get(spoolPath) as StoredRecord<SpoolRecord> | undefined;
+      if (stored) {
+        const sp = stored.record;
+        const existingUses = (sp.used_in as SpoolUse[] | undefined) ?? [];
+        const alreadyRecorded = existingUses.some((u) => u.print === job.printId);
+        const { nextRemainingG, deductedG } = settleDemoSpool(
+          sp.remaining_g,
+          sp.weight_g,
+          snap.usedG,
+          alreadyRecorded,
+        );
+        if (deductedG > 0) {
+          const updated: SpoolRecord = {
+            ...sp,
+            remaining_g: nextRemainingG,
+            opened: sp.opened ?? endIso.slice(0, 10),
+            used_in: [...existingUses, { print: job.printId, g: deductedG, at: endIso }],
+          };
+          mem.set(spoolPath, {
+            path: spoolPath,
+            version: String(Number(stored.version) + 1),
+            record: updated,
+          });
+        }
+      }
+    }
+
+    // 2. Update or create the PrintRecord in Print log.
+    const printPath = `${DIR_OF.print}${job.printId}.json`;
+    const existingPrint = mem.get(printPath) as StoredRecord<PrintRecord> | undefined;
+    const baseRecord: PrintRecord = existingPrint?.record ?? {
+      id: job.printId,
+      companion: job.id,
+      status,
+      start: new Date(job.startMs).toISOString(),
+      file: job.file,
+      source: "spoolbook",
+    };
+    const nextPrint: PrintRecord & RunFields = {
+      ...baseRecord,
+      id: job.printId,
+      companion: job.id,
+      status,
+      start: baseRecord.start || new Date(job.startMs).toISOString(),
+      end: endIso,
+      file: baseRecord.file || job.file,
+      print_s: snap.elapsedS,
+      used_g: snap.usedG,
+      source: "spoolbook",
+      progress: snap.shareUsed,
+      seen_printing: true,
+      settled: true,
+      planned_g: job.totalGrams,
+      plan: [
+        {
+          index: 0,
+          slot: job.slotIndex,
+          ...(job.spoolId ? { spool: job.spoolId } : {}),
+          material: job.material,
+          color: job.color,
+          planned_g: job.totalGrams,
+          used_g: snap.usedG,
+        },
+      ],
+    };
+    mem.set(printPath, {
+      path: printPath,
+      version: String(Number(existingPrint?.version ?? 0) + 1),
+      record: nextPrint,
+    });
+
+    // 3. Add finished/cancelled picture to Media.
+    const captured = frameCapturers.get(job.id)?.();
+    const label = status === "completed" ? "Finished" : `Stopped at ${Math.round(snap.shareUsed * 100)}%`;
+    const dataUrl = captured || demoModelPicture(job.modelId, job.color, label);
+    const ext = dataUrl.startsWith("data:image/png") ? "png" : "svg";
+    const mediaPath = `media/${job.id}/2026/${job.printId}-finished.${ext}`;
+    mediaPictures.set(mediaPath, dataUrl);
+    const mediaItem: MediaItem = {
+      path: mediaPath,
+      kind: "picture",
+      role: "finished",
+      taken_at: endIso,
+      status: status === "completed" ? "finished" : "cancelled",
+      plate: "Textured PEI",
+      companion: job.id,
+      file: job.file,
+      print_id: job.printId,
+      model_id: job.modelId,
+      favourite: false,
+    };
+    media = [mediaItem, ...media.filter((m) => m.path !== mediaPath)];
+  }
+
+  function snapshotFor(printerId: string): { job: DemoPrintJob; snap: DemoPrinterSnapshot } | null {
+    const job = jobs.get(printerId);
+    if (!job) return null;
+    const snap = computeDemoSnapshot(job, getNow());
+    settleJobIfNeeded(job, snap);
+    return { job, snap };
+  }
+
   function buildLiveForPrinter(comp: Companion): Live {
     const slots = spoolsForPrinter(comp.id);
     if (comp.id === "cedar") {
@@ -152,45 +356,58 @@ function createDemoBackend(): DemoBackend {
         problem: "Cedar is switched off in this demo studio.",
       };
     }
-    if (comp.id === "birch") {
+
+    const control = comp.scrying?.kind === "anycubic" ? "anycubic" : "bambu";
+    const active = snapshotFor(comp.id);
+    if (active) {
+      const { job, snap } = active;
+      const isRunning = snap.phase === "heating" || snap.phase === "printing" || snap.phase === "paused";
       return {
         online: true,
-        state: "printing",
-        stage: "Printing",
-        file: "Ribbed_Herb_Planter_PETG.gcode",
-        progress: 0.42,
-        layer: 15,
-        layers: 36,
-        elapsed_s: 50,
-        remaining_s: 70,
-        used_g: 19.4,
-        total_g: 46.2,
+        state: snap.liveState,
+        stage: snap.stage,
+        file: job.file,
+        progress: snap.progress,
+        layer: snap.layer,
+        layers: snap.layers,
+        elapsed_s: snap.elapsedS,
+        remaining_s: snap.remainingS,
+        used_g: snap.usedG,
+        total_g: snap.totalG,
         temps: [
-          { name: "nozzle", actual: 244.8, target: 245 },
-          { name: "bed", actual: 75.0, target: 75 },
-          { name: "chamber", actual: 36.4 },
+          { name: "nozzle", actual: snap.nozzleActual, target: snap.nozzleTarget },
+          { name: "bed", actual: snap.bedActual, target: snap.bedTarget },
+          ...(comp.enclosure === "enclosed" ? [{ name: "chamber", actual: isRunning ? 36.4 : 26.0 }] : []),
         ],
         slots,
-        active_slot: 0,
+        active_slot: job.slotIndex,
         camera: true,
         thumbnail: false,
         light: lights.get(comp.id) ?? true,
         model: `${comp.brand} ${comp.model}`,
         firmware: "demo-1.0",
-        control: "anycubic",
-        fans: [
-          { id: "part", name: "Part cooling", pct: 60, settable: true },
-          { id: "aux", name: "Aux", pct: 25, settable: true },
-        ],
-        feeders: [{ unit: "ACE Feeder", id: 0, temp: 42, humidity: 17, can_dry: true }],
+        control,
+        ...(isRunning
+          ? {
+              fans: [
+                { id: "part", name: "Part cooling", pct: snap.phase === "heating" ? 0 : 60, settable: true },
+                { id: "aux", name: "Aux", pct: snap.phase === "heating" ? 0 : 25, settable: true },
+              ],
+            }
+          : {}),
+        ...(comp.id === "birch"
+          ? { feeders: [{ unit: "ACE Feeder", id: 0, temp: 42, humidity: 17, can_dry: true }] }
+          : {}),
       };
     }
+
     return {
       online: true,
       state: "idle",
       temps: [
         { name: "nozzle", actual: 24.5, target: 0 },
         { name: "bed", actual: 23.2, target: 0 },
+        ...(comp.enclosure === "enclosed" ? [{ name: "chamber", actual: 24.0 }] : []),
       ],
       slots,
       camera: true,
@@ -198,7 +415,7 @@ function createDemoBackend(): DemoBackend {
       light: lights.get(comp.id) ?? true,
       model: `${comp.brand} ${comp.model}`,
       firmware: "demo-1.0",
-      control: "bambu",
+      control,
     };
   }
 
@@ -225,6 +442,8 @@ function createDemoBackend(): DemoBackend {
       return catalogData;
     },
     listRecords<T>(kind: RecordKind): { records: StoredRecord<T>[]; problems: string[] } {
+      // Ensure any completed demo jobs settle before returning spools/prints.
+      for (const printerId of jobs.keys()) snapshotFor(printerId);
       const prefix = DIR_OF[kind];
       const records = [...mem.values()].filter((r) => r.path.startsWith(prefix)) as StoredRecord<T>[];
       return { records, problems: [] };
@@ -241,7 +460,7 @@ function createDemoBackend(): DemoBackend {
       mem.delete(path);
     },
     printersLive(): LiveEntry[] {
-      const nowIso = new Date().toISOString();
+      const nowIso = new Date(getNow()).toISOString();
       const comps = [...mem.values()]
         .filter((r) => r.path.startsWith(DIR_OF.companion))
         .map((r) => r.record as Companion);
@@ -257,26 +476,44 @@ function createDemoBackend(): DemoBackend {
         }));
     },
     printerTrend(id: string): TrendSample[] {
-      const now = Date.now();
-      const printing = id === "birch";
+      const nowMs = getNow();
+      const job = jobs.get(id);
       const out: TrendSample[] = [];
-      for (let i = 0; i < 60; i++) {
-        const t = now - (60 - i) * 10_000;
-        const heat = Math.min(1, i / 12);
-        out.push({
-          t,
-          temps: printing
-            ? {
-                nozzle: [24 + (245 - 24) * heat, 245],
-                bed: [23 + (75 - 23) * heat, 75],
-              }
-            : { nozzle: [24.5, 0], bed: [23.2, 0] },
-          progress: printing ? Math.min(0.42, (i / 60) * 0.42) : 0,
-        });
+      for (let i = 0; i < 40; i++) {
+        const t = nowMs - (39 - i) * 3_000;
+        if (job && t >= job.startMs) {
+          const s = computeDemoSnapshot(job, t);
+          out.push({
+            t,
+            temps: {
+              nozzle: [s.nozzleActual, s.nozzleTarget],
+              bed: [s.bedActual, s.bedTarget],
+            },
+            progress: s.progress,
+          });
+        } else {
+          out.push({
+            t,
+            temps: { nozzle: [24.5, 0], bed: [23.2, 0] },
+            progress: 0,
+          });
+        }
       }
       return out;
     },
-    printerJob(_id: string, _action: "pause" | "resume" | "stop"): boolean {
+    printerJob(id: string, action: "pause" | "resume" | "stop"): boolean {
+      const job = jobs.get(id);
+      if (!job) return false;
+      const nowMs = getNow();
+      const next =
+        action === "pause"
+          ? pauseDemoJob(job, nowMs)
+          : action === "resume"
+            ? resumeDemoJob(job, nowMs)
+            : stopDemoJob(job, nowMs);
+      jobs.set(id, next);
+      const snap = computeDemoSnapshot(next, nowMs);
+      settleJobIfNeeded(next, snap);
       return true;
     },
     printerPrintInfo(path: string): SlicedFile {
@@ -286,7 +523,7 @@ function createDemoBackend(): DemoBackend {
         size: 64_000,
         kind: "gcode",
         plate: 1,
-        time_s: model.durationSec,
+        time_s: Math.round(DEMO_DURATION_MS / 1000),
         total_g: model.grams,
         filaments: [
           {
@@ -298,7 +535,37 @@ function createDemoBackend(): DemoBackend {
         ],
       };
     },
-    printerPrintStart(_args: { id: string; path: string; map: SlotMap[]; name?: string; print_id?: string }): boolean {
+    printerPrintStart(args: { id: string; path: string; map: SlotMap[]; name?: string; print_id?: string }): boolean {
+      if (args.id === "cedar") throw new Error("Cedar is offline in the demo.");
+      const model = sampleModelByIdOrFile(args.path);
+      const slots = spoolsForPrinter(args.id);
+      const slotIndex = args.map[0]?.slot ?? 0;
+      const slot = slots.find((s) => s.index === slotIndex) ?? slots.find((s) => s.status === "loaded");
+      const material = slot?.material ?? args.map[0]?.material ?? model.material;
+      const color = slot?.color ?? args.map[0]?.slot_color ?? model.defaultColor;
+      const targets = targetsForMaterial(material);
+      const nowMs = getNow();
+      const printId = args.print_id || `${args.id}-demo-${nowMs}`;
+
+      const job: DemoPrintJob = {
+        id: args.id,
+        printId,
+        modelId: model.id,
+        file: args.name?.trim() ? `${args.name.trim()}.gcode` : model.file,
+        color,
+        material,
+        slotIndex: slot?.index ?? slotIndex,
+        spoolId: slot?.spool_id,
+        startMs: nowMs,
+        pauses: [],
+        heatingMs: DEMO_HEATING_MS,
+        durationMs: DEMO_DURATION_MS,
+        totalLayers: model.layers,
+        totalGrams: model.grams,
+        nozzleTarget: targets.nozzle,
+        bedTarget: targets.bed,
+      };
+      jobs.set(args.id, job);
       return true;
     },
     printerCamera(id: string): string {
@@ -306,14 +573,19 @@ function createDemoBackend(): DemoBackend {
       const frame = capture?.();
       if (frame) return frame;
       if (id === "cedar") return demoOfflineCameraPicture("Cedar");
-      if (id === "birch") return demoModelPicture("herb-planter", "#6B9080", "Printing");
+      const active = snapshotFor(id);
+      if (active) {
+        return demoModelPicture(active.job.modelId, active.job.color, active.snap.stage);
+      }
       return demoModelPicture("cable-clip", "#2E7D4F", "Ready");
     },
     printerHistory(id: string, limit = 10): PrinterJob[] {
+      for (const printerId of jobs.keys()) snapshotFor(printerId);
       const prints = [...mem.values()]
         .filter((r) => r.path.startsWith(DIR_OF.print))
         .map((r) => r.record as PrintRecord)
         .filter((p) => p.companion === id)
+        .sort((a, b) => b.start.localeCompare(a.start))
         .slice(0, limit);
       return prints.map((p, idx) => ({
         id: p.job ?? `demo-${idx + 1}`,
@@ -349,6 +621,7 @@ function createDemoBackend(): DemoBackend {
       };
     },
     mediaList(filter: MediaFilter = {}): MediaItem[] {
+      for (const printerId of jobs.keys()) snapshotFor(printerId);
       let items = [...media];
       if (filter.printer) items = items.filter((m) => m.companion === filter.printer);
       if (filter.status) items = items.filter((m) => (m.status ?? "").toLowerCase() === filter.status!.toLowerCase());
@@ -369,9 +642,11 @@ function createDemoBackend(): DemoBackend {
       return items.slice(start, start + pageSize);
     },
     mediaForPrint(printId: string): MediaItem[] {
+      for (const printerId of jobs.keys()) snapshotFor(printerId);
       return media.filter((m) => m.print_id === printId);
     },
     mediaForModel(modelId: string): MediaItem[] {
+      for (const printerId of jobs.keys()) snapshotFor(printerId);
       return media.filter((m) => m.model_id === modelId);
     },
     mediaPicture(path: string): string {
@@ -381,10 +656,12 @@ function createDemoBackend(): DemoBackend {
       return demoModelPicture(model.id, model.defaultColor);
     },
     mediaSnapshot(printer: string): MediaItem {
-      const takenAt = new Date().toISOString();
-      const path = `media/${printer}/2026/demo-snapshot-${Date.now()}.png`;
+      const takenAt = new Date(getNow()).toISOString();
       const dataUrl = this.printerCamera(printer);
+      const ext = dataUrl.startsWith("data:image/png") ? "png" : "svg";
+      const path = `media/${printer}/2026/demo-snapshot-${Date.now()}.${ext}`;
       mediaPictures.set(path, dataUrl);
+      const active = jobs.get(printer);
       const item: MediaItem = {
         path,
         kind: "picture",
@@ -392,6 +669,7 @@ function createDemoBackend(): DemoBackend {
         taken_at: takenAt,
         status: "complete",
         companion: printer,
+        ...(active ? { file: active.file, print_id: active.printId, model_id: active.modelId } : {}),
       };
       media = [item, ...media];
       return item;
@@ -409,44 +687,50 @@ function createDemoBackend(): DemoBackend {
     vaultUpdate(id: string, changes: Record<string, unknown>): StoredRecord<Artifact> {
       const a = artifacts.find((x) => x.id === id);
       if (!a) throw new Error(`No model ${id} in the demo library.`);
-      Object.assign(a, changes, { updated_at: new Date().toISOString() });
+      Object.assign(a, changes, { updated_at: new Date(getNow()).toISOString() });
       return { path: `artifacts/${id}.json`, version: "2", record: { ...a } };
     },
     vaultImage(id: string): string | null {
       const model = sampleModelByIdOrFile(id);
       return demoModelPicture(model.id, model.defaultColor);
     },
-    vaultSlicedInfo(artifact: string, _path: string): SlicedFile {
+    vaultSlicedInfo(artifact: string): SlicedFile {
       return this.printerPrintInfo(artifact);
     },
     vaultSampleModels() {
       return DEMO_SAMPLE_MODELS;
     },
     activePrintInfo(printerId: string): DemoActivePrintInfo | null {
-      if (printerId === "birch") {
-        const model = sampleModelByIdOrFile("herb-planter");
-        return {
-          printerId: "birch",
-          modelId: model.id,
-          file: model.file,
-          color: "#6B9080",
-          state: "printing",
-          stage: "Printing",
-          progress: 0.42,
-          layer: 15,
-          layers: model.layers,
-          nozzleActual: 244.8,
-          nozzleTarget: 245,
-          bedActual: 75,
-          bedTarget: 75,
-          gcode: model.gcode(),
-        };
-      }
-      return null;
+      if (printerId === "cedar") return null;
+      const active = snapshotFor(printerId);
+      if (!active) return null;
+      const { job, snap } = active;
+      const model = sampleModelByIdOrFile(job.modelId);
+      return {
+        printerId,
+        modelId: job.modelId,
+        file: job.file,
+        color: job.color,
+        state: snap.liveState,
+        stage: snap.stage,
+        progress: snap.progress,
+        layer: snap.layer,
+        layers: snap.layers,
+        nozzleActual: snap.nozzleActual,
+        nozzleTarget: snap.nozzleTarget,
+        bedActual: snap.bedActual,
+        bedTarget: snap.bedTarget,
+        gcode: model.gcode(),
+      };
     },
     setFrameCapture(printerId: string, fn: (() => string | null) | null): void {
       if (fn) frameCapturers.set(printerId, fn);
       else frameCapturers.delete(printerId);
+    },
+    consumeSettled(): boolean {
+      if (!settledDirty) return false;
+      settledDirty = false;
+      return true;
     },
   };
 }
