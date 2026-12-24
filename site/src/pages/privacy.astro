@@ -12,8 +12,9 @@ import { GITHUB, ISSUES_URL } from "../links";
       <h1>Privacy Policy</h1>
       <p>
         SpoolBook is built to run on your own devices. We do not run a SpoolBook cloud account service,
-        we do not sell or share personal data, and we do not include advertising or analytics SDKs in
-        our apps or on this website.
+        we do not sell or share personal data, and we do not include advertising in our apps or on this website, or
+        collect analytics of our own. On Android, Google's scanner sends Google some technical data, as
+        explained below.
       </p>
 
       <h2>Phone apps (iOS and Android)</h2>
@@ -35,8 +36,8 @@ import { GITHUB, ISSUES_URL } from "../links";
         </li>
         <li>
           <strong>Android scanner (Google ML Kit):</strong> On Android, barcode and text scanning uses
-          Google Play Services ML Kit on-device models. Your pictures and scanned codes stay on your
-          phone. Per Google's ML Kit disclosure, the ML Kit SDK sends Google encrypted technical data
+          Google Play Services ML Kit on-device models. Your pictures are never sent
+          to Google. A code or text you scan goes only to your own Hub. Per Google's ML Kit disclosure, the ML Kit SDK sends Google encrypted technical data
           about the device, app version, device/per-installation identifiers, and performance or error
           events for diagnostics and usage analytics, and does not share that data with third parties.
           On iOS, scanning uses Apple's built-in Vision framework.
@@ -61,12 +62,12 @@ import { GITHUB, ISSUES_URL } from "../links";
       <h2>Desktop app (macOS, Windows, and Linux)</h2>
       <p>
         Your filament library, 3D model Vault, print logs, photos, timelapses, and camera-watch checks
-        stay on your own computer (or storage folder you choose). The desktop app only makes outbound
-        internet requests when you use features that need them:
+        stay on your own computer (or storage folder you choose). The desktop app only connects
+        to the internet for these things:
       </p>
       <ul>
         <li>
-          <strong>Update checks:</strong> Checks GitHub Releases so you can see when a new signed
+          <strong>Update checks:</strong> Checks GitHub Releases once a day (you can turn this off), so you can see when a new signed
           version of SpoolBook is available.
         </li>
         <li>

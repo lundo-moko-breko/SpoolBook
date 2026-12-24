@@ -12,7 +12,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, extname, join, resolve } from "node:path";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { deflateSync, inflateSync } from "node:zlib";
 
@@ -68,7 +68,7 @@ const SCENES = [
   },
   {
     id: "03-spools",
-    headline: "Every spool sorted by color",
+    headline: "Know what’s left on every spool",
     nav: "My filaments",
     sceneCss: `
       /* Keep the color view front-and-center on tablets instead of showing a reagent file path. */
@@ -618,6 +618,8 @@ async function main() {
   if (!existsSync(join(distDemoDir, "index.html"))) {
     throw new Error("app/dist-demo is not built. Run: npm --prefix app run build:demo");
   }
+  // Start empty, so a scene that was renamed or removed leaves no old picture behind.
+  for (const store of ["apple", "google"]) rmSync(join(outDir, store), { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
   const { srv, url, origin } = await startStaticServer(distDemoDir);
