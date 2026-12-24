@@ -46,7 +46,7 @@ jobs:
         shell: bash
         working-directory: crates/spoolbook-step
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ inputs.ref || github.ref }}
@@ -54,7 +54,7 @@ jobs:
         with:
           targets: ${{ matrix.target }}
       - name: Cache the OpenCascade build
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.cargo/registry
@@ -75,7 +75,7 @@ jobs:
           cp "target/${{ matrix.target }}/release/spoolbook-step$ext" "$f"
           bytes=$(wc -c < "$f" | tr -d ' ')
           echo "STEP helper ${{ matrix.target }}: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spoolbook-step-${{ matrix.target }}
           path: out/*
@@ -86,7 +86,7 @@ jobs:
     needs: build
     runs-on: macos-latest
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: spoolbook-step-*-apple-darwin
           merge-multiple: true
@@ -100,7 +100,7 @@ jobs:
           arch -x86_64 ./spoolbook-step-universal-apple-darwin --selftest selftest || echo "Intel self-test skipped (no Rosetta on this runner)"
           bytes=$(wc -c < spoolbook-step-universal-apple-darwin | tr -d ' ')
           echo "STEP helper universal-apple-darwin: $bytes bytes ($((bytes / 1048576)) MB)" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: spoolbook-step-universal-apple-darwin
           path: spoolbook-step-universal-apple-darwin
