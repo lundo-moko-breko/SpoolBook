@@ -2231,6 +2231,8 @@ export interface ShoppingItem {
   ticked?: boolean;
   ticked_at?: string;
   bought_at?: string;
+  bought_spools?: string[];
+  bought_place?: string;
   deleted_at?: string;
   added_at?: string;
   updated_at?: string;

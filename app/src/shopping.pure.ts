@@ -117,6 +117,14 @@ function fallbackFamilies(c: { name: string; hex?: string | null; hexes?: string
     }
   }
   if (found.length) return found;
+  if (c.hexes?.length) {
+    for (const hx of c.hexes) {
+      const h = hx.replace("#", "").toLowerCase();
+      if ((h === "000000" || h === "111111") && !found.includes("Black")) found.push("Black");
+      if (h === "ffffff" && !found.includes("White")) found.push("White");
+    }
+    if (found.length) return found;
+  }
   if (c.hex) {
     const h = c.hex.replace("#", "").toLowerCase();
     if (h === "000000" || h === "111111") return ["Black"];
@@ -146,6 +154,47 @@ export function colorFamiliesOf(
     g === "Unknown" || !known.has(g) ? "Other" : (g as ShoppingColorFamily),
   );
   return [...new Set(mapped)];
+}
+
+/** Single shared helper for spool color info (`hex`, `hexes`, and color families) across inventory, counts, and check. */
+export function spoolColorInfo(
+  sp: SpoolRecord,
+  stashByReagent: Map<string, StashFilament>,
+  reagentById: Map<string, ResolvedReagent["reagent"]>,
+  helpers: ShoppingColorHelpers = DEFAULT_HELPERS,
+): { hex?: string; hexes?: string[]; families: ShoppingColorFamily[] } {
+  const colorLower = sp.color.toLowerCase();
+  const stashColor = stashByReagent.get(sp.reagent_id)?.colors.find((c) => c.name.toLowerCase() === colorLower);
+  const reagentColor = reagentById.get(sp.reagent_id)?.colors?.find((c) => c.name.toLowerCase() === colorLower);
+  const hexes = stashColor?.hexes?.length
+    ? stashColor.hexes
+    : reagentColor?.hexes?.length
+      ? reagentColor.hexes
+      : undefined;
+  const hex = sp.hex || stashColor?.hex || reagentColor?.hex || helpers.colorHex({ name: sp.color });
+  const families = colorFamiliesOf({ name: sp.color, hex, hexes }, helpers);
+  return { hex, hexes, families };
+}
+
+/** Package size and empty-spool weight from the filament's catalog (matches `spools.ts:packageFor`). */
+export function packageForReagentColor(
+  reagent: ResolvedReagent["reagent"] | undefined,
+  colorName?: string,
+): { weight_g: number; spool_weight_g?: number; gtin?: string } {
+  const colors = reagent?.colors ?? [];
+  const matched = colorName
+    ? colors.find((c) => c.name.toLowerCase() === colorName.toLowerCase())
+    : undefined;
+  const pkgs = matched?.packages ?? (colors.length === 1 ? colors[0]?.packages : undefined) ?? [];
+  const best = pkgs.find((p) => p.weight_g === 1000) ?? pkgs[0];
+  if (best && typeof best.weight_g === "number" && best.weight_g > 0) {
+    return {
+      weight_g: best.weight_g,
+      ...(best.spool_weight_g ? { spool_weight_g: best.spool_weight_g } : {}),
+      ...(best.gtin ? { gtin: best.gtin } : {}),
+    };
+  }
+  return { weight_g: 1000 };
 }
 
 export interface InventoryRow {
@@ -182,6 +231,7 @@ export interface ShoppingSuggestion {
   hex?: string;
   unopenedSpools: number;
   remainingG: number;
+  spoolWeightG: number;
   daysLeft: number | null;
   daysLeftLabel: string;
   suggestedQty: number;
@@ -192,7 +242,7 @@ export interface ShoppingSuggestion {
   storeUrl?: string;
 }
 
-function slugPart(s: string): string {
+export function slugPart(s: string): string {
   return s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -266,15 +316,18 @@ export function buildInventoryRows(
   for (const sp of data.spools) {
     if (!isActiveSpool(sp)) continue;
     const key = `${sp.reagent_id}|${sp.color.toLowerCase()}`;
+    const info = spoolColorInfo(sp, stashById, reagentById, helpers);
     const existing = buckets.get(key);
     if (existing) {
       existing.spools.push(sp);
-      if (!existing.hex && sp.hex) existing.hex = sp.hex;
+      if (!existing.hex && info.hex) existing.hex = info.hex;
+      if (!existing.hexes && info.hexes?.length) existing.hexes = info.hexes;
     } else {
       buckets.set(key, {
         reagentId: sp.reagent_id,
         color: sp.color,
-        hex: sp.hex,
+        hex: info.hex,
+        hexes: info.hexes,
         spools: [sp],
       });
     }
@@ -387,7 +440,6 @@ export function filterAndSortInventory(
       if (dm !== 0) return dm;
       return `${a.label} ${a.color}`.localeCompare(`${b.label} ${b.color}`);
     }
-    // brand
     const db = a.brand.localeCompare(b.brand);
     if (db !== 0) return db;
     return `${a.name} ${a.color}`.localeCompare(`${b.name} ${b.color}`);
@@ -398,6 +450,8 @@ export function filterAndSortInventory(
 export function countByColorFamily(
   spools: SpoolRecord[],
   helpers: ShoppingColorHelpers = DEFAULT_HELPERS,
+  stash: StashFilament[] = [],
+  reagents: ResolvedReagent[] = [],
 ): {
   byFamily: Record<ShoppingColorFamily, number>;
   uniqueTotal: number;
@@ -405,13 +459,15 @@ export function countByColorFamily(
   const byFamily = {} as Record<ShoppingColorFamily, number>;
   for (const fam of SHOPPING_COLOR_FAMILIES) byFamily[fam] = 0;
 
+  const stashByReagent = new Map(stash.map((st) => [st.reagent_id, st]));
+  const reagentById = reagentMaps(reagents);
+
   let uniqueTotal = 0;
   for (const sp of spools) {
     if (!isActiveSpool(sp)) continue;
     uniqueTotal += 1;
-    const hex = sp.hex || helpers.colorHex({ name: sp.color });
-    const fams = colorFamiliesOf({ name: sp.color, hex }, helpers);
-    for (const f of fams) byFamily[f] += 1;
+    const { families } = spoolColorInfo(sp, stashByReagent, reagentById, helpers);
+    for (const f of families) byFamily[f] += 1;
   }
   return { byFamily, uniqueTotal };
 }
@@ -435,32 +491,50 @@ function normMaterial(m: string): string {
 /** Answers "Do I have this?" in the exact 4-line order specified in the plan. */
 export function checkDoIHave(
   data: ShoppingData,
-  query: { color?: string; hex?: string; material?: string },
+  query: {
+    color?: string;
+    colorFamily?: ShoppingColorFamily;
+    hex?: string;
+    material?: string;
+    reagentId?: string;
+    reagentColor?: string;
+  },
   nowMs = Date.now(),
   helpers: ShoppingColorHelpers = DEFAULT_HELPERS,
 ): DoIHaveResult {
   const reagentById = reagentMaps(data.reagents);
+  const stashByReagent = new Map(data.stash.map((st) => [st.reagent_id, st]));
   const ksRows = evaluateKeepStocked(data.stash, data.spools, data.prints, data.reagents, nowMs);
-  const qColor = (query.color || "").trim();
+
+  const qColor = (query.reagentColor || query.color || "").trim();
   const qHex = query.hex || (qColor ? helpers.guessHex(qColor) : undefined);
   const qFam: ShoppingColorFamily =
-    qColor || qHex ? colorFamiliesOf({ name: qColor || "Other", hex: qHex }, helpers)[0] : "Other";
-  const qMat = (query.material || "").trim();
+    query.colorFamily ||
+    (qColor || qHex ? colorFamiliesOf({ name: qColor || "Other", hex: qHex }, helpers)[0] : "Other");
+  const matchedReagent = query.reagentId ? reagentById.get(query.reagentId) : undefined;
+  const qMat = (query.material || (matchedReagent ? materialOf(matchedReagent) : "")).trim();
   const qMatNorm = qMat ? normMaterial(qMat) : "";
 
   const active = data.spools.filter(isActiveSpool);
-  const infoOf = (sp: SpoolRecord) => {
+  const enriched = active.map((sp) => {
     const r = reagentById.get(sp.reagent_id);
     const mat = materialOf(r);
     const matNorm = normMaterial(mat);
-    const hex = sp.hex || helpers.colorHex({ name: sp.color });
-    const fams = colorFamiliesOf({ name: sp.color, hex }, helpers);
-    return { sp, r, mat, matNorm, fams };
-  };
+    const info = spoolColorInfo(sp, stashByReagent, reagentById, helpers);
+    return { sp, r, mat, matNorm, fams: info.families };
+  });
 
-  const enriched = active.map(infoOf);
-  const colorMatches = enriched.filter((e) => (qColor || qHex ? e.fams.includes(qFam) : true));
-  const exact = colorMatches.filter((e) => (qMatNorm ? e.matNorm === qMatNorm : true));
+  const colorMatches = enriched.filter((e) =>
+    query.colorFamily || qColor || qHex ? e.fams.includes(qFam) : true,
+  );
+  const exactFamilyMat = colorMatches.filter((e) => (qMatNorm ? e.matNorm === qMatNorm : true));
+  const exact = query.reagentId
+    ? enriched.filter(
+        (e) =>
+          e.sp.reagent_id === query.reagentId &&
+          (!query.reagentColor || e.sp.color.toLowerCase() === query.reagentColor.toLowerCase()),
+      )
+    : exactFamilyMat;
 
   let exactUnopened = 0;
   let exactOpen = 0;
@@ -470,7 +544,12 @@ export function checkDoIHave(
     else exactOpen += 1;
     exactGrams += spoolRemainingG(e.sp);
   }
-  const exactLine = `You have ${exactUnopened} unopened, ${exactOpen} open (${Math.round(exactGrams)} g).`;
+  const exactSubject = query.reagentId
+    ? `${matchedReagent ? `${matchedReagent.brand} ${matchedReagent.name}` : query.reagentId}${query.reagentColor ? ` (${query.reagentColor})` : ""}`
+    : `${qFam} ${qMat}`.trim();
+  const exactLine = query.reagentId
+    ? `${exactSubject}: ${exactUnopened} unopened, ${exactOpen} open (${Math.round(exactGrams)} g).`
+    : `You have ${exactUnopened} unopened, ${exactOpen} open (${Math.round(exactGrams)} g).`;
 
   const byMat = new Map<string, number>();
   for (const e of colorMatches) {
@@ -489,7 +568,7 @@ export function checkDoIHave(
   const otherColorMap = new Map<string, number>();
   for (const e of enriched) {
     if (qMatNorm && e.matNorm !== qMatNorm) continue;
-    if ((qColor || qHex) && e.fams.includes(qFam)) continue;
+    if ((query.colorFamily || qColor || qHex) && e.fams.includes(qFam)) continue;
     otherColorMap.set(e.sp.color, (otherColorMap.get(e.sp.color) ?? 0) + 1);
   }
   const sameMaterialColors = [...otherColorMap.entries()]
@@ -501,19 +580,34 @@ export function checkDoIHave(
       ? `No other ${matWord} colors.`
       : `Other ${matWord} colors: ${sameMaterialColors.join(", ")}.`;
 
-  // Verdict: check keep_stocked rows matching any exact spool's reagent/color.
-  const exactReagents = new Set(exact.map((e) => e.sp.reagent_id));
-  const matchingKs = ksRows.filter(
-    (k) =>
-      exactReagents.has(k.reagentId) &&
-      (!k.color || colorFamiliesOf({ name: k.color }, helpers).includes(qFam)),
-  );
+  // Verdict: check keep_stocked rows directly for the matched filament/color (even at 0 spools).
+  const matchingKs = query.reagentId
+    ? ksRows.filter(
+        (k) =>
+          k.reagentId === query.reagentId &&
+          (!k.color || !query.reagentColor || k.color.toLowerCase() === query.reagentColor.toLowerCase()),
+      )
+    : ksRows.filter((k) => {
+        const r = reagentById.get(k.reagentId);
+        if (qMatNorm && normMaterial(materialOf(r)) !== qMatNorm) return false;
+        if (!k.color) return exact.some((e) => e.sp.reagent_id === k.reagentId);
+        const stColor = stashByReagent
+          .get(k.reagentId)
+          ?.colors.find((c) => c.name.toLowerCase() === k.color!.toLowerCase());
+        const fams = colorFamiliesOf({ name: k.color, hex: stColor?.hex, hexes: stColor?.hexes }, helpers);
+        return fams.includes(qFam);
+      });
+
   const belowMin = matchingKs.some((k) => k.status === "low" || k.status === "out");
-  let verdict = "You have enough on hand.";
-  if (exact.length === 0) {
-    verdict = "You have none of this on hand.";
+  let verdict = "No minimum set.";
+  if (exact.length === 0 && belowMin) {
+    verdict = "None on hand — below your minimum.";
+  } else if (exact.length === 0) {
+    verdict = "None on hand. No minimum set.";
   } else if (belowMin) {
-    verdict = "Below the minimum — worth buying.";
+    verdict = "Below your minimum — worth buying.";
+  } else if (matchingKs.length > 0) {
+    verdict = "Meets your minimum.";
   }
 
   return {
@@ -547,6 +641,7 @@ export function buildSuggestions(
     const colorObj = row.color
       ? st?.colors.find((c) => c.name.toLowerCase() === row.color!.toLowerCase())
       : undefined;
+    const pkg = packageForReagentColor(r, row.color);
 
     let needSpools = 0;
     if (typeof row.target.min_spools === "number" && row.target.min_spools > row.unopenedSpools) {
@@ -554,7 +649,7 @@ export function buildSuggestions(
     }
     let needFromG = 0;
     if (typeof row.target.min_g === "number" && row.target.min_g > row.remainingG) {
-      needFromG = Math.ceil((row.target.min_g - row.remainingG) / 1000);
+      needFromG = Math.ceil((row.target.min_g - row.remainingG) / pkg.weight_g);
     }
     const suggestedQty = Math.max(1, needSpools, needFromG);
     const daysLeftLabel =
@@ -566,7 +661,7 @@ export function buildSuggestions(
         ? "Out of stock"
         : row.status === "low"
           ? `Below minimum (${row.unopenedSpools} unopened, ${Math.round(row.remainingG)} g left)`
-          : `Running out soon (${daysLeftLabel})`;
+          : "Running out soon";
 
     out.push({
       key: `${row.stashId}|${(row.color || "").toLowerCase()}`,
@@ -580,6 +675,7 @@ export function buildSuggestions(
       hex: colorObj?.hex || (row.color ? helpers.colorHex({ name: row.color }) : undefined),
       unopenedSpools: row.unopenedSpools,
       remainingG: Math.round(row.remainingG),
+      spoolWeightG: pkg.weight_g,
       daysLeft: row.daysLeft,
       daysLeftLabel,
       suggestedQty,
@@ -602,91 +698,233 @@ export function buildSuggestions(
   });
 }
 
+/** True when a filament + optional color is already on the open (unticked, undeleted) shopping list. */
+export function isOnShoppingList(
+  items: StoredRecord<ShoppingItem>[],
+  reagentId: string,
+  color?: string,
+): boolean {
+  const cLower = (color || "").trim().toLowerCase();
+  return items.some((r) => {
+    const it = r.record;
+    if (it.deleted_at || it.ticked) return false;
+    if (it.reagent_id !== reagentId) return false;
+    const ic = (it.color || "").trim().toLowerCase();
+    return ic === cLower;
+  });
+}
+
 /**
  * Merges two versions of the same shopping item:
  * - Removed (`deleted_at`) stays removed.
  * - Otherwise the newest tick/update timestamp wins.
+ * - `bought_at`, `bought_spools` (union), and `bought_place` are always preserved from either side.
  */
 export function mergeShoppingItems(a: ShoppingItem, b: ShoppingItem): ShoppingItem {
+  const boughtAt = [a.bought_at, b.bought_at].filter(Boolean).sort().at(-1);
+  const boughtSpoolsSet = new Set([...(a.bought_spools ?? []), ...(b.bought_spools ?? [])]);
+  const boughtSpools = boughtSpoolsSet.size > 0 ? [...boughtSpoolsSet] : undefined;
+  const boughtPlace = b.bought_place || a.bought_place;
+  const preserve = {
+    ...(boughtAt ? { bought_at: boughtAt } : {}),
+    ...(boughtSpools ? { bought_spools: boughtSpools } : {}),
+    ...(boughtPlace ? { bought_place: boughtPlace } : {}),
+  };
+
   if (a.deleted_at || b.deleted_at) {
     const deletedAt = [a.deleted_at, b.deleted_at].filter(Boolean).sort().at(-1);
-    return { ...(b.deleted_at ? b : a), deleted_at: deletedAt };
+    return { ...(b.deleted_at ? b : a), ...preserve, deleted_at: deletedAt };
   }
   const ta = a.ticked_at || a.updated_at || "";
   const tb = b.ticked_at || b.updated_at || "";
-  return tb >= ta ? b : a;
+  const winner = tb >= ta ? b : a;
+  return { ...winner, ...preserve };
 }
 
 export interface BoughtPlan {
   alreadyBought: boolean;
+  plannedIds: string[];
+  missingIds: string[];
+  weightG: number;
   spools: SpoolRecord[];
   updatedItem: ShoppingItem;
 }
 
+/** Deterministic spool IDs derived from the shopping item ID so retries never invent new spools. */
+export function spoolIdsForItem(itemId: string, qty: number): string[] {
+  const base = slugPart(itemId) || "item";
+  const count = Math.max(1, Math.min(100, Math.round(qty)));
+  return Array.from({ length: count }, (_, i) => `${base}-sp-${i + 1}`);
+}
+
 /**
  * Plans spools to add when marking a shopping item as Bought.
- * Idempotent: if the item already has `bought_at`, returns zero spools so pressing twice never adds twice.
+ * - Requires a real `reagent_id` present in `reagents` (never invents a filament).
+ * - Uses the filament's own catalog spool size (`packageForReagentColor`).
+ * - Generates deterministic IDs from `item.id` so a repeat or retry can never double-add.
+ * - If `item.bought_at` is already set, returns only `missingIds` (for "Finish adding").
  */
 export function planBoughtSpools(
   item: ShoppingItem,
   opts: {
+    reagents: ResolvedReagent[];
+    reagentId?: string;
+    color?: string;
+    hex?: string;
     qty: number;
     price?: number;
     store?: string;
+    placeId?: string;
     existingSpoolIds: string[];
     nowIso?: string;
     today?: string;
   },
 ): BoughtPlan {
-  if (item.bought_at) {
-    return { alreadyBought: true, spools: [], updatedItem: item };
+  const reagentId = opts.reagentId ?? item.reagent_id;
+  if (!reagentId) {
+    throw new Error("Pick which filament this is before marking it bought.");
   }
+  const resolved = opts.reagents.find((r) => r.id === reagentId);
+  if (!resolved) {
+    throw new Error("That filament isn't in your library. Pick one or add it first.");
+  }
+
   const nowIso = opts.nowIso || new Date().toISOString();
   const today = opts.today || nowIso.slice(0, 10);
-  const qty = Math.max(1, Math.min(100, Math.round(opts.qty)));
-  const taken = new Set(opts.existingSpoolIds);
+  const color = (opts.color ?? item.color ?? "").trim() || resolved.reagent.colors?.[0]?.name || "Default";
+  const pkg = packageForReagentColor(resolved.reagent, color);
+  const existingSet = new Set(opts.existingSpoolIds);
 
-  const reagentId = item.reagent_id || slugPart(item.name) || "filament";
-  const color = (item.color || "Default").trim();
-  const prefix = `${slugPart(reagentId)}-${slugPart(color) || "color"}`;
+  const plannedIds = item.bought_spools?.length
+    ? item.bought_spools
+    : spoolIdsForItem(item.id, opts.qty);
+  const missingIds = plannedIds.filter((id) => !existingSet.has(id));
 
-  let n = 1;
-  const nextId = () => {
-    while (taken.has(`${prefix}-${n}`)) n += 1;
-    const id = `${prefix}-${n}`;
-    taken.add(id);
-    return id;
-  };
-
-  const spools: SpoolRecord[] = [];
-  for (let i = 0; i < qty; i += 1) {
-    spools.push({
-      id: nextId(),
-      schema: 1,
-      reagent_id: reagentId,
-      color,
-      hex: item.hex,
-      weight_g: 1000,
-      remaining_g: 1000,
-      added: today,
-      purchased: today,
-      price: typeof opts.price === "number" && Number.isFinite(opts.price) && opts.price >= 0 ? opts.price : undefined,
-      store: opts.store?.trim() || item.store?.trim() || undefined,
-      notes: item.note?.trim() || undefined,
-    });
+  if (item.bought_at && missingIds.length === 0) {
+    return {
+      alreadyBought: true,
+      plannedIds,
+      missingIds: [],
+      weightG: pkg.weight_g,
+      spools: [],
+      updatedItem: item,
+    };
   }
+
+  const store = opts.store?.trim() || item.store?.trim() || undefined;
+  const placeId = opts.placeId?.trim() || item.bought_place?.trim() || undefined;
+  const price =
+    typeof opts.price === "number" && Number.isFinite(opts.price) && opts.price >= 0
+      ? opts.price
+      : undefined;
+
+  const spools: SpoolRecord[] = missingIds.map((id) => ({
+    id,
+    schema: 1,
+    reagent_id: reagentId,
+    color,
+    hex: opts.hex ?? item.hex,
+    weight_g: pkg.weight_g,
+    remaining_g: pkg.weight_g,
+    ...(pkg.spool_weight_g ? { spool_weight_g: pkg.spool_weight_g } : {}),
+    ...(pkg.gtin ? { gtin: pkg.gtin } : {}),
+    added: today,
+    purchased: today,
+    price,
+    store,
+    ...(placeId ? { location: { place: placeId } } : {}),
+    notes: item.note?.trim() || undefined,
+  }));
 
   return {
     alreadyBought: false,
+    plannedIds,
+    missingIds,
+    weightG: pkg.weight_g,
     spools,
     updatedItem: {
       ...item,
-      qty,
-      price: opts.price ?? item.price,
-      store: opts.store ?? item.store,
+      reagent_id: reagentId,
+      brand: resolved.reagent.brand,
+      material: materialOf(resolved.reagent),
+      color,
+      hex: opts.hex ?? item.hex,
+      qty: plannedIds.length,
+      price: price ?? item.price,
+      store,
       ticked: true,
       ticked_at: item.ticked_at || nowIso,
-      bought_at: nowIso,
+      bought_at: item.bought_at || nowIso,
+      bought_spools: plannedIds,
+      ...(placeId ? { bought_place: placeId } : {}),
     },
+  };
+}
+
+export interface BoughtFlowOutcome {
+  status: "done" | "partial" | "conflict";
+  savedItem?: StoredRecord<ShoppingItem>;
+  createdSpools: StoredRecord<SpoolRecord>[];
+  failedIds: string[];
+  error?: string;
+}
+
+/**
+ * Executes Bought safely:
+ * 1. Saves the item FIRST (with its version, `bought_at`, and `bought_spools`).
+ *    If that fails or conflicts, NO spools are created.
+ * 2. Then creates only the missing deterministic spool IDs.
+ *    If one fails, returns `partial` with the remaining `failedIds` so the UI offers "Finish adding".
+ */
+export async function executeBoughtFlow(
+  plan: BoughtPlan,
+  itemNeedsSave: boolean,
+  deps: {
+    saveItem: (item: ShoppingItem) => Promise<StoredRecord<ShoppingItem>>;
+    saveSpool: (spool: SpoolRecord) => Promise<StoredRecord<SpoolRecord>>;
+  },
+): Promise<BoughtFlowOutcome> {
+  let savedItem: StoredRecord<ShoppingItem> | undefined;
+  if (itemNeedsSave) {
+    try {
+      savedItem = await deps.saveItem(plan.updatedItem);
+    } catch (err) {
+      return {
+        status: "conflict",
+        createdSpools: [],
+        failedIds: plan.spools.map((s) => s.id),
+        error: String(err),
+      };
+    }
+  }
+
+  const createdSpools: StoredRecord<SpoolRecord>[] = [];
+  const failedIds: string[] = [];
+  let firstErr: string | undefined;
+
+  for (const sp of plan.spools) {
+    try {
+      const saved = await deps.saveSpool(sp);
+      createdSpools.push(saved);
+    } catch (err) {
+      failedIds.push(sp.id);
+      if (!firstErr) firstErr = String(err);
+    }
+  }
+
+  if (failedIds.length > 0) {
+    return {
+      status: "partial",
+      savedItem,
+      createdSpools,
+      failedIds,
+      error: firstErr,
+    };
+  }
+  return {
+    status: "done",
+    savedItem,
+    createdSpools,
+    failedIds: [],
   };
 }
