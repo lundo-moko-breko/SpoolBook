@@ -41,6 +41,16 @@ export default function GcodeViewer(props: { source: GcodeSource; plate?: number
   const [move, setMove] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [legendOpen, setLegendOpen] = useState(() => typeof window === "undefined" || window.innerWidth > 600);
+  const legendTouched = useRef(false);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(min-width: 601px)");
+    const onChange = () => {
+      if (!legendTouched.current) setLegendOpen(mq.matches);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   // Open the file: its plates, pictures and stats.
   useEffect(() => {
@@ -396,7 +406,7 @@ export default function GcodeViewer(props: { source: GcodeSource; plate?: number
               {(error || viewError) && <div className="gcode-msg notice error">{error || viewError}</div>}
               {parsed && built && (
                 <div className={`gcode-legend ${legendOpen ? "open" : ""}`}>
-                  <button className="linkish small" onClick={() => setLegendOpen(!legendOpen)} aria-expanded={legendOpen}>
+                  <button className="linkish small" onClick={() => { legendTouched.current = true; setLegendOpen(!legendOpen); }} aria-expanded={legendOpen}>
                     {legendOpen ? "Hide key" : "Key"}
                   </button>
                   {legendOpen && colorBy === "feature" && (

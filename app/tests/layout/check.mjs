@@ -20,8 +20,10 @@ const { chromium } = require("playwright");
 const SIZES = [
   { name: "duo-outer", width: 373, height: 644 },
   { name: "iphone", width: 393, height: 852 },
+  { name: "iphone-land", width: 852, height: 393 },
   { name: "duo-inner", width: 669, height: 951 },
   { name: "ipad-mini", width: 744, height: 1133 },
+  { name: "ipad-land", width: 1180, height: 820 },
 ];
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
@@ -421,6 +423,34 @@ try {
     }
     await page.close();
   }
+  // Rotate-and-compare: portrait -> landscape -> portrait on Home must leave no overflow and match original width.
+  const rotPage = await browser.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
+  rotPage.on("pageerror", (e) => problems.push(`rotate: page error: ${e.message}`));
+  await rotPage.goto(url);
+  await rotPage.waitForSelector(".main", { timeout: 20000 });
+  await rotPage.waitForTimeout(500);
+  await open(rotPage, "Home");
+  await rotPage.waitForTimeout(300);
+  const before = await rotPage.evaluate(() => ({
+    vw: window.innerWidth,
+    sw: document.scrollingElement.scrollWidth,
+    mainW: document.querySelector(".main")?.clientWidth ?? 0,
+  }));
+  await rotPage.setViewportSize({ width: 852, height: 393 });
+  await rotPage.waitForTimeout(400);
+  for (const o of await overflow(rotPage)) problems.push(`rotate/landscape: ${o}`);
+  await rotPage.setViewportSize({ width: 393, height: 852 });
+  await rotPage.waitForTimeout(400);
+  for (const o of await overflow(rotPage)) problems.push(`rotate/portrait-back: ${o}`);
+  const after = await rotPage.evaluate(() => ({
+    vw: window.innerWidth,
+    sw: document.scrollingElement.scrollWidth,
+    mainW: document.querySelector(".main")?.clientWidth ?? 0,
+  }));
+  if (after.vw !== before.vw || Math.abs(after.mainW - before.mainW) > 1 || after.sw > after.vw + 1) {
+    problems.push(`rotate: width changed after round-trip (${JSON.stringify(before)} -> ${JSON.stringify(after)})`);
+  }
+  await rotPage.close();
 } finally {
   await browser.close();
   await server.close();
