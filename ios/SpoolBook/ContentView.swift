@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var showAddresses = false
     @State private var showConnectionPanel = false
     @State private var showAddServer = false
+    @State private var showDemo = false
     @State private var pageLoaded = false
 
     // Connection screen state
@@ -65,6 +66,7 @@ struct ContentView: View {
                     onRetry: { triggerRetry(resetBackoff: true) },
                     onOpenAddresses: { showAddresses = true },
                     onSwitchServer: servers.count >= 2 ? { showConnectionPanel = true } : nil,
+                    onTryDemo: DemoAssets.isAvailable() ? { showDemo = true } : nil,
                     onResetConfirmed: {
                         // Cancel any running probe first so a late TLS callback
                         // cannot write into cleared state.
@@ -86,7 +88,7 @@ struct ContentView: View {
                         syncServersFromStore()
                     }
                 )
-                .task(id: "\(activeServerId)|\(hubOrigin)|\(probeGeneration)") {
+                .task(id: "\(activeServerId)|\(hubOrigin)|\(probeGeneration)|\(showDemo)") {
                     await runProbeCycle()
                 }
             } else if let start {
@@ -103,12 +105,12 @@ struct ContentView: View {
                                 .transition(.move(edge: .top))
                         }
                         ReconnectingBar(
-                            visible: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold
+                            visible: !showDemo && (bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold)
                         )
                         // The pairing page and pages from an older Hub leave no room for the connection
                         // button. With several servers saved, give it a row of its own, so there's
                         // always a way to another server.
-                        if ownRow == "\(capturedId)|\(start.absoluteString)", servers.count >= 2 {
+                        if !showDemo, ownRow == "\(capturedId)|\(start.absoluteString)", servers.count >= 2 {
                             ConnectionButton(state: connectionButtonState) {
                                 servers = ServerStore.servers()
                                 showConnectionPanel = true
@@ -158,7 +160,7 @@ struct ContentView: View {
                                 }
                             )
                             .id("\(capturedId)|\(start.absoluteString)")
-                            if let room = bridge.buttonRoom {
+                            if !showDemo, let room = bridge.buttonRoom {
                                 ConnectionButton(state: connectionButtonState, compact: true) {
                                     servers = ServerStore.servers()
                                     showConnectionPanel = true
@@ -179,13 +181,13 @@ struct ContentView: View {
                         }
                     }
                     .animation(.easeOut(duration: 0.2), value: bridge.panel)
-                    .animation(.easeOut(duration: 0.2), value: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold)
+                    .animation(.easeOut(duration: 0.2), value: !showDemo && (bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold))
                 }
-                .task(id: "\(capturedId)|\(start.absoluteString)|\(phase == .active)|\(pingTriggerTick)") {
+                .task(id: "\(capturedId)|\(start.absoluteString)|\(phase == .active)|\(pingTriggerTick)|\(showDemo)") {
                     await runForegroundPingLoop(serverId: capturedId, pinnedCA: capturedPin, activeURL: start)
                 }
             } else {
-                PairView { parsed in
+                PairView(onTryDemo: DemoAssets.isAvailable() ? { showDemo = true } : nil) { parsed in
                     let origin = HubAddresses.origin(of: parsed.url)
                     let rec = ServerStore.beginNewServer(origin: origin, alt: parsed.alt)
                     HubTrust.beginPairing(expectedCAPrefix: parsed.caPrefix, serverId: rec.id)
@@ -204,13 +206,17 @@ struct ContentView: View {
                 }
             }
         }
-        if !hubOrigin.isEmpty && start == nil {
+        if !showDemo && !hubOrigin.isEmpty && start == nil {
             ConnectionButton(state: connectionButtonState) {
                 servers = ServerStore.servers()
                 showConnectionPanel = true
             }
             .padding(.top, 8)
             .padding(.trailing, 12)
+        }
+        if showDemo {
+            DemoWebView(onLeave: { showDemo = false })
+                .zIndex(100)
         }
         }
         .fullScreenCover(item: $bridge.oneShot) { req in
@@ -294,6 +300,7 @@ struct ContentView: View {
                     if let idToForget { bridge.forgetServer(id: idToForget) } else { bridge.forget() }
                     syncServersFromStore()
                 },
+                onTryDemo: DemoAssets.isAvailable() ? { showDemo = true } : nil,
                 onDismiss: { showConnectionPanel = false }
             )
             .environmentObject(bridge)
@@ -336,7 +343,7 @@ struct ContentView: View {
         }
         .onChange(of: phase) { _, now in
             // Back from the background: the old connections may be dead (new network, VPN).
-            if now == .active {
+            if now == .active, !showDemo {
                 if start != nil {
                     bridge.emit("spoolbook-network", ["reason": "foreground"])
                     pingTriggerTick += 1
@@ -346,7 +353,7 @@ struct ContentView: View {
             }
         }
         .onChange(of: bridge.networkChangeTick) { _, tick in
-            if tick > 0 {
+            if tick > 0, !showDemo {
                 if !hubOrigin.isEmpty, start == nil {
                     triggerRetry(resetBackoff: true)
                 } else if start != nil, phase == .active {
@@ -443,7 +450,7 @@ struct ContentView: View {
     /// Shows ReconnectingBar after 2 consecutive misses (or offline), hides on first answer,
     /// and pauses completely when backgrounded.
     private func runForegroundPingLoop(serverId: String, pinnedCA: String?, activeURL: URL) async {
-        guard phase == .active else { return }
+        guard phase == .active, !showDemo else { return }
 
         var immediate = pingTriggerTick > 0
         let intervalNs = UInt64(ConnectionModel.foregroundPingIntervalSeconds * 1_000_000_000)
@@ -469,7 +476,7 @@ struct ContentView: View {
     /// Probes every address the Hub is known by (700 ms head start for the first, then
     /// the rest in parallel), updating the connection screen live. Never opens a blank web view.
     private func runProbeCycle() async {
-        guard !hubOrigin.isEmpty, start == nil else { return }
+        guard !showDemo, !hubOrigin.isEmpty, start == nil else { return }
         let capturedId = activeServerId.isEmpty ? (ServerStore.activeServerId ?? "") : activeServerId
         guard let capturedRec = ServerStore.server(id: capturedId) ?? ServerStore.activeServer() else { return }
         let myGen = probeGuard.beginNext()
@@ -596,6 +603,7 @@ struct ContentView: View {
 /// First run: scan the pairing QR the computer shows.
 struct PairView: View {
     @EnvironmentObject var bridge: Bridge
+    var onTryDemo: (() -> Void)? = nil
     var onLink: (HubAddresses.ParsedPairLink) -> Void
     @State private var typed = ""
     @State private var error: String?
@@ -626,6 +634,20 @@ struct PairView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
+                if let onTryDemo {
+                    VStack(spacing: 4) {
+                        Button(action: onTryDemo) {
+                            Label("Try the demo", systemImage: "play.circle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        Text("See SpoolBook with sample spools and a pretend printer. No server needed.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
                 if let error { Text(error).foregroundStyle(.red) }
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Or paste the pairing link").font(.footnote).foregroundStyle(.secondary)

@@ -29,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,6 +79,7 @@ fun ContentView(bridge: Bridge) {
     var showAddresses by remember { mutableStateOf(false) }
     var showConnectionPanel by remember { mutableStateOf(false) }
     var showAddServer by remember { mutableStateOf(false) }
+    var showDemo by remember { mutableStateOf(false) }
     var pageLoaded by remember { mutableStateOf(false) }
 
     // Connection screen state
@@ -100,6 +102,7 @@ fun ContentView(bridge: Bridge) {
     val probeGuard = remember { ProbeUpdateGuard() }
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
+    val demoAvailable = remember(context) { DemoAssets.isAvailable(context) }
 
     BackHandler(enabled = bridge.inFullScreen) {
         bridge.exitFullScreen()
@@ -197,11 +200,13 @@ fun ContentView(bridge: Bridge) {
             when (event) {
                 Lifecycle.Event.ON_RESUME -> {
                     isForeground = true
-                    if (startUrl != null) {
-                        bridge.emit("spoolbook-network", JSONObject().put("reason", "foreground"))
-                        pingTriggerTick++
-                    } else if (hubOrigin.isNotEmpty() && !isFinding) {
-                        triggerRetry(resetBackoff = true)
+                    if (!showDemo) {
+                        if (startUrl != null) {
+                            bridge.emit("spoolbook-network", JSONObject().put("reason", "foreground"))
+                            pingTriggerTick++
+                        } else if (hubOrigin.isNotEmpty() && !isFinding) {
+                            triggerRetry(resetBackoff = true)
+                        }
                     }
                 }
                 Lifecycle.Event.ON_PAUSE -> {
@@ -219,9 +224,9 @@ fun ContentView(bridge: Bridge) {
 
     // Retry automatically when the network changes while the connection screen is open,
     // or ping immediately if a page is already open.
-    LaunchedEffect(bridge.networkChangeTick) {
-        if (bridge.networkChangeTick > 0) {
-            if (hubOrigin.isNotEmpty() && startUrl == null) {
+    LaunchedEffect(bridge.networkChangeTick, showDemo) {
+        if (bridge.networkChangeTick > 0 && !showDemo) {
+            if (!showDemo && hubOrigin.isNotEmpty() && startUrl == null) {
                 triggerRetry(resetBackoff = true)
             } else if (startUrl != null && isForeground) {
                 pingTriggerTick++
@@ -240,11 +245,11 @@ fun ContentView(bridge: Bridge) {
     // Quiet foreground reachability check every 15s while a Hub page is open.
     // Shows ReconnectingBar after 2 consecutive misses (or when offline), hides on first answer,
     // and pauses completely when backgrounded.
-    LaunchedEffect(activeServerId, startUrl, isForeground, pingTriggerTick) {
+    LaunchedEffect(activeServerId, startUrl, isForeground, pingTriggerTick, showDemo) {
         val activeUrl = startUrl ?: return@LaunchedEffect
         val capturedId = activeServerId
         val capturedPin = ServerStore.server(capturedId)?.pinnedCA
-        if (!isForeground) return@LaunchedEffect
+        if (!isForeground || showDemo) return@LaunchedEffect
 
         var immediate = pingTriggerTick > 0
         while (isActive) {
@@ -267,8 +272,8 @@ fun ContentView(bridge: Bridge) {
     }
 
     // Probe all known Hub addresses in parallel whenever paired and startUrl is null.
-    LaunchedEffect(activeServerId, hubOrigin, startUrl, probeGeneration) {
-        if (hubOrigin.isEmpty() || startUrl != null) return@LaunchedEffect
+    LaunchedEffect(activeServerId, hubOrigin, startUrl, probeGeneration, showDemo) {
+        if (showDemo || hubOrigin.isEmpty() || startUrl != null) return@LaunchedEffect
         val capturedId = activeServerId.ifEmpty { ServerStore.activeServerId.orEmpty() }
         val capturedRec = ServerStore.server(capturedId) ?: ServerStore.activeServer() ?: return@LaunchedEffect
         val myGen = probeGuard.beginNext()
@@ -414,6 +419,7 @@ fun ContentView(bridge: Bridge) {
                         onRetry = { triggerRetry(resetBackoff = true) },
                         onOpenAddresses = { showAddresses = true },
                         onSwitchServer = if (servers.size >= 2) ({ showConnectionPanel = true }) else null,
+                        onTryDemo = if (demoAvailable) ({ showDemo = true }) else null,
                         onResetConfirmed = {
                             // Cancel any running probe first so a late TLS callback
                             // cannot write into cleared state.
@@ -455,7 +461,7 @@ fun ContentView(bridge: Bridge) {
                             }
                         }
                         ReconnectingBar(
-                            visible = bridge.isOffline || reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD,
+                            visible = !showDemo && (bridge.isOffline || reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD),
                         )
                         // The pairing page and pages from an older Hub leave no room for the connection
                         // button. With several servers saved, give it a row of its own, so there's
@@ -471,7 +477,7 @@ fun ContentView(bridge: Bridge) {
                                 ownRow = true
                             }
                         }
-                        if (ownRow && servers.size >= 2) {
+                        if (!showDemo && ownRow && servers.size >= 2) {
                             Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
                                 ConnectionButton(
                                     state = pillState,
@@ -526,21 +532,23 @@ fun ContentView(bridge: Bridge) {
                                 },
                                 modifier = Modifier.fillMaxSize(),
                             )
-                            bridge.buttonRoom?.let { room ->
-                                ConnectionButton(
-                                    state = pillState,
-                                    compact = true,
-                                    onClick = {
-                                        servers = ServerStore.servers()
-                                        showConnectionPanel = true
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.TopEnd)
-                                        .padding(
-                                            top = (room.top - maxOf(0f, (44f - room.height) / 2f)).coerceAtLeast(0f).dp,
-                                            end = room.right.coerceAtLeast(0f).dp,
-                                        ),
-                                )
+                            if (!showDemo) {
+                                bridge.buttonRoom?.let { room ->
+                                    ConnectionButton(
+                                        state = pillState,
+                                        compact = true,
+                                        onClick = {
+                                            servers = ServerStore.servers()
+                                            showConnectionPanel = true
+                                        },
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .padding(
+                                                top = (room.top - maxOf(0f, (44f - room.height) / 2f)).coerceAtLeast(0f).dp,
+                                                end = room.right.coerceAtLeast(0f).dp,
+                                            ),
+                                    )
+                                }
                             }
                         }
                     }
@@ -548,6 +556,7 @@ fun ContentView(bridge: Bridge) {
                 else -> {
                     PairView(
                         bridge = bridge,
+                        onTryDemo = if (demoAvailable) ({ showDemo = true }) else null,
                         onLink = { parsed ->
                             val origin = HubAddresses.origin(parsed.url)
                             val rec = ServerStore.beginNewServer(origin, parsed.alt)
@@ -644,6 +653,7 @@ fun ContentView(bridge: Bridge) {
                         if (idToForget != null) bridge.forgetServer(idToForget) else bridge.forget()
                         syncServersFromStore()
                     },
+                    onTryDemo = if (demoAvailable) ({ showDemo = true }) else null,
                     onDismiss = { showConnectionPanel = false },
                 )
             }
@@ -735,6 +745,15 @@ fun ContentView(bridge: Bridge) {
                     },
                 )
             }
+
+            if (showDemo) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    DemoWebView(onLeave = { showDemo = false })
+                }
+            }
         }
     }
 }
@@ -742,6 +761,7 @@ fun ContentView(bridge: Bridge) {
 @Composable
 private fun PairView(
     bridge: Bridge,
+    onTryDemo: (() -> Unit)? = null,
     onLink: (HubAddresses.ParsedPairLink) -> Unit,
 ) {
     var typed by remember { mutableStateOf("") }
@@ -797,6 +817,27 @@ private fun PairView(
                 Icon(Icons.Default.QrCodeScanner, contentDescription = null)
                 Spacer(modifier = Modifier.size(8.dp))
                 Text("Scan the pairing code")
+            }
+
+            if (onTryDemo != null) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = onTryDemo,
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                    ) {
+                        Text("Try the demo")
+                    }
+                    Text(
+                        text = "See SpoolBook with sample spools and a pretend printer. No server needed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
             error?.let { msg ->

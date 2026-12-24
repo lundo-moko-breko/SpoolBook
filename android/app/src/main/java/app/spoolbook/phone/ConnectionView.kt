@@ -87,6 +87,7 @@ fun ConnectionView(
     onRetry: () -> Unit,
     onOpenAddresses: () -> Unit,
     onSwitchServer: (() -> Unit)? = null,
+    onTryDemo: (() -> Unit)? = null,
     onResetConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -287,6 +288,23 @@ fun ConnectionView(
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("Help")
                         }
+                    }
+
+                    if (onTryDemo != null) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        OutlinedButton(
+                            onClick = onTryDemo,
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                        ) {
+                            Text("Try the demo")
+                        }
+                        Text(
+                            text = "See SpoolBook with sample spools and a pretend printer. No server needed.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
 
                     if (detailsText.isNotBlank()) {
