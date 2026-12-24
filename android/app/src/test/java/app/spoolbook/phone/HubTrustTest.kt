@@ -142,6 +142,89 @@ class HubTrustTest {
             serverThread.join(3000)
         }
     }
+
+    @Test
+    fun probeAllReturnsFastWinnerAndCancelsHangingServerUnderOneSecond() {
+        val caA = TestPki.createCa("Fast Hub CA")
+        val leafA = TestPki.createLeaf("127.0.0.1", caA)
+        HubTrust.beginPairing()
+        assertEquals(HubTrust.Verdict.TRUSTED, HubTrust.check(arrayOf(leafA.cert, caA.cert), "127.0.0.1"))
+
+        val ks = KeyStore.getInstance(KeyStore.getDefaultType()).apply {
+            load(null, null)
+            setKeyEntry("server", leafA.keyPair.private, charArrayOf(), arrayOf(leafA.cert, caA.cert))
+        }
+        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply {
+            init(ks, charArrayOf())
+        }
+        val serverCtx = SSLContext.getInstance("TLS").apply {
+            init(kmf.keyManagers, null, null)
+        }
+
+        val fastServer = serverCtx.serverSocketFactory.createServerSocket(
+            0,
+            5,
+            InetAddress.getByName("127.0.0.1"),
+        ) as SSLServerSocket
+        val fastThread = Thread {
+            try {
+                (fastServer.accept() as SSLSocket).use { sock ->
+                    sock.soTimeout = 3000
+                    sock.startHandshake()
+                    val buf = ByteArray(1024)
+                    sock.inputStream.read(buf)
+                    val body = """{"name":"Test Hub","id":"hub-1","paired":true,"urls":[]}"""
+                    val resp = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n$body"
+                    sock.outputStream.write(resp.toByteArray())
+                    sock.outputStream.flush()
+                }
+            } catch (_: Exception) {
+            }
+        }
+        fastThread.start()
+
+        val hangServer = java.net.ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        val hangThread = Thread {
+            try {
+                hangServer.accept().use {
+                    Thread.sleep(10_000)
+                }
+            } catch (_: Exception) {
+            }
+        }
+        hangThread.start()
+
+        try {
+            val fastBase = "${https}127.0.0.1:${fastServer.localPort}"
+            val hangBase = "${https}127.0.0.1:${hangServer.localPort}"
+
+            val startNs = System.nanoTime()
+            val summary = kotlinx.coroutines.runBlocking {
+                HubProbe.probeAll(
+                    bases = listOf(hangBase, fastBase),
+                    token = "test-tok",
+                    isPairing = false,
+                    isOffline = false,
+                    timeoutSeconds = 4,
+                    callbackDispatcher = kotlinx.coroutines.Dispatchers.Unconfined,
+                    onUpdate = {},
+                )
+            }
+            val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
+
+            assertEquals(fastBase, summary.winner)
+            assertTrue(
+                "Expected probeAll to cancel hanging server and finish in < 1000ms, took ${elapsedMs}ms",
+                elapsedMs < 1000L,
+            )
+        } finally {
+            fastServer.close()
+            hangServer.close()
+            hangThread.interrupt()
+            fastThread.join(1000)
+            hangThread.join(1000)
+        }
+    }
 }
 
 /** Minimal zero-dependency ASN.1 DER X.509 v3 certificate builder for JVM unit tests. */

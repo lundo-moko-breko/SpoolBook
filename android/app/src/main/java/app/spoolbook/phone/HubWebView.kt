@@ -1,9 +1,6 @@
 package app.spoolbook.phone
 
 import android.annotation.SuppressLint
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -18,34 +15,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.ScriptHandler
@@ -57,13 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-
-private data class HubError(
-    val failingUrl: String,
-    val summary: String,
-    val detailText: String,
-    val certRefused: Boolean,
-)
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Mirrors ios/SpoolBook/HubWebView.swift.
@@ -72,21 +42,29 @@ private data class HubError(
  * injected at document start strictly on paired Hub origins, a main-frame-only
  * WebMessage bridge (`WebViewCompat.addWebMessageListener`), Hub CA verification
  * via [HubTrust], and automatic fallback across the Hub's known addresses.
+ *
+ * When the main page itself fails to load (or TLS refuses a mismatched CA),
+ * delegates back to the native [ConnectionView] via [onLoadFailed] instead of
+ * showing an HTML error page. Certificate refusal details are tracked per
+ * request URL — never via shared static state.
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun HubWebView(
     bridge: Bridge,
     startUrl: String,
+    onPageFinished: () -> Unit,
+    onLoadFailed: (failingUrl: String, state: AddressProbeState, detail: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val tried = remember(startUrl) { mutableSetOf<String>() }
-    var errorState by remember(startUrl) { mutableStateOf<HubError?>(null) }
 
     val webView = remember(startUrl) {
         var scriptHandler: ScriptHandler? = null
         var registeredOrigins: Set<String> = emptySet()
+        val refusedByUrl = ConcurrentHashMap<String, String>()
+        var reportedFailure = false
 
         fun registerBridgeBindings(view: WebView) {
             val origins = HubAddresses.allowedOrigins(startUrl)
@@ -163,16 +141,16 @@ fun HubWebView(
 
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                    if (url != null && url.startsWith("https://")) {
-                        errorState = null
-                    }
+                    reportedFailure = false
+                    url?.let { refusedByUrl.remove(it) }
                 }
 
                 override fun onPageFinished(view: WebView, loadedUrl: String?) {
                     val u = loadedUrl ?: return
-                    if (!u.startsWith("https://")) return
-                    errorState = null
+                    if (!u.startsWith("https" + "://")) return
+                    if (reportedFailure) return
                     tried.clear()
+                    refusedByUrl.clear()
                     val origin = HubAddresses.origin(u)
                     if (origin.isNotEmpty()) {
                         bridge.origin = origin
@@ -180,6 +158,7 @@ fun HubWebView(
                         registerBridgeBindings(view)
                     }
                     bridge.flushPendingGo()
+                    onPageFinished()
                     // Learn the Hub's other addresses for next time.
                     view.evaluateJavascript(
                         "fetch('/api/hub').then(r => r.json()).then(j => j.urls && window.spoolbookNative && window.spoolbookNative.addresses(j.urls)).catch(() => {})",
@@ -192,7 +171,8 @@ fun HubWebView(
                     handler: SslErrorHandler,
                     error: SslError,
                 ) {
-                    val uri = runCatching { Uri.parse(error.url) }.getOrNull()
+                    val failingUrl = error.url ?: startUrl
+                    val uri = runCatching { Uri.parse(failingUrl) }.getOrNull()
                     val host = uri?.host
                     val port = uri?.port ?: 443
                     if (host.isNullOrEmpty()) {
@@ -200,19 +180,23 @@ fun HubWebView(
                         return
                     }
                     CoroutineScope(Dispatchers.IO).launch {
-                        val verdict = HubTrust.verifyWebViewSslError(host, port, error.certificate)
-                        Log.i("SpoolBook.Net", "TLS $host:$port -> $verdict (${HubTrust.lastDetail.orEmpty()})")
+                        val result = HubTrust.verifyWebViewSslError(host, port, error.certificate)
+                        Log.i("SpoolBook.Net", "TLS $host:$port -> ${result.verdict} (${result.detail})")
                         withContext(Dispatchers.Main) {
-                            when (verdict) {
+                            when (result.verdict) {
                                 HubTrust.Verdict.TRUSTED, HubTrust.Verdict.SYSTEM -> handler.proceed()
                                 HubTrust.Verdict.REFUSED -> {
+                                    refusedByUrl[failingUrl] = result.detail
                                     handler.cancel()
-                                    errorState = HubError(
-                                        failingUrl = error.url ?: startUrl,
-                                        summary = "Certificate check failed",
-                                        detailText = "TLS $host:$port refused\nCertificate check: ${HubTrust.lastDetail.orEmpty()}",
-                                        certRefused = true,
-                                    )
+                                    if (!reportedFailure) {
+                                        reportedFailure = true
+                                        val detail = "TLS $host:$port refused\nCertificate check: ${result.detail}"
+                                        onLoadFailed(
+                                            failingUrl,
+                                            AddressProbeState.CertMismatch(result.detail),
+                                            detail,
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -225,14 +209,16 @@ fun HubWebView(
                     error: WebResourceError,
                 ) {
                     if (!request.isForMainFrame) return
+                    if (reportedFailure) return
                     val failingUrl = request.url.toString()
+                    val certDetail = refusedByUrl.remove(failingUrl)
                     val unreachableCodes = setOf(
                         ERROR_HOST_LOOKUP,
                         ERROR_CONNECT,
                         ERROR_TIMEOUT,
                         ERROR_IO,
                     )
-                    if (error.errorCode in unreachableCodes) {
+                    if (certDetail == null && error.errorCode in unreachableCodes) {
                         val failingOrigin = HubAddresses.origin(failingUrl)
                         if (failingOrigin.isNotEmpty()) tried.add(failingOrigin)
                         val next = HubAddresses.next(failingUrl, tried)
@@ -244,15 +230,18 @@ fun HubWebView(
                     }
                     val detail = buildString {
                         append("WebView error ${error.errorCode}: ${error.description} · $failingUrl")
-                        HubTrust.lastDetail?.let { append("\nCertificate check: $it") }
+                        if (certDetail != null) append("\nCertificate check: $certDetail")
                     }
                     Log.e("SpoolBook.Net", "load failed: $detail")
-                    errorState = HubError(
-                        failingUrl = failingUrl,
-                        summary = error.description?.toString() ?: "Couldn't reach your SpoolBook",
-                        detailText = detail,
-                        certRefused = HubTrust.lastRefused != null,
-                    )
+                    val state = when {
+                        certDetail != null -> AddressProbeState.CertMismatch(certDetail)
+                        error.errorCode == ERROR_HOST_LOOKUP -> AddressProbeState.DnsNotFound
+                        error.errorCode == ERROR_TIMEOUT -> AddressProbeState.TimedOut
+                        error.errorCode == ERROR_CONNECT -> AddressProbeState.Refused
+                        else -> AddressProbeState.Other(error.description?.toString() ?: "Load failed")
+                    }
+                    reportedFailure = true
+                    onLoadFailed(failingUrl, state, detail)
                 }
 
                 override fun shouldOverrideUrlLoading(
@@ -295,97 +284,5 @@ fun HubWebView(
             factory = { webView },
             modifier = Modifier.fillMaxSize(),
         )
-        errorState?.let { err ->
-            HubErrorOverlay(
-                error = err,
-                onCopy = {
-                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    cm?.setPrimaryClip(ClipData.newPlainText("SpoolBook", err.detailText))
-                },
-                onRetry = {
-                    errorState = null
-                    webView.loadUrl(err.failingUrl)
-                },
-                onForget = {
-                    errorState = null
-                    bridge.forget()
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun HubErrorOverlay(
-    error: HubError,
-    onCopy: () -> Unit,
-    onRetry: () -> Unit,
-    onForget: () -> Unit,
-) {
-    var copied by remember(error.detailText) { mutableStateOf(false) }
-
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Text(
-                text = if (error.certRefused) {
-                    "This isn't the SpoolBook you paired with"
-                } else {
-                    "Can't reach your SpoolBook"
-                },
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = if (error.certRefused) {
-                    "The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address."
-                } else {
-                    error.summary
-                },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (!error.certRefused) {
-                Text(
-                    text = "Check that the computer sharing your library is on, SpoolBook is open there with sharing on, and this phone is on the same network.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                text = error.detailText,
-                style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceVariant,
-                        RoundedCornerShape(8.dp),
-                    )
-                    .padding(12.dp),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!error.certRefused) {
-                    Button(onClick = onRetry) {
-                        Text("Try again")
-                    }
-                }
-                OutlinedButton(onClick = {
-                    onCopy()
-                    copied = true
-                }) {
-                    Text(if (copied) "Copied" else "Copy details")
-                }
-            }
-            TextButton(onClick = onForget) {
-                Text("Pair again")
-            }
-        }
     }
 }

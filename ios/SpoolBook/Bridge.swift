@@ -53,6 +53,10 @@ final class Bridge: ObservableObject {
     let localNetwork = LocalNetwork()
     /// The address the page last loaded from, saved by ContentView.
     @Published var origin: String?
+    /// True while NWPathMonitor reports no usable network path.
+    @Published var isOffline = false
+    /// Incremented whenever the active network path changes.
+    @Published var networkChangeTick = 0
     /// Deep link queued until the Hub page finishes loading.
     private var pendingGo: (page: String, focus: String)?
     private var pageReady = false
@@ -135,12 +139,15 @@ final class Bridge: ObservableObject {
 
     func watchNetwork() {
         path.pathUpdateHandler = { [weak self] p in
+            let offline = p.status != .satisfied
             let sig = "\(p.status)|" + p.availableInterfaces.map { "\($0.type)\($0.name)" }.joined(separator: ",")
             DispatchQueue.main.async {
                 guard let self else { return }
+                self.isOffline = offline
                 defer { self.lastPath = sig }
                 guard let was = self.lastPath, was != sig else { return }
                 netLog.notice("network changed: \(sig, privacy: .public)")
+                self.networkChangeTick += 1
                 self.emit("spoolbook-network", ["reason": "network"])
             }
         }

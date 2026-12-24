@@ -3,20 +3,55 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var bridge: Bridge
     @Environment(\.scenePhase) private var phase
-    @AppStorage("hubOrigin") private var hubOrigin = ""
+    @State private var hubOrigin: String = HubAddresses.hubOrigin
     /// The pairing link just scanned (it carries the one-time code); used once.
     @State private var pairLink: URL?
-    /// Where the page opens, once the quickest of the Hub's addresses has answered.
+    /// Where the page opens, once one of the Hub's addresses has answered.
     @State private var start: URL?
+
+    // Connection screen state
+    @State private var isFinding = false
+    @State private var showActions = false
+    @State private var hasCompletedInitialSearch = false
+    @State private var probeResults: [AddressProbeResult] = []
+    @State private var failureReason: ConnectionReason?
+    @State private var detailsText = ""
+    @State private var probeGeneration = 0
+    @State private var retryAttempt = 0
+    @State private var nextRetryInSeconds: Int?
+    @State private var initialDelaySeconds = 0
+
+    // Foreground reachability check state for the ReconnectingBar
+    @State private var reconnectingMisses = 0
+    @State private var pingTriggerTick = 0
+
+    @State private var probeGuard = ProbeUpdateGuard()
 
     var body: some View {
         Group {
             if !hubOrigin.isEmpty, start == nil {
-                VStack(spacing: 12) {
-                    ProgressView()
-                    Text("Finding your SpoolBook…").foregroundStyle(.secondary)
+                ConnectionView(
+                    isFinding: isFinding,
+                    showActions: showActions,
+                    results: probeResults,
+                    reason: failureReason,
+                    detailsText: detailsText,
+                    nextRetryInSeconds: nextRetryInSeconds,
+                    onRetry: { triggerRetry(resetBackoff: true) },
+                    onResetConfirmed: {
+                        // Cancel any running probe first so a late TLS callback
+                        // cannot write into cleared state.
+                        probeGuard.cancelActive()
+                        hubOrigin = ""
+                        start = nil
+                        pairLink = nil
+                        resetConnectionUi()
+                        bridge.forget()
+                    }
+                )
+                .task(id: "\(hubOrigin)|\(probeGeneration)") {
+                    await runProbeCycle()
                 }
-                .task(id: hubOrigin) { await pickAddress() }
             } else if let start {
                 GeometryReader { geo in
                     VStack(spacing: 0) {
@@ -25,9 +60,43 @@ struct ContentView: View {
                                 .frame(height: geo.size.height * (mode == .label ? 0.5 : 0.42))
                                 .transition(.move(edge: .top))
                         }
-                        HubWebView(start: start)
+                        ReconnectingBar(
+                            visible: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold
+                        )
+                        HubWebView(
+                            start: start,
+                            onPageFinished: {
+                                retryAttempt = 0
+                                reconnectingMisses = 0
+                                hasCompletedInitialSearch = false
+                            },
+                            onLoadFailed: { failingUrl, state, detail in
+                                let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? hubOrigin
+                                let res = [AddressProbeResult(address: failingOrigin, state: state, detail: detail)]
+                                let reason = ConnectionModel.classify(
+                                    results: res,
+                                    isOffline: bridge.isOffline,
+                                    localNetworkDenied: bridge.localNetwork.denied
+                                )
+                                probeResults = res
+                                failureReason = reason
+                                detailsText = detail
+                                isFinding = false
+                                hasCompletedInitialSearch = true
+                                showActions = true
+                                reconnectingMisses = 0
+                                let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
+                                retryAttempt += 1
+                                self.start = nil
+                                triggerRetry(resetBackoff: false, delaySeconds: waitSec)
+                            }
+                        )
                     }
                     .animation(.easeOut(duration: 0.2), value: bridge.panel)
+                    .animation(.easeOut(duration: 0.2), value: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold)
+                }
+                .task(id: "\(start.absoluteString)|\(phase == .active)|\(pingTriggerTick)") {
+                    await runForegroundPingLoop(activeURL: start)
                 }
             } else {
                 PairView { link in
@@ -35,9 +104,13 @@ struct ContentView: View {
                     let fragment = link.fragment ?? ""
                     let alt = fragment.components(separatedBy: "&").first { $0.hasPrefix("alt=") }.map { String($0.dropFirst(4)).components(separatedBy: ",") } ?? []
                     let origin = HubAddresses.origin(of: link)
-                    HubAddresses.add([origin] + alt, first: true)
+                    ServerStore.beginNewServer(origin: origin, alt: alt)
+                    HubTrust.beginPairing()
                     pairLink = link
                     hubOrigin = origin
+                    start = nil
+                    resetConnectionUi()
+                    triggerRetry(resetBackoff: true)
                 }
             }
         }
@@ -47,37 +120,209 @@ struct ContentView: View {
         .sheet(item: $bridge.site) { req in
             SiteSheet(request: req).environmentObject(bridge)
         }
-        .onAppear { bridge.localNetwork.check(); bridge.watchNetwork() }
+        .onAppear {
+            ServerStore.migrateIfNeeded()
+            if hubOrigin.isEmpty { hubOrigin = HubAddresses.hubOrigin }
+            bridge.localNetwork.check()
+            bridge.watchNetwork()
+        }
         .onChange(of: phase) { _, now in
             // Back from the background: the old connections may be dead (new network, VPN).
-            if now == .active { bridge.emit("spoolbook-network", ["reason": "foreground"]) }
+            if now == .active {
+                if start != nil {
+                    bridge.emit("spoolbook-network", ["reason": "foreground"])
+                    pingTriggerTick += 1
+                } else if !hubOrigin.isEmpty && !isFinding {
+                    triggerRetry(resetBackoff: true)
+                }
+            }
+        }
+        .onChange(of: bridge.networkChangeTick) { _, tick in
+            if tick > 0 {
+                if !hubOrigin.isEmpty, start == nil {
+                    triggerRetry(resetBackoff: true)
+                } else if start != nil, phase == .active {
+                    pingTriggerTick += 1
+                }
+            }
         }
         .onReceive(bridge.reconnect) { _ in
             // A new web view at whichever address answers now.
             bridge.panel = nil
+            reconnectingMisses = 0
             start = nil
+            resetConnectionUi()
+            triggerRetry(resetBackoff: true)
         }
         .onReceive(bridge.$origin.compactMap { $0 }) { o in
-            if o != hubOrigin { hubOrigin = o }
+            if o != hubOrigin {
+                hubOrigin = o
+                HubAddresses.hubOrigin = o
+            }
         }
         .onReceive(bridge.forgot) { _ in
+            probeGuard.cancelActive()
             pairLink = nil
             start = nil
             hubOrigin = ""
+            resetConnectionUi()
         }
     }
 
-    /// Asks every address the Hub is known by at once and opens the first that
-    /// answers. A home network IP always goes over Wi-Fi, so this works even
-    /// when the phone looks names up over cellular (Wi-Fi Assist) or can't use
-    /// .local names.
-    private func pickAddress() async {
+    private func resetConnectionUi() {
+        isFinding = false
+        showActions = false
+        hasCompletedInitialSearch = false
+        probeResults = []
+        failureReason = nil
+        detailsText = ""
+        retryAttempt = 0
+        nextRetryInSeconds = nil
+        initialDelaySeconds = 0
+        reconnectingMisses = 0
+    }
+
+    private func triggerRetry(resetBackoff: Bool, delaySeconds: Int = 0) {
+        if resetBackoff { retryAttempt = 0 }
+        initialDelaySeconds = delaySeconds
+        nextRetryInSeconds = nil
+        probeGeneration += 1
+    }
+
+    /// Quiet foreground reachability check every 15s while a Hub page is open.
+    /// Shows ReconnectingBar after 2 consecutive misses (or offline), hides on first answer,
+    /// and pauses completely when backgrounded.
+    private func runForegroundPingLoop(activeURL: URL) async {
+        guard phase == .active else { return }
+
+        var immediate = pingTriggerTick > 0
+        let intervalNs = UInt64(ConnectionModel.foregroundPingIntervalSeconds * 1_000_000_000)
+        while !Task.isCancelled {
+            if !immediate {
+                try? await Task.sleep(nanoseconds: intervalNs)
+            }
+            immediate = false
+            guard !Task.isCancelled else { return }
+            if bridge.isOffline {
+                reconnectingMisses = ConnectionModel.reconnectingMissThreshold
+            } else {
+                // The page may have moved to another of the Hub's addresses since it opened.
+                let ok = await HubProbe.ping(hubOrigin.isEmpty ? HubAddresses.origin(of: activeURL) : hubOrigin)
+                guard !Task.isCancelled else { return }
+                reconnectingMisses = ok ? 0 : (reconnectingMisses + 1)
+            }
+        }
+    }
+
+    /// Probes every address the Hub is known by side by side, updating the
+    /// connection screen live. Never opens a blank web view when none answers.
+    private func runProbeCycle() async {
+        guard !hubOrigin.isEmpty, start == nil else { return }
+        let myGen = probeGuard.beginNext()
+
+        let waitBeforeProbe = initialDelaySeconds
+        initialDelaySeconds = 0
+        if waitBeforeProbe > 0 {
+            isFinding = false
+            for remaining in stride(from: waitBeforeProbe, through: 1, by: -1) {
+                guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+                nextRetryInSeconds = remaining
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+            nextRetryInSeconds = nil
+        }
+
+        guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+
         let candidates = [hubOrigin] + HubAddresses.all.filter { $0 != hubOrigin }
-        let winner = await HubProbe.fastest(candidates) ?? hubOrigin
-        let base = URL(string: winner) ?? URL(string: hubOrigin)!
-        start = pairLink.map { HubAddresses.rebase($0, onto: base) } ?? base
-        pairLink = nil
-        if winner != hubOrigin { hubOrigin = winner }
+        isFinding = true
+        nextRetryInSeconds = nil
+        // Only the very first search hides actions for up to 4s. Later retries keep
+        // the reason, message, buttons, and open details in place.
+        if !hasCompletedInitialSearch {
+            showActions = false
+            failureReason = nil
+        }
+        probeResults = candidates.map { AddressProbeResult(address: $0, state: .trying) }
+
+        let revealTask: Task<Void, Never>? = if !hasCompletedInitialSearch {
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(ConnectionModel.actionsRevealDelaySeconds * 1_000_000_000))
+                await MainActor.run {
+                    if probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) {
+                        showActions = true
+                    }
+                }
+            }
+        } else {
+            nil
+        }
+
+        let offlineNow = bridge.isOffline
+        let localDenied = bridge.localNetwork.denied
+        let isPairing = pairLink != nil
+
+        let summary = await HubProbe.probeAll(
+            candidates,
+            token: TokenStore.read(),
+            isPairing: isPairing,
+            isOffline: offlineNow,
+            localNetworkDenied: localDenied,
+            timeout: 4
+        ) { updated in
+            guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+            if let idx = probeResults.firstIndex(where: { $0.address == updated.address }) {
+                probeResults[idx] = updated
+            }
+        }
+        revealTask?.cancel()
+        guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+
+        if let winner = summary.winner {
+            if let info = summary.winnerInfo {
+                ServerStore.setActiveNameIfBlank(info.name)
+                if !info.urls.isEmpty { HubAddresses.add(info.urls) }
+            }
+            let base = URL(string: winner) ?? URL(string: hubOrigin)!
+            let resolved = pairLink.map { HubAddresses.rebase($0, onto: base) } ?? base
+            pairLink = nil
+            if winner != hubOrigin {
+                hubOrigin = winner
+                HubAddresses.hubOrigin = winner
+            }
+            isFinding = false
+            // Do NOT reset retryAttempt here; only reset once the page finishes loading.
+            start = resolved
+        } else {
+            let reason = ConnectionModel.classify(
+                results: summary.results,
+                isOffline: offlineNow,
+                localNetworkDenied: localDenied
+            )
+            probeResults = summary.results
+            failureReason = reason
+            detailsText = ConnectionModel.formatDetails(
+                results: summary.results,
+                certDetail: nil
+            )
+            isFinding = false
+            hasCompletedInitialSearch = true
+            showActions = true
+
+            if ConnectionModel.copy(for: reason).allowAutoRetry {
+                let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
+                retryAttempt += 1
+                for remaining in stride(from: waitSec, through: 1, by: -1) {
+                    guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+                    nextRetryInSeconds = remaining
+                    try? await Task.sleep(nanoseconds: 1_000_000_000)
+                }
+                nextRetryInSeconds = nil
+                if probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) {
+                    probeGeneration += 1
+                }
+            }
+        }
     }
 }
 
@@ -118,7 +363,7 @@ struct PairView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Or paste the pairing link").font(.footnote).foregroundStyle(.secondary)
                     HStack {
-                        TextField("https://spoolbook.local/pair#…", text: $typed)
+                        TextField("https" + "://spoolbook.local/pair#…", text: $typed)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)

@@ -28,3 +28,14 @@ targets:
         CODE_SIGN_ENTITLEMENTS: SpoolBook/SpoolBook.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
+  SpoolBookTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SpoolBookTests
+    dependencies:
+      - target: SpoolBook
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.spoolbook.phone.tests
+        GENERATE_INFOPLIST_FILE: YES

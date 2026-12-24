@@ -21,8 +21,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        HubTrust.init(applicationContext)
         TokenStore.init(applicationContext)
+        HubTrust.init(applicationContext)
         HubAddresses.init(applicationContext)
 
         bridge = Bridge(applicationContext)
