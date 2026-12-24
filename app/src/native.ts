@@ -55,7 +55,17 @@ export interface NativeScanEvent extends NativeReading {
 }
 
 export function native(): Native | null {
-  return typeof window !== "undefined" ? ((window as unknown as { spoolbookNative?: Native }).spoolbookNative ?? null) : null;
+  if (typeof window === "undefined") return null;
+  const raw = (window as unknown as { spoolbookNative?: Partial<Native> }).spoolbookNative;
+  if (!raw || typeof raw.startScanning !== "function") return null;
+  return raw as Native;
+}
+
+/** Phone app builds in demo mode expose only `spoolbookNative.leaveDemo()`. */
+export function nativeLeaveDemo(): (() => Promise<boolean> | void) | null {
+  if (typeof window === "undefined") return null;
+  const fn = (window as unknown as { spoolbookNative?: { leaveDemo?: () => Promise<boolean> | void } }).spoolbookNative?.leaveDemo;
+  return typeof fn === "function" ? fn : null;
 }
 
 /** Apple Vision's symbology names ("VNBarcodeSymbologyEAN13") to the web scanner's ("ean_13"). */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { inDemo } from "../api";
 
 /** What the scanner read, in words: "UPC", "EAN", "QR code", "Code 128". */
 export const FORMAT_NAME: Record<string, string> = {
@@ -143,6 +144,7 @@ export default function CameraScanner(props: {
   }, [props.grab]);
 
   useEffect(() => {
+    if (inDemo) return;
     decoder.current ??= makeDecoder();
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setInterval> | undefined;
@@ -271,6 +273,14 @@ export default function CameraScanner(props: {
       setLabelBusy(false);
     }
   };
+
+  if (inDemo) {
+    return (
+      <div className="scan-camera">
+        <div className="notice small">Not in the demo.</div>
+      </div>
+    );
+  }
 
   const fresh = seen && Date.now() - seen.at < 1500;
   return (

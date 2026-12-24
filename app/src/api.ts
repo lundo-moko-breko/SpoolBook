@@ -966,13 +966,8 @@ export const api = {
       a.remove();
       return true;
     }
-    if (inDemo && demoBackend) {
-      const dataUrl = demoBackend.mediaPicture(path);
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = fallbackName;
-      a.click();
-      return true;
+    if (inDemo) {
+      return false;
     }
     // Browser preview: download a placeholder.
     const dataUrl = previewPicture(path);

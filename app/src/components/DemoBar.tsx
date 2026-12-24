@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { inDemo } from "../api";
-import { native } from "../native";
+import { nativeLeaveDemo } from "../native";
 
 export function DemoBar() {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -37,9 +37,9 @@ export function DemoBar() {
     } catch {
       // ignore
     }
-    const n = native();
-    if (n?.leaveDemo) {
-      void n.leaveDemo();
+    const leaveDemo = nativeLeaveDemo();
+    if (leaveDemo) {
+      void leaveDemo();
     } else {
       window.location.reload();
     }
