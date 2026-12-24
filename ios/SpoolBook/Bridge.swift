@@ -53,6 +53,7 @@ final class Bridge: ObservableObject {
     private var lastPath: String?
     weak var web: WKWebView?
     let localNetwork = LocalNetwork()
+    let shoppingOfflineStore = ShoppingOfflineStore.shared
     /// Position reported by the web page's phone-bar spacer (in CSS pixels relative to the WebView).
     struct ConnectionButtonRoom: Equatable {
         let right: CGFloat
@@ -121,6 +122,9 @@ final class Bridge: ObservableObject {
         copy: (text) => post("copy", { text: String(text) }),
         open: (url) => post("open", { url: String(url) }),
         openSite: (url, name) => post("openSite", { url: String(url), name: String(name || "") }),
+        shoppingOfflineSaveCopy: (json) => post("shoppingOfflineSaveCopy", { json: String(json) }),
+        shoppingOfflineReadQueue: () => post("shoppingOfflineReadQueue"),
+        shoppingOfflineConfirmEntry: (entryId) => post("shoppingOfflineConfirmEntry", { entryId: String(entryId) }),
       };
       window.dispatchEvent(new Event("spoolbook-native"));
     })();
@@ -174,6 +178,7 @@ final class Bridge: ObservableObject {
         TokenStore.clear(serverId: id)
         ServerStore.removeServer(id: id)
         HubWebStorage.clear(serverId: id)
+        shoppingOfflineStore.removeServer(serverId: id)
         panel = nil
         origin = nil
         lastHeardAt = nil
@@ -193,6 +198,7 @@ final class Bridge: ObservableObject {
         TokenStore.clear()
         HubAddresses.clear()
         WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
+        shoppingOfflineStore.resetAll()
         panel = nil
         origin = nil
         lastHeardAt = nil
@@ -211,7 +217,7 @@ final class Bridge: ObservableObject {
     /// A call from the page; the reply resolves its promise.
     /// `serverId` is bound to the WebView that sent the message so a late call
     /// after switching servers never mutates the newly active server.
-    func handle(_ body: [String: Any], serverId: String? = nil, reply: @escaping (Any?, String?) -> Void) {
+    func handle(_ body: [String: Any], serverId: String? = nil, sourceOrigin: String? = nil, isMainFrame: Bool = true, reply: @escaping (Any?, String?) -> Void) {
         let cmd = body["cmd"] as? String ?? ""
         let targetServerId = serverId ?? ServerStore.activeServerId
         switch cmd {
@@ -290,6 +296,34 @@ final class Bridge: ObservableObject {
             netLog.notice("reconnect asked by the page")
             reconnect.send()
             reply(true, nil)
+        case "shoppingOfflineSaveCopy":
+            let expected = origin ?? targetServerId.flatMap { ServerStore.server(id: $0)?.addresses.first } ?? ""
+            let ok: Bool
+            if let targetServerId, !expected.isEmpty {
+                ok = shoppingOfflineStore.saveCopy(
+                    serverId: targetServerId,
+                    expectedOrigin: expected,
+                    sourceOrigin: sourceOrigin,
+                    isMainFrame: isMainFrame,
+                    json: body["json"] as? String ?? ""
+                )
+            } else {
+                ok = false
+            }
+            reply(ok, nil)
+        case "shoppingOfflineReadQueue":
+            if let targetServerId, isMainFrame {
+                reply(shoppingOfflineStore.readQueue(serverId: targetServerId), nil)
+            } else {
+                reply("[]", nil)
+            }
+        case "shoppingOfflineConfirmEntry":
+            let entryId = body["entryId"] as? String ?? ""
+            if let targetServerId, isMainFrame, !entryId.isEmpty {
+                reply(shoppingOfflineStore.confirmEntry(serverId: targetServerId, entryId: entryId), nil)
+            } else {
+                reply(false, nil)
+            }
         case "forget":
             if let targetServerId {
                 forgetServer(id: targetServerId)

@@ -111,6 +111,10 @@ struct ConnectionPanelView: View {
     let onRemoveServer: (String) -> Void
     let onOpenAddresses: () -> Void
     let onResetConfirmed: () -> Void
+    var offlineMeta: ShoppingOfflineMeta? = nil
+    var onOpenShoppingMode: (() -> Void)? = nil
+    var onSetOfflineEnabled: ((Bool) -> Void)? = nil
+    var onRemoveOfflineData: (() -> Void)? = nil
     var onTryDemo: (() -> Void)? = nil
     let onDismiss: () -> Void
 
@@ -120,6 +124,7 @@ struct ConnectionPanelView: View {
     @State private var renameDraft = ""
     @State private var removeTarget: ServerRecord?
     @State private var confirmReset = false
+    @State private var confirmRemoveOffline = false
     @State private var notificationsStatus = "Checking…"
 
     private var serverName: String {
@@ -147,6 +152,12 @@ struct ConnectionPanelView: View {
 
     private var localNetworkStatus: String {
         bridge.localNetwork.denied ? "Off" : "Allowed"
+    }
+
+    private func formatOfflineBytes(_ bytes: Int64) -> String {
+        if bytes < 1024 { return "\(bytes) B" }
+        if bytes < 1024 * 1024 { return "\(bytes / 1024) KB" }
+        return String(format: "%.1f MB", Double(bytes) / (1024.0 * 1024.0))
     }
 
     private var lastHeardText: String {
@@ -180,6 +191,17 @@ struct ConnectionPanelView: View {
                         LabeledContent("Address in use", value: ConnectionModel.displayAddress(origin))
                     }
                     LabeledContent("Last heard from", value: lastHeardText)
+
+                    if let onOpenShoppingMode {
+                        Button {
+                            onDismiss()
+                            onOpenShoppingMode()
+                        } label: {
+                            Label("Shopping mode", systemImage: "cart")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
 
                     HStack(spacing: 10) {
                         Button(action: onCheckNow) {
@@ -323,6 +345,33 @@ struct ConnectionPanelView: View {
                     LabeledContent("App version", value: appVersion)
                     LabeledContent("Stored servers", value: "\(servers.count)")
                     LabeledContent("Stored addresses", value: "\(totalAddressCount)")
+                    if activeServer != nil, let offlineMeta {
+                        Toggle(
+                            "Offline Shopping copy",
+                            isOn: Binding(
+                                get: { offlineMeta.enabled },
+                                set: { onSetOfflineEnabled?($0) }
+                            )
+                        )
+                        if offlineMeta.hasCopy {
+                            LabeledContent("Offline copy size", value: formatOfflineBytes(offlineMeta.sizeBytes))
+                            if let savedAt = offlineMeta.savedAt {
+                                LabeledContent("Offline copy saved", value: savedAt)
+                            }
+                        } else {
+                            LabeledContent("Offline copy", value: offlineMeta.enabled ? "Not saved yet" : "Off")
+                        }
+                        if offlineMeta.pendingCount > 0 {
+                            LabeledContent("Waiting offline edits", value: "\(offlineMeta.pendingCount)")
+                        }
+                        if offlineMeta.hasCopy || offlineMeta.pendingCount > 0 {
+                            Button(role: .destructive) {
+                                confirmRemoveOffline = true
+                            } label: {
+                                Text("Remove from this phone")
+                            }
+                        }
+                    }
                 } header: {
                     Text("Phone settings")
                 }
@@ -392,6 +441,16 @@ struct ConnectionPanelView: View {
             } message: {
                 let name = ServerStore.displayName(for: removeTarget)
                 Text("This phone will forget “\(name)”, its saved addresses, its certificate, and its pairing key.")
+            }
+            .alert("Remove offline Shopping copy?", isPresented: $confirmRemoveOffline) {
+                Button("Remove", role: .destructive) {
+                    onRemoveOfflineData?()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                let pending = offlineMeta?.pendingCount ?? 0
+                let extra = pending > 0 ? " This will also delete \(pending) waiting offline edit(s) that have not been saved to your computer yet." : ""
+                Text("Removes the saved offline Shopping list for \u{201C}\(serverName)\u{201D} from this phone.\(extra)")
             }
             .alert("Reset \(serverName)?", isPresented: $confirmReset) {
                 Button("Reset connection", role: .destructive) {
