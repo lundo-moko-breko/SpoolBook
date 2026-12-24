@@ -16,6 +16,8 @@ struct ContentView: View {
     @State private var showConnectionPanel = false
     @State private var showAddServer = false
     @State private var showDemo = false
+    @State private var showShoppingOffline = false
+    @State private var offlineMetaTick = 0
     @State private var pageLoaded = false
 
     // Connection screen state
@@ -66,6 +68,7 @@ struct ContentView: View {
                     onRetry: { triggerRetry(resetBackoff: true) },
                     onOpenAddresses: { showAddresses = true },
                     onSwitchServer: servers.count >= 2 ? { showConnectionPanel = true } : nil,
+                    onOpenShoppingMode: (ShoppingOfflineAssets.isAvailable() && !activeServerId.isEmpty && bridge.shoppingOfflineStore.meta(serverId: activeServerId).hasCopy) ? { showShoppingOffline = true } : nil,
                     onTryDemo: DemoAssets.isAvailable() ? { showDemo = true } : nil,
                     onResetConfirmed: {
                         // Cancel any running probe first so a late TLS callback
@@ -214,6 +217,44 @@ struct ContentView: View {
             .padding(.top, 8)
             .padding(.trailing, 12)
         }
+        if showShoppingOffline, !activeServerId.isEmpty {
+            let hubBackNow = start != nil && !bridge.isOffline &&
+                reconnectingMisses < ConnectionModel.reconnectingMissThreshold
+            ShoppingOfflineWebView(
+                serverId: activeServerId,
+                store: bridge.shoppingOfflineStore,
+                hubBack: hubBackNow,
+                onScanOnce: { done in
+                    bridge.scanOnce(.label) { reading in
+                        if let reading,
+                           let data = try? JSONSerialization.data(withJSONObject: reading.json),
+                           let str = String(data: data, encoding: .utf8) {
+                            done(str)
+                        } else {
+                            done(nil)
+                        }
+                    }
+                },
+                onLeave: {
+                    showShoppingOffline = false
+                    offlineMetaTick += 1
+                    bridge.emit("spoolbook-offline-left", nil)
+                },
+                onOpenLiveShopping: {
+                    showShoppingOffline = false
+                    offlineMetaTick += 1
+                    if start != nil {
+                        bridge.emit("spoolbook-offline-left", nil)
+                        bridge.emit("spoolbook-go", ["page": "shopping"])
+                    } else {
+                        triggerRetry(resetBackoff: true)
+                    }
+                }
+            )
+            // Cover the connection screen below, also behind the home indicator.
+            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+            .zIndex(101)
+        }
         if showDemo {
             DemoWebView(onLeave: { showDemo = false })
                 .zIndex(100)
@@ -299,6 +340,23 @@ struct ContentView: View {
                     resetConnectionUi()
                     if let idToForget { bridge.forgetServer(id: idToForget) } else { bridge.forget() }
                     syncServersFromStore()
+                },
+                offlineMeta: {
+                    _ = offlineMetaTick
+                    return activeServerId.isEmpty ? nil : bridge.shoppingOfflineStore.meta(serverId: activeServerId)
+                }(),
+                onOpenShoppingMode: (ShoppingOfflineAssets.isAvailable() && !activeServerId.isEmpty && bridge.shoppingOfflineStore.meta(serverId: activeServerId).hasCopy) ? { showShoppingOffline = true } : nil,
+                onSetOfflineEnabled: { enabled in
+                    if !activeServerId.isEmpty {
+                        bridge.shoppingOfflineStore.setEnabled(serverId: activeServerId, enabled: enabled)
+                        offlineMetaTick += 1
+                    }
+                },
+                onRemoveOfflineData: {
+                    if !activeServerId.isEmpty {
+                        bridge.shoppingOfflineStore.removeData(serverId: activeServerId)
+                        offlineMetaTick += 1
+                    }
                 },
                 onTryDemo: DemoAssets.isAvailable() ? { showDemo = true } : nil,
                 onDismiss: { showConnectionPanel = false }

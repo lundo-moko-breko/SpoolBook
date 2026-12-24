@@ -25,12 +25,23 @@ targets:
         type: folder
         optional: true
         buildPhase: resources
+      - path: ../app/dist-shopping-offline
+        type: folder
+        optional: true
+        buildPhase: resources
     preBuildScripts:
       - name: Check demo bundle for Release
         basedOnDependencyAnalysis: false
         script: |
           if [ "$CONFIGURATION" = "Release" ] && [ ! -f "$SRCROOT/../app/dist-demo/index.html" ]; then
             echo "error: Release build requires app/dist-demo/index.html. Run 'npm --prefix app run build:demo' first."
+            exit 1
+          fi
+      - name: Check shopping offline bundle for Release
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$CONFIGURATION" = "Release" ] && [ ! -f "$SRCROOT/../app/dist-shopping-offline/offline-shopping.html" ]; then
+            echo "error: Release build requires app/dist-shopping-offline/offline-shopping.html. Run 'npm --prefix app run build:shopping-offline' first."
             exit 1
           fi
     settings:

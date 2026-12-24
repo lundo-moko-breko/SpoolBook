@@ -1,16 +1,25 @@
 import qrcode from "qrcode-generator";
 import { api } from "./api";
-import type { CatalogColor, LabelRecord, LabelSettings, LabelSheet, LabelTarget, ResolvedReagent, StoredRecord } from "./types";
+import type { LabelRecord, LabelSettings, LabelSheet, LabelTarget, StoredRecord } from "./types";
 import type { Workshop } from "./workshop";
 import { feedSlots, kindLabel, slotLabel, spoolNo, spoolHex, today } from "./spools";
 import { slugify } from "./util";
 import { AUTO_TEMPLATE, drawTemplate, type LabelTemplate } from "./labelTemplates";
-import { parseSensorQr, sensorLast4 } from "./sensors.pure";
+import { sensorLast4 } from "./sensors.pure";
+import {
+  LABEL_ALPHABET,
+  findBarcode,
+  findByGtin,
+  gtinKey,
+  parseLabelText,
+  parseScan,
+  type LabelText,
+  type Scan,
+} from "./identify.pure";
+
+export { LABEL_ALPHABET, findBarcode, findByGtin, gtinKey, parseLabelText, parseScan, type LabelText, type Scan };
 
 export type LabelRec = StoredRecord<LabelRecord>;
-
-/** No 0/O or 1/I/L, so a code can be read off a scuffed sticker and typed in. */
-export const LABEL_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 export const showCode = (code: string) => code.toUpperCase();
 
 function randomCode(): string {
@@ -182,105 +191,7 @@ export async function saveLabelSettings(_ws: Pick<Workshop, "labelSettings">, pa
  */
 export const labelUrl = (address: string, code: string) => `https://${address}/l/${code}`.toUpperCase();
 
-// ---- reading scans ----------------------------------------------------------
-
-export type Scan = { kind: "label"; code: string } | { kind: "sensor"; id: string } | { kind: "gtin"; gtin: string } | { kind: "unknown"; text: string };
-
-/** What a scanner or a typed entry gave us: a label link or code, a sensor QR, a product barcode, or something else. */
-export function parseScan(raw: string): Scan {
-  const text = raw.trim();
-  const sensorId = parseSensorQr(text);
-  if (sensorId) return { kind: "sensor", id: sensorId };
-  const inLink = text.match(/\/l\/([0-9a-z]{6})(?:[/?#]|$)/i);
-  const code = (inLink?.[1] ?? text).toLowerCase();
-  if (code.length === 6 && [...code].every((c) => LABEL_ALPHABET.includes(c)) && (inLink || /[a-z]/i.test(text))) {
-    return { kind: "label", code };
-  }
-  if (/^\d{8,14}$/.test(text)) return { kind: "gtin", gtin: text };
-  return { kind: "unknown", text };
-}
-
-export const gtinKey = (g: string) => g.trim().toLowerCase().replace(/^0+/, "");
-
-/**
- * The catalog filament and color with this barcode (UPC, EAN or GTIN-14), or
- * a store's SKU for it (e.g. Micro Center's six digits on its shelf tag).
- */
-export function findByGtin(reagents: ResolvedReagent[], gtin: string): { r: ResolvedReagent; color: CatalogColor } | null {
-  const key = gtinKey(gtin);
-  if (!key) return null;
-  let store: { r: ResolvedReagent; color: CatalogColor } | null = null;
-  for (const r of reagents) {
-    for (const c of r.reagent.colors ?? []) {
-      if (c.packages?.some((p) => p.gtin && gtinKey(p.gtin) === key)) return { r, color: c };
-      if (!store && c.retail?.some((x) => gtinKey(x.sku) === key)) store = { r, color: c };
-    }
-  }
-  return store;
-}
-
-/**
- * A barcode in the catalog, or one you taught SpoolBook (kept on the color in
- * your list, so every computer knows it).
- */
-export function findBarcode(ws: Pick<Workshop, "loaded" | "stash" | "reagentById">, gtin: string): { r: ResolvedReagent; color: string; hex?: string; taught?: boolean } | null {
-  const hit = findByGtin(ws.loaded?.reagents ?? [], gtin);
-  if (hit) return { r: hit.r, color: hit.color.name, hex: hit.color.hex };
-  const key = gtinKey(gtin);
-  for (const st of ws.stash) {
-    for (const c of st.record.colors) {
-      if (!c.gtins?.some((g) => gtinKey(g) === key)) continue;
-      const r = ws.reagentById.get(st.record.reagent_id);
-      if (r) return { r, color: c.name, hex: c.hex, taught: true };
-    }
-  }
-  return null;
-}
-
-/** What a maker's printed label says, picked out of its text. */
-export interface LabelText {
-  sku?: string;
-  sn?: string;
-  color?: string;
-  material?: string;
-  weight_g?: number;
-  diameter?: number;
-  temps?: [number, number];
-}
-
-/**
- * Picks the useful parts out of a label's text lines, e.g. Anycubic's spool
- * sticker "SKU : AHPLCY-107 / Color : Cyan / S/N : A14 26010 3165".
- */
-export function parseLabelText(lines: string[]): LabelText {
-  const out: LabelText = {};
-  const all = lines.join("\n");
-  const after = (re: RegExp) => {
-    for (let i = 0; i < lines.length; i++) {
-      const m = lines[i].match(re);
-      if (!m) continue;
-      const rest = (m[1] ?? "").trim();
-      // "Color" on one line and "Cyan" on the next.
-      return rest || lines[i + 1]?.trim();
-    }
-    return undefined;
-  };
-  const sku = after(/\b(?:SKU|Item|Model|P\/?N)\b\s*(?:No\.?)?\s*[:：]?\s*(.*)$/i);
-  const skuTok = (t?: string) => t?.match(/[A-Z0-9][A-Z0-9-]{3,}/i)?.[0];
-  out.sku = skuTok(sku) ?? lines.map((l) => l.trim()).find((l) => /^[A-Z]{3,}[A-Z0-9]*-\d{2,}$/.test(l));
-  const sn = after(/\b(?:S\/?N|Serial(?:\s*No\.?)?)\b\s*[:：]?\s*(.*)$/i);
-  if (sn) out.sn = sn.replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/i)?.[0];
-  const color = after(/^\s*Colou?r\b\s*[:：]?\s*(.*)$/i);
-  if (color && /^[A-Za-z][A-Za-z \-]{1,30}$/.test(color)) out.color = color.trim();
-  out.material = all.match(/\b(PLA\+?|PETG|ABS|ASA|TPU|PCTG|PA6?|PA12|PC|PVA|HIPS)\b/)?.[1];
-  const w = all.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i);
-  if (w) out.weight_g = Math.round(parseFloat(w[1].replace(",", ".")) * (w[2].toLowerCase() === "kg" ? 1000 : 1));
-  const d = all.match(/\b(1\.75|2\.85|3\.0?0?)\s*(?:±\s*[\d.]+\s*)?mm/);
-  if (d) out.diameter = parseFloat(d[1]);
-  const t = all.match(/(\d{3})\s*[-–~]\s*(\d{3})\s*°?\s*C\b/);
-  if (t) out.temps = [Number(t[1]), Number(t[2])];
-  return out;
-}
+// ---- reading scans (re-exported from ./identify.pure) -----------------------
 
 // ---- what a label shows -----------------------------------------------------
 

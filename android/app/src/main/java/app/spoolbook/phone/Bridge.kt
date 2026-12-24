@@ -131,6 +131,9 @@ class Bridge(private val context: Context) {
                 copy: (text) => post("copy", { text: String(text) }),
                 open: (url) => post("open", { url: String(url) }),
                 openSite: (url, name) => post("openSite", { url: String(url), name: String(name || "") }),
+                shoppingOfflineSaveCopy: (json) => post("shoppingOfflineSaveCopy", { json: String(json) }),
+                shoppingOfflineReadQueue: () => post("shoppingOfflineReadQueue"),
+                shoppingOfflineConfirmEntry: (entryId) => post("shoppingOfflineConfirmEntry", { entryId: String(entryId) }),
               };
               window.dispatchEvent(new Event("spoolbook-native"));
             })();
@@ -171,6 +174,7 @@ class Bridge(private val context: Context) {
 
     var webView: WebView? = null
     var tagReader: TagReader? = null
+    val shoppingOfflineStore: ShoppingOfflineStore by lazy { ShoppingOfflineStore.forContext(context) }
 
     var onForgot: (() -> Unit)? = null
     var onReconnect: (() -> Unit)? = null
@@ -309,6 +313,7 @@ class Bridge(private val context: Context) {
             TokenStore.clear(serverId)
             ServerStore.removeServer(serverId)
             HubWebStorage.clear(serverId)
+            shoppingOfflineStore.removeServer(serverId)
             webView?.clearCache(true)
             panel = null
             site = null
@@ -333,6 +338,7 @@ class Bridge(private val context: Context) {
             CookieManager.getInstance().removeAllCookies(null)
             CookieManager.getInstance().flush()
             WebStorage.getInstance().deleteAllData()
+            shoppingOfflineStore.resetAll()
             webView?.clearCache(true)
             panel = null
             site = null
@@ -365,7 +371,13 @@ class Bridge(private val context: Context) {
         handle(id, body, serverId)
     }
 
-    fun handle(id: String, body: JSONObject, serverId: String? = null) {
+    fun handle(
+        id: String,
+        body: JSONObject,
+        serverId: String? = null,
+        sourceOrigin: String? = null,
+        isMainFrame: Boolean = false,
+    ) {
         val cmd = body.optString("cmd", "")
         val targetServerId = serverId ?: ServerStore.activeServerId
         mainHandler.post {
@@ -497,6 +509,44 @@ class Bridge(private val context: Context) {
                     panel = null
                     onReconnect?.invoke()
                     reply(id, true, null)
+                }
+                "shoppingOfflineSaveCopy" -> {
+                    val expected = origin ?: targetServerId?.let { ServerStore.server(it)?.addresses?.firstOrNull() }.orEmpty()
+                    val ok = if (targetServerId != null && expected.isNotEmpty()) {
+                        shoppingOfflineStore.saveCopy(
+                            serverId = targetServerId,
+                            expectedOrigin = expected,
+                            sourceOrigin = sourceOrigin,
+                            isMainFrame = isMainFrame,
+                            json = body.optString("json", ""),
+                        )
+                    } else {
+                        false
+                    }
+                    reply(id, ok, null)
+                }
+                "shoppingOfflineReadQueue" -> {
+                    val expected = origin ?: targetServerId?.let { ServerStore.server(it)?.addresses?.firstOrNull() }.orEmpty()
+                    val normExpected = ShoppingOfflineStore.normalizeOrigin(expected)
+                    val normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin)
+                    val queue = if (targetServerId != null && isMainFrame && normExpected != null && normExpected == normActual) {
+                        shoppingOfflineStore.readQueue(targetServerId)
+                    } else {
+                        "[]"
+                    }
+                    reply(id, queue, null)
+                }
+                "shoppingOfflineConfirmEntry" -> {
+                    val expected = origin ?: targetServerId?.let { ServerStore.server(it)?.addresses?.firstOrNull() }.orEmpty()
+                    val normExpected = ShoppingOfflineStore.normalizeOrigin(expected)
+                    val normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin)
+                    val entryId = body.optString("entryId", "")
+                    val ok = if (targetServerId != null && isMainFrame && normExpected != null && normExpected == normActual && entryId.isNotEmpty()) {
+                        shoppingOfflineStore.confirmEntry(targetServerId, entryId)
+                    } else {
+                        false
+                    }
+                    reply(id, ok, null)
                 }
                 "forget" -> {
                     if (targetServerId != null) forgetServer(targetServerId) else forget()

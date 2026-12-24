@@ -48,6 +48,12 @@ export interface Native {
   openSite?(url: string, name?: string): Promise<boolean>;
   /** Phone app builds: leaves the built-in offline demo and returns to the Hub/pairing screen. */
   leaveDemo?(): Promise<boolean> | void;
+  /** Newer phone app builds: save an allow-listed offline Shopping copy for the active server. */
+  shoppingOfflineSaveCopy?(json: string): Promise<boolean> | void;
+  /** Newer phone app builds: read queued offline Shopping edits (JSON array of ShoppingOfflineChange). */
+  shoppingOfflineReadQueue?(): Promise<string>;
+  /** Newer phone app builds: confirm one offline Shopping entry was applied on the server so the phone may delete it. */
+  shoppingOfflineConfirmEntry?(entryId: string): Promise<boolean>;
 }
 export interface NativeScanEvent extends NativeReading {
   /** "code": a code came into view. "label": the user asked for everything in view. */

@@ -80,6 +80,8 @@ fun ContentView(bridge: Bridge) {
     var showConnectionPanel by remember { mutableStateOf(false) }
     var showAddServer by remember { mutableStateOf(false) }
     var showDemo by remember { mutableStateOf(false) }
+    var showShoppingOffline by remember { mutableStateOf(false) }
+    var offlineMetaTick by remember { mutableIntStateOf(0) }
     var pageLoaded by remember { mutableStateOf(false) }
 
     // Connection screen state
@@ -103,6 +105,10 @@ fun ContentView(bridge: Bridge) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val demoAvailable = remember(context) { DemoAssets.isAvailable(context) }
+    val offlineAvailable = remember(context) { ShoppingOfflineAssets.isAvailable(context) }
+    val offlineMeta = remember(activeServerId, showConnectionPanel, showShoppingOffline, offlineMetaTick) {
+        if (activeServerId.isNotEmpty()) bridge.shoppingOfflineStore.meta(activeServerId) else null
+    }
 
     BackHandler(enabled = bridge.inFullScreen) {
         bridge.exitFullScreen()
@@ -419,6 +425,7 @@ fun ContentView(bridge: Bridge) {
                         onRetry = { triggerRetry(resetBackoff = true) },
                         onOpenAddresses = { showAddresses = true },
                         onSwitchServer = if (servers.size >= 2) ({ showConnectionPanel = true }) else null,
+                        onOpenShoppingMode = if (offlineAvailable && offlineMeta?.hasCopy == true) ({ showShoppingOffline = true }) else null,
                         onTryDemo = if (demoAvailable) ({ showDemo = true }) else null,
                         onResetConfirmed = {
                             // Cancel any running probe first so a late TLS callback
@@ -653,6 +660,20 @@ fun ContentView(bridge: Bridge) {
                         if (idToForget != null) bridge.forgetServer(idToForget) else bridge.forget()
                         syncServersFromStore()
                     },
+                    offlineMeta = offlineMeta,
+                    onOpenShoppingMode = if (offlineAvailable && offlineMeta?.hasCopy == true) ({ showShoppingOffline = true }) else null,
+                    onSetOfflineEnabled = { enabled ->
+                        if (activeServerId.isNotEmpty()) {
+                            bridge.shoppingOfflineStore.setEnabled(activeServerId, enabled)
+                            offlineMetaTick++
+                        }
+                    },
+                    onRemoveOfflineData = {
+                        if (activeServerId.isNotEmpty()) {
+                            bridge.shoppingOfflineStore.removeData(activeServerId)
+                            offlineMetaTick++
+                        }
+                    },
                     onTryDemo = if (demoAvailable) ({ showDemo = true }) else null,
                     onDismiss = { showConnectionPanel = false },
                 )
@@ -744,6 +765,41 @@ fun ContentView(bridge: Bridge) {
                         }
                     },
                 )
+            }
+
+            if (showShoppingOffline && activeServerId.isNotEmpty()) {
+                val hubBackNow = startUrl != null && !bridge.isOffline &&
+                    reconnectingMisses < ConnectionModel.RECONNECTING_MISS_THRESHOLD
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
+                    ShoppingOfflineWebView(
+                        serverId = activeServerId,
+                        store = bridge.shoppingOfflineStore,
+                        hubBack = hubBackNow,
+                        onScanOnce = { done ->
+                            bridge.scanOnce(ScanMode.LABEL) { reading ->
+                                done(reading?.toJson()?.toString())
+                            }
+                        },
+                        onLeave = {
+                            showShoppingOffline = false
+                            offlineMetaTick++
+                            bridge.emit("spoolbook-offline-left", JSONObject())
+                        },
+                        onOpenLiveShopping = {
+                            showShoppingOffline = false
+                            offlineMetaTick++
+                            if (startUrl != null) {
+                                bridge.emit("spoolbook-offline-left", JSONObject())
+                                bridge.emit("spoolbook-go", JSONObject().put("page", "shopping"))
+                            } else {
+                                triggerRetry(resetBackoff = true)
+                            }
+                        },
+                    )
+                }
             }
 
             if (showDemo) {

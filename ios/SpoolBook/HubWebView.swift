@@ -211,8 +211,12 @@ struct HubWebView: UIViewRepresentable {
         // ---- calls from the page ----
         func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
             let body = message.body as? [String: Any] ?? [:]
+            let origin = message.frameInfo.securityOrigin
+            let portPart = origin.port > 0 ? ":\(origin.port)" : ""
+            let sourceOrigin = "\(origin.protocol)://\(origin.host)\(portPart)"
+            let isMainFrame = message.frameInfo.isMainFrame
             MainActor.assumeIsolated {
-                bridge.handle(body, serverId: serverId, reply: replyHandler)
+                bridge.handle(body, serverId: serverId, sourceOrigin: sourceOrigin, isMainFrame: isMainFrame, reply: replyHandler)
             }
         }
 

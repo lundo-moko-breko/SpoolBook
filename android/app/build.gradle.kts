@@ -39,6 +39,7 @@ android {
         getByName("main") {
             // A plain folder: the source set API takes no providers. preBuild fills it (copyDemoAssets).
             assets.srcDir(layout.buildDirectory.dir("generated/demoAssets").get().asFile)
+            assets.srcDir(layout.buildDirectory.dir("generated/shoppingOfflineAssets").get().asFile)
         }
     }
 }
@@ -65,12 +66,36 @@ val verifyDemoAssetsForRelease by tasks.registering {
     }
 }
 
+val shoppingOfflineSourceDir = rootProject.layout.projectDirectory.dir("../app/dist-shopping-offline")
+val shoppingOfflineAssetsOutDir = layout.buildDirectory.dir("generated/shoppingOfflineAssets/shopping-offline")
+
+val copyShoppingOfflineAssets by tasks.registering(Sync::class) {
+    description = "Copies built offline Shopping web files from app/dist-shopping-offline into generated Android assets/shopping-offline/."
+    into(shoppingOfflineAssetsOutDir)
+    if (shoppingOfflineSourceDir.file("offline-shopping.html").asFile.isFile) {
+        from(shoppingOfflineSourceDir)
+    }
+}
+
+val verifyShoppingOfflineAssetsForRelease by tasks.registering {
+    description = "Fails Release builds when app/dist-shopping-offline has not been built."
+    doLast {
+        if (!shoppingOfflineSourceDir.file("offline-shopping.html").asFile.isFile) {
+            throw GradleException(
+                "Release build requires app/dist-shopping-offline/offline-shopping.html. Run 'npm --prefix app run build:shopping-offline' first."
+            )
+        }
+    }
+}
+
 tasks.named("preBuild") {
     dependsOn(copyDemoAssets)
+    dependsOn(copyShoppingOfflineAssets)
 }
 
 tasks.matching { it.name == "preReleaseBuild" || it.name == "mergeReleaseAssets" }.configureEach {
     dependsOn(verifyDemoAssetsForRelease)
+    dependsOn(verifyShoppingOfflineAssetsForRelease)
 }
 
 dependencies {

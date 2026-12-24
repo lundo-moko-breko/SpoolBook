@@ -111,6 +111,10 @@ struct ConnectionPanelView: View {
     let onRemoveServer: (String) -> Void
     let onOpenAddresses: () -> Void
     let onResetConfirmed: () -> Void
+    var offlineMeta: ShoppingOfflineMeta? = nil
+    var onOpenShoppingMode: (() -> Void)? = nil
+    var onSetOfflineEnabled: ((Bool) -> Void)? = nil
+    var onRemoveOfflineData: (() -> Void)? = nil
     var onTryDemo: (() -> Void)? = nil
     let onDismiss: () -> Void
 
@@ -120,6 +124,7 @@ struct ConnectionPanelView: View {
     @State private var renameDraft = ""
     @State private var removeTarget: ServerRecord?
     @State private var confirmReset = false
+    @State private var confirmRemoveOffline = false
     @State private var notificationsStatus = "Checking…"
 
     private var serverName: String {
@@ -147,6 +152,32 @@ struct ConnectionPanelView: View {
 
     private var localNetworkStatus: String {
         bridge.localNetwork.denied ? "Off" : "Allowed"
+    }
+
+    private func formatOfflineBytes(_ bytes: Int64) -> String {
+        if bytes < 1024 { return "\(bytes) B" }
+        if bytes < 1024 * 1024 { return "\(bytes / 1024) KB" }
+        return String(format: "%.1f MB", Double(bytes) / (1024.0 * 1024.0))
+    }
+
+    private func formatOfflineSavedAt(_ iso: String) -> String {
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = parser.date(from: iso) ?? ISO8601DateFormatter().date(from: iso)
+        guard let date else { return "Recently" }
+        let cal = Calendar.current
+        let timeFmt = DateFormatter()
+        timeFmt.dateFormat = "HH:mm"
+        let timeText = timeFmt.string(from: date)
+        if cal.isDateInToday(date) {
+            return "today \(timeText)"
+        }
+        if cal.isDateInYesterday(date) {
+            return "yesterday \(timeText)"
+        }
+        let dayFmt = DateFormatter()
+        dayFmt.dateFormat = "MMM d HH:mm"
+        return dayFmt.string(from: date)
     }
 
     private var lastHeardText: String {
@@ -180,6 +211,17 @@ struct ConnectionPanelView: View {
                         LabeledContent("Address in use", value: ConnectionModel.displayAddress(origin))
                     }
                     LabeledContent("Last heard from", value: lastHeardText)
+
+                    if let onOpenShoppingMode {
+                        Button {
+                            onDismiss()
+                            onOpenShoppingMode()
+                        } label: {
+                            Label("Shopping mode", systemImage: "cart")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                    }
 
                     HStack(spacing: 10) {
                         Button(action: onCheckNow) {
@@ -323,6 +365,35 @@ struct ConnectionPanelView: View {
                     LabeledContent("App version", value: appVersion)
                     LabeledContent("Stored servers", value: "\(servers.count)")
                     LabeledContent("Stored addresses", value: "\(totalAddressCount)")
+                    if activeServer != nil, let offlineMeta {
+                        Toggle(
+                            "Offline Shopping copy",
+                            isOn: Binding(
+                                get: { offlineMeta.enabled },
+                                set: { onSetOfflineEnabled?($0) }
+                            )
+                        )
+                        if offlineMeta.hasCopy {
+                            LabeledContent("Offline copy size", value: formatOfflineBytes(offlineMeta.sizeBytes))
+                            if let savedAt = offlineMeta.savedAt {
+                                LabeledContent("Offline copy saved", value: formatOfflineSavedAt(savedAt))
+                            }
+                        } else {
+                            LabeledContent("Offline copy", value: offlineMeta.enabled ? "Not saved yet" : "Off")
+                        }
+                        if offlineMeta.queueError {
+                            LabeledContent("Waiting offline edits", value: "Could not read")
+                        } else if offlineMeta.pendingCount > 0 {
+                            LabeledContent("Waiting offline edits", value: "\(offlineMeta.pendingCount)")
+                        }
+                        if offlineMeta.hasCopy || offlineMeta.pendingCount > 0 || offlineMeta.queueError {
+                            Button(role: .destructive) {
+                                confirmRemoveOffline = true
+                            } label: {
+                                Text("Remove from this phone")
+                            }
+                        }
+                    }
                 } header: {
                     Text("Phone settings")
                 }
@@ -391,7 +462,30 @@ struct ConnectionPanelView: View {
                 Button("Cancel", role: .cancel) { removeTarget = nil }
             } message: {
                 let name = ServerStore.displayName(for: removeTarget)
-                Text("This phone will forget “\(name)”, its saved addresses, its certificate, and its pairing key.")
+                let targetMeta = removeTarget.map { bridge.shoppingOfflineStore.meta(serverId: $0.id) }
+                let extra: String = {
+                    if targetMeta?.queueError == true {
+                        return " Waiting offline edits for this server could not be read and will also be deleted."
+                    }
+                    let count = targetMeta?.pendingCount ?? 0
+                    return count > 0 ? " \(count) waiting offline edit(s) that have not been saved to your computer yet will also be deleted." : ""
+                }()
+                Text("This phone will forget “\(name)”, its saved addresses, its certificate, and its pairing key.\(extra)")
+            }
+            .alert("Remove offline Shopping copy?", isPresented: $confirmRemoveOffline) {
+                Button("Remove", role: .destructive) {
+                    onRemoveOfflineData?()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                let extra: String = {
+                    if offlineMeta?.queueError == true {
+                        return " Waiting offline edits could not be read and will also be deleted."
+                    }
+                    let pending = offlineMeta?.pendingCount ?? 0
+                    return pending > 0 ? " This will also delete \(pending) waiting offline edit(s) that have not been saved to your computer yet." : ""
+                }()
+                Text("Removes the saved offline Shopping list for \u{201C}\(serverName)\u{201D} from this phone and turns offline Shopping off.\(extra)")
             }
             .alert("Reset \(serverName)?", isPresented: $confirmReset) {
                 Button("Reset connection", role: .destructive) {
@@ -400,7 +494,14 @@ struct ConnectionPanelView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("This phone will forget “\(serverName)”, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.")
+                let extra: String = {
+                    if offlineMeta?.queueError == true {
+                        return " Waiting offline edits could not be read and will also be deleted."
+                    }
+                    let pending = offlineMeta?.pendingCount ?? 0
+                    return pending > 0 ? " \(pending) waiting offline edit(s) that have not been saved to your computer yet will also be deleted." : ""
+                }()
+                Text("This phone will forget “\(serverName)”, its saved addresses, its certificate, and its pairing key.\(extra) Nothing in your SpoolBook library will change.")
             }
         }
     }

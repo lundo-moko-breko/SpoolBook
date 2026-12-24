@@ -63,6 +63,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -183,6 +184,10 @@ fun ConnectionPanelView(
     onRemoveServer: (String) -> Unit,
     onOpenAddresses: () -> Unit,
     onResetConfirmed: () -> Unit,
+    offlineMeta: ShoppingOfflineMeta? = null,
+    onOpenShoppingMode: (() -> Unit)? = null,
+    onSetOfflineEnabled: ((Boolean) -> Unit)? = null,
+    onRemoveOfflineData: (() -> Unit)? = null,
     onTryDemo: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
@@ -194,6 +199,7 @@ fun ConnectionPanelView(
     var renameDraft by remember { mutableStateOf("") }
     var removeTarget by remember { mutableStateOf<ServerRecord?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmRemoveOffline by remember { mutableStateOf(false) }
 
     val serverName = ServerStore.displayName(activeServer)
     val totalAddressCount = servers.sumOf { it.addresses.size }
@@ -293,6 +299,17 @@ fun ConnectionPanelView(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (onOpenShoppingMode != null) {
+                        OutlinedButton(
+                            onClick = {
+                                onDismiss()
+                                onOpenShoppingMode()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Shopping mode")
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -536,6 +553,46 @@ fun ConnectionPanelView(
                     SettingRow("App version", appVersion)
                     SettingRow("Stored servers", servers.size.toString())
                     SettingRow("Stored addresses", totalAddressCount.toString())
+                    if (activeServer != null && offlineMeta != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                "Offline Shopping copy",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Switch(
+                                checked = offlineMeta.enabled,
+                                onCheckedChange = { enabled -> onSetOfflineEnabled?.invoke(enabled) },
+                            )
+                        }
+                        if (offlineMeta.hasCopy) {
+                            SettingRow("Offline copy size", formatOfflineBytes(offlineMeta.sizeBytes))
+                            offlineMeta.savedAt?.let { savedAt ->
+                                SettingRow("Offline copy saved", formatOfflineSavedAt(savedAt))
+                            }
+                        } else {
+                            SettingRow("Offline copy", if (offlineMeta.enabled) "Not saved yet" else "Off")
+                        }
+                        if (offlineMeta.queueError) {
+                            SettingRow("Waiting offline edits", "Could not read")
+                        } else if (offlineMeta.pendingCount > 0) {
+                            SettingRow("Waiting offline edits", offlineMeta.pendingCount.toString())
+                        }
+                        if (offlineMeta.hasCopy || offlineMeta.pendingCount > 0 || offlineMeta.queueError) {
+                            TextButton(
+                                onClick = { confirmRemoveOffline = true },
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.align(Alignment.End),
+                            ) {
+                                Text("Remove from this phone")
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedButton(
                         onClick = {
@@ -622,10 +679,16 @@ fun ConnectionPanelView(
 
     removeTarget?.let { target ->
         val name = ServerStore.displayName(target)
+        val targetOffline = remember(target.id) { bridge.shoppingOfflineStore.meta(target.id) }
+        val pendingText = when {
+            targetOffline.queueError -> " Waiting offline edits for this server could not be read and will also be deleted."
+            targetOffline.pendingCount > 0 -> " ${targetOffline.pendingCount} waiting offline edit(s) that have not been saved to your computer yet will also be deleted."
+            else -> ""
+        }
         AlertDialog(
             onDismissRequest = { removeTarget = null },
             title = { Text("Remove server?") },
-            text = { Text("This phone will forget \u201C$name\u201D, its saved addresses, its certificate, and its pairing key.") },
+            text = { Text("This phone will forget \u201C$name\u201D, its saved addresses, its certificate, and its pairing key.$pendingText") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -641,11 +704,41 @@ fun ConnectionPanelView(
         )
     }
 
+    if (confirmRemoveOffline && offlineMeta != null) {
+        val pendingText = when {
+            offlineMeta.queueError -> " Waiting offline edits could not be read and will also be deleted."
+            offlineMeta.pendingCount > 0 -> " This will also delete ${offlineMeta.pendingCount} waiting offline edit(s) that have not been saved to your computer yet."
+            else -> ""
+        }
+        AlertDialog(
+            onDismissRequest = { confirmRemoveOffline = false },
+            title = { Text("Remove offline Shopping copy?") },
+            text = { Text("Removes the saved offline Shopping list for “$serverName” from this phone and turns offline Shopping off.$pendingText") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRemoveOffline = false
+                        onRemoveOfflineData?.invoke()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRemoveOffline = false }) { Text("Cancel") }
+            },
+        )
+    }
+
     if (confirmReset) {
+        val pendingText = when {
+            offlineMeta?.queueError == true -> " Waiting offline edits could not be read and will also be deleted."
+            (offlineMeta?.pendingCount ?: 0) > 0 -> " ${offlineMeta!!.pendingCount} waiting offline edit(s) that have not been saved to your computer yet will also be deleted."
+            else -> ""
+        }
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Reset $serverName?") },
-            text = { Text("This phone will forget \u201C$serverName\u201D, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.") },
+            text = { Text("This phone will forget \u201C$serverName\u201D, its saved addresses, its certificate, and its pairing key.$pendingText Nothing in your SpoolBook library will change.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -671,6 +764,27 @@ private fun SettingRow(label: String, value: String) {
     ) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
+    }
+}
+
+private fun formatOfflineBytes(bytes: Long): String = when {
+    bytes < 1024L -> "$bytes B"
+    bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
+    else -> String.format("%.1f MB", bytes / (1024.0 * 1024.0))
+}
+
+private fun formatOfflineSavedAt(iso: String): String {
+    val instant = runCatching { java.time.Instant.parse(iso) }.getOrNull() ?: return "Recently"
+    val zone = java.time.ZoneId.systemDefault()
+    val saved = instant.atZone(zone)
+    val now = java.time.ZonedDateTime.now(zone)
+    val timeText = saved.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+    return if (saved.toLocalDate() == now.toLocalDate()) {
+        "today $timeText"
+    } else if (saved.toLocalDate() == now.toLocalDate().minusDays(1)) {
+        "yesterday $timeText"
+    } else {
+        saved.format(java.time.format.DateTimeFormatter.ofPattern("MMM d HH:mm"))
     }
 }
 

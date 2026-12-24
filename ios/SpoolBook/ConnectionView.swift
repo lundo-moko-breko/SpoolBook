@@ -24,6 +24,7 @@ struct ConnectionView: View {
     let onRetry: () -> Void
     let onOpenAddresses: () -> Void
     var onSwitchServer: (() -> Void)? = nil
+    var onOpenShoppingMode: (() -> Void)? = nil
     var onTryDemo: (() -> Void)? = nil
     let onResetConfirmed: () -> Void
 
@@ -141,6 +142,15 @@ struct ConnectionView: View {
                             .buttonStyle(.bordered)
                             .controlSize(.large)
                             .disabled(isFinding)
+                        }
+
+                        if let onOpenShoppingMode {
+                            Button(action: onOpenShoppingMode) {
+                                Label("Shopping mode", systemImage: "cart")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
                         }
 
                         Button(action: onOpenAddresses) {

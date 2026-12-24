@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && vite build --mode demo",
+    "build:shopping-offline": "tsc --noEmit && vite build --config vite.shopping-offline.config.ts",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri"
   },
