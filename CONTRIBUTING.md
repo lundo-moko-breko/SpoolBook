@@ -33,4 +33,4 @@ cd app && npx tsc --noEmit -p . && npm run build # UI
 - Don't copy text or photos from shops or makers' sites. Facts only, with the source noted.
 - Writing your own blank NFC tags is fine. Never forge, clone or unlock makers' signed tags.
 
-By contributing, you agree that your contribution is licensed under the [AGPL-3.0](LICENSE).
+By contributing, you agree that your contribution is licensed under the [AGPL-3.0](LICENSE), including its [app store exception](LICENSE-APP-STORES.md) for the phone apps.
