@@ -1905,6 +1905,8 @@ export interface MediaItem {
   video?: string | null;
   video_size?: number | null;
   late?: boolean;
+  progress?: number | null;
+  layer?: number | null;
 }
 
 export interface TimelapseTrim {
@@ -2035,6 +2037,7 @@ export interface MediaFilter {
   printer?: string | null;
   model?: string | null;
   status?: string | null;
+  role?: string | null;
   from?: string | null;
   to?: string | null;
   favourites_only?: boolean;

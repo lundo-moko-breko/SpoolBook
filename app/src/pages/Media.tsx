@@ -64,6 +64,7 @@ export default function MediaPage(props: { focus?: string }) {
   const [printer, setPrinter] = useState("");
   const [modelQuery, setModelQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [role, setRole] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -167,7 +168,7 @@ export default function MediaPage(props: { focus?: string }) {
   // Reset to page 0 when filters change.
   useEffect(() => {
     setPage(0);
-  }, [printer, modelQuery, status, from, to, favouritesOnly]);
+  }, [printer, modelQuery, status, role, from, to, favouritesOnly]);
 
   useEffect(() => {
     let dead = false;
@@ -177,6 +178,7 @@ export default function MediaPage(props: { focus?: string }) {
       printer: printer || null,
       model: modelQuery.trim() || null,
       status: status || null,
+      role: role || null,
       from: from || null,
       to: to || null,
       favourites_only: favouritesOnly,
@@ -197,7 +199,7 @@ export default function MediaPage(props: { focus?: string }) {
     return () => {
       dead = true;
     };
-  }, [printer, modelQuery, status, from, to, favouritesOnly, page]);
+  }, [printer, modelQuery, status, role, from, to, favouritesOnly, page]);
 
   // Deep link: ?focus=<picture path> opens that picture in the large view.
   useEffect(() => {
@@ -241,11 +243,12 @@ export default function MediaPage(props: { focus?: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [openItem]);
 
-  const hasFilters = !!(printer || modelQuery.trim() || status || from || to || favouritesOnly);
+  const hasFilters = !!(printer || modelQuery.trim() || status || role || from || to || favouritesOnly);
   const clearFilters = () => {
     setPrinter("");
     setModelQuery("");
     setStatus("");
+    setRole("");
     setFrom("");
     setTo("");
     setFavouritesOnly(false);
@@ -322,7 +325,7 @@ export default function MediaPage(props: { focus?: string }) {
           <div className="media-card-meta">
             <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
             <div className="media-card-sub muted small">
-              {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+              {[isTl ? "Timelapse" : item.role === "snapshot" ? "Snapshot" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
             </div>
           </div>
         </button>
@@ -409,6 +412,13 @@ export default function MediaPage(props: { focus?: string }) {
           <option value="finished">Finished</option>
           <option value="cancelled">Cancelled</option>
           <option value="failed">Failed</option>
+        </select>
+
+        <select aria-label="Filter by type" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="">All types</option>
+          <option value="finished">Finished</option>
+          <option value="snapshot">Snapshot</option>
+          <option value="timelapse">Timelapse</option>
         </select>
 
         <label className="media-date-field">

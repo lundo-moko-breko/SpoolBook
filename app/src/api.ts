@@ -772,6 +772,7 @@ export const api = {
     let items = previewMedia.filter((m) => !!m.path).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
     if (filter.printer) items = items.filter((m) => m.companion === filter.printer);
     if (filter.status) items = items.filter((m) => (m.status ?? "").toLowerCase() === filter.status!.toLowerCase());
+    if (filter.role) items = items.filter((m) => (m.role ?? "").toLowerCase() === filter.role!.toLowerCase());
     if (filter.from) items = items.filter((m) => m.taken_at.slice(0, 10) >= filter.from!);
     if (filter.to) items = items.filter((m) => m.taken_at.slice(0, 10) <= filter.to!);
     if (filter.favourites_only) items = items.filter((m) => m.favourite);
@@ -782,6 +783,18 @@ export const api = {
     const pageSize = Math.max(1, Math.min(filter.page_size ?? 100, 100));
     const start = (filter.page ?? 0) * pageSize;
     return items.slice(start, start + pageSize);
+  },
+  /** Takes a fresh picture from the printer's camera and saves it to Media with role "snapshot". */
+  async mediaSnapshot(printer: string): Promise<MediaItem> {
+    if (remote) return call("media_snapshot", { printer });
+    return {
+      path: `media/${printer}/2026/preview-snapshot.jpg`,
+      kind: "picture",
+      role: "snapshot",
+      taken_at: new Date().toISOString(),
+      status: "complete",
+      companion: printer,
+    };
   },
   /** A library media picture as a data URL. */
   async mediaPicture(path: string): Promise<string> {

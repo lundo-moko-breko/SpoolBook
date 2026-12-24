@@ -64,6 +64,12 @@ pub struct MediaSidecar {
     /// True when the finished picture was taken late after app restart within 2 hours of print end.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub late: bool,
+    /// Optional print progress percent (0-100) captured on a manual snapshot.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<u8>,
+    /// Optional layer number captured on a manual snapshot.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer: Option<u32>,
 }
 
 /// Per-frame steady-burst score, alignment shift, and deflicker gain stored in the timelapse sidecar.
@@ -211,6 +217,10 @@ pub struct MediaItem {
     pub video_size: Option<u64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub late: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub layer: Option<u32>,
 }
 
 /// Filter and paging arguments for `media_list`.
@@ -222,6 +232,8 @@ pub struct MediaFilter {
     pub model: Option<String>,
     #[serde(default)]
     pub status: Option<String>,
+    #[serde(default)]
+    pub role: Option<String>,
     #[serde(default)]
     pub from: Option<String>,
     #[serde(default)]
@@ -447,6 +459,15 @@ pub(crate) fn finished_paths(companion: &str, taken_at: &str) -> (String, String
     let comp = safe_segment(companion);
     let (year, stamp) = timestamp_parts(taken_at);
     let base = format!("media/{comp}/{year}/{stamp}-finished");
+    (format!("{base}.jpg"), format!("{base}.json"))
+}
+
+/// Builds `(image_path, sidecar_path)` for a manual camera snapshot:
+/// `media/<companion>/<yyyy>/<yyyymmdd-hhmmss>-snapshot.{jpg,json}`.
+pub(crate) fn snapshot_paths(companion: &str, taken_at: &str) -> (String, String) {
+    let comp = safe_segment(companion);
+    let (year, stamp) = timestamp_parts(taken_at);
+    let base = format!("media/{comp}/{year}/{stamp}-snapshot");
     (format!("{base}.jpg"), format!("{base}.json"))
 }
 
@@ -720,6 +741,8 @@ pub(crate) fn save_finished_picture_with_opts_in(
         reason: None,
         reason_detail: None,
         late,
+        progress: None,
+        layer: None,
     };
     let matched_print = if sidecar.print_id.is_none() {
         find_matching_print(lib, &sidecar)
@@ -861,6 +884,8 @@ pub(crate) fn save_finished_missing_in(
         reason: Some(reason.to_string()),
         reason_detail: reason_detail.filter(|s| !s.is_empty()),
         late: false,
+        progress: None,
+        layer: None,
     };
     if sidecar.print_id.is_none() {
         sidecar.print_id = find_matching_print_id(lib, &sidecar);
@@ -1036,6 +1061,8 @@ fn timelapse_item_from_sidecar(
         video,
         video_size,
         late: false,
+        progress: None,
+        layer: None,
     }
 }
 
@@ -1222,6 +1249,8 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
                 video: None,
                 video_size: None,
                 late: sidecar.late,
+                progress: sidecar.progress,
+                layer: sidecar.layer,
             });
             continue;
         }
@@ -1254,6 +1283,8 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
             video: None,
             video_size: None,
             late: sidecar.late,
+            progress: sidecar.progress,
+            layer: sidecar.layer,
         });
     }
     items.sort_by(|a, b| a.taken_at.cmp(&b.taken_at));
@@ -1364,6 +1395,8 @@ pub(crate) fn for_model_in(
             video: None,
             video_size: None,
             late: sidecar.late,
+            progress: sidecar.progress,
+            layer: sidecar.layer,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -1408,6 +1441,11 @@ pub(crate) fn list_in(
         .map(|s| s.trim().to_ascii_lowercase())
         .filter(|s| !s.is_empty());
     let f_status = filter.status.as_deref().and_then(normalize_filter_status);
+    let f_role = filter
+        .role
+        .as_deref()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty());
     let f_from = filter.from.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let f_to = filter.to.as_deref().map(str::trim).filter(|s| !s.is_empty());
 
@@ -1434,6 +1472,11 @@ pub(crate) fn list_in(
             }
             if let Some(p) = f_printer {
                 if sc.companion != p {
+                    continue;
+                }
+            }
+            if let Some(r) = &f_role {
+                if r != "timelapse" {
                     continue;
                 }
             }
@@ -1489,6 +1532,11 @@ pub(crate) fn list_in(
         }
         if let Some(p) = f_printer {
             if sidecar.companion != p {
+                continue;
+            }
+        }
+        if let Some(r) = &f_role {
+            if sidecar.role.to_ascii_lowercase() != *r {
                 continue;
             }
         }
@@ -1554,6 +1602,8 @@ pub(crate) fn list_in(
             video: None,
             video_size: None,
             late: sidecar.late,
+            progress: sidecar.progress,
+            layer: sidecar.layer,
         });
     }
     items.sort_by(|a, b| b.taken_at.cmp(&a.taken_at));
@@ -1840,6 +1890,210 @@ pub fn media_for_print(state: State<'_, AppState>, print_id: String) -> CmdResul
 #[tauri::command]
 pub fn media_for_model(state: State<'_, AppState>, model_id: String) -> CmdResult<Vec<MediaItem>> {
     media_for_model_now(&state, &model_id)
+}
+
+
+/// Decodes a `data:image/...;base64,...` URL into raw bytes.
+pub(crate) fn decode_data_url(data_url: &str) -> CmdResult<Vec<u8>> {
+    let Some((_meta, b64)) = data_url.split_once(";base64,") else {
+        return Err("Camera returned an unexpected picture format.".into());
+    };
+    base64::engine::general_purpose::STANDARD
+        .decode(b64.trim())
+        .map_err(|e| format!("Couldn't decode camera picture: {e}"))
+}
+
+/// Core save helper for manual camera snapshots (testable without `AppState`).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn save_snapshot_in(
+    lib: &Library,
+    store_root: Option<&Path>,
+    companion: &str,
+    job: Option<String>,
+    file: Option<String>,
+    status: &str,
+    progress: Option<u8>,
+    layer: Option<u32>,
+    taken_at: Option<&str>,
+    raw_bytes: &[u8],
+) -> CmdResult<MediaItem> {
+    if let Some(root) = store_root {
+        if let Some(free) = available_space_bytes(root) {
+            if !has_enough_space(free) {
+                return Err("Not enough free disk space to save a picture (less than 2 GB free).".into());
+            }
+        }
+    }
+    let jpeg = encode_jpeg_max_1920(raw_bytes)?;
+    let taken_at = taken_at
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(now_rfc3339);
+    let (img_path, sidecar_path) = snapshot_paths(companion, &taken_at);
+    let mut sidecar = MediaSidecar {
+        schema: 1,
+        kind: "picture".into(),
+        role: "snapshot".into(),
+        companion: companion.to_string(),
+        job: job.filter(|s| !s.is_empty()),
+        file: file.filter(|s| !s.is_empty()),
+        status: normalize_status(status),
+        taken_at: taken_at.clone(),
+        plate: None,
+        print_id: None,
+        model_id: None,
+        picture: Some(img_path.clone()),
+        reason: None,
+        reason_detail: None,
+        late: false,
+        progress: progress.map(|p| p.min(100)),
+        layer,
+    };
+    let matched_print = find_matching_print(lib, &sidecar);
+    sidecar.print_id = matched_print
+        .as_ref()
+        .and_then(|p| p.get("id").and_then(Value::as_str).map(String::from));
+    if let Some(root) = store_root {
+        let models = load_models(lib);
+        let match_file = sidecar.file.as_deref().or_else(|| {
+            matched_print
+                .as_ref()
+                .and_then(|p| p.get("file").and_then(Value::as_str))
+        });
+        sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+    }
+    lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
+    let json_bytes = to_pretty(&sidecar).map_err(err)?;
+    lib.store().write(&sidecar_path, &json_bytes, Expect::Any).map_err(err)?;
+    Ok(MediaItem {
+        path: Some(img_path),
+        kind: sidecar.kind,
+        role: sidecar.role,
+        taken_at: sidecar.taken_at,
+        status: Some(sidecar.status),
+        plate: sidecar.plate,
+        companion: Some(sidecar.companion),
+        file: sidecar.file,
+        print_id: sidecar.print_id,
+        model_id: sidecar.model_id,
+        favourite: false,
+        reason: None,
+        reason_detail: None,
+        frame_count: None,
+        first_frame: None,
+        last_frame: None,
+        ended_at: None,
+        interval_secs: None,
+        gaps: None,
+        video: None,
+        video_size: None,
+        late: false,
+        progress: sidecar.progress,
+        layer: sidecar.layer,
+    })
+}
+
+const SNAPSHOT_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(2);
+
+struct SnapSlot {
+    in_flight: bool,
+    last: Option<std::time::Instant>,
+}
+
+fn snap_slots() -> &'static std::sync::Mutex<HashMap<String, SnapSlot>> {
+    static SLOTS: std::sync::OnceLock<std::sync::Mutex<HashMap<String, SnapSlot>>> =
+        std::sync::OnceLock::new();
+    SLOTS.get_or_init(|| std::sync::Mutex::new(HashMap::new()))
+}
+
+struct SnapGuard {
+    printer: String,
+    succeeded: bool,
+}
+
+impl Drop for SnapGuard {
+    fn drop(&mut self) {
+        let mut m = snap_slots().lock().unwrap();
+        if let Some(slot) = m.get_mut(&self.printer) {
+            slot.in_flight = false;
+            if self.succeeded {
+                slot.last = Some(std::time::Instant::now());
+            }
+        }
+    }
+}
+
+fn acquire_snapshot_slot(printer: &str) -> CmdResult<SnapGuard> {
+    let mut m = snap_slots().lock().unwrap();
+    let slot = m.entry(printer.to_string()).or_insert(SnapSlot {
+        in_flight: false,
+        last: None,
+    });
+    if slot.in_flight {
+        return Err("Already saving a picture from this printer — please wait a moment.".into());
+    }
+    if let Some(last) = slot.last {
+        if last.elapsed() < SNAPSHOT_COOLDOWN {
+            return Err("Please wait 2 seconds between snapshots on the same printer.".into());
+        }
+    }
+    slot.in_flight = true;
+    Ok(SnapGuard {
+        printer: printer.to_string(),
+        succeeded: false,
+    })
+}
+
+/// Takes a fresh picture from the printer's camera and saves it with role `snapshot`.
+pub(crate) fn media_snapshot_now(state: &AppState, printer: &str) -> CmdResult<MediaItem> {
+    let printer = printer.trim();
+    if printer.is_empty() {
+        return Err("Missing printer.".into());
+    }
+    let mut guard = acquire_snapshot_slot(printer)?;
+    let data_url = crate::scrying::camera_now(state, printer)?;
+    let raw_bytes = decode_data_url(&data_url)?;
+    let live = crate::scrying::live_now(state)
+        .ok()
+        .and_then(|list| list.into_iter().find(|e| e.id == printer))
+        .map(|e| e.live);
+    let (file, status, progress, layer) = match live {
+        Some(l) if l.state == "printing" || l.state == "paused" => (
+            l.file,
+            l.state,
+            l.progress.map(|p| (p.clamp(0.0, 1.0) * 100.0).round() as u8),
+            l.layer,
+        ),
+        Some(l) => (l.file, l.state, None, None),
+        None => (None, "complete".to_string(), None, None),
+    };
+    let lib = state.library.read().unwrap();
+    let Some(lib) = lib.as_ref() else {
+        return Err("No library is open.".into());
+    };
+    let root = crate::vault::store_root_path(state);
+    let item = save_snapshot_in(
+        lib,
+        root.as_deref(),
+        printer,
+        None,
+        file,
+        &status,
+        progress,
+        layer,
+        None,
+        &raw_bytes,
+    )?;
+    guard.succeeded = true;
+    Ok(item)
+}
+
+#[tauri::command]
+pub async fn media_snapshot(app: tauri::AppHandle, printer: String) -> CmdResult<MediaItem> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || media_snapshot_now(&app.state::<AppState>(), &printer))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -2151,6 +2405,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             let f = a.filter.unwrap_or(a.flat);
             serde_json::to_value(media_list_now(state, &f)?).map_err(err)
         }
+        "media_snapshot" => {
+            #[derive(Deserialize)]
+            struct Args {
+                printer: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_snapshot_now(state, &a.printer)?).map_err(err)
+        }
         "media_picture" => {
             #[derive(Deserialize)]
             struct Args {
@@ -2290,6 +2552,8 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         };
         let bytes = to_pretty(&sc).unwrap();
         let raw: Value = serde_json::from_slice(&bytes).unwrap();
@@ -2328,6 +2592,8 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         };
 
         let p_job = json!({
@@ -2510,6 +2776,8 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         };
         lib.store().write(&img_path, &jpg, Expect::Any).unwrap();
         lib.store().write(&sidecar_path, &to_pretty(&sidecar).unwrap(), Expect::Any).unwrap();
@@ -2619,6 +2887,8 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         })
         .unwrap();
         lib.store().write(&old_img, &jpg, Expect::Any).unwrap();
@@ -3131,5 +3401,63 @@ mod tests {
         assert_eq!(persisted1.status, "complete");
         assert_eq!(persisted2.status, "stopped");
         assert!(lib.store().read("watching/timelapse/a1.json").unwrap().is_none());
+    }
+
+    #[test]
+    fn snapshot_role_filter_and_old_sidecar_compatibility() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        let jpg = encode_jpeg_max_1920(&tiny_png(64, 48)).unwrap();
+        let saved = save_snapshot_in(
+            &lib,
+            None,
+            "p1",
+            None,
+            Some("benchy.gcode".into()),
+            "printing",
+            Some(42),
+            Some(120),
+            Some("2026-12-23T12:00:00Z"),
+            &jpg,
+        )
+        .unwrap();
+        assert_eq!(saved.role, "snapshot");
+        assert_eq!(saved.progress, Some(42));
+        assert_eq!(saved.layer, Some(120));
+
+        // Also save a finished picture so filters can distinguish them.
+        save_finished_picture_in(
+            &lib,
+            None,
+            "p1",
+            None,
+            Some("benchy.gcode".into()),
+            "complete",
+            Some("2026-12-23T13:00:00Z"),
+            &jpg,
+        )
+        .unwrap();
+
+        let snaps = list_in(&lib, Some(dir.path()), &MediaFilter { role: Some("snapshot".into()), ..Default::default() }).unwrap();
+        assert_eq!(snaps.len(), 1);
+        assert_eq!(snaps[0].role, "snapshot");
+
+        let finished = list_in(&lib, Some(dir.path()), &MediaFilter { role: Some("finished".into()), ..Default::default() }).unwrap();
+        assert_eq!(finished.len(), 1);
+        assert_eq!(finished[0].role, "finished");
+
+        // Old struct without progress/layer must still read the snapshot sidecar JSON.
+        #[derive(Deserialize)]
+        struct OldSidecar {
+            schema: u32,
+            role: String,
+            companion: String,
+        }
+        let sc_path = saved.path.as_ref().unwrap().replace(".jpg", ".json");
+        let bytes = lib.store().read(&sc_path).unwrap().unwrap();
+        let old: OldSidecar = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(old.schema, 1);
+        assert_eq!(old.role, "snapshot");
+        assert_eq!(old.companion, "p1");
     }
 }

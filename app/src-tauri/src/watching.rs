@@ -5111,6 +5111,8 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         };
         assert_eq!(
             late_finished_candidate(&[recent_print.clone()], &[existing], "kobra", end_secs + 1800),
