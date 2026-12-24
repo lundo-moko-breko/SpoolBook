@@ -13,11 +13,11 @@ class DemoWebViewTest {
     @Test
     fun otherAddressSchemeOrHostIsRefused() {
         val refused = listOf(
-            "${https}example.com/demo/index.html",
-            "${http}${DemoAssets.HOST}/demo/index.html",
-            "${https}${DemoAssets.HOST}/index.html",
-            "${https}${DemoAssets.HOST}/other/index.html",
-            "file:///android_asset/demo/index.html",
+            "${https}example.com/index.html",
+            "${http}${DemoAssets.HOST}/index.html",
+            "${https}${DemoAssets.HOST}:8443/index.html",
+            "${https}${DemoAssets.HOST}.example.com/index.html",
+            "file:///android_asset/index.html",
             "javascript:alert(1)",
             "",
             null,
@@ -31,11 +31,11 @@ class DemoWebViewTest {
     @Test
     fun dotDotPathTraversalIsRefused() {
         val refused = listOf(
-            "${DemoAssets.ORIGIN}/demo/../secret.txt",
-            "${DemoAssets.ORIGIN}/demo/assets/../../etc/passwd",
-            "${DemoAssets.ORIGIN}/demo/%2e%2e/index.html",
-            "${DemoAssets.ORIGIN}/demo/assets/%2E%2E/index.html",
-            "${DemoAssets.ORIGIN}/demo/..\\secret.txt",
+            "${DemoAssets.ORIGIN}/../secret.txt",
+            "${DemoAssets.ORIGIN}/assets/../../etc/passwd",
+            "${DemoAssets.ORIGIN}/%2e%2e/index.html",
+            "${DemoAssets.ORIGIN}/assets/%2E%2E/index.html",
+            "${DemoAssets.ORIGIN}/..\\secret.txt",
         )
         for (url in refused) {
             assertFalse("Expected $url to be refused", DemoAssets.isAllowedUrl(url))
@@ -46,8 +46,9 @@ class DemoWebViewTest {
     @Test
     fun validDemoUrlsResolveRelativePath() {
         assertEquals("index.html", DemoAssets.resolveRelativeAssetPath(DemoAssets.START_URL))
-        assertEquals("index.html", DemoAssets.resolveRelativeAssetPath("${DemoAssets.ORIGIN}/demo/"))
-        assertEquals("assets/app.js", DemoAssets.resolveRelativeAssetPath("${DemoAssets.ORIGIN}/demo/assets/app.js"))
+        assertEquals("index.html", DemoAssets.resolveRelativeAssetPath("${DemoAssets.ORIGIN}/"))
+        assertEquals("assets/app.js", DemoAssets.resolveRelativeAssetPath("${DemoAssets.ORIGIN}/assets/app.js"))
+        assertEquals("printers/demo-maple-loom.webp", DemoAssets.resolveRelativeAssetPath("${DemoAssets.ORIGIN}/printers/demo-maple-loom.webp"))
         assertTrue(DemoAssets.isAllowedUrl(DemoAssets.START_URL))
     }
 

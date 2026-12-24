@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebMessageCompat
-import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
@@ -43,7 +42,9 @@ object DemoAssets {
     const val HOST = "appassets.androidplatform.net"
     const val SCHEME = "https"
     const val ORIGIN = "$SCHEME://$HOST"
-    const val PATH_PREFIX = "/demo/"
+    /** The files sit at the address's top level, as on iPhone: the pages ask for "/printers/…". */
+    const val PATH_PREFIX = "/"
+    const val ASSET_FOLDER = "demo"
     const val START_URL = "$ORIGIN${PATH_PREFIX}index.html"
     const val MESSAGE_LISTENER_NAME = "_spoolbookDemo"
 
@@ -78,11 +79,11 @@ object DemoAssets {
         assetNames?.contains("index.html") == true
 
     fun isAvailable(context: Context): Boolean =
-        runCatching { isAvailable(context.assets.list("demo")) }.getOrDefault(false)
+        runCatching { isAvailable(context.assets.list(ASSET_FOLDER)) }.getOrDefault(false)
 
     /**
-     * Returns the normalized relative path inside `assets/demo/` if [url] is strictly under
-     * the demo asset origin under `/demo/` without `..`, backslashes, or NUL bytes.
+     * Returns the normalized relative path inside `assets/demo/` if [url] is on
+     * the demo asset origin, without `..`, backslashes, or NUL bytes.
      * Returns null for any other scheme, host, or path.
      */
     fun resolveRelativeAssetPath(url: String?): String? {
@@ -165,7 +166,7 @@ private class DemoLeaveFallback(private val onLeave: () -> Unit) {
 
 /**
  * Isolated offline demo WebView.
- * Serves only bundled files under `assets/demo/` via [WebViewAssetLoader], blocks all network
+ * Serves only bundled files under `assets/demo/` itself, blocks all network
  * loads, denies camera/microphone permissions and new windows, and exposes only `leaveDemo`.
  */
 @SuppressLint("SetJavaScriptEnabled")
@@ -177,11 +178,6 @@ fun DemoWebView(
     val context = LocalContext.current
 
     val webView = remember {
-        val assetLoader = WebViewAssetLoader.Builder()
-            .setDomain(DemoAssets.HOST)
-            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(context))
-            .build()
-
         val leaveOnMain: () -> Unit = {
             DemoAssets.clearDemoOriginStorage()
             onLeave()
@@ -253,16 +249,16 @@ fun DemoWebView(
                 ): WebResourceResponse {
                     val url = request.url?.toString()
                     val rel = DemoAssets.resolveRelativeAssetPath(url) ?: return DemoAssets.empty404()
-                    val response = assetLoader.shouldInterceptRequest(request.url)
+                    val data = runCatching { context.assets.open("${DemoAssets.ASSET_FOLDER}/$rel") }.getOrNull()
                         ?: return DemoAssets.empty404()
                     val mime = DemoAssets.mimeType(rel)
                     return WebResourceResponse(
                         mime,
-                        response.encoding ?: "utf-8",
+                        "utf-8",
                         200,
                         "OK",
                         mapOf("Cache-Control" to "no-store"),
-                        response.data,
+                        data,
                     )
                 }
 

@@ -48,7 +48,7 @@ const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[
 const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
 
 export default function App() {
-  const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : (inHub || inDemo) && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
   const setLoreTab = useCallback((t: LoreTab) => {

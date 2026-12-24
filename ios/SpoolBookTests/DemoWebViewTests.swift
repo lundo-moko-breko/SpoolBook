@@ -123,10 +123,13 @@ final class DemoWebViewTests: XCTestCase {
         let emptyBundle = try XCTUnwrap(Bundle(url: emptyBundleDir))
         XCTAssertFalse(DemoAssets.isAvailable(bundle: emptyBundle))
 
-        let distDemoDir = emptyBundleDir.appendingPathComponent(DemoAssets.folderName, isDirectory: true)
+        // A second bundle: Bundle remembers what a folder held when it was first read.
+        let demoBundleDir = tempDir.appendingPathComponent("Demo.bundle", isDirectory: true)
+        let distDemoDir = demoBundleDir.appendingPathComponent(DemoAssets.folderName, isDirectory: true)
         try FileManager.default.createDirectory(at: distDemoDir, withIntermediateDirectories: true)
         try "<!doctype html>".write(to: distDemoDir.appendingPathComponent("index.html"), atomically: true, encoding: .utf8)
-        XCTAssertTrue(DemoAssets.isAvailable(bundle: emptyBundle))
+        let demoBundle = try XCTUnwrap(Bundle(url: demoBundleDir))
+        XCTAssertTrue(DemoAssets.isAvailable(bundle: demoBundle))
     }
 
     func testBridgeScriptExposesOnlyLeaveDemo() {

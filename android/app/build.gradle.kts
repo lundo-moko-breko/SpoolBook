@@ -37,7 +37,8 @@ android {
 
     sourceSets {
         getByName("main") {
-            assets.srcDir(layout.buildDirectory.dir("generated/demoAssets"))
+            // A plain folder: the source set API takes no providers. preBuild fills it (copyDemoAssets).
+            assets.srcDir(layout.buildDirectory.dir("generated/demoAssets").get().asFile)
         }
     }
 }
