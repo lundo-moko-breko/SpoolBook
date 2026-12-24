@@ -70,20 +70,63 @@ const SCENES = [
     id: "03-spools",
     headline: "Every spool sorted by color",
     nav: "My filaments",
+    sceneCss: `
+      /* Keep the color view front-and-center on tablets instead of showing a reagent file path. */
+      .page-body > .detail,
+      .page-body > .shelf-resize { display: none !important; }
+      .page-body > .list.wide { width: 100% !important; max-width: 100% !important; flex: 1 1 auto !important; }
+    `,
+    then: async (page) => {
+      // Switch to Color view whether on desktop segmented tabs or compact Filters sheet.
+      const colorTab = page.locator(".seg button", { hasText: "Color" }).first();
+      if (await colorTab.isVisible().catch(() => false)) {
+        await colorTab.click();
+        await page.waitForTimeout(250);
+        return;
+      }
+      const filtersBtn = page.locator(".mf-filter-btn").first();
+      if (await filtersBtn.isVisible().catch(() => false)) {
+        await filtersBtn.click();
+        await page.waitForSelector(".mf-filters-sheet", { timeout: 4_000 }).catch(() => {});
+        const sheetColor = page.locator(".mf-filters-sheet .seg button", { hasText: "Color" }).first();
+        if (await sheetColor.isVisible().catch(() => false)) {
+          await sheetColor.click();
+          await page.waitForTimeout(200);
+        }
+        const doneBtn = page.locator(".mf-filters-sheet button", { hasText: "Done" }).first();
+        if (await doneBtn.isVisible().catch(() => false)) {
+          await doneBtn.click();
+          await page.waitForTimeout(200);
+        }
+      }
+    },
   },
   {
     id: "04-vault",
     headline: "Browse your 3D model Vault",
     nav: "Vault",
+    sceneCss: `
+      /* Fit all four demo models cleanly on phone and narrow widths. */
+      @media (max-width: 599px) {
+        .vault-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 10px !important;
+        }
+        .vault-card { padding: 8px !important; }
+        .vault-thumb { aspect-ratio: 4 / 3 !important; }
+        .vault-title { font-size: 13px !important; line-height: 1.25 !important; }
+        .vault-meta, .vault-card .chips { font-size: 11px !important; }
+      }
+    `,
   },
   {
-    id: "05-labels",
-    headline: "Print labels for every spool",
-    nav: "Labels",
+    id: "05-media",
+    headline: "Print photos and timelapses",
+    nav: "Media",
   },
   {
     id: "06-print-log",
-    headline: "Track every print in Lore",
+    headline: "Keep a log of every print",
     nav: "Lore",
     then: async (page) => {
       const tab = page.locator(".lore-tabs button", { hasText: "Print log" }).first();
@@ -103,7 +146,8 @@ const SCENES = [
 // - iPhone Duo outer (1398x2034) and inner (2007x2853) are accepted now and required Apr 2027.
 // Google Play Graphic Asset Specifications:
 // - PNG without alpha, max aspect ratio 2.3:1.
-// - Phone 1080x1920, 7" tablet 1200x1920, 10" tablet 1600x2560,
+// - Phone 1080x1920 rendered at 411 px CSS width @ 2.627x scale so nav labels never truncate.
+// - 7" tablet 1200x1920, 10" tablet 1600x2560,
 //   foldable outer 1080x2160 and inner 1:1 (1920x1920) & 4:3 (1920x1440).
 const TARGETS = [
   // Apple App Store
@@ -114,10 +158,10 @@ const TARGETS = [
   { store: "apple", name: "iphone-duo-inner", width: 2007, height: 2853, scale: 3, isMobile: false, maxAspect: 3.0 },
 
   // Google Play
-  { store: "google", name: "phone", width: 1080, height: 1920, scale: 3, isMobile: true, maxAspect: 2.3 },
+  { store: "google", name: "phone", width: 1080, height: 1920, scale: 2.627, appCssW: 411, isMobile: true, maxAspect: 2.3 },
   { store: "google", name: "tablet-7", width: 1200, height: 1920, scale: 2, isMobile: false, maxAspect: 2.3 },
   { store: "google", name: "tablet-10", width: 1600, height: 2560, scale: 2, isMobile: false, maxAspect: 2.3 },
-  { store: "google", name: "foldable-outer", width: 1080, height: 2160, scale: 3, isMobile: true, maxAspect: 2.3 },
+  { store: "google", name: "foldable-outer", width: 1080, height: 2160, scale: 2.627, appCssW: 411, isMobile: true, maxAspect: 2.3 },
   { store: "google", name: "foldable-inner-square", width: 1920, height: 1920, scale: 2, isMobile: false, maxAspect: 2.3 },
   { store: "google", name: "foldable-inner-4x3", width: 1920, height: 1440, scale: 2, isMobile: false, maxAspect: 2.3 },
 ];
@@ -126,6 +170,24 @@ const TARGETS = [
 function computeFrameLayout(target) {
   const { width: W, height: H, scale } = target;
   const roundScale = (px) => Math.max(scale, Math.floor(px / scale) * scale);
+  if (target.appCssW) {
+    // Explicit CSS viewport width (e.g. 411 px @ 2.627x -> ~1080 px crisp width).
+    const bannerPx = Math.round(H * 0.125);
+    const padBottom = 0;
+    const appPxW = Math.min(W, Math.round(target.appCssW * scale));
+    const appPxH = H - bannerPx - padBottom;
+    return {
+      W,
+      H,
+      scale,
+      bannerPx,
+      padX: Math.max(0, Math.floor((W - appPxW) / 2)),
+      appPxW,
+      appPxH,
+      appCssW: target.appCssW,
+      appCssH: Math.floor(appPxH / scale),
+    };
+  }
   const bannerPx = roundScale(H * (H >= W ? 0.13 : 0.16));
   const padX = roundScale(W * 0.045);
   const padBottom = roundScale(H * 0.03);
@@ -400,7 +462,7 @@ async function compositeFramedShot(browser, appPngBuf, layout, headline) {
     const page = await ctx.newPage();
     const imgSrc = `data:image/png;base64,${appPngBuf.toString("base64")}`;
     const fontSize = Math.round(Math.min(layout.bannerPx * 0.34, layout.W * 0.056));
-    const radius = Math.round(Math.min(layout.W, layout.H) * 0.024);
+    const radius = layout.padX > 0 ? Math.round(Math.min(layout.W, layout.H) * 0.024) : 0;
     const esc = headline.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     await page.setContent(`<!doctype html>
 <html>
@@ -421,7 +483,7 @@ async function compositeFramedShot(browser, appPngBuf, layout, headline) {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 ${layout.padX}px;
+    padding: 0 ${Math.max(layout.padX, 32)}px;
     text-align: center;
   }
   .headline {
@@ -448,6 +510,8 @@ async function compositeFramedShot(browser, appPngBuf, layout, headline) {
     display: block;
     width: ${layout.appPxW}px;
     height: ${layout.appPxH}px;
+    object-fit: cover;
+    object-position: top center;
   }
 </style>
 </head>
@@ -594,7 +658,7 @@ async function main() {
         }
       });
 
-      // Freeze Date deterministically before app scripts load.
+      // Freeze Date deterministically and default My Filaments to Color view before app scripts load.
       await page.addInitScript((fixedMs) => {
         const RealDate = Date;
         class FixedDate extends RealDate {
@@ -609,19 +673,45 @@ async function main() {
         FixedDate.UTC = RealDate.UTC;
         FixedDate.parse = RealDate.parse;
         globalThis.Date = FixedDate;
+        try {
+          globalThis.localStorage.setItem("spoolbook.myFilaments.view", "color");
+        } catch {
+          /* ignore */
+        }
       }, FIXED_NOW_MS);
 
       await page.goto(url, { waitUntil: "networkidle" });
       await page.waitForSelector(".main", { timeout: 20_000 });
-      // Hide the demo banner only via script-injected CSS, never in app code.
-      await page.addStyleTag({ content: ".demo-bar { display: none !important; }" });
+      // Hide the demo banner AND collapse its reserved top space via script-injected CSS only (never in app code).
+      await page.addStyleTag({
+        content: `
+          .demo-bar { display: none !important; }
+          html.in-demo { --demo-bar-total: 0px !important; }
+          html.in-demo .app { padding-top: 0 !important; }
+          html.in-demo.dock .sidebar,
+          html.in-demo .zoom-view,
+          html.in-demo .wall-kiosk,
+          html.in-demo .overlay,
+          html.in-demo .scan-full,
+          html.in-demo .printer-picker { top: 0 !important; }
+        `,
+      });
+      await page.evaluate(() => {
+        document.documentElement.style.setProperty("--demo-bar-total", "0px");
+        document.documentElement.classList.remove("in-demo");
+      });
       await page.waitForTimeout(400);
 
       for (const scene of SCENES) {
         currentScene = scene.id;
+        let sceneStyleEl = null;
+        if (scene.sceneCss) {
+          sceneStyleEl = await page.addStyleTag({ content: scene.sceneCss });
+        }
         const ok = await openPage(page, scene.nav);
         if (!ok) {
           errors.push(`${target.store}/${target.name}/${scene.id}: could not open nav "${scene.nav}"`);
+          if (sceneStyleEl) await sceneStyleEl.evaluate((el) => el.remove());
           continue;
         }
         if (scene.then) {
@@ -635,6 +725,8 @@ async function main() {
         writeFileSync(outPath, framedPng);
         verifyPngFile(outPath, target.width, target.height, { maxAspect: target.maxAspect });
         generatedCount++;
+
+        if (sceneStyleEl) await sceneStyleEl.evaluate((el) => el.remove());
       }
 
       await context.close();
