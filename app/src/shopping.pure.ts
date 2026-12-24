@@ -1,8 +1,8 @@
 // Pure logic for the Shopping page (Part E1 — connected; E2 fills the same ShoppingData object from offline storage).
 // No React/DOM/Vite/api imports so `node --test` can execute directly.
 
+import type { PrintRecord } from "./prints.ts";
 import type {
-  PrintRecord,
   ResolvedReagent,
   ShoppingItem,
   SpoolRecord,

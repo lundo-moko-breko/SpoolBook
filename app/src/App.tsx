@@ -12,7 +12,7 @@ import { UpdateButton } from "./components/Updates";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
 import type { PrintRecord } from "./prints";
-import type { AlertLog, Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
+import type { AlertLog, Catalog, Companion, HubRecord, JournalEntry, LabelRecord, LabelSettings, Loaded, LoreSettings, Maintenance, NoteRecord, Notice, PackRecord, Place, RecordKind, ShoppingItem, StashSettings, SpoolRecord, StashFilament, Status, StoredRecord, Ticket } from "./types";
 import { WorkshopContext, type Page, type Workshop } from "./workshop";
 import { LoreContextProvider } from "./loreContext";
 import LoreSidebar, { useLoreSidebar } from "./components/LoreSidebar";
@@ -34,6 +34,7 @@ import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
 import ToolPage from "./tools/ToolPage";
 import LabelsPage from "./pages/Labels";
+import ShoppingPage from "./pages/Shopping";
 import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
 import VaultPage from "./pages/Vault";
@@ -74,6 +75,7 @@ export default function App() {
   const [maintenance, setMaintenance] = useState<StoredRecord<Maintenance>[]>([]);
   const [prints, setPrints] = useState<StoredRecord<PrintRecord>[]>([]);
   const [notes, setNotes] = useState<StoredRecord<NoteRecord>[]>([]);
+  const [shoppingItems, setShoppingItems] = useState<StoredRecord<ShoppingItem>[]>([]);
   const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
   const [error, setError] = useState<string | null>(null);
   const loreSidebar = useLoreSidebar();
@@ -128,6 +130,9 @@ export default function App() {
       case "note":
         setNotes((prev) => upsert(prev, item as unknown as StoredRecord<NoteRecord>));
         break;
+      case "shopping_item":
+        setShoppingItems((prev) => upsert(prev, item as unknown as StoredRecord<ShoppingItem>));
+        break;
       case "alert_log":
         setAlertLogs((prev) => upsert(prev, item as unknown as StoredRecord<AlertLog>).sort((a, b) => b.record.at.localeCompare(a.record.at)));
         break;
@@ -138,7 +143,7 @@ export default function App() {
 
   const reload = useCallback(async () => {
     try {
-      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr, no, al] = await Promise.all([
+      const [r, c, s, sp, pl, st, lb, jn, pk, nt, tk, mt, pr, no, al, si] = await Promise.all([
         api.reagents(),
         api.listRecords<Companion>("companion"),
         api.listRecords<StashFilament>("stash_filament"),
@@ -161,12 +166,15 @@ export default function App() {
         api.listRecords<NoteRecord>("note").catch(() => ({ records: [] as StoredRecord<NoteRecord>[], problems: [] })),
         // Nor alert logs.
         api.listRecords<AlertLog>("alert_log").catch(() => ({ records: [] as StoredRecord<AlertLog>[], problems: [] })),
+        // Nor shopping list items.
+        api.listRecords<ShoppingItem>("shopping_item").catch(() => ({ records: [] as StoredRecord<ShoppingItem>[], problems: [] })),
       ]);
       setNotices(nt.records);
       setTickets(tk.records.sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
       setMaintenance(mt.records);
       setPrints(pr.records.sort((a, b) => b.record.start.localeCompare(a.record.start)));
       setNotes(no.records);
+      setShoppingItems(si.records);
       setAlertLogs(al.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
       setPacks(pk.records);
       setJournal(jn.records.sort((a, b) => b.record.at.localeCompare(a.record.at)));
@@ -285,6 +293,7 @@ export default function App() {
       maintenance,
       prints,
       notes,
+      shoppingItems,
       alertLogs,
       currency: stashSettings?.record.currency ?? "USD",
       status,
@@ -350,7 +359,7 @@ export default function App() {
         setMenuOpen(false);
       },
     }),
-    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, alertLogs, reload, patchRecord, setLoreTab, loreTab],
+    [status, loaded, catalog, companions, stash, spoolRecs, places, stashSettings, loreSettings, colorsOnly, labels, labelSettings, hubRecord, journal, packs, notices, tickets, maintenance, prints, notes, shoppingItems, alertLogs, reload, patchRecord, setLoreTab, loreTab],
   );
 
   // Sync browser/app Back & Forward navigation with page, loreTab, and focus (including Vault model <-> Print log).
@@ -581,6 +590,7 @@ export default function App() {
           {page === "home" && <HomePage />}
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
           {page === "labels" && <LabelsPage />}
+          {page === "shopping" && <ShoppingPage />}
           {page === "places" && <PlacesPage focus={focus} />}
           {page === "presets" && (inDemo ? (<><div className="page-head"><h1>Print setup</h1></div><div className="grid-wrap"><p className="muted">Not in the demo.</p></div></>) : <PresetsPage key={focus ?? ""} focus={focus} />)}
           {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}

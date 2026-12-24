@@ -14,6 +14,7 @@ import type {
   MediaItem,
   PrinterJob,
   RecordKind,
+  ShoppingItem,
   SlicedFile,
   SlotMap,
   SpoolRecord,
@@ -141,6 +142,38 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
   seedKind("notice", createDemoNotices());
   seedKind("maintenance", createDemoMaintenance());
   seedKind("note", createDemoNotes());
+  seedKind("shopping_item", [
+    {
+      id: "demo-shop-1",
+      schema: 1,
+      name: "Bambu Lab PLA Basic — Jade White",
+      color: "Jade White",
+      hex: "#ffffff",
+      material: "PLA",
+      brand: "Bambu Lab",
+      qty: 2,
+      ticked: false,
+      note: "Restock for planter prints",
+      buy_again: "yes",
+      price: 19.99,
+      added_at: new Date(getNow() - 86_400_000 * 2).toISOString(),
+    } satisfies ShoppingItem,
+    {
+      id: "demo-shop-2",
+      schema: 1,
+      name: "Prusament PETG — Galaxy Black",
+      color: "Galaxy Black",
+      hex: "#1f2328",
+      material: "PETG",
+      brand: "Prusament",
+      qty: 1,
+      ticked: true,
+      note: "Backup spool for outdoor brackets",
+      buy_again: "maybe",
+      price: 29.99,
+      added_at: new Date(getNow() - 86_400_000 * 7).toISOString(),
+    } satisfies ShoppingItem,
+  ]);
 
   // Pre-seed Birch with an active print already underway (~50 s in).
   {
