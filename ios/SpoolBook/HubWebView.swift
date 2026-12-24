@@ -91,8 +91,7 @@ struct HubWebView: UIViewRepresentable {
                 bridge.flushPendingGo()
                 onPageFinished()
             }
-            HubAddresses.add([origin], first: true)
-            // Learn the Hub's other addresses for next time.
+            // Learn the Hub's other addresses for next time (appended without reordering).
             webView.evaluateJavaScript("fetch('/api/hub').then(r => r.json()).then(j => j.urls && window.spoolbookNative.addresses(j.urls)).catch(() => {})")
         }
 
@@ -111,16 +110,17 @@ struct HubWebView: UIViewRepresentable {
                 return completionHandler(.performDefaultHandling, nil)
             }
             let host = challenge.protectionSpace.host
-            let result = HubTrust.check(trust, host: host)
+            let hasPin = HubTrust.hasPinnedCA()
+            let result = HubTrust.check(trust, host: host, requirePinnedCA: hasPin)
             netLog.notice("TLS \(host, privacy: .public):\(challenge.protectionSpace.port) -> \(String(describing: result.verdict), privacy: .public) (\(result.detail, privacy: .public))")
             switch result.verdict {
             case .trusted:
                 _ = takeRefusal(host: host)
                 completionHandler(.useCredential, URLCredential(trust: trust))
-            case .system:
+            case .system where !hasPin:
                 _ = takeRefusal(host: host)
                 completionHandler(.performDefaultHandling, nil)
-            case .refused:
+            case .system, .refused:
                 recordRefusal(host: host, detail: result.detail)
                 completionHandler(.cancelAuthenticationChallenge, nil)
             }

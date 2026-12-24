@@ -468,4 +468,125 @@ class ConnectionModelTest {
         assertEquals(TokenReadResult.Found("tok-home"), tokens.readResult("srv-home"))
         assertEquals("srv-home", engine.activeServerId)
     }
+
+    // ---- Part B: Address classification, validation, and primary head start ----
+
+    @Test
+    fun classifyAddressKindIdentifiesNameHomeNetworkAndTailscale() {
+        assertEquals(AddressKind.NAME, ConnectionModel.classifyAddressKind("${https}spoolbook.local"))
+        assertEquals(AddressKind.NAME, ConnectionModel.classifyAddressKind("${https}hub.example.org:8443"))
+        assertEquals(AddressKind.HOME_NETWORK, ConnectionModel.classifyAddressKind("${https}192.168.1.42:8443"))
+        assertEquals(AddressKind.HOME_NETWORK, ConnectionModel.classifyAddressKind("${https}10.0.0.5:8443"))
+        assertEquals(AddressKind.TAILSCALE, ConnectionModel.classifyAddressKind("${https}my-mac.tail1234.ts.net:8443"))
+        assertEquals(AddressKind.TAILSCALE, ConnectionModel.classifyAddressKind("${https}100.64.0.1:8443"))
+        assertEquals(AddressKind.TAILSCALE, ConnectionModel.classifyAddressKind("${https}100.127.255.254:8443"))
+        assertEquals(AddressKind.TAILSCALE, ConnectionModel.classifyAddressKind("${https}[fd7a:115c:a1e0::1]:8443"))
+        assertEquals(AddressKind.HOME_NETWORK, ConnectionModel.classifyAddressKind("${https}100.63.255.254:8443"))
+        assertEquals(AddressKind.HOME_NETWORK, ConnectionModel.classifyAddressKind("${https}100.128.0.1:8443"))
+    }
+
+    @Test
+    fun validateUserAddressAcceptsValidAndRejectsUnsafeInputs() {
+        val http = "http" + "://"
+        assertEquals("${https}hub.local:8443", ConnectionModel.validateUserAddress("hub.local:8443").getOrNull())
+        assertEquals("${https}192.168.1.42:8443", ConnectionModel.validateUserAddress("${https}192.168.1.42:8443/").getOrNull())
+        assertEquals("${https}hub.local", ConnectionModel.validateUserAddress("${https}HUB.LOCAL:443").getOrNull())
+        assertEquals(
+            "${https}[fd7a:115c:a1e0::1]:8443",
+            ConnectionModel.validateUserAddress("${https}[fd7a:115c:a1e0::1]:8443").getOrNull(),
+        )
+
+        val rejected = listOf(
+            "",
+            "${http}hub.local:8443",
+            "ftp" + "://hub.local",
+            "${https}user@hub.local:8443",
+            "${https}hub.local:8443/pair",
+            "${https}hub.local:8443?a=1",
+            "${https}hub.local:8443#frag",
+            "${https}*.local:8443",
+            "localhost:8443",
+            "foo.localhost:8443",
+            "127.0.0.1:8443",
+            "127.0.1.1:8443",
+            "[::1]:8443",
+            "0.0.0.0:8443",
+            "[::]:8443",
+            "hub .local:8443",
+        )
+        for (bad in rejected) {
+            val res = ConnectionModel.validateUserAddress(bad)
+            assertTrue("Expected '$bad' to be rejected", res.isFailure)
+        }
+    }
+
+    @Test
+    fun probeAllWithRunnerGivesPrimaryHeadStartAndLaunchesRestOnFastFailure() {
+        val primary = "${https}primary.local:8443"
+        val secondary = "${https}192.168.1.20:8443"
+
+        // 1) Primary answers quickly within head start -> wins without starting secondary.
+        val started1 = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val summary1 = kotlinx.coroutines.runBlocking {
+            HubProbe.probeAllWithRunner(
+                bases = listOf(primary, secondary),
+                primaryHeadStartMs = 300L,
+                callbackDispatcher = kotlinx.coroutines.Dispatchers.Unconfined,
+                onUpdate = {},
+                probe = { base ->
+                    started1.add(base)
+                    kotlinx.coroutines.delay(20L)
+                    AddressProbeResult(base, AddressProbeState.Answered(name = "Hub", urls = emptyList(), paired = true))
+                },
+            )
+        }
+        assertEquals(primary, summary1.winner)
+        assertEquals(listOf(primary), started1)
+
+        // 2) Primary fails fast -> secondary launches immediately without waiting full head start.
+        val startNs2 = System.nanoTime()
+        val summary2 = kotlinx.coroutines.runBlocking {
+            HubProbe.probeAllWithRunner(
+                bases = listOf(primary, secondary),
+                primaryHeadStartMs = 2_000L,
+                callbackDispatcher = kotlinx.coroutines.Dispatchers.Unconfined,
+                onUpdate = {},
+                probe = { base ->
+                    if (base == primary) {
+                        AddressProbeResult(base, AddressProbeState.DnsNotFound)
+                    } else {
+                        kotlinx.coroutines.delay(20L)
+                        AddressProbeResult(base, AddressProbeState.Answered(name = "Hub", urls = emptyList(), paired = true))
+                    }
+                },
+            )
+        }
+        val elapsedMs2 = (System.nanoTime() - startNs2) / 1_000_000L
+        assertEquals(secondary, summary2.winner)
+        assertTrue("Expected fast failover (< 500ms), took ${elapsedMs2}ms", elapsedMs2 < 500L)
+
+        // 3) Primary hangs -> secondary starts after head start and wins.
+        val startNs3 = System.nanoTime()
+        val summary3 = kotlinx.coroutines.runBlocking {
+            HubProbe.probeAllWithRunner(
+                bases = listOf(primary, secondary),
+                primaryHeadStartMs = 120L,
+                callbackDispatcher = kotlinx.coroutines.Dispatchers.Unconfined,
+                onUpdate = {},
+                probe = { base ->
+                    if (base == primary) {
+                        kotlinx.coroutines.delay(5_000L)
+                        AddressProbeResult(base, AddressProbeState.TimedOut)
+                    } else {
+                        kotlinx.coroutines.delay(20L)
+                        AddressProbeResult(base, AddressProbeState.Answered(name = "Hub", urls = emptyList(), paired = true))
+                    }
+                },
+            )
+        }
+        val elapsedMs3 = (System.nanoTime() - startNs3) / 1_000_000L
+        assertEquals(secondary, summary3.winner)
+        assertTrue("Expected head start before secondary (>= 100ms), took ${elapsedMs3}ms", elapsedMs3 >= 100L)
+        assertTrue("Expected secondary to cancel hanging primary (< 800ms), took ${elapsedMs3}ms", elapsedMs3 < 800L)
+    }
 }

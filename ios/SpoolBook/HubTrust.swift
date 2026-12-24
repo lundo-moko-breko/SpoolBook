@@ -5,8 +5,9 @@ import Security
 /// The Hub signs its HTTPS certificate with its own certificate authority (CA).
 /// The app pins that CA only once during an explicit pairing flow (`beginPairing()`),
 /// and from then on only trusts certificates from that same CA at any of the Hub's
-/// addresses. Per-request check results are returned directly (no shared `lastRefused`
-/// state), and legacy `hubCAPin` is never read or written here after migration.
+/// addresses — even if the OS system trusts a different certificate.
+/// Pairing links may carry `&ca=<hex prefix>` (first 16 bytes of CA DER SHA-256);
+/// when present, first contact must match that prefix or be refused without pinning.
 enum HubTrust {
     enum Verdict { case trusted, system, refused }
 
@@ -18,11 +19,16 @@ enum HubTrust {
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var allowFirstContactPin = false
+    nonisolated(unsafe) private static var expectedPairingCAPrefix: String?
 
     /// Armed only during an explicit pairing flow so the Hub's CA can be pinned once.
-    static func beginPairing() {
+    static func beginPairing(expectedCAPrefix: String? = nil) {
+        let normalized = expectedCAPrefix?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
         lock.lock()
         allowFirstContactPin = true
+        expectedPairingCAPrefix = (normalized?.isEmpty == false) ? normalized : nil
         lock.unlock()
     }
 
@@ -31,10 +37,19 @@ enum HubTrust {
         return ca != nil && !ca!.isEmpty
     }
 
-    private static func mayPin() -> Bool {
+    private static func pairingState() -> (mayPin: Bool, expectedPrefix: String?) {
         lock.lock()
         defer { lock.unlock() }
-        return allowFirstContactPin
+        return (allowFirstContactPin, expectedPairingCAPrefix)
+    }
+
+    /// Pure helper for checking a CA SHA-256 hex fingerprint against a pairing link's `&ca=` prefix.
+    static func matchesCAPrefix(fingerprint: String, expectedPrefix: String?) -> Bool {
+        guard let prefix = expectedPrefix?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              !prefix.isEmpty else {
+            return true
+        }
+        return fingerprint.lowercased().hasPrefix(prefix)
     }
 
     /// Pins the CA of the first address that passed every check; false if another CA got there first.
@@ -43,16 +58,20 @@ enum HubTrust {
         defer { lock.unlock() }
         guard ServerStore.pinActiveIfAbsent(fingerprint) else { return false }
         allowFirstContactPin = false
+        expectedPairingCAPrefix = nil
         return true
     }
 
     /// Evaluates `trust` for `host`, returning a per-request `CheckResult`.
-    /// When `requirePinnedCA` is true (used whenever a probe sends the Bearer token),
-    /// the chain MUST end in the stored pinned CA even if the OS system trusts the cert.
+    /// Once a CA is pinned (or when `requirePinnedCA` is true, or when `&ca=` is armed
+    /// during pairing), the chain MUST end in the expected/pinned CA even if the OS
+    /// system trusts the certificate.
     static func check(_ trust: SecTrust, host: String, requirePinnedCA: Bool = false) -> CheckResult {
         let pinned = ServerStore.activePinnedCA()
+        let hasPin = (pinned?.isEmpty == false)
+        let pairing = pairingState()
 
-        if requirePinnedCA {
+        if requirePinnedCA || hasPin {
             guard let pinned, !pinned.isEmpty else {
                 return CheckResult(
                     verdict: .refused,
@@ -60,23 +79,48 @@ enum HubTrust {
                     matchedPinnedCA: false
                 )
             }
-            return verifyAgainstHubCA(trust, host: host, expectedPin: pinned, canPin: false)
+            return verifyAgainstHubCA(
+                trust,
+                host: host,
+                expectedPin: pinned,
+                canPin: false,
+                expectedPrefix: nil
+            )
         }
 
-        // A certificate the phone already trusts (a public one, or a CA profile you installed).
+        // If a pairing link specified `&ca=`, never allow system trust to bypass it.
+        if pairing.expectedPrefix != nil {
+            return verifyAgainstHubCA(
+                trust,
+                host: host,
+                expectedPin: nil,
+                canPin: pairing.mayPin,
+                expectedPrefix: pairing.expectedPrefix
+            )
+        }
+
+        // Unpinned without `&ca=`: allow a certificate the phone already trusts (e.g. a reverse proxy
+        // during initial pairing) or fall through to Hub CA pinning if pairing is armed.
         var cfError: CFError?
         if SecTrustEvaluateWithError(trust, &cfError) {
             return CheckResult(verdict: .system, detail: "trusted by the system", matchedPinnedCA: false)
         }
 
-        return verifyAgainstHubCA(trust, host: host, expectedPin: pinned, canPin: pinned == nil)
+        return verifyAgainstHubCA(
+            trust,
+            host: host,
+            expectedPin: nil,
+            canPin: pairing.mayPin,
+            expectedPrefix: nil
+        )
     }
 
     private static func verifyAgainstHubCA(
         _ trust: SecTrust,
         host: String,
         expectedPin: String?,
-        canPin: Bool
+        canPin: Bool,
+        expectedPrefix: String?
     ) -> CheckResult {
         guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
               let root = chain.last,
@@ -102,10 +146,17 @@ enum HubTrust {
             }
         } else {
             // No pin stored: refuse unless we are explicitly in a first-contact pairing flow.
-            guard canPin, mayPin() else {
+            guard canPin else {
                 return CheckResult(
                     verdict: .refused,
                     detail: "no paired Hub CA stored; pair again to trust a new Hub",
+                    matchedPinnedCA: false
+                )
+            }
+            if let expectedPrefix, !matchesCAPrefix(fingerprint: fingerprint, expectedPrefix: expectedPrefix) {
+                return CheckResult(
+                    verdict: .refused,
+                    detail: "CA \(fingerprint.prefix(12)) doesn't match the pairing link (\(expectedPrefix.prefix(12)))",
                     matchedPinnedCA: false
                 )
             }
@@ -142,6 +193,7 @@ enum HubTrust {
     static func forgetAll() {
         lock.lock()
         allowFirstContactPin = false
+        expectedPairingCAPrefix = nil
         lock.unlock()
         ServerStore.setActivePinnedCA(nil)
     }

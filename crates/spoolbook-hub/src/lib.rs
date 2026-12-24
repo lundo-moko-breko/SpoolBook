@@ -98,6 +98,10 @@ pub struct Options {
     /// resolves, e.g. "spoolbook.home.lan"). Added to the certificate
     /// and used for pairing.
     pub address: Option<String>,
+    /// Extra host names or IP addresses the Hub also answers on (e.g. a
+    /// Tailscale name or IP). Added to the leaf certificate SANs, `/api/hub`
+    /// `urls`, and pairing link `&alt=`.
+    pub other_addresses: Vec<String>,
     /// Port for the slicer bridge (plain HTTP); None turns the bridge off.
     pub bridge_port: Option<u16>,
 }
@@ -134,6 +138,8 @@ struct Shared {
     viewers: Mutex<std::collections::HashMap<String, usize>>,
     pairing: Mutex<Option<(String, Instant)>>,
     ca_pem: String,
+    #[cfg(test)]
+    leaf_pem: String,
     library_name: String,
     library_id: String,
     /// Every address the Hub answers on, the preferred one first. The iPhone
@@ -319,13 +325,71 @@ pub(crate) fn random_token(bytes: usize) -> String {
     b.iter().map(|x| ABC[*x as usize % ABC.len()] as char).collect()
 }
 
+/// Validates and normalizes one owner-entered extra Hub address (a plain host
+/// name or IP address, e.g. a Tailscale name or IP). Refuses schemes, userinfo,
+/// paths, queries, fragments, ports, wildcards, spaces, `localhost`, loopback,
+/// and unspecified addresses.
+pub fn validate_other_address(raw: &str) -> Result<String, String> {
+    let s = raw.trim();
+    if s.is_empty() {
+        return Err("Enter a host name or IP address.".into());
+    }
+    if s.contains("://") {
+        return Err("Leave out https:// — enter just the host name or IP address.".into());
+    }
+    if s.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, '@' | '/' | '?' | '#' | '*')) {
+        return Err("Enter a plain host name or IP address (no wildcards, paths, or spaces).".into());
+    }
+    let ip_candidate = if s.starts_with('[') && s.ends_with(']') {
+        &s[1..s.len() - 1]
+    } else if s.contains('[') || s.contains(']') {
+        return Err("That doesn't look like a valid host name or IP address.".into());
+    } else {
+        s
+    };
+    if let Ok(ip) = ip_candidate.parse::<IpAddr>() {
+        if ip.is_loopback() {
+            return Err("Loopback addresses can't be reached from a phone.".into());
+        }
+        if ip.is_unspecified() {
+            return Err("Enter a real IP address.".into());
+        }
+        return Ok(ip.to_string());
+    }
+    if s.contains(':') {
+        return Err("Leave out the port — the Hub uses its own port.".into());
+    }
+    let host = s.trim_end_matches('.').to_ascii_lowercase();
+    if host.is_empty() || host == "localhost" || host.ends_with(".localhost") {
+        return Err("localhost can't be reached from a phone.".into());
+    }
+    if host.len() > 253 {
+        return Err("That host name is too long.".into());
+    }
+    let labels: Vec<&str> = host.split('.').collect();
+    for label in &labels {
+        if label.is_empty()
+            || label.len() > 63
+            || label.starts_with('-')
+            || label.ends_with('-')
+            || !label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+        {
+            return Err("That doesn't look like a valid host name or IP address.".into());
+        }
+    }
+    if labels.last().is_some_and(|l| l.chars().all(|c| c.is_ascii_digit())) {
+        return Err("That doesn't look like a valid host name or IP address.".into());
+    }
+    Ok(host)
+}
+
 impl Hub {
     /// Starts serving. Must be called inside a Tokio runtime.
     pub async fn start(opts: Options, ca: &Ca, dispatch: Dispatch, assets: Assets) -> Result<Hub, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let slug = host_slug(&opts.library_name);
         let host = format!("{slug}.local");
-        let ips = lan_ips();
+        let mut ips = lan_ips();
 
         let (computer, full_name) = computer_hosts();
         let computer = computer.filter(|c| *c != host);
@@ -336,11 +400,31 @@ impl Hub {
         // The certificate needs the bare name; an IP address goes in as an IP.
         let address_host = address.as_deref().map(|a| a.split(':').next().unwrap_or(a).to_string());
         if let Some(h) = &address_host {
-            if h.parse::<IpAddr>().is_err() && !names.contains(h) {
+            if let Ok(ip) = h.parse::<IpAddr>() {
+                if !ips.contains(&ip) {
+                    ips.push(ip);
+                }
+            } else if !names.contains(h) {
                 names.push(h.clone());
             }
         }
+        let mut extra_hosts: Vec<String> = Vec::new();
+        for raw in &opts.other_addresses {
+            let norm = validate_other_address(raw)?;
+            if let Ok(ip) = norm.parse::<IpAddr>() {
+                if !ips.contains(&ip) {
+                    ips.push(ip);
+                }
+            } else if !names.contains(&norm) {
+                names.push(norm.clone());
+            }
+            if !extra_hosts.contains(&norm) {
+                extra_hosts.push(norm);
+            }
+        }
         let (cert_pem, key_pem) = ca.leaf(&names, &ips)?;
+        #[cfg(test)]
+        let leaf_pem = cert_pem.clone();
         let config = axum_server::tls_rustls::RustlsConfig::from_pem(cert_pem.into_bytes(), key_pem.into_bytes())
             .await
             .map_err(|e| format!("Couldn't set up HTTPS: {e}"))?;
@@ -374,6 +458,8 @@ impl Hub {
             viewers: Mutex::new(std::collections::HashMap::new()),
             pairing: Mutex::new(None),
             ca_pem: ca.cert_pem.clone(),
+            #[cfg(test)]
+            leaf_pem,
             library_name: opts.library_name.clone(),
             library_id: opts.library_id.clone(),
             urls: Mutex::new(Vec::new()),
@@ -406,9 +492,27 @@ impl Hub {
         }
 
         let suffix = if port == 443 { String::new() } else { format!(":{port}") };
+        let fmt_host = |h: &str| {
+            if h.contains(':') {
+                format!("https://[{h}]{suffix}")
+            } else {
+                format!("https://{h}{suffix}")
+            }
+        };
         let mut urls = vec![format!("https://{host}{suffix}")];
-        urls.extend(computer.iter().chain(full_name.iter()).map(|c| format!("https://{c}{suffix}")));
-        urls.extend(ips.iter().map(|ip| format!("https://{ip}{suffix}")));
+        urls.extend(computer.iter().chain(full_name.iter()).map(|c| fmt_host(c)));
+        for h in &extra_hosts {
+            let u = fmt_host(h);
+            if !urls.contains(&u) {
+                urls.push(u);
+            }
+        }
+        for ip in &ips {
+            let u = fmt_host(&ip.to_string());
+            if !urls.contains(&u) {
+                urls.push(u);
+            }
+        }
 
         let pair_url = match &address {
             Some(a) if a.contains(':') => format!("https://{a}"),
@@ -445,8 +549,8 @@ impl Hub {
     pub fn new_pairing(&self) -> Pairing {
         let secret = random_token(10);
         *self.shared.pairing.lock().unwrap() = Some((secret.clone(), Instant::now()));
-        // Other addresses ride along, so the iPhone app can fall back if the first
-        // name doesn't resolve on the phone (a .local name, or a VLAN).
+        // Other addresses ride along, so the phone app can fall back if the first
+        // name doesn't resolve on the phone (a .local name, a VLAN, or Tailscale).
         let alt: Vec<String> = self
             .shared
             .urls
@@ -455,7 +559,7 @@ impl Hub {
             .iter()
             .filter(|u| **u != self.info.pair_url)
             .map(|u| u.trim_start_matches("https://").to_string())
-            .take(4)
+            .take(8)
             .collect();
         let alt = if alt.is_empty() { String::new() } else { format!("&alt={}", alt.join(",")) };
         // The CA's fingerprint, so a Familiar can trust the Hub's certificate.
@@ -1310,7 +1414,7 @@ mod tests {
             _ => Ok(Value::Null),
         });
         let assets: Assets = Arc::new(|_| None);
-        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test".into(), library_id: "lib1".into(), address: None, bridge_port: None }, &ca, dispatch, assets).await.unwrap();
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test".into(), library_id: "lib1".into(), address: None, other_addresses: Vec::new(), bridge_port: None }, &ca, dispatch, assets).await.unwrap();
         let s = hub.shared.clone();
         let (_, token) = s.devices.lock().unwrap().add("iPhone", None).unwrap();
         let (_, familiar) = s.devices.lock().unwrap().add("Mini", Some("familiar")).unwrap();
@@ -1368,6 +1472,7 @@ mod tests {
                 library_name: "Test".into(),
                 library_id: "lib1".into(),
                 address: None,
+                other_addresses: Vec::new(),
                 bridge_port: None,
             },
             &ca,
@@ -1472,7 +1577,7 @@ mod tests {
         });
         // Like the desktop app's resolver: unknown paths get index.html.
         let assets: Assets = Arc::new(|p| Some(if p == "app.js" { (b"x".to_vec(), "text/javascript".into()) } else { (b"<html><head></head></html>".to_vec(), "text/html".into()) }));
-        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("SpoolBook.Example.lan".into()), bridge_port: None }, &ca, dispatch, assets)
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: Some("SpoolBook.Example.lan".into()), other_addresses: Vec::new(), bridge_port: None }, &ca, dispatch, assets)
             .await
             .unwrap();
         assert!(hub.info.pair_url.starts_with("https://spoolbook.example.lan"), "{}", hub.info.pair_url);
@@ -1588,7 +1693,7 @@ mod tests {
             Ok(json!([]))
         });
         let assets: Assets = Arc::new(|_| Some((b"<html><head></head></html>".to_vec(), "text/html".into())));
-        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, bridge_port: Some(0) }, &ca, dispatch, assets)
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, other_addresses: Vec::new(), bridge_port: Some(0) }, &ca, dispatch, assets)
             .await
             .unwrap();
         let port = hub.info.bridge_port.unwrap();
@@ -1658,7 +1763,7 @@ mod tests {
             })
         });
         let assets: Assets = Arc::new(|_| None);
-        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, bridge_port: Some(0) }, &ca, dispatch, assets)
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, other_addresses: Vec::new(), bridge_port: Some(0) }, &ca, dispatch, assets)
             .await
             .unwrap();
         let port = hub.info.bridge_port.unwrap();
@@ -1713,6 +1818,7 @@ mod tests {
                 library_name: "Audit Shop".into(),
                 library_id: "lib-audit".into(),
                 address: None,
+                other_addresses: Vec::new(),
                 bridge_port: None,
             },
             &ca,
@@ -1805,6 +1911,7 @@ mod tests {
                 library_name: "Test".into(),
                 library_id: "lib1".into(),
                 address: None,
+                other_addresses: Vec::new(),
                 bridge_port: Some(0),
             },
             &ca,
@@ -1870,6 +1977,126 @@ mod tests {
             assert_eq!(call(State(s.clone()), Path(cmd.into()), sh.clone(), None).await.status(), StatusCode::FORBIDDEN, "slicer {cmd}");
             assert_eq!(call(State(s.clone()), Path(cmd.into()), fh.clone(), None).await.status(), StatusCode::FORBIDDEN, "familiar {cmd}");
         }
+        hub.stop();
+    }
+    fn decode_pem_der(pem: &str) -> Vec<u8> {
+        let b64: String = pem.lines().filter(|l| !l.starts_with("-----")).collect();
+        let val = |c: u8| -> Option<u8> {
+            match c {
+                b'A'..=b'Z' => Some(c - b'A'),
+                b'a'..=b'z' => Some(c - b'a' + 26),
+                b'0'..=b'9' => Some(c - b'0' + 52),
+                b'+' => Some(62),
+                b'/' => Some(63),
+                _ => None,
+            }
+        };
+        let mut out = Vec::new();
+        let bytes = b64.as_bytes();
+        let mut i = 0;
+        while i + 3 < bytes.len() {
+            let a = val(bytes[i]).unwrap_or(0);
+            let b = val(bytes[i + 1]).unwrap_or(0);
+            out.push((a << 2) | (b >> 4));
+            if bytes[i + 2] != b'=' {
+                let c = val(bytes[i + 2]).unwrap_or(0);
+                out.push((b << 4) | (c >> 2));
+                if bytes[i + 3] != b'=' {
+                    let d = val(bytes[i + 3]).unwrap_or(0);
+                    out.push((c << 6) | d);
+                }
+            }
+            i += 4;
+        }
+        out
+    }
+
+    #[test]
+    fn validates_other_addresses() {
+        assert_eq!(validate_other_address("Workshop.Tail1234.ts.net.").unwrap(), "workshop.tail1234.ts.net");
+        assert_eq!(validate_other_address("  100.64.1.2  ").unwrap(), "100.64.1.2");
+        assert_eq!(validate_other_address("192.0.2.50").unwrap(), "192.0.2.50");
+        assert_eq!(validate_other_address("[fd7a:115c:a1e0::1]").unwrap(), "fd7a:115c:a1e0::1");
+        assert_eq!(validate_other_address("spoolbook.home.arpa").unwrap(), "spoolbook.home.arpa");
+
+        let with_https = format!("{}://workshop.tail1234.ts.net", "https");
+        let with_http = format!("{}://100.64.1.2", "http");
+        for bad in [
+            "",
+            "   ",
+            with_https.as_str(),
+            with_http.as_str(),
+            "user@workshop.tail1234.ts.net",
+            "workshop.tail1234.ts.net/path",
+            "workshop.tail1234.ts.net?a=1",
+            "workshop.tail1234.ts.net#frag",
+            "workshop.tail1234.ts.net:8443",
+            "*.tail1234.ts.net",
+            "localhost",
+            "sub.localhost",
+            "127.0.0.1",
+            "127.0.0.5",
+            "::1",
+            "0.0.0.0",
+            "::",
+            "bad host.local",
+            "-leading.local",
+            "trailing-.local",
+            "a..b.local",
+            "192.168.1.999",
+        ] {
+            assert!(validate_other_address(bad).is_err(), "should reject {bad:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn other_addresses_join_cert_sans_api_hub_and_pairing_alt() {
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(|_, _| Ok(Value::Null));
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(
+            Options {
+                port: 0,
+                data_dir: dir.path().into(),
+                library_name: "Test Shop".into(),
+                library_id: "lib1".into(),
+                address: None,
+                other_addresses: vec!["Workshop.Tail1234.ts.net".into(), "100.64.1.2".into()],
+                bridge_port: None,
+            },
+            &ca,
+            dispatch,
+            assets,
+        )
+        .await
+        .unwrap();
+        let port = hub.info.port;
+        let ts_url = format!("{}://workshop.tail1234.ts.net:{port}", "https");
+        let ip_url = format!("{}://100.64.1.2:{port}", "https");
+
+        // 1. Leaf certificate DER contains both DNS SAN and IPv4 SAN.
+        let der = decode_pem_der(&hub.shared.leaf_pem);
+        assert!(der.windows(b"workshop.tail1234.ts.net".len()).any(|w| w == b"workshop.tail1234.ts.net"), "DNS SAN missing");
+        let ip_san = [0x87u8, 0x04, 100, 64, 1, 2];
+        assert!(der.windows(ip_san.len()).any(|w| w == ip_san), "IPv4 SAN missing");
+
+        // 2. /api/hub returns both extra URLs.
+        let resp = hub_info(State(hub.shared.clone()), HeaderMap::new()).await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        let body = axum::body::to_bytes(resp.into_body(), 1 << 16).await.unwrap();
+        let v: Value = serde_json::from_slice(&body).unwrap();
+        let urls: Vec<&str> = v["urls"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
+        assert!(urls.contains(&ts_url.as_str()), "missing ts_url in {urls:?}");
+        assert!(urls.contains(&ip_url.as_str()), "missing ip_url in {urls:?}");
+
+        // 3. Pairing link carries both in &alt=.
+        let pair = hub.new_pairing();
+        assert!(pair.url.contains(&format!("workshop.tail1234.ts.net:{port}")), "{}", pair.url);
+        assert!(pair.url.contains(&format!("100.64.1.2:{port}")), "{}", pair.url);
+
+        // 4. hub_set_other_addresses is desktop-only, never allowed over Hub.
+        assert!(!ALLOWED.contains(&"hub_set_other_addresses"));
         hub.stop();
     }
 }

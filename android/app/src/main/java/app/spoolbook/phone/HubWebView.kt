@@ -154,7 +154,6 @@ fun HubWebView(
                     val origin = HubAddresses.origin(u)
                     if (origin.isNotEmpty()) {
                         bridge.origin = origin
-                        HubAddresses.add(listOf(origin), first = true)
                         registerBridgeBindings(view)
                     }
                     bridge.flushPendingGo()
@@ -179,24 +178,34 @@ fun HubWebView(
                         handler.cancel()
                         return
                     }
+                    val requirePinned = HubTrust.hasPinnedCA()
                     CoroutineScope(Dispatchers.IO).launch {
-                        val result = HubTrust.verifyWebViewSslError(host, port, error.certificate)
+                        val result = HubTrust.verifyWebViewSslError(
+                            host = host,
+                            port = port,
+                            webViewCert = error.certificate,
+                            requirePinnedCA = requirePinned,
+                        )
                         Log.i("SpoolBook.Net", "TLS $host:$port -> ${result.verdict} (${result.detail})")
                         withContext(Dispatchers.Main) {
-                            when (result.verdict) {
-                                HubTrust.Verdict.TRUSTED, HubTrust.Verdict.SYSTEM -> handler.proceed()
-                                HubTrust.Verdict.REFUSED -> {
-                                    refusedByUrl[failingUrl] = result.detail
-                                    handler.cancel()
-                                    if (!reportedFailure) {
-                                        reportedFailure = true
-                                        val detail = "TLS $host:$port refused\nCertificate check: ${result.detail}"
-                                        onLoadFailed(
-                                            failingUrl,
-                                            AddressProbeState.CertMismatch(result.detail),
-                                            detail,
-                                        )
-                                    }
+                            val allowed = if (requirePinned) {
+                                result.verdict == HubTrust.Verdict.TRUSTED && result.matchedPinnedCA
+                            } else {
+                                result.verdict == HubTrust.Verdict.TRUSTED || result.verdict == HubTrust.Verdict.SYSTEM
+                            }
+                            if (allowed) {
+                                handler.proceed()
+                            } else {
+                                refusedByUrl[failingUrl] = result.detail
+                                handler.cancel()
+                                if (!reportedFailure) {
+                                    reportedFailure = true
+                                    val detail = "TLS $host:$port refused\nCertificate check: ${result.detail}"
+                                    onLoadFailed(
+                                        failingUrl,
+                                        AddressProbeState.CertMismatch(result.detail),
+                                        detail,
+                                    )
                                 }
                             }
                         }

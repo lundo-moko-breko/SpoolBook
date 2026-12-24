@@ -58,15 +58,65 @@ class HubStoreTest {
     }
 
     @Test
-    fun parsePairUrlValidatesHttpsAndExtractsAltHosts() {
-        val sample = "${https}hub.local:8443/pair#tok123&alt=192.168.1.10:8443,100.64.0.1:8443"
+    fun parsePairUrlValidatesHttpsAndExtractsAltHostsAndCaPrefix() {
+        val caHex = "0123456789abcdef0123456789abcdef"
+        val sample = "${https}hub.local:8443/pair#tok123&alt=192.168.1.10:8443,100.64.0.1:8443&ca=$caHex"
         val parsed = HubAddresses.parsePairUrl(sample)
-        assertEquals(sample, parsed?.first)
-        assertEquals(listOf("192.168.1.10:8443", "100.64.0.1:8443"), parsed?.second)
+        assertEquals(sample, parsed?.url)
+        assertEquals(listOf("192.168.1.10:8443", "100.64.0.1:8443"), parsed?.alt)
+        assertEquals(caHex, parsed?.caPrefix)
 
+        val legacy = "${https}hub.local:8443/pair#tok123&alt=192.168.1.10:8443"
+        val parsedLegacy = HubAddresses.parsePairUrl(legacy)
+        assertEquals(legacy, parsedLegacy?.url)
+        assertNull(parsedLegacy?.caPrefix)
+
+        assertNull(HubAddresses.parsePairUrl("${https}hub.local:8443/pair#tok123&ca=not-hex"))
+        assertNull(HubAddresses.parsePairUrl("${https}user@hub.local/pair#tok123"))
+        assertNull(HubAddresses.parsePairUrl("${https}localhost:8443/pair#tok123"))
+        assertNull(HubAddresses.parsePairUrl("${https}127.0.0.1:8443/pair#tok123"))
         assertNull(HubAddresses.parsePairUrl("${http}hub.local/pair#tok123"))
         assertNull(HubAddresses.parsePairUrl("${https}hub.local/other#tok123"))
         assertNull(HubAddresses.parsePairUrl("${https}hub.local/pair"))
+    }
+
+    @Test
+    fun learnedAddressesAppendWithoutReorderingAndSkipRemoved() {
+        val base = listOf("${https}192.168.1.20:8443", "${https}hub.local:8443")
+        val removed = listOf("${https}10.0.0.9:8443")
+        val merged = HubAddresses.mergeLearnedAddresses(
+            existing = base,
+            removed = removed,
+            learned = listOf("hub.local:8443", "10.0.0.9:8443", "100.64.0.5:8443"),
+        )
+        assertEquals(
+            listOf("${https}192.168.1.20:8443", "${https}hub.local:8443", "${https}100.64.0.5:8443"),
+            merged,
+        )
+
+        val (afterManual, removedAfterManual) = HubAddresses.addManualAddress(
+            existing = merged,
+            removed = removed,
+            origin = "${https}10.0.0.9:8443",
+        )
+        assertTrue("${https}10.0.0.9:8443" in afterManual)
+        assertFalse("${https}10.0.0.9:8443" in removedAfterManual)
+
+        val (afterRemove, removedAfter) = HubAddresses.removeAddress(
+            existing = listOf("${https}a.local", "${https}b.local"),
+            removed = emptyList(),
+            origin = "${https}a.local",
+        )
+        assertEquals(listOf("${https}b.local"), afterRemove)
+        assertEquals(listOf("${https}a.local"), removedAfter)
+
+        val (stillOne, _) = HubAddresses.removeAddress(afterRemove, removedAfter, "${https}b.local")
+        assertEquals(listOf("${https}b.local"), stillOne)
+
+        assertEquals(
+            listOf("${https}b.local", "${https}a.local"),
+            HubAddresses.reorderAddresses(listOf("${https}a.local", "${https}b.local"), 0, 1),
+        )
     }
 
     @Test
@@ -76,6 +126,7 @@ class HubStoreTest {
         assertTrue(script.contains("""token: "secret-tok""""))
         assertTrue(script.contains("window !== window.top"))
         assertTrue(script.contains("openSite"))
+        assertTrue(script.contains("openAddresses"))
         assertTrue(script.contains("writeTag"))
 
         val noToken = Bridge.script(null)

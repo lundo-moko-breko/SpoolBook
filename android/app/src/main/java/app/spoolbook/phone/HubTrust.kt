@@ -55,6 +55,9 @@ object HubTrust {
     @Volatile
     private var allowPairingPin: Boolean = false
 
+    @Volatile
+    private var expectedPairingCaPrefix: String? = null
+
     /** In-memory pin fallback used only when [ServerStore] hasn't been initialized (JVM unit tests). */
     @Volatile
     private var memoryPin: String? = null
@@ -63,15 +66,21 @@ object HubTrust {
         // Pinned CA lives in ServerStore (migrated at startup by ServerStore.init).
     }
 
-    /** Enables first-connection CA pinning for a freshly scanned/pasted pairing link. */
-    fun beginPairing() {
+    /**
+     * Enables first-connection CA pinning for a freshly scanned/pasted pairing link.
+     * When [expectedCaPrefix] is present (from `&ca=<hex>`), the server's root CA SHA-256
+     * MUST start with that prefix or the connection is refused.
+     */
+    fun beginPairing(expectedCaPrefix: String? = null) {
         allowPairingPin = true
+        expectedPairingCaPrefix = expectedCaPrefix?.trim()?.lowercase()?.ifEmpty { null }
     }
 
     fun hasPinnedCA(): Boolean = currentPin() != null
 
     fun forgetAll() {
         allowPairingPin = false
+        expectedPairingCaPrefix = null
         memoryPin = null
         ServerStore.setActivePinnedCA(null)
         lastDetail = null
@@ -89,7 +98,10 @@ object HubTrust {
             if (memoryPin == null) memoryPin = fingerprint
             memoryPin == fingerprint
         }
-        if (ok) allowPairingPin = false
+        if (ok) {
+            allowPairingPin = false
+            expectedPairingCaPrefix = null
+        }
         return ok
     }
 
@@ -98,20 +110,29 @@ object HubTrust {
         chain: Array<X509Certificate>,
         host: String,
         allowPin: Boolean = allowPairingPin,
-        requirePinnedCA: Boolean = false,
-    ): Verdict = checkDetailed(chain, host, allowPin = allowPin, requirePinnedCA = requirePinnedCA).verdict
+        requirePinnedCA: Boolean = hasPinnedCA(),
+        expectedCaPrefix: String? = expectedPairingCaPrefix,
+    ): Verdict = checkDetailed(
+        chain = chain,
+        host = host,
+        allowPin = allowPin,
+        requirePinnedCA = requirePinnedCA,
+        expectedCaPrefix = expectedCaPrefix,
+    ).verdict
 
     /**
      * Evaluates a server certificate chain and returns both verdict and per-request detail.
      *
-     * When [requirePinnedCA] is true (e.g. authenticated probes carrying a Bearer token),
-     * the chain MUST end in the pinned CA even if the Android system already trusts it.
+     * Security rule: once a CA is pinned (or when [requirePinnedCA] is true, or a pairing link
+     * specified `&ca=`), the last certificate in the chain MUST be the pinned/expected CA,
+     * even if the Android system already trusts the presented certificate.
      */
     fun checkDetailed(
         chain: Array<X509Certificate>,
         host: String,
         allowPin: Boolean = allowPairingPin,
-        requirePinnedCA: Boolean = false,
+        requirePinnedCA: Boolean = hasPinnedCA(),
+        expectedCaPrefix: String? = expectedPairingCaPrefix,
     ): CheckResult {
         if (chain.isEmpty()) {
             val d = "server sent an empty certificate chain"
@@ -119,8 +140,12 @@ object HubTrust {
             return CheckResult(Verdict.REFUSED, d)
         }
 
-        // 1. Unless pinned-CA enforcement is required, allow system-trusted certs.
-        if (!requirePinnedCA) {
+        val pinned = currentPin()
+        val normalizedExpected = expectedCaPrefix?.trim()?.lowercase()?.ifEmpty { null }
+        val enforcePinnedOrExpected = requirePinnedCA || pinned != null || normalizedExpected != null
+
+        // 1. System-trusted certs are only accepted during legacy pairing without &ca= and without a pinned CA.
+        if (!enforcePinnedOrExpected) {
             try {
                 systemTrustManager().checkServerTrusted(chain, "RSA")
                 if (matchesHost(chain[0], host)) {
@@ -142,7 +167,6 @@ object HubTrust {
 
         val root = chain.last()
         val fingerprint = sha256Hex(root.encoded)
-        val pinned = currentPin()
         if (pinned == null && (!allowPin || requirePinnedCA)) {
             val d = "no paired Hub CA (pair again to trust this server)"
             lastDetail = d
@@ -150,6 +174,11 @@ object HubTrust {
         }
         if (pinned != null && !pinned.equals(fingerprint, ignoreCase = true)) {
             val d = "CA ${fingerprint.take(12)} isn't the paired one (${pinned.take(12)})"
+            lastDetail = d
+            return CheckResult(Verdict.REFUSED, d)
+        }
+        if (pinned == null && normalizedExpected != null && !fingerprint.lowercase().startsWith(normalizedExpected)) {
+            val d = "CA ${fingerprint.take(12)} doesn't match pairing link (${normalizedExpected.take(12)})"
             lastDetail = d
             return CheckResult(Verdict.REFUSED, d)
         }
@@ -187,7 +216,12 @@ object HubTrust {
      * Verifies a WebView SSL error by fetching the full server certificate chain
      * for [host]:[port], confirming it matches [webViewCert], and checking [HubTrust.checkDetailed].
      */
-    fun verifyWebViewSslError(host: String, port: Int, webViewCert: SslCertificate?): CheckResult {
+    fun verifyWebViewSslError(
+        host: String,
+        port: Int,
+        webViewCert: SslCertificate?,
+        requirePinnedCA: Boolean = hasPinnedCA(),
+    ): CheckResult {
         val targetPort = if (port > 0) port else 443
         var capturedChain: Array<X509Certificate>? = null
         try {
@@ -225,19 +259,20 @@ object HubTrust {
             return CheckResult(Verdict.REFUSED, d)
         }
 
-        return checkDetailed(chain, host)
+        return checkDetailed(chain, host, requirePinnedCA = requirePinnedCA)
     }
 
     /** Builds an OkHttpClient configured to enforce [HubTrust] inside the TLS trust manager itself. */
-    fun okHttpClient(timeoutSeconds: Long = 15, requirePinnedCA: Boolean = false): OkHttpClient {
+    fun okHttpClient(timeoutSeconds: Long = 15, requirePinnedCA: Boolean = hasPinnedCA()): OkHttpClient {
         val tm = hubTrustManager(requirePinnedCA = requirePinnedCA)
         val ctx = SSLContext.getInstance("TLS")
         ctx.init(null, arrayOf<TrustManager>(tm), null)
         val verifier = HostnameVerifier { hostname, session ->
             val certs = runCatching { session.peerCertificates.filterIsInstance<X509Certificate>().toTypedArray() }
                 .getOrElse { return@HostnameVerifier false }
+            val mustMatchPin = requirePinnedCA || hasPinnedCA() || expectedPairingCaPrefix != null
             val result = checkDetailed(certs, hostname, requirePinnedCA = requirePinnedCA)
-            if (requirePinnedCA) {
+            if (mustMatchPin) {
                 result.verdict == Verdict.TRUSTED && result.matchedPinnedCA
             } else {
                 result.verdict == Verdict.TRUSTED || result.verdict == Verdict.SYSTEM
