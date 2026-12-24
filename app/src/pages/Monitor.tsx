@@ -294,7 +294,7 @@ const FILTERS: { id: string; label: string; keep: (l: Live) => boolean }[] = [
  * tap one for its own screen. Read-only.
  */
 /** Saves a fresh camera picture to Media with role "snapshot". */
-function SavePictureBtn(props: { printer: string; compact?: boolean; className?: string }) {
+function SavePictureBtn(props: { printer: string }) {
   const ws = useWorkshop();
   const [busy, setBusy] = useState(false);
   const [savedPath, setSavedPath] = useState<string | null>(null);
@@ -324,21 +324,15 @@ function SavePictureBtn(props: { printer: string; compact?: boolean; className?:
     <>
       <button
         type="button"
-        className={`btn small-btn ${props.className ?? ""}`}
+        className="btn small-btn"
         disabled={busy}
         aria-label="Save picture"
-        title="Saves a fresh picture (may be a moment later than on screen)"
+        title="Save picture: a fresh one, maybe a moment later than on screen"
         onClick={save}
       >
-        {busy ? "…" : <><Icon name="camera" size={14} />{props.compact ? "" : " Save picture"}</>}
+        {busy ? "…" : <Icon name="camera" size={14} />}
       </button>
-      {savedPath !== null && !props.compact && (
-        <span className="snap-toast" role="status">
-          Saved to Media{" "}
-          <button type="button" className="linkish" onClick={() => ws.go("media", savedPath || undefined)}>Open</button>
-        </span>
-      )}
-      {savedPath !== null && props.compact && (
+      {savedPath !== null && (
         <button
           type="button"
           className="btn small-btn"
@@ -1767,7 +1761,7 @@ function WallTile(props: {
       )}
       <CameraHealthDot id={e.id} active={l.online} className="wall-cam-health" />
       <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 42, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
-        <SavePictureBtn printer={e.id} compact />
+        <SavePictureBtn printer={e.id} />
       </span>
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
         {STYLE_LABEL[style]}

@@ -106,9 +106,9 @@ export function useFold(printer: string): [(box: string) => boolean, (box: strin
   return [isOpen, set];
 }
 
-/** The monitor shows the camera and the boxes side by side (900 px and up). */
+/** The monitor shows the camera and the boxes side by side (600 px and up: tablets and open folding phones too). */
 export function useWide(): boolean {
-  const q = "(min-width: 900px)";
+  const q = "(min-width: 600px)";
   const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {
     const m = window.matchMedia(q);
