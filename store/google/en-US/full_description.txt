@@ -1,0 +1,24 @@
+SpoolBook for phones connects to the free SpoolBook app running on your Mac, Windows or Linux computer (spoolbook.net). You need SpoolBook on a computer to store your library and talk to your printers. Want to look around first? Tap "Try the demo" on the first screen to explore SpoolBook with sample spools, models and a pretend printer, completely offline and with no server needed.
+
+Keep your whole 3D printing workshop in your pocket on your local network:
+
+Spools and filaments
+- Browse your spools by material, color, brand or storage location, and see how many grams remain on each roll.
+- Scan barcodes, QR labels or filament box text with your phone camera, or read and write OpenSpool and Anycubic ACE NFC tags.
+- Move spools between shelves, dry boxes, dryers and feed units, and check temperature and humidity from linked sensors.
+
+Printers and live monitoring
+- Check live print progress, remaining time, bed and nozzle temperatures and loaded filament slots from anywhere on your home network.
+- Watch printer camera feeds, open an all-cameras wall view and inspect finished-print pictures and layer timelapses in Media.
+- Start prints from your library with slot mapping, pause or stop a print and review your Print log, alerts and trouble tickets in Lore.
+
+Your 3D model Vault
+- Browse your plain-folder model library in grid or list view, inspect 3D parts and preview multi-plate .3mf projects and G-code layers.
+- Save models from supported model sites in the built-in browser sheet straight into your computer's Vault.
+
+Private by design
+- Pairs directly with your own SpoolBook Hub over encrypted HTTPS with a pinned certificate.
+- Supports multiple saved SpoolBook servers and away-from-home access over your own VPN.
+- No SpoolBook account or cloud server. SpoolBook collects nothing; on Android, Google's on-device scanner (ML Kit) sends Google technical data about the device and how the scanner is used, never the pictures.
+
+Works with Bambu Lab (LAN Only with Developer Mode), Anycubic (LAN Mode) and Klipper (Moonraker) printers, and prints files sliced in OrcaSlicer or Bambu Studio through your SpoolBook computer app. Not made by or connected to these companies.

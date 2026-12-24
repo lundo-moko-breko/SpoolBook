@@ -33,7 +33,7 @@ function resolveReagent(r: Reagent): ResolvedReagent {
 export function createDemoReagents(): Loaded {
   const list: Reagent[] = [
     {
-      id: "nordic-pla-matte",
+      id: "pinespool-pla-matte",
       brand: "PineSpool",
       name: "Matte PLA",
       family: "PLA",
@@ -57,7 +57,7 @@ export function createDemoReagents(): Loaded {
       ],
     },
     {
-      id: "nordic-pla-basic",
+      id: "pinespool-pla-basic",
       brand: "PineSpool",
       name: "Basic PLA",
       family: "PLA",
@@ -142,7 +142,7 @@ export function createDemoReagents(): Loaded {
 export function createDemoCatalog(): Catalog {
   return {
     schema: 1,
-    source: { name: "SpoolBook Demo", url: "", ref: "demo" },
+    source: { name: "Maker Workshop", url: "", ref: "demo" },
     printers: [
       {
         id: "demo-maple-loom",
@@ -271,8 +271,8 @@ export function createDemoCompanions(): Companion[] {
 export function createDemoStash(): StashFilament[] {
   return [
     {
-      id: "stash-nordic-matte",
-      reagent_id: "nordic-pla-matte",
+      id: "stash-pinespool-matte",
+      reagent_id: "pinespool-pla-matte",
       price: 22,
       buy_again: "yes",
       colors: [
@@ -284,8 +284,8 @@ export function createDemoStash(): StashFilament[] {
       ],
     },
     {
-      id: "stash-nordic-basic",
-      reagent_id: "nordic-pla-basic",
+      id: "stash-pinespool-basic",
+      reagent_id: "pinespool-pla-basic",
       price: 19,
       buy_again: "yes",
       colors: [
@@ -324,20 +324,20 @@ export function createDemoStash(): StashFilament[] {
 export function createDemoSpools(): SpoolRecord[] {
   return [
     // Loaded in Maple (AMS 1, slots 1..4)
-    { id: "sp-forest-1", reagent_id: "nordic-pla-matte", color: "Forest Green", hex: "#2E7D4F", weight_g: 1000, spool_weight_g: 210, remaining_g: 780, opened: "2026-12-02", location: { companion: "maple", feed: "ams", slot: 1 } },
-    { id: "sp-white-2", reagent_id: "nordic-pla-matte", color: "Warm White", hex: "#F4F1EA", weight_g: 1000, spool_weight_g: 210, remaining_g: 640, opened: "2026-11-28", location: { companion: "maple", feed: "ams", slot: 2 } },
-    { id: "sp-terracotta-3", reagent_id: "nordic-pla-matte", color: "Terracotta", hex: "#C95B3C", weight_g: 1000, spool_weight_g: 210, remaining_g: 850, opened: "2026-12-08", location: { companion: "maple", feed: "ams", slot: 3 } },
-    { id: "sp-charcoal-4", reagent_id: "nordic-pla-matte", color: "Matte Charcoal", hex: "#2C3036", weight_g: 1000, spool_weight_g: 210, remaining_g: 510, opened: "2026-11-19", location: { companion: "maple", feed: "ams", slot: 4 } },
+    { id: "sp-forest-1", reagent_id: "pinespool-pla-matte", color: "Forest Green", hex: "#2E7D4F", weight_g: 1000, spool_weight_g: 210, remaining_g: 780, opened: "2026-12-02", location: { companion: "maple", feed: "ams", slot: 1 } },
+    { id: "sp-white-2", reagent_id: "pinespool-pla-matte", color: "Warm White", hex: "#F4F1EA", weight_g: 1000, spool_weight_g: 210, remaining_g: 640, opened: "2026-11-28", location: { companion: "maple", feed: "ams", slot: 2 } },
+    { id: "sp-terracotta-3", reagent_id: "pinespool-pla-matte", color: "Terracotta", hex: "#C95B3C", weight_g: 1000, spool_weight_g: 210, remaining_g: 850, opened: "2026-12-08", location: { companion: "maple", feed: "ams", slot: 3 } },
+    { id: "sp-charcoal-4", reagent_id: "pinespool-pla-matte", color: "Matte Charcoal", hex: "#2C3036", weight_g: 1000, spool_weight_g: 210, remaining_g: 510, opened: "2026-11-19", location: { companion: "maple", feed: "ams", slot: 4 } },
     // Loaded in Birch (ACE Feeder, slots 1..4)
     { id: "sp-sage-5", reagent_id: "clearview-petg", color: "Sage", hex: "#6B9080", weight_g: 1000, spool_weight_g: 220, remaining_g: 720, opened: "2026-12-05", dried: "2026-12-18", location: { companion: "birch", feed: "feeder", slot: 1 } },
     { id: "sp-cobalt-6", reagent_id: "clearview-petg", color: "Cobalt Blue", hex: "#2A62B6", weight_g: 1000, spool_weight_g: 220, remaining_g: 890, opened: "2026-12-12", dried: "2026-12-18", location: { companion: "birch", feed: "feeder", slot: 2 } },
-    { id: "sp-orange-7", reagent_id: "nordic-pla-basic", color: "Signal Orange", hex: "#E86A17", weight_g: 1000, spool_weight_g: 200, remaining_g: 430, opened: "2026-11-14", location: { companion: "birch", feed: "feeder", slot: 3 } },
+    { id: "sp-orange-7", reagent_id: "pinespool-pla-basic", color: "Signal Orange", hex: "#E86A17", weight_g: 1000, spool_weight_g: 200, remaining_g: 430, opened: "2026-11-14", location: { companion: "birch", feed: "feeder", slot: 3 } },
     { id: "sp-tpu-8", reagent_id: "flexcore-tpu-95a", color: "Clear Natural", hex: "#D9E2EC", weight_g: 500, spool_weight_g: 180, remaining_g: 360, opened: "2026-12-01", dried: "2026-12-19", location: { companion: "birch", feed: "feeder", slot: 4 } },
     // Loaded in Cedar (holder, slot 1) — low spool
-    { id: "sp-mustard-9", reagent_id: "nordic-pla-basic", color: "Mustard Yellow", hex: "#D9A426", weight_g: 1000, spool_weight_g: 200, remaining_g: 120, opened: "2026-10-20", location: { companion: "cedar", feed: "holder", slot: 1 }, notes: "Running low — good for small clips." },
+    { id: "sp-mustard-9", reagent_id: "pinespool-pla-basic", color: "Mustard Yellow", hex: "#D9A426", weight_g: 1000, spool_weight_g: 200, remaining_g: 120, opened: "2026-10-20", location: { companion: "cedar", feed: "holder", slot: 1 }, notes: "Running low — good for small clips." },
     // Dry Box A — 2 spools (one low)
     { id: "sp-slate-10", reagent_id: "clearview-petg", color: "Slate Blue", hex: "#4A6572", weight_g: 1000, spool_weight_g: 220, remaining_g: 95, opened: "2026-10-08", dried: "2026-12-10", location: { place: "drybox-a" }, notes: "Low PETG spool kept dry." },
-    { id: "sp-rose-11", reagent_id: "nordic-pla-matte", color: "Dusty Rose", hex: "#C47A8A", weight_g: 1000, spool_weight_g: 210, remaining_g: 145, opened: "2026-11-02", location: { place: "drybox-a" } },
+    { id: "sp-rose-11", reagent_id: "pinespool-pla-matte", color: "Dusty Rose", hex: "#C47A8A", weight_g: 1000, spool_weight_g: 210, remaining_g: 145, opened: "2026-11-02", location: { place: "drybox-a" } },
     // Wall Shelf — 1 unopened/full spool
     { id: "sp-copper-12", reagent_id: "silkline-pla", color: "Copper Silk", hex: "#B87333", weight_g: 1000, spool_weight_g: 210, remaining_g: 1000, added: "2026-12-15", location: { place: "shelf-wall" } },
   ];
@@ -347,8 +347,8 @@ export function createDemoVaultStore(): VaultStore {
   return {
     id: "demo",
     location: "library",
-    path: "SpoolBook Demo/models",
-    default_path: "SpoolBook Demo/models",
+    path: "Maker Workshop/models",
+    default_path: "Maker Workshop/models",
     ready: true,
     problem: null,
     device: "demo",

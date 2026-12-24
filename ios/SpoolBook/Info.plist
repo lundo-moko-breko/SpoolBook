@@ -45,7 +45,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>SpoolBook reads barcodes, QR labels and the text on filament boxes and spools.</string>
 	<key>NFCReaderUsageDescription</key>
-	<string>SpoolBook reads the chip in a filament spool to tell which spool it is. It never writes to it.</string>
+	<string>SpoolBook reads the chip in a filament spool to tell which spool it is, and writes one only when you ask.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>SpoolBook connects to the SpoolBook Hub on your computer to use your library.</string>
 	<key>NSBonjourServices</key>

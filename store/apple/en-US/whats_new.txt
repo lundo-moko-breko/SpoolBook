@@ -1,0 +1,1 @@
+First release of the SpoolBook companion app. Pair with SpoolBook on your computer to track spools, scan barcodes and NFC tags, watch printers and browse your Vault, or tap Try the demo to explore offline with sample data.

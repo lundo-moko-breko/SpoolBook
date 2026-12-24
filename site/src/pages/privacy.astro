@@ -1,0 +1,115 @@
+---
+import Base from "../layouts/Base.astro";
+import { GITHUB, ISSUES_URL } from "../links";
+---
+<Base
+  title="Privacy Policy | SpoolBook"
+  description="How SpoolBook handles your data across the phone apps, desktop app, local Hub, and spoolbook.net."
+  path="/privacy"
+>
+  <section class="section">
+    <div class="wrap prose">
+      <h1>Privacy Policy</h1>
+      <p>
+        SpoolBook is built to run on your own devices. We do not run a SpoolBook cloud account service,
+        we do not sell or share personal data, and we do not include advertising in our apps or on this website, or
+        collect analytics of our own. On Android, Google's scanner sends Google some technical data, as
+        explained below.
+      </p>
+
+      <h2>Phone apps (iOS and Android)</h2>
+      <p>
+        The SpoolBook iOS and Android apps connect directly to the SpoolBook Hub running on your own
+        computer over encrypted HTTPS using the certificate pinned when you pair your phone. Nothing
+        from your library, printers, or scans is sent to us.
+      </p>
+      <ul>
+        <li>
+          <strong>Offline demo:</strong> When you use "Try the demo", the app runs entirely from bundled
+          files on your phone with network access blocked and uses temporary session storage that is
+          cleared when you leave.
+        </li>
+        <li>
+          <strong>Camera and NFC:</strong> Camera access is used on your phone to scan pairing QR codes,
+          filament barcodes, SpoolBook labels, and text on filament boxes. NFC is used to read filament
+          spool tags and write them only when you ask.
+        </li>
+        <li>
+          <strong>Android scanner (Google ML Kit):</strong> On Android, barcode and text scanning uses
+          Google Play Services ML Kit on-device models. Your pictures are never sent
+          to Google. A code or text you scan goes only to your own Hub. Per Google's ML Kit disclosure, the ML Kit SDK sends Google encrypted technical data
+          about the device, app version, device/per-installation identifiers, and performance or error
+          events for diagnostics and usage analytics, and does not share that data with third parties.
+          On iOS, scanning uses Apple's built-in Vision framework.
+        </li>
+        <li>
+          <strong>Local network:</strong> Local network access is used only to reach your own
+          SpoolBook Hub on your Wi-Fi or VPN (and discover it automatically on iOS).
+        </li>
+        <li>
+          <strong>Model sites and external links:</strong> If you open a third-party 3D model website
+          inside the built-in browser sheet or open a help link in your browser, your phone connects
+          directly to that website under its own privacy policy. Any model files you save go only to
+          your paired Hub.
+        </li>
+        <li>
+          <strong>Push alerts:</strong> The phone apps do not register for Apple or Google push tokens
+          and do not contact notification services directly. Optional push alerts are set up separately
+          in the third-party <code>ntfy</code> app using a QR code from your Hub.
+        </li>
+      </ul>
+
+      <h2>Desktop app (macOS, Windows, and Linux)</h2>
+      <p>
+        Your filament library, 3D model Vault, print logs, photos, timelapses, and camera-watch checks
+        stay on your own computer (or storage folder you choose). The desktop app only connects
+        to the internet for these things:
+      </p>
+      <ul>
+        <li>
+          <strong>Update checks:</strong> Checks GitHub Releases once a day (you can turn this off), so you can see when a new signed
+          version of SpoolBook is available.
+        </li>
+        <li>
+          <strong>Camera-watch model download:</strong> Only if you choose to turn on camera watch,
+          the desktop app downloads the detection model file from GitHub Releases directly to your
+          computer.
+        </li>
+        <li>
+          <strong>Optional notifications:</strong> If you configure <code>ntfy</code>, Pushover, or a
+          webhook, your computer sends alert messages (and optional snapshots if you turn them on) to
+          the server you configured.
+        </li>
+        <li>
+          <strong>Catalog, product links, and model sites:</strong> Loading catalog entries, opening a
+          model site, or fetching a product page you paste connects directly from your computer to
+          that website.
+        </li>
+      </ul>
+
+      <h2>SpoolBook Hub</h2>
+      <p>
+        When you turn on sharing, SpoolBook Hub runs on your own computer and accepts connections only
+        from devices you pair with a one-time code. Traffic stays on your local network (or your own
+        VPN such as Tailscale) and never passes through a SpoolBook relay server.
+      </p>
+
+      <h2>This website (spoolbook.net)</h2>
+      <p>
+        This website is static HTML and CSS hosted on Cloudflare. It sets no tracking cookies and loads
+        no third-party analytics or ad scripts. As the hosting provider, Cloudflare handles standard
+        request data (such as IP address, browser headers, and requested page) to serve the site and
+        protect it from abuse. External links (such as GitHub or donation pages) are governed by those
+        sites' own privacy policies.
+      </p>
+
+      <h2>Contact and source code</h2>
+      <p>
+        SpoolBook is open source on <a href={GITHUB}>GitHub</a>, so you can inspect how it works at any
+        time. If you have a privacy question or want to report a problem, email
+        <a href="mailto:info@spoolbook.net">info@spoolbook.net</a> or open an issue on
+        <a href={ISSUES_URL}>GitHub Issues</a>.
+      </p>
+    </div>
+  </section>
+</Base>

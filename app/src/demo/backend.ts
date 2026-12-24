@@ -103,7 +103,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
     return Date.now();
   };
 
-  let libraryName = "SpoolBook Demo";
+  let libraryName = "Maker Workshop";
   const reagentsData: Loaded = createDemoReagents();
   const catalogData: Catalog = createDemoCatalog();
   const vaultStoreData: VaultStore = createDemoVaultStore();
@@ -449,7 +449,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       };
     },
     renameLibrary(name: string): Status {
-      libraryName = name.trim() || "SpoolBook Demo";
+      libraryName = name.trim() || "Maker Workshop";
       return this.status();
     },
     reagents(): Loaded {
@@ -608,7 +608,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       const prints = [...mem.values()]
         .filter((r) => r.path.startsWith(DIR_OF.print))
         .map((r) => r.record as PrintRecord)
-        .filter((p) => p.companion === id)
+        .filter((p) => p.companion === id && p.status !== "printing" )
         .sort((a, b) => b.start.localeCompare(a.start))
         .slice(0, limit);
       return prints.map((p, idx) => ({
