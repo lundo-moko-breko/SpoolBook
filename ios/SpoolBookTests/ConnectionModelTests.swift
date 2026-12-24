@@ -282,6 +282,58 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertEqual(tokens.readLegacyResult(), .notFound)
     }
 
+    /// The old version's data, with a keychain that can't be read yet.
+    private func unreadableLegacy() -> (MemoryKV, MemoryTokens, ServerStoreEngine) {
+        let kv = MemoryKV()
+        kv.strings[ServerStoreEngine.legacyKeyOrigin] = "\(https)hub.local"
+        kv.strings[ServerStoreEngine.legacyKeyCAPin] = "oldca"
+        let tokens = MemoryTokens()
+        tokens.legacy = "old-token"
+        tokens.failReadLegacy = true
+        var n = 0
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { n += 1; return "srv-\(n)" }
+        engine.migrateIfNeeded()
+        return (kv, tokens, engine)
+    }
+
+    func testUnreadableTokenStillKnowsTheHub() {
+        let (_, _, engine) = unreadableLegacy()
+        XCTAssertEqual(engine.activeServer()?.addresses, ["\(https)hub.local"])
+        XCTAssertEqual(engine.activeServer()?.pinnedCA, "oldca")
+    }
+
+    func testUnfinishedMigrationNeverOverwritesANewerToken() {
+        let (_, tokens, engine) = unreadableLegacy()
+        tokens.save("newer-token", serverId: "srv-1")
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        XCTAssertEqual(engine.readActiveToken(), "newer-token")
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
+    }
+
+    func testResetDuringUnfinishedMigrationDoesNotBringTheOldHubBack() {
+        let (kv, tokens, engine) = unreadableLegacy()
+        engine.removeServer(id: "srv-1")
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        XCTAssertNil(engine.activeServer())
+        XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin))
+        engine.beginNewServer(origin: "\(https)other.local")
+        engine.migrateIfNeeded()
+        XCTAssertNil(engine.activeServer()?.pinnedCA)
+        XCTAssertNil(engine.readActiveToken())
+    }
+
+    func testOnlyTheFirstCAIsPinned() {
+        let engine = ServerStoreEngine(kv: MemoryKV(), tokens: MemoryTokens()) { "srv-1" }
+        XCTAssertFalse(engine.pinIfAbsent("aa"))
+        engine.beginNewServer(origin: "\(https)hub.local")
+        XCTAssertTrue(engine.pinIfAbsent("aa"))
+        XCTAssertTrue(engine.pinIfAbsent("aa"))
+        XCTAssertFalse(engine.pinIfAbsent("bb"))
+        XCTAssertEqual(engine.activeServer()?.pinnedCA, "aa")
+    }
+
     func testConcurrentUpdatesToPinAndAddressesDoNotLoseEitherWrite() {
         let kv = MemoryKV()
         let tokens = MemoryTokens()

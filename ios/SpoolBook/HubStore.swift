@@ -266,6 +266,8 @@ final class ServerStoreEngine {
     func removeServer(id: String) {
         withLock {
             tokens.clear(serverId: id)
+            // Reset before the migration finished: the old keys must not bring this Hub back.
+            if kv.string(forKey: Self.keyMigratingId) == id { clearLegacyLocked() }
             let remaining = readServersLocked().filter { $0.id != id }
             saveServersLocked(remaining)
             if kv.string(forKey: Self.keyActiveId) == id {
@@ -300,85 +302,71 @@ final class ServerStoreEngine {
             let nonEmptyCA = (legacyCA?.isEmpty == false) ? legacyCA : nil
             let legacyTokenResult = tokens.readLegacyResult()
 
-            // If reading the legacy token failed (keychain unavailable), keep ALL old keys.
-            if case .error = legacyTokenResult {
-                return
-            }
             let nonEmptyToken: String?
-            if case .found(let tok) = legacyTokenResult, !tok.isEmpty {
-                nonEmptyToken = tok
-            } else {
-                nonEmptyToken = nil
-            }
+            if case .found(let tok) = legacyTokenResult, !tok.isEmpty { nonEmptyToken = tok } else { nonEmptyToken = nil }
 
-            let hasLegacy = !legacyOrigin.isEmpty || !legacyAddresses.isEmpty || nonEmptyCA != nil || nonEmptyToken != nil
-            guard hasLegacy else {
-                kv.removeObject(forKey: Self.keyMigratingId)
-                return
-            }
-
+            let items = (legacyOrigin.isEmpty ? [] : [legacyOrigin]) + legacyAddresses
             let existing = readServersLocked()
+            var migratingId = kv.string(forKey: Self.keyMigratingId) ?? ""
             if existing.isEmpty {
-                let items = (legacyOrigin.isEmpty ? [] : [legacyOrigin]) + legacyAddresses
                 let addresses = HubAddresses.merge(existing: [], items: items, first: true)
                 guard !addresses.isEmpty || nonEmptyCA != nil || nonEmptyToken != nil else {
-                    kv.removeObject(forKey: Self.keyMigratingId)
+                    if legacyTokenResult == .notFound { kv.removeObject(forKey: Self.keyMigratingId) }
                     return
                 }
-                let id: String
-                if let saved = kv.string(forKey: Self.keyMigratingId), !saved.isEmpty {
-                    id = saved
-                } else {
-                    let generated = idGenerator()
-                    kv.set(generated, forKey: Self.keyMigratingId)
-                    id = generated
+                if migratingId.isEmpty {
+                    migratingId = idGenerator()
+                    kv.set(migratingId, forKey: Self.keyMigratingId)
                 }
-                guard migrateTokenVerifiedLocked(serverId: id, legacyToken: nonEmptyToken) else {
-                    // Keep all legacy keys untouched and retry next start.
-                    return
-                }
-                let record = ServerRecord(id: id, name: "", addresses: addresses, pinnedCA: nonEmptyCA, removedAddresses: [])
-                saveServersLocked([record])
-                kv.set(id, forKey: Self.keyActiveId)
-            } else {
-                // Crash recovery: record was already persisted before legacy cleanup finished.
-                let target = activeServerLocked() ?? existing[0]
-                let currentActive = kv.string(forKey: Self.keyActiveId)
-                if currentActive == nil || currentActive!.isEmpty {
-                    kv.set(target.id, forKey: Self.keyActiveId)
-                }
-                guard migrateTokenVerifiedLocked(serverId: target.id, legacyToken: nonEmptyToken) else {
-                    return
-                }
+                // The record is written even when the token can't be moved yet, so the app still
+                // knows its Hub instead of asking to pair. Token reads fall back to the old one.
+                saveServersLocked([ServerRecord(id: migratingId, name: "", addresses: addresses, pinnedCA: nonEmptyCA, removedAddresses: [])])
+                kv.set(migratingId, forKey: Self.keyActiveId)
+            }
+
+            // A Hub paired after an unfinished migration replaces the old one: its token and
+            // certificate must never be overwritten by the old ones.
+            let target = migratingId.isEmpty ? activeServerLocked() : readServersLocked().first { $0.id == migratingId }
+            if let target {
+                if legacyTokenResult == .error { return }
+                guard migrateTokenVerifiedLocked(serverId: target.id, legacyToken: nonEmptyToken) else { return }
                 var patched = target
-                var changed = false
-                if patched.pinnedCA == nil, let ca = nonEmptyCA {
-                    patched.pinnedCA = ca
-                    changed = true
-                }
-                if patched.addresses.isEmpty, (!legacyOrigin.isEmpty || !legacyAddresses.isEmpty) {
-                    let items = (legacyOrigin.isEmpty ? [] : [legacyOrigin]) + legacyAddresses
-                    patched.addresses = HubAddresses.merge(existing: [], items: items, first: true)
-                    changed = true
-                }
-                if changed {
-                    upsertLocked(patched, makeActive: true)
-                }
+                if patched.pinnedCA == nil { patched.pinnedCA = nonEmptyCA }
+                if patched.addresses.isEmpty { patched.addresses = HubAddresses.merge(existing: [], items: items, first: true) }
+                if patched != target { upsertLocked(patched, makeActive: false) }
             }
 
             // Only delete legacy keys after both the server record and verified token are persisted.
-            kv.removeObject(forKey: Self.legacyKeyOrigin)
-            kv.removeObject(forKey: Self.legacyKeyAddresses)
-            kv.removeObject(forKey: Self.legacyKeyCAPin)
-            tokens.clearLegacy()
-            kv.removeObject(forKey: Self.keyMigratingId)
+            clearLegacyLocked()
+        }
+    }
+
+    private func clearLegacyLocked() {
+        kv.removeObject(forKey: Self.legacyKeyOrigin)
+        kv.removeObject(forKey: Self.legacyKeyAddresses)
+        kv.removeObject(forKey: Self.legacyKeyCAPin)
+        tokens.clearLegacy()
+        kv.removeObject(forKey: Self.keyMigratingId)
+    }
+
+    /// Stores the Hub's CA if none is stored yet. True when the stored pin is now `fingerprint`,
+    /// so of two parallel first contacts only the first one's CA counts.
+    func pinIfAbsent(_ fingerprint: String) -> Bool {
+        withLock {
+            guard var current = activeServerLocked() else { return false }
+            if let pin = current.pinnedCA { return pin == fingerprint }
+            current.pinnedCA = fingerprint
+            upsertLocked(current, makeActive: true)
+            return true
         }
     }
 
     private func migrateTokenVerifiedLocked(serverId: String, legacyToken: String?) -> Bool {
         guard let legacyToken else { return true }
-        if case .found(let existing) = tokens.readResult(serverId: serverId), existing == legacyToken {
-            return true
+        switch tokens.readResult(serverId: serverId) {
+        case .found: return true // already moved, or a newer one saved since
+        case .error: return false
+        case .notFound: break
         }
         guard tokens.save(legacyToken, serverId: serverId) else {
             return false
@@ -409,6 +397,7 @@ enum ServerStore {
         engine.removeServer(id: id)
     }
     static func activePinnedCA() -> String? { engine.activeServer()?.pinnedCA }
+    static func pinActiveIfAbsent(_ fingerprint: String) -> Bool { engine.pinIfAbsent(fingerprint) }
     static func setActivePinnedCA(_ fingerprint: String?) {
         engine.updateActive { var r = $0; r.pinnedCA = fingerprint; return r }
     }

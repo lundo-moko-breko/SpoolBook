@@ -194,8 +194,6 @@ struct ContentView: View {
     /// and pauses completely when backgrounded.
     private func runForegroundPingLoop(activeURL: URL) async {
         guard phase == .active else { return }
-        let origin = HubAddresses.origin(of: activeURL)
-        guard !origin.isEmpty else { return }
 
         var immediate = pingTriggerTick > 0
         let intervalNs = UInt64(ConnectionModel.foregroundPingIntervalSeconds * 1_000_000_000)
@@ -208,7 +206,8 @@ struct ContentView: View {
             if bridge.isOffline {
                 reconnectingMisses = ConnectionModel.reconnectingMissThreshold
             } else {
-                let ok = await HubProbe.ping(origin)
+                // The page may have moved to another of the Hub's addresses since it opened.
+                let ok = await HubProbe.ping(hubOrigin.isEmpty ? HubAddresses.origin(of: activeURL) : hubOrigin)
                 guard !Task.isCancelled else { return }
                 reconnectingMisses = ok ? 0 : (reconnectingMisses + 1)
             }

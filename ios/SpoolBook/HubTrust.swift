@@ -31,14 +31,19 @@ enum HubTrust {
         return ca != nil && !ca!.isEmpty
     }
 
-    private static func consumeFirstContactPin() -> Bool {
+    private static func mayPin() -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        if allowFirstContactPin {
-            allowFirstContactPin = false
-            return true
-        }
-        return false
+        return allowFirstContactPin
+    }
+
+    /// Pins the CA of the first address that passed every check; false if another CA got there first.
+    private static func pinOnce(_ fingerprint: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard ServerStore.pinActiveIfAbsent(fingerprint) else { return false }
+        allowFirstContactPin = false
+        return true
     }
 
     /// Evaluates `trust` for `host`, returning a per-request `CheckResult`.
@@ -97,7 +102,7 @@ enum HubTrust {
             }
         } else {
             // No pin stored: refuse unless we are explicitly in a first-contact pairing flow.
-            guard canPin, consumeFirstContactPin() else {
+            guard canPin, mayPin() else {
                 return CheckResult(
                     verdict: .refused,
                     detail: "no paired Hub CA stored; pair again to trust a new Hub",
@@ -120,8 +125,12 @@ enum HubTrust {
             )
         }
 
-        if expectedPin == nil {
-            ServerStore.setActivePinnedCA(fingerprint)
+        if (expectedPin ?? "").isEmpty, !pinOnce(fingerprint) {
+            return CheckResult(
+                verdict: .refused,
+                detail: "another address of this Hub answered with a different CA",
+                matchedPinnedCA: false
+            )
         }
         return CheckResult(
             verdict: .trusted,

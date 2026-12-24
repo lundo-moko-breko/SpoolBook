@@ -352,6 +352,60 @@ class ConnectionModelTest {
         assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
     }
 
+    /** The old version's data, with a keystore that can't be read yet. */
+    private fun unreadableLegacy(tokens: MemoryTokens, legacyAddr: MemoryKv = MemoryKv()): ServerStoreEngine {
+        legacyAddr.putString(ServerStoreEngine.LEGACY_KEY_ORIGIN, "${https}hub.local")
+        val legacyTrust = MemoryKv().apply { putString(ServerStoreEngine.LEGACY_KEY_CA_PIN, "oldca") }
+        tokens.legacy = "old-token"
+        var n = 0
+        return ServerStoreEngine(MemoryKv(), legacyAddr, legacyTrust, tokens) { "srv-${++n}" }.also { it.migrateIfNeeded() }
+    }
+
+    @Test
+    fun unreadableTokenStillKnowsTheHub() {
+        val active = unreadableLegacy(MemoryTokens(failReadLegacy = true)).activeServer()
+        assertEquals(listOf("${https}hub.local"), active?.addresses)
+        assertEquals("oldca", active?.pinnedCA)
+    }
+
+    @Test
+    fun unfinishedMigrationNeverOverwritesANewerToken() {
+        val tokens = MemoryTokens(failReadLegacy = true)
+        val engine = unreadableLegacy(tokens)
+        tokens.save("srv-1", "newer-token")
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        assertEquals("newer-token", engine.readActiveToken())
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
+    }
+
+    @Test
+    fun resetDuringUnfinishedMigrationDoesNotBringTheOldHubBack() {
+        val tokens = MemoryTokens(failReadLegacy = true)
+        val legacyAddr = MemoryKv()
+        val engine = unreadableLegacy(tokens, legacyAddr)
+        engine.removeServer("srv-1")
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        assertNull(engine.activeServer())
+        assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
+        engine.beginNewServer("${https}other.local")
+        engine.migrateIfNeeded()
+        assertNull(engine.activeServer()?.pinnedCA)
+        assertNull(engine.readActiveToken())
+    }
+
+    @Test
+    fun onlyTheFirstCaIsPinned() {
+        val engine = ServerStoreEngine(MemoryKv(), MemoryKv(), MemoryKv(), MemoryTokens()) { "srv-1" }
+        assertEquals(false, engine.pinIfAbsent("aa"))
+        engine.beginNewServer("${https}hub.local")
+        assertEquals(true, engine.pinIfAbsent("aa"))
+        assertEquals(true, engine.pinIfAbsent("aa"))
+        assertEquals(false, engine.pinIfAbsent("bb"))
+        assertEquals("aa", engine.activeServer()?.pinnedCA)
+    }
+
     @Test
     fun concurrentUpdatesToPinAndAddressesDoNotLoseEitherWrite() {
         val store = MemoryKv()

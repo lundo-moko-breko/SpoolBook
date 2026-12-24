@@ -176,8 +176,6 @@ fun ContentView(bridge: Bridge) {
     LaunchedEffect(startUrl, isForeground, pingTriggerTick) {
         val activeUrl = startUrl ?: return@LaunchedEffect
         if (!isForeground) return@LaunchedEffect
-        val origin = HubAddresses.origin(activeUrl).ifEmpty { hubOrigin }
-        if (origin.isEmpty()) return@LaunchedEffect
 
         var immediate = pingTriggerTick > 0
         while (isActive) {
@@ -189,7 +187,8 @@ fun ContentView(bridge: Bridge) {
             if (bridge.checkOfflineNow()) {
                 reconnectingMisses = ConnectionModel.RECONNECTING_MISS_THRESHOLD
             } else {
-                val ok = HubProbe.ping(origin)
+                // The page may have moved to another of the Hub's addresses since it opened.
+                val ok = HubProbe.ping(hubOrigin.ifEmpty { HubAddresses.origin(activeUrl) })
                 if (!isActive) break
                 reconnectingMisses = if (ok) 0 else (reconnectingMisses + 1)
             }

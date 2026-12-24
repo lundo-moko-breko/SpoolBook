@@ -308,6 +308,8 @@ class ServerStoreEngine(
 
     fun removeServer(id: String) = synchronized(lock) {
         tokens.clear(id)
+        // Reset before the migration finished: the old keys must not bring this Hub back.
+        if (store.getString(KEY_MIGRATING_ID) == id) clearLegacyLocked()
         val remaining = readServersLocked().filter { it.id != id }
         saveServersLocked(remaining)
         if (store.getString(KEY_ACTIVE_ID) == id) {
@@ -347,83 +349,47 @@ class ServerStoreEngine(
         val legacyCa = legacyTrustStore.getString(LEGACY_KEY_CA_PIN)?.trim()?.ifEmpty { null }
         val legacyTokenResult = tokens.readLegacyResult()
 
-        // If reading the legacy token failed (keychain/keystore unavailable), keep ALL old keys.
-        if (legacyTokenResult is TokenReadResult.Error) {
-            return@synchronized
-        }
         val legacyToken = (legacyTokenResult as? TokenReadResult.Found)?.token?.ifEmpty { null }
 
-        val hasLegacy = legacyOrigin.isNotEmpty() || legacyAddresses.isNotEmpty() || legacyCa != null || legacyToken != null
-        if (!hasLegacy) {
-            store.remove(KEY_MIGRATING_ID)
-            return@synchronized
+        val legacyItems = buildList {
+            if (legacyOrigin.isNotEmpty()) add(legacyOrigin)
+            addAll(legacyAddresses)
+        }
+        var migratingId = store.getString(KEY_MIGRATING_ID)?.ifBlank { null }
+        if (readServersLocked().isEmpty()) {
+            val addresses = HubAddresses.mergeAddresses(emptyList(), legacyItems, first = true)
+            if (addresses.isEmpty() && legacyCa == null && legacyToken == null) {
+                if (legacyTokenResult is TokenReadResult.NotFound) store.remove(KEY_MIGRATING_ID)
+                return@synchronized
+            }
+            val id = migratingId ?: idGenerator().also { store.putString(KEY_MIGRATING_ID, it) }
+            migratingId = id
+            // The record is written even when the token can't be moved yet, so the app still
+            // knows its Hub instead of asking to pair. Token reads fall back to the old one.
+            saveServersLocked(
+                listOf(ServerRecord(id = id, name = "", addresses = addresses, pinnedCA = legacyCa, removedAddresses = emptyList())),
+            )
+            store.putString(KEY_ACTIVE_ID, id)
         }
 
-        val existing = readServersLocked()
-        val targetId: String
-
-        if (existing.isEmpty()) {
-            val addresses = HubAddresses.mergeAddresses(
-                existing = emptyList(),
-                items = buildList {
-                    if (legacyOrigin.isNotEmpty()) add(legacyOrigin)
-                    addAll(legacyAddresses)
-                },
-                first = true,
+        // A Hub paired after an unfinished migration replaces the old one: its token and
+        // certificate must never be overwritten by the old ones.
+        val target = if (migratingId == null) activeServerLocked() else readServersLocked().firstOrNull { it.id == migratingId }
+        if (target != null) {
+            if (legacyTokenResult is TokenReadResult.Error) return@synchronized
+            if (!migrateTokenVerifiedLocked(target.id, legacyToken)) return@synchronized
+            val patched = target.copy(
+                pinnedCA = target.pinnedCA ?: legacyCa,
+                addresses = target.addresses.ifEmpty { HubAddresses.mergeAddresses(emptyList(), legacyItems, first = true) },
             )
-            if (addresses.isEmpty() && legacyCa == null && legacyToken == null) {
-                store.remove(KEY_MIGRATING_ID)
-                return@synchronized
-            }
-            targetId = store.getString(KEY_MIGRATING_ID)?.ifBlank { null } ?: idGenerator().also {
-                store.putString(KEY_MIGRATING_ID, it)
-            }
-            if (!migrateTokenVerifiedLocked(targetId, legacyToken)) {
-                // Keep all legacy keys untouched and retry next start.
-                return@synchronized
-            }
-            val record = ServerRecord(
-                id = targetId,
-                name = "",
-                addresses = addresses,
-                pinnedCA = legacyCa,
-                removedAddresses = emptyList(),
-            )
-            saveServersLocked(listOf(record))
-            store.putString(KEY_ACTIVE_ID, targetId)
-        } else {
-            val target = activeServerLocked() ?: existing.first()
-            targetId = target.id
-            if (store.getString(KEY_ACTIVE_ID).isNullOrBlank()) {
-                store.putString(KEY_ACTIVE_ID, targetId)
-            }
-            if (!migrateTokenVerifiedLocked(targetId, legacyToken)) {
-                return@synchronized
-            }
-            var patched = target
-            var changed = false
-            if (patched.pinnedCA == null && legacyCa != null) {
-                patched = patched.copy(pinnedCA = legacyCa)
-                changed = true
-            }
-            if (patched.addresses.isEmpty() && (legacyOrigin.isNotEmpty() || legacyAddresses.isNotEmpty())) {
-                val merged = HubAddresses.mergeAddresses(
-                    existing = emptyList(),
-                    items = buildList {
-                        if (legacyOrigin.isNotEmpty()) add(legacyOrigin)
-                        addAll(legacyAddresses)
-                    },
-                    first = true,
-                )
-                patched = patched.copy(addresses = merged)
-                changed = true
-            }
-            if (changed) {
-                upsertLocked(patched, makeActive = true)
-            }
+            if (patched != target) upsertLocked(patched, makeActive = false)
         }
 
         // Only delete legacy keys after both the server record and verified token are persisted.
+        clearLegacyLocked()
+    }
+
+    private fun clearLegacyLocked() {
         legacyAddrStore.remove(LEGACY_KEY_ORIGIN)
         legacyAddrStore.remove(LEGACY_KEY_LIST)
         legacyTrustStore.remove(LEGACY_KEY_CA_PIN)
@@ -431,11 +397,23 @@ class ServerStoreEngine(
         store.remove(KEY_MIGRATING_ID)
     }
 
+    /**
+     * Stores the Hub's CA if none is stored yet. True when the stored pin is now [fingerprint],
+     * so of two parallel first contacts only the first one's CA counts.
+     */
+    fun pinIfAbsent(fingerprint: String): Boolean = synchronized(lock) {
+        val current = activeServerLocked() ?: return false
+        current.pinnedCA?.let { return it.equals(fingerprint, ignoreCase = true) }
+        upsertLocked(current.copy(pinnedCA = fingerprint), makeActive = true)
+        true
+    }
+
     private fun migrateTokenVerifiedLocked(serverId: String, legacyToken: String?): Boolean {
         if (legacyToken == null) return true
-        val existingNew = tokens.readResult(serverId)
-        if (existingNew is TokenReadResult.Found && existingNew.token == legacyToken) {
-            return true
+        when (tokens.readResult(serverId)) {
+            is TokenReadResult.Found -> return true // already moved, or a newer one saved since
+            is TokenReadResult.Error -> return false
+            is TokenReadResult.NotFound -> Unit
         }
         if (!tokens.save(serverId, legacyToken)) {
             return false
@@ -490,6 +468,8 @@ object ServerStore {
         val id = activeServerId ?: return
         engine?.removeServer(id)
     }
+
+    fun pinActiveIfAbsent(fingerprint: String): Boolean = engine?.pinIfAbsent(fingerprint) ?: false
 
     fun setActivePinnedCA(fingerprint: String?) {
         engine?.updateActive { it.copy(pinnedCA = fingerprint) }

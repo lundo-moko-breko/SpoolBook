@@ -80,12 +80,17 @@ object HubTrust {
     internal fun currentPin(): String? =
         if (ServerStore.isInitialized()) ServerStore.activePinnedCA() else memoryPin
 
-    private fun savePin(fingerprint: String) {
-        if (ServerStore.isInitialized()) {
-            ServerStore.setActivePinnedCA(fingerprint)
+    /** Pins the CA of the first address that passed every check; false if another CA got there first. */
+    @Synchronized
+    private fun pinOnce(fingerprint: String): Boolean {
+        val ok = if (ServerStore.isInitialized()) {
+            ServerStore.pinActiveIfAbsent(fingerprint)
         } else {
-            memoryPin = fingerprint
+            if (memoryPin == null) memoryPin = fingerprint
+            memoryPin == fingerprint
         }
+        if (ok) allowPairingPin = false
+        return ok
     }
 
     /** Backward-compatible verdict-only check. */
@@ -168,9 +173,10 @@ object HubTrust {
             return CheckResult(Verdict.REFUSED, d)
         }
 
-        if (pinned == null) {
-            savePin(fingerprint)
-            allowPairingPin = false
+        if (pinned == null && !pinOnce(fingerprint)) {
+            val d = "another address of this Hub answered with a different CA"
+            lastDetail = d
+            return CheckResult(Verdict.REFUSED, d)
         }
         val d = "trusted with the Hub's CA ${fingerprint.take(12)}"
         lastDetail = d

@@ -276,7 +276,7 @@ final class HubSessionTrust: NSObject, URLSessionDelegate {
         guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust, let trust = challenge.protectionSpace.serverTrust else {
             return completionHandler(.performDefaultHandling, nil)
         }
-        switch HubTrust.check(trust, host: challenge.protectionSpace.host) {
+        switch HubTrust.check(trust, host: challenge.protectionSpace.host).verdict {
         case .trusted: completionHandler(.useCredential, URLCredential(trust: trust))
         case .system: completionHandler(.performDefaultHandling, nil)
         case .refused: completionHandler(.cancelAuthenticationChallenge, nil)
