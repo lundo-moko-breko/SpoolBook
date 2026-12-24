@@ -256,6 +256,20 @@ test("demoBackend: snapshot media path uses dynamic UTC year", () => {
   assert.ok(pic.path?.includes("/2031/"), `expected /2031/ in snapshot path, got ${pic.path}`);
 });
 
+test("demoBackend: printerHistory excludes running prints", () => {
+  const backend = createDemoBackend();
+  const history = backend.printerHistory("birch");
+  assert.ok(
+    history.every((j) => j.status !== "printing" ),
+    `expected no running prints in printerHistory, got ${JSON.stringify(history.map((j) => ({ file: j.file, status: j.status })))}`,
+  );
+  assert.equal(
+    history.some((j) => j.file === "Ribbed_Herb_Planter_PETG.gcode"),
+    false,
+    "Birch's active print should not appear in Recent prints history",
+  );
+});
+
 test("normal build isolation: app/dist contains zero demo strings", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const distDir = join(here, "..", "..", "dist");
@@ -265,8 +279,10 @@ test("normal build isolation: app/dist contains zero demo strings", () => {
   }
   const forbidden = [
     "SpoolBook Demo",
+    "Maker Workshop",
     "Ribbed_Herb_Planter",
     "Nordic Filament",
+    "pinespool-pla",
     "PineSpool",
     "MapleWorks",
     "demoPrinter",
