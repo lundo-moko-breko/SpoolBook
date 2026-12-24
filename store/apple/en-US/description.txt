@@ -21,4 +21,4 @@ Private by design
 - Supports multiple saved SpoolBook servers, automatic local-network discovery and away-from-home access over your own VPN.
 - No account, no cloud server and no tracking.
 
-Works with Bambu Lab (LAN Only with Developer Mode), Anycubic (LAN Mode) and Klipper (Moonraker) printers, and with OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next and Elegoo Slicer presets through your SpoolBook computer app. Not made by or connected to these companies.
+Works with Bambu Lab (LAN Only with Developer Mode), Anycubic (LAN Mode) and Klipper (Moonraker) printers, and prints files sliced in OrcaSlicer or Bambu Studio through your SpoolBook computer app. Not made by or connected to these companies.

@@ -18,7 +18,7 @@ Your 3D model Vault
 
 Private by design
 - Pairs directly with your own SpoolBook Hub over encrypted HTTPS with a pinned certificate.
-- Supports multiple saved SpoolBook servers, automatic local-network discovery and away-from-home access over your own VPN.
-- No account, no cloud server and no tracking.
+- Supports multiple saved SpoolBook servers and away-from-home access over your own VPN.
+- No SpoolBook account or cloud server. SpoolBook collects nothing; on Android, Google's on-device scanner (ML Kit) sends Google technical data about the device and how the scanner is used, never the pictures.
 
-Works with Bambu Lab (LAN Only with Developer Mode), Anycubic (LAN Mode) and Klipper (Moonraker) printers, and with OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next and Elegoo Slicer presets through your SpoolBook computer app. Not made by or connected to these companies.
+Works with Bambu Lab (LAN Only with Developer Mode), Anycubic (LAN Mode) and Klipper (Moonraker) printers, and prints files sliced in OrcaSlicer or Bambu Studio through your SpoolBook computer app. Not made by or connected to these companies.

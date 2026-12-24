@@ -156,6 +156,31 @@ for (const [label, text] of allFields) {
   }
 }
 
+// 6. Google Play text must not claim iOS-only local-network discovery or blanket "no tracking"
+if (/automatic local-network discovery/i.test(google.full_description)) {
+  fail('google/full_description: Android does not implement automatic local-network discovery');
+}
+if (/\bno tracking\b/i.test(google.full_description)) {
+  fail('google/full_description: must disclose ML Kit technical diagnostics instead of claiming "no tracking"');
+}
+
+// 7. Every proof file path cited in store/README.md must exist in the repository
+const repoRoot = join(here, "..");
+const readmePath = join(here, "README.md");
+if (existsSync(readmePath)) {
+  const readme = readFileSync(readmePath, "utf8");
+  const tableLines = readme.split("\n").filter((l) => l.startsWith("|") && !l.startsWith("|---") && !l.startsWith("| Claimed feature"));
+  for (const line of tableLines) {
+    const matches = line.matchAll(/`((?:ios|android|app|site|crates|store)\/[^`]+)`/g);
+    for (const m of matches) {
+      const rel = m[1];
+      if (!existsSync(join(repoRoot, rel))) {
+        fail(`store/README.md: cited proof file does not exist: ${rel}`);
+      }
+    }
+  }
+}
+
 if (errors.length) {
   console.error(`store/check.mjs failed (${errors.length}):`);
   for (const e of errors) console.error(`  - ${e}`);
