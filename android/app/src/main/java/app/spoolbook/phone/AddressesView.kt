@@ -3,6 +3,7 @@ package app.spoolbook.phone
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -268,7 +269,7 @@ fun AddressesView(
                                 draft = it
                                 addError = null
                             },
-                            placeholder = { Text("my-mac.tailnet.ts.net or 100.64.0.10:7130") },
+                            placeholder = { Text("my-mac.tailnet.ts.net") },
                             singleLine = true,
                             enabled = !isCheckingNew,
                             keyboardOptions = KeyboardOptions(
@@ -365,10 +366,7 @@ private fun AddressManageRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = kind.label,
                         style = MaterialTheme.typography.labelSmall,
@@ -390,14 +388,14 @@ private fun AddressManageRow(
                     )
                     if (isActive) {
                         Text(
-                            text = "· In use",
+                            text = "In use",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     } else if (isFirst) {
                         Text(
-                            text = "· Tried first",
+                            text = "Tried first",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -49,7 +49,7 @@ struct AddressesView: View {
 
                 Section {
                     HStack(spacing: 10) {
-                        TextField("my-mac.tailnet.ts.net or 100.64.0.10:7130", text: $draft)
+                        TextField("my-mac.tailnet.ts.net", text: $draft)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                             .keyboardType(.URL)

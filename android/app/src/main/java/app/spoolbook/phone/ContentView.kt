@@ -1,5 +1,8 @@
 package app.spoolbook.phone
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -90,6 +93,7 @@ fun ContentView(bridge: Bridge) {
 
     val probeGuard = remember { ProbeUpdateGuard() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
 
     fun resetConnectionUi() {
         isFinding = false
@@ -109,6 +113,14 @@ fun ContentView(bridge: Bridge) {
         initialDelaySeconds = delaySeconds
         nextRetryInSeconds = null
         probeGeneration++
+    }
+
+    // Android 17+: ask once there's a Hub to reach, then search again with the answer.
+    val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (hubOrigin.isNotEmpty() && startUrl == null) triggerRetry(resetBackoff = true)
+    }
+    LaunchedEffect(hubOrigin) {
+        if (hubOrigin.isNotEmpty() && LocalNetwork.isDenied(context)) askLocalNetwork.launch(LocalNetwork.PERMISSION)
     }
 
     // Sync bridge callbacks and network/foreground watchers.
@@ -278,7 +290,7 @@ fun ContentView(bridge: Bridge) {
             val reason = ConnectionModel.classify(
                 results = summary.results,
                 isOffline = offlineNow,
-                localNetworkDenied = false,
+                localNetworkDenied = LocalNetwork.isDenied(context),
             )
             probeResults = summary.results
             failureReason = reason
@@ -369,7 +381,7 @@ fun ContentView(bridge: Bridge) {
                                 val reason = ConnectionModel.classify(
                                     results = res,
                                     isOffline = bridge.checkOfflineNow(),
-                                    localNetworkDenied = false,
+                                    localNetworkDenied = LocalNetwork.isDenied(context),
                                 )
                                 probeResults = res
                                 failureReason = reason

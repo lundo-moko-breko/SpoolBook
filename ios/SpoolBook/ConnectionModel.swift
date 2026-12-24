@@ -62,6 +62,7 @@ enum AddressValidationError: LocalizedError, Equatable {
     case loopbackOrUnspecified
     case invalidHost
     case invalidPort
+    case listFull
 
     var errorDescription: String? {
         switch self {
@@ -74,6 +75,7 @@ enum AddressValidationError: LocalizedError, Equatable {
         case .loopbackOrUnspecified: return "Localhost and loopback addresses aren't allowed."
         case .invalidHost: return "Enter a valid host name or IP address."
         case .invalidPort: return "Port must be between 1 and 65535."
+        case .listFull: return "The list is full. Remove an address first."
         }
     }
 }

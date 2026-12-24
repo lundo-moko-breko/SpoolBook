@@ -504,6 +504,16 @@ final class ConnectionModelTests: XCTestCase {
         )
     }
 
+    func testLearnedAddressesLeaveRoomForTypedOnes() {
+        let learned = HubAddresses.mergeLearned(existing: [], removed: [], learned: (1...20).map { "h\($0).local" })
+        XCTAssertEqual(learned.count, HubAddresses.maxLearned)
+        let (typed, _) = HubAddresses.addManual(existing: learned, removed: [], address: "\(https)mine.ts.net")
+        XCTAssertEqual(typed.last, "\(https)mine.ts.net")
+        // A longer list the person made is never cut by learning.
+        let full = (1...12).map { "\(https)m\($0).local" }
+        XCTAssertEqual(HubAddresses.mergeLearned(existing: full, removed: [], learned: ["new.local"]), full)
+    }
+
     func testProbeAllWithRunnerGivesPrimaryHeadStartAndLaunchesRestOnFastFailure() async {
         let primary = "\(https)primary.local:8443"
         let secondary = "\(https)192.168.1.20:8443"

@@ -120,6 +120,26 @@ class HubStoreTest {
     }
 
     @Test
+    fun learnedAddressesLeaveRoomForTypedOnes() {
+        val learned = HubAddresses.mergeLearnedAddresses(emptyList(), emptyList(), (1..20).map { "h$it.local" })
+        assertEquals(HubAddresses.MAX_LEARNED, learned.size)
+        val (typed, _) = HubAddresses.addManualAddress(learned, emptyList(), "${https}mine.ts.net")
+        assertEquals("${https}mine.ts.net", typed.last())
+        // A longer list the person made is never cut by learning.
+        val full = (1..12).map { "${https}m$it.local" }
+        assertEquals(full, HubAddresses.mergeLearnedAddresses(full, emptyList(), listOf("new.local")))
+    }
+
+    @Test
+    fun pageLoadsOnlyWhenThePinnedHubReplied() {
+        assertTrue(HubProbe.reachedPinnedHub(AddressProbeState.HttpError(502)))
+        assertFalse(HubProbe.reachedPinnedHub(AddressProbeState.CertMismatch("x")))
+        assertFalse(HubProbe.reachedPinnedHub(AddressProbeState.TimedOut))
+        assertFalse(HubProbe.reachedPinnedHub(AddressProbeState.Offline))
+        assertFalse(HubProbe.reachedPinnedHub(AddressProbeState.Other("x")))
+    }
+
+    @Test
     fun bridgeScriptIncludesPlatformAndroidTokenAndMainFrameGuard() {
         val script = Bridge.script("secret-tok")
         assertTrue(script.contains("""platform: "android""""))

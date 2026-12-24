@@ -414,6 +414,10 @@ enum ServerStore {
 
 /// Every address the active Hub answers on (its preferred one first).
 enum HubAddresses {
+    static let maxAddresses = 12
+    /// Learned addresses stop here, so there's always room to type a few.
+    static let maxLearned = 9
+
     struct ParsedPairLink: Equatable {
         let url: URL
         let alt: [String]
@@ -465,6 +469,7 @@ enum HubAddresses {
         case .failure(let err):
             return .failure(err)
         case .success(let normalized):
+            if all.count >= maxAddresses, !all.contains(normalized) { return .failure(.listFull) }
             ServerStore.engine.updateActive { rec in
                 let (nextAddrs, nextRemoved) = addManual(
                     existing: rec.addresses,
@@ -528,19 +533,18 @@ enum HubAddresses {
         let new = items.compactMap { normalizeOrigin($0) }
         let combined = first ? (new + existing) : (existing + new)
         var seen = Set<String>()
-        return Array(combined.filter { seen.insert($0).inserted }.prefix(8))
+        return Array(combined.filter { seen.insert($0).inserted }.prefix(maxAddresses))
     }
 
     static func mergeLearned(existing: [String], removed: Set<String>, learned: [String]) -> [String] {
         let removedLower = Set(removed.map { $0.lowercased() })
         var seen = Set(existing.map { $0.lowercased() })
         var out = existing
-        for item in learned {
+        for item in learned where out.count < maxLearned {
             guard let norm = normalizeOrigin(item) else { continue }
             let key = norm.lowercased()
             if removedLower.contains(key) || !seen.insert(key).inserted { continue }
             out.append(norm)
-            if out.count >= 8 { break }
         }
         return out
     }
@@ -556,7 +560,7 @@ enum HubAddresses {
         if existing.contains(where: { $0.lowercased() == key }) {
             return (existing, nextRemoved)
         }
-        return (Array((existing + [norm]).prefix(8)), nextRemoved)
+        return (Array((existing + [norm]).prefix(maxAddresses)), nextRemoved)
     }
 
     static func removeAddress(

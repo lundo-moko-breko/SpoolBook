@@ -508,6 +508,11 @@ object HubAddresses {
             }
         }
 
+    internal const val MAX_ADDRESSES = 12
+
+    /** Learned addresses stop here, so there's always room to type a few. */
+    internal const val MAX_LEARNED = 9
+
     data class ParsedPairLink(
         val url: String,
         val alt: List<String>,
@@ -551,6 +556,9 @@ object HubAddresses {
         val normalized = validated.getOrElse { return Result.failure(it) }
         val current = ServerStore.activeServer()
             ?: return Result.failure(IllegalStateException("Pair with a Hub first."))
+        if (current.addresses.size >= MAX_ADDRESSES && normalized !in current.addresses) {
+            return Result.failure(IllegalStateException("The list is full. Remove an address first."))
+        }
         val (nextAddresses, nextRemoved) = addManualAddress(
             existing = current.addresses,
             removed = current.removedAddresses,
@@ -614,7 +622,7 @@ object HubAddresses {
         val normalized = items.mapNotNull { normalizeOrigin(it) }
         val combined = if (first) normalized + existing else existing + normalized
         val seen = LinkedHashSet<String>()
-        return combined.filter { seen.add(it) }.take(12)
+        return combined.filter { seen.add(it) }.take(MAX_ADDRESSES)
     }
 
     /** Appends learned addresses to the end, skipping any in [removed] and never reordering [existing]. */
@@ -632,10 +640,10 @@ object HubAddresses {
         }
         for (addr in learned) {
             val norm = normalizeOrigin(addr) ?: continue
-            if (norm in removedSet) continue
+            if (norm in removedSet || out.size >= MAX_LEARNED) continue
             if (seen.add(norm)) out.add(norm)
         }
-        return out.take(12)
+        return out
     }
 
     /** Appends a manually added address and clears it from [removed]. */
@@ -649,7 +657,7 @@ object HubAddresses {
         val nextAddresses = if (existing.any { normalizeOrigin(it) == norm }) {
             existing
         } else {
-            (existing + norm).take(12)
+            (existing + norm).take(MAX_ADDRESSES)
         }
         return nextAddresses to nextRemoved
     }
@@ -939,6 +947,10 @@ object HubProbe {
             }.awaitAll()
         }
     }
+
+    /** With the pinned CA required: true when the Hub itself replied, whatever its reply was. */
+    internal fun reachedPinnedHub(state: AddressProbeState): Boolean =
+        state is AddressProbeState.Answered || state is AddressProbeState.Removed || state is AddressProbeState.HttpError
 
     /**
      * Probes a single user-entered address requiring the pinned CA. Used before saving a new

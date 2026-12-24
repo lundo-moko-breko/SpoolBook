@@ -176,7 +176,7 @@ object ConnectionModel {
         )
         ConnectionReason.LOCAL_NETWORK_DENIED -> ConnectionCopy(
             title = "Local Network is off",
-            message = "SpoolBook isn't allowed on your local network. Turn on Local Network for SpoolBook in Settings, then try again.",
+            message = "SpoolBook isn't allowed on your local network. In Settings, open Permissions and allow Nearby devices for SpoolBook, then try again.",
             allowAutoRetry = true,
         )
         ConnectionReason.DNS_NOT_FOUND_WITH_IP -> ConnectionCopy(
