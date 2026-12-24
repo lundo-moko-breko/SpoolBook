@@ -66,7 +66,7 @@ class ModelSitePolicyTest {
 
     @Test
     fun sharedSignInProvidersOpenOnlyAtTheirSignInPages() {
-        listOf("www.facebook.com/login.php?next=x", "m.facebook.com/login/device", "www.facebook.com/v19.0/dialog/oauth?client_id=1", "github.com/login/oauth/authorize?a=b", "github.com/sessions/two-factor").forEach { assertTrue(it, ModelSitePolicy.isAllowed("https://$it")) }
+        listOf("www.facebook.com/login.php?next=x", "m.facebook.com/login/device", "www.facebook.com/v19.0/dialog/oauth?client_id=1", "m.facebook.com/unified/login_via/app/?x=1", "github.com/login/oauth/authorize?a=b", "github.com/sessions/two-factor").forEach { assertTrue(it, ModelSitePolicy.isAllowed("https://$it")) }
         listOf("www.facebook.com/", "www.facebook.com/Thangs3D", "www.facebook.com/loginfan", "www.facebook.com/v19.0/me", "github.com/", "github.com/someone/repo", "github.com/login/../someone", "github.com/login/%2e%2e/someone", "sub.github.com/login").forEach { assertFalse(it, ModelSitePolicy.isAllowed("https://$it")) }
     }
 

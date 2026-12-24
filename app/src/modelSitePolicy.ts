@@ -22,7 +22,7 @@ export const MODEL_SITE_EXACT_HOSTS = [
   "appleid.apple.com",
 ] as const;
 
-const FACEBOOK_PATHS = ["/login", "/login.php", "/dialog", "/checkpoint", "/privacy/consent", "/two_step_verification", "/recover", "/oidc"];
+const FACEBOOK_PATHS = ["/login", "/login.php", "/dialog", "/checkpoint", "/privacy/consent", "/two_step_verification", "/recover", "/oidc", "/oauth", "/unified/login_via"];
 
 /** Shared sign-in providers: only their sign-in pages, or the whole of Facebook and GitHub would open in the app. */
 export const MODEL_SITE_SIGN_IN_PATHS: Record<string, string[]> = {

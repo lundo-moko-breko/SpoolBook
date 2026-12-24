@@ -27,7 +27,7 @@ test("allows exact CDN and sign-in hosts only (not parent or sibling domains)", 
 });
 
 test("opens shared sign-in providers only at their sign-in pages", () => {
-  const yes = ["www.facebook.com/login.php?next=x", "m.facebook.com/login/device", "www.facebook.com/v19.0/dialog/oauth?client_id=1", "github.com/login/oauth/authorize?a=b", "github.com/sessions/two-factor"];
+  const yes = ["www.facebook.com/login.php?next=x", "m.facebook.com/login/device", "www.facebook.com/v19.0/dialog/oauth?client_id=1", "m.facebook.com/unified/login_via/app/?x=1", "github.com/login/oauth/authorize?a=b", "github.com/sessions/two-factor"];
   const no = ["www.facebook.com/", "www.facebook.com/Thangs3D", "www.facebook.com/loginfan", "www.facebook.com/v19.0/me", "github.com/", "github.com/someone/repo", "github.com/login/../someone", "sub.github.com/login"];
   for (const u of yes) assert.equal(isAllowedModelSiteUrl("https://" + u), true, u);
   for (const u of no) assert.equal(isAllowedModelSiteUrl("https://" + u), false, u);

@@ -29,7 +29,7 @@ object ModelSitePolicy {
         "appleid.apple.com",
     )
 
-    private val facebookPaths = listOf("/login", "/login.php", "/dialog", "/checkpoint", "/privacy/consent", "/two_step_verification", "/recover", "/oidc")
+    private val facebookPaths = listOf("/login", "/login.php", "/dialog", "/checkpoint", "/privacy/consent", "/two_step_verification", "/recover", "/oidc", "/oauth", "/unified/login_via")
 
     /** Shared sign-in providers: only their sign-in pages, or the whole of Facebook and GitHub would open in the app. */
     val signInPaths: Map<String, List<String>> = mapOf(

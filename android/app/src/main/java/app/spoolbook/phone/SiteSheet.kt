@@ -3,6 +3,7 @@ package app.spoolbook.phone
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
 import android.os.Message
@@ -269,8 +270,25 @@ fun SiteSheet(
                             }
                         }
                         webViewClient = object : WebViewClient() {
-                            override fun onPageFinished(view: WebView, url: String?) {
+                            // Android doesn't ask shouldOverrideUrlLoading about forms a page sends (POST).
+                            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                val scheme = url?.substringBefore(":")?.lowercase()
+                                if ((scheme == "http" || scheme == "https") && !ModelSitePolicy.isAllowed(url)) {
+                                    view.stopLoading()
+                                    // By now the page may already show: leave it.
+                                    if (view.canGoBack()) view.goBack() else view.loadUrl("about:blank")
+                                    note = SiteNote.Blocked(url)
+                                }
+                            }
+
+                            // The page that is really open, also when a page changes its own address.
+                            // onPageFinished also names pages that were stopped before they opened.
+                            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                                 if (url != null) currentUrl = url
+                                canGoBack = view.canGoBack()
+                            }
+
+                            override fun onPageFinished(view: WebView, url: String?) {
                                 canGoBack = view.canGoBack()
                                 loading = false
                             }
