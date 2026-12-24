@@ -46,6 +46,8 @@ export interface Native {
   connectionButtonRoom?(room: { right: number; top: number; height: number } | null): void;
   /** Newer iPhone app builds only: a model site in a slide-up sheet that sends downloads to the Vault. */
   openSite?(url: string, name?: string): Promise<boolean>;
+  /** Phone app builds: leaves the built-in offline demo and returns to the Hub/pairing screen. */
+  leaveDemo?(): Promise<boolean> | void;
 }
 export interface NativeScanEvent extends NativeReading {
   /** "code": a code came into view. "label": the user asked for everything in view. */
@@ -53,7 +55,17 @@ export interface NativeScanEvent extends NativeReading {
 }
 
 export function native(): Native | null {
-  return typeof window !== "undefined" ? ((window as unknown as { spoolbookNative?: Native }).spoolbookNative ?? null) : null;
+  if (typeof window === "undefined") return null;
+  // In the demo the app offers only leaveDemo (see nativeLeaveDemo), so no scanner, chips or addresses.
+  if (typeof __SPOOLBOOK_DEMO__ !== "undefined" && __SPOOLBOOK_DEMO__) return null;
+  return (window as unknown as { spoolbookNative?: Native }).spoolbookNative ?? null;
+}
+
+/** Phone app builds in demo mode expose only `spoolbookNative.leaveDemo()`. */
+export function nativeLeaveDemo(): (() => Promise<boolean> | void) | null {
+  if (typeof window === "undefined") return null;
+  const fn = (window as unknown as { spoolbookNative?: { leaveDemo?: () => Promise<boolean> | void } }).spoolbookNative?.leaveDemo;
+  return typeof fn === "function" ? fn : null;
 }
 
 /** Apple Vision's symbology names ("VNBarcodeSymbologyEAN13") to the web scanner's ("ean_13"). */

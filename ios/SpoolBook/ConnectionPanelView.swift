@@ -111,6 +111,7 @@ struct ConnectionPanelView: View {
     let onRemoveServer: (String) -> Void
     let onOpenAddresses: () -> Void
     let onResetConfirmed: () -> Void
+    var onTryDemo: (() -> Void)? = nil
     let onDismiss: () -> Void
 
     @State private var showTroubleshoot = false
@@ -326,7 +327,7 @@ struct ConnectionPanelView: View {
                     Text("Phone settings")
                 }
 
-                // 5. Reset (last, red, names active server)
+                // 5. Reset (red, names active server)
                 if activeServer != nil {
                     Section {
                         Button(role: .destructive) {
@@ -337,6 +338,20 @@ struct ConnectionPanelView: View {
                         }
                     } footer: {
                         Text("Forgets “\(serverName)” on this phone only. Other servers and your SpoolBook library are not affected.")
+                    }
+                }
+
+                // 6. Try the demo (last row, hidden when demo assets are not bundled)
+                if let onTryDemo {
+                    Section {
+                        Button {
+                            onDismiss()
+                            onTryDemo()
+                        } label: {
+                            Label("Try the demo", systemImage: "play.circle")
+                        }
+                    } footer: {
+                        Text("See SpoolBook with sample spools and a pretend printer. No server needed.")
                     }
                 }
             }

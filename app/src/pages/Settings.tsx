@@ -8,7 +8,7 @@ import { THEMES, useAppearance, useNavPrefs, type Mode } from "../theme";
 import { useEffect, useState } from "react";
 import HerePicker from "../components/HerePicker";
 import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
-import { api, bridgePrinter, inHub, onComputer, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, onComputer, wallLink } from "../api";
 import { native } from "../native";
 import { DOCK_QUERY } from "../dock";
 import { canShowDonateUi, DONATE_URL } from "../donate";
@@ -97,11 +97,11 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
         {tab === "general" && <GeneralTab />}
         {tab === "computer" && <OsPermissions />}
         {tab === "workflow" && <WorkflowSettings />}
-        {tab === "notifications" && <NotificationSettings />}
-        {tab === "slicers" && <SlicerSettings />}
+        {tab === "notifications" && (inDemo ? <p className="muted small">Not in the demo.</p> : <NotificationSettings />)}
+        {tab === "slicers" && (inDemo ? <p className="muted small">Not in the demo.</p> : <SlicerSettings />)}
         {tab === "library" && <LibraryTab onChanged={props.onChanged} />}
-        {tab === "models" && <VaultSettings />}
-        {tab === "devices" && (
+        {tab === "models" && (inDemo ? <p className="muted small">Not in the demo.</p> : <VaultSettings />)}
+        {tab === "devices" && (inDemo ? <p className="muted small">Not in the demo.</p> : (
           <>
             <h2>Sharing</h2>
             <HubSettings />
@@ -111,8 +111,8 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
             </div>
             <FamiliarList onSensors={() => setTab("sensors")} />
           </>
-        )}
-        {tab === "connections" && (
+        ))}
+        {tab === "connections" && (inDemo ? <p className="muted small">Not in the demo.</p> : (
           <>
             {onComputer && (
               <>
@@ -125,10 +125,10 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
             <h2>Coming later</h2>
             <div className="small muted">Spoolman, Home Assistant and MQTT, printers (Moonraker, Bambu and Anycubic on your network), and other SpoolBook servers. Each will be a connection here with its own test and options.</div>
           </>
-        )}
-        {tab === "integrations" && <LogForwardingSettings />}
-        {tab === "sensors" && <AllSensors />}
-        {tab === "cameras" && <CameraWatchSettings />}
+        ))}
+        {tab === "integrations" && (inDemo ? <p className="muted small">Not in the demo.</p> : <LogForwardingSettings />)}
+        {tab === "sensors" && (inDemo ? <p className="muted small">Not in the demo.</p> : <AllSensors />)}
+        {tab === "cameras" && (inDemo ? <p className="muted small">Not in the demo.</p> : <CameraWatchSettings />)}
       </div>
     </>
   );
@@ -248,7 +248,7 @@ function SupportSpoolBook() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (inHub || wallLink || bridgePrinter || isPhone) return;
+    if (inDemo || inHub || wallLink || bridgePrinter || isPhone) return;
     let alive = true;
     api
       .donateGet()
@@ -261,7 +261,7 @@ function SupportSpoolBook() {
     };
   }, [isPhone]);
 
-  const visible = canShowDonateUi({
+  const visible = !inDemo && canShowDonateUi({
     desktop: !!status?.desktop,
     inHub,
     wallLink,

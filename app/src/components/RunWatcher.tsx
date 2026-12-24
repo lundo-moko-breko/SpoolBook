@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { inHub, isPreview } from "../api";
+import { demoBackend } from "@demo-backend";
+import { inDemo, inHub, isPreview } from "../api";
 import { watchRuns } from "../printRuns";
 import { useWorkshop } from "../workshop";
 
@@ -15,6 +16,14 @@ export default function RunWatcher() {
   const reload = useRef(ws.reload);
   reload.current = ws.reload;
   useEffect(() => {
+    if (inDemo && demoBackend) {
+      const demo = demoBackend;
+      const t = setInterval(() => {
+        demo.printersLive();
+        if (demo.consumeSettled()) reload.current();
+      }, 2000);
+      return () => clearInterval(t);
+    }
     if (inHub || isPreview) return;
     let stop = false;
     let running = false;

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { api } from "../api";
+import { api, inDemo } from "../api";
 import type { CatalogColor, Layer, ResolvedReagent } from "../types";
 import { familyColor, fmt, LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
@@ -270,7 +270,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool
                 {s.tuned_for.join(", ")}
               </div>
             )}
-            {s.url && <div className="small"><a href={s.url} target="_blank" rel="noreferrer">{s.url}</a></div>}
+            {s.url && <div className="small">{inDemo ? <span className="muted">{s.url}</span> : <a href={s.url} target="_blank" rel="noreferrer">{s.url}</a>}</div>}
           </div>
         ))}
         {item.hits.map((h) => (

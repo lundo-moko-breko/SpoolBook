@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, bridgePrinter, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
@@ -140,15 +140,19 @@ function VaultDescription({ modelId, text }: { modelId: string; text: string }) 
         <p ref={pRef} className="vault-desc">
           {segments.map((seg, i) =>
             seg.kind === "link" ? (
-              <a
-                key={i}
-                className="vault-desc-link"
-                href={seg.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {seg.label}
-              </a>
+              inDemo ? (
+                <span key={i}>{seg.label}</span>
+              ) : (
+                <a
+                  key={i}
+                  className="vault-desc-link"
+                  href={seg.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {seg.label}
+                </a>
+              )
             ) : (
               seg.text
             ),
@@ -278,7 +282,7 @@ export default function VaultPage(props: { focus?: string | null }) {
     pick();
     return onSiteDownload(pick);
   }, []);
-  const desktop = !inHub;
+  const desktop = !inHub && !inDemo;
   const canMove = !wallLink && !bridgePrinter;
   const canSaveLayouts = !wallLink && !bridgePrinter && Boolean(ws.status?.library);
 
@@ -947,9 +951,11 @@ export default function VaultPage(props: { focus?: string | null }) {
               + Add model
             </button>
           )}
-          <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
-            Watchers
-          </button>
+          {desktop && (
+            <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
+              Watchers
+            </button>
+          )}
           <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
             Preview G-code…
             <input
@@ -1257,7 +1263,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         )}
       </div>
       {moveOverlays}
-      {watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
+      {desktop && watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel
           store={store}
@@ -1613,7 +1619,7 @@ function ArtifactView(props: {
       ...(a.revisions ?? []).map((r) => r.file),
     ].filter((x): x is string => Boolean(x)),
   });
-  const desktop = !inHub;
+  const desktop = !inHub && !inDemo;
   const [pic, setPic] = useState<string | undefined>(a.cover);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -1857,7 +1863,7 @@ function ArtifactView(props: {
               {a.kind && (<><dt>Type</dt><dd>{a.kind}</dd></>)}
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{matchLicense(a.source.license)?.label ?? a.source.license}{matchLicense(a.source.license) && <span className="muted small"> · {matchLicense(a.source.license)!.note}</span>}</dd></>)}
-              {a.source.url && (<><dt>From</dt><dd><a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a></dd></>)}
+              {a.source.url && (<><dt>From</dt><dd>{inDemo ? <span>{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</span> : <a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a>}</dd></>)}
               <dt>Came in as</dt>
               <dd>{a.source.original_name} <span className="muted small">({{ "3mf": "a project", model: "a model file", folder: "a folder", zip: "a zip" }[a.source.kind] ?? a.source.kind}, {showWhen(a.created_at)})</span></dd>
               <dt>Folder</dt>

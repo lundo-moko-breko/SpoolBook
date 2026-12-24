@@ -1,12 +1,13 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { DOCK_QUERY } from "./dock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, bridgePrinter, hubToken, inHub, isPreview, NotPaired, onComputer, onHubLink, wallLink } from "./api";
+import { api, bridgePrinter, hubToken, inDemo, inHub, isPreview, NotPaired, onComputer, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import DonatePrompt from "./components/DonatePrompt";
+import { DemoBar } from "./components/DemoBar";
 import { UpdateButton } from "./components/Updates";
 import WizardBell from "./components/WizardBell";
 import { openNotices } from "./notices";
@@ -47,7 +48,7 @@ const labelLink = inHub ? location.pathname.match(/^\/l\/([a-z0-9]{6})\/?$/i)?.[
 const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
 
 export default function App() {
-  const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : inHub && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : (inHub || inDemo) && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
   const setLoreTab = useCallback((t: LoreTab) => {
@@ -490,6 +491,7 @@ export default function App() {
       <LoreContextProvider>
         <RunWatcher />
         <NoticeWatcher />
+        {inDemo && <DemoBar />}
         <div className={`app ${menuOpen ? "menu-open" : ""} ${loreSidebar.open ? "lore-open" : ""}`}>
           <div className="phone-bar">
             <button className="phone-menu" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
@@ -513,7 +515,7 @@ export default function App() {
           </div>
           <nav className="nav-scroll">
             {NAV.map((sec) => {
-              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc) && !(inHub && n.id === "trash"));
+              const items = nav.sorted(sec.items).filter((n) => !nav.hidden.has(n.id) && !(colorsOnly && n.spoolsOnly) && !(n.id === "labels" && !ws.workflow.qr && !ws.workflow.nfc) && !(inHub && n.id === "trash") && !(inDemo && n.id === "presets"));
               if (!items.length) return null;
               const holdsPage = items.some((n) => n.id === page);
               const shut = nav.collapsed.has(sec.id) && !holdsPage;
@@ -551,7 +553,9 @@ export default function App() {
             {navBtn("settings", "Settings", "rune")}
           </div>
           <div className="sidebar-foot">
-            {isPreview ? (
+            {inDemo ? (
+              <span className="lib-none">Demo · nothing is saved</span>
+            ) : isPreview ? (
               <span className="lib-none">Browser preview: changes aren't saved</span>
             ) : inHub && status?.library ? (
               <span className="lib-name">
@@ -578,7 +582,7 @@ export default function App() {
           {page === "tool" && <ToolPage key={focus ?? ""} tool={focus} />}
           {page === "labels" && <LabelsPage />}
           {page === "places" && <PlacesPage focus={focus} />}
-          {page === "presets" && <PresetsPage key={focus ?? ""} focus={focus} />}
+          {page === "presets" && (inDemo ? (<><div className="page-head"><h1>Print setup</h1></div><div className="grid-wrap"><p className="muted">Not in the demo.</p></div></>) : <PresetsPage key={focus ?? ""} focus={focus} />)}
           {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}
           {page === "bulk-add" && <ScanPage key="bulk" bulk />}
           {page === "edit-spools" && <EditSpoolsPage from={focus} />}
@@ -604,7 +608,7 @@ export default function App() {
           {page === "sites" && <SitesPage />}
         </main>
         <LoreSidebar open={loreSidebar.open} onClose={() => loreSidebar.setOpen(false)} />
-        {!inHub && !wallLink && !bridgePrinter && <DonatePrompt page={page} />}
+        {!inDemo && !inHub && !wallLink && !bridgePrinter && <DonatePrompt page={page} />}
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">

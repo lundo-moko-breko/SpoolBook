@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, inDemo } from "../api";
 import MarkdownView from "../markdown";
 import { showWhen } from "../time";
 import type { UpdateStatus } from "../types";
@@ -34,6 +34,11 @@ function useUpdate(): [UpdateStatus | null, (s: UpdateStatus) => void] {
 
 /** In the sidebar, only when there's a new version you haven't skipped. */
 export function UpdateButton() {
+  if (inDemo) return null;
+  return <UpdateButtonInner />;
+}
+
+function UpdateButtonInner() {
   const [status, setStatus] = useUpdate();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -144,6 +149,18 @@ function UpdateDialog(props: { status: UpdateStatus; onStatus: (s: UpdateStatus)
 
 /** Settings › General › Updates. */
 export function UpdateSettings() {
+  if (inDemo) {
+    return (
+      <>
+        <h2>Updates</h2>
+        <p className="muted small">Not in the demo.</p>
+      </>
+    );
+  }
+  return <UpdateSettingsInner />;
+}
+
+function UpdateSettingsInner() {
   const [status, setStatus] = useUpdate();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);

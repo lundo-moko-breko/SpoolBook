@@ -25,7 +25,7 @@ import {
   type Verdict,
 } from "../prints";
 import type { Artifact, MediaItem, StoredRecord, WatchAlert } from "../types";
-import { api, bridgePrinter, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
 import { useLoreContext } from "../loreContext";
@@ -191,7 +191,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
     setError(null);
     try {
       let have = await loadPrints();
-      if (fetch && watched.length) {
+      if (fetch && !inDemo && watched.length) {
         const r = await importHistory(ws.companions, have);
         if (r.added || r.updated) have = await loadPrints();
         setNote(
@@ -387,9 +387,11 @@ export default function PrintsPage(props: { focus?: string | null }) {
           <input type="checkbox" checked={fixesOnly} onChange={(e) => setFixesOnly(e.target.checked)} /> Open fixes{openFixes ? ` (${openFixes})` : ""}
         </label>
         <ThumbSizeSlider config={THUMB_SIZES.prints} value={thumbSize} onChange={setThumbSize} label="Picture size" />
-        <button className="btn" disabled={busy || !watched.length} onClick={() => refresh(true)} title={watched.length ? "Read each monitored printer's recent jobs" : "Set up the Printer monitor for a printer first"}>
-          {busy ? "Reading printers…" : "Get from printers"}
-        </button>
+        {!inDemo && (
+          <button className="btn" disabled={busy || !watched.length} onClick={() => refresh(true)} title={watched.length ? "Read each monitored printer's recent jobs" : "Set up the Printer monitor for a printer first"}>
+            {busy ? "Reading printers…" : "Get from printers"}
+          </button>
+        )}
       </div>
       <div className="prints-page" style={{ "--prints-thumb": `${thumbSize}px` } as React.CSSProperties}>
         {modelFilterId && (

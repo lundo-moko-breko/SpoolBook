@@ -21,6 +21,18 @@ targets:
     platform: iOS
     sources:
       - path: SpoolBook
+      - path: ../app/dist-demo
+        type: folder
+        optional: true
+        buildPhase: resources
+    preBuildScripts:
+      - name: Check demo bundle for Release
+        basedOnDependencyAnalysis: false
+        script: |
+          if [ "$CONFIGURATION" = "Release" ] && [ ! -f "$SRCROOT/../app/dist-demo/index.html" ]; then
+            echo "error: Release build requires app/dist-demo/index.html. Run 'npm --prefix app run build:demo' first."
+            exit 1
+          fi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.spoolbook.phone

@@ -23,7 +23,11 @@ A small app that shows your library through the SpoolBook Hub on your computer
 Needs Xcode 16 or newer and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (`brew install xcodegen`). The project file is generated, not committed.
 
+Build the bundled offline demo first if you want "Try the demo" in the app
+(Release builds require it):
+
 ```sh
+npm --prefix app run build:demo
 cd ios
 xcodegen                     # writes SpoolBook.xcodeproj from project.yml
 open SpoolBook.xcodeproj     # pick your iPhone, then Run

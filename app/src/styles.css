@@ -1574,7 +1574,7 @@ button.live-slot:disabled { cursor: default; }
 .live-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .live-actions .btn.on { border-color: var(--accent); color: var(--accent); }
 .live-picture { border-radius: 8px; overflow: hidden; background: var(--line); min-height: 60px; display: flex; align-items: center; justify-content: center; }
-.live-picture img { display: block; width: 100%; height: auto; }
+.live-picture img, .live-picture canvas.demo-camera-canvas { display: block; width: 100%; height: auto; }
 .live-jobs { display: flex; flex-direction: column; gap: 4px; }
 .live-jobrow { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; }
 .live-jobstatus.completed { color: var(--good, #3a8f5c); }
@@ -1600,7 +1600,7 @@ button.live-slot:disabled { cursor: default; }
 .live-screen { display: flex; flex-direction: column; gap: 8px; position: sticky; top: 0; }
 .live-detail .live-picture { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; background: #111; color: #ccc; }
 /* Out of the flow: a live picture must never hold the page at its old width after a rotation. */
-.live-detail .live-picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.live-detail .live-picture img, .live-detail .live-picture canvas.demo-camera-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .live-picture-note { font-size: 13px; opacity: 0.8; padding: 12px; text-align: center; }
 .live-picture-state { position: absolute; top: 8px; left: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; border-color: transparent; }
 .live-picture-state.printing { background: var(--accent); }
@@ -2130,6 +2130,8 @@ button.live-slot:disabled { cursor: default; }
 .zoom-view { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; flex-direction: column; }
 .zoom-stage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; }
 .zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; will-change: transform; }
+.zoom-stage .zoom-media { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; transform-origin: center; will-change: transform; }
+.zoom-stage .zoom-media canvas.demo-camera-canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .zoom-bar { position: absolute; z-index: 10; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); display: flex; gap: 6px; }
 .zoom-bar .btn { min-width: 44px; min-height: 44px; font-size: 18px; }
 .zoom-bar .btn { background: rgba(0, 0, 0, 0.55); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
@@ -2145,7 +2147,7 @@ html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
 .wall-tile.alarm { border-color: var(--bad); }
 .wall-tile.state-paused.alarm { border-color: var(--warn, #d9a43a); }
 .wall-tile.dragging { opacity: 0.5; }
-.wall-tile > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wall-tile > img, .wall-tile > canvas.demo-camera-canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
 .wall-note { position: absolute; inset: 0; display: grid; place-items: center; color: #ccc; font-size: 13px; padding: 16px; text-align: center; }
 .wall-style { position: absolute; top: 6px; right: 6px; z-index: 3; border: 0; border-radius: 6px; padding: 2px 8px; background: rgba(0,0,0,0.55); color: #fff; font: inherit; font-size: 11px; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
 .wall-tile:hover .wall-style, .wall-style:focus-visible { opacity: 1; }
@@ -7590,3 +7592,64 @@ html.monitor-fullscreen .tab-bar { display: none !important; }
 html.monitor-fullscreen .app { display: block !important; grid-template-columns: 1fr !important; }
 html.monitor-fullscreen .main { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; height: 100vh; height: 100dvh; }
 .media-status-pill.snapshot { background: rgba(30, 35, 45, 0.82); color: #fff; }
+
+/* Demo bar: always visible (including full screen, zoom, and wall kiosk) without covering controls. */
+.demo-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  background: var(--accent, #b45309);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.demo-bar-text {
+  font-weight: 600;
+  min-width: 0;
+}
+.demo-bar-leave {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.demo-bar-leave:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+html.in-demo .app {
+  padding-top: var(--demo-bar-total, 40px);
+}
+html.in-demo.dock .sidebar {
+  top: var(--demo-bar-total, 40px);
+}
+html.in-demo .zoom-view,
+html.in-demo .wall-kiosk,
+html.in-demo .overlay,
+html.in-demo .scan-full,
+html.in-demo .printer-picker {
+  top: var(--demo-bar-total, 40px);
+}
+html.in-demo .wall-exit {
+  top: calc(var(--demo-bar-total, 40px) + 8px);
+}
+html.in-demo .zoom-bar {
+  top: calc(var(--demo-bar-total, 40px) + 10px);
+}
+html.in-demo.monitor-fullscreen .main {
+  padding-top: calc(var(--demo-bar-total, 40px) + 8px) !important;
+}
+

@@ -1,7 +1,7 @@
 import { describeTag } from "../runeSpool";
 import { ChipDump, dumpTag } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, inDemo } from "../api";
 import { priceCheck } from "../ledger";
 import type { ColorPattern, Companion, LabelRecord, LabelTarget, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "../types";
 import { useWorkshop, type Workshop } from "../workshop";
@@ -971,9 +971,13 @@ function TeachBarcode(props: { ws: Workshop; gtin: string; onPick: (r: ResolvedR
   return (
     <div className="teach">
       <div className="small">
-        Not sure what it is?{" "}
-        <a href={`https://www.google.com/search?q=${encodeURIComponent(props.gtin)}`} target="_blank" rel="noreferrer">Search the web for {props.gtin}</a>
-        , then pick it here.{" "}
+        {!inDemo && (
+          <>
+            Not sure what it is?{" "}
+            <a href={`https://www.google.com/search?q=${encodeURIComponent(props.gtin)}`} target="_blank" rel="noreferrer">Search the web for {props.gtin}</a>
+            , then pick it here.{" "}
+          </>
+        )}
         <button className="linkish small" onClick={props.onPack}>It's a box with several spools…</button>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search filaments, e.g. sunlu petg" aria-label="Search filaments" />

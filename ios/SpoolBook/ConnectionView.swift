@@ -24,6 +24,7 @@ struct ConnectionView: View {
     let onRetry: () -> Void
     let onOpenAddresses: () -> Void
     var onSwitchServer: (() -> Void)? = nil
+    var onTryDemo: (() -> Void)? = nil
     let onResetConfirmed: () -> Void
 
     @State private var showDetails = false
@@ -178,6 +179,23 @@ struct ConnectionView: View {
                                     .frame(maxWidth: isCertOrRemoved ? .infinity : nil)
                             }
                             .buttonStyle(.bordered)
+                        }
+
+                        if let onTryDemo {
+                            VStack(spacing: 4) {
+                                Button(action: onTryDemo) {
+                                    Label("Try the demo", systemImage: "play.circle")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .controlSize(.large)
+
+                                Text("See SpoolBook with sample spools and a pretend printer. No server needed.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .padding(.top, 4)
                         }
 
                         if !detailsText.isEmpty {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api";
+import { demoBackend } from "@demo-backend";
+import { api, inDemo } from "../api";
 import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
 import { EnclosureTips } from "./MonitorParts";
 import { enclosureOf } from "../spools";
@@ -406,6 +407,22 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             ))}
           </span>
         </div>
+        {inDemo && demoBackend && !pending && (
+          <label className="field" style={{ marginBottom: 10 }}>
+            Sample model
+            <select
+              value={demoBackend.vaultSampleModels().find((m) => m.file === file?.name || m.id === path)?.id ?? demoBackend.vaultSampleModels()[0]?.id ?? ""}
+              onChange={(e) => pick(e.target.value)}
+              disabled={busy}
+            >
+              {demoBackend.vaultSampleModels().map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.title} ({m.material} · {m.grams.toFixed(1)} g)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {!file && !error && <p className="muted">{busy ? "Reading the file…" : bambu ? "Choose a sliced file (.gcode.3mf)." : "Choose a sliced file (.gcode.3mf or .gcode)."}</p>}
         {file && (
           <div className="start-file">
@@ -415,7 +432,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
               <div className="muted small">
                 {[file.plate ? `Plate ${file.plate}` : "", file.time_s ? `about ${duration(file.time_s)}` : "", file.total_g ? `${file.total_g.toFixed(1)} g` : "", file.printer ? printerName(file.printer) : ""].filter(Boolean).join(" · ")}
               </div>
-              {!pending && <button className="linkish small" onClick={() => pick()} disabled={busy}>Choose another file</button>}
+              {!pending && !inDemo && <button className="linkish small" onClick={() => pick()} disabled={busy}>Choose another file</button>}
             </div>
           </div>
         )}
@@ -435,7 +452,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             )}
           </div>
         )}
-        {file && !queueing && !busyPrinter && l.online && l.camera && <PlateCheckPanel printer={entry.id} nickname={entry.nickname} />}
+        {!inDemo && file && !queueing && !busyPrinter && l.online && l.camera && <PlateCheckPanel printer={entry.id} nickname={entry.nickname} />}
         {busyPrinter && <div className="notice small">{entry.nickname} is busy printing. Wait for it to finish.</div>}
         {!l.online && <div className="notice small">{entry.nickname} isn't answering.</div>}
         {file && (
@@ -474,7 +491,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
             <label className="check" title="Checks the flow of each filament before printing"><input type="checkbox" checked={flow} onChange={(e) => setFlow(e.target.checked)} /> Flow calibration</label>
           </div>
         )}
-        {file && (
+        {!inDemo && file && (
           <div className="start-options">
             {(l.control === "bambu" || l.control === "anycubic") ? (
               <label className="check"><input type="checkbox" checked={timelapse} onChange={(e) => setTimelapse(e.target.checked)} /> Printer timelapse</label>

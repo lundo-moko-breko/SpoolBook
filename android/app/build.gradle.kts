@@ -34,6 +34,43 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+
+    sourceSets {
+        getByName("main") {
+            // A plain folder: the source set API takes no providers. preBuild fills it (copyDemoAssets).
+            assets.srcDir(layout.buildDirectory.dir("generated/demoAssets").get().asFile)
+        }
+    }
+}
+
+val demoSourceDir = rootProject.layout.projectDirectory.dir("../app/dist-demo")
+val demoAssetsOutDir = layout.buildDirectory.dir("generated/demoAssets/demo")
+
+val copyDemoAssets by tasks.registering(Sync::class) {
+    description = "Copies built web demo files from app/dist-demo into generated Android assets/demo/."
+    into(demoAssetsOutDir)
+    if (demoSourceDir.file("index.html").asFile.isFile) {
+        from(demoSourceDir)
+    }
+}
+
+val verifyDemoAssetsForRelease by tasks.registering {
+    description = "Fails Release builds when app/dist-demo has not been built."
+    doLast {
+        if (!demoSourceDir.file("index.html").asFile.isFile) {
+            throw GradleException(
+                "Release build requires app/dist-demo/index.html. Run 'npm --prefix app run build:demo' first."
+            )
+        }
+    }
+}
+
+tasks.named("preBuild") {
+    dependsOn(copyDemoAssets)
+}
+
+tasks.matching { it.name == "preReleaseBuild" || it.name == "mergeReleaseAssets" }.configureEach {
+    dependsOn(verifyDemoAssetsForRelease)
 }
 
 dependencies {

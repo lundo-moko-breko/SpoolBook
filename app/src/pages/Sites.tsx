@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, inHub } from "../api";
+import { api, inDemo, inHub } from "../api";
 import { native } from "../native";
 import { onSiteDownload, type SiteDownload } from "../siteDownloads";
 
@@ -22,6 +22,22 @@ const ABOUT: Record<string, string> = {
 
 /** Model sites (spec "Portals"): browse a site in its own window, and downloads come to the Vault. */
 export default function SitesPage() {
+  if (inDemo) {
+    return (
+      <>
+        <div className="page-head">
+          <h1>Model sites</h1>
+        </div>
+        <div className="grid-wrap sites-wrap">
+          <p className="muted">Not in the demo.</p>
+        </div>
+      </>
+    );
+  }
+  return <SitesPageInner />;
+}
+
+function SitesPageInner() {
   const [sites, setSites] = useState<SiteRow[]>([]);
   const [other, setOther] = useState("");
   const [error, setError] = useState<string | null>(null);

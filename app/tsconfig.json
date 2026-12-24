@@ -14,7 +14,11 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@demo-backend": ["./src/demo/backend.ts"],
+      "@demo-camera": ["./src/demo/DemoCameraCanvas.tsx"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }

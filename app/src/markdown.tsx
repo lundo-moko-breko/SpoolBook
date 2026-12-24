@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { inDemo } from "./api";
 import type { Artifact, NoteMentionKind } from "./types";
 import { parseMarkdownBlocks, type InlineToken, type MarkdownBlock } from "./notes.pure";
 import { MENTION_KIND_LABEL, resolveMention } from "./notes";
@@ -149,6 +150,7 @@ function renderInlines(tokens: InlineToken[], ctx: RenderCtx): ReactNode[] {
       case "em":
         return <em key={idx}>{renderInlines(tok.children, ctx)}</em>;
       case "link":
+        if (inDemo) return <span key={idx}>{tok.label}</span>;
         return (
           <a key={idx} className="md-link" href={tok.href} target="_blank" rel="noopener noreferrer">
             {tok.label}

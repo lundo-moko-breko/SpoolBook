@@ -183,6 +183,7 @@ fun ConnectionPanelView(
     onRemoveServer: (String) -> Unit,
     onOpenAddresses: () -> Unit,
     onResetConfirmed: () -> Unit,
+    onTryDemo: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -553,7 +554,7 @@ fun ConnectionPanelView(
                 }
             }
 
-            // 5. Reset (last, red, names active server)
+            // 5. Reset (red, names active server)
             if (activeServer != null) {
                 Button(
                     onClick = { confirmReset = true },
@@ -569,6 +570,25 @@ fun ConnectionPanelView(
                 }
                 Text(
                     text = "Forgets \u201C$serverName\u201D on this phone only. Other servers and your SpoolBook library are not affected.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            // 6. Try the demo (last row, hidden when demo assets are not bundled)
+            if (onTryDemo != null) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                OutlinedButton(
+                    onClick = {
+                        onDismiss()
+                        onTryDemo()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Try the demo")
+                }
+                Text(
+                    text = "See SpoolBook with sample spools and a pretend printer. No server needed.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

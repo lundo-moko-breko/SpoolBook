@@ -1,4 +1,4 @@
-import { FEATURES, type GcodeLayer, type ParsedGcode } from "./types";
+import { FEATURES, type GcodeLayer, type ParsedGcode } from "./types.ts";
 
 const FEATURE_INDEX: Record<string, number> = Object.fromEntries(
   FEATURES.map((f, i) => [f, i]),

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { inDemo } from "../api";
 import { ChipDump } from "../components/ChipDump";
 import DesiccantCard from "../components/DesiccantCard";
 import { portal } from "../components/portal";
@@ -146,7 +147,7 @@ export default function SmartTool(props: { onClose: () => void }) {
       case "teach": return w.go("bulk-add");
       case "filament": return view.kind === "none" && w.go("filaments", view.f.reagent);
       case "web":
-        if (view.kind === "none" && view.f.text) window.open(`https://www.google.com/search?q=${encodeURIComponent(view.f.text)}`, "_blank", "noopener");
+        if (!inDemo && view.kind === "none" && view.f.text) window.open(`https://www.google.com/search?q=${encodeURIComponent(view.f.text)}`, "_blank", "noopener");
         return;
       case "link-spool": return setLink("spool");
       case "link-place": return setLink("place");
@@ -356,7 +357,8 @@ function BulkSheet(props: { onClose: () => void }) {
 /** Why, then the two likeliest actions, then More options for the rest. */
 function SmartCard(props: { smart: Smart; busy: boolean; onRun: (a: Act) => void; more: boolean; setMore: (on: boolean) => void }) {
   const { smart } = props;
-  const [a, b, ...rest] = smart.acts;
+  const acts = inDemo ? smart.acts.filter((x) => x.id !== "web") : smart.acts;
+  const [a, b, ...rest] = acts;
   return (
     <div className="smart-card">
       <div className="smart-why">{smart.why}</div>

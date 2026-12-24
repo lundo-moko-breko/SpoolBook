@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, bridgePrinter, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { DOCK_QUERY } from "../dock";
 import { DONATE_IDLE_MS, DONATE_URL, shouldPromptDonate } from "../donate";
 import type { DonateStatus } from "../types";
@@ -26,7 +26,7 @@ export default function DonatePrompt(props: { page: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (inHub || wallLink || bridgePrinter || isPhone) return;
+    if (inDemo || inHub || wallLink || bridgePrinter || isPhone) return;
     let alive = true;
     api
       .donateGet()
@@ -84,7 +84,7 @@ export default function DonatePrompt(props: { page: string }) {
     };
   }, [eligible, open, props.page, status, isPhone]);
 
-  if (!open || !status) return null;
+  if (inDemo || !open || !status) return null;
 
   const dismissForVersion = async () => {
     setOpen(false);

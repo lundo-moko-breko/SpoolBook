@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api, isPreview, type ReconcileStats } from "../api";
+import { api, inDemo, isPreview, type ReconcileStats } from "../api";
 import type { Inventory, StashSettings, Status } from "../types";
 import { LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
@@ -72,12 +72,16 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
               <span className="path">{status.library.path}</span>
               <span className="from">Where the files live. Every computer that points here shares this library.</span>
             </div>
-            <div className="actions" style={{ marginTop: 12 }}>
-              <button className="btn" disabled={busy} onClick={() => choose("existing")}>Switch folder…</button>
-              <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
-                {rescanning ? "Rescanning…" : "Rescan library"}
-              </button>
-            </div>
+            {inDemo ? (
+              <p className="muted small" style={{ marginTop: 12 }}>Switching folders and rescanning are not in the demo.</p>
+            ) : (
+              <div className="actions" style={{ marginTop: 12 }}>
+                <button className="btn" disabled={busy} onClick={() => choose("existing")}>Switch folder…</button>
+                <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
+                  {rescanning ? "Rescanning…" : "Rescan library"}
+                </button>
+              </div>
+            )}
             {rescanStats && (
               <div className="small muted" style={{ marginTop: 8 }}>
                 Scanned {rescanStats.listed.toLocaleString()} {rescanStats.listed === 1 ? "file" : "files"} · {rescanStats.reread.toLocaleString()} updated · {rescanStats.removed.toLocaleString()} removed · {rescanStats.problems.toLocaleString()} {rescanStats.problems === 1 ? "problem" : "problems"} · {rescanStats.ms} ms
@@ -145,14 +149,16 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
           {OPEN_DATA.map((d) => (
             <div key={d.key}>
               <strong>
-                <a href={d.url} target="_blank" rel="noreferrer">{d.name}</a>
+                {inDemo ? d.name : <a href={d.url} target="_blank" rel="noreferrer">{d.name}</a>}
               </strong>{" "}
               <span className="muted small">· {d.by}</span>
               <div className="small">{d.gives}</div>
-              <div className="small">
-                <a href={d.contribute} target="_blank" rel="noreferrer">How to contribute</a> ·{" "}
-                <a href={d.repo} target="_blank" rel="noreferrer">Source</a>
-              </div>
+              {!inDemo && (
+                <div className="small">
+                  <a href={d.contribute} target="_blank" rel="noreferrer">How to contribute</a> ·{" "}
+                  <a href={d.repo} target="_blank" rel="noreferrer">Source</a>
+                </div>
+              )}
             </div>
           ))}
         </div>
