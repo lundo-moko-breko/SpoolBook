@@ -1,7 +1,7 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 // Browser-only preview: `SPOOLBOOK_PREVIEW_DIR=<dir> npm run dev` serves
 // reagents.json / printers.json from that folder (made with
@@ -31,10 +31,40 @@ function previewData(): Plugin {
   };
 }
 
+// Strict self-only Content-Security-Policy for the standalone demo build so it
+// cannot make any network requests outside its own bundled files.
+const DEMO_CSP =
+  "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'";
+
+function demoCspPlugin(): Plugin {
+  return {
+    name: "spoolbook-demo-csp",
+    transformIndexHtml(html) {
+      return html.replace(
+        "<head>",
+        `<head>\n    <meta http-equiv="Content-Security-Policy" content="${DEMO_CSP}" />`,
+      );
+    },
+  };
+}
+
 // Tauri expects a fixed dev port and doesn't want Vite to clear its output.
-export default defineConfig({
-  plugins: [react(), previewData()],
-  clearScreen: false,
-  server: { port: 1420, strictPort: true, fs: { allow: [".."] }, watch: { ignored: ["**/src-tauri/**"] } },
-  build: { target: "safari15", outDir: "dist" },
+export default defineConfig(({ mode }) => {
+  const isDemo = mode === "demo";
+  return {
+    base: isDemo ? "./" : "/",
+    plugins: [react(), ...(isDemo ? [demoCspPlugin()] : [previewData()])],
+    define: {
+      __SPOOLBOOK_DEMO__: JSON.stringify(isDemo),
+    },
+    resolve: {
+      alias: {
+        "@demo-backend": resolve(__dirname, isDemo ? "src/demo/backend.ts" : "src/demo/stub.ts"),
+        "@demo-camera": resolve(__dirname, isDemo ? "src/demo/DemoCameraCanvas.tsx" : "src/demo/DemoCameraStub.tsx"),
+      },
+    },
+    clearScreen: false,
+    server: { port: 1420, strictPort: true, fs: { allow: [".."] }, watch: { ignored: ["**/src-tauri/**"] } },
+    build: { target: "safari15", outDir: isDemo ? "dist-demo" : "dist" },
+  };
 });

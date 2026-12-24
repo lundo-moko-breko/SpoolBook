@@ -1,3 +1,4 @@
+import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
 import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
@@ -6,10 +7,13 @@ import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor,
 // so the UI can be worked on quickly; see vite.config.ts.
 // On a phone or tablet the page comes from a Hub (spec §6e), which marks it,
 // and the same commands go over HTTPS with this device's pairing token.
+// In the standalone demo build (`npm run build:demo`), `__SPOOLBOOK_DEMO__` is
+// true and all calls stay in memory with zero network traffic.
 const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-// A built app outside the desktop window can only have come from a Hub; the
-// browser preview is always the dev server.
-export const inHub = !inTauri && (import.meta.env.PROD || (typeof document !== "undefined" && !!document.querySelector('meta[name="spoolbook-hub"]')));
+export const inDemo = typeof __SPOOLBOOK_DEMO__ !== "undefined" && __SPOOLBOOK_DEMO__;
+// A built app outside the desktop window can only have come from a Hub (unless
+// it is the standalone demo build); the browser preview is always the dev server.
+export const inHub = !inTauri && !inDemo && (import.meta.env.PROD || (typeof document !== "undefined" && !!document.querySelector('meta[name="spoolbook-hub"]')));
 
 const TOKEN_KEY = "spoolbook.hub.token";
 
@@ -286,8 +290,8 @@ async function seedMem() {
 }
 
 export const isPreview = !remote;
-/** On the computer (the desktop app, or the browser preview), not a phone. */
-export const onComputer = !inHub;
+/** On the computer (the desktop app, or the browser preview), not a phone or demo. */
+export const onComputer = !inHub && !inDemo;
 let previewHb: HomebridgeStatus["settings"] = null;
 const PREVIEW_SENSORS: SensorNow[] = [
   { id: "homebridge:0E:AA:7", name: "Garage Sensor", maker: "Meross", model: "MS100", temperature_c: 18.4, humidity_pct: 41, battery_low: false },
@@ -491,19 +495,22 @@ async function previewLive(): Promise<LiveEntry[]> {
 
 export const api = {
   status: (): Promise<Status> =>
-    remote
-      ? call("get_status")
-      : Promise.resolve({
-          library: { path: "(browser preview)", name: previewName, id: "preview" },
-          library_error: null,
-          lore_dir: "(preview)",
-          device_id: "preview",
-        }),
+    inDemo && demoBackend
+      ? Promise.resolve(demoBackend.status())
+      : remote
+        ? call("get_status")
+        : Promise.resolve({
+            library: { path: "(browser preview)", name: previewName, id: "preview" },
+            library_error: null,
+            lore_dir: "(preview)",
+            device_id: "preview",
+          }),
 
   setLibrary: (path: string): Promise<Status> => call("set_library", { path }),
 
   /** Renames the library everywhere (its library.json); the folder keeps its name. */
   async renameLibrary(name: string): Promise<Status> {
+    if (inDemo && demoBackend) return demoBackend.renameLibrary(name);
     if (inTauri) return call("rename_library", { name });
     const s = await api.status();
     previewName = name.trim();
@@ -517,6 +524,7 @@ export const api = {
   },
 
   async reagents(): Promise<Loaded> {
+    if (inDemo && demoBackend) return demoBackend.reagents();
     if (remote) {
       // The catalog is big (thousands of filaments): ask for it again only when
       // your own filaments changed. An older Hub just sends it every time.
@@ -542,9 +550,10 @@ export const api = {
     return loaded;
   },
 
-  printers: (): Promise<Catalog> => (remote ? call("load_printers") : preview("printers.json")),
+  printers: (): Promise<Catalog> => (inDemo && demoBackend ? Promise.resolve(demoBackend.printers()) : remote ? call("load_printers") : preview("printers.json")),
 
   async listRecords<T>(kind: RecordKind): Promise<{ records: StoredRecord<T>[]; problems: string[] }> {
+    if (inDemo && demoBackend) return demoBackend.listRecords<T>(kind);
     if (remote) return call("list_records", { kind });
     await loadMem();
     const records = [...mem.values()].filter((r) => r.path.startsWith(dirOf(kind))) as StoredRecord<T>[];
@@ -552,6 +561,7 @@ export const api = {
   },
 
   async saveRecord<T extends { id: string; brand?: unknown }>(kind: RecordKind, record: T, path?: string, version?: string): Promise<StoredRecord<T>> {
+    if (inDemo && demoBackend) return demoBackend.saveRecord(kind, record, path);
     if (remote) {
       const res = await call<{ path: string; version: string; record?: T }>("save_record", { kind, record, path: path ?? null, version: version ?? null });
       return { path: res.path, version: res.version, record: res.record ?? record };
@@ -593,6 +603,10 @@ export const api = {
   },
 
   async deleteRecord(path: string, version: string): Promise<void> {
+    if (inDemo && demoBackend) {
+      demoBackend.deleteRecord(path);
+      return;
+    }
     if (remote) return call("delete_record", { path, version });
     mem.delete(path);
   },
@@ -629,6 +643,7 @@ export const api = {
   },
   // ---- sensors (Homebridge), on the computer; readings anywhere ----
   async homebridgeStatus(): Promise<HomebridgeStatus> {
+    if (inDemo) return { settings: null, login_here: false };
     if (remote) return call("homebridge_status");
     return { settings: previewHb, login_here: !!previewHb?.has_login };
   },
@@ -643,21 +658,25 @@ export const api = {
     if (previewHb) previewHb = { ...previewHb, enabled: false, has_login: false };
   },
   async sensorList(): Promise<SensorNow[]> {
+    if (inDemo) return [];
     if (remote) return call("sensor_list");
     return PREVIEW_SENSORS;
   },
   /** Every printer with live status set up, read now (on a phone: through the Hub). */
   async printersLive(): Promise<LiveEntry[]> {
+    if (inDemo && demoBackend) return demoBackend.printersLive();
     if (remote) return call("printers_live");
     return previewLive();
   },
   /** Switches a printer's light; answers the new state. */
   async printerLight(id: string, on: boolean): Promise<boolean> {
+    if (inDemo && demoBackend) return demoBackend.printerLight(id, on);
     if (remote) return call("printer_light", { id, on });
     return on;
   },
   /** A printer's temperatures and progress over the last hour (every 10 s while watched). */
   async printerTrend(id: string): Promise<TrendSample[]> {
+    if (inDemo && demoBackend) return demoBackend.printerTrend(id);
     if (remote) return call("printer_trend", { id });
     return previewTrend();
   },
@@ -674,12 +693,14 @@ export const api = {
   },
   /** Pause, resume or stop a printer's current print (the app asks first). */
   async printerJob(id: string, action: "pause" | "resume" | "stop"): Promise<boolean> {
+    if (inDemo && demoBackend) return demoBackend.printerJob(id, action);
     if (remote) return call("printer_job", { id, action });
     return true;
   },
   // ---- Camera watching (spec §6c) ----
   /** Whether watching is on, who watches, and each printer's state and alert. */
   async watchStatus(): Promise<WatchStatus> {
+    if (inDemo && demoBackend) return demoBackend.watchStatus();
     if (remote) return wcall("watch_status");
     if (!previewWatch.printers.length) {
       const all = await previewLive();
@@ -754,18 +775,21 @@ export const api = {
   },
   /** Pictures (and other media) linked to a print record. */
   async mediaForPrint(printId: string): Promise<MediaItem[]> {
+    if (inDemo && demoBackend) return demoBackend.mediaForPrint(printId);
     if (remote) return call("media_for_print", { printId });
     const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
     return previewMedia.filter((m) => m.print_id === printId).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
   },
   /** Pictures linked to a Vault model, newest first. */
   async mediaForModel(modelId: string): Promise<MediaItem[]> {
+    if (inDemo && demoBackend) return demoBackend.mediaForModel(modelId);
     if (remote) return call("media_for_model", { modelId });
     const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
     return previewMedia.filter((m) => m.model_id === modelId).map((m) => ({ ...m, favourite: !!m.path && favs.has(m.path) }));
   },
   /** All print pictures for the Media gallery, filtered and paged (100/page). */
   async mediaList(filter: MediaFilter = {}): Promise<MediaItem[]> {
+    if (inDemo && demoBackend) return demoBackend.mediaList(filter);
     if (remote) return call("media_list", { filter });
     const favs = new Set(previewArtifacts.flatMap((a) => (a.print_pictures ?? []).filter((p) => p.favourite).map((p) => p.path)));
     const titles = new Map(previewArtifacts.map((a) => [a.id, a.title.toLowerCase()]));
@@ -786,6 +810,7 @@ export const api = {
   },
   /** Takes a fresh picture from the printer's camera and saves it to Media with role "snapshot". */
   async mediaSnapshot(printer: string): Promise<MediaItem> {
+    if (inDemo && demoBackend) return demoBackend.mediaSnapshot(printer);
     if (remote) return call("media_snapshot", { printer });
     return {
       path: `media/${printer}/2026/preview-snapshot.jpg`,
@@ -798,6 +823,7 @@ export const api = {
   },
   /** A library media picture as a data URL. */
   async mediaPicture(path: string): Promise<string> {
+    if (inDemo && demoBackend) return demoBackend.mediaPicture(path);
     if (remote) return call("media_picture", { path });
     return previewPicture(path);
   },
@@ -938,6 +964,14 @@ export const api = {
       a.remove();
       return true;
     }
+    if (inDemo && demoBackend) {
+      const dataUrl = demoBackend.mediaPicture(path);
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = fallbackName;
+      a.click();
+      return true;
+    }
     // Browser preview: download a placeholder.
     const dataUrl = previewPicture(path);
     const a = document.createElement("a");
@@ -954,6 +988,18 @@ export const api = {
   },
   /** Soft-deletes a picture or timelapse (frames + video + sidecar) into the library Trash (30-day retention). */
   async mediaDelete(path: string): Promise<TrashItem> {
+    if (inDemo && demoBackend) {
+      demoBackend.mediaDelete(path);
+      return {
+        id: `demo-${Date.now()}`,
+        kind: "media_picture",
+        title: path.split("/").pop() || "Picture",
+        from: path,
+        deleted_at: new Date().toISOString(),
+        days_left: 30,
+        size: 0,
+      };
+    }
     if (remote) return call("media_delete", { path });
     const idx = previewMedia.findIndex((m) => m.path === path);
     const removed = idx >= 0 ? previewMedia.splice(idx, 1)[0] : null;
@@ -1047,6 +1093,7 @@ export const api = {
   // ---- Vault (spec §4.8, §6f) ----
   /** Where the model store is, and the categories. */
   async vaultStore(): Promise<VaultStore> {
+    if (inDemo && demoBackend) return demoBackend.vaultStore();
     if (remote) return vcall("vault_store");
     return { ...previewStore };
   },
@@ -1056,6 +1103,7 @@ export const api = {
     return { ...previewStore };
   },
   async vaultList(): Promise<StoredRecord<Artifact>[]> {
+    if (inDemo && demoBackend) return demoBackend.vaultList();
     if (remote) return (await call<{ records: StoredRecord<Artifact>[] }>("list_records", { kind: "artifact" })).records;
     return previewArtifacts.map((a) => ({ path: `artifacts/${a.id}.json`, version: "v", record: a }));
   },
@@ -1078,6 +1126,7 @@ export const api = {
     throw new Error("Revisions need the desktop app.");
   },
   async vaultUpdate(id: string, changes: Partial<{ title: string; description: string; tags: string[]; url: string; designer: string; license: string; ownership: string; owner: string; category: string; subcategory: string; genre: string; universe: string; scale: string; kind: string; cover: string; parts: VaultPart[]; print_pictures: PrintPicture[] }>): Promise<StoredRecord<Artifact>> {
+    if (inDemo && demoBackend) return demoBackend.vaultUpdate(id, changes);
     if (remote) return vcall("vault_update", { id, ...changes });
     const a = previewArtifacts.find((x) => x.id === id);
     if (!a) throw new Error(`No model ${id} in the Vault.`);
@@ -1107,6 +1156,7 @@ export const api = {
   },
   /** A picture of the model (its grid picture when no path), as a data URL. */
   async vaultImage(id: string, path?: string): Promise<string | null> {
+    if (inDemo && demoBackend) return demoBackend.vaultImage(id);
     if (remote) return vcall("vault_image", { id, path: path ?? null });
     const a = previewArtifacts.find((x) => x.id === id);
     return a ? previewPicture(path ?? a.title) : null;
@@ -1140,6 +1190,7 @@ export const api = {
   },
   // ---- Model sites (spec "Portals") ----
   async portalSites(): Promise<{ id: string; name: string; url: string; open: boolean; page?: string | null }[]> {
+    if (inDemo) return [];
     if (inTauri) {
       const { invoke } = await import("@tauri-apps/api/core");
       return invoke("portal_sites");
@@ -1154,6 +1205,7 @@ export const api = {
     ];
   },
   async portalOpen(site: string, url?: string): Promise<void> {
+    if (inDemo) return;
     if (!inTauri) {
       window.open(url ?? "about:blank", "_blank");
       return;
@@ -1168,6 +1220,7 @@ export const api = {
   },
   // ---- Vault watchers (spec §6f Watchers) ----
   async vaultWatchers(): Promise<VaultWatchers> {
+    if (inDemo) return { device: "demo", device_name: "Demo", hub: null, tokens: WATCH_TOKENS, types: ["3mf", "stl"], default_pattern: "[FilenameNoExt]", review_tag: "incoming-review", watchers: [] };
     if (remote) return vcall("vault_watchers");
     return { device: "preview", device_name: "This Mac", hub: { device: "hub", name: "40-Eridani-A" }, tokens: WATCH_TOKENS, types: ["3mf", "stl", "obj", "step", "stp", "zip"], default_pattern: "[Sidecar:title|FilenameNoExt]", review_tag: "incoming-review", watchers: previewWatchers };
   },
@@ -1221,6 +1274,7 @@ export const api = {
   },
   /** Working copies in the model's work folder: opened in a slicer, or new projects. */
   async vaultWork(id: string): Promise<VaultWork[]> {
+    if (inDemo) return [];
     if (remote) return vcall("vault_work", { id });
     return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
   },
@@ -1254,6 +1308,7 @@ export const api = {
   },
   /** Time, grams, filaments and the picture of a sliced file kept with a model. */
   async vaultSlicedInfo(artifact: string, path: string, work = false): Promise<SlicedFile> {
+    if (inDemo && demoBackend) return demoBackend.vaultSlicedInfo(artifact, path);
     if (remote) return vcall("vault_sliced_info", { artifact, path, work });
     return { name: path.split("/").pop() || path, size: 2_100_000, kind: "gcode.3mf", plate: 1, time_s: 5400, total_g: 41.2, printer: "Anycubic Kobra S1 Max", filaments: [{ index: 0, material: "PLA", color: "#2f6fd6", grams: 41.2 }] };
   },
@@ -1325,6 +1380,7 @@ export const api = {
   },
   /** Slicers on the computer with the model store that can slice from their command line. */
   async vaultSliceSlicers(): Promise<{ id: string; name: string }[]> {
+    if (inDemo) return [];
     if (remote) return vcall("vault_slice_slicers");
     return [{ id: "orcaslicer", name: "OrcaSlicer" }];
   },
@@ -1380,6 +1436,7 @@ export const api = {
     return { path: `artifacts/${id}.json`, version: "v", record: a };
   },
   async vaultTrash(id: string): Promise<{ file: string; from: string; at: string; size: number }[]> {
+    if (inDemo) return [];
     if (remote) return vcall("vault_trash", { id });
     return id === "swing-bin" ? [{ file: "20261214T2310_swing-bin_old.gcode.3mf", from: "sliced/swing-bin_old.gcode.3mf", at: "2026-12-14T23:10:00Z", size: 1_800_000 }] : [];
   },
@@ -1471,6 +1528,7 @@ export const api = {
   },
   /** Projects SpoolBook made for the slicer lately (desktop). */
   async vaultRecentProjects(): Promise<{ path: string; name: string; at: string }[]> {
+    if (inDemo) return [];
     if (remote) return vcall("vault_recent_projects");
     return [{ path: "/tmp/projects/1/Kobra S1 Max.3mf", name: "Kobra S1 Max", at: new Date().toISOString() }];
   },
@@ -1502,6 +1560,7 @@ export const api = {
   },
   /** Picks a sliced file to print (desktop). */
   async pickSliced(): Promise<string | null> {
+    if (inDemo && demoBackend) return demoBackend.vaultSampleModels()[0]?.file ?? null;
     if (!inTauri) return "~/Prints/Benchy_plate_1.gcode.3mf";
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({ directory: false, multiple: false, title: "Choose a sliced file to print", filters: [{ name: "Sliced file", extensions: ["3mf", "gcode", "gco", "g"] }] });
@@ -1509,6 +1568,7 @@ export const api = {
   },
   /** What a sliced file needs: its filaments, grams, time. */
   async printerPrintInfo(path: string): Promise<SlicedFile> {
+    if (inDemo && demoBackend) return demoBackend.printerPrintInfo(path);
     if (remote && !inHub) return call("printer_print_info", { path });
     return {
       name: path.split("/").pop() || path,
@@ -1525,11 +1585,13 @@ export const api = {
   },
   /** Hands the file to the printer and starts it with the chosen slots (desktop). */
   async printerPrintStart(args: { id: string; path: string; map: SlotMap[]; timelapse?: boolean; spoolbook_timelapse?: boolean; print_id?: string; ai_detect?: boolean; auto_leveling?: boolean; vibration_compensation?: boolean; flow_calibration?: boolean; name?: string; dry?: { temp: number; minutes: number } }): Promise<boolean> {
+    if (inDemo && demoBackend) return demoBackend.printerPrintStart(args);
     if (remote && !inHub) return call("printer_print_start", { args });
     if (inHub) throw new Error("Start prints from the computer running the Hub for now.");
     return true;
   },
   async printerCamera(id: string): Promise<string> {
+    if (inDemo && demoBackend) return demoBackend.printerCamera(id);
     if (remote) return call("printer_camera", { id });
     // Preview: a plain picture standing in for a camera.
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#3a3f47"/><rect x="220" y="230" width="200" height="40" fill="#6b7280"/><text x="320" y="190" fill="#cbd5e1" font-family="sans-serif" font-size="28" text-anchor="middle">${id} camera (preview)</text></svg>`;
@@ -1552,6 +1614,7 @@ export const api = {
     return null;
   },
   async printerHistory(id: string, limit = 10): Promise<PrinterJob[]> {
+    if (inDemo && demoBackend) return demoBackend.printerHistory(id, limit);
     if (remote) return call("printer_history", { id, limit });
     const now = Date.now() / 1000;
     return [
@@ -1583,6 +1646,7 @@ export const api = {
     return false;
   },
   async sensorReadings(days = 7): Promise<SensorReading[]> {
+    if (inDemo) return [];
     if (remote) return call("sensor_readings", { days });
     // A made-up week: a dry box creeping up as its desiccant gives out, a room going up and down.
     const out: SensorReading[] = [];
@@ -1616,6 +1680,7 @@ export const api = {
   },
   /** Familiars that have reported, with what they hear. */
   async familiarList(): Promise<FamiliarReport[]> {
+    if (inDemo) return [];
     if (remote && !inHub) return call("familiar_list");
     if (remote) return [];
     return previewFamiliars;
@@ -1740,6 +1805,7 @@ export const api = {
 
   /** Slicers on this computer: found, or set by hand. */
   async slicerList(): Promise<SlicerInfo[]> {
+    if (inDemo) return [];
     if (remote) return call("slicer_list");
     return previewSlicers;
   },
@@ -2203,6 +2269,7 @@ export const api = {
     };
   },
   async donateGet(): Promise<DonateStatus> {
+    if (inDemo) return { desktop: false, app_version: "0.4.0", donated: false, use_days: [] };
     if (inTauri) return call("donate_get");
     if (inHub) return { desktop: false, app_version: "", donated: false, use_days: [] };
     return { ...previewDonate, use_days: [...previewDonate.use_days] };
@@ -2226,6 +2293,7 @@ export const api = {
 
   // ---- New versions of SpoolBook (desktop-only) ----
   async updateStatus(): Promise<UpdateStatus> {
+    if (inDemo) return { current: "0.4.0", way: "manual", apt: false, auto: false, last_checked: null, phase: "idle", available: null, skipped: false, downloaded: 0, total: null, error: null };
     if (inTauri) return call("update_status");
     if (inHub) throw new Error("SpoolBook updates itself on the computer running it.");
     return { ...previewUpdate };

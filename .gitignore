@@ -1,6 +1,7 @@
 node_modules/
 target/
 dist/
+dist-demo/
 .DS_Store
 app/src-tauri/gen/
 *.sbtmp
