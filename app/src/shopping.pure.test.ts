@@ -23,17 +23,16 @@ function makeReagent(
 ): ResolvedReagent {
   return {
     id,
-    path: `reagents/${id}.json`,
-    version: "v1",
     reagent: {
       id,
       brand,
       name,
+      family: material,
       material,
       colors,
     },
+    hits: [],
     field_layers: {},
-    has_personal: false,
   };
 }
 

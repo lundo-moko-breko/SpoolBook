@@ -279,7 +279,7 @@ export function createDemoStash(): StashFilament[] {
         { name: "Forest Green", hex: "#2E7D4F", spools: 0 },
         { name: "Warm White", hex: "#F4F1EA", spools: 0 },
         { name: "Terracotta", hex: "#C95B3C", spools: 0 },
-        { name: "Matte Charcoal", hex: "#2C3036", spools: 0 },
+        { name: "Matte Charcoal", hex: "#2C3036", spools: 0, keep_stocked: { min_spools: 2 } },
         { name: "Dusty Rose", hex: "#C47A8A", spools: 0 },
       ],
     },

@@ -1,5 +1,9 @@
 import { useMemo, useRef, useState } from "react";
-import { api } from "../api";
+import { api, inDemo } from "../api";
+import CameraScanner from "../components/CameraScanner";
+import CloseX from "../components/CloseX";
+import FilamentPicker from "../components/FilamentPicker";
+import { StoreInput } from "../components/StoreInput";
 import { colorGroups, colorHex, GROUP_SWATCH, guessHex, type ColorGroup } from "../colors";
 import { identify } from "../identify";
 import { findBarcode, parseLabelText } from "../labels";
@@ -8,8 +12,14 @@ import {
   buildInventoryRows,
   buildSuggestions,
   checkDoIHave,
+  colorFamiliesOf,
   countByColorFamily,
+  executeBoughtFlow,
+  familySwatch,
   filterAndSortInventory,
+  isOnShoppingList,
+  mergeShoppingItems,
+  packageForReagentColor,
   planBoughtSpools,
   SHOPPING_COLOR_FAMILIES,
   shoppingItemId,
@@ -20,7 +30,7 @@ import {
   type ShoppingSort,
   type ShoppingSuggestion,
 } from "../shopping.pure";
-import type { LabelRecord, ShoppingItem, SpoolRecord, StoredRecord } from "../types";
+import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StashFilament, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 
 const COLOR_HELPERS: ShoppingColorHelpers = {
@@ -28,40 +38,41 @@ const COLOR_HELPERS: ShoppingColorHelpers = {
   colorHex: (c) => colorHex(c),
   guessHex: (n) => guessHex(n),
   familySwatch: (fam) =>
-    fam === "Other" ? "#9ca3af" : GROUP_SWATCH[fam as ColorGroup] || "#9ca3af",
+    GROUP_SWATCH[(fam === "Other" ? "Unknown" : fam) as ColorGroup] || "#9ca3af",
 };
 
-const MATERIALS = ["PLA", "PETG", "ASA", "ABS", "TPU", "PA", "PC", "Other"];
-
-function formatPrice(price?: number, currency = "USD"): string {
+function formatPrice(price: number | undefined, currency: string): string {
   if (typeof price !== "number" || !Number.isFinite(price)) return "";
   try {
     return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price);
   } catch {
-    return `${currency} ${price.toFixed(2)}`;
+    return `$${price.toFixed(2)}`;
   }
 }
 
 function buyAgainLabel(v?: "yes" | "maybe" | "no"): string {
   if (v === "yes") return "Buy again";
-  if (v === "maybe") return "Maybe buy again";
-  if (v === "no") return "Don't buy again";
+  if (v === "maybe") return "Maybe";
+  if (v === "no") return "Skip";
   return "";
 }
 
 function nextLabelCode(taken: Set<string>): string {
-  const alphabet = "23456789abcdefghjkmnpqrstuvwxyz";
-  for (let attempt = 0; attempt < 200; attempt += 1) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  for (let tries = 0; tries < 200; tries++) {
     let code = "";
-    for (let i = 0; i < 6; i += 1) {
-      code += alphabet[Math.floor(Math.random() * alphabet.length)];
-    }
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
     if (!taken.has(code)) {
       taken.add(code);
       return code;
     }
   }
   throw new Error("Could not generate a unique label code.");
+}
+
+function isConflictError(err: unknown): boolean {
+  const msg = String(err);
+  return /conflict|version|mismatch|etag|412|409/i.test(msg);
 }
 
 export default function Shopping() {
@@ -73,32 +84,42 @@ export default function Shopping() {
   const [colorFilter, setColorFilter] = useState<ShoppingColorFamily | "All">("All");
 
   // "Do I have this?" state
-  const [checkColor, setCheckColor] = useState("Black");
-  const [checkMaterial, setCheckMaterial] = useState("PETG");
-  const [checkHex, setCheckHex] = useState<string | undefined>(undefined);
+  const [checkFamily, setCheckFamily] = useState<ShoppingColorFamily>("Black");
+  const [checkMaterial, setCheckMaterial] = useState("PLA");
+  const [matchedReagent, setMatchedReagent] = useState<{
+    id: string;
+    label: string;
+    color?: string;
+    hex?: string;
+  } | null>(null);
   const [scanText, setScanText] = useState("");
+  const [scanOpen, setScanOpen] = useState(false);
   const [scanMsg, setScanMsg] = useState<string | null>(null);
-  const [checking, setChecking] = useState(false);
 
-  // Add item by hand state
-  const [manualOpen, setManualOpen] = useState(false);
-  const [mName, setMName] = useState("");
-  const [mColor, setMColor] = useState("");
-  const [mMaterial, setMMaterial] = useState("PLA");
-  const [mQty, setMQty] = useState(1);
-  const [mStore, setMStore] = useState("");
-  const [mNote, setMNote] = useState("");
+  // Add-by-hand form
+  const [addName, setAddName] = useState("");
+  const [addColor, setAddColor] = useState("");
+  const [addMaterial, setAddMaterial] = useState("PLA");
+  const [addQty, setAddQty] = useState("1");
+  const [addNote, setAddNote] = useState("");
 
-  // Bought check modal state
+  // Feedback & action state
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [createdLabelsReady, setCreatedLabelsReady] = useState(false);
+
+  // Bought modal state
   const [buying, setBuying] = useState<StoredRecord<ShoppingItem> | null>(null);
-  const [buyQty, setBuyQty] = useState(1);
+  const [buyReagentId, setBuyReagentId] = useState("");
+  const [buyColor, setBuyColor] = useState("");
+  const [buyQty, setBuyQty] = useState("1");
   const [buyPrice, setBuyPrice] = useState("");
   const [buyStore, setBuyStore] = useState("");
+  const [buyPlaceId, setBuyPlaceId] = useState("");
   const [buyPrintLabels, setBuyPrintLabels] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const buyingGuard = useRef<Set<string>>(new Set());
+  const [showBuyPicker, setShowBuyPicker] = useState(false);
+  const buyingGuard = useRef(new Set<string>());
 
   const data: ShoppingData = useMemo(
     () => ({
@@ -111,31 +132,41 @@ export default function Shopping() {
     [ws.loaded, ws.stash, ws.spools, ws.prints, ws.shoppingItems],
   );
 
-  const inventoryRows = useMemo(
-    () => buildInventoryRows(data, Date.now(), COLOR_HELPERS),
-    [data],
-  );
-  const filteredRows = useMemo(
+  const materialChoices = useMemo(() => {
+    const set = new Set<string>(["PLA", "PETG", "ABS", "ASA", "TPU"]);
+    for (const r of data.reagents) {
+      const m = (r.reagent.material || r.reagent.family || "").trim();
+      if (m) set.add(m);
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  }, [data.reagents]);
+
+  const inventoryRows = useMemo(() => buildInventoryRows(data, Date.now(), COLOR_HELPERS), [data]);
+  const visibleRows = useMemo(
     () => filterAndSortInventory(inventoryRows, sort, query, colorFilter),
     [inventoryRows, sort, query, colorFilter],
   );
-  const familyCounts = useMemo(
-    () => countByColorFamily(data.spools, COLOR_HELPERS),
-    [data.spools],
+  const colorCounts = useMemo(
+    () => countByColorFamily(data.spools, COLOR_HELPERS, data.stash, data.reagents),
+    [data.spools, data.stash, data.reagents],
   );
-  const suggestions = useMemo(
-    () => buildSuggestions(data, Date.now(), COLOR_HELPERS),
-    [data],
-  );
-  const checkAnswer = useMemo(
+  const suggestions = useMemo(() => buildSuggestions(data, Date.now(), COLOR_HELPERS), [data]);
+
+  const doIHave = useMemo(
     () =>
       checkDoIHave(
         data,
-        { color: checkColor, hex: checkHex, material: checkMaterial },
+        {
+          colorFamily: checkFamily,
+          material: checkMaterial,
+          reagentId: matchedReagent?.id,
+          reagentColor: matchedReagent?.color,
+          hex: matchedReagent?.hex,
+        },
         Date.now(),
         COLOR_HELPERS,
       ),
-    [data, checkColor, checkHex, checkMaterial],
+    [data, checkFamily, checkMaterial, matchedReagent],
   );
 
   const visibleItems = useMemo(
@@ -151,26 +182,48 @@ export default function Shopping() {
     [data.items],
   );
   const openCount = visibleItems.filter((r) => !r.record.ticked).length;
-  const tickedItems = visibleItems.filter((r) => r.record.ticked);
+  const tickedItems = visibleItems.filter((r) => r.record.ticked && !r.record.bought_at);
 
-  async function saveItem(rec: ShoppingItem, existing?: StoredRecord<ShoppingItem>) {
+  const existingSpoolIds = useMemo(() => new Set(data.spools.map((s) => s.id)), [data.spools]);
+  const buyResolved = useMemo(
+    () => data.reagents.find((r) => r.id === buyReagentId),
+    [data.reagents, buyReagentId],
+  );
+  const buyPkg = useMemo(
+    () => packageForReagentColor(buyResolved?.reagent, buyColor),
+    [buyResolved, buyColor],
+  );
+
+  /** Saves a shopping item; on version conflict, reloads once, merges with `mergeShoppingItems`, and retries once. */
+  async function saveItemWithMerge(
+    rec: ShoppingItem,
+    existing?: StoredRecord<ShoppingItem>,
+  ): Promise<StoredRecord<ShoppingItem>> {
     setError(null);
-    const saved = await api.saveRecord<ShoppingItem>(
-      "shopping_item",
-      rec,
-      existing?.path,
-      existing?.version,
-    );
-    ws.patchRecord("shopping_item", saved);
-    return saved;
+    const stamped: ShoppingItem = { ...rec, updated_at: new Date().toISOString() };
+    try {
+      const saved = await api.saveRecord<ShoppingItem>("shopping_item", stamped, existing?.path, existing?.version);
+      ws.patchRecord("shopping_item", saved);
+      return saved;
+    } catch (err) {
+      if (!existing || !isConflictError(err)) throw err;
+      const latest = await api.listRecords<ShoppingItem>("shopping_item");
+      const remote = latest.records.find((r) => r.record.id === rec.id);
+      if (!remote) throw err;
+      const merged = mergeShoppingItems(stamped, remote.record);
+      const saved = await api.saveRecord<ShoppingItem>("shopping_item", merged, remote.path, remote.version);
+      ws.patchRecord("shopping_item", saved);
+      return saved;
+    }
   }
 
   async function addFromRow(row: InventoryRow) {
+    if (isOnShoppingList(data.items, row.reagentId, row.color)) return;
     setSaving(true);
     setNotice(null);
     try {
       const id = shoppingItemId(`${row.label}-${row.color}`);
-      await saveItem({
+      const item: ShoppingItem = {
         id,
         schema: 1,
         reagent_id: row.reagentId,
@@ -180,26 +233,28 @@ export default function Shopping() {
         color: row.color,
         hex: row.hex,
         qty: 1,
-        store_url: isSafeHttpUrl(row.storeUrl) ? row.storeUrl : undefined,
+        store_url: row.storeUrl,
         price: row.price,
         buy_again: row.buyAgain,
         ticked: false,
         added_at: new Date().toISOString(),
-      });
-      setNotice(`Added ${row.label} (${row.color}) to List.`);
-    } catch (e) {
-      setError(String(e));
+      };
+      await saveItemWithMerge(item);
+      setNotice(`Added ${row.label} (${row.color}) to your list.`);
+    } catch (err) {
+      setError(String(err));
     } finally {
       setSaving(false);
     }
   }
 
   async function addFromSuggestion(s: ShoppingSuggestion) {
+    if (isOnShoppingList(data.items, s.reagentId, s.color)) return;
     setSaving(true);
     setNotice(null);
     try {
       const id = shoppingItemId(`${s.label}-${s.color || "any"}`);
-      await saveItem({
+      const item: ShoppingItem = {
         id,
         schema: 1,
         reagent_id: s.reagentId,
@@ -209,49 +264,14 @@ export default function Shopping() {
         color: s.color,
         hex: s.hex,
         qty: s.suggestedQty,
-        note: s.reason,
-        store_url: isSafeHttpUrl(s.storeUrl) ? s.storeUrl : undefined,
+        store_url: s.storeUrl,
         price: s.price,
         buy_again: s.buyAgain,
         ticked: false,
         added_at: new Date().toISOString(),
-      });
-      setNotice(`Added ${s.label}${s.color ? ` (${s.color})` : ""} × ${s.suggestedQty} to List.`);
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function addManual(e: React.FormEvent) {
-    e.preventDefault();
-    const name = mName.trim();
-    if (!name) return;
-    setSaving(true);
-    setNotice(null);
-    try {
-      const color = mColor.trim() || undefined;
-      await saveItem({
-        id: shoppingItemId(`${name}-${color || ""}`),
-        schema: 1,
-        name,
-        material: mMaterial || undefined,
-        color,
-        hex: color ? guessHex(color) : undefined,
-        qty: Math.max(1, Math.min(100, Number(mQty) || 1)),
-        store: mStore.trim() || undefined,
-        note: mNote.trim() || undefined,
-        ticked: false,
-        added_at: new Date().toISOString(),
-      });
-      setMName("");
-      setMColor("");
-      setMQty(1);
-      setMStore("");
-      setMNote("");
-      setManualOpen(false);
-      setNotice(`Added ${name} to List.`);
+      };
+      await saveItemWithMerge(item);
+      setNotice(`Added ${s.label}${s.color ? ` (${s.color})` : ""} to your list.`);
     } catch (err) {
       setError(String(err));
     } finally {
@@ -259,40 +279,62 @@ export default function Shopping() {
     }
   }
 
-  async function toggleTick(entry: StoredRecord<ShoppingItem>) {
+  async function addByHand(e: React.FormEvent) {
+    e.preventDefault();
+    const name = addName.trim();
+    if (!name) return;
     setSaving(true);
     setNotice(null);
     try {
-      const ticked = !entry.record.ticked;
-      await saveItem(
-        {
-          ...entry.record,
-          ticked,
-          ticked_at: new Date().toISOString(),
-        },
-        entry,
-      );
-    } catch (e) {
-      setError(String(e));
+      const qty = Math.max(1, Math.min(100, Number(addQty) || 1));
+      const color = addColor.trim() || undefined;
+      const item: ShoppingItem = {
+        id: shoppingItemId(name),
+        schema: 1,
+        name,
+        color,
+        hex: color ? guessHex(color) : undefined,
+        material: addMaterial.trim() || undefined,
+        qty,
+        note: addNote.trim() || undefined,
+        ticked: false,
+        added_at: new Date().toISOString(),
+      };
+      await saveItemWithMerge(item);
+      setAddName("");
+      setAddColor("");
+      setAddQty("1");
+      setAddNote("");
+      setNotice(`Added ${name} to your list.`);
+    } catch (err) {
+      setError(String(err));
     } finally {
       setSaving(false);
     }
   }
 
-  async function removeItem(entry: StoredRecord<ShoppingItem>) {
+  async function toggleTick(rec: StoredRecord<ShoppingItem>) {
+    if (rec.record.bought_at) return;
     setSaving(true);
     setNotice(null);
     try {
-      await saveItem(
-        {
-          ...entry.record,
-          deleted_at: new Date().toISOString(),
-        },
-        entry,
-      );
-      setNotice(`Removed ${entry.record.name}.`);
-    } catch (e) {
-      setError(String(e));
+      const now = new Date().toISOString();
+      const nextTicked = !rec.record.ticked;
+      await saveItemWithMerge({ ...rec.record, ticked: nextTicked, ticked_at: now }, rec);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeItem(rec: StoredRecord<ShoppingItem>) {
+    setSaving(true);
+    setNotice(null);
+    try {
+      await saveItemWithMerge({ ...rec.record, deleted_at: new Date().toISOString() }, rec);
+    } catch (err) {
+      setError(String(err));
     } finally {
       setSaving(false);
     }
@@ -302,63 +344,140 @@ export default function Shopping() {
     setSaving(true);
     setNotice(null);
     try {
-      const nowIso = new Date().toISOString();
-      for (const entry of tickedItems) {
-        await saveItem({ ...entry.record, deleted_at: nowIso }, entry);
+      const now = new Date().toISOString();
+      for (const rec of tickedItems) {
+        await saveItemWithMerge({ ...rec.record, deleted_at: now }, rec);
       }
-      setNotice(`Cleared ${tickedItems.length} ticked ${tickedItems.length === 1 ? "item" : "items"}.`);
-    } catch (e) {
-      setError(String(e));
+      setNotice("Cleared ticked items.");
+    } catch (err) {
+      setError(String(err));
     } finally {
       setSaving(false);
     }
   }
 
-  function openBought(entry: StoredRecord<ShoppingItem>) {
-    setBuying(entry);
-    setBuyQty(entry.record.qty || 1);
-    setBuyPrice(typeof entry.record.price === "number" ? String(entry.record.price) : "");
-    setBuyStore(entry.record.store || "");
-    setBuyPrintLabels(false);
+  function openBoughtModal(rec: StoredRecord<ShoppingItem>) {
     setError(null);
+    setNotice(null);
+    setCreatedLabelsReady(false);
+    setBuying(rec);
+    const hasValidReagent = rec.record.reagent_id && data.reagents.some((r) => r.id === rec.record.reagent_id);
+    setBuyReagentId(hasValidReagent ? rec.record.reagent_id! : "");
+    setBuyColor(rec.record.color || "");
+    setBuyQty(String(rec.record.qty || 1));
+    setBuyPrice(typeof rec.record.price === "number" ? String(rec.record.price) : "");
+    setBuyStore(rec.record.store || "");
+    setBuyPlaceId(rec.record.bought_place || ws.places.find((p) => p.record.default)?.record.id || "");
+    setBuyPrintLabels(false);
+  }
+
+  async function confirmBoughtColorsOnly(rec: StoredRecord<ShoppingItem>) {
+    const resolved = data.reagents.find((r) => r.id === buyReagentId);
+    if (!resolved) {
+      setError("Pick which filament this is before marking it bought.");
+      return;
+    }
+    const colorName = buyColor.trim() || resolved.reagent.colors?.[0]?.name || "Default";
+    const nowIso = new Date().toISOString();
+    const existingStash = ws.stash.find((st) => st.record.reagent_id === resolved.id);
+    const hex = rec.record.hex || colorHex({ name: colorName }) || guessHex(colorName);
+    if (existingStash) {
+      const hasColor = existingStash.record.colors.some((c) => c.name.toLowerCase() === colorName.toLowerCase());
+      if (!hasColor) {
+        const updatedStash: StashFilament = {
+          ...existingStash.record,
+          colors: [...existingStash.record.colors, { name: colorName, hex, spools: 0 }],
+        };
+        const savedStash = await api.saveRecord<StashFilament>("stash_filament", updatedStash, existingStash.path, existingStash.version);
+        ws.patchRecord("stash_filament", savedStash);
+      }
+    } else {
+      const newStash: StashFilament = {
+        id: `stash-${resolved.id}`,
+        reagent_id: resolved.id,
+        colors: [{ name: colorName, hex, spools: 0 }],
+      };
+      const savedStash = await api.saveRecord<StashFilament>("stash_filament", newStash);
+      ws.patchRecord("stash_filament", savedStash);
+    }
+    const saved = await api.saveRecord<ShoppingItem>(
+      "shopping_item",
+      {
+        ...rec.record,
+        reagent_id: resolved.id,
+        brand: resolved.reagent.brand,
+        material: resolved.reagent.material || resolved.reagent.family,
+        color: colorName,
+        hex,
+        ticked: true,
+        ticked_at: rec.record.ticked_at || nowIso,
+        bought_at: nowIso,
+      },
+      rec.path,
+      rec.version,
+    );
+    ws.patchRecord("shopping_item", saved);
+    setNotice(`Added ${resolved.reagent.brand} ${resolved.reagent.name} (${colorName}) to your colors.`);
+    setBuying(null);
   }
 
   async function confirmBought(e: React.FormEvent) {
     e.preventDefault();
     if (!buying) return;
     const itemId = buying.record.id;
-    if (buyingGuard.current.has(itemId) || buying.record.bought_at) {
-      setNotice("Already added to your spools.");
-      setBuying(null);
-      return;
-    }
+    if (buyingGuard.current.has(itemId)) return;
     buyingGuard.current.add(itemId);
     setSaving(true);
     setError(null);
+    setNotice(null);
     try {
-      const parsedPrice = buyPrice.trim() ? Number(buyPrice) : undefined;
+      if (ws.colorsOnly) {
+        await confirmBoughtColorsOnly(buying);
+        return;
+      }
+
+      const qty = Math.max(1, Math.min(100, Number(buyQty) || 1));
+      const priceNum = buyPrice.trim() ? Number(buyPrice) : undefined;
       const plan = planBoughtSpools(buying.record, {
-        qty: Math.max(1, Math.min(100, Number(buyQty) || 1)),
-        price: parsedPrice !== undefined && Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : undefined,
+        reagents: data.reagents,
+        reagentId: buyReagentId || undefined,
+        color: buyColor.trim() || undefined,
+        hex: buying.record.hex,
+        qty,
+        price: typeof priceNum === "number" && Number.isFinite(priceNum) ? priceNum : undefined,
         store: buyStore.trim() || undefined,
-        existingSpoolIds: ws.spools.map((s) => s.record.id),
+        placeId: buyPlaceId || undefined,
+        existingSpoolIds: data.spools.map((s) => s.id),
       });
+
       if (plan.alreadyBought) {
-        setNotice("Already added to your spools.");
+        setNotice("All spools for this item are already added.");
         setBuying(null);
         return;
       }
 
-      const createdSpools: StoredRecord<SpoolRecord>[] = [];
-      for (const sp of plan.spools) {
-        const saved = await api.saveRecord<SpoolRecord>("spool", sp);
-        ws.patchRecord("spool", saved);
-        createdSpools.push(saved);
+      const itemNeedsSave = !buying.record.bought_at;
+      const outcome = await executeBoughtFlow(plan, itemNeedsSave, {
+        saveItem: async (it) => {
+          const saved = await api.saveRecord<ShoppingItem>("shopping_item", it, buying.path, buying.version);
+          ws.patchRecord("shopping_item", saved);
+          return saved;
+        },
+        saveSpool: async (sp) => {
+          const saved = await api.saveRecord<SpoolRecord>("spool", sp);
+          ws.patchRecord("spool", saved);
+          return saved;
+        },
+      });
+
+      if (outcome.status === "conflict") {
+        setError("Another device changed this item first, so no spools were added. Refresh and try again.");
+        return;
       }
 
-      if (buyPrintLabels && createdSpools.length > 0) {
+      if (buyPrintLabels && outcome.createdSpools.length > 0) {
         const taken = new Set(ws.labels.map((l) => l.record.id));
-        for (const sp of createdSpools) {
+        for (const sp of outcome.createdSpools) {
           const code = nextLabelCode(taken);
           const lbl: LabelRecord = {
             id: code,
@@ -368,12 +487,18 @@ export default function Shopping() {
           const savedLbl = await api.saveRecord<LabelRecord>("label", lbl);
           ws.patchRecord("label", savedLbl);
         }
+        setCreatedLabelsReady(true);
       }
 
-      await saveItem(plan.updatedItem, buying);
-      setNotice(
-        `Added ${createdSpools.length} ${createdSpools.length === 1 ? "spool" : "spools"} to your stash${buyPrintLabels ? " and created labels" : ""}.`,
-      );
+      if (outcome.status === "partial") {
+        setError(
+          `Added ${outcome.createdSpools.length} spools, but ${outcome.failedIds.length} could not be saved. Use "Finish adding" on the item to retry only the missing spools.`,
+        );
+      } else {
+        setNotice(
+          `Added ${outcome.createdSpools.length} ${outcome.createdSpools.length === 1 ? "spool" : "spools"} (${plan.weightG} g each)${buyPrintLabels ? " and created labels" : ""}.`,
+        );
+      }
       setBuying(null);
     } catch (err) {
       setError(String(err));
@@ -383,536 +508,703 @@ export default function Shopping() {
     }
   }
 
-  function runScanCheck(e: React.FormEvent) {
-    e.preventDefault();
-    const raw = scanText.trim();
-    if (!raw) return;
-    setChecking(true);
-    setScanMsg(null);
+  async function finishAddingMissing(rec: StoredRecord<ShoppingItem>) {
+    if (buyingGuard.current.has(rec.record.id)) return;
+    buyingGuard.current.add(rec.record.id);
+    setSaving(true);
+    setError(null);
+    setNotice(null);
     try {
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const direct = /^\d{8,14}$/.test(raw) ? findBarcode(ws, raw) : null;
-      const parsed = parseLabelText(lines);
-      const codes = [raw, parsed.sku].filter((c): c is string => Boolean(c));
-      const res = identify(ws, codes, lines);
-      const top = direct
-        ? { r: direct.r, color: direct.color, hex: direct.hex }
-        : res.candidates[0]
-          ? { r: res.candidates[0].r, color: res.candidates[0].color, hex: res.candidates[0].hex }
-          : null;
-      if (top) {
-        const mat = top.r.reagent.material || top.r.reagent.family;
-        if (mat) setCheckMaterial(mat);
-        if (top.color) setCheckColor(top.color);
-        setCheckHex(top.hex);
-        setScanMsg(`Matched ${top.r.reagent.brand} ${top.r.reagent.name}${top.color ? ` (${top.color})` : ""}.`);
+      const plan = planBoughtSpools(rec.record, {
+        reagents: data.reagents,
+        qty: rec.record.bought_spools?.length || rec.record.qty,
+        price: rec.record.price,
+        store: rec.record.store,
+        placeId: rec.record.bought_place,
+        existingSpoolIds: data.spools.map((s) => s.id),
+      });
+      const outcome = await executeBoughtFlow(plan, false, {
+        saveItem: async (it) => it as unknown as StoredRecord<ShoppingItem>,
+        saveSpool: async (sp) => {
+          const saved = await api.saveRecord<SpoolRecord>("spool", sp);
+          ws.patchRecord("spool", saved);
+          return saved;
+        },
+      });
+      if (outcome.status === "partial") {
+        setError(`Still missing ${outcome.failedIds.length} spool(s): ${outcome.error || "save failed"}.`);
       } else {
-        setScanMsg("No exact box match found. Pick the color and material below.");
+        setNotice(`Finished adding ${outcome.createdSpools.length} missing spool(s).`);
       }
     } catch (err) {
-      setScanMsg(`Couldn't read that label: ${String(err)}`);
+      setError(String(err));
     } finally {
-      setChecking(false);
+      buyingGuard.current.delete(rec.record.id);
+      setSaving(false);
     }
   }
 
+  function applyScanText(rawInput: string) {
+    const raw = rawInput.trim();
+    if (!raw) return;
+    setScanMsg(null);
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const direct = /^\d{8,14}$/.test(raw) ? findBarcode(ws, raw) : null;
+    const parsed = parseLabelText(lines);
+    const codes = [raw, parsed.sku].filter((c): c is string => Boolean(c));
+    const res = identify(ws, codes, lines);
+    const top = direct
+      ? { r: direct.r, color: direct.color, hex: direct.hex }
+      : res.candidates[0]
+        ? { r: res.candidates[0].r, color: res.candidates[0].color, hex: res.candidates[0].hex }
+        : null;
+    if (top) {
+      const mat = (top.r.reagent.material || top.r.reagent.family || "").trim();
+      if (mat) setCheckMaterial(mat);
+      const fam = colorFamiliesOf({ name: top.color || "Other", hex: top.hex }, COLOR_HELPERS)[0];
+      setCheckFamily(fam);
+      setMatchedReagent({
+        id: top.r.id,
+        label: `${top.r.reagent.brand} ${top.r.reagent.name}`,
+        color: top.color,
+        hex: top.hex,
+      });
+      setScanMsg(`Matched ${top.r.reagent.brand} ${top.r.reagent.name}${top.color ? ` (${top.color})` : ""}.`);
+    } else {
+      setMatchedReagent(null);
+      setScanMsg("No exact box match found. Pick the color family and material below.");
+    }
+  }
+
+  function runScanCheck(e: React.FormEvent) {
+    e.preventDefault();
+    applyScanText(scanText);
+  }
+
+  function handleCameraButton() {
+    if (inDemo) {
+      setScanMsg("Not in the demo.");
+      return;
+    }
+    setScanOpen(true);
+  }
+
   return (
-    <div className="page">
-      <div className="page-head" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-        <div>
-          <h1 style={{ margin: 0 }}>Shopping</h1>
-          <p className="muted" style={{ margin: "4px 0 0" }}>
-            Check what you already have, see what's running low, and share one list across your devices.
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button
-            type="button"
-            className={tab === "have" ? "btn primary" : "btn"}
-            onClick={() => setTab("have")}
-          >
-            What I have
-          </button>
-          <button
-            type="button"
-            className={tab === "list" ? "btn primary" : "btn"}
-            onClick={() => setTab("list")}
-          >
-            List{openCount > 0 ? ` (${openCount})` : ""}
-          </button>
-        </div>
+    <div className="shop-page">
+      <div className="shop-head">
+        <h1>Shopping</h1>
+        <span className="shop-row-sub">
+          {openCount} open on your list · {colorCounts.uniqueTotal} spools on hand
+        </span>
       </div>
 
+      <div className="lore-tabs" role="tablist" aria-label="Shopping">
+        <button
+          role="tab"
+          aria-selected={tab === "have"}
+          className={tab === "have" ? "on" : ""}
+          onClick={() => setTab("have")}
+        >
+          What I have
+        </button>
+        <button
+          role="tab"
+          aria-selected={tab === "list"}
+          className={tab === "list" ? "on" : ""}
+          onClick={() => setTab("list")}
+        >
+          List
+          {openCount > 0 && <span className="lore-tab-count">{openCount}</span>}
+        </button>
+      </div>
+
+      {error && <div className="shop-err">{error}</div>}
       {notice && (
-        <div className="panel" role="status" style={{ marginTop: 12, padding: "10px 14px", borderLeft: "4px solid var(--ok, #3b8c52)" }}>
-          {notice}
-        </div>
-      )}
-      {error && (
-        <div className="panel" role="alert" style={{ marginTop: 12, padding: "10px 14px", borderLeft: "4px solid var(--bad, #c93b32)" }}>
-          {error}
+        <div className="shop-note">
+          {notice}{" "}
+          {createdLabelsReady && (
+            <button type="button" className="btn small" onClick={() => ws.go("labels")}>
+              Print labels
+            </button>
+          )}
         </div>
       )}
 
       {tab === "have" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
-          <section className="panel" style={{ padding: 16 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>Do I have this?</h2>
-            <form onSubmit={runScanCheck} style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-              <input
-                type="text"
-                aria-label="Scan barcode or paste label text"
-                placeholder="Scan a box barcode or paste label text"
-                value={scanText}
-                onChange={(e) => setScanText(e.target.value)}
-                style={{ flex: "1 1 240px", minWidth: 0 }}
-              />
-              <button type="submit" className="btn" disabled={checking}>
-                Check label
-              </button>
-            </form>
-            {scanMsg && <p className="muted" style={{ margin: "0 0 12px" }}>{scanMsg}</p>}
-
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "end", marginBottom: 12 }}>
-              <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <span className="muted" style={{ fontSize: 12 }}>Color</span>
-                <select
-                  value={checkColor}
-                  onChange={(e) => {
-                    setCheckColor(e.target.value);
-                    setCheckHex(undefined);
-                  }}
-                >
-                  {SHOPPING_COLOR_FAMILIES.map((f) => (
-                    <option key={f} value={f}>{f}</option>
-                  ))}
-                </select>
-              </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <span className="muted" style={{ fontSize: 12 }}>Material</span>
-                <select value={checkMaterial} onChange={(e) => setCheckMaterial(e.target.value)}>
-                  {MATERIALS.map((m) => (
-                    <option key={m} value={m}>{m}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <div style={{ display: "grid", gap: 6, padding: 12, borderRadius: 8, background: "var(--surface-2, rgba(127,127,127,0.08))" }}>
-              <div><strong>{checkAnswer.exactLine}</strong></div>
-              <div>{checkAnswer.sameColorLine}</div>
-              <div>{checkAnswer.sameMaterialLine}</div>
-              <div className="muted">{checkAnswer.verdict}</div>
-            </div>
-          </section>
-
-          <section className="panel" style={{ padding: 16 }}>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 12 }}>
-              <input
-                type="search"
-                aria-label="Search inventory"
-                placeholder="Search brand, material, color..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                style={{ flex: "1 1 220px", minWidth: 0 }}
-              />
-              <label style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <span className="muted" style={{ fontSize: 13 }}>Sort</span>
-                <select value={sort} onChange={(e) => setSort(e.target.value as ShoppingSort)}>
-                  <option value="low">Low first</option>
-                  <option value="color">Color</option>
-                  <option value="material">Material</option>
-                  <option value="brand">Brand</option>
-                </select>
-              </label>
-            </div>
-
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
-              <button
-                type="button"
-                className={colorFilter === "All" ? "btn primary" : "btn"}
-                onClick={() => setColorFilter("All")}
-                style={{ padding: "4px 10px", fontSize: 13 }}
-              >
-                All ({familyCounts.uniqueTotal})
-              </button>
-              {SHOPPING_COLOR_FAMILIES.filter((f) => familyCounts.byFamily[f] > 0).map((fam) => (
-                <button
-                  key={fam}
-                  type="button"
-                  className={colorFilter === fam ? "btn primary" : "btn"}
-                  onClick={() => setColorFilter(fam)}
-                  style={{ padding: "4px 10px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      background: COLOR_HELPERS.familySwatch?.(fam) || "#9ca3af",
-                      border: "1px solid rgba(0,0,0,0.2)",
-                      display: "inline-block",
+        <>
+          <section className="shop-panel">
+            <div className="shop-head">
+              <h2>Do I have this?</h2>
+              <div className="shop-controls">
+                <button type="button" className="btn small" onClick={handleCameraButton}>
+                  Scan box
+                </button>
+                {matchedReagent && (
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => {
+                      setMatchedReagent(null);
+                      setScanMsg(null);
                     }}
-                  />
-                  <span>{fam} ({familyCounts.byFamily[fam]})</span>
-                </button>
-              ))}
-            </div>
-
-            {filteredRows.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>No spools match this filter.</p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {filteredRows.map((row) => {
-                  const swatch = row.hex || COLOR_HELPERS.familySwatch?.(row.colorFamilies[0] || "Other") || "#9ca3af";
-                  const priceText = formatPrice(row.price, currency);
-                  const ba = buyAgainLabel(row.buyAgain);
-                  return (
-                    <div
-                      key={row.key}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        flexWrap: "wrap",
-                        padding: "10px 12px",
-                        borderRadius: 8,
-                        border: "1px solid var(--border, rgba(127,127,127,0.2))",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: "1 1 220px" }}>
-                        <span
-                          aria-label={`Color swatch ${row.color}`}
-                          style={{
-                            width: 18,
-                            height: 18,
-                            borderRadius: "50%",
-                            background: swatch,
-                            border: "1px solid rgba(0,0,0,0.25)",
-                            flexShrink: 0,
-                          }}
-                        />
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                            <strong>{row.label}</strong>
-                            <span className="muted">{row.color}</span>
-                            <span className="muted" style={{ fontSize: 12 }}>{row.material}</span>
-                            {row.statusLabel && (
-                              <span
-                                style={{
-                                  fontSize: 12,
-                                  fontWeight: 600,
-                                  padding: "1px 6px",
-                                  borderRadius: 4,
-                                  border: "1px solid currentColor",
-                                }}
-                              >
-                                {row.statusLabel}
-                              </span>
-                            )}
-                          </div>
-                          <div className="muted" style={{ fontSize: 13 }}>
-                            {row.unopened} unopened, {row.open} open ({row.remainingG} g)
-                            {priceText ? ` · Last price ${priceText}` : ""}
-                            {ba ? ` · ${ba}` : ""}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn"
-                        disabled={saving}
-                        onClick={() => addFromRow(row)}
-                      >
-                        Add to list
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
-
-      {tab === "list" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 16 }}>
-          <section className="panel" style={{ padding: 16 }}>
-            <h2 style={{ margin: "0 0 8px", fontSize: 18 }}>Suggested to buy</h2>
-            {suggestions.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>
-                Nothing is below its minimum or running out soon.
-              </p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {suggestions.map((s) => {
-                  const priceText = formatPrice(s.price, currency);
-                  const ba = buyAgainLabel(s.buyAgain);
-                  return (
-                    <div
-                      key={s.key}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        flexWrap: "wrap",
-                        padding: "10px 12px",
-                        borderRadius: 8,
-                        border: "1px solid var(--border, rgba(127,127,127,0.2))",
-                      }}
-                    >
-                      <div style={{ minWidth: 0, flex: "1 1 240px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <strong>{s.label}{s.color ? ` (${s.color})` : ""}</strong>
-                          <span style={{ fontSize: 12, fontWeight: 600 }}>
-                            {s.status === "out" ? "Out" : s.status === "low" ? "Low" : "Soon"}
-                          </span>
-                          <span className="muted" style={{ fontSize: 12 }}>Buy {s.suggestedQty}</span>
-                        </div>
-                        <div className="muted" style={{ fontSize: 13 }}>
-                          {s.reason} · {s.daysLeftLabel}
-                          {priceText ? ` · Last price ${priceText}` : ""}
-                          {ba ? ` · ${ba}` : ""}
-                        </div>
-                        {isSafeHttpUrl(s.storeUrl) && (
-                          <a href={s.storeUrl} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>
-                            Store link
-                          </a>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        className="btn"
-                        disabled={saving}
-                        onClick={() => addFromSuggestion(s)}
-                      >
-                        Add to list
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className="panel" style={{ padding: 16 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-              <h2 style={{ margin: 0, fontSize: 18 }}>Shopping list</h2>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <button type="button" className="btn primary" onClick={() => setManualOpen((v) => !v)}>
-                  {manualOpen ? "Close form" : "Add item"}
-                </button>
-                {tickedItems.length > 0 && (
-                  <button type="button" className="btn" disabled={saving} onClick={clearTicked}>
-                    Clear ticked ({tickedItems.length})
+                  >
+                    Clear match
                   </button>
                 )}
               </div>
             </div>
 
-            {manualOpen && (
-              <form
-                onSubmit={addManual}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-                  gap: 10,
-                  padding: 12,
-                  marginBottom: 14,
-                  borderRadius: 8,
-                  background: "var(--surface-2, rgba(127,127,127,0.08))",
-                }}
-              >
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Name</span>
-                  <input value={mName} onChange={(e) => setMName(e.target.value)} placeholder="e.g. SUNLU PLA+" required />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Color</span>
-                  <input value={mColor} onChange={(e) => setMColor(e.target.value)} placeholder="Black" />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Material</span>
-                  <select value={mMaterial} onChange={(e) => setMMaterial(e.target.value)}>
-                    {MATERIALS.map((m) => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Quantity</span>
-                  <input type="number" min={1} max={100} value={mQty} onChange={(e) => setMQty(Number(e.target.value))} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Store</span>
-                  <input value={mStore} onChange={(e) => setMStore(e.target.value)} placeholder="Optional" />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                  <span className="muted" style={{ fontSize: 12 }}>Note</span>
-                  <input value={mNote} onChange={(e) => setMNote(e.target.value)} placeholder="Optional" />
-                </label>
-                <div style={{ display: "flex", alignItems: "end" }}>
-                  <button type="submit" className="btn primary" disabled={saving}>Save to list</button>
-                </div>
-              </form>
-            )}
-
-            {visibleItems.length === 0 ? (
-              <p className="muted" style={{ margin: 0 }}>Your shopping list is empty.</p>
-            ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {visibleItems.map((entry) => {
-                  const it = entry.record;
-                  const priceText = formatPrice(it.price, currency);
-                  const ba = buyAgainLabel(it.buy_again);
-                  return (
-                    <div
-                      key={it.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        flexWrap: "wrap",
-                        padding: "10px 12px",
-                        borderRadius: 8,
-                        border: "1px solid var(--border, rgba(127,127,127,0.2))",
-                        opacity: it.ticked ? 0.72 : 1,
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "start", gap: 10, minWidth: 0, flex: "1 1 240px" }}>
-                        <input
-                          type="checkbox"
-                          checked={Boolean(it.ticked)}
-                          onChange={() => toggleTick(entry)}
-                          aria-label={`Mark ${it.name} ${it.ticked ? "not done" : "done"}`}
-                          style={{ marginTop: 4 }}
-                        />
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                            <strong style={{ textDecoration: it.ticked ? "line-through" : "none" }}>
-                              {it.name}{it.color ? ` (${it.color})` : ""} × {it.qty}
-                            </strong>
-                            {it.bought_at && <span className="muted" style={{ fontSize: 12 }}>Added to stash</span>}
-                          </div>
-                          <div className="muted" style={{ fontSize: 13 }}>
-                            {[
-                              it.material,
-                              it.store,
-                              priceText ? `Last price ${priceText}` : "",
-                              ba,
-                              it.note,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </div>
-                          {isSafeHttpUrl(it.store_url) && (
-                            <a href={it.store_url} target="_blank" rel="noreferrer" style={{ fontSize: 13 }}>
-                              Store link
-                            </a>
-                          )}
-                        </div>
-                      </div>
-
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                        {!it.bought_at && (
-                          <button type="button" className="btn primary" disabled={saving} onClick={() => openBought(entry)}>
-                            Bought
-                          </button>
-                        )}
-                        <button type="button" className="btn" disabled={saving} onClick={() => toggleTick(entry)}>
-                          {it.ticked ? "Undo" : "Tick off"}
-                        </button>
-                        <button type="button" className="btn" disabled={saving} onClick={() => removeItem(entry)}>
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+            <form className="shop-controls" onSubmit={runScanCheck}>
+              <input
+                type="text"
+                value={scanText}
+                onChange={(e) => setScanText(e.target.value)}
+                placeholder="Paste barcode, SKU, or box label text"
+              />
+              <button type="submit" className="btn small">
+                Check text
+              </button>
+            </form>
+            {scanMsg && <div className="shop-row-sub">{scanMsg}</div>}
+            {matchedReagent && (
+              <div className="shop-row-sub">
+                Checking exact match:{" "}
+                <strong>
+                  {matchedReagent.label}
+                  {matchedReagent.color ? ` (${matchedReagent.color})` : ""}
+                </strong>
               </div>
             )}
+
+            <div className="shop-controls">
+              <div className="shop-field">
+                <label htmlFor="shop-check-color">Color family</label>
+                <select
+                  id="shop-check-color"
+                  value={checkFamily}
+                  onChange={(e) => {
+                    setCheckFamily(e.target.value as ShoppingColorFamily);
+                    setMatchedReagent(null);
+                  }}
+                >
+                  {SHOPPING_COLOR_FAMILIES.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="shop-field">
+                <label htmlFor="shop-check-mat">Material</label>
+                <select
+                  id="shop-check-mat"
+                  value={checkMaterial}
+                  onChange={(e) => {
+                    setCheckMaterial(e.target.value);
+                    setMatchedReagent(null);
+                  }}
+                >
+                  {materialChoices.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="shop-verdict">
+              <div>{doIHave.exactLine}</div>
+              <div>{doIHave.sameColorLine}</div>
+              <div>{doIHave.sameMaterialLine}</div>
+              <div>
+                <strong>{doIHave.verdict}</strong>
+              </div>
+            </div>
           </section>
+
+          <section className="shop-panel">
+            <h2>Browse what you have</h2>
+            <div className="shop-chips">
+              <button
+                type="button"
+                className={`shop-chip ${colorFilter === "All" ? "on" : ""}`}
+                onClick={() => setColorFilter("All")}
+              >
+                All ({colorCounts.uniqueTotal})
+              </button>
+              {SHOPPING_COLOR_FAMILIES.filter((f) => colorCounts.byFamily[f] > 0 || colorFilter === f).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className={`shop-chip ${colorFilter === f ? "on" : ""}`}
+                  onClick={() => setColorFilter(f)}
+                >
+                  <span
+                    className="shop-chip-dot"
+                    style={{ background: familySwatch(f, COLOR_HELPERS) }}
+                  />
+                  {f} ({colorCounts.byFamily[f]})
+                </button>
+              ))}
+            </div>
+
+            <div className="shop-controls">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search brand, name, color, material"
+              />
+              <select
+                aria-label="Sort by"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as ShoppingSort)}
+              >
+                <option value="low">Low / out first</option>
+                <option value="color">Color family</option>
+                <option value="material">Material</option>
+                <option value="brand">Brand</option>
+              </select>
+            </div>
+
+            {visibleRows.length === 0 ? (
+              <div className="shop-row-sub">No matching filaments found.</div>
+            ) : (
+              visibleRows.map((row) => {
+                const onList = isOnShoppingList(data.items, row.reagentId, row.color);
+                return (
+                  <div className="shop-row" key={row.key}>
+                    <div className="shop-row-main">
+                      <span
+                        className="shop-swatch"
+                        style={{ background: row.hex || "#9ca3af" }}
+                      />
+                      <div className="shop-row-text">
+                        <div className="shop-row-title">
+                          {row.label} — {row.color}
+                          {row.statusLabel && (
+                            <span className={`shop-badge ${row.status}`}>
+                              {row.statusLabel}
+                            </span>
+                          )}
+                        </div>
+                        <div className="shop-row-sub">
+                          {row.material} · {row.unopened} unopened, {row.open} open ({row.remainingG} g)
+                          {row.price !== undefined ? ` · ${formatPrice(row.price, currency)}` : ""}
+                          {row.buyAgain ? ` · ${buyAgainLabel(row.buyAgain)}` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shop-row-actions">
+                      {row.storeUrl && isSafeHttpUrl(row.storeUrl) && (
+                        <a
+                          className="btn small"
+                          href={row.storeUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Store
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={saving || onList}
+                        onClick={() => addFromRow(row)}
+                      >
+                        {onList ? "On the list" : "Add to list"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </section>
+        </>
+      )}
+
+      {tab === "list" && (
+        <>
+          <section className="shop-panel">
+            <h2>Suggested to buy</h2>
+            {suggestions.length === 0 ? (
+              <div className="shop-row-sub">Nothing is below your minimums right now.</div>
+            ) : (
+              suggestions.map((s) => {
+                const onList = isOnShoppingList(data.items, s.reagentId, s.color);
+                return (
+                  <div className="shop-row" key={s.key}>
+                    <div className="shop-row-main">
+                      <span
+                        className="shop-swatch"
+                        style={{ background: s.hex || "#9ca3af" }}
+                      />
+                      <div className="shop-row-text">
+                        <div className="shop-row-title">
+                          {s.label}
+                          {s.color ? ` — ${s.color}` : ""}
+                          <span className={`shop-badge ${s.status === "out" ? "out" : "low"}`}>
+                            {s.status === "out" ? "Out" : "Low"}
+                          </span>
+                        </div>
+                        <div className="shop-row-sub">
+                          {s.reason} · {s.daysLeftLabel} · Suggest {s.suggestedQty} × {s.spoolWeightG} g
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shop-row-actions">
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={saving || onList}
+                        onClick={() => addFromSuggestion(s)}
+                      >
+                        {onList ? "On the list" : "Add to list"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </section>
+
+          <section className="shop-panel">
+            <h2>Add by hand</h2>
+            <form className="shop-form" onSubmit={addByHand}>
+              <div className="shop-field">
+                <label htmlFor="shop-add-name">Name</label>
+                <input
+                  id="shop-add-name"
+                  required
+                  value={addName}
+                  onChange={(e) => setAddName(e.target.value)}
+                  placeholder="e.g. Matte Teal PLA"
+                />
+              </div>
+              <div className="shop-field">
+                <label htmlFor="shop-add-color">Color</label>
+                <input
+                  id="shop-add-color"
+                  value={addColor}
+                  onChange={(e) => setAddColor(e.target.value)}
+                  placeholder="Optional"
+                />
+              </div>
+              <div className="shop-field">
+                <label htmlFor="shop-add-mat">Material</label>
+                <select
+                  id="shop-add-mat"
+                  value={addMaterial}
+                  onChange={(e) => setAddMaterial(e.target.value)}
+                >
+                  {materialChoices.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="shop-field">
+                <label htmlFor="shop-add-qty">Spools</label>
+                <input
+                  id="shop-add-qty"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={addQty}
+                  onChange={(e) => setAddQty(e.target.value)}
+                />
+              </div>
+              <div className="shop-field">
+                <label htmlFor="shop-add-note">Note</label>
+                <input
+                  id="shop-add-note"
+                  value={addNote}
+                  onChange={(e) => setAddNote(e.target.value)}
+                  placeholder="Optional"
+                />
+              </div>
+              <div className="shop-field" style={{ justifyContent: "flex-end" }}>
+                <button type="submit" className="btn primary" disabled={saving || !addName.trim()}>
+                  Add
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section className="shop-panel">
+            <div className="shop-head">
+              <h2>Your list</h2>
+              {tickedItems.length > 0 && (
+                <button type="button" className="btn small" disabled={saving} onClick={clearTicked}>
+                  Clear ticked ({tickedItems.length})
+                </button>
+              )}
+            </div>
+            {visibleItems.length === 0 ? (
+              <div className="shop-row-sub">Your shopping list is empty.</div>
+            ) : (
+              visibleItems.map((rec) => {
+                const it = rec.record;
+                const isBought = Boolean(it.bought_at);
+                const plannedIds = it.bought_spools ?? [];
+                const missingIds = isBought ? plannedIds.filter((id) => !existingSpoolIds.has(id)) : [];
+                const showColorSuffix =
+                  it.color && !it.name.toLowerCase().includes(it.color.toLowerCase());
+                return (
+                  <div className={`shop-row ${it.ticked ? "shop-ticked" : ""}`} key={it.id}>
+                    <div className="shop-row-main">
+                      <span
+                        className="shop-swatch"
+                        style={{ background: it.hex || "#9ca3af" }}
+                      />
+                      <div className="shop-row-text">
+                        <div className="shop-row-title">
+                          {it.name}
+                          {showColorSuffix ? ` — ${it.color}` : ""}
+                          <span className="shop-badge">{it.qty}</span>
+                        </div>
+                        <div className="shop-row-sub">
+                          {it.material ? `${it.material} · ` : ""}
+                          {it.price !== undefined ? `${formatPrice(it.price, currency)} · ` : ""}
+                          {it.buy_again ? `${buyAgainLabel(it.buy_again)} · ` : ""}
+                          {it.note || ""}
+                          {isBought && !ws.colorsOnly && (
+                            <>
+                              {plannedIds.length > 0
+                                ? `${plannedIds.length - missingIds.length} of ${plannedIds.length} spools added`
+                                : "Bought"}
+                            </>
+                          )}
+                          {isBought && ws.colorsOnly && "Added to colors"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shop-row-actions">
+                      {it.store_url && isSafeHttpUrl(it.store_url) && (
+                        <a
+                          className="btn small"
+                          href={it.store_url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Store
+                        </a>
+                      )}
+                      {isBought ? (
+                        <>
+                          {missingIds.length > 0 && !ws.colorsOnly && (
+                            <button
+                              type="button"
+                              className="btn small primary"
+                              disabled={saving}
+                              onClick={() => finishAddingMissing(rec)}
+                            >
+                              Finish adding ({missingIds.length})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => ws.go(ws.colorsOnly ? "my-filaments" : "edit-spools")}
+                          >
+                            {ws.colorsOnly ? "View colors" : "View spools"}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn small"
+                            disabled={saving}
+                            onClick={() => toggleTick(rec)}
+                          >
+                            {it.ticked ? "Undo" : "Tick"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn small primary"
+                            disabled={saving}
+                            onClick={() => openBoughtModal(rec)}
+                          >
+                            Bought
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={saving}
+                        onClick={() => removeItem(rec)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </section>
+        </>
+      )}
+
+      {scanOpen && (
+        <div className="overlay center" onClick={() => setScanOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <CloseX />
+            <h2>Scan box</h2>
+            <CameraScanner
+              onScan={(text) => {
+                setScanText(text);
+                applyScanText(text);
+                setScanOpen(false);
+              }}
+            />
+          </div>
         </div>
       )}
 
       {buying && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mark as bought"
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-            zIndex: 50,
-          }}
-        >
-          <form
-            onSubmit={confirmBought}
-            className="panel"
-            style={{ width: "100%", maxWidth: 420, padding: 20, display: "flex", flexDirection: "column", gap: 12 }}
-          >
-            <h2 style={{ margin: 0, fontSize: 18 }}>Add bought spools</h2>
-            <p className="muted" style={{ margin: 0 }}>
-              {buying.record.name}{buying.record.color ? ` (${buying.record.color})` : ""}
+        <div className="overlay center" onClick={() => setBuying(null)}>
+          <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={confirmBought}>
+            <CloseX />
+            <h2>{ws.colorsOnly ? "Mark bought & add color" : "Mark bought & add spools"}</h2>
+            <p className="shop-row-sub">
+              {buying.record.name}
+              {buying.record.color ? ` — ${buying.record.color}` : ""}
             </p>
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span className="muted" style={{ fontSize: 12 }}>How many spools?</span>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={buyQty}
-                onChange={(e) => setBuyQty(Number(e.target.value))}
-                required
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span className="muted" style={{ fontSize: 12 }}>Price per spool ({currency})</span>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
-                value={buyPrice}
-                onChange={(e) => setBuyPrice(e.target.value)}
-                placeholder="Optional"
-              />
-            </label>
-            <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <span className="muted" style={{ fontSize: 12 }}>Store or place</span>
-              <input
-                type="text"
-                value={buyStore}
-                onChange={(e) => setBuyStore(e.target.value)}
-                placeholder="Optional"
-              />
-            </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <input
-                type="checkbox"
-                checked={buyPrintLabels}
-                onChange={(e) => setBuyPrintLabels(e.target.checked)}
-              />
-              <span>Create blank labels for these spools</span>
-            </label>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 4 }}>
-              <button type="button" className="btn" onClick={() => setBuying(null)} disabled={saving}>
+
+            <div className="shop-field">
+              <label>Filament</label>
+              <div className="shop-controls">
+                <span>
+                  {buyResolved
+                    ? `${buyResolved.reagent.brand} ${buyResolved.reagent.name}`
+                    : "None picked yet"}
+                </span>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setShowBuyPicker(true)}
+                >
+                  {buyResolved ? "Change filament" : "Pick filament"}
+                </button>
+              </div>
+            </div>
+
+            {buyResolved && (
+              <div className="shop-field">
+                <label htmlFor="buy-color">Color</label>
+                <input
+                  id="buy-color"
+                  list="buy-color-choices"
+                  value={buyColor}
+                  onChange={(e) => setBuyColor(e.target.value)}
+                  placeholder="Color name"
+                  required
+                />
+                <datalist id="buy-color-choices">
+                  {(buyResolved.reagent.colors ?? []).map((c) => (
+                    <option key={c.name} value={c.name} />
+                  ))}
+                </datalist>
+              </div>
+            )}
+
+            {!ws.colorsOnly && (
+              <>
+                <div className="shop-row-sub">
+                  Spool size from catalog: <strong>{buyPkg.weight_g} g</strong>
+                  {buyPkg.spool_weight_g ? ` (empty spool ${buyPkg.spool_weight_g} g)` : ""}
+                </div>
+                <div className="shop-form">
+                  <div className="shop-field">
+                    <label htmlFor="buy-qty">Spools</label>
+                    <input
+                      id="buy-qty"
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={buyQty}
+                      onChange={(e) => setBuyQty(e.target.value)}
+                    />
+                  </div>
+                  <div className="shop-field">
+                    <label htmlFor="buy-price">Price per spool</label>
+                    <input
+                      id="buy-price"
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      value={buyPrice}
+                      onChange={(e) => setBuyPrice(e.target.value)}
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <div className="shop-field">
+                    <label>Store</label>
+                    <StoreInput
+                      value={buyStore}
+                      onChange={setBuyStore}
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <div className="shop-field">
+                    <label htmlFor="buy-place">Where it goes</label>
+                    <select
+                      id="buy-place"
+                      value={buyPlaceId}
+                      onChange={(e) => setBuyPlaceId(e.target.value)}
+                    >
+                      <option value="">No place</option>
+                      {ws.places.map((p) => (
+                        <option key={p.record.id} value={p.record.id}>
+                          {p.record.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <label className="shop-controls">
+                  <input
+                    type="checkbox"
+                    checked={buyPrintLabels}
+                    onChange={(e) => setBuyPrintLabels(e.target.checked)}
+                  />
+                  <span>Create labels for these spools</span>
+                </label>
+              </>
+            )}
+
+            <div className="shop-row-actions">
+              <button type="button" className="btn" onClick={() => setBuying(null)}>
                 Cancel
               </button>
-              <button type="submit" className="btn primary" disabled={saving}>
-                {saving ? "Adding..." : "Add spools"}
+              <button
+                type="submit"
+                className="btn primary"
+                disabled={saving || !buyResolved}
+              >
+                {ws.colorsOnly ? "Add color" : "Add spools"}
               </button>
             </div>
           </form>
         </div>
+      )}
+
+      {showBuyPicker && (
+        <FilamentPicker
+          title="Pick filament"
+          onPick={(r: ResolvedReagent) => {
+            setBuyReagentId(r.id);
+            if (!buyColor && r.reagent.colors?.[0]?.name) {
+              setBuyColor(r.reagent.colors[0].name);
+            }
+            setShowBuyPicker(false);
+          }}
+          onClose={() => setShowBuyPicker(false)}
+        />
       )}
     </div>
   );
