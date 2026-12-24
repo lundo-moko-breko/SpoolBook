@@ -1541,7 +1541,7 @@ pub(crate) fn list_in(
             }
         }
         if let Some(st) = f_status {
-            if sidecar.status != st {
+            if sidecar.role == "snapshot" || sidecar.status != st {
                 continue;
             }
         }
@@ -1903,6 +1903,25 @@ pub(crate) fn decode_data_url(data_url: &str) -> CmdResult<Vec<u8>> {
         .map_err(|e| format!("Couldn't decode camera picture: {e}"))
 }
 
+/// Finds the currently running print record (`printing` or `paused`) for `companion`.
+pub(crate) fn find_running_print(lib: &Library, companion: &str) -> Option<Value> {
+    let (recs, _) = lib.list_records(RecordKind::Print).ok()?;
+    recs.into_iter()
+        .map(|r| r.record)
+        .filter(|p| {
+            p.get("companion").and_then(Value::as_str) == Some(companion)
+                && matches!(
+                    p.get("status").and_then(Value::as_str).unwrap_or(""),
+                    "printing" | "paused"
+                )
+        })
+        .max_by(|a, b| {
+            let sa = a.get("start").and_then(Value::as_str).unwrap_or("");
+            let sb = b.get("start").and_then(Value::as_str).unwrap_or("");
+            sa.cmp(sb)
+        })
+}
+
 /// Core save helper for manual camera snapshots (testable without `AppState`).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn save_snapshot_in(
@@ -1930,14 +1949,16 @@ pub(crate) fn save_snapshot_in(
         .map(str::to_string)
         .unwrap_or_else(now_rfc3339);
     let (img_path, sidecar_path) = snapshot_paths(companion, &taken_at);
+    let active = matches!(status, "printing" | "paused");
+    let snap_status = if active { status.to_string() } else { "snapshot".to_string() };
     let mut sidecar = MediaSidecar {
         schema: 1,
         kind: "picture".into(),
         role: "snapshot".into(),
         companion: companion.to_string(),
-        job: job.filter(|s| !s.is_empty()),
-        file: file.filter(|s| !s.is_empty()),
-        status: normalize_status(status),
+        job: if active { job.filter(|s| !s.is_empty()) } else { None },
+        file: if active { file.filter(|s| !s.is_empty()) } else { None },
+        status: snap_status,
         taken_at: taken_at.clone(),
         plate: None,
         print_id: None,
@@ -1946,21 +1967,29 @@ pub(crate) fn save_snapshot_in(
         reason: None,
         reason_detail: None,
         late: false,
-        progress: progress.map(|p| p.min(100)),
-        layer,
+        progress: if active { progress.map(|p| p.min(100)) } else { None },
+        layer: if active { layer } else { None },
     };
-    let matched_print = find_matching_print(lib, &sidecar);
-    sidecar.print_id = matched_print
-        .as_ref()
-        .and_then(|p| p.get("id").and_then(Value::as_str).map(String::from));
-    if let Some(root) = store_root {
-        let models = load_models(lib);
-        let match_file = sidecar.file.as_deref().or_else(|| {
-            matched_print
+    if active {
+        let running = find_running_print(lib, companion);
+        let matched_print = running.or_else(|| find_matching_print(lib, &sidecar));
+        sidecar.print_id = matched_print
+            .as_ref()
+            .and_then(|p| p.get("id").and_then(Value::as_str).map(String::from));
+        if sidecar.file.is_none() {
+            sidecar.file = matched_print
                 .as_ref()
-                .and_then(|p| p.get("file").and_then(Value::as_str))
-        });
-        sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+                .and_then(|p| p.get("file").and_then(Value::as_str).map(String::from));
+        }
+        if let Some(root) = store_root {
+            let models = load_models(lib);
+            let match_file = sidecar.file.as_deref().or_else(|| {
+                matched_print
+                    .as_ref()
+                    .and_then(|p| p.get("file").and_then(Value::as_str))
+            });
+            sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+        }
     }
     lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
     let json_bytes = to_pretty(&sidecar).map_err(err)?;
@@ -2030,7 +2059,7 @@ fn acquire_snapshot_slot(printer: &str) -> CmdResult<SnapGuard> {
         last: None,
     });
     if slot.in_flight {
-        return Err("Already saving a picture from this printer — please wait a moment.".into());
+        return Err("Already saving a picture from this printer. Please wait a moment.".into());
     }
     if let Some(last) = slot.last {
         if last.elapsed() < SNAPSHOT_COOLDOWN {
@@ -2064,7 +2093,7 @@ pub(crate) fn media_snapshot_now(state: &AppState, printer: &str) -> CmdResult<M
             l.progress.map(|p| (p.clamp(0.0, 1.0) * 100.0).round() as u8),
             l.layer,
         ),
-        Some(l) => (l.file, l.state, None, None),
+        Some(l) => (None, l.state, None, None),
         None => (None, "complete".to_string(), None, None),
     };
     let lib = state.library.read().unwrap();
@@ -3459,5 +3488,56 @@ mod tests {
         assert_eq!(old.schema, 1);
         assert_eq!(old.role, "snapshot");
         assert_eq!(old.companion, "p1");
+
+        // Point 4: snapshot keeps status "printing" and is excluded when filtering by result.
+        assert_eq!(saved.status.as_deref(), Some("printing"));
+        let by_complete = list_in(&lib, Some(dir.path()), &MediaFilter { status: Some("complete".into()), ..Default::default() }).unwrap();
+        assert!(by_complete.iter().all(|i| i.role != "snapshot"));
+
+        // Point 5: idle snapshot saves no file, model_id, or print_id.
+        let idle = save_snapshot_in(
+            &lib,
+            Some(dir.path()),
+            "p1",
+            Some("job-old".into()),
+            Some("old-file.gcode".into()),
+            "idle",
+            Some(99),
+            Some(500),
+            Some("2026-12-23T14:00:00Z"),
+            &jpg,
+        )
+        .unwrap();
+        assert_eq!(idle.file, None);
+        assert_eq!(idle.model_id, None);
+        assert_eq!(idle.print_id, None);
+        assert_eq!(idle.progress, None);
+        assert_eq!(idle.layer, None);
+
+        // Point 6: printing snapshot links to the running print record.
+        let running_rec = serde_json::json!({
+            "id": "run-123",
+            "companion": "p2",
+            "status": "printing",
+            "file": "vase.gcode",
+            "start": "2026-12-23T15:00:00Z"
+        });
+        lib.save_record(RecordKind::Print, running_rec, None, None, "test").unwrap();
+        let linked = save_snapshot_in(
+            &lib,
+            None,
+            "p2",
+            None,
+            Some("vase.gcode".into()),
+            "printing",
+            Some(25),
+            Some(31),
+            Some("2026-12-23T15:10:00Z"),
+            &jpg,
+        )
+        .unwrap();
+        assert_eq!(linked.print_id.as_deref(), Some("run-123"));
+        assert_eq!(linked.progress, Some(25));
+        assert_eq!(linked.layer, Some(31));
     }
 }

@@ -7582,3 +7582,4 @@ html.monitor-fullscreen .tab-bar { display: none !important; }
 html.monitor-fullscreen .app { display: block !important; grid-template-columns: 1fr !important; }
 html.monitor-fullscreen .main { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)) !important; height: 100vh; height: 100dvh; }
 .snap-toast { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--good); color: var(--ink); font-size: 13px; margin-top: 6px; }
+.media-status-pill.snapshot { background: rgba(30, 35, 45, 0.82); color: #fff; }

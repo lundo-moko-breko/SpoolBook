@@ -2301,10 +2301,12 @@ function PrintPicturesSection(props: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, props.a.print_pictures]);
 
+  const nonSnapItems = sortedItems.filter((m) => m.role !== "snapshot");
+  const snapItems = sortedItems.filter((m) => m.role === "snapshot");
   const rowCapacity = computeSingleRowCapacity(containerWidth, thumbSize, 10, isPhone);
-  const firstRowItems = sortedItems.slice(0, rowCapacity);
-  const extraItems = sortedItems.slice(rowCapacity);
-  const toLoad = expanded ? sortedItems : firstRowItems;
+  const firstRowItems = nonSnapItems.slice(0, rowCapacity);
+  const extraItems = [...nonSnapItems.slice(rowCapacity), ...snapItems];
+  const toLoad = expanded ? [...nonSnapItems, ...snapItems] : firstRowItems;
 
   // Lazy-load only visible thumbnails while collapsed; load the rest when expanded.
   useEffect(() => {
@@ -2400,7 +2402,10 @@ function PrintPicturesSection(props: {
     const url = urls[item.path];
     const meta = picMeta(item.path);
     const fav = meta?.favourite ?? !!item.favourite;
-    const st = statusText(item.status);
+    const isSnap = item.role === "snapshot";
+    const st = isSnap
+      ? ["Snapshot", [item.progress != null ? `${item.progress} %` : "", item.layer != null ? `layer ${item.layer}` : ""].filter(Boolean).join(" · ")].filter(Boolean).join(" · ")
+      : statusText(item.status);
     return (
       <div key={item.path} className="vault-print-pic-card">
         <button
@@ -2415,11 +2420,11 @@ function PrintPicturesSection(props: {
               ▶ <span className="tl-badge-frames">{item.frame_count ?? 0} frames · </span>{timelapseDuration(item.frame_count, 15)}
             </span>
           )}
-          {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+          {st && <span className={`media-status-pill ${isSnap ? "snapshot" : (item.status ?? "")}`}>{st}</span>}
           {fav && <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>}
         </button>
         <div className="vault-print-pic-meta small muted">
-          {[isTl ? "Timelapse" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
+          {[isTl ? "Timelapse" : isSnap ? "Snapshot" : "", companionName(item.companion), item.taken_at ? showWhen(item.taken_at) : ""].filter(Boolean).join(" · ")}
         </div>
         {(!wallLink && !isTl) || (canDownload && isTl && item.video) ? (
           <div className="vault-print-pic-actions">

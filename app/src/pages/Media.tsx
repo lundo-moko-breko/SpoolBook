@@ -289,8 +289,10 @@ export default function MediaPage(props: { focus?: string }) {
     if (!item.path) return null;
     const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
     const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
-    const st = statusLabel(item.status);
     const isTl = item.kind === "timelapse";
+    const isSnap = item.role === "snapshot";
+    const snapDetail = [item.progress != null ? `${item.progress} %` : "", item.layer != null ? `layer ${item.layer}` : ""].filter(Boolean).join(" · ");
+    const st = isSnap ? (snapDetail ? `Snapshot · ${snapDetail}` : "Snapshot") : statusLabel(item.status);
     const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
     const showCardActions = isTl ? (!inHub || (canDownload && !!item.video)) : canDownload;
     return (
@@ -320,7 +322,7 @@ export default function MediaPage(props: { focus?: string }) {
             {item.favourite && (
               <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
             )}
-            {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+            {st && <span className={`media-status-pill ${isSnap ? "snapshot" : (item.status ?? "")}`}>{st}</span>}
           </div>
           <div className="media-card-meta">
             <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
@@ -569,7 +571,7 @@ export default function MediaPage(props: { focus?: string }) {
         <TimelapsePlayer
           item={openItem}
           title={openModel?.title || openItem.file || "Timelapse"}
-          subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+          subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", openItem.role === "snapshot" ? (["Snapshot", openItem.progress != null ? `${openItem.progress} %` : "", openItem.layer != null ? `layer ${openItem.layer}` : ""].filter(Boolean).join(" · ")) : statusLabel(openItem.status)].filter(Boolean).join(" · ")}
           onVideoExported={(vp, sz) => markVideoExported(openItem.path, vp, sz)}
           onDeleted={() => removeItem(openItem.path)}
           onClose={() => setOpenItem(null)}
@@ -592,7 +594,7 @@ export default function MediaPage(props: { focus?: string }) {
               <div>
                 <h3>{openModel?.title || openItem.file || "Print picture"}</h3>
                 <p className="muted small">
-                  {[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+                  {[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", openItem.role === "snapshot" ? (["Snapshot", openItem.progress != null ? `${openItem.progress} %` : "", openItem.layer != null ? `layer ${openItem.layer}` : ""].filter(Boolean).join(" · ")) : statusLabel(openItem.status)].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <button type="button" className="btn ghost small" onClick={() => setOpenItem(null)} aria-label="Close">×</button>
