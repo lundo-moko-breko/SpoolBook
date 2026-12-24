@@ -156,6 +156,23 @@ fn hot(kind: RecordKind, v: &Value) -> HotColumns {
                 state: str_field(v, "kind"),
             }
         }
+        RecordKind::ShoppingItem => {
+            let state = if str_field(v, "deleted_at").is_some() {
+                "deleted"
+            } else if str_field(v, "bought_at").is_some() {
+                "bought"
+            } else if str_field(v, "ticked_at").is_some() {
+                "ticked"
+            } else {
+                "open"
+            };
+            HotColumns {
+                code: None,
+                reagent: str_field(v, "reagent_id"),
+                place: None,
+                state: Some(state.to_string()),
+            }
+        }
         _ => HotColumns {
             code: None,
             reagent: None,

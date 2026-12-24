@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
-use crate::model::{Companion, Place, Reagent, Spool, StashFilament};
+use crate::model::{Companion, Place, Reagent, ShoppingItem, Spool, StashFilament};
 use crate::slug::slugify;
 use crate::store::{is_sync_conflict_name, version_of, Expect, Store, Version};
 
@@ -507,6 +507,36 @@ impl Library {
                 let p = format!("maintenance/{id}.json");
                 (id, p)
             }
+            RecordKind::ShoppingItem => {
+                let it: ShoppingItem = serde_json::from_value(v).map_err(bad)?;
+                if it.name.trim().is_empty() {
+                    return Err(Error::Invalid("a shopping item needs a name".into()));
+                }
+                if !(1..=100).contains(&it.qty) {
+                    return Err(Error::Invalid("a shopping item quantity must be between 1 and 100".into()));
+                }
+                if let Some(price) = it.price {
+                    if !price.is_finite() || price < 0.0 {
+                        return Err(Error::Invalid("a shopping item price can't be negative".into()));
+                    }
+                }
+                if let Some(ba) = &it.buy_again {
+                    if !crate::model::BUY_AGAIN_VALUES.contains(&ba.as_str()) {
+                        return Err(Error::Invalid(format!(
+                            "buy_again {ba:?} must be one of {:?}",
+                            crate::model::BUY_AGAIN_VALUES
+                        )));
+                    }
+                }
+                if let Some(url) = &it.store_url {
+                    let u = url.trim().to_ascii_lowercase();
+                    if !u.is_empty() && !u.starts_with("http://") && !u.starts_with("https://") {
+                        return Err(Error::Invalid("store_url must be an http or https link".into()));
+                    }
+                }
+                let p = format!("shopping/{}.json", it.id);
+                (it.id, p)
+            }
             RecordKind::Note => {
                 let id = v.get("id").and_then(Value::as_str).unwrap_or("").to_string();
                 if v.get("title").and_then(Value::as_str).unwrap_or("").trim().is_empty() {
@@ -742,6 +772,8 @@ pub enum RecordKind {
     Maintenance,
     /// A private note or article with `@`-mentions (B13 L5): `notes/<id>.json`.
     Note,
+    /// An item on the shared shopping list: `shopping/<id>.json`.
+    ShoppingItem,
 }
 
 /// AlertLog ids take `<notice id>--<yyyymmddThhmmss>`: file-safe ASCII letters,
@@ -774,6 +806,7 @@ impl RecordKind {
         RecordKind::Ticket,
         RecordKind::Maintenance,
         RecordKind::Note,
+        RecordKind::ShoppingItem,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -797,6 +830,7 @@ impl RecordKind {
             RecordKind::Ticket => "ticket",
             RecordKind::Maintenance => "maintenance",
             RecordKind::Note => "note",
+            RecordKind::ShoppingItem => "shopping_item",
         }
     }
 
@@ -825,6 +859,7 @@ impl RecordKind {
             RecordKind::Ticket => "tickets/",
             RecordKind::Maintenance => "maintenance/",
             RecordKind::Note => "notes/",
+            RecordKind::ShoppingItem => "shopping/",
         }
     }
     fn noun(self) -> &'static str {
@@ -848,6 +883,7 @@ impl RecordKind {
             RecordKind::Ticket => "ticket",
             RecordKind::Maintenance => "maintenance schedule",
             RecordKind::Note => "note",
+            RecordKind::ShoppingItem => "shopping item",
         }
     }
 }
@@ -1457,6 +1493,63 @@ mod tests {
             lib.save_record(RecordKind::AlertLog, log, None, None, "d").unwrap().0,
             "alert-log/2026/restock-sunlu-petg--20261221T110000.json"
         );
+    }
+
+    #[test]
+    fn shopping_item_save_list_validate_and_delete() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(dir.path())), "Test").unwrap();
+        assert_eq!(RecordKind::ShoppingItem.as_str(), "shopping_item");
+        assert_eq!(RecordKind::ShoppingItem.dir(), "shopping/");
+        assert_eq!(
+            RecordKind::from_path("shopping/sunlu-petg-black.json"),
+            Some(RecordKind::ShoppingItem)
+        );
+
+        let item = json!({
+            "id": "sunlu-petg-black",
+            "schema": 1,
+            "reagent_id": "sunlu-petg",
+            "brand": "SUNLU",
+            "material": "PETG",
+            "name": "SUNLU PETG Black",
+            "color": "Black",
+            "hex": "#111111",
+            "qty": 2,
+            "note": "Check multipack",
+            "store": "Example Shop",
+            "price": 17.99,
+            "buy_again": "yes",
+            "ticked": false,
+            "added_at": "2026-12-24T04:00:00Z"
+        });
+        let (path, v1) = lib
+            .save_record(RecordKind::ShoppingItem, item, None, None, "desk-mac")
+            .unwrap();
+        assert_eq!(path, "shopping/sunlu-petg-black.json");
+
+        let (list, problems) = lib.list_records(RecordKind::ShoppingItem).unwrap();
+        assert!(problems.is_empty());
+        assert_eq!(list.len(), 1);
+        let parsed: crate::model::ShoppingItem = serde_json::from_value(list[0].record.clone()).unwrap();
+        assert_eq!(parsed.name, "SUNLU PETG Black");
+        assert_eq!(parsed.qty, 2);
+        assert_eq!(parsed.buy_again.as_deref(), Some("yes"));
+        assert!(!parsed.ticked);
+
+        for bad in [
+            json!({"id": "s1", "name": "   ", "qty": 1}),
+            json!({"id": "s2", "name": "PLA", "qty": 0}),
+            json!({"id": "s3", "name": "PLA", "qty": 101}),
+            json!({"id": "s4", "name": "PLA", "qty": 1, "price": -1.5}),
+            json!({"id": "s5", "name": "PLA", "qty": 1, "buy_again": "definitely"}),
+            json!({"id": "s6", "name": "PLA", "qty": 1, "store_url": "javascript:alert(1)"}),
+        ] {
+            assert!(lib.save_record(RecordKind::ShoppingItem, bad, None, None, "d").is_err());
+        }
+
+        lib.delete_record(&path, v1).unwrap();
+        assert!(lib.list_records(RecordKind::ShoppingItem).unwrap().0.is_empty());
     }
 
     #[test]

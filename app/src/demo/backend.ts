@@ -75,6 +75,7 @@ const DIR_OF: Record<RecordKind, string> = {
   ticket: "tickets/",
   maintenance: "maintenance/",
   note: "notes/",
+  shopping_item: "shopping/",
 };
 
 const DEMO_HEATING_MS = 15_000;

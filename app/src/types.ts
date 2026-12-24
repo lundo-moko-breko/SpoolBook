@@ -320,7 +320,7 @@ export interface Status {
   device_id: string;
 }
 
-export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note";
+export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note" | "shopping_item";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
 export type Inventory = "spools" | "colors";
@@ -2210,6 +2210,32 @@ export type NoteMentionKind =
 export interface NoteMention {
   kind: NoteMentionKind;
   id: string;
+}
+
+/** One item on the shared shopping list (`shopping/<id>.json`). */
+export interface ShoppingItem {
+  id: string;
+  schema?: number;
+  reagent_id?: string;
+  brand?: string;
+  material?: string;
+  name: string;
+  color?: string;
+  hex?: string;
+  qty: number;
+  note?: string;
+  store?: string;
+  store_url?: string;
+  price?: number;
+  buy_again?: "yes" | "maybe" | "no";
+  ticked?: boolean;
+  ticked_at?: string;
+  bought_at?: string;
+  deleted_at?: string;
+  added_at?: string;
+  updated_at?: string;
+  updated_by?: string;
+  [k: string]: unknown;
 }
 
 /** A private note or article with `@`-mentions (`notes/<id>.json`). */
