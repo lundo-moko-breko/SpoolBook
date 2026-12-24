@@ -20,6 +20,7 @@ struct ConnectionView: View {
     let detailsText: String
     let nextRetryInSeconds: Int?
     let onRetry: () -> Void
+    let onOpenAddresses: () -> Void
     let onResetConfirmed: () -> Void
 
     @State private var showDetails = false
@@ -137,6 +138,13 @@ struct ConnectionView: View {
                             .controlSize(.large)
                             .disabled(isFinding)
                         }
+
+                        Button(action: onOpenAddresses) {
+                            Label("Addresses…", systemImage: "list.bullet")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
 
                         HStack(spacing: 10) {
                             if !isCertOrRemoved {

@@ -45,6 +45,8 @@ final class Bridge: ObservableObject {
     let forgot = PassthroughSubject<Void, Never>()
     /// Open the Hub afresh: find the address that answers now and load a new page there.
     let reconnect = PassthroughSubject<Void, Never>()
+    /// Open the native Addresses management screen from the web Settings page.
+    let openAddresses = PassthroughSubject<Void, Never>()
     /// Watches Wi-Fi / cellular / VPN (Tailscale) changes and tells the page, which
     /// drops requests stuck on the old network and checks the Hub again.
     private let path = NWPathMonitor()
@@ -103,6 +105,7 @@ final class Bridge: ObservableObject {
         reconnect: () => post("reconnect"),
         saveToken: (token) => post("saveToken", { token: String(token) }),
         addresses: (urls) => post("addresses", { urls: Array.from(urls || []).map(String) }),
+        openAddresses: () => post("openAddresses"),
         openSettings: () => post("openSettings"),
         copy: (text) => post("copy", { text: String(text) }),
         open: (url) => post("open", { url: String(url) }),
@@ -212,7 +215,10 @@ final class Bridge: ObservableObject {
             if let t = body["token"] as? String, !t.isEmpty { TokenStore.save(t) }
             reply(true, nil)
         case "addresses":
-            HubAddresses.add(body["urls"] as? [String] ?? [])
+            HubAddresses.addLearned(body["urls"] as? [String] ?? [])
+            reply(true, nil)
+        case "openAddresses":
+            openAddresses.send()
             reply(true, nil)
         case "openSettings":
             if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }

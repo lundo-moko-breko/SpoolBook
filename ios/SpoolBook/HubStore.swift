@@ -414,6 +414,16 @@ enum ServerStore {
 
 /// Every address the active Hub answers on (its preferred one first).
 enum HubAddresses {
+    static let maxAddresses = 12
+    /// Learned addresses stop here, so there's always room to type a few.
+    static let maxLearned = 9
+
+    struct ParsedPairLink: Equatable {
+        let url: URL
+        let alt: [String]
+        let caPrefix: String?
+    }
+
     static var hubOrigin: String {
         get { ServerStore.activeServer()?.addresses.first ?? "" }
         set {
@@ -439,24 +449,197 @@ enum HubAddresses {
         ServerStore.engine.updateActive { var r = $0; r.addresses = merged; return r }
     }
 
+    /// Appends addresses learned from `/api/hub` to the end without changing the user's
+    /// manual order, and never re-adds addresses the user explicitly removed.
+    static func addLearned(_ items: [String]) {
+        guard let current = ServerStore.activeServer() else { return }
+        let merged = mergeLearned(
+            existing: current.addresses,
+            removed: Set(current.removedAddresses),
+            learned: items
+        )
+        guard merged != current.addresses else { return }
+        ServerStore.engine.updateActive { var r = $0; r.addresses = merged; return r }
+    }
+
+    /// Adds a user-entered address (after strict validation) to the active server and
+    /// clears it from `removedAddresses` if it had been removed earlier.
+    static func addManual(_ raw: String) -> Result<String, AddressValidationError> {
+        switch ConnectionModel.validateUserAddress(raw) {
+        case .failure(let err):
+            return .failure(err)
+        case .success(let normalized):
+            if all.count >= maxAddresses, !all.contains(normalized) { return .failure(.listFull) }
+            ServerStore.engine.updateActive { rec in
+                let (nextAddrs, nextRemoved) = addManual(
+                    existing: rec.addresses,
+                    removed: Set(rec.removedAddresses),
+                    address: normalized
+                )
+                var r = rec
+                r.addresses = nextAddrs
+                r.removedAddresses = Array(nextRemoved).sorted()
+                return r
+            }
+            return .success(normalized)
+        }
+    }
+
+    /// Removes an address from the active server and records it in `removedAddresses`
+    /// so `/api/hub` never brings it back. Refuses to remove the last remaining address.
+    static func remove(_ origin: String) {
+        ServerStore.engine.updateActive { rec in
+            let (nextAddrs, nextRemoved) = removeAddress(
+                existing: rec.addresses,
+                removed: Set(rec.removedAddresses),
+                address: origin
+            )
+            var r = rec
+            r.addresses = nextAddrs
+            r.removedAddresses = Array(nextRemoved).sorted()
+            return r
+        }
+    }
+
+    static func move(fromOffsets source: IndexSet, toOffset destination: Int) {
+        ServerStore.engine.updateActive { rec in
+            var list = rec.addresses
+            var moving: [String] = []
+            for idx in source.sorted(by: >) {
+                if list.indices.contains(idx) {
+                    moving.insert(list.remove(at: idx), at: 0)
+                }
+            }
+            let removedBefore = source.filter { $0 < destination }.count
+            let insertAt = max(0, min(destination - removedBefore, list.count))
+            list.insert(contentsOf: moving, at: insertAt)
+            var r = rec
+            r.addresses = list
+            return r
+        }
+    }
+
+    static func move(fromIndex: Int, toIndex: Int) {
+        ServerStore.engine.updateActive { rec in
+            var r = rec
+            r.addresses = reorderAddresses(rec.addresses, fromIndex: fromIndex, toIndex: toIndex)
+            return r
+        }
+    }
+
     static func clear() { ServerStore.removeActiveServer() }
 
     static func merge(existing: [String], items: [String], first: Bool) -> [String] {
         let new = items.compactMap { normalizeOrigin($0) }
         let combined = first ? (new + existing) : (existing + new)
         var seen = Set<String>()
-        return Array(combined.filter { seen.insert($0).inserted }.prefix(8))
+        return Array(combined.filter { seen.insert($0).inserted }.prefix(maxAddresses))
+    }
+
+    static func mergeLearned(existing: [String], removed: Set<String>, learned: [String]) -> [String] {
+        let removedLower = Set(removed.map { $0.lowercased() })
+        var seen = Set(existing.map { $0.lowercased() })
+        var out = existing
+        for item in learned where out.count < maxLearned {
+            guard let norm = normalizeOrigin(item) else { continue }
+            let key = norm.lowercased()
+            if removedLower.contains(key) || !seen.insert(key).inserted { continue }
+            out.append(norm)
+        }
+        return out
+    }
+
+    static func addManual(
+        existing: [String],
+        removed: Set<String>,
+        address: String
+    ) -> (addresses: [String], removed: Set<String>) {
+        guard let norm = normalizeOrigin(address) else { return (existing, removed) }
+        let key = norm.lowercased()
+        let nextRemoved = Set(removed.filter { $0.lowercased() != key })
+        if existing.contains(where: { $0.lowercased() == key }) {
+            return (existing, nextRemoved)
+        }
+        return (Array((existing + [norm]).prefix(maxAddresses)), nextRemoved)
+    }
+
+    static func removeAddress(
+        existing: [String],
+        removed: Set<String>,
+        address: String
+    ) -> (addresses: [String], removed: Set<String>) {
+        guard existing.count > 1 else { return (existing, removed) }
+        let key = address.lowercased()
+        let remaining = existing.filter { $0.lowercased() != key }
+        guard remaining.count != existing.count else { return (existing, removed) }
+        var nextRemoved = removed
+        nextRemoved.insert(address)
+        return (remaining, nextRemoved)
+    }
+
+    static func reorderAddresses(_ existing: [String], fromIndex: Int, toIndex: Int) -> [String] {
+        guard existing.indices.contains(fromIndex), existing.indices.contains(toIndex), fromIndex != toIndex else {
+            return existing
+        }
+        var out = existing
+        let item = out.remove(at: fromIndex)
+        out.insert(item, at: toIndex)
+        return out
     }
 
     static func normalizeOrigin(_ item: String) -> String? {
         let trimmed = item.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let httpsPrefix = "https" + "://"
-        let s = trimmed.lowercased().hasPrefix(httpsPrefix) ? trimmed : (httpsPrefix + trimmed)
-        guard let u = URL(string: s), u.scheme?.lowercased() == "https",
-              let host = u.host?.lowercased(), !host.isEmpty, host != "localhost" else { return nil }
-        let port = (u.port.map { $0 != 443 ? ":\($0)" : "" }) ?? ""
-        return "\(httpsPrefix)\(host)\(port)"
+        let lower = trimmed.lowercased()
+        if lower.contains("://"), !lower.hasPrefix(httpsPrefix) { return nil }
+        let s = lower.hasPrefix(httpsPrefix) ? trimmed : (httpsPrefix + trimmed)
+        guard let c = URLComponents(string: s), c.scheme?.lowercased() == "https",
+              c.user == nil, c.password == nil,
+              let rawHost = c.host?.lowercased(), !rawHost.isEmpty else { return nil }
+        let unbracketed = rawHost.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        guard !unbracketed.isEmpty, !unbracketed.contains("*"),
+              !ConnectionModel.isLoopbackOrUnspecifiedHost(unbracketed) else { return nil }
+        let formattedHost = unbracketed.contains(":") ? "[\(unbracketed)]" : unbracketed
+        let port = (c.port.map { $0 != 443 ? ":\($0)" : "" }) ?? ""
+        return "\(httpsPrefix)\(formattedHost)\(port)"
+    }
+
+    /// Parses a SpoolBook pairing link: `https://<host>[:port]/pair#<token>[&alt=a,b][&ca=<hex>]`.
+    /// Rejects non-HTTPS, userinfo, loopback/unspecified hosts, or malformed `&ca=`.
+    static func parsePairURL(_ text: String) -> ParsedPairLink? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              c.scheme?.lowercased() == "https",
+              c.user == nil, c.password == nil,
+              let rawHost = c.host?.lowercased(), !rawHost.isEmpty,
+              c.path == "/pair",
+              let fragment = c.fragment, !fragment.isEmpty else {
+            return nil
+        }
+        let unbracketed = rawHost.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        guard !unbracketed.isEmpty, !unbracketed.contains("*"),
+              !ConnectionModel.isLoopbackOrUnspecifiedHost(unbracketed) else {
+            return nil
+        }
+        let parts = fragment.components(separatedBy: "&")
+        guard let tokenPart = parts.first, !tokenPart.isEmpty else { return nil }
+        var alt: [String] = []
+        var caPrefix: String? = nil
+        for part in parts.dropFirst() {
+            if part.hasPrefix("alt=") {
+                alt = String(part.dropFirst(4))
+                    .components(separatedBy: ",")
+                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                    .filter { !$0.isEmpty }
+            } else if part.hasPrefix("ca=") {
+                let raw = String(part.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                guard (16...64).contains(raw.count), raw.allSatisfy(\.isHexDigit) else { return nil }
+                caPrefix = raw
+            }
+        }
+        return ParsedPairLink(url: url, alt: alt, caPrefix: caPrefix)
     }
 
     /// The same page at the next address not tried yet.
@@ -518,9 +701,10 @@ struct ProbeSummary {
     let results: [AddressProbeResult]
 }
 
-/// Probes the Hub's addresses side by side, reporting live per-address status.
-/// Security: sends the Bearer token ONLY when a pinned CA exists and `requirePinnedCA`
-/// is enforced by `HubTrust.check` (even if the system trusts the cert).
+/// Probes the Hub's addresses with a 700 ms head start for the first address, then the rest
+/// in parallel, reporting live per-address status.
+/// Security: once a CA is pinned, ALWAYS enforces `requirePinnedCA = true` (never falls back
+/// to OS system trust) and sends the Bearer token only when pinned.
 enum HubProbe {
     static func probeAll(
         _ bases: [String],
@@ -529,7 +713,49 @@ enum HubProbe {
         isOffline: Bool = false,
         localNetworkDenied: Bool = false,
         timeout: TimeInterval = 4,
+        primaryHeadStart: TimeInterval = ConnectionModel.primaryHeadStartSeconds,
         onUpdate: @MainActor @escaping (AddressProbeResult) -> Void = { _ in }
+    ) async -> ProbeSummary {
+        guard !bases.isEmpty else { return ProbeSummary(winner: nil, winnerInfo: nil, results: []) }
+        if isOffline {
+            let offlineResults = bases.map {
+                AddressProbeResult(address: $0, state: .offline, detail: "No active network")
+            }
+            for r in offlineResults {
+                if !Task.isCancelled { await onUpdate(r) }
+            }
+            return ProbeSummary(winner: nil, winnerInfo: nil, results: offlineResults)
+        }
+
+        let hasPin = HubTrust.hasPinnedCA()
+        let requirePin = !isPairing && hasPin
+        let sendToken = requirePin && !(token ?? "").isEmpty
+
+        return await probeAllWithRunner(
+            bases,
+            primaryHeadStart: primaryHeadStart,
+            onUpdate: onUpdate
+        ) { base in
+            await probeOne(
+                base,
+                token: sendToken ? token : nil,
+                isPairing: isPairing,
+                requirePinnedCA: requirePin,
+                localNetworkDenied: localNetworkDenied,
+                timeout: timeout
+            )
+        }
+    }
+
+    /// Testable probe scheduler: gives `bases[0]` a `primaryHeadStart` window so the user's
+    /// preferred address wins when it answers. If `bases[0]` fails fast, the rest launch
+    /// immediately; if the head start expires while `bases[0]` is still running, the rest
+    /// launch in parallel alongside it.
+    static func probeAllWithRunner(
+        _ bases: [String],
+        primaryHeadStart: TimeInterval = ConnectionModel.primaryHeadStartSeconds,
+        onUpdate: @MainActor @escaping (AddressProbeResult) -> Void = { _ in },
+        runner: @escaping @Sendable (String) async -> AddressProbeResult
     ) async -> ProbeSummary {
         guard !bases.isEmpty else { return ProbeSummary(winner: nil, winnerInfo: nil, results: []) }
         var byAddress: [String: AddressProbeResult] = [:]
@@ -539,43 +765,62 @@ enum HubProbe {
             if !Task.isCancelled { await onUpdate(initial) }
         }
 
-        if isOffline {
-            let offlineResults = bases.map {
-                AddressProbeResult(address: $0, state: .offline, detail: "No active network")
-            }
-            for r in offlineResults {
-                byAddress[r.address] = r
-                if !Task.isCancelled { await onUpdate(r) }
-            }
-            return ProbeSummary(winner: nil, winnerInfo: nil, results: offlineResults)
+        enum GroupEvent: Sendable {
+            case result(AddressProbeResult)
+            case headStartExpired
         }
 
-        let sendToken = !isPairing && !(token ?? "").isEmpty && HubTrust.hasPinnedCA()
         var winner: String?
         var winnerInfo: (name: String?, urls: [String], paired: Bool)?
 
-        await withTaskGroup(of: AddressProbeResult.self) { group in
-            for base in bases {
-                group.addTask {
-                    await probeOne(
-                        base,
-                        token: sendToken ? token : nil,
-                        isPairing: isPairing,
-                        requirePinnedCA: sendToken,
-                        localNetworkDenied: localNetworkDenied,
-                        timeout: timeout
-                    )
+        await withTaskGroup(of: GroupEvent.self) { group in
+            let primary = bases[0]
+            let rest = Array(bases.dropFirst())
+            var launchedRest = false
+
+            group.addTask { .result(await runner(primary)) }
+
+            if !rest.isEmpty {
+                if primaryHeadStart <= 0 {
+                    launchedRest = true
+                    for base in rest {
+                        group.addTask { .result(await runner(base)) }
+                    }
+                } else {
+                    let ns = UInt64(primaryHeadStart * 1_000_000_000)
+                    group.addTask {
+                        try? await Task.sleep(nanoseconds: ns)
+                        return .headStartExpired
+                    }
                 }
             }
-            for await res in group {
+
+            for await event in group {
                 if Task.isCancelled { break }
-                byAddress[res.address] = res
-                await onUpdate(res)
-                if case .answered(let name, let urls, let paired) = res.state {
-                    winner = res.address
-                    winnerInfo = (name: name, urls: urls, paired: paired)
-                    group.cancelAll()
-                    break
+                switch event {
+                case .headStartExpired:
+                    if !launchedRest {
+                        launchedRest = true
+                        for base in rest {
+                            group.addTask { .result(await runner(base)) }
+                        }
+                    }
+                case .result(let res):
+                    byAddress[res.address] = res
+                    await onUpdate(res)
+                    if case .answered(let name, let urls, let paired) = res.state {
+                        winner = res.address
+                        winnerInfo = (name: name, urls: urls, paired: paired)
+                        group.cancelAll()
+                        return
+                    }
+                    // Primary failed fast -> launch the rest immediately without waiting.
+                    if res.address == primary, !launchedRest, !rest.isEmpty {
+                        launchedRest = true
+                        for base in rest {
+                            group.addTask { .result(await runner(base)) }
+                        }
+                    }
                 }
             }
         }
@@ -587,13 +832,68 @@ enum HubProbe {
         )
     }
 
+    /// Probes every address in parallel without cancelling on the first answer (used by AddressesView).
+    static func probeStatuses(
+        _ bases: [String],
+        token: String? = nil,
+        isOffline: Bool = false,
+        localNetworkDenied: Bool = false,
+        timeout: TimeInterval = 4,
+        onUpdate: @MainActor @escaping (AddressProbeResult) -> Void = { _ in }
+    ) async {
+        guard !bases.isEmpty else { return }
+        if isOffline {
+            for base in bases {
+                await onUpdate(AddressProbeResult(address: base, state: .offline, detail: "No active network"))
+            }
+            return
+        }
+        let hasPin = HubTrust.hasPinnedCA()
+        let sendToken = hasPin && !(token ?? "").isEmpty
+        await withTaskGroup(of: AddressProbeResult.self) { group in
+            for base in bases {
+                group.addTask {
+                    await probeOne(
+                        base,
+                        token: sendToken ? token : nil,
+                        isPairing: false,
+                        requirePinnedCA: hasPin,
+                        localNetworkDenied: localNetworkDenied,
+                        timeout: timeout
+                    )
+                }
+            }
+            for await res in group {
+                if Task.isCancelled { break }
+                await onUpdate(res)
+            }
+        }
+    }
+
+    /// Probes a single address strictly against the pinned CA (used before saving a manually added address).
+    static func probeSingle(
+        _ base: String,
+        token: String? = nil,
+        timeout: TimeInterval = 5
+    ) async -> AddressProbeResult {
+        let hasPin = HubTrust.hasPinnedCA()
+        return await probeOne(
+            base,
+            token: hasPin ? token : nil,
+            isPairing: false,
+            requirePinnedCA: true,
+            localNetworkDenied: false,
+            timeout: timeout
+        )
+    }
+
     /// Quiet single-address check used while a page is open in the foreground.
     static func ping(_ base: String, timeout: TimeInterval = 4) async -> Bool {
         let res = await probeOne(
             base,
             token: nil,
             isPairing: false,
-            requirePinnedCA: false,
+            requirePinnedCA: HubTrust.hasPinnedCA(),
             localNetworkDenied: false,
             timeout: timeout
         )

@@ -71,6 +71,38 @@ class HubTrustTest {
     }
 
     @Test
+    fun pairingLinkCaPrefixRefusesMismatchAndPinsMatch() {
+        val caA = TestPki.createCa("SpoolBook Test CA A")
+        val leafA = TestPki.createLeaf("127.0.0.1", caA)
+        val chainA = arrayOf(leafA.cert, caA.cert)
+        val fpA = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(caA.cert.encoded)
+            .joinToString("") { "%02x".format(it) }
+        val prefixA = fpA.take(32)
+
+        val caB = TestPki.createCa("SpoolBook Test CA B")
+        val leafB = TestPki.createLeaf("127.0.0.1", caB)
+        val chainB = arrayOf(leafB.cert, caB.cert)
+
+        HubTrust.beginPairing(expectedCaPrefix = prefixA)
+        val wrong = HubTrust.checkDetailed(chainB, "127.0.0.1", requirePinnedCA = false)
+        assertEquals(HubTrust.Verdict.REFUSED, wrong.verdict)
+        assertTrue(wrong.detail.contains("doesn't match", ignoreCase = true))
+        assertEquals(false, HubTrust.hasPinnedCA())
+
+        val right = HubTrust.checkDetailed(chainA, "127.0.0.1", requirePinnedCA = false)
+        assertEquals(HubTrust.Verdict.TRUSTED, right.verdict)
+        assertTrue(right.matchedPinnedCA)
+        assertTrue(HubTrust.hasPinnedCA())
+
+        val strictA = HubTrust.checkDetailed(chainA, "127.0.0.1", requirePinnedCA = true)
+        assertEquals(HubTrust.Verdict.TRUSTED, strictA.verdict)
+        assertTrue(strictA.matchedPinnedCA)
+        val strictB = HubTrust.checkDetailed(chainB, "127.0.0.1", requirePinnedCA = true)
+        assertEquals(HubTrust.Verdict.REFUSED, strictB.verdict)
+    }
+
+    @Test
     fun trustManagerWithoutHostRefusesSelfSignedHubCa() {
         val ca = TestPki.createCa("SpoolBook Test CA")
         val leaf = TestPki.createLeaf("127.0.0.1", ca)
@@ -206,6 +238,7 @@ class HubTrustTest {
                     isPairing = false,
                     isOffline = false,
                     timeoutSeconds = 4,
+                    primaryHeadStartMs = 0L,
                     callbackDispatcher = kotlinx.coroutines.Dispatchers.Unconfined,
                     onUpdate = {},
                 )

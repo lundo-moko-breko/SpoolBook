@@ -810,6 +810,8 @@ export interface HubStatus {
   error: string | null;
   /** What a starting Hub waits on ("keychain"). */
   stage?: string | null;
+  /** Extra hostnames or IPs this Hub also answers on (desktop-only, never synced). */
+  other_addresses?: string[];
 }
 
 /** A temperature/humidity sensor, as Homebridge lists it now. */

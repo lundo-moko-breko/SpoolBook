@@ -123,6 +123,7 @@ class Bridge(private val context: Context) {
                 reconnect: () => post("reconnect"),
                 saveToken: (token) => post("saveToken", { token: String(token) }),
                 addresses: (urls) => post("addresses", { urls: Array.from(urls || []).map(String) }),
+                openAddresses: () => post("openAddresses"),
                 openSettings: () => post("openSettings"),
                 copy: (text) => post("copy", { text: String(text) }),
                 open: (url) => post("open", { url: String(url) }),
@@ -166,6 +167,7 @@ class Bridge(private val context: Context) {
     var onForgot: (() -> Unit)? = null
     var onReconnect: (() -> Unit)? = null
     var onAddressesChanged: (() -> Unit)? = null
+    var onOpenAddresses: (() -> Unit)? = null
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var lastNetSig: String? = null
@@ -401,8 +403,12 @@ class Bridge(private val context: Context) {
                 "addresses" -> {
                     val arr = body.optJSONArray("urls")
                     val urls = if (arr != null) List(arr.length()) { arr.optString(it) } else emptyList()
-                    HubAddresses.add(urls)
+                    HubAddresses.addLearned(urls)
                     onAddressesChanged?.invoke()
+                    reply(id, true, null)
+                }
+                "openAddresses" -> {
+                    onOpenAddresses?.invoke()
                     reply(id, true, null)
                 }
                 "openSettings" -> {

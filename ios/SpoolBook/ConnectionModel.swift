@@ -36,6 +36,48 @@ enum AddressProbeState: Equatable {
         case .other: return "Couldn't connect"
         }
     }
+
+    var addressesStatusLabel: String {
+        switch self {
+        case .trying: return "Checking…"
+        case .answered: return "Answers now"
+        default: return shortLabel
+        }
+    }
+}
+
+enum AddressKind: String, Equatable {
+    case name = "Name"
+    case homeNetwork = "Home network"
+    case tailscale = "Tailscale"
+}
+
+enum AddressValidationError: LocalizedError, Equatable {
+    case empty
+    case whitespace
+    case nonHttpsScheme
+    case userinfo
+    case pathOrQuery
+    case wildcard
+    case loopbackOrUnspecified
+    case invalidHost
+    case invalidPort
+    case listFull
+
+    var errorDescription: String? {
+        switch self {
+        case .empty: return "Enter a host name or IP address."
+        case .whitespace: return "Addresses can't contain spaces."
+        case .nonHttpsScheme: return "Only https addresses are allowed."
+        case .userinfo: return "Addresses can't include a username or password."
+        case .pathOrQuery: return "Enter only the host name (and optional port), without a path or query."
+        case .wildcard: return "Wildcard addresses aren't allowed."
+        case .loopbackOrUnspecified: return "Localhost and loopback addresses aren't allowed."
+        case .invalidHost: return "Enter a valid host name or IP address."
+        case .invalidPort: return "Port must be between 1 and 65535."
+        case .listFull: return "The list is full. Remove an address first."
+        }
+    }
 }
 
 struct AddressProbeResult: Identifiable, Equatable {
@@ -90,6 +132,7 @@ enum ConnectionModel {
     static let actionsRevealDelaySeconds: TimeInterval = 4
     static let foregroundPingIntervalSeconds: TimeInterval = 15
     static let reconnectingMissThreshold = 2
+    static let primaryHeadStartSeconds: TimeInterval = 0.7
 
     private static let backoffSeconds = [2, 5, 15, 30]
     private static let certMismatchRetrySeconds = 30
@@ -236,19 +279,118 @@ enum ConnectionModel {
         return host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
     }
 
+    static func parseIpv4Octets(_ host: String) -> [Int]? {
+        let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        let parts = h.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return nil }
+        var octets: [Int] = []
+        for p in parts {
+            guard !p.isEmpty, p.allSatisfy(\.isNumber), let n = Int(p), (0...255).contains(n) else { return nil }
+            octets.append(n)
+        }
+        return octets
+    }
+
     static func isIpAddress(_ host: String) -> Bool {
         let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         guard !h.isEmpty else { return false }
-        let parts = h.split(separator: ".", omittingEmptySubsequences: false)
-        if parts.count == 4, parts.allSatisfy({ p in
-            !p.isEmpty && p.allSatisfy(\.isNumber) && (Int(p).map { (0...255).contains($0) } ?? false)
-        }) {
-            return true
-        }
+        if parseIpv4Octets(h) != nil { return true }
         if h.contains(":"), h.allSatisfy({ $0.isHexDigit || $0 == ":" || $0 == "." }) {
             return true
         }
         return false
+    }
+
+    static func isTailscaleHost(_ host: String) -> Bool {
+        let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+            .lowercased()
+        if h.hasSuffix(".ts.net") { return true }
+        if let octets = parseIpv4Octets(h) {
+            return octets[0] == 100 && (64...127).contains(octets[1])
+        }
+        if h.hasPrefix("fd7a:115c:a1e0:") { return true }
+        return false
+    }
+
+    static func classifyAddressKind(_ origin: String) -> AddressKind {
+        let host = extractHost(origin).lowercased()
+        if isTailscaleHost(host) { return .tailscale }
+        if isIpAddress(host) { return .homeNetwork }
+        return .name
+    }
+
+    static func isLoopbackOrUnspecifiedHost(_ host: String) -> Bool {
+        let h = host.trimmingCharacters(in: .whitespacesAndNewlines)
+            .trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+            .lowercased()
+        if h == "localhost" || h.hasSuffix(".localhost") { return true }
+        if let octets = parseIpv4Octets(h) {
+            if octets[0] == 127 { return true }
+            if octets == [0, 0, 0, 0] { return true }
+            return false
+        }
+        if h == "::1" || h == "0:0:0:0:0:0:0:1" || h == "::" || h == "0:0:0:0:0:0:0:0" {
+            return true
+        }
+        return false
+    }
+
+    /// Strictly validates a user-entered Hub address and normalizes it to `https://<host>` or
+    /// `https://<host>:<port>` (omitting `:443`). Refuses non-https schemes, userinfo, paths,
+    /// queries, fragments, whitespace/control chars, wildcards, localhost, loopback, and unspecified.
+    static func validateUserAddress(_ raw: String) -> Result<String, AddressValidationError> {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .failure(.empty) }
+        if trimmed.unicodeScalars.contains(where: { CharacterSet.whitespacesAndNewlines.contains($0) || CharacterSet.controlCharacters.contains($0) }) {
+            return .failure(.whitespace)
+        }
+        let httpsPrefix = "https" + "://"
+        let lower = trimmed.lowercased()
+        if lower.contains("://") {
+            guard lower.hasPrefix(httpsPrefix) else { return .failure(.nonHttpsScheme) }
+        }
+        let candidate = lower.hasPrefix(httpsPrefix) ? trimmed : (httpsPrefix + trimmed)
+        if candidate.contains("@") { return .failure(.userinfo) }
+        if candidate.contains("?") || candidate.contains("#") { return .failure(.pathOrQuery) }
+        if candidate.contains("*") { return .failure(.wildcard) }
+
+        guard let components = URLComponents(string: candidate), components.scheme?.lowercased() == "https" else {
+            return .failure(.invalidHost)
+        }
+        if components.user != nil || components.password != nil { return .failure(.userinfo) }
+        if !components.path.isEmpty && components.path != "/" { return .failure(.pathOrQuery) }
+        if components.query != nil || components.fragment != nil { return .failure(.pathOrQuery) }
+
+        guard let rawHost = components.host?.lowercased(), !rawHost.isEmpty else {
+            return .failure(.invalidHost)
+        }
+        let unbracketed = rawHost.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        guard !unbracketed.isEmpty else { return .failure(.invalidHost) }
+        if isLoopbackOrUnspecifiedHost(unbracketed) { return .failure(.loopbackOrUnspecified) }
+
+        if !isIpAddress(unbracketed) {
+            let labels = unbracketed.split(separator: ".", omittingEmptySubsequences: false)
+            let valid = labels.allSatisfy { label in
+                !label.isEmpty && label.count <= 63 &&
+                !label.hasPrefix("-") && !label.hasSuffix("-") &&
+                label.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" }
+            }
+            if !valid { return .failure(.invalidHost) }
+        }
+
+        if let port = components.port, !(1...65535).contains(port) {
+            return .failure(.invalidPort)
+        }
+        let formattedHost = unbracketed.contains(":") ? "[\(unbracketed)]" : unbracketed
+        let portSuffix: String
+        if let port = components.port, port != 443 {
+            portSuffix = ":\(port)"
+        } else {
+            portSuffix = ""
+        }
+        return .success("\(httpsPrefix)\(formattedHost)\(portSuffix)")
     }
 }

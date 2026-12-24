@@ -4,10 +4,13 @@ struct ContentView: View {
     @EnvironmentObject var bridge: Bridge
     @Environment(\.scenePhase) private var phase
     @State private var hubOrigin: String = HubAddresses.hubOrigin
+    /// The address currently in use by the open WebView (kept separate from the user's saved order).
+    @State private var activeOrigin: String?
     /// The pairing link just scanned (it carries the one-time code); used once.
     @State private var pairLink: URL?
     /// Where the page opens, once one of the Hub's addresses has answered.
     @State private var start: URL?
+    @State private var showAddresses = false
 
     // Connection screen state
     @State private var isFinding = false
@@ -38,13 +41,16 @@ struct ContentView: View {
                     detailsText: detailsText,
                     nextRetryInSeconds: nextRetryInSeconds,
                     onRetry: { triggerRetry(resetBackoff: true) },
+                    onOpenAddresses: { showAddresses = true },
                     onResetConfirmed: {
                         // Cancel any running probe first so a late TLS callback
                         // cannot write into cleared state.
                         probeGuard.cancelActive()
                         hubOrigin = ""
+                        activeOrigin = nil
                         start = nil
                         pairLink = nil
+                        showAddresses = false
                         resetConnectionUi()
                         bridge.forget()
                     }
@@ -71,7 +77,7 @@ struct ContentView: View {
                                 hasCompletedInitialSearch = false
                             },
                             onLoadFailed: { failingUrl, state, detail in
-                                let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? hubOrigin
+                                let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? (activeOrigin ?? hubOrigin)
                                 let res = [AddressProbeResult(address: failingOrigin, state: state, detail: detail)]
                                 let reason = ConnectionModel.classify(
                                     results: res,
@@ -88,6 +94,7 @@ struct ContentView: View {
                                 let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
                                 retryAttempt += 1
                                 self.start = nil
+                                self.activeOrigin = nil
                                 triggerRetry(resetBackoff: false, delaySeconds: waitSec)
                             }
                         )
@@ -99,15 +106,13 @@ struct ContentView: View {
                     await runForegroundPingLoop(activeURL: start)
                 }
             } else {
-                PairView { link in
-                    // "#<code>&alt=host1,host2": the Hub's other addresses, for when the first doesn't resolve.
-                    let fragment = link.fragment ?? ""
-                    let alt = fragment.components(separatedBy: "&").first { $0.hasPrefix("alt=") }.map { String($0.dropFirst(4)).components(separatedBy: ",") } ?? []
-                    let origin = HubAddresses.origin(of: link)
-                    ServerStore.beginNewServer(origin: origin, alt: alt)
-                    HubTrust.beginPairing()
-                    pairLink = link
+                PairView { parsed in
+                    let origin = HubAddresses.origin(of: parsed.url)
+                    ServerStore.beginNewServer(origin: origin, alt: parsed.alt)
+                    HubTrust.beginPairing(expectedCAPrefix: parsed.caPrefix)
+                    pairLink = parsed.url
                     hubOrigin = origin
+                    activeOrigin = nil
                     start = nil
                     resetConnectionUi()
                     triggerRetry(resetBackoff: true)
@@ -119,6 +124,18 @@ struct ContentView: View {
         }
         .sheet(item: $bridge.site) { req in
             SiteSheet(request: req).environmentObject(bridge)
+        }
+        .sheet(isPresented: $showAddresses) {
+            AddressesView(
+                activeOrigin: start != nil ? activeOrigin : nil,
+                onAddressesChanged: {
+                    let first = HubAddresses.hubOrigin
+                    if !first.isEmpty { hubOrigin = first }
+                    if start == nil { triggerRetry(resetBackoff: true) }
+                },
+                onDismiss: { showAddresses = false }
+            )
+            .environmentObject(bridge)
         }
         .onAppear {
             ServerStore.migrateIfNeeded()
@@ -151,19 +168,22 @@ struct ContentView: View {
             bridge.panel = nil
             reconnectingMisses = 0
             start = nil
+            activeOrigin = nil
             resetConnectionUi()
             triggerRetry(resetBackoff: true)
         }
+        .onReceive(bridge.openAddresses) { _ in
+            showAddresses = true
+        }
         .onReceive(bridge.$origin.compactMap { $0 }) { o in
-            if o != hubOrigin {
-                hubOrigin = o
-                HubAddresses.hubOrigin = o
-            }
+            activeOrigin = o
         }
         .onReceive(bridge.forgot) { _ in
             probeGuard.cancelActive()
             pairLink = nil
             start = nil
+            activeOrigin = nil
+            showAddresses = false
             hubOrigin = ""
             resetConnectionUi()
         }
@@ -207,15 +227,16 @@ struct ContentView: View {
                 reconnectingMisses = ConnectionModel.reconnectingMissThreshold
             } else {
                 // The page may have moved to another of the Hub's addresses since it opened.
-                let ok = await HubProbe.ping(hubOrigin.isEmpty ? HubAddresses.origin(of: activeURL) : hubOrigin)
+                let target = (activeOrigin?.isEmpty == false ? activeOrigin! : HubAddresses.origin(of: activeURL))
+                let ok = await HubProbe.ping(target)
                 guard !Task.isCancelled else { return }
                 reconnectingMisses = ok ? 0 : (reconnectingMisses + 1)
             }
         }
     }
 
-    /// Probes every address the Hub is known by side by side, updating the
-    /// connection screen live. Never opens a blank web view when none answers.
+    /// Probes every address the Hub is known by (700 ms head start for the first, then
+    /// the rest in parallel), updating the connection screen live. Never opens a blank web view.
     private func runProbeCycle() async {
         guard !hubOrigin.isEmpty, start == nil else { return }
         let myGen = probeGuard.beginNext()
@@ -234,7 +255,8 @@ struct ContentView: View {
 
         guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
 
-        let candidates = [hubOrigin] + HubAddresses.all.filter { $0 != hubOrigin }
+        let saved = HubAddresses.all
+        let candidates = saved.isEmpty ? [hubOrigin] : saved
         isFinding = true
         nextRetryInSeconds = nil
         // Only the very first search hides actions for up to 4s. Later retries keep
@@ -268,7 +290,8 @@ struct ContentView: View {
             isPairing: isPairing,
             isOffline: offlineNow,
             localNetworkDenied: localDenied,
-            timeout: 4
+            timeout: 4,
+            primaryHeadStart: ConnectionModel.primaryHeadStartSeconds
         ) { updated in
             guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
             if let idx = probeResults.firstIndex(where: { $0.address == updated.address }) {
@@ -281,15 +304,12 @@ struct ContentView: View {
         if let winner = summary.winner {
             if let info = summary.winnerInfo {
                 ServerStore.setActiveNameIfBlank(info.name)
-                if !info.urls.isEmpty { HubAddresses.add(info.urls) }
+                if !info.urls.isEmpty { HubAddresses.addLearned(info.urls) }
             }
             let base = URL(string: winner) ?? URL(string: hubOrigin)!
             let resolved = pairLink.map { HubAddresses.rebase($0, onto: base) } ?? base
             pairLink = nil
-            if winner != hubOrigin {
-                hubOrigin = winner
-                HubAddresses.hubOrigin = winner
-            }
+            activeOrigin = winner
             isFinding = false
             // Do NOT reset retryAttempt here; only reset once the page finishes loading.
             start = resolved
@@ -329,7 +349,7 @@ struct ContentView: View {
 /// First run: scan the pairing QR the computer shows.
 struct PairView: View {
     @EnvironmentObject var bridge: Bridge
-    var onLink: (URL) -> Void
+    var onLink: (HubAddresses.ParsedPairLink) -> Void
     @State private var typed = ""
     @State private var error: String?
 
@@ -347,11 +367,11 @@ struct PairView: View {
                     .foregroundStyle(.secondary)
                 Button {
                     bridge.scanOnce(.qr) { result in
-                        guard let link = result?.codes.compactMap({ Self.pairURL($0.text) }).first else {
+                        guard let parsed = result?.codes.compactMap({ HubAddresses.parsePairURL($0.text) }).first else {
                             if result != nil { error = "That isn't a SpoolBook pairing code." }
                             return
                         }
-                        onLink(link)
+                        onLink(parsed)
                     }
                 } label: {
                     Label("Scan the pairing code", systemImage: "qrcode.viewfinder")
@@ -369,7 +389,7 @@ struct PairView: View {
                             .keyboardType(.URL)
                             .textFieldStyle(.roundedBorder)
                         Button("Go") {
-                            if let link = Self.pairURL(typed) { onLink(link) } else { error = "That isn't a SpoolBook pairing link." }
+                            if let parsed = HubAddresses.parsePairURL(typed) { onLink(parsed) } else { error = "That isn't a SpoolBook pairing link." }
                         }
                     }
                 }
@@ -378,11 +398,5 @@ struct PairView: View {
             .frame(maxWidth: 480)
             .frame(maxWidth: .infinity)
         }
-    }
-
-    static func pairURL(_ text: String) -> URL? {
-        guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
-              url.scheme == "https", url.host != nil, url.path == "/pair", url.fragment?.isEmpty == false else { return nil }
-        return url
     }
 }

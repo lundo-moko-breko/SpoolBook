@@ -1,5 +1,8 @@
 package app.spoolbook.phone
 
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -66,8 +69,10 @@ import org.json.JSONObject
 @Composable
 fun ContentView(bridge: Bridge) {
     var hubOrigin by remember { mutableStateOf(HubAddresses.hubOrigin) }
+    var activeOrigin by remember { mutableStateOf<String?>(null) }
     var pairLink by remember { mutableStateOf<String?>(null) }
     var startUrl by remember { mutableStateOf<String?>(null) }
+    var showAddresses by remember { mutableStateOf(false) }
 
     // Connection screen state
     var isFinding by remember { mutableStateOf(false) }
@@ -88,6 +93,7 @@ fun ContentView(bridge: Bridge) {
 
     val probeGuard = remember { ProbeUpdateGuard() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
 
     fun resetConnectionUi() {
         isFinding = false
@@ -109,6 +115,14 @@ fun ContentView(bridge: Bridge) {
         probeGeneration++
     }
 
+    // Android 17+: ask once there's a Hub to reach, then search again with the answer.
+    val askLocalNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (hubOrigin.isNotEmpty() && startUrl == null) triggerRetry(resetBackoff = true)
+    }
+    LaunchedEffect(hubOrigin) {
+        if (hubOrigin.isNotEmpty() && LocalNetwork.isDenied(context)) askLocalNetwork.launch(LocalNetwork.PERMISSION)
+    }
+
     // Sync bridge callbacks and network/foreground watchers.
     DisposableEffect(bridge, lifecycleOwner) {
         bridge.watchNetwork()
@@ -116,14 +130,20 @@ fun ContentView(bridge: Bridge) {
             probeGuard.cancelActive()
             pairLink = null
             startUrl = null
+            activeOrigin = null
+            showAddresses = false
             hubOrigin = ""
             resetConnectionUi()
         }
         bridge.onReconnect = {
             reconnectingMisses = 0
             startUrl = null
+            activeOrigin = null
             resetConnectionUi()
             triggerRetry(resetBackoff = true)
+        }
+        bridge.onOpenAddresses = {
+            showAddresses = true
         }
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -161,12 +181,11 @@ fun ContentView(bridge: Bridge) {
         }
     }
 
-    // Persist origin whenever the WebView lands on a new Hub address.
+    // Track the live in-use origin without reordering the user's saved address list.
     LaunchedEffect(bridge.origin) {
         val o = bridge.origin
-        if (!o.isNullOrEmpty() && o != hubOrigin) {
-            hubOrigin = o
-            HubAddresses.hubOrigin = o
+        if (!o.isNullOrEmpty()) {
+            activeOrigin = o
         }
     }
 
@@ -188,7 +207,8 @@ fun ContentView(bridge: Bridge) {
                 reconnectingMisses = ConnectionModel.RECONNECTING_MISS_THRESHOLD
             } else {
                 // The page may have moved to another of the Hub's addresses since it opened.
-                val ok = HubProbe.ping(hubOrigin.ifEmpty { HubAddresses.origin(activeUrl) })
+                val target = activeOrigin?.takeIf { it.isNotBlank() } ?: HubAddresses.origin(activeUrl)
+                val ok = HubProbe.ping(target)
                 if (!isActive) break
                 reconnectingMisses = if (ok) 0 else (reconnectingMisses + 1)
             }
@@ -214,7 +234,7 @@ fun ContentView(bridge: Bridge) {
 
         if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
 
-        val candidates = (listOf(hubOrigin) + HubAddresses.all).distinct()
+        val candidates = HubAddresses.all.ifEmpty { listOfNotNull(hubOrigin.ifBlank { null }) }
         isFinding = true
         nextRetryInSeconds = null
         // Only the very first search hides actions for up to 4s. Later retries keep
@@ -244,6 +264,7 @@ fun ContentView(bridge: Bridge) {
             isPairing = isPairing,
             isOffline = offlineNow,
             timeoutSeconds = 4,
+            primaryHeadStartMs = ConnectionModel.PRIMARY_HEAD_START_MS,
             onUpdate = { updated ->
                 if (!probeGuard.shouldAccept(myGen, !isActive)) return@probeAll
                 probeResults = probeResults.map { if (it.address == updated.address) updated else it }
@@ -257,14 +278,11 @@ fun ContentView(bridge: Bridge) {
         if (winner != null) {
             summary.winnerInfo?.let { info ->
                 ServerStore.setActiveNameIfBlank(info.name)
-                if (info.urls.isNotEmpty()) HubAddresses.add(info.urls)
+                if (info.urls.isNotEmpty()) HubAddresses.addLearned(info.urls)
             }
             val resolved = pairLink?.let { HubAddresses.rebase(it, winner) } ?: winner
             pairLink = null
-            if (winner != hubOrigin) {
-                hubOrigin = winner
-                HubAddresses.hubOrigin = winner
-            }
+            activeOrigin = winner
             isFinding = false
             // Do NOT reset retryAttempt here; only reset once the page finishes loading.
             startUrl = resolved
@@ -272,7 +290,7 @@ fun ContentView(bridge: Bridge) {
             val reason = ConnectionModel.classify(
                 results = summary.results,
                 isOffline = offlineNow,
-                localNetworkDenied = false,
+                localNetworkDenied = LocalNetwork.isDenied(context),
             )
             probeResults = summary.results
             failureReason = reason
@@ -315,13 +333,16 @@ fun ContentView(bridge: Bridge) {
                         detailsText = detailsText,
                         nextRetryInSeconds = nextRetryInSeconds,
                         onRetry = { triggerRetry(resetBackoff = true) },
+                        onOpenAddresses = { showAddresses = true },
                         onResetConfirmed = {
                             // Cancel any running probe first so a late TLS callback
                             // cannot write into cleared state.
                             probeGuard.cancelActive()
                             hubOrigin = ""
+                            activeOrigin = null
                             startUrl = null
                             pairLink = null
+                            showAddresses = false
                             resetConnectionUi()
                             bridge.forget()
                         },
@@ -355,12 +376,12 @@ fun ContentView(bridge: Bridge) {
                                 hasCompletedInitialSearch = false
                             },
                             onLoadFailed = { failingUrl, state, detail ->
-                                val origin = HubAddresses.origin(failingUrl).ifEmpty { hubOrigin }
+                                val origin = HubAddresses.origin(failingUrl).ifEmpty { activeOrigin ?: hubOrigin }
                                 val res = listOf(AddressProbeResult(origin, state, detail))
                                 val reason = ConnectionModel.classify(
                                     results = res,
                                     isOffline = bridge.checkOfflineNow(),
-                                    localNetworkDenied = false,
+                                    localNetworkDenied = LocalNetwork.isDenied(context),
                                 )
                                 probeResults = res
                                 failureReason = reason
@@ -372,6 +393,7 @@ fun ContentView(bridge: Bridge) {
                                 val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
                                 retryAttempt++
                                 startUrl = null
+                                activeOrigin = null
                                 triggerRetry(resetBackoff = false, delaySeconds = waitSec)
                             },
                             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -381,18 +403,32 @@ fun ContentView(bridge: Bridge) {
                 else -> {
                     PairView(
                         bridge = bridge,
-                        onLink = { link, alt ->
-                            val origin = HubAddresses.origin(link)
-                            ServerStore.beginNewServer(origin, alt)
-                            HubTrust.beginPairing()
-                            pairLink = link
+                        onLink = { parsed ->
+                            val origin = HubAddresses.origin(parsed.url)
+                            ServerStore.beginNewServer(origin, parsed.alt)
+                            HubTrust.beginPairing(parsed.caPrefix)
+                            pairLink = parsed.url
                             hubOrigin = origin
+                            activeOrigin = null
                             startUrl = null
                             resetConnectionUi()
                             triggerRetry(resetBackoff = true)
                         },
                     )
                 }
+            }
+
+            if (showAddresses && hubOrigin.isNotEmpty()) {
+                AddressesView(
+                    bridge = bridge,
+                    activeOrigin = if (startUrl != null) activeOrigin else null,
+                    onAddressesChanged = {
+                        val first = HubAddresses.hubOrigin
+                        if (first.isNotEmpty()) hubOrigin = first
+                        if (startUrl == null) triggerRetry(resetBackoff = true)
+                    },
+                    onDismiss = { showAddresses = false },
+                )
             }
 
             // Full-screen one-shot scanner overlay (QR pairing or single label).
@@ -427,7 +463,7 @@ fun ContentView(bridge: Bridge) {
 @Composable
 private fun PairView(
     bridge: Bridge,
-    onLink: (link: String, alt: List<String>) -> Unit,
+    onLink: (HubAddresses.ParsedPairLink) -> Unit,
 ) {
     var typed by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -471,7 +507,7 @@ private fun PairView(
                             HubAddresses.parsePairUrl(text)
                         }
                         if (parsed != null) {
-                            onLink(parsed.first, parsed.second)
+                            onLink(parsed)
                         } else if (result != null) {
                             error = "That isn't a SpoolBook pairing code."
                         }
@@ -517,7 +553,7 @@ private fun PairView(
                         onClick = {
                             val parsed = HubAddresses.parsePairUrl(typed)
                             if (parsed != null) {
-                                onLink(parsed.first, parsed.second)
+                                onLink(parsed)
                             } else {
                                 error = "That isn't a SpoolBook pairing link."
                             }

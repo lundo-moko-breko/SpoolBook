@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import HerePicker from "../components/HerePicker";
 import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
 import { api, bridgePrinter, inHub, onComputer, wallLink } from "../api";
+import { native } from "../native";
 import { DOCK_QUERY } from "../dock";
 import { canShowDonateUi, DONATE_URL } from "../donate";
 import { NetworkSettingsCard } from "../components/NetworkFinds";
@@ -139,8 +140,20 @@ function GeneralTab() {
   const [look, setLook] = useAppearance();
   const nav = useNavPrefs();
   const theme = THEMES.find((t) => t.id === look.theme);
+  const canOpenAddresses = inHub && !!native()?.openAddresses;
   return (
     <>
+        {canOpenAddresses && (
+          <>
+            <h2>Hub addresses</h2>
+            <div className="small muted" style={{ marginBottom: 8 }}>
+              Manage the addresses this phone uses to reach your Hub, check which ones answer now, and pick which one to try first.
+            </div>
+            <button type="button" className="btn" onClick={() => native()?.openAddresses?.().catch(() => {})}>
+              Addresses…
+            </button>
+          </>
+        )}
         <h2>Theme</h2>
         <div className="theme-grid">
           {THEMES.map((t) => (

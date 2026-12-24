@@ -8,7 +8,10 @@ import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.selects.onTimeout
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -505,13 +508,90 @@ object HubAddresses {
             }
         }
 
+    internal const val MAX_ADDRESSES = 12
+
+    /** Learned addresses stop here, so there's always room to type a few. */
+    internal const val MAX_LEARNED = 9
+
+    data class ParsedPairLink(
+        val url: String,
+        val alt: List<String>,
+        val caPrefix: String?,
+    )
+
     val all: List<String>
         get() = ServerStore.activeServer()?.addresses ?: emptyList()
+
+    val removed: List<String>
+        get() = ServerStore.activeServer()?.removedAddresses ?: emptyList()
 
     fun add(items: List<String>, first: Boolean = false) {
         val current = ServerStore.activeServer() ?: return
         val merged = mergeAddresses(existing = current.addresses, items = items, first = first)
         ServerStore.updateActive { it.copy(addresses = merged) }
+    }
+
+    /**
+     * Appends addresses learned from `/api/hub` to the end of the active server's list.
+     * Never changes the user's manual order and never brings back removed addresses.
+     */
+    fun addLearned(items: List<String>) {
+        val current = ServerStore.activeServer() ?: return
+        val merged = mergeLearnedAddresses(
+            existing = current.addresses,
+            removed = current.removedAddresses,
+            learned = items,
+        )
+        if (merged != current.addresses) {
+            ServerStore.updateActive { it.copy(addresses = merged) }
+        }
+    }
+
+    /**
+     * Validates and adds a user-typed address to the end of the active server's list.
+     * Un-removes the address if the user had previously removed it.
+     */
+    fun addManual(raw: String): Result<String> {
+        val validated = ConnectionModel.validateUserAddress(raw)
+        val normalized = validated.getOrElse { return Result.failure(it) }
+        val current = ServerStore.activeServer()
+            ?: return Result.failure(IllegalStateException("Pair with a Hub first."))
+        if (current.addresses.size >= MAX_ADDRESSES && normalized !in current.addresses) {
+            return Result.failure(IllegalStateException("The list is full. Remove an address first."))
+        }
+        val (nextAddresses, nextRemoved) = addManualAddress(
+            existing = current.addresses,
+            removed = current.removedAddresses,
+            origin = normalized,
+        )
+        ServerStore.updateActive { it.copy(addresses = nextAddresses, removedAddresses = nextRemoved) }
+        return Result.success(normalized)
+    }
+
+    /** Removes an address from the active server and remembers it so `/api/hub` won't re-add it. */
+    fun remove(origin: String) {
+        val current = ServerStore.activeServer() ?: return
+        val (nextAddresses, nextRemoved) = removeAddress(
+            existing = current.addresses,
+            removed = current.removedAddresses,
+            origin = origin,
+        )
+        ServerStore.updateActive { it.copy(addresses = nextAddresses, removedAddresses = nextRemoved) }
+    }
+
+    /** Saves the user's exact preferred address order for the active server. */
+    fun reorder(newOrder: List<String>) {
+        val normalized = newOrder.mapNotNull { normalizeOrigin(it) }.distinct()
+        if (normalized.isEmpty()) return
+        ServerStore.updateActive { it.copy(addresses = normalized) }
+    }
+
+    fun move(fromIndex: Int, toIndex: Int) {
+        val current = ServerStore.activeServer() ?: return
+        val next = reorderAddresses(current.addresses, fromIndex, toIndex)
+        if (next != current.addresses) {
+            ServerStore.updateActive { it.copy(addresses = next) }
+        }
     }
 
     fun clear() {
@@ -542,7 +622,68 @@ object HubAddresses {
         val normalized = items.mapNotNull { normalizeOrigin(it) }
         val combined = if (first) normalized + existing else existing + normalized
         val seen = LinkedHashSet<String>()
-        return combined.filter { seen.add(it) }.take(8)
+        return combined.filter { seen.add(it) }.take(MAX_ADDRESSES)
+    }
+
+    /** Appends learned addresses to the end, skipping any in [removed] and never reordering [existing]. */
+    internal fun mergeLearnedAddresses(
+        existing: List<String>,
+        removed: List<String>,
+        learned: List<String>,
+    ): List<String> {
+        val removedSet = removed.mapNotNull { normalizeOrigin(it) }.toSet()
+        val seen = LinkedHashSet<String>()
+        val out = mutableListOf<String>()
+        for (addr in existing) {
+            val norm = normalizeOrigin(addr) ?: continue
+            if (seen.add(norm)) out.add(norm)
+        }
+        for (addr in learned) {
+            val norm = normalizeOrigin(addr) ?: continue
+            if (norm in removedSet || out.size >= MAX_LEARNED) continue
+            if (seen.add(norm)) out.add(norm)
+        }
+        return out
+    }
+
+    /** Appends a manually added address and clears it from [removed]. */
+    internal fun addManualAddress(
+        existing: List<String>,
+        removed: List<String>,
+        origin: String,
+    ): Pair<List<String>, List<String>> {
+        val norm = normalizeOrigin(origin) ?: return existing to removed
+        val nextRemoved = removed.filter { normalizeOrigin(it) != norm }
+        val nextAddresses = if (existing.any { normalizeOrigin(it) == norm }) {
+            existing
+        } else {
+            (existing + norm).take(MAX_ADDRESSES)
+        }
+        return nextAddresses to nextRemoved
+    }
+
+    /** Removes an address and adds it to [removed]. Refuses to remove the last remaining address. */
+    internal fun removeAddress(
+        existing: List<String>,
+        removed: List<String>,
+        origin: String,
+    ): Pair<List<String>, List<String>> {
+        if (existing.size <= 1) return existing to removed
+        val norm = normalizeOrigin(origin) ?: return existing to removed
+        val nextAddresses = existing.filter { normalizeOrigin(it) != norm }
+        if (nextAddresses.size == existing.size) return existing to removed
+        val nextRemoved = if (removed.any { normalizeOrigin(it) == norm }) removed else removed + norm
+        return nextAddresses to nextRemoved
+    }
+
+    internal fun reorderAddresses(existing: List<String>, fromIndex: Int, toIndex: Int): List<String> {
+        if (fromIndex !in existing.indices || toIndex !in existing.indices || fromIndex == toIndex) {
+            return existing
+        }
+        val list = existing.toMutableList()
+        val item = list.removeAt(fromIndex)
+        list.add(toIndex, item)
+        return list
     }
 
     internal fun normalizeOrigin(item: String): String? {
@@ -560,10 +701,14 @@ object HubAddresses {
         if (trimmed.isEmpty() || !trimmed.startsWith(scheme, ignoreCase = true)) return null
         val uri = runCatching { URI(trimmed) }.getOrNull() ?: return null
         if (!uri.scheme.equals("https", ignoreCase = true)) return null
-        val host = uri.host?.lowercase() ?: return null
-        if (host.isEmpty() || host == "localhost") return null
+        if (!uri.rawUserInfo.isNullOrEmpty()) return null
+        val rawHost = uri.host?.lowercase() ?: return null
+        val bareHost = rawHost.removePrefix("[").removeSuffix("]")
+        if (bareHost.isEmpty() || bareHost.contains("*")) return null
+        if (ConnectionModel.isLoopbackOrUnspecifiedHost(bareHost)) return null
+        val formattedHost = if (bareHost.contains(":")) "[$bareHost]" else bareHost
         val port = if (uri.port > 0 && uri.port != 443) ":${uri.port}" else ""
-        return "$scheme$host$port"
+        return "$scheme$formattedHost$port"
     }
 
     internal fun origin(ofUrl: String): String =
@@ -598,20 +743,37 @@ object HubAddresses {
         }.getOrDefault(url)
     }
 
-    /** Validates a SpoolBook pairing link (`https://<host>/pair#<code...>`) and extracts `alt=` hosts. */
-    internal fun parsePairUrl(text: String): Pair<String, List<String>>? {
+    /**
+     * Validates a SpoolBook pairing link (`https://<host>/pair#<code...>`) and extracts
+     * `alt=` hosts and optional `ca=` SHA-256 prefix.
+     */
+    internal fun parsePairUrl(text: String): ParsedPairLink? {
         val trimmed = text.trim()
         val uri = runCatching { URI(trimmed) }.getOrNull() ?: return null
         if (uri.scheme != "https" || uri.host.isNullOrEmpty() || uri.path != "/pair") return null
+        if (!uri.rawUserInfo.isNullOrEmpty()) return null
+        if (ConnectionModel.isLoopbackOrUnspecifiedHost(uri.host)) return null
         val fragment = uri.rawFragment ?: return null
         if (fragment.isEmpty()) return null
-        val alt = fragment.split("&")
+        val parts = fragment.split("&")
+        if (parts.firstOrNull().isNullOrBlank()) return null
+        val alt = parts
             .firstOrNull { it.startsWith("alt=") }
             ?.removePrefix("alt=")
             ?.split(",")
             ?.filter { it.isNotBlank() }
             ?: emptyList()
-        return trimmed to alt
+        val rawCa = parts.firstOrNull { it.startsWith("ca=") }?.removePrefix("ca=")
+        val caPrefix = if (rawCa != null) {
+            val lower = rawCa.trim().lowercase()
+            if (lower.length !in 16..64 || !lower.all { it in '0'..'9' || it in 'a'..'f' }) {
+                return null
+            }
+            lower
+        } else {
+            null
+        }
+        return ParsedPairLink(url = trimmed, alt = alt, caPrefix = caPrefix)
     }
 }
 
@@ -625,11 +787,13 @@ object HubProbe {
     private const val TAG = "SpoolBook.Net"
 
     /**
-     * Probes every address in parallel, emitting live per-address results via [onUpdate].
-     * Cancels in-flight OkHttp calls immediately as soon as one address answers.
+     * Probes saved addresses with a [primaryHeadStartMs] head start for the first (primary)
+     * address so it wins when it works, then probes the remaining addresses in parallel.
+     * Cancels in-flight calls immediately as soon as one address answers.
      *
-     * Security: sends the Bearer token ONLY when a pinned CA exists and [requirePinnedCA]
-     * is enforced by the TLS trust manager (even if the system trusts the cert).
+     * Security: whenever a CA is pinned, [requirePinnedCA] is ALWAYS enforced (even if the
+     * Android system trusts the presented certificate). Sends the Bearer token ONLY when a
+     * pinned CA exists and is enforced.
      */
     suspend fun probeAll(
         bases: List<String>,
@@ -637,11 +801,42 @@ object HubProbe {
         isPairing: Boolean = false,
         isOffline: Boolean = false,
         timeoutSeconds: Long = 4,
+        primaryHeadStartMs: Long = ConnectionModel.PRIMARY_HEAD_START_MS,
         callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
         onUpdate: (AddressProbeResult) -> Unit = {},
     ): ProbeSummary = withContext(Dispatchers.IO) {
+        val hasPin = HubTrust.hasPinnedCA()
+        val requirePinned = !isPairing && hasPin
+        val sendToken = requirePinned && !token.isNullOrBlank()
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+        probeAllWithRunner(
+            bases = bases,
+            isOffline = isOffline,
+            primaryHeadStartMs = primaryHeadStartMs,
+            callbackDispatcher = callbackDispatcher,
+            onUpdate = onUpdate,
+        ) { base ->
+            probeOne(
+                client = client,
+                base = base,
+                token = if (sendToken) token else null,
+                isPairing = isPairing,
+                verifiedPinnedCA = requirePinned,
+            )
+        }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    internal suspend fun probeAllWithRunner(
+        bases: List<String>,
+        isOffline: Boolean = false,
+        primaryHeadStartMs: Long = ConnectionModel.PRIMARY_HEAD_START_MS,
+        callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
+        onUpdate: (AddressProbeResult) -> Unit = {},
+        probe: suspend (String) -> AddressProbeResult,
+    ): ProbeSummary {
         if (bases.isEmpty()) {
-            return@withContext ProbeSummary(winner = null, winnerInfo = null, results = emptyList())
+            return ProbeSummary(winner = null, winnerInfo = null, results = emptyList())
         }
         val byAddress = LinkedHashMap<String, AddressProbeResult>()
         for (base in bases) {
@@ -658,27 +853,39 @@ object HubProbe {
                 byAddress[r.address] = r
                 withContext(callbackDispatcher) { onUpdate(r) }
             }
-            return@withContext ProbeSummary(winner = null, winnerInfo = null, results = offlineResults)
+            return ProbeSummary(winner = null, winnerInfo = null, results = offlineResults)
         }
 
-        val sendToken = !isPairing && !token.isNullOrBlank() && HubTrust.hasPinnedCA()
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = sendToken)
         var winner: String? = null
         var winnerInfo: AddressProbeState.Answered? = null
 
         coroutineScope {
-            val jobs = bases.map { base ->
-                async {
-                    probeOne(
-                        client = client,
-                        base = base,
-                        token = if (sendToken) token else null,
-                        isPairing = isPairing,
-                        verifiedPinnedCA = sendToken,
-                    )
+            val remaining = mutableListOf<kotlinx.coroutines.Deferred<AddressProbeResult>>()
+            val primaryJob = async { probe(bases[0]) }
+            remaining.add(primaryJob)
+
+            if (bases.size > 1 && primaryHeadStartMs > 0L) {
+                val primaryEarly: AddressProbeResult? = select {
+                    primaryJob.onAwait { it }
+                    onTimeout(primaryHeadStartMs) { null }
+                }
+                if (primaryEarly != null) {
+                    remaining.remove(primaryJob)
+                    byAddress[primaryEarly.address] = primaryEarly
+                    withContext(callbackDispatcher) { onUpdate(primaryEarly) }
+                    if (primaryEarly.state is AddressProbeState.Answered) {
+                        winner = primaryEarly.address
+                        winnerInfo = primaryEarly.state
+                    }
                 }
             }
-            val remaining = jobs.toMutableList()
+
+            if (winner == null && bases.size > 1) {
+                for (base in bases.drop(1)) {
+                    remaining.add(async { probe(base) })
+                }
+            }
+
             while (remaining.isNotEmpty() && winner == null) {
                 val (doneJob, res) = select<Pair<kotlinx.coroutines.Deferred<AddressProbeResult>, AddressProbeResult>> {
                     for (job in remaining) {
@@ -696,17 +903,87 @@ object HubProbe {
             }
         }
 
-        ProbeSummary(
+        return ProbeSummary(
             winner = winner,
             winnerInfo = winnerInfo,
             results = bases.mapNotNull { byAddress[it] },
         )
     }
 
+    /**
+     * Probes every address in parallel without cancelling on the first answer, so the
+     * Addresses screen can show live status ("Answers now" or the failure reason) for all rows.
+     */
+    suspend fun probeStatuses(
+        bases: List<String>,
+        token: String? = null,
+        isOffline: Boolean = false,
+        timeoutSeconds: Long = 4,
+        callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
+        onUpdate: (AddressProbeResult) -> Unit = {},
+    ): List<AddressProbeResult> = withContext(Dispatchers.IO) {
+        if (bases.isEmpty()) return@withContext emptyList()
+        if (isOffline) {
+            val offline = bases.map { AddressProbeResult(it, AddressProbeState.Offline, "No active network") }
+            for (r in offline) withContext(callbackDispatcher) { onUpdate(r) }
+            return@withContext offline
+        }
+        val requirePinned = HubTrust.hasPinnedCA()
+        val sendToken = requirePinned && !token.isNullOrBlank()
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+        coroutineScope {
+            bases.map { base ->
+                async {
+                    val res = probeOne(
+                        client = client,
+                        base = base,
+                        token = if (sendToken) token else null,
+                        isPairing = false,
+                        verifiedPinnedCA = requirePinned,
+                    )
+                    withContext(callbackDispatcher) { onUpdate(res) }
+                    res
+                }
+            }.awaitAll()
+        }
+    }
+
+    /** With the pinned CA required: true when the Hub itself replied, whatever its reply was. */
+    internal fun reachedPinnedHub(state: AddressProbeState): Boolean =
+        state is AddressProbeState.Answered || state is AddressProbeState.Removed || state is AddressProbeState.HttpError
+
+    /**
+     * Probes a single user-entered address requiring the pinned CA. Used before saving a new
+     * address in the Addresses screen.
+     */
+    suspend fun probeSingle(
+        base: String,
+        token: String? = null,
+        timeoutSeconds: Long = 4,
+    ): AddressProbeResult = withContext(Dispatchers.IO) {
+        if (!HubTrust.hasPinnedCA()) {
+            return@withContext AddressProbeResult(
+                address = base,
+                state = AddressProbeState.CertMismatch("Pair with a Hub first."),
+                detail = "No pinned Hub CA",
+            )
+        }
+        val sendToken = !token.isNullOrBlank()
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = true)
+        probeOne(
+            client = client,
+            base = base,
+            token = if (sendToken) token else null,
+            isPairing = false,
+            verifiedPinnedCA = true,
+        )
+    }
+
     /** Quiet single-address check used while a page is open in the foreground. */
     suspend fun ping(base: String, timeoutSeconds: Long = 4): Boolean = withContext(Dispatchers.IO) {
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = false)
-        val res = probeOne(client, base, token = null, isPairing = false, verifiedPinnedCA = false)
+        val requirePinned = HubTrust.hasPinnedCA()
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+        val res = probeOne(client, base, token = null, isPairing = false, verifiedPinnedCA = requirePinned)
         res.state is AddressProbeState.Answered
     }
 

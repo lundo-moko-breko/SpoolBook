@@ -19,6 +19,7 @@ export default function HubSettings() {
   const [pairing, setPairing] = useState<{ url: string; until: number; count: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [otherDraft, setOtherDraft] = useState("");
 
   useEffect(() => {
     if (isPreview || inHub) return;
@@ -176,6 +177,62 @@ export default function HubSettings() {
         Want to reach SpoolBook away from home over Tailscale?{" "}
         <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.awayFromHomeTailscale.slug)}>How to set this up</button>
       </div>
+      <h3 style={{ marginTop: 16 }}>Other addresses</h3>
+      <div className="small muted" style={{ marginBottom: 8 }}>
+        Extra names or IP addresses this Hub also answers on, like a Tailscale name or IP. Kept on this computer only; the Hub restarts with them on its certificate.
+      </div>
+      {(hub?.other_addresses ?? []).length === 0 ? (
+        <div className="small muted" style={{ marginBottom: 8 }}>None yet.</div>
+      ) : (
+        (hub?.other_addresses ?? []).map((addr) => (
+          <div key={addr} className="hub-device">
+            <code>{addr}</code>
+            <button
+              type="button"
+              className="linkish small"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const next = (hub?.other_addresses ?? []).filter((x) => x !== addr);
+                  const s = await api.hubSetOtherAddresses(next);
+                  await ws.reload();
+                  return s;
+                })
+              }
+            >
+              Remove
+            </button>
+          </div>
+        ))
+      )}
+      <form
+        style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const trimmed = otherDraft.trim();
+          if (!trimmed || busy) return;
+          run(async () => {
+            const cur = hub?.other_addresses ?? [];
+            const s = await api.hubSetOtherAddresses([...cur, trimmed]);
+            setOtherDraft("");
+            await ws.reload();
+            return s;
+          });
+        }}
+      >
+        <input
+          type="text"
+          value={otherDraft}
+          disabled={busy || !hub}
+          onChange={(e) => setOtherDraft(e.target.value)}
+          placeholder="my-mac.tailnet.ts.net or 100.64.0.10"
+          style={{ flex: 1, minWidth: 220 }}
+          aria-label="Other Hub address"
+        />
+        <button type="submit" className="btn" disabled={busy || !hub || !otherDraft.trim()}>
+          Add
+        </button>
+      </form>
     </div>
   );
 }

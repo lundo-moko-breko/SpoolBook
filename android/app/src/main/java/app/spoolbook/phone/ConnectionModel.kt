@@ -40,6 +40,18 @@ sealed class AddressProbeState {
         is HttpError -> "Error $code"
         is Other -> "Couldn't connect"
     }
+
+    fun addressesStatusLabel(): String = when (this) {
+        is Trying -> "Checking…"
+        is Answered -> "Answers now"
+        else -> shortLabel()
+    }
+}
+
+enum class AddressKind(val label: String) {
+    NAME("Name"),
+    HOME_NETWORK("Home network"),
+    TAILSCALE("Tailscale"),
 }
 
 data class AddressProbeResult(
@@ -89,6 +101,7 @@ object ConnectionModel {
     const val ACTIONS_REVEAL_DELAY_MS = 4_000L
     const val FOREGROUND_PING_INTERVAL_MS = 15_000L
     const val RECONNECTING_MISS_THRESHOLD = 2
+    const val PRIMARY_HEAD_START_MS = 700L
 
     private val BACKOFF_SECONDS = intArrayOf(2, 5, 15, 30)
     private const val CERT_MISMATCH_RETRY_SECONDS = 30
@@ -163,7 +176,7 @@ object ConnectionModel {
         )
         ConnectionReason.LOCAL_NETWORK_DENIED -> ConnectionCopy(
             title = "Local Network is off",
-            message = "SpoolBook isn't allowed on your local network. Turn on Local Network for SpoolBook in Settings, then try again.",
+            message = "SpoolBook isn't allowed on your local network. In Settings, open Permissions and allow Nearby devices for SpoolBook, then try again.",
             allowAutoRetry = true,
         )
         ConnectionReason.DNS_NOT_FOUND_WITH_IP -> ConnectionCopy(
@@ -224,16 +237,161 @@ object ConnectionModel {
     fun isIpAddress(host: String): Boolean {
         val h = host.trim().removePrefix("[").removeSuffix("]")
         if (h.isEmpty()) return false
-        val parts = h.split(".")
-        if (parts.size == 4 && parts.all { p ->
-                p.isNotEmpty() && p.all { it.isDigit() } && (p.toIntOrNull() in 0..255)
-            }
-        ) {
-            return true
-        }
+        if (parseIpv4Octets(h) != null) return true
         if (h.contains(":") && h.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }) {
             return true
         }
         return false
+    }
+
+    internal fun parseIpv4Octets(host: String): IntArray? {
+        val parts = host.split(".")
+        if (parts.size != 4) return null
+        val out = IntArray(4)
+        for (i in 0 until 4) {
+            val p = parts[i]
+            if (p.isEmpty() || !p.all { it.isDigit() }) return null
+            val v = p.toIntOrNull() ?: return null
+            if (v !in 0..255) return null
+            out[i] = v
+        }
+        return out
+    }
+
+    fun isTailscaleHost(host: String): Boolean {
+        val h = host.trim().lowercase().removePrefix("[").removeSuffix("]").trimEnd('.')
+        if (h.isEmpty()) return false
+        if (h.endsWith(".ts.net")) return true
+        val octets = parseIpv4Octets(h)
+        if (octets != null) {
+            // 100.64.0.0/10 (Tailscale CGNAT range: 100.64.0.0 – 100.127.255.255)
+            return octets[0] == 100 && octets[1] in 64..127
+        }
+        // Tailscale IPv6 ULA prefix fd7a:115c:a1e0::/48
+        if (h.startsWith("fd7a:115c:a1e0:")) return true
+        return false
+    }
+
+    fun classifyAddressKind(origin: String): AddressKind {
+        val host = extractHost(origin)
+        if (host.isEmpty()) return AddressKind.NAME
+        if (isTailscaleHost(host)) return AddressKind.TAILSCALE
+        if (isIpAddress(host)) return AddressKind.HOME_NETWORK
+        return AddressKind.NAME
+    }
+
+    fun isLoopbackOrUnspecifiedHost(host: String): Boolean {
+        val h = host.trim().lowercase().removePrefix("[").removeSuffix("]").trimEnd('.')
+        if (h == "localhost" || h.endsWith(".localhost")) return true
+        val octets = parseIpv4Octets(h)
+        if (octets != null) {
+            return octets[0] == 127 || (octets[0] == 0 && octets[1] == 0 && octets[2] == 0 && octets[3] == 0)
+        }
+        if (h == "::1" || h == "::" || h == "0:0:0:0:0:0:0:1" || h == "0:0:0:0:0:0:0:0") return true
+        return false
+    }
+
+    /**
+     * Validates a Hub address typed by the user.
+     * Refuses http:// (or any non-https scheme), userinfo (@), paths, queries, fragments,
+     * wildcards (*), whitespace, localhost, loopback, and unspecified addresses.
+     * Returns a normalized `https://host[:port]` origin (omitting default :443).
+     */
+    fun validateUserAddress(raw: String): Result<String> {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Enter a Hub address."))
+        }
+        if (trimmed.any { it.isWhitespace() || it.isISOControl() }) {
+            return Result.failure(IllegalArgumentException("Addresses can't contain spaces."))
+        }
+        if (trimmed.contains("*")) {
+            return Result.failure(IllegalArgumentException("Wildcards aren't allowed."))
+        }
+        if (trimmed.contains("@")) {
+            return Result.failure(IllegalArgumentException("Usernames aren't allowed in addresses."))
+        }
+        if (trimmed.contains("?") || trimmed.contains("#")) {
+            return Result.failure(IllegalArgumentException("Enter only a host name or IP address, without a query or fragment."))
+        }
+
+        val httpsPrefix = "https" + "://"
+        val httpPrefix = "http" + "://"
+        val withScheme = when {
+            trimmed.startsWith(httpsPrefix, ignoreCase = true) -> {
+                httpsPrefix + trimmed.substring(httpsPrefix.length)
+            }
+            trimmed.startsWith(httpPrefix, ignoreCase = true) -> {
+                return Result.failure(IllegalArgumentException("Only HTTPS addresses are allowed."))
+            }
+            trimmed.contains("://") -> {
+                return Result.failure(IllegalArgumentException("Only HTTPS addresses are allowed."))
+            }
+            else -> {
+                val colonIdx = trimmed.indexOf(':')
+                if (colonIdx > 0 && !trimmed.startsWith("[")) {
+                    val afterColon = trimmed.substring(colonIdx + 1)
+                    val looksLikePort = afterColon.isNotEmpty() && afterColon.all { it.isDigit() }
+                    val looksLikeIpv6 = trimmed.count { it == ':' } >= 2
+                    if (!looksLikePort && !looksLikeIpv6) {
+                        return Result.failure(IllegalArgumentException("Only HTTPS addresses are allowed."))
+                    }
+                    if (looksLikeIpv6) "$httpsPrefix[$trimmed]" else "$httpsPrefix$trimmed"
+                } else {
+                    "$httpsPrefix$trimmed"
+                }
+            }
+        }
+
+        val afterScheme = withScheme.substring(httpsPrefix.length)
+        val normalizedInput = if (afterScheme.endsWith("/") && afterScheme.count { it == '/' } == 1) {
+            withScheme.dropLast(1)
+        } else {
+            withScheme
+        }
+        if (normalizedInput.substring(httpsPrefix.length).contains("/")) {
+            return Result.failure(IllegalArgumentException("Enter only a host name or IP address, without a path."))
+        }
+
+        val uri = runCatching { URI(normalizedInput) }.getOrNull()
+            ?: return Result.failure(IllegalArgumentException("That doesn't look like a valid address."))
+        if (!uri.scheme.equals("https", ignoreCase = true)) {
+            return Result.failure(IllegalArgumentException("Only HTTPS addresses are allowed."))
+        }
+        if (!uri.rawUserInfo.isNullOrEmpty()) {
+            return Result.failure(IllegalArgumentException("Usernames aren't allowed in addresses."))
+        }
+        if ((!uri.rawPath.isNullOrEmpty() && uri.rawPath != "/") || uri.rawQuery != null || uri.rawFragment != null) {
+            return Result.failure(IllegalArgumentException("Enter only a host name or IP address, without a path."))
+        }
+        val rawHost = uri.host?.lowercase()
+            ?: return Result.failure(IllegalArgumentException("That doesn't look like a valid address."))
+        val bareHost = rawHost.removePrefix("[").removeSuffix("]")
+        if (bareHost.isEmpty() || bareHost.contains("*")) {
+            return Result.failure(IllegalArgumentException("That doesn't look like a valid address."))
+        }
+        if (isLoopbackOrUnspecifiedHost(bareHost)) {
+            return Result.failure(IllegalArgumentException("localhost and loopback addresses can't be used from a phone."))
+        }
+        if (!isIpAddress(bareHost)) {
+            val labels = bareHost.trimEnd('.').split(".")
+            val validLabels = labels.isNotEmpty() && labels.all { label ->
+                label.isNotEmpty() &&
+                    label.length <= 63 &&
+                    !label.startsWith("-") &&
+                    !label.endsWith("-") &&
+                    label.all { it in 'a'..'z' || it in '0'..'9' || it == '-' }
+            }
+            if (!validLabels) {
+                return Result.failure(IllegalArgumentException("That doesn't look like a valid host name or IP address."))
+            }
+        }
+        if (uri.port != -1 && uri.port !in 1..65535) {
+            return Result.failure(IllegalArgumentException("Port number must be between 1 and 65535."))
+        }
+
+        val formattedHost = if (bareHost.contains(":")) "[$bareHost]" else bareHost
+        val portPart = if (uri.port > 0 && uri.port != 443) ":${uri.port}" else ""
+        return Result.success("$httpsPrefix$formattedHost$portPart")
     }
 }

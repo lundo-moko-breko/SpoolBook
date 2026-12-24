@@ -1640,6 +1640,7 @@ export const api = {
   hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
+  hubSetOtherAddresses: (addresses: string[]): Promise<HubStatus> => call("hub_set_other_addresses", { addresses }),
   /** A view-only link that opens All cameras on another screen (adds it as a device). */
   hubWallLink: (name: string): Promise<string> => call("hub_wall_link", { name }),
   /** A slicer key for one printer and the addresses to paste into the slicer. Replaces the printer's earlier key. */

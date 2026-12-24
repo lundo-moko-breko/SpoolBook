@@ -387,4 +387,187 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertEqual(tokens.readResult(serverId: "srv-home"), .found("tok-home"))
         XCTAssertEqual(engine.activeServerId, "srv-home")
     }
+
+    // ---- Part B: Address classification, validation, pair link &ca=, learned/removed, head start ----
+
+    func testClassifyAddressKindIdentifiesNameHomeNetworkAndTailscale() {
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)spoolbook.local"), .name)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)hub.example.org:8443"), .name)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)192.168.1.42:8443"), .homeNetwork)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)10.0.0.5:8443"), .homeNetwork)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)my-mac.tail1234.ts.net:8443"), .tailscale)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)100.64.0.1:8443"), .tailscale)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)100.127.255.254:8443"), .tailscale)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)[fd7a:115c:a1e0::1]:8443"), .tailscale)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)100.63.255.254:8443"), .homeNetwork)
+        XCTAssertEqual(ConnectionModel.classifyAddressKind("\(https)100.128.0.1:8443"), .homeNetwork)
+    }
+
+    func testValidateUserAddressAcceptsValidAndRejectsUnsafeInputs() {
+        let http = "http" + "://"
+        XCTAssertEqual(try? ConnectionModel.validateUserAddress("hub.local:8443").get(), "\(https)hub.local:8443")
+        XCTAssertEqual(try? ConnectionModel.validateUserAddress("\(https)192.168.1.42:8443/").get(), "\(https)192.168.1.42:8443")
+        XCTAssertEqual(try? ConnectionModel.validateUserAddress("\(https)HUB.LOCAL:443").get(), "\(https)hub.local")
+        XCTAssertEqual(
+            try? ConnectionModel.validateUserAddress("\(https)[fd7a:115c:a1e0::1]:8443").get(),
+            "\(https)[fd7a:115c:a1e0::1]:8443"
+        )
+
+        let rejected = [
+            "",
+            "\(http)hub.local:8443",
+            "ftp" + "://hub.local",
+            "\(https)user@hub.local:8443",
+            "\(https)hub.local:8443/pair",
+            "\(https)hub.local:8443?a=1",
+            "\(https)hub.local:8443#frag",
+            "\(https)*.local:8443",
+            "localhost:8443",
+            "foo.localhost:8443",
+            "127.0.0.1:8443",
+            "127.0.1.1:8443",
+            "[::1]:8443",
+            "0.0.0.0:8443",
+            "[::]:8443",
+            "hub .local:8443",
+        ]
+        for bad in rejected {
+            if case .success(let val) = ConnectionModel.validateUserAddress(bad) {
+                XCTFail("Expected '\(bad)' to be rejected, got \(val)")
+            }
+        }
+    }
+
+    func testParsePairURLValidatesCaPrefixAndUnsafeHosts() {
+        let caHex = "0123456789abcdef0123456789abcdef"
+        let sample = "\(https)hub.local:8443/pair#tok123&alt=192.168.1.10:8443,100.64.0.1:8443&ca=\(caHex)"
+        let parsed = HubAddresses.parsePairURL(sample)
+        XCTAssertEqual(parsed?.url.absoluteString, sample)
+        XCTAssertEqual(parsed?.alt, ["192.168.1.10:8443", "100.64.0.1:8443"])
+        XCTAssertEqual(parsed?.caPrefix, caHex)
+
+        let legacy = "\(https)hub.local:8443/pair#tok123&alt=192.168.1.10:8443"
+        let parsedLegacy = HubAddresses.parsePairURL(legacy)
+        XCTAssertEqual(parsedLegacy?.url.absoluteString, legacy)
+        XCTAssertNil(parsedLegacy?.caPrefix)
+
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)hub.local:8443/pair#tok123&ca=not-hex"))
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)user@hub.local/pair#tok123"))
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)localhost:8443/pair#tok123"))
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)127.0.0.1:8443/pair#tok123"))
+        let http = "http" + "://"
+        XCTAssertNil(HubAddresses.parsePairURL("\(http)hub.local/pair#tok123"))
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)hub.local/other#tok123"))
+        XCTAssertNil(HubAddresses.parsePairURL("\(https)hub.local/pair"))
+
+        XCTAssertTrue(HubTrust.matchesCAPrefix(fingerprint: "\(caHex)deadbeef", expectedPrefix: caHex))
+        XCTAssertFalse(HubTrust.matchesCAPrefix(fingerprint: "ffffffffffffffffffffffffffffffff", expectedPrefix: caHex))
+        XCTAssertTrue(HubTrust.matchesCAPrefix(fingerprint: "ffffffff", expectedPrefix: nil))
+    }
+
+    func testLearnedAddressesAppendWithoutReorderingAndSkipRemoved() {
+        let base = ["\(https)192.168.1.20:8443", "\(https)hub.local:8443"]
+        let removed: Set<String> = ["\(https)10.0.0.9:8443"]
+        let merged = HubAddresses.mergeLearned(
+            existing: base,
+            removed: removed,
+            learned: ["hub.local:8443", "10.0.0.9:8443", "100.64.0.5:8443"]
+        )
+        XCTAssertEqual(merged, ["\(https)192.168.1.20:8443", "\(https)hub.local:8443", "\(https)100.64.0.5:8443"])
+
+        let (afterManual, removedAfterManual) = HubAddresses.addManual(
+            existing: merged,
+            removed: removed,
+            address: "\(https)10.0.0.9:8443"
+        )
+        XCTAssertTrue(afterManual.contains("\(https)10.0.0.9:8443"))
+        XCTAssertFalse(removedAfterManual.contains("\(https)10.0.0.9:8443"))
+
+        let (afterRemove, removedAfter) = HubAddresses.removeAddress(
+            existing: ["\(https)a.local", "\(https)b.local"],
+            removed: [],
+            address: "\(https)a.local"
+        )
+        XCTAssertEqual(afterRemove, ["\(https)b.local"])
+        XCTAssertEqual(removedAfter, ["\(https)a.local"])
+
+        let (stillOne, _) = HubAddresses.removeAddress(
+            existing: afterRemove,
+            removed: removedAfter,
+            address: "\(https)b.local"
+        )
+        XCTAssertEqual(stillOne, ["\(https)b.local"])
+
+        XCTAssertEqual(
+            HubAddresses.reorderAddresses(["\(https)a.local", "\(https)b.local"], fromIndex: 0, toIndex: 1),
+            ["\(https)b.local", "\(https)a.local"]
+        )
+    }
+
+    func testLearnedAddressesLeaveRoomForTypedOnes() {
+        let learned = HubAddresses.mergeLearned(existing: [], removed: [], learned: (1...20).map { "h\($0).local" })
+        XCTAssertEqual(learned.count, HubAddresses.maxLearned)
+        let (typed, _) = HubAddresses.addManual(existing: learned, removed: [], address: "\(https)mine.ts.net")
+        XCTAssertEqual(typed.last, "\(https)mine.ts.net")
+        // A longer list the person made is never cut by learning.
+        let full = (1...12).map { "\(https)m\($0).local" }
+        XCTAssertEqual(HubAddresses.mergeLearned(existing: full, removed: [], learned: ["new.local"]), full)
+    }
+
+    func testProbeAllWithRunnerGivesPrimaryHeadStartAndLaunchesRestOnFastFailure() async {
+        let primary = "\(https)primary.local:8443"
+        let secondary = "\(https)192.168.1.20:8443"
+
+        // 1) Primary answers quickly within head start -> wins without starting secondary.
+        actor Recorder {
+            var started: [String] = []
+            func add(_ s: String) { started.append(s) }
+        }
+        let rec1 = Recorder()
+        let summary1 = await HubProbe.probeAllWithRunner(
+            [primary, secondary],
+            primaryHeadStart: 0.3
+        ) { base in
+            await rec1.add(base)
+            try? await Task.sleep(nanoseconds: 20_000_000)
+            return AddressProbeResult(address: base, state: .answered(name: "Hub", urls: [], paired: true))
+        }
+        let started1 = await rec1.started
+        XCTAssertEqual(summary1.winner, primary)
+        XCTAssertEqual(started1, [primary])
+
+        // 2) Primary fails fast -> secondary launches immediately without waiting full head start.
+        let t2 = Date()
+        let summary2 = await HubProbe.probeAllWithRunner(
+            [primary, secondary],
+            primaryHeadStart: 2.0
+        ) { base in
+            if base == primary {
+                return AddressProbeResult(address: base, state: .dnsNotFound)
+            }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+            return AddressProbeResult(address: base, state: .answered(name: "Hub", urls: [], paired: true))
+        }
+        let elapsed2 = Date().timeIntervalSince(t2)
+        XCTAssertEqual(summary2.winner, secondary)
+        XCTAssertLessThan(elapsed2, 0.5)
+
+        // 3) Primary hangs -> secondary launches after head start and wins.
+        let t3 = Date()
+        let summary3 = await HubProbe.probeAllWithRunner(
+            [primary, secondary],
+            primaryHeadStart: 0.12
+        ) { base in
+            if base == primary {
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                return AddressProbeResult(address: base, state: .timedOut)
+            }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+            return AddressProbeResult(address: base, state: .answered(name: "Hub", urls: [], paired: true))
+        }
+        let elapsed3 = Date().timeIntervalSince(t3)
+        XCTAssertEqual(summary3.winner, secondary)
+        XCTAssertGreaterThanOrEqual(elapsed3, 0.1)
+        XCTAssertLessThan(elapsed3, 0.8)
+    }
 }

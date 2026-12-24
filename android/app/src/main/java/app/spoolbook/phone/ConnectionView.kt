@@ -83,6 +83,7 @@ fun ConnectionView(
     detailsText: String,
     nextRetryInSeconds: Int?,
     onRetry: () -> Unit,
+    onOpenAddresses: () -> Unit,
     onResetConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -239,6 +240,13 @@ fun ConnectionView(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(if (isFinding) "Trying…" else "Try again")
                         }
+                    }
+
+                    OutlinedButton(
+                        onClick = onOpenAddresses,
+                        modifier = Modifier.fillMaxWidth().height(46.dp),
+                    ) {
+                        Text("Addresses…")
                     }
 
                     Row(

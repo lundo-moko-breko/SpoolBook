@@ -38,6 +38,8 @@ export interface Native {
   writeTag?(job: NativeWriteJob): Promise<NativeTag>;
   haptic(kind?: "success" | "error" | "tap"): Promise<boolean>;
   forget(): Promise<boolean>;
+  /** Newer phone app builds only: opens the native Hub addresses sheet. */
+  openAddresses?(): Promise<boolean>;
   /** Newer iPhone app builds only: a model site in a slide-up sheet that sends downloads to the Vault. */
   openSite?(url: string, name?: string): Promise<boolean>;
 }

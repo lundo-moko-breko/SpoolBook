@@ -143,6 +143,9 @@ pub(crate) struct Settings {
     hub_enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hub_port: Option<u16>,
+    /// Extra host names or IP addresses the Hub also answers on (this computer only, never synced).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hub_other_addresses: Vec<String>,
     /// The slicer bridge's port (plain HTTP); 0 turns it off. Default 7130.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     bridge_port: Option<u16>,
@@ -735,17 +738,20 @@ struct HubStatus {
     running: bool,
     info: Option<spoolbook_hub::HubInfo>,
     devices: Vec<spoolbook_hub::Device>,
+    other_addresses: Vec<String>,
     error: Option<String>,
     stage: Option<String>,
 }
 
 fn hub_status_now(state: &AppState) -> HubStatus {
     let hub = state.hub.lock().unwrap();
+    let settings = state.settings.lock().unwrap();
     HubStatus {
-        enabled: state.settings.lock().unwrap().hub_enabled,
+        enabled: settings.hub_enabled,
         running: hub.is_some(),
         info: hub.as_ref().map(|h| h.info.clone()),
         devices: hub.as_ref().map(|h| h.devices()).unwrap_or_default(),
+        other_addresses: settings.hub_other_addresses.clone(),
         error: state.hub_error.lock().unwrap().clone(),
         stage: state.hub_stage.lock().unwrap().clone(),
     }
@@ -815,11 +821,15 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
         let ca = load_ca(&config_dir, &lib.info.id, &lib.info.name);
         *state.hub_stage.lock().unwrap() = None;
         let ca = ca?;
-        let port = state.settings.lock().unwrap().hub_port.unwrap_or(443);
-        let bridge_port = match state.settings.lock().unwrap().bridge_port {
-            Some(0) => None,
-            Some(p) => Some(p),
-            None => Some(spoolbook_hub::BRIDGE_PORT),
+        let (port, bridge_port, other_addresses) = {
+            let s = state.settings.lock().unwrap();
+            let port = s.hub_port.unwrap_or(443);
+            let bridge_port = match s.bridge_port {
+                Some(0) => None,
+                Some(p) => Some(p),
+                None => Some(spoolbook_hub::BRIDGE_PORT),
+            };
+            (port, bridge_port, s.hub_other_addresses.clone())
         };
         // The address on labels (Library and sync, Sharing), if one was chosen.
         let address = lib
@@ -827,7 +837,7 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
             .ok()
             .and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/labels.json"))
             .and_then(|r| r.record.get("address").and_then(Value::as_str).map(String::from));
-        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, bridge_port }, ca)
+        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, other_addresses, bridge_port }, ca)
     };
     let h = app.clone();
     let dispatch: spoolbook_hub::Dispatch = std::sync::Arc::new(move |cmd: &str, args: Value| {
@@ -954,6 +964,43 @@ fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
     Ok(hub_status_now(&state))
 }
 
+/// Saves extra host names or IP addresses the Hub also answers on (this computer
+/// only, owner-only — never exposed in `spoolbook_hub::ALLOWED`). If the Hub is
+/// running, restarts it with the same CA so the leaf certificate includes them.
+#[tauri::command]
+async fn hub_set_other_addresses(app: AppHandle, addresses: Vec<String>) -> CmdResult<HubStatus> {
+    let mut normalized: Vec<String> = Vec::new();
+    for raw in addresses {
+        let clean = spoolbook_hub::validate_other_address(&raw)?;
+        if !normalized.contains(&clean) {
+            normalized.push(clean);
+        }
+    }
+    let was_running = {
+        let state = app.state::<AppState>();
+        let settings = {
+            let mut s = state.settings.lock().unwrap();
+            s.hub_other_addresses = normalized;
+            s.clone()
+        };
+        save_settings(&state, &settings)?;
+        let stopped = state.hub.lock().unwrap().take();
+        if let Some(h) = stopped {
+            h.stop();
+            true
+        } else {
+            false
+        }
+    };
+    if was_running {
+        if let Err(e) = start_hub(&app, true).await {
+            *app.state::<AppState>().hub_error.lock().unwrap() = Some(e.clone());
+            return Err(e);
+        }
+    }
+    Ok(hub_status_now(&app.state::<AppState>()))
+}
+
 /// Bundled Lore: next to the app in a release build, or the repo's `lore/`
 /// folder while developing.
 fn find_lore_dir(app: &AppHandle) -> PathBuf {
@@ -1069,6 +1116,7 @@ pub fn run() {
             hub_slicer_key,
             hub_slicer_urls,
             hub_revoke,
+            hub_set_other_addresses,
             read_label,
             sensors::homebridge_status,
             sensors::homebridge_connect,

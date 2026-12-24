@@ -12,6 +12,7 @@ import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -31,9 +32,12 @@ import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Mirrors ios/SpoolBook/HubWebView.swift.
@@ -65,6 +69,8 @@ fun HubWebView(
         var registeredOrigins: Set<String> = emptySet()
         val refusedByUrl = ConcurrentHashMap<String, String>()
         var reportedFailure = false
+        // Set off the main thread when a page load was stopped before it left the phone.
+        val blocked = AtomicBoolean(false)
 
         fun registerBridgeBindings(view: WebView) {
             val origins = HubAddresses.allowedOrigins(startUrl)
@@ -140,7 +146,32 @@ fun HubWebView(
             }
 
             webViewClient = object : WebViewClient() {
+                /**
+                 * onReceivedSslError is only called for certificates Android doesn't trust. A server
+                 * with an ordinary public certificate would load without a question and get the pairing
+                 * token at document start. So before any page load, ask the address itself and go on
+                 * only when its chain ends in the pinned CA. Runs on a WebView background thread.
+                 */
+                override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                    if (!request.isForMainFrame || !HubTrust.hasPinnedCA()) return null
+                    val target = request.url.toString()
+                    val origin = HubAddresses.origin(target)
+                    if (origin.isEmpty()) return null
+                    val result = runBlocking { HubProbe.probeSingle(origin) }
+                    if (HubProbe.reachedPinnedHub(result.state)) return null
+                    blocked.set(true)
+                    Log.w("SpoolBook.Net", "page load stopped, $origin isn't the paired Hub or didn't answer: ${result.detail}")
+                    view.post {
+                        if (!reportedFailure) {
+                            reportedFailure = true
+                            onLoadFailed(target, result.state, result.detail.orEmpty())
+                        }
+                    }
+                    return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                }
+
                 override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                    if (blocked.get()) return
                     reportedFailure = false
                     url?.let { refusedByUrl.remove(it) }
                 }
@@ -148,13 +179,12 @@ fun HubWebView(
                 override fun onPageFinished(view: WebView, loadedUrl: String?) {
                     val u = loadedUrl ?: return
                     if (!u.startsWith("https" + "://")) return
-                    if (reportedFailure) return
+                    if (reportedFailure || blocked.get()) return
                     tried.clear()
                     refusedByUrl.clear()
                     val origin = HubAddresses.origin(u)
                     if (origin.isNotEmpty()) {
                         bridge.origin = origin
-                        HubAddresses.add(listOf(origin), first = true)
                         registerBridgeBindings(view)
                     }
                     bridge.flushPendingGo()
@@ -179,24 +209,34 @@ fun HubWebView(
                         handler.cancel()
                         return
                     }
+                    val requirePinned = HubTrust.hasPinnedCA()
                     CoroutineScope(Dispatchers.IO).launch {
-                        val result = HubTrust.verifyWebViewSslError(host, port, error.certificate)
+                        val result = HubTrust.verifyWebViewSslError(
+                            host = host,
+                            port = port,
+                            webViewCert = error.certificate,
+                            requirePinnedCA = requirePinned,
+                        )
                         Log.i("SpoolBook.Net", "TLS $host:$port -> ${result.verdict} (${result.detail})")
                         withContext(Dispatchers.Main) {
-                            when (result.verdict) {
-                                HubTrust.Verdict.TRUSTED, HubTrust.Verdict.SYSTEM -> handler.proceed()
-                                HubTrust.Verdict.REFUSED -> {
-                                    refusedByUrl[failingUrl] = result.detail
-                                    handler.cancel()
-                                    if (!reportedFailure) {
-                                        reportedFailure = true
-                                        val detail = "TLS $host:$port refused\nCertificate check: ${result.detail}"
-                                        onLoadFailed(
-                                            failingUrl,
-                                            AddressProbeState.CertMismatch(result.detail),
-                                            detail,
-                                        )
-                                    }
+                            val allowed = if (requirePinned) {
+                                result.verdict == HubTrust.Verdict.TRUSTED && result.matchedPinnedCA
+                            } else {
+                                result.verdict == HubTrust.Verdict.TRUSTED || result.verdict == HubTrust.Verdict.SYSTEM
+                            }
+                            if (allowed) {
+                                handler.proceed()
+                            } else {
+                                refusedByUrl[failingUrl] = result.detail
+                                handler.cancel()
+                                if (!reportedFailure) {
+                                    reportedFailure = true
+                                    val detail = "TLS $host:$port refused\nCertificate check: ${result.detail}"
+                                    onLoadFailed(
+                                        failingUrl,
+                                        AddressProbeState.CertMismatch(result.detail),
+                                        detail,
+                                    )
                                 }
                             }
                         }
