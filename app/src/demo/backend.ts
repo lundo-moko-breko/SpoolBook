@@ -33,7 +33,7 @@ import {
   stopDemoJob,
   type DemoPrintJob,
   type DemoPrinterSnapshot,
-} from "./demoPrinter.pure";
+} from "./demoPrinter.pure.ts";
 import {
   createDemoArtifacts,
   createDemoCatalog,
@@ -49,11 +49,11 @@ import {
   createDemoSpools,
   createDemoStash,
   createDemoVaultStore,
-} from "./sampleData";
-import { renderGcodeDataUrl } from "./renderGcodeFrame";
-import { DEMO_SAMPLE_MODELS, sampleModelByIdOrFile } from "./sampleGcode";
-import { demoModelPicture, demoOfflineCameraPicture } from "./samplePictures";
-import type { DemoActivePrintInfo, DemoBackend } from "./types";
+} from "./sampleData.ts";
+import { renderGcodeDataUrl } from "./renderGcodeFrame.ts";
+import { DEMO_SAMPLE_MODELS, sampleModelByIdOrFile } from "./sampleGcode.ts";
+import { demoModelPicture, demoOfflineCameraPicture } from "./samplePictures.ts";
+import type { DemoActivePrintInfo, DemoBackend } from "./types.ts";
 
 const DIR_OF: Record<RecordKind, string> = {
   reagent: "reagents/",

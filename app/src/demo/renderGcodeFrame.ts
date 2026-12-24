@@ -2,9 +2,9 @@
 // Parses real sample G-code with `parseGcode` and draws the growing model
 // layer by layer with a moving print head and gantry.
 
-import { parseGcode } from "../gcode/parse";
-import type { ParsedGcode } from "../gcode/types";
-import type { DemoActivePrintInfo } from "./types";
+import { parseGcode } from "../gcode/parse.ts";
+import type { ParsedGcode } from "../gcode/types.ts";
+import type { DemoActivePrintInfo } from "./types.ts";
 
 const parsedCache = new Map<string, ParsedGcode>();
 

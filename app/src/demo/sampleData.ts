@@ -19,7 +19,7 @@ import type {
   VaultStore,
 } from "../types";
 import type { PrintRecord } from "../prints";
-import { DEMO_SAMPLE_MODELS } from "./sampleGcode";
+import { DEMO_SAMPLE_MODELS } from "./sampleGcode.ts";
 
 function resolveReagent(r: Reagent): ResolvedReagent {
   return {

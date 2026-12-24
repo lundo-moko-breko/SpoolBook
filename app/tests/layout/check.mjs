@@ -7,9 +7,10 @@
 //
 // Needs Playwright with Chromium (CI installs it; see .github/workflows/ci.yml).
 import { createServer } from "vite";
+import { createServer as createHttpServer } from "node:http";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
-import { mkdirSync } from "node:fs";
+import { dirname, extname, join, resolve } from "node:path";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -525,6 +526,11 @@ try {
     problems.push(`rotate: width changed after round-trip (${JSON.stringify(before)} -> ${JSON.stringify(after)})`);
   }
   await rotCtx.close();
+
+  // Demo pass: serve app/dist-demo, open every page at all 6 sizes, fail on any
+  // network request outside the demo's own files, verify the DemoBar stays
+  // visible without covering buttons, and run a pretend print to completion.
+  await runDemoPass(browser, problems, shots);
 } finally {
   await browser.close();
   await server.close();
@@ -534,7 +540,7 @@ if (problems.length) {
   console.error(`Layout check failed (${problems.length}):\n${problems.map((p) => `  ${p}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`Layout check passed: ${PAGES.length} pages at ${SIZES.map((s) => `${s.width}x${s.height}`).join(", ")}.`);
+console.log(`Layout check passed: ${PAGES.length} pages + demo pass at ${SIZES.map((s) => `${s.width}x${s.height}`).join(", ")}.`);
 
 /** Goes to a page from the tab bar, or from the menu (opening it on a phone). */
 async function open(page, label) {
@@ -590,4 +596,186 @@ function overflow(page) {
     }
     return out;
   });
+}
+
+const DEMO_MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".wasm": "application/wasm",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+};
+
+/** Serves app/dist-demo statically on a localhost ephemeral port. */
+async function startStaticServer(rootDir) {
+  const root = resolve(rootDir);
+  const srv = createHttpServer((req, res) => {
+    const rawPath = (req.url || "/").split("?")[0];
+    let target = resolve(root, "." + (rawPath === "/" ? "/index.html" : rawPath));
+    if (!target.startsWith(root)) {
+      res.writeHead(403).end("Forbidden");
+      return;
+    }
+    if (!existsSync(target) || statSync(target).isDirectory()) {
+      target = join(root, "index.html");
+    }
+    try {
+      const body = readFileSync(target);
+      const mime = DEMO_MIME[extname(target).toLowerCase()] || "application/octet-stream";
+      res.writeHead(200, { "Content-Type": mime });
+      res.end(body);
+    } catch {
+      res.writeHead(404).end("Not found");
+    }
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  const addr = srv.address();
+  return { srv, url: `http://127.0.0.1:${addr.port}/`, origin: `http://127.0.0.1:${addr.port}` };
+}
+
+const DEMO_PAGES = [
+  { name: "home", nav: "Home" },
+  { name: "monitor", nav: "Printer monitor" },
+  { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "camera-full", nav: "Printer monitor", then: async (p) => {
+    await p.click(".live-mini >> nth=0");
+    await p.click("button[aria-label='Full screen']");
+    await p.waitForTimeout(250);
+    const bad = await p.evaluate(() => {
+      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
+      const close = document.querySelector(".zoom-bar button[aria-label='Close full screen']")?.getBoundingClientRect();
+      if (!bar || bar.height < 10) return "demo bar hidden in camera full screen";
+      if (!close) return "close button missing in camera full screen";
+      if (close.top < bar.bottom - 1) return "demo bar overlaps camera full-screen close button";
+      return null;
+    });
+    await p.keyboard.press("Escape");
+    if (bad) throw new Error(bad);
+  } },
+  { name: "wall-full", nav: "Printer monitor", then: async (p) => {
+    await p.click("button:has-text('All cameras')");
+    await p.click("button:has-text('Full screen')");
+    await p.waitForTimeout(250);
+    const bad = await p.evaluate(() => {
+      const bar = document.querySelector(".demo-bar")?.getBoundingClientRect();
+      const exit = document.querySelector(".wall-exit")?.getBoundingClientRect();
+      if (!bar || bar.height < 10) return "demo bar hidden in wall full screen";
+      if (!exit) return "wall exit button missing";
+      if (exit.top < bar.bottom - 1) return "demo bar overlaps wall full-screen exit button";
+      return null;
+    });
+    await p.click(".wall-exit");
+    if (bad) throw new Error(bad);
+  } },
+  { name: "spools", nav: "Edit spools" },
+  { name: "printers", nav: "My printers" },
+  { name: "filaments", nav: "My filaments" },
+  { name: "locations", nav: "Locations" },
+  { name: "vault", nav: "Vault" },
+  { name: "media", nav: "Media" },
+  { name: "lore", nav: "Lore" },
+  { name: "sites", nav: "Model sites" },
+  { name: "settings", nav: "Settings" },
+];
+
+async function checkDemoBarClearance(page) {
+  return page.evaluate(() => {
+    const bar = document.querySelector(".demo-bar");
+    if (!bar) return "demo bar missing";
+    const br = bar.getBoundingClientRect();
+    if (br.height < 10 || br.width < 100) return "demo bar not visible";
+    const leave = bar.querySelector(".demo-bar-leave");
+    if (!leave) return "Leave the demo button missing";
+    const lr = leave.getBoundingClientRect();
+    if (lr.right > window.innerWidth + 1) return "Leave the demo button overflows right edge";
+    // Check that the demo bar does not cover any visible button in .page-head.
+    for (const btn of document.querySelectorAll(".page-head button")) {
+      const r = btn.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.top < br.bottom - 1 && r.bottom > br.top + 1) {
+        return `demo bar covers page-head button "${(btn.textContent || "").trim().slice(0, 30)}"`;
+      }
+    }
+    return null;
+  });
+}
+
+async function runDemoPass(browser, problems, shots) {
+  const distDemo = join(here, "..", "..", "dist-demo");
+  if (!existsSync(join(distDemo, "index.html"))) {
+    problems.push("demo: app/dist-demo is not built (run npm --prefix app run build:demo)");
+    return;
+  }
+  const { srv, url, origin } = await startStaticServer(distDemo);
+  try {
+    const runDemoSize = async (size, runFastPrint) => {
+      let at = "start";
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        deviceScaleFactor: 1,
+        hasTouch: Boolean(size.hasTouch),
+        isMobile: Boolean(size.isMobile),
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(8000);
+      page.on("pageerror", (e) => problems.push(`demo/${size.name}: page error: ${e.message}`));
+      page.on("request", (req) => {
+        const u = req.url();
+        if (u.startsWith("data:") || u.startsWith("blob:") || u.startsWith("about:")) return;
+        if (!u.startsWith(origin)) {
+          problems.push(`demo/${size.name}/${at}: unexpected network request outside demo origin: ${u}`);
+        }
+      });
+      try {
+        if (runFastPrint) {
+          await page.addInitScript(() => { window.__spoolbookDemoClockScale = 60; });
+        }
+        await page.goto(url);
+        await page.waitForSelector(".main", { timeout: 20000 });
+        await page.waitForSelector(".demo-bar", { timeout: 10000 });
+        await page.waitForTimeout(400);
+        for (const pg of DEMO_PAGES) {
+          at = pg.name;
+          if (!(await open(page, pg.nav))) continue;
+          if (pg.then) {
+            await pg.then(page).catch((e) => problems.push(`demo/${size.name}/${pg.name}: ${e.message.split("\n")[0]}`));
+          }
+          await page.waitForTimeout(300);
+          const barErr = await checkDemoBarClearance(page);
+          if (barErr) problems.push(`demo/${size.name}/${pg.name}: ${barErr}`);
+          for (const o of await overflow(page)) problems.push(`demo/${size.name}/${pg.name}: ${o}`);
+          if (shots) await page.screenshot({ path: join(shots, `demo-${size.name}-${pg.name}.png`) });
+          if (await page.evaluate(() => document.documentElement.classList.contains("monitor-fullscreen"))) {
+            await page.evaluate(() => window.dispatchEvent(new CustomEvent("spoolbook-exit-fullscreen")));
+            await page.waitForTimeout(200);
+          }
+        }
+        if (runFastPrint) {
+          at = "fast-print";
+          await open(page, "Printer monitor");
+          await page.click(".live-mini:has-text('Maple')");
+          await page.click("button:has-text('Print a file')");
+          await page.waitForSelector(".start-row");
+          await page.click(".modal-foot button.primary");
+          // At 60x clock scale, a 120s demo print finishes in ~2 seconds.
+          await page.waitForSelector(".live-card:has-text('Finished'), .live-detail:has-text('Finished')", { timeout: 10000 });
+        }
+      } catch (e) {
+        problems.push(`demo/${size.name}: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+      } finally {
+        await context.close();
+      }
+    };
+    for (let i = 0; i < SIZES.length; i += CONCURRENCY) {
+      await Promise.all(SIZES.slice(i, i + CONCURRENCY).map((s, idx) => runDemoSize(s, i === 0 && idx === 0)));
+    }
+  } finally {
+    await new Promise((r) => srv.close(r));
+  }
 }
