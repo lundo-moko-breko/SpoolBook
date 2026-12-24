@@ -77,6 +77,17 @@ val copyShoppingOfflineAssets by tasks.registering(Sync::class) {
     }
 }
 
+val verifyShoppingOfflineAssetsForRelease by tasks.registering {
+    description = "Fails Release builds when app/dist-shopping-offline has not been built."
+    doLast {
+        if (!shoppingOfflineSourceDir.file("offline-shopping.html").asFile.isFile) {
+            throw GradleException(
+                "Release build requires app/dist-shopping-offline/offline-shopping.html. Run 'npm --prefix app run build:shopping-offline' first."
+            )
+        }
+    }
+}
+
 tasks.named("preBuild") {
     dependsOn(copyDemoAssets)
     dependsOn(copyShoppingOfflineAssets)
@@ -84,6 +95,7 @@ tasks.named("preBuild") {
 
 tasks.matching { it.name == "preReleaseBuild" || it.name == "mergeReleaseAssets" }.configureEach {
     dependsOn(verifyDemoAssetsForRelease)
+    dependsOn(verifyShoppingOfflineAssetsForRelease)
 }
 
 dependencies {

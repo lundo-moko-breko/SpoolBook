@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -67,7 +68,7 @@ object ShoppingOfflineAssets {
 
     fun isAllowedUrl(url: String?): Boolean = resolveRelativeAssetPath(url) != null
 
-    /** Restricted bridge exposing ONLY: readCopy, readQueue, saveEntry, scanOnce, copyText, leave, openLiveShopping. */
+    /** Restricted bridge exposing ONLY: readCopy, readQueue, saveEntry, scanOnce, copyText, leave, openLiveShopping, getHubBack. */
     const val BRIDGE_SCRIPT = """
         (function() {
           var seq = 0;
@@ -90,12 +91,13 @@ object ShoppingOfflineAssets {
           };
           var api = Object.freeze({
             readCopy: function() { return send("readCopy", null).then(function(v) { return v || ""; }); },
-            readQueue: function() { return send("readQueue", null).then(function(v) { return v || "[]"; }); },
+            readQueue: function() { return send("readQueue", null).then(function(v) { return v == null ? "null" : v; }); },
             saveEntry: function(entryJson) { return send("saveEntry", entryJson).then(function(v) { return v === true; }); },
             scanOnce: function() { return send("scanOnce", null); },
             copyText: function(text) { return send("copyText", text).then(function(v) { return v === true; }); },
             leave: function() { send("leave", null); },
-            openLiveShopping: function() { send("openLiveShopping", null); }
+            openLiveShopping: function() { send("openLiveShopping", null); },
+            getHubBack: function() { return send("getHubBack", null).then(function(v) { return v === true; }); }
           });
           Object.defineProperty(window, "spoolbookOffline", {
             value: api,
@@ -131,6 +133,7 @@ fun ShoppingOfflineWebView(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val currentHubBack = rememberUpdatedState(hubBack)
 
     val webView = remember {
         WebView(context).apply {
@@ -193,6 +196,7 @@ fun ShoppingOfflineWebView(
                                 }
                                 "leave" -> view.post { onLeave() }
                                 "openLiveShopping" -> view.post { onOpenLiveShopping() }
+                                "getHubBack" -> reply(if (currentHubBack.value) "true" else "false")
                             }
                         }
                     },
@@ -239,9 +243,11 @@ fun ShoppingOfflineWebView(
     }
 
     LaunchedEffect(hubBack) {
-        if (hubBack) {
-            webView.evaluateJavascript("window.dispatchEvent(new Event('spoolbook-hub-back'));", null)
-        }
+        val onlineJs = if (hubBack) "true" else "false"
+        webView.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('spoolbook-hub-back', { detail: { online: $onlineJs } }));",
+            null,
+        )
     }
 
     BackHandler(enabled = true) { onLeave() }

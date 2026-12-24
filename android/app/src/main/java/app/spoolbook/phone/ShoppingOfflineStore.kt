@@ -75,6 +75,7 @@ data class ShoppingOfflineMeta(
     val savedAt: String?,
     val pendingCount: Int,
     val enabled: Boolean,
+    val queueError: Boolean = false,
 )
 
 /**
@@ -83,6 +84,7 @@ data class ShoppingOfflineMeta(
  * - Accepts writes ONLY from the active paired Hub origin on the main frame.
  * - Enforces a strict size limit ([MAX_COPY_BYTES]).
  * - On/off switch defaults to ON; turning OFF deletes the copy immediately.
+ * - Unreadable queue files fail closed (never treated as empty) so edits are not overwritten.
  * - Stored under `noBackupFilesDir` so Android backup and device transfer exclude it.
  */
 class ShoppingOfflineStore(
@@ -124,6 +126,36 @@ class ShoppingOfflineStore(
     private fun queueFile(serverId: String): File = File(serverDir(serverId), "queue.bin")
     private fun prefsFile(serverId: String): File = File(serverDir(serverId), "prefs.json")
 
+    private fun writeAtomic(target: File, bytes: ByteArray) {
+        val parent = target.parentFile ?: return
+        parent.mkdirs()
+        val tmp = File(parent, "${target.name}.tmp")
+        tmp.writeBytes(bytes)
+        try {
+            java.nio.file.Files.move(
+                tmp.toPath(),
+                target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
+        } catch (_: Exception) {
+            try {
+                java.nio.file.Files.move(
+                    tmp.toPath(),
+                    target.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                )
+            } catch (_: Exception) {
+                if (target.exists()) target.delete()
+                if (!tmp.renameTo(target)) {
+                    target.writeBytes(bytes)
+                    tmp.delete()
+                }
+            }
+        }
+    }
+
+    @Synchronized
     fun isEnabled(serverId: String): Boolean {
         val f = prefsFile(serverId)
         if (!f.isFile) return true // ON by default
@@ -131,10 +163,10 @@ class ShoppingOfflineStore(
             .getOrDefault(true)
     }
 
+    @Synchronized
     fun setEnabled(serverId: String, enabled: Boolean) {
-        val dir = serverDir(serverId)
-        dir.mkdirs()
-        prefsFile(serverId).writeText(JSONObject().put("enabled", enabled).toString(), Charsets.UTF_8)
+        val bytes = JSONObject().put("enabled", enabled).toString().toByteArray(Charsets.UTF_8)
+        writeAtomic(prefsFile(serverId), bytes)
         if (!enabled) {
             copyFile(serverId).delete()
         }
@@ -147,6 +179,7 @@ class ShoppingOfflineStore(
      * - [sourceOrigin] matches [expectedOrigin],
      * - UTF-8 size is <= [MAX_COPY_BYTES].
      */
+    @Synchronized
     fun saveCopy(
         serverId: String,
         expectedOrigin: String,
@@ -162,12 +195,11 @@ class ShoppingOfflineStore(
         val raw = json.toByteArray(Charsets.UTF_8)
         if (raw.isEmpty() || raw.size > MAX_COPY_BYTES) return false
 
-        val dir = serverDir(serverId)
-        dir.mkdirs()
-        copyFile(serverId).writeBytes(cipher.encrypt(raw))
+        writeAtomic(copyFile(serverId), cipher.encrypt(raw))
         return true
     }
 
+    @Synchronized
     fun readCopy(serverId: String): String? {
         if (!isEnabled(serverId)) return null
         val f = copyFile(serverId)
@@ -176,19 +208,34 @@ class ShoppingOfflineStore(
         return dec.toString(Charsets.UTF_8)
     }
 
-    fun readQueue(serverId: String): String {
+    /**
+     * Reads and parses the queue file strictly.
+     * Returns an empty [JSONArray] only when no queue file exists yet.
+     * Returns `null` when the file exists but cannot be decrypted or parsed.
+     */
+    private fun readQueueArrayStrict(serverId: String): JSONArray? {
         val f = queueFile(serverId)
-        if (!f.isFile) return "[]"
-        val dec = cipher.decrypt(f.readBytes()) ?: return "[]"
+        if (!f.isFile) return JSONArray()
+        val raw = runCatching { f.readBytes() }.getOrNull() ?: return null
+        val dec = cipher.decrypt(raw) ?: return null
         val text = dec.toString(Charsets.UTF_8)
-        return runCatching { JSONArray(text).toString() }.getOrDefault("[]")
+        return runCatching { JSONArray(text) }.getOrNull()
     }
 
+    /** Returns the queue JSON array string, or `null` when the stored queue is unreadable. */
+    @Synchronized
+    fun readQueueStrict(serverId: String): String? = readQueueArrayStrict(serverId)?.toString()
+
+    /** Returns the queue JSON array string, or `"null"` when unreadable. */
+    @Synchronized
+    fun readQueue(serverId: String): String = readQueueStrict(serverId) ?: "null"
+
+    @Synchronized
     fun enqueueEntry(serverId: String, entryJson: String): Boolean {
         val entry = runCatching { JSONObject(entryJson) }.getOrNull() ?: return false
         val entryId = entry.optString("entry_id", "").trim()
         if (entryId.isEmpty()) return false
-        val arr = JSONArray(readQueue(serverId))
+        val arr = readQueueArrayStrict(serverId) ?: return false
         for (i in 0 until arr.length()) {
             if (arr.optJSONObject(i)?.optString("entry_id") == entryId) {
                 return true // Already queued (idempotent).
@@ -197,28 +244,27 @@ class ShoppingOfflineStore(
         arr.put(entry)
         val raw = arr.toString().toByteArray(Charsets.UTF_8)
         if (raw.size > MAX_COPY_BYTES) return false
-        val dir = serverDir(serverId)
-        dir.mkdirs()
-        queueFile(serverId).writeBytes(cipher.encrypt(raw))
+        writeAtomic(queueFile(serverId), cipher.encrypt(raw))
         return true
     }
 
+    @Synchronized
     fun confirmEntry(serverId: String, entryId: String): Boolean {
-        val arr = JSONArray(readQueue(serverId))
+        val arr = readQueueArrayStrict(serverId) ?: return false
         val next = JSONArray()
         for (i in 0 until arr.length()) {
             val obj = arr.optJSONObject(i) ?: continue
             if (obj.optString("entry_id") != entryId) next.put(obj)
         }
-        val dir = serverDir(serverId)
-        dir.mkdirs()
-        queueFile(serverId).writeBytes(cipher.encrypt(next.toString().toByteArray(Charsets.UTF_8)))
+        writeAtomic(queueFile(serverId), cipher.encrypt(next.toString().toByteArray(Charsets.UTF_8)))
         return true
     }
 
+    @Synchronized
     fun meta(serverId: String): ShoppingOfflineMeta {
         val cf = copyFile(serverId)
-        val hasCopy = cf.isFile && isEnabled(serverId)
+        val enabled = isEnabled(serverId)
+        val hasCopy = cf.isFile && enabled
         val sizeBytes = if (hasCopy) cf.length() else 0L
         val savedAt = if (hasCopy) {
             runCatching { JSONObject(readCopy(serverId) ?: "{}").optString("savedAt").ifBlank { null } }
@@ -226,20 +272,31 @@ class ShoppingOfflineStore(
         } else {
             null
         }
-        val pendingCount = runCatching { JSONArray(readQueue(serverId)).length() }.getOrDefault(0)
+        val queueArr = readQueueArrayStrict(serverId)
         return ShoppingOfflineMeta(
             hasCopy = hasCopy,
             sizeBytes = sizeBytes,
             savedAt = savedAt,
-            pendingCount = pendingCount,
-            enabled = isEnabled(serverId),
+            pendingCount = queueArr?.length() ?: 0,
+            enabled = enabled,
+            queueError = queueArr == null,
         )
     }
 
+    /** Deletes the copy and queue for [serverId] and turns the switch OFF so it stays off. */
+    @Synchronized
+    fun removeData(serverId: String) {
+        copyFile(serverId).delete()
+        queueFile(serverId).delete()
+        setEnabled(serverId, false)
+    }
+
+    @Synchronized
     fun removeServer(serverId: String) {
         serverDir(serverId).deleteRecursively()
     }
 
+    @Synchronized
     fun resetAll() {
         baseDir.deleteRecursively()
     }

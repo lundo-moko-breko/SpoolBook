@@ -376,7 +376,7 @@ class Bridge(private val context: Context) {
         body: JSONObject,
         serverId: String? = null,
         sourceOrigin: String? = null,
-        isMainFrame: Boolean = true,
+        isMainFrame: Boolean = false,
     ) {
         val cmd = body.optString("cmd", "")
         val targetServerId = serverId ?: ServerStore.activeServerId
@@ -526,7 +526,10 @@ class Bridge(private val context: Context) {
                     reply(id, ok, null)
                 }
                 "shoppingOfflineReadQueue" -> {
-                    val queue = if (targetServerId != null && isMainFrame) {
+                    val expected = origin ?: targetServerId?.let { ServerStore.server(it)?.addresses?.firstOrNull() }.orEmpty()
+                    val normExpected = ShoppingOfflineStore.normalizeOrigin(expected)
+                    val normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin)
+                    val queue = if (targetServerId != null && isMainFrame && normExpected != null && normExpected == normActual) {
                         shoppingOfflineStore.readQueue(targetServerId)
                     } else {
                         "[]"
@@ -534,8 +537,11 @@ class Bridge(private val context: Context) {
                     reply(id, queue, null)
                 }
                 "shoppingOfflineConfirmEntry" -> {
+                    val expected = origin ?: targetServerId?.let { ServerStore.server(it)?.addresses?.firstOrNull() }.orEmpty()
+                    val normExpected = ShoppingOfflineStore.normalizeOrigin(expected)
+                    val normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin)
                     val entryId = body.optString("entryId", "")
-                    val ok = if (targetServerId != null && isMainFrame && entryId.isNotEmpty()) {
+                    val ok = if (targetServerId != null && isMainFrame && normExpected != null && normExpected == normActual && entryId.isNotEmpty()) {
                         shoppingOfflineStore.confirmEntry(targetServerId, entryId)
                     } else {
                         false

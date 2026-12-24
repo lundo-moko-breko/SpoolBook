@@ -670,7 +670,7 @@ fun ContentView(bridge: Bridge) {
                     },
                     onRemoveOfflineData = {
                         if (activeServerId.isNotEmpty()) {
-                            bridge.shoppingOfflineStore.removeServer(activeServerId)
+                            bridge.shoppingOfflineStore.removeData(activeServerId)
                             offlineMetaTick++
                         }
                     },
@@ -779,7 +779,7 @@ fun ContentView(bridge: Bridge) {
                         store = bridge.shoppingOfflineStore,
                         hubBack = hubBackNow,
                         onScanOnce = { done ->
-                            bridge.scanOnce(ScanMode.CODES) { reading ->
+                            bridge.scanOnce(ScanMode.LABEL) { reading ->
                                 done(reading?.toJson()?.toString())
                             }
                         },

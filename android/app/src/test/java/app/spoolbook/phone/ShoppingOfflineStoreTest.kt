@@ -103,4 +103,45 @@ class ShoppingOfflineStoreTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun removeDataDeletesCopyAndQueueAndTurnsSwitchOff() {
+        val (store, dir) = newStore()
+        try {
+            assertTrue(store.saveCopy("srv-a", "https://hub-a.local:8443", "https://hub-a.local:8443", true, """{"version":1,"savedAt":"2026-12-24T12:00:00Z"}"""))
+            assertTrue(store.enqueueEntry("srv-a", """{"entry_id":"e1","item_id":"i1","kind":"tick"}"""))
+
+            store.removeData("srv-a")
+            assertFalse(store.isEnabled("srv-a"))
+            assertNull(store.readCopy("srv-a"))
+            assertEquals(0, store.meta("srv-a").pendingCount)
+            assertFalse(store.meta("srv-a").queueError)
+            assertFalse(store.saveCopy("srv-a", "https://hub-a.local:8443", "https://hub-a.local:8443", true, """{"version":1}"""))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun unreadableQueueFailsClosedAndRefusesOverwrite() {
+        val (store, dir) = newStore()
+        try {
+            assertTrue(store.enqueueEntry("srv-a", """{"entry_id":"e1","item_id":"i1","kind":"tick"}"""))
+            val queueFile = dir.walkTopDown().first { it.name == "queue.bin" }
+            val corrupt = byteArrayOf(1, 2, 3, 4, 5)
+            queueFile.writeBytes(corrupt)
+
+            val meta = store.meta("srv-a")
+            assertTrue(meta.queueError)
+            assertEquals(0, meta.pendingCount)
+            assertNull(store.readQueueStrict("srv-a"))
+            assertEquals("null", store.readQueue("srv-a"))
+            assertFalse(store.enqueueEntry("srv-a", """{"entry_id":"e2","item_id":"i2","kind":"tick"}"""))
+            assertFalse(store.confirmEntry("srv-a", "e1"))
+            // Original corrupt file is preserved instead of overwritten with a smaller queue.
+            assertTrue(queueFile.readBytes().contentEquals(corrupt))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
