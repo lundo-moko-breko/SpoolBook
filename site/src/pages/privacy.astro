@@ -13,7 +13,7 @@ import { GITHUB, ISSUES_URL } from "../links";
       <p>
         SpoolBook is built to run on your own devices. We do not run a SpoolBook cloud account service,
         we do not sell or share personal data, and we do not include advertising or analytics SDKs in
-        the apps or on this website.
+        our apps or on this website.
       </p>
 
       <h2>Phone apps (iOS and Android)</h2>
@@ -30,13 +30,20 @@ import { GITHUB, ISSUES_URL } from "../links";
         </li>
         <li>
           <strong>Camera and NFC:</strong> Camera access is used on your phone to scan pairing QR codes,
-          filament barcodes, SpoolBook labels, and text on filament boxes. NFC is used to read or write
-          supported filament spool tags. On Android, barcode and text recognition use Google Play
-          Services ML Kit on-device models (managed by Google Play Services under Google's terms).
+          filament barcodes, SpoolBook labels, and text on filament boxes. NFC is used to read filament
+          spool tags and write them only when you ask.
         </li>
         <li>
-          <strong>Local network:</strong> Local network access is used only to discover and reach your
-          own SpoolBook Hub on your Wi-Fi or VPN.
+          <strong>Android scanner (Google ML Kit):</strong> On Android, barcode and text scanning uses
+          Google Play Services ML Kit on-device models. Your pictures and scanned codes stay on your
+          phone. Per Google's ML Kit disclosure, the ML Kit SDK sends Google encrypted technical data
+          about the device, app version, device/per-installation identifiers, and performance or error
+          events for diagnostics and usage analytics, and does not share that data with third parties.
+          On iOS, scanning uses Apple's built-in Vision framework.
+        </li>
+        <li>
+          <strong>Local network:</strong> Local network access is used only to reach your own
+          SpoolBook Hub on your Wi-Fi or VPN (and discover it automatically on iOS).
         </li>
         <li>
           <strong>Model sites and external links:</strong> If you open a third-party 3D model website
@@ -63,13 +70,19 @@ import { GITHUB, ISSUES_URL } from "../links";
           version of SpoolBook is available.
         </li>
         <li>
+          <strong>Camera-watch model download:</strong> Only if you choose to turn on camera watch,
+          the desktop app downloads the detection model file from GitHub Releases directly to your
+          computer.
+        </li>
+        <li>
           <strong>Optional notifications:</strong> If you configure <code>ntfy</code>, Pushover, or a
           webhook, your computer sends alert messages (and optional snapshots if you turn them on) to
           the server you configured.
         </li>
         <li>
-          <strong>Model sites and store links:</strong> Opening a model site or product link connects
-          directly from your computer to that site.
+          <strong>Catalog, product links, and model sites:</strong> Loading catalog entries, opening a
+          model site, or fetching a product page you paste connects directly from your computer to
+          that website.
         </li>
       </ul>
 
@@ -82,10 +95,11 @@ import { GITHUB, ISSUES_URL } from "../links";
 
       <h2>This website (spoolbook.net)</h2>
       <p>
-        This website is static HTML and CSS. It sets no tracking cookies and loads no third-party
-        analytics or ad scripts. Standard web server logs may temporarily record basic request metadata
-        (such as IP address and requested page) to keep the site running. External links (such as GitHub
-        or donation pages) are governed by those sites' own privacy policies.
+        This website is static HTML and CSS hosted on Cloudflare. It sets no tracking cookies and loads
+        no third-party analytics or ad scripts. As the hosting provider, Cloudflare handles standard
+        request data (such as IP address, browser headers, and requested page) to serve the site and
+        protect it from abuse. External links (such as GitHub or donation pages) are governed by those
+        sites' own privacy policies.
       </p>
 
       <h2>Contact and source code</h2>
