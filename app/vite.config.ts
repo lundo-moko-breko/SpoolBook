@@ -48,7 +48,7 @@ function demoCspPlugin(): Plugin {
   };
 }
 
-import { readdir, rm } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
 
 const DEMO_PRINTER_IMAGES = new Set([
   "demo-maple-loom.webp",
@@ -61,16 +61,21 @@ function demoPrintersPrunePlugin(): Plugin {
     name: "spoolbook-demo-prune-printers",
     async closeBundle() {
       const dir = resolve(__dirname, "dist-demo/printers");
-      let entries: string[];
+      await mkdir(dir, { recursive: true });
+      let entries: string[] = [];
       try {
         entries = await readdir(dir);
       } catch {
-        return;
+        entries = [];
       }
       await Promise.all(
         entries
           .filter((name) => !DEMO_PRINTER_IMAGES.has(name))
           .map((name) => rm(join(dir, name), { force: true, recursive: true })),
+      );
+      const srcDir = resolve(__dirname, "src/demo/assets/printers");
+      await Promise.all(
+        [...DEMO_PRINTER_IMAGES].map((name) => copyFile(join(srcDir, name), join(dir, name))),
       );
     },
   };

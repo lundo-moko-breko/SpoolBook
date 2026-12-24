@@ -293,6 +293,21 @@ test("normal build isolation: app/dist contains zero demo strings", () => {
   }
 });
 
+test("normal build isolation: app/dist has no demo printer images", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const printersDir = join(here, "..", "..", "dist", "printers");
+  if (!existsSync(printersDir)) {
+    return;
+  }
+  for (const name of readdirSync(printersDir)) {
+    assert.equal(
+      name.startsWith("demo-"),
+      false,
+      `normal build printers dir must not include demo image "${name}"`,
+    );
+  }
+});
+
 test("demo build sanitization: app/dist-demo contains zero personal paths or hostnames", () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const distDemoDir = join(here, "..", "..", "dist-demo");
@@ -301,10 +316,10 @@ test("demo build sanitization: app/dist-demo contains zero personal paths or hos
     return;
   }
   const forbidden = [
-    "/Users/lundo",
     "/Volumes/",
     "studio-mac",
   ];
+  const userHomePathRe = /\/Users\/(?!you\b)[A-Za-z0-9._-]+/;
   const walk = (dir: string): string[] => {
     const out: string[] = [];
     for (const entry of readdirSync(dir)) {
@@ -323,5 +338,11 @@ test("demo build sanitization: app/dist-demo contains zero personal paths or hos
         `demo build file ${file} must not contain preview string "${needle}"`,
       );
     }
+    const homeMatch = text.match(userHomePathRe);
+    assert.equal(
+      homeMatch,
+      null,
+      `demo build file ${file} must not contain a real /Users/ path (found "${homeMatch?.[0]}")`,
+    );
   }
 });
