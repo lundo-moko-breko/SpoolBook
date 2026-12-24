@@ -311,6 +311,7 @@ fun HubWebView(
                     }
                     bridge.lastHeardAtMs = System.currentTimeMillis()
                     bridge.flushPendingGo()
+                    SystemBarAppearance.syncFromPage(view)
                     onPageFinished()
                     // Learn the Hub's other addresses for next time.
                     view.evaluateJavascript(

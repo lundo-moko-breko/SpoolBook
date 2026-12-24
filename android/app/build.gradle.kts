@@ -1,7 +1,51 @@
+import java.io.File
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Single shared version source with iOS (ios/project.yml reads this same file).
+val versionFile = rootProject.file("../phone-version.xcconfig")
+if (!versionFile.isFile) {
+    throw GradleException("Missing shared version file: ${versionFile.absolutePath}")
+}
+val versionProps = Properties().apply {
+    versionFile.inputStream().use { load(it) }
+}
+val appVersionName = versionProps.getProperty("MARKETING_VERSION")?.trim().orEmpty()
+val appVersionCode = versionProps.getProperty("CURRENT_PROJECT_VERSION")?.trim()?.toIntOrNull()
+if (appVersionName.isEmpty() || appVersionCode == null || appVersionCode < 1) {
+    throw GradleException(
+        "phone-version.xcconfig must define non-empty MARKETING_VERSION and positive integer CURRENT_PROJECT_VERSION."
+    )
+}
+
+// Release signing reads from environment variables first, then ignored android/keystore.properties.
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.isFile) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+fun signingValue(envKey: String, propKey: String): String? =
+    System.getenv(envKey)?.takeIf { it.isNotBlank() }
+        ?: keystoreProps.getProperty(propKey)?.trim()?.takeIf { it.isNotBlank() }
+
+val releaseStoreFilePath = signingValue("SPOOLBOOK_UPLOAD_STORE_FILE", "storeFile")
+val releaseStorePassword = signingValue("SPOOLBOOK_UPLOAD_STORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("SPOOLBOOK_UPLOAD_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("SPOOLBOOK_UPLOAD_KEY_PASSWORD", "keyPassword")
+val releaseStoreFile = releaseStoreFilePath?.let { path ->
+    val f = File(path)
+    if (f.isAbsolute) f else rootProject.file(path)
+}
+val hasReleaseSigning = releaseStoreFile != null &&
+    releaseStoreFile.isFile &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     namespace = "app.spoolbook.phone"
@@ -12,13 +56,26 @@ android {
         applicationId = "app.spoolbook.phone"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.3.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildTypes {
         release {
+            // Kept false so camera/ML Kit scanning, NFC dispatch, and the WebView JS bridge work without keep-rule risk.
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 
@@ -88,6 +145,24 @@ val verifyShoppingOfflineAssetsForRelease by tasks.registering {
     }
 }
 
+val verifyReleaseSigning by tasks.registering {
+    description = "Fails Release packaging when upload keystore environment variables or android/keystore.properties are missing."
+    doLast {
+        if (!hasReleaseSigning) {
+            val missing = buildList {
+                if (releaseStoreFilePath == null) add("SPOOLBOOK_UPLOAD_STORE_FILE (or storeFile)")
+                else if (releaseStoreFile?.isFile != true) add("keystore file at ${releaseStoreFile?.path ?: releaseStoreFilePath}")
+                if (releaseStorePassword == null) add("SPOOLBOOK_UPLOAD_STORE_PASSWORD (or storePassword)")
+                if (releaseKeyAlias == null) add("SPOOLBOOK_UPLOAD_KEY_ALIAS (or keyAlias)")
+                if (releaseKeyPassword == null) add("SPOOLBOOK_UPLOAD_KEY_PASSWORD (or keyPassword)")
+            }
+            throw GradleException(
+                "Release build requires signing config via environment variables or ignored android/keystore.properties. Missing: ${missing.joinToString(", ")}."
+            )
+        }
+    }
+}
+
 tasks.named("preBuild") {
     dependsOn(copyDemoAssets)
     dependsOn(copyShoppingOfflineAssets)
@@ -96,6 +171,10 @@ tasks.named("preBuild") {
 tasks.matching { it.name == "preReleaseBuild" || it.name == "mergeReleaseAssets" }.configureEach {
     dependsOn(verifyDemoAssetsForRelease)
     dependsOn(verifyShoppingOfflineAssetsForRelease)
+}
+
+tasks.matching { it.name == "validateSigningRelease" || it.name == "bundleRelease" || it.name == "assembleRelease" }.configureEach {
+    dependsOn(verifyReleaseSigning)
 }
 
 dependencies {

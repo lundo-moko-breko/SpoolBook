@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import { applyAppearance } from "./theme";
+import { applyAppearance, loadAppearance } from "./theme";
 import { findBarcode, identify, parseLabelText } from "./identify.pure";
 import {
   DoIHavePanel,
@@ -30,8 +30,8 @@ import {
 } from "./shoppingCopy.pure";
 import type { ResolvedReagent } from "./types";
 
-// Match the phone's light/dark setting before first paint (D.20).
-applyAppearance({ mode: "system", theme: "arcane" });
+// Match the appearance chosen in SpoolBook (or the phone's light/dark setting by default).
+applyAppearance(loadAppearance());
 
 /**
  * Restricted native bridge injected ONLY into the offline Shopping WebView.

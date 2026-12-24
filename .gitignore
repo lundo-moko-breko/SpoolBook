@@ -17,3 +17,11 @@ app/src-tauri/binaries/
 
 # Generated store screenshots (recreated by store/pictures/make.mjs)
 store/pictures/out/
+
+# Signing keys and local release signing configuration (never commit)
+*.jks
+*.keystore
+keystore.properties
+android/keystore.properties
+*.p12
+*.mobileprovision

@@ -133,7 +133,9 @@ struct HubWebView: UIViewRepresentable {
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
         web.allowsBackForwardNavigationGestures = true
+        #if DEBUG
         web.isInspectable = true
+        #endif
         web.scrollView.contentInsetAdjustmentBehavior = .automatic
         web.customUserAgent = nil
         bridge.web = web

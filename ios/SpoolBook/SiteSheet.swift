@@ -132,7 +132,9 @@ struct SiteWebView: UIViewRepresentable {
         web.navigationDelegate = site
         web.uiDelegate = site
         web.allowsBackForwardNavigationGestures = true
+        #if DEBUG
         web.isInspectable = true
+        #endif
         site.attach(web)
         if ModelSitePolicy.isAllowed(start) {
             web.load(URLRequest(url: start))
