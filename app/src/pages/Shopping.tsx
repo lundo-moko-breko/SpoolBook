@@ -1,5 +1,6 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, inDemo } from "../api";
+import { native } from "../native";
 import CameraScanner from "../components/CameraScanner";
 import CloseX from "../components/CloseX";
 import FilamentPicker from "../components/FilamentPicker";
@@ -33,6 +34,7 @@ import {
   type ShoppingSort,
   type ShoppingSuggestion,
 } from "../shopping.pure";
+import { buildShoppingCopy, syncOfflineQueue, type ShoppingOfflineChange } from "../shoppingCopy.pure";
 import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { addFromBarcode } from "./Scan";
@@ -119,6 +121,8 @@ export default function Shopping() {
   const [buyPrintLabels, setBuyPrintLabels] = useState(false);
   const [showBuyPicker, setShowBuyPicker] = useState(false);
   const buyingGuard = useRef(new Set<string>());
+  const lastCopyPushRef = useRef(0);
+  const syncRanRef = useRef(false);
 
   const data: ShoppingData = useMemo(
     () => ({
@@ -150,6 +154,73 @@ export default function Shopping() {
     [data.spools, data.stash, data.reagents],
   );
   const suggestions = useMemo(() => buildSuggestions(data, Date.now(), COLOR_HELPERS), [data]);
+
+  // Quietly sync queued offline edits once when connected inside a capable phone app.
+  useEffect(() => {
+    if (inDemo || syncRanRef.current) return;
+    const n = native();
+    if (!n?.shoppingOfflineReadQueue || !n.shoppingOfflineConfirmEntry) return;
+    syncRanRef.current = true;
+    let cancelled = false;
+    (async () => {
+      try {
+        const raw = await n.shoppingOfflineReadQueue!();
+        const parsed = JSON.parse(raw || "[]");
+        if (!Array.isArray(parsed) || parsed.length === 0) return;
+        const res = await syncOfflineQueue(parsed as ShoppingOfflineChange[], {
+          listItems: async () => (await api.listRecords<ShoppingItem>("shopping_item")).records,
+          saveItem: async (it, existing) => {
+            const saved = await api.saveRecord<ShoppingItem>("shopping_item", it, existing?.path, existing?.version);
+            ws.patchRecord("shopping_item", saved);
+            return saved;
+          },
+          confirmEntry: async (entryId) => {
+            await n.shoppingOfflineConfirmEntry!(entryId);
+          },
+        });
+        if (cancelled) return;
+        if (res.failed.length > 0) {
+          setError(`${res.failed.length} offline change(s) could not sync yet: ${res.failed[0].reason}`);
+        } else if (res.appliedIds.length > 0) {
+          setNotice(`Synced ${res.appliedIds.length} offline change(s).`);
+        }
+      } catch (err) {
+        if (!cancelled) setError(`Could not read offline changes: ${String(err)}`);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [ws]);
+
+  // Quietly refresh the phone's allow-listed offline copy (on load, and at most once a minute after changes).
+  useEffect(() => {
+    if (inDemo) return;
+    const n = native();
+    if (!n?.shoppingOfflineSaveCopy) return;
+    const now = Date.now();
+    const elapsed = now - lastCopyPushRef.current;
+    const delay = lastCopyPushRef.current === 0 ? 0 : Math.max(0, 60_000 - elapsed);
+    const timer = window.setTimeout(() => {
+      lastCopyPushRef.current = Date.now();
+      const copy = buildShoppingCopy(
+        data,
+        Date.now(),
+        COLOR_HELPERS,
+        ws.places.map((p) => ({
+          id: p.record.id,
+          name: p.record.name,
+          kind: p.record.kind,
+          in: p.record.in,
+          default: p.record.default,
+        })),
+      );
+      try {
+        void n.shoppingOfflineSaveCopy!(JSON.stringify(copy));
+      } catch {
+        // Quiet best-effort refresh.
+      }
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [data, ws.places]);
 
   const doIHave = useMemo(
     () =>
