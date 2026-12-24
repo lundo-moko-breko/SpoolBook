@@ -2,6 +2,7 @@ node_modules/
 target/
 dist/
 dist-demo/
+app/dist-shopping-offline/
 .DS_Store
 app/src-tauri/gen/
 *.sbtmp

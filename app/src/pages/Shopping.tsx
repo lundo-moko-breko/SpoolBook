@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, inDemo } from "../api";
-import { native } from "../native";
 import CameraScanner from "../components/CameraScanner";
 import CloseX from "../components/CloseX";
 import FilamentPicker from "../components/FilamentPicker";
@@ -34,7 +33,8 @@ import {
   type ShoppingSort,
   type ShoppingSuggestion,
 } from "../shopping.pure";
-import { buildShoppingCopy, syncOfflineQueue, type ShoppingOfflineChange } from "../shoppingCopy.pure";
+import { DoIHavePanel, InventoryRowItem, ShoppingListRow } from "../components/ShoppingShared";
+import { dismissOfflineEntry, getOfflineSyncBanner, subscribeOfflineSyncBanner, type OfflineSyncBannerState } from "../components/ShoppingOfflineSync";
 import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { addFromBarcode } from "./Scan";
@@ -121,8 +121,7 @@ export default function Shopping() {
   const [buyPrintLabels, setBuyPrintLabels] = useState(false);
   const [showBuyPicker, setShowBuyPicker] = useState(false);
   const buyingGuard = useRef(new Set<string>());
-  const lastCopyPushRef = useRef(0);
-  const syncRanRef = useRef(false);
+  const [offlineBanner, setOfflineBanner] = useState<OfflineSyncBannerState>(getOfflineSyncBanner);
 
   const data: ShoppingData = useMemo(
     () => ({
@@ -155,72 +154,11 @@ export default function Shopping() {
   );
   const suggestions = useMemo(() => buildSuggestions(data, Date.now(), COLOR_HELPERS), [data]);
 
-  // Quietly sync queued offline edits once when connected inside a capable phone app.
+  // Subscribe to app-level offline sync results (queue sync & copy refresh live in App.tsx).
   useEffect(() => {
-    if (inDemo || syncRanRef.current) return;
-    const n = native();
-    if (!n?.shoppingOfflineReadQueue || !n.shoppingOfflineConfirmEntry) return;
-    syncRanRef.current = true;
-    let cancelled = false;
-    (async () => {
-      try {
-        const raw = await n.shoppingOfflineReadQueue!();
-        const parsed = JSON.parse(raw || "[]");
-        if (!Array.isArray(parsed) || parsed.length === 0) return;
-        const res = await syncOfflineQueue(parsed as ShoppingOfflineChange[], {
-          listItems: async () => (await api.listRecords<ShoppingItem>("shopping_item")).records,
-          saveItem: async (it, existing) => {
-            const saved = await api.saveRecord<ShoppingItem>("shopping_item", it, existing?.path, existing?.version);
-            ws.patchRecord("shopping_item", saved);
-            return saved;
-          },
-          confirmEntry: async (entryId) => {
-            await n.shoppingOfflineConfirmEntry!(entryId);
-          },
-        });
-        if (cancelled) return;
-        if (res.failed.length > 0) {
-          setError(`${res.failed.length} offline change(s) could not sync yet: ${res.failed[0].reason}`);
-        } else if (res.appliedIds.length > 0) {
-          setNotice(`Synced ${res.appliedIds.length} offline change(s).`);
-        }
-      } catch (err) {
-        if (!cancelled) setError(`Could not read offline changes: ${String(err)}`);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [ws]);
-
-  // Quietly refresh the phone's allow-listed offline copy (on load, and at most once a minute after changes).
-  useEffect(() => {
-    if (inDemo) return;
-    const n = native();
-    if (!n?.shoppingOfflineSaveCopy) return;
-    const now = Date.now();
-    const elapsed = now - lastCopyPushRef.current;
-    const delay = lastCopyPushRef.current === 0 ? 0 : Math.max(0, 60_000 - elapsed);
-    const timer = window.setTimeout(() => {
-      lastCopyPushRef.current = Date.now();
-      const copy = buildShoppingCopy(
-        data,
-        Date.now(),
-        COLOR_HELPERS,
-        ws.places.map((p) => ({
-          id: p.record.id,
-          name: p.record.name,
-          kind: p.record.kind,
-          in: p.record.in,
-          default: p.record.default,
-        })),
-      );
-      try {
-        void n.shoppingOfflineSaveCopy!(JSON.stringify(copy));
-      } catch {
-        // Quiet best-effort refresh.
-      }
-    }, delay);
-    return () => window.clearTimeout(timer);
-  }, [data, ws.places]);
+    setOfflineBanner(getOfflineSyncBanner());
+    return subscribeOfflineSyncBanner(setOfflineBanner);
+  }, []);
 
   const doIHave = useMemo(
     () =>
@@ -694,6 +632,24 @@ export default function Shopping() {
       </div>
 
       {error && <div className="shop-err">{error}</div>}
+      {offlineBanner.queueError && <div className="shop-err">{offlineBanner.queueError}</div>}
+      {offlineBanner.failed.length > 0 && (
+        <div className="shop-err">
+          <div><strong>{offlineBanner.failed.length} offline change(s) need attention:</strong></div>
+          {offlineBanner.failed.map((f) => (
+            <div key={f.entry.entry_id} className="shop-row-sub" style={{ display: "flex", justifyContent: "space-between", gap: 8, marginTop: 4 }}>
+              <span>{f.entry.patch.name || f.entry.kind}: {f.reason}</span>
+              <button
+                type="button"
+                className="btn small"
+                onClick={() => void dismissOfflineEntry(f.entry.entry_id)}
+              >
+                Dismiss
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       {notice && (
         <div className="shop-note">
           {notice}{" "}
@@ -707,96 +663,42 @@ export default function Shopping() {
 
       {tab === "have" && (
         <>
-          <section className="shop-panel">
-            <div className="shop-head">
-              <h2>Do I have this?</h2>
-              <div className="shop-controls">
-                <button type="button" className="btn small" onClick={handleCameraButton}>
-                  Scan box
+          <DoIHavePanel
+            onScanBox={handleCameraButton}
+            scanMsg={scanMsg}
+            matched={matchedReagent}
+            onClearMatch={() => {
+              setMatchedReagent(null);
+              setScanMsg(null);
+            }}
+            checkFamily={checkFamily}
+            onChangeFamily={(f) => {
+              setCheckFamily(f);
+              setMatchedReagent(null);
+            }}
+            checkMaterial={checkMaterial}
+            onChangeMaterial={(m) => {
+              setCheckMaterial(m);
+              setMatchedReagent(null);
+            }}
+            materialChoices={materialChoices}
+            doIHave={doIHave}
+            familyInputId="shop-check-color"
+            materialInputId="shop-check-mat"
+            extraTop={
+              <form className="shop-controls" onSubmit={runScanCheck}>
+                <input
+                  type="text"
+                  value={scanText}
+                  onChange={(e) => setScanText(e.target.value)}
+                  placeholder="Paste barcode, SKU, or box label text"
+                />
+                <button type="submit" className="btn small">
+                  Check text
                 </button>
-                {matchedReagent && (
-                  <button
-                    type="button"
-                    className="btn small"
-                    onClick={() => {
-                      setMatchedReagent(null);
-                      setScanMsg(null);
-                    }}
-                  >
-                    Clear match
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <form className="shop-controls" onSubmit={runScanCheck}>
-              <input
-                type="text"
-                value={scanText}
-                onChange={(e) => setScanText(e.target.value)}
-                placeholder="Paste barcode, SKU, or box label text"
-              />
-              <button type="submit" className="btn small">
-                Check text
-              </button>
-            </form>
-            {scanMsg && <div className="shop-row-sub">{scanMsg}</div>}
-            {matchedReagent && (
-              <div className="shop-row-sub">
-                Checking exact match:{" "}
-                <strong>
-                  {matchedReagent.label}
-                  {matchedReagent.color ? ` (${matchedReagent.color})` : ""}
-                </strong>
-              </div>
-            )}
-
-            <div className="shop-controls">
-              <div className="shop-field">
-                <label htmlFor="shop-check-color">Color family</label>
-                <select
-                  id="shop-check-color"
-                  value={checkFamily}
-                  onChange={(e) => {
-                    setCheckFamily(e.target.value as ShoppingColorFamily);
-                    setMatchedReagent(null);
-                  }}
-                >
-                  {SHOPPING_COLOR_FAMILIES.map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="shop-field">
-                <label htmlFor="shop-check-mat">Material</label>
-                <select
-                  id="shop-check-mat"
-                  value={checkMaterial}
-                  onChange={(e) => {
-                    setCheckMaterial(e.target.value);
-                    setMatchedReagent(null);
-                  }}
-                >
-                  {materialChoices.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="shop-verdict">
-              <div>{doIHave.exactLine}</div>
-              <div>{doIHave.sameColorLine}</div>
-              <div>{doIHave.sameMaterialLine}</div>
-              <div>
-                <strong>{doIHave.verdict}</strong>
-              </div>
-            </div>
-          </section>
+              </form>
+            }
+          />
 
           <section className="shop-panel">
             <h2>Browse what you have</h2>
@@ -848,50 +750,26 @@ export default function Shopping() {
             ) : (
               visibleRows.map((row) => {
                 const onList = isOnShoppingList(data.items, row.reagentId, row.color);
+                const extras = [
+                  row.price !== undefined ? formatPrice(row.price, currency) : "",
+                  row.buyAgain ? buyAgainLabel(row.buyAgain) : "",
+                ].filter(Boolean).join(" · ");
                 return (
-                  <div className="shop-row" key={row.key}>
-                    <div className="shop-row-main">
-                      <span
-                        className="shop-swatch"
-                        style={{ background: row.hex || "#9ca3af" }}
-                      />
-                      <div className="shop-row-text">
-                        <div className="shop-row-title">
-                          {row.label} — {row.color}
-                          {row.statusLabel && (
-                            <span className={`shop-badge ${row.status}`}>
-                              {row.statusLabel}
-                            </span>
-                          )}
-                        </div>
-                        <div className="shop-row-sub">
-                          {row.material} · {row.unopened} unopened, {row.open} open ({row.remainingG} g)
-                          {row.price !== undefined ? ` · ${formatPrice(row.price, currency)}` : ""}
-                          {row.buyAgain ? ` · ${buyAgainLabel(row.buyAgain)}` : ""}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shop-row-actions">
-                      {row.storeUrl && isSafeHttpUrl(row.storeUrl) && (
-                        <a
-                          className="btn small"
-                          href={row.storeUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
+                  <InventoryRowItem
+                    key={row.key}
+                    row={row}
+                    onList={onList}
+                    disabled={saving}
+                    subtitleExtra={extras || undefined}
+                    extraActions={
+                      row.storeUrl && isSafeHttpUrl(row.storeUrl) ? (
+                        <a className="btn small" href={row.storeUrl} target="_blank" rel="noreferrer">
                           Store
                         </a>
-                      )}
-                      <button
-                        type="button"
-                        className="btn small"
-                        disabled={saving || onList}
-                        onClick={() => addFromRow(row)}
-                      >
-                        {onList ? "On the list" : "Add to list"}
-                      </button>
-                    </div>
-                  </div>
+                      ) : undefined
+                    }
+                    onAdd={() => addFromRow(row)}
+                  />
                 );
               })
             )}
@@ -918,98 +796,84 @@ export default function Shopping() {
                 const isBought = Boolean(it.bought_at);
                 const plannedIds = it.bought_spools ?? [];
                 const missingIds = missingBoughtIds(it, existingSpoolIds);
-                const showColorSuffix =
-                  it.color && !it.name.toLowerCase().includes(it.color.toLowerCase());
                 return (
-                  <div className={`shop-row ${it.ticked ? "shop-ticked" : ""}`} key={it.id}>
-                    <div className="shop-row-main">
-                      <span
-                        className="shop-swatch"
-                        style={{ background: it.hex || "#9ca3af" }}
-                      />
-                      <div className="shop-row-text">
-                        <div className="shop-row-title">
-                          {it.name}
-                          {showColorSuffix ? ` — ${it.color}` : ""}
-                          <span className="shop-badge">× {it.qty}</span>
-                        </div>
-                        <div className="shop-row-sub">
-                          {it.material ? `${it.material} · ` : ""}
-                          {it.price !== undefined ? `${formatPrice(it.price, currency)} · ` : ""}
-                          {it.buy_again ? `${buyAgainLabel(it.buy_again)} · ` : ""}
-                          {it.note ? `${it.note}${isBought ? " · " : ""}` : ""}
-                          {isBought && !ws.colorsOnly && (
-                            <>
-                              {plannedIds.length > 0
-                                ? `${plannedIds.length - missingIds.length} of ${plannedIds.length} spools added`
-                                : "Bought"}
-                            </>
-                          )}
-                          {isBought && ws.colorsOnly && "Added to colors"}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shop-row-actions">
-                      {it.store_url && isSafeHttpUrl(it.store_url) && (
-                        <a
-                          className="btn small"
-                          href={it.store_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Store
-                        </a>
-                      )}
-                      {isBought ? (
-                        <>
-                          {missingIds.length > 0 && !ws.colorsOnly && (
+                  <ShoppingListRow
+                    key={it.id}
+                    item={it}
+                    subtitle={
+                      <>
+                        {it.material ? `${it.material} · ` : ""}
+                        {it.price !== undefined ? `${formatPrice(it.price, currency)} · ` : ""}
+                        {it.buy_again ? `${buyAgainLabel(it.buy_again)} · ` : ""}
+                        {it.note ? `${it.note}${isBought ? " · " : ""}` : ""}
+                        {isBought && !ws.colorsOnly && (
+                          <>
+                            {plannedIds.length > 0
+                              ? `${plannedIds.length - missingIds.length} of ${plannedIds.length} spools added`
+                              : "Bought"}
+                          </>
+                        )}
+                        {isBought && ws.colorsOnly && "Added to colors"}
+                      </>
+                    }
+                    actions={
+                      <>
+                        {it.store_url && isSafeHttpUrl(it.store_url) && (
+                          <a className="btn small" href={it.store_url} target="_blank" rel="noreferrer">
+                            Store
+                          </a>
+                        )}
+                        {isBought ? (
+                          <>
+                            {missingIds.length > 0 && !ws.colorsOnly && (
+                              <button
+                                type="button"
+                                className="btn small primary"
+                                disabled={saving}
+                                onClick={() => finishAddingMissing(rec)}
+                              >
+                                Finish adding ({missingIds.length})
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="btn small"
+                              onClick={() => ws.go(ws.colorsOnly ? "my-filaments" : "edit-spools")}
+                            >
+                              {ws.colorsOnly ? "View colors" : "View spools"}
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="btn small"
+                              disabled={saving}
+                              onClick={() => toggleTick(rec)}
+                            >
+                              {it.ticked ? "Undo" : "Tick"}
+                            </button>
                             <button
                               type="button"
                               className="btn small primary"
                               disabled={saving}
-                              onClick={() => finishAddingMissing(rec)}
+                              onClick={() => openBoughtModal(rec)}
                             >
-                              Finish adding ({missingIds.length})
+                              Bought
                             </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn small"
-                            onClick={() => ws.go(ws.colorsOnly ? "my-filaments" : "edit-spools")}
-                          >
-                            {ws.colorsOnly ? "View colors" : "View spools"}
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="btn small"
-                            disabled={saving}
-                            onClick={() => toggleTick(rec)}
-                          >
-                            {it.ticked ? "Undo" : "Tick"}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn small primary"
-                            disabled={saving}
-                            onClick={() => openBoughtModal(rec)}
-                          >
-                            Bought
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        className="btn small"
-                        disabled={saving}
-                        onClick={() => removeItem(rec)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="btn small"
+                          disabled={saving}
+                          onClick={() => removeItem(rec)}
+                        >
+                          Remove
+                        </button>
+                      </>
+                    }
+                  />
                 );
               })
             )}

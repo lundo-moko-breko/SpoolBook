@@ -390,4 +390,136 @@ describe("shoppingCopy.pure (Part E2)", () => {
       console.log(`[copy-size] ${count} spools: raw=${raw} B, gzip=${gz} B`);
     }
   });
+
+  it("keeps dependent tick/qty entries when an earlier add fails (probe A)", async () => {
+    const confirmed: string[] = [];
+    let calls = 0;
+    const queue: ShoppingOfflineChange[] = [
+      { entry_id: "e1", item_id: "n1", at: "2026-12-24T10:00:00Z", kind: "add", patch: { name: "Teal", qty: 1 } },
+      { entry_id: "e2", item_id: "n1", at: "2026-12-24T10:01:00Z", kind: "tick", patch: { ticked: true, ticked_at: "2026-12-24T10:01:00Z" } },
+      { entry_id: "e3", item_id: "n1", at: "2026-12-24T10:02:00Z", kind: "qty", patch: { qty: 4 } },
+    ];
+    const res = await syncOfflineQueue(queue, {
+      listItems: async () => [],
+      saveItem: async () => {
+        calls += 1;
+        throw new Error("The library folder is not reachable");
+      },
+      confirmEntry: async (id) => { confirmed.push(id); },
+    });
+    assert.equal(calls, 1);
+    assert.deepEqual(confirmed, []);
+    assert.equal(res.failed.length, 3);
+    assert.deepEqual(res.failed.map((f) => f.entry.entry_id), ["e1", "e2", "e3"]);
+    assert.match(res.failed[1].reason, /earlier change/i);
+  });
+
+  it("keeps newer desk qty when an older offline qty arrives (probe B)", async () => {
+    const confirmed: string[] = [];
+    const server: StoredRecord<ShoppingItem>[] = [{
+      path: "shopping/i1.json",
+      version: "1",
+      record: { id: "i1", name: "x", qty: 5, updated_at: "2026-12-24T12:00:00Z" },
+    }];
+    const res = await syncOfflineQueue(
+      [{ entry_id: "q", item_id: "i1", at: "2026-12-24T10:00:00Z", kind: "qty", patch: { qty: 2 } }],
+      {
+        listItems: async () => server,
+        saveItem: async (it) => ({ path: "shopping/i1.json", version: "2", record: it }),
+        confirmEntry: async (id) => { confirmed.push(id); },
+      },
+    );
+    assert.deepEqual(confirmed, []);
+    assert.equal(res.failed.length, 1);
+    assert.match(res.failed[0].reason, /Changed to 5/);
+    assert.equal(server[0].record.qty, 5);
+  });
+
+  it("applies qty directly onto fresh desk item on conflict without losing either change (probe C)", async () => {
+    const confirmed: string[] = [];
+    const server: StoredRecord<ShoppingItem>[] = [{
+      path: "shopping/i1.json",
+      version: "1",
+      record: { id: "i1", name: "x", qty: 1, updated_at: "2026-12-24T09:00:00Z" },
+    }];
+    let attempt = 0;
+    const res = await syncOfflineQueue(
+      [{ entry_id: "q", item_id: "i1", at: "2026-12-24T12:00:00Z", kind: "qty", patch: { qty: 3 } }],
+      {
+        listItems: async () => server,
+        saveItem: async (it) => {
+          attempt += 1;
+          if (attempt === 1) {
+            server[0] = {
+              path: "shopping/i1.json",
+              version: "2",
+              record: { id: "i1", name: "x", qty: 1, note: "desk note", ticked: true, ticked_at: "2026-12-24T11:00:00Z", updated_at: "2026-12-24T11:00:00Z" },
+            };
+            throw new Error("shopping/i1.json changed since it was read (edited on another computer?). Reload and try again.");
+          }
+          server[0] = { path: "shopping/i1.json", version: "3", record: it };
+          return server[0];
+        },
+        confirmEntry: async (id) => { confirmed.push(id); },
+      },
+    );
+    assert.equal(attempt, 2);
+    assert.deepEqual(confirmed, ["q"]);
+    assert.equal(res.failed.length, 0);
+    assert.equal(server[0].record.qty, 3);
+    assert.equal(server[0].record.note, "desk note");
+    assert.equal(server[0].record.ticked, true);
+  });
+
+  it("keeps tick entry when item is no longer on the list (probe E)", async () => {
+    const confirmed: string[] = [];
+    const res = await syncOfflineQueue(
+      [{ entry_id: "t", item_id: "gone", at: "2026-12-24T10:00:00Z", kind: "tick", patch: { ticked: true } }],
+      {
+        listItems: async () => [],
+        saveItem: async (it) => ({ path: `shopping/${it.id}.json`, version: "1", record: it }),
+        confirmEntry: async (id) => { confirmed.push(id); },
+      },
+    );
+    assert.deepEqual(confirmed, []);
+    assert.equal(res.failed.length, 1);
+    assert.match(res.failed[0].reason, /no longer on the list/i);
+  });
+
+  it("never moves updated_at backwards (probe F)", async () => {
+    const server: StoredRecord<ShoppingItem>[] = [{
+      path: "shopping/i1.json",
+      version: "1",
+      record: { id: "i1", name: "x", qty: 1, ticked: false, ticked_at: "2026-12-24T09:00:00Z", updated_at: "2026-12-24T12:00:00Z" },
+    }];
+    await syncOfflineQueue(
+      [{ entry_id: "t", item_id: "i1", at: "2026-12-24T10:00:00Z", kind: "tick", patch: { ticked: true, ticked_at: "2026-12-24T10:00:00Z" } }],
+      {
+        listItems: async () => server,
+        saveItem: async (it) => {
+          server[0] = { path: "shopping/i1.json", version: "2", record: it };
+          return server[0];
+        },
+        confirmEntry: async () => {},
+      },
+    );
+    assert.equal(server[0].record.ticked, true);
+    assert.equal(server[0].record.updated_at, "2026-12-24T12:00:00Z");
+  });
+
+  it("rejects damaged inner records without throwing (probe G)", () => {
+    for (const bad of [
+      { reagents: [null] },
+      { reagents: [{ id: "a" }] },
+      { stash: [{ id: "s1", reagent_id: "r1", colors: [null] }] },
+      { spools: [{}] },
+      { items: [null] },
+      { items: [{ id: "i1" }] },
+    ]) {
+      const c = { version: 1, savedAt: "2026-12-24T10:00:00Z", reagents: [], stash: [], spools: [], items: [], ...bad };
+      const r = readShoppingCopy(JSON.stringify(c));
+      assert.equal(r.ok, false, `Expected invalid for ${JSON.stringify(bad)}`);
+      if (!r.ok) assert.equal(r.message, "Connect once to refresh.");
+    }
+  });
 });

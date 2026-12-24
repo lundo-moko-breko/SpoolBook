@@ -35,6 +35,7 @@ import FieldNav from "./components/FieldNav";
 import ToolPage from "./tools/ToolPage";
 import LabelsPage from "./pages/Labels";
 import ShoppingPage from "./pages/Shopping";
+import ShoppingOfflineSync from "./components/ShoppingOfflineSync";
 import PresetsPage from "./pages/Presets";
 import PlacesPage from "./pages/Places";
 import VaultPage from "./pages/Vault";
@@ -77,6 +78,7 @@ export default function App() {
   const [notes, setNotes] = useState<StoredRecord<NoteRecord>[]>([]);
   const [shoppingItems, setShoppingItems] = useState<StoredRecord<ShoppingItem>[]>([]);
   const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
+  const [offlineCopyReady, setOfflineCopyReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const loreSidebar = useLoreSidebar();
 
@@ -166,8 +168,11 @@ export default function App() {
         api.listRecords<NoteRecord>("note").catch(() => ({ records: [] as StoredRecord<NoteRecord>[], problems: [] })),
         // Nor alert logs.
         api.listRecords<AlertLog>("alert_log").catch(() => ({ records: [] as StoredRecord<AlertLog>[], problems: [] })),
-        // Nor shopping list items.
-        api.listRecords<ShoppingItem>("shopping_item").catch(() => ({ records: [] as StoredRecord<ShoppingItem>[], problems: [] })),
+        // Nor shopping list items (track real success so offline copy never saves partial data).
+        api.listRecords<ShoppingItem>("shopping_item").then(
+          (res) => ({ ...res, _ok: true as const }),
+          () => ({ records: [] as StoredRecord<ShoppingItem>[], problems: [], _ok: false as const }),
+        ),
       ]);
       setNotices(nt.records);
       setTickets(tk.records.sort((a, b) => b.record.opened_at.localeCompare(a.record.opened_at)));
@@ -187,9 +192,11 @@ export default function App() {
       setSpoolRecs(sp.records);
       setSettings(st.records);
       setPlaces(pl.records.sort((a, b) => a.record.name.localeCompare(b.record.name)));
+      setOfflineCopyReady(si._ok);
       // It worked: an old "can't reach the Hub" note no longer applies.
       setError(null);
     } catch (e) {
+      setOfflineCopyReady(false);
       if (e instanceof NotPaired) setPairing({ message: e.message });
       else setError(String(e));
     }
@@ -500,6 +507,24 @@ export default function App() {
       <LoreContextProvider>
         <RunWatcher />
         <NoticeWatcher />
+        <ShoppingOfflineSync
+          ready={offlineCopyReady && !pairing && !error}
+          data={{
+            reagents: loaded?.reagents ?? [],
+            stash: stash.map((s) => s.record),
+            spools: spoolRecs.map((s) => s.record),
+            prints: prints.map((p) => p.record),
+            items: shoppingItems,
+          }}
+          places={places.map((p) => ({
+            id: p.record.id,
+            name: p.record.name,
+            kind: p.record.kind,
+            in: p.record.in,
+            default: p.record.default,
+          }))}
+          patchShoppingItem={(it) => patchRecord("shopping_item", it)}
+        />
         {inDemo && <DemoBar />}
         <div className={`app ${menuOpen ? "menu-open" : ""} ${loreSidebar.open ? "lore-open" : ""}`}>
           <div className="phone-bar">

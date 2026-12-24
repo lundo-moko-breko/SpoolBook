@@ -4,7 +4,6 @@
 import {
   buildSuggestions,
   isChangedError,
-  mergeShoppingItems,
   type ShoppingColorHelpers,
   type ShoppingData,
   type ShoppingSuggestion,
@@ -380,6 +379,50 @@ export function readShoppingCopy(json: string): ShoppingCopyReadResult {
     return { ok: false, reason: "invalid", message: "Connect once to refresh." };
   }
 
+  const isObj = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === "object" && !Array.isArray(v);
+  const isStr = (v: unknown): v is string => typeof v === "string";
+  const isFin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+  const validReagents = obj.reagents.every((r) =>
+    isObj(r) &&
+    isStr(r.id) &&
+    isStr(r.brand) &&
+    isStr(r.name) &&
+    Array.isArray(r.colors) &&
+    r.colors.every((c) => isObj(c) && isStr(c.name))
+  );
+  const validStash = obj.stash.every((st) =>
+    isObj(st) &&
+    isStr(st.id) &&
+    isStr(st.reagent_id) &&
+    Array.isArray(st.colors) &&
+    st.colors.every((c) => isObj(c) && isStr(c.name) && isFin(c.spools))
+  );
+  const validSpools = obj.spools.every((sp) =>
+    isObj(sp) &&
+    isStr(sp.id) &&
+    isStr(sp.reagent_id) &&
+    isStr(sp.color) &&
+    isFin(sp.weight_g)
+  );
+  const validItems = obj.items.every((it) =>
+    isObj(it) &&
+    isStr(it.id) &&
+    isStr(it.name) &&
+    isFin(it.qty)
+  );
+  const validPlaces = !Array.isArray(obj.places) || obj.places.every((pl) =>
+    isObj(pl) && isStr(pl.id) && isStr(pl.name)
+  );
+  const validSuggestions = !Array.isArray(obj.suggestions) || obj.suggestions.every((sg) =>
+    isObj(sg) && isStr(sg.key) && isStr(sg.reagentId) && isStr(sg.name)
+  );
+
+  if (!validReagents || !validStash || !validSpools || !validItems || !validPlaces || !validSuggestions) {
+    return { ok: false, reason: "invalid", message: "Connect once to refresh." };
+  }
+
   const copy: ShoppingCopy = {
     version,
     savedAt: obj.savedAt,
@@ -514,89 +557,145 @@ export interface ShoppingOfflineChange {
   };
 }
 
+/** Returns the later of two ISO timestamps (never moves `updated_at` backwards). */
+function maxIsoTime(a: string | undefined, b: string): string {
+  if (!a) return b;
+  const am = Date.parse(a);
+  const bm = Date.parse(b);
+  if (Number.isFinite(am) && Number.isFinite(bm)) {
+    return am >= bm ? a : b;
+  }
+  return a >= b ? a : b;
+}
+
+export type OfflineApplyOutcome =
+  | { kind: "save"; item: ShoppingItem }
+  | { kind: "noop" }
+  | { kind: "missing"; reason: string }
+  | { kind: "conflict"; reason: string };
+
 /**
- * Applies one field-level offline change to the current server item (or `undefined` if it doesn't exist yet).
- * Preserves `price`, `note`, `store`, `store_url`, `buy_again`, `bought_at`, `bought_done`, `bought_spools`, `bought_place`.
- * Returns `null` when there is nothing to save (idempotent no-op).
+ * Detailed outcome for applying one field-level offline change to the current server item.
+ * - Preserves `price`, `note`, `store`, `store_url`, `buy_again`, `bought_*`.
+ * - Never moves `updated_at` backwards.
+ * - Missing items for tick/qty return `missing` (never silently confirmed).
+ * - Older qty conflicting with a newer desk qty returns `conflict` (never silently overwrites).
  */
-export function applyOfflineChangeToItem(
+export function applyOfflineChangeDetailed(
   existing: ShoppingItem | undefined,
   entry: ShoppingOfflineChange,
-): ShoppingItem | null {
+): OfflineApplyOutcome {
   if (entry.kind === "add") {
-    if (existing) {
-      // Already on the server — keep it (including any price/note/deleted_at).
-      return null;
-    }
+    if (existing) return { kind: "noop" };
     const name = (entry.patch.name || "").trim();
-    if (!name) return null;
+    if (!name) return { kind: "noop" };
     return {
-      id: entry.item_id,
-      schema: 1,
-      ...(entry.patch.reagent_id ? { reagent_id: entry.patch.reagent_id } : {}),
-      ...(entry.patch.brand ? { brand: entry.patch.brand } : {}),
-      ...(entry.patch.material ? { material: entry.patch.material } : {}),
-      name,
-      ...(entry.patch.color ? { color: entry.patch.color } : {}),
-      ...(entry.patch.hex ? { hex: entry.patch.hex } : {}),
-      qty: Math.max(1, Math.min(100, Math.round(entry.patch.qty ?? 1))),
-      ticked: entry.patch.ticked ?? false,
-      ...(entry.patch.ticked_at ? { ticked_at: entry.patch.ticked_at } : {}),
-      added_at: entry.patch.added_at || entry.at,
-      updated_at: entry.at,
+      kind: "save",
+      item: {
+        id: entry.item_id,
+        schema: 1,
+        ...(entry.patch.reagent_id ? { reagent_id: entry.patch.reagent_id } : {}),
+        ...(entry.patch.brand ? { brand: entry.patch.brand } : {}),
+        ...(entry.patch.material ? { material: entry.patch.material } : {}),
+        name,
+        ...(entry.patch.color ? { color: entry.patch.color } : {}),
+        ...(entry.patch.hex ? { hex: entry.patch.hex } : {}),
+        qty: Math.max(1, Math.min(100, Math.round(entry.patch.qty ?? 1))),
+        ticked: entry.patch.ticked ?? false,
+        ...(entry.patch.ticked_at ? { ticked_at: entry.patch.ticked_at } : {}),
+        added_at: entry.patch.added_at || entry.at,
+        updated_at: entry.at,
+      },
     };
   }
 
   if (!existing) {
-    // Can't tick/qty/remove an item that doesn't exist on the server.
-    return null;
+    if (entry.kind === "remove") return { kind: "noop" };
+    return { kind: "missing", reason: "No longer on the list." };
   }
 
   if (entry.kind === "remove") {
-    if (existing.deleted_at && existing.deleted_at >= (entry.patch.deleted_at || entry.at)) {
-      return null;
+    const delAt = entry.patch.deleted_at || entry.at;
+    if (existing.deleted_at && existing.deleted_at >= delAt) {
+      return { kind: "noop" };
     }
     return {
-      ...existing,
-      deleted_at: entry.patch.deleted_at || entry.at,
-      updated_at: entry.at,
+      kind: "save",
+      item: {
+        ...existing,
+        deleted_at: delAt,
+        updated_at: maxIsoTime(existing.updated_at, entry.at),
+      },
     };
   }
 
   // Removed items stay removed.
-  if (existing.deleted_at) return null;
+  if (existing.deleted_at) {
+    return { kind: "missing", reason: "No longer on the list." };
+  }
 
   if (entry.kind === "tick") {
-    if (existing.bought_at) return null; // Bought items are never unticked.
+    if (existing.bought_at) return { kind: "noop" };
     const entryAt = entry.patch.ticked_at || entry.at;
     const serverTickAt = existing.ticked_at || "";
     if (serverTickAt && serverTickAt > entryAt) {
-      // Server tick is newer than this offline change — keep server tick.
-      return null;
+      return { kind: "noop" };
     }
     const nextTicked = Boolean(entry.patch.ticked);
     if (existing.ticked === nextTicked && serverTickAt === entryAt) {
-      return null;
+      return { kind: "noop" };
     }
     return {
-      ...existing,
-      ticked: nextTicked,
-      ticked_at: entryAt,
-      updated_at: entry.at,
+      kind: "save",
+      item: {
+        ...existing,
+        ticked: nextTicked,
+        ticked_at: entryAt,
+        updated_at: maxIsoTime(existing.updated_at, entry.at),
+      },
     };
   }
 
   if (entry.kind === "qty") {
     const nextQty = Math.max(1, Math.min(100, Math.round(entry.patch.qty ?? existing.qty)));
-    if (existing.qty === nextQty) return null;
+    if (existing.qty === nextQty) return { kind: "noop" };
+    if (existing.updated_at) {
+      const serverMs = Date.parse(existing.updated_at);
+      const entryMs = Date.parse(entry.at);
+      const serverIsNewer =
+        Number.isFinite(serverMs) && Number.isFinite(entryMs)
+          ? serverMs > entryMs
+          : existing.updated_at > entry.at;
+      if (serverIsNewer) {
+        return {
+          kind: "conflict",
+          reason: `Changed to ${existing.qty} on your computer after this offline change (${nextQty}).`,
+        };
+      }
+    }
     return {
-      ...existing,
-      qty: nextQty,
-      updated_at: entry.at,
+      kind: "save",
+      item: {
+        ...existing,
+        qty: nextQty,
+        updated_at: maxIsoTime(existing.updated_at, entry.at),
+      },
     };
   }
 
-  return null;
+  return { kind: "noop" };
+}
+
+/**
+ * Applies one field-level offline change to the current server item (or `undefined` if it doesn't exist yet).
+ * Returns `null` when there is nothing to save (no-op, missing, or newer-desk conflict).
+ */
+export function applyOfflineChangeToItem(
+  existing: ShoppingItem | undefined,
+  entry: ShoppingOfflineChange,
+): ShoppingItem | null {
+  const out = applyOfflineChangeDetailed(existing, entry);
+  return out.kind === "save" ? out.item : null;
 }
 
 /** Overlays queued offline entries onto the offline copy's item list for immediate UI display. */
@@ -632,9 +731,10 @@ export interface OfflineSyncResult {
 
 /**
  * Applies waiting offline entries to the live server items one by one.
- * - Uses `isChangedError` (matching the library's real error text) and `mergeShoppingItems` to reload, merge, and retry once.
- * - Calls `confirmEntry(entry_id)` ONLY after the save succeeds (or is already an idempotent no-op).
- * - Any entry that fails stays in the queue and is returned in `failed` with its reason.
+ * - Once an entry fails for an `item_id`, every later entry for that item is kept too.
+ * - Uses `isChangedError` to reload and apply the entry directly onto the fresh remote item (no merge loss).
+ * - Keeps missing-item entries and newer-desk quantity conflicts with a plain reason so the user can review/dismiss.
+ * - Calls `confirmEntry(entry_id)` ONLY after the save succeeds or is a true idempotent no-op.
  */
 export async function syncOfflineQueue(
   queue: ShoppingOfflineChange[],
@@ -650,6 +750,7 @@ export async function syncOfflineQueue(
   const appliedIds: string[] = [];
   const confirmedIds: string[] = [];
   const failed: { entry: ShoppingOfflineChange; reason: string }[] = [];
+  const failedItemIds = new Set<string>();
   const seen = new Set<string>();
 
   const ordered = [...queue].sort((a, b) => a.at.localeCompare(b.at));
@@ -663,17 +764,28 @@ export async function syncOfflineQueue(
     }
     seen.add(entry.entry_id);
 
+    if (failedItemIds.has(entry.item_id)) {
+      failed.push({ entry, reason: "Waiting for an earlier change on this item." });
+      continue;
+    }
+
     const existing = cache.find((r) => r.record.id === entry.item_id);
-    const next = applyOfflineChangeToItem(existing?.record, entry);
-    if (!next) {
-      // Idempotent no-op (already applied or superseded by newer server tick/delete).
+    const outcome = applyOfflineChangeDetailed(existing?.record, entry);
+
+    if (outcome.kind === "noop") {
       await deps.confirmEntry(entry.entry_id);
       confirmedIds.push(entry.entry_id);
       continue;
     }
 
+    if (outcome.kind === "missing" || outcome.kind === "conflict") {
+      failedItemIds.add(entry.item_id);
+      failed.push({ entry, reason: outcome.reason });
+      continue;
+    }
+
     try {
-      const saved = await deps.saveItem(next, existing);
+      const saved = await deps.saveItem(outcome.item, existing);
       cache = existing
         ? cache.map((r) => (r.record.id === saved.record.id ? saved : r))
         : [...cache, saved];
@@ -682,26 +794,32 @@ export async function syncOfflineQueue(
       confirmedIds.push(entry.entry_id);
     } catch (err) {
       if (!existing || !isChangedError(err)) {
+        failedItemIds.add(entry.item_id);
         failed.push({ entry, reason: String(err) });
         continue;
       }
-      // Real version conflict: reload once, merge, retry once.
+      // Real version conflict: reload once, apply directly onto fresh remote item, retry once.
       try {
         cache = await deps.listItems();
         const remote = cache.find((r) => r.record.id === entry.item_id);
-        const patched = applyOfflineChangeToItem(remote?.record, entry);
-        if (!patched || !remote) {
+        const retryOutcome = applyOfflineChangeDetailed(remote?.record, entry);
+        if (retryOutcome.kind === "noop") {
           await deps.confirmEntry(entry.entry_id);
           confirmedIds.push(entry.entry_id);
           continue;
         }
-        const merged = mergeShoppingItems(patched, remote.record);
-        const saved = await deps.saveItem(merged, remote);
+        if (retryOutcome.kind === "missing" || retryOutcome.kind === "conflict") {
+          failedItemIds.add(entry.item_id);
+          failed.push({ entry, reason: retryOutcome.reason });
+          continue;
+        }
+        const saved = await deps.saveItem(retryOutcome.item, remote);
         cache = cache.map((r) => (r.record.id === saved.record.id ? saved : r));
         await deps.confirmEntry(entry.entry_id);
         appliedIds.push(entry.entry_id);
         confirmedIds.push(entry.entry_id);
       } catch (retryErr) {
+        failedItemIds.add(entry.item_id);
         failed.push({ entry, reason: String(retryErr) });
       }
     }

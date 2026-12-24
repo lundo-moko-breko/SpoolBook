@@ -1,6 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
+import { applyAppearance } from "./theme";
+import { findBarcode, identify, parseLabelText } from "./identify.pure";
+import {
+  DoIHavePanel,
+  InventoryRowItem,
+  ShoppingListRow,
+} from "./components/ShoppingShared";
 import {
   buildInventoryRows,
   checkDoIHave,
@@ -20,6 +27,10 @@ import {
   type ShoppingCopySuggestion,
   type ShoppingOfflineChange,
 } from "./shoppingCopy.pure";
+import type { ResolvedReagent } from "./types";
+
+// Match the phone's light/dark setting before first paint (D.20).
+applyAppearance({ mode: "system", theme: "arcane" });
 
 /**
  * Restricted native bridge injected ONLY into the offline Shopping WebView.
@@ -33,6 +44,7 @@ interface OfflineBridge {
   copyText(text: string): Promise<boolean>;
   leave(): void;
   openLiveShopping?(): void;
+  getHubBack?(): Promise<boolean>;
 }
 
 function getOfflineBridge(): OfflineBridge | null {
@@ -50,6 +62,7 @@ function OfflineShoppingApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rawCopy, setRawCopy] = useState<string | null>(null);
   const [queue, setQueue] = useState<ShoppingOfflineChange[]>([]);
+  const [queueUnreadable, setQueueUnreadable] = useState(false);
   const [hubBack, setHubBack] = useState(false);
 
   const [tab, setTab] = useState<"list" | "have">("list");
@@ -83,14 +96,26 @@ function OfflineShoppingApp() {
         return;
       }
       try {
-        const [copyStr, queueStr] = await Promise.all([bridge.readCopy(), bridge.readQueue()]);
+        const [copyStr, queueStr, initialHubBack] = await Promise.all([
+          bridge.readCopy(),
+          bridge.readQueue(),
+          bridge.getHubBack ? bridge.getHubBack().catch(() => false) : Promise.resolve(false),
+        ]);
         if (!active) return;
         setRawCopy(copyStr || "");
+        setHubBack(Boolean(initialHubBack));
         try {
           const parsed = JSON.parse(queueStr || "[]");
-          setQueue(Array.isArray(parsed) ? parsed : []);
+          if (Array.isArray(parsed)) {
+            setQueue(parsed);
+            setQueueUnreadable(false);
+          } else {
+            setQueue([]);
+            setQueueUnreadable(true);
+          }
         } catch {
           setQueue([]);
+          setQueueUnreadable(true);
         }
       } catch {
         if (active) setLoadError("Connect once to refresh.");
@@ -100,7 +125,14 @@ function OfflineShoppingApp() {
     }
     init();
 
-    const onHubBack = () => setHubBack(true);
+    const onHubBack = (e: Event) => {
+      const detail = (e as CustomEvent<{ online?: boolean }>).detail;
+      if (detail && typeof detail.online === "boolean") {
+        setHubBack(detail.online);
+      } else {
+        setHubBack(true);
+      }
+    };
     window.addEventListener("spoolbook-hub-back", onHubBack);
     return () => {
       active = false;
@@ -184,6 +216,10 @@ function OfflineShoppingApp() {
 
   async function enqueue(entry: ShoppingOfflineChange, okMsg?: string) {
     if (!bridge) return;
+    if (queueUnreadable) {
+      setNotice("Could not read waiting changes on this phone. Reconnect to avoid overwriting them.");
+      return;
+    }
     const saved = await bridge.saveEntry(JSON.stringify(entry));
     if (saved) {
       setQueue((prev) => [...prev, entry]);
@@ -201,52 +237,38 @@ function OfflineShoppingApp() {
     const codes = (reading.codes ?? []).map((c) => c.text.trim()).filter(Boolean);
     const lines = (reading.lines ?? []).map((l) => l.trim()).filter(Boolean);
 
-    // Match against barcodes/SKUs in the offline copy first.
-    let found: { id: string; label: string; color?: string; hex?: string; mat?: string } | null = null;
-    for (const r of mergedData.reagents) {
-      const rec = r.reagent;
-      for (const c of rec.colors ?? []) {
-        const extra = c as unknown as { gtins?: string[]; skus?: string[] };
-        const hitCode = codes.some(
-          (code) =>
-            extra.gtins?.some((g) => g.replace(/\D/g, "") === code.replace(/\D/g, "")) ||
-            extra.skus?.some((s) => s.toLowerCase() === code.toLowerCase()),
-        );
-        if (hitCode) {
-          found = {
-            id: r.id,
-            label: `${rec.brand} ${rec.name}`,
-            color: c.name,
-            hex: c.hex,
-            mat: rec.material || rec.family,
-          };
-          break;
-        }
-      }
-      if (found) break;
-    }
+    const reagentById = new Map<string, ResolvedReagent>(
+      mergedData.reagents.map((r) => [r.id, r]),
+    );
+    const source = {
+      loaded: { reagents: mergedData.reagents },
+      stash: mergedData.stash.map((s) => ({ path: "", version: "", record: s })),
+      reagentById,
+      labels: [],
+    };
 
-    if (!found && lines.length > 0) {
-      const hay = lines.join(" ").toLowerCase();
-      for (const r of mergedData.reagents) {
-        if (hay.includes(r.reagent.brand.toLowerCase()) && hay.includes(r.reagent.name.toLowerCase())) {
-          const hitColor = (r.reagent.colors ?? []).find((c) => hay.includes(c.name.toLowerCase()));
-          found = {
-            id: r.id,
-            label: `${r.reagent.brand} ${r.reagent.name}`,
-            color: hitColor?.name,
-            hex: hitColor?.hex,
-            mat: r.reagent.material || r.reagent.family,
-          };
-          break;
-        }
-      }
-    }
+    const parsedLabel = parseLabelText(lines);
+    const direct = codes
+      .map((code) => findBarcode(source, code))
+      .find((hit): hit is NonNullable<typeof hit> => hit !== null);
+    const allCodes = [...codes, ...(parsedLabel.sku ? [parsedLabel.sku] : [])];
+    const res = identify(source, allCodes, lines);
+    const top = direct
+      ? { r: direct.r, color: direct.color, hex: direct.hex }
+      : res.candidates[0]
+        ? { r: res.candidates[0].r, color: res.candidates[0].color, hex: res.candidates[0].hex }
+        : null;
 
-    if (found) {
-      setMatched({ id: found.id, label: found.label, color: found.color, hex: found.hex });
-      if (found.mat) setCheckMaterial(found.mat);
-      setScanMsg(`Matched ${found.label}${found.color ? ` (${found.color})` : ""}.`);
+    if (top) {
+      const mat = (top.r.reagent.material || top.r.reagent.family || "").trim();
+      if (mat) setCheckMaterial(mat);
+      setMatched({
+        id: top.r.id,
+        label: `${top.r.reagent.brand} ${top.r.reagent.name}`,
+        color: top.color,
+        hex: top.hex,
+      });
+      setScanMsg(`Matched ${top.r.reagent.brand} ${top.r.reagent.name}${top.color ? ` (${top.color})` : ""}.`);
     } else {
       setMatched(null);
       setScanMsg("No match in your offline copy. Pick color family and material below.");
@@ -365,7 +387,11 @@ function OfflineShoppingApp() {
           {age && (
             <div className={age.isStale ? "shop-err" : "shop-row-sub"}>
               {age.label}
-              {queue.length > 0 ? ` · ${queue.length} waiting to sync` : ""}
+              {queueUnreadable
+                ? " · Waiting changes unreadable"
+                : queue.length > 0
+                  ? ` · ${queue.length} waiting to sync`
+                  : ""}
             </div>
           )}
         </div>
@@ -375,6 +401,12 @@ function OfflineShoppingApp() {
           </button>
         )}
       </div>
+
+      {queueUnreadable && (
+        <div className="shop-err">
+          Could not read waiting offline changes on this phone. New offline changes are paused so nothing is lost.
+        </div>
+      )}
 
       {hubBack && (
         <div className="shop-note">
@@ -411,87 +443,85 @@ function OfflineShoppingApp() {
               visibleItems.map((rec) => {
                 const it = rec.record;
                 return (
-                  <div className={`shop-row ${it.ticked ? "shop-ticked" : ""}`} key={it.id}>
-                    <div className="shop-row-main">
-                      <span className="shop-swatch" style={{ background: it.hex || "#9ca3af" }} />
-                      <div className="shop-row-text">
-                        <div className="shop-row-title">
-                          {it.name}
-                          {it.color && !it.name.toLowerCase().includes(it.color.toLowerCase()) ? ` — ${it.color}` : ""}
-                          <span className="shop-badge">{it.qty}</span>
-                        </div>
-                        <div className="shop-row-sub">{it.material || ""}</div>
-                      </div>
-                    </div>
-                    <div className="shop-row-actions">
-                      {!it.bought_at && (
-                        <>
-                          <button
-                            type="button"
-                            className="btn small"
-                            onClick={() =>
-                              enqueue({
-                                entry_id: makeEntryId(),
-                                item_id: it.id,
-                                at: new Date().toISOString(),
-                                kind: "qty",
-                                patch: { qty: Math.max(1, it.qty - 1) },
-                              })
-                            }
-                          >
-                            −
-                          </button>
-                          <button
-                            type="button"
-                            className="btn small"
-                            onClick={() =>
-                              enqueue({
-                                entry_id: makeEntryId(),
-                                item_id: it.id,
-                                at: new Date().toISOString(),
-                                kind: "qty",
-                                patch: { qty: Math.min(100, it.qty + 1) },
-                              })
-                            }
-                          >
-                            +
-                          </button>
-                          <button
-                            type="button"
-                            className="btn small"
-                            onClick={() => {
-                              const now = new Date().toISOString();
-                              enqueue({
-                                entry_id: makeEntryId(),
-                                item_id: it.id,
-                                at: now,
-                                kind: "tick",
-                                patch: { ticked: !it.ticked, ticked_at: now },
-                              });
-                            }}
-                          >
-                            {it.ticked ? "Undo" : "Tick"}
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        className="btn small"
-                        onClick={() => {
-                          const now = new Date().toISOString();
-                          enqueue({
-                            entry_id: makeEntryId(),
-                            item_id: it.id,
-                            at: now,
-                            kind: "remove",
-                            patch: { deleted_at: now },
-                          });
-                        }}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
+                  <ShoppingListRow
+                    key={it.id}
+                    item={it}
+                    subtitle={it.material || ""}
+                    actions={
+                      <>
+                        {!it.bought_at && (
+                          <>
+                            <button
+                              type="button"
+                              className="btn small"
+                              disabled={queueUnreadable}
+                              onClick={() =>
+                                enqueue({
+                                  entry_id: makeEntryId(),
+                                  item_id: it.id,
+                                  at: new Date().toISOString(),
+                                  kind: "qty",
+                                  patch: { qty: Math.max(1, it.qty - 1) },
+                                })
+                              }
+                            >
+                              −
+                            </button>
+                            <button
+                              type="button"
+                              className="btn small"
+                              disabled={queueUnreadable}
+                              onClick={() =>
+                                enqueue({
+                                  entry_id: makeEntryId(),
+                                  item_id: it.id,
+                                  at: new Date().toISOString(),
+                                  kind: "qty",
+                                  patch: { qty: Math.min(100, it.qty + 1) },
+                                })
+                              }
+                            >
+                              +
+                            </button>
+                            <button
+                              type="button"
+                              className="btn small"
+                              disabled={queueUnreadable}
+                              onClick={() => {
+                                const now = new Date().toISOString();
+                                enqueue({
+                                  entry_id: makeEntryId(),
+                                  item_id: it.id,
+                                  at: now,
+                                  kind: "tick",
+                                  patch: { ticked: !it.ticked, ticked_at: now },
+                                });
+                              }}
+                            >
+                              {it.ticked ? "Undo" : "Tick"}
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          className="btn small"
+                          disabled={queueUnreadable}
+                          onClick={() => {
+                            const now = new Date().toISOString();
+                            enqueue({
+                              entry_id: makeEntryId(),
+                              item_id: it.id,
+                              at: now,
+                              kind: "remove",
+                              patch: { deleted_at: now },
+                            });
+                          }}
+                        >
+                          Remove
+                        </button>
+                      </>
+                    }
+                  />
                 );
               })
             )}
@@ -521,7 +551,12 @@ function OfflineShoppingApp() {
                         </div>
                       </div>
                     </div>
-                    <button type="button" className="btn small" disabled={onList} onClick={() => addFromSuggestion(s)}>
+                    <button
+                      type="button"
+                      className="btn small"
+                      disabled={queueUnreadable || onList}
+                      onClick={() => addFromSuggestion(s)}
+                    >
                       {onList ? "On the list" : "Add to list"}
                     </button>
                   </div>
@@ -554,7 +589,7 @@ function OfflineShoppingApp() {
                 <input id="off-qty" type="number" min={1} max={100} value={addQty} onChange={(e) => setAddQty(e.target.value)} />
               </div>
               <div className="shop-field" style={{ justifyContent: "flex-end" }}>
-                <button type="submit" className="btn primary" disabled={!addName.trim()}>Add</button>
+                <button type="submit" className="btn primary" disabled={queueUnreadable || !addName.trim()}>Add</button>
               </div>
             </form>
           </section>
@@ -563,46 +598,29 @@ function OfflineShoppingApp() {
 
       {tab === "have" && (
         <>
-          <section className="shop-panel">
-            <div className="shop-head">
-              <h2>Do I have this?</h2>
-              <div className="shop-controls">
-                {bridge && (
-                  <button type="button" className="btn small" onClick={handleScanBox}>
-                    Scan box
-                  </button>
-                )}
-                {matched && (
-                  <button type="button" className="btn small" onClick={() => { setMatched(null); setScanMsg(null); }}>
-                    Clear match
-                  </button>
-                )}
-              </div>
-            </div>
-            {scanMsg && <div className="shop-row-sub">{scanMsg}</div>}
-            <div className="shop-controls">
-              <div className="shop-field">
-                <label htmlFor="off-fam">Color family</label>
-                <select id="off-fam" value={checkFamily} onChange={(e) => { setCheckFamily(e.target.value as ShoppingColorFamily); setMatched(null); }}>
-                  {SHOPPING_COLOR_FAMILIES.map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-              </div>
-              <div className="shop-field">
-                <label htmlFor="off-cmat">Material</label>
-                <select id="off-cmat" value={checkMaterial} onChange={(e) => { setCheckMaterial(e.target.value); setMatched(null); }}>
-                  {materialChoices.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-              </div>
-            </div>
-            {doIHave && (
-              <div className="shop-verdict">
-                <div>{doIHave.exactLine}</div>
-                <div>{doIHave.sameColorLine}</div>
-                <div>{doIHave.sameMaterialLine}</div>
-                <div><strong>{doIHave.verdict}</strong></div>
-              </div>
-            )}
-          </section>
+          <DoIHavePanel
+            onScanBox={bridge ? handleScanBox : undefined}
+            scanMsg={scanMsg}
+            matched={matched}
+            onClearMatch={() => {
+              setMatched(null);
+              setScanMsg(null);
+            }}
+            checkFamily={checkFamily}
+            onChangeFamily={(f) => {
+              setCheckFamily(f);
+              setMatched(null);
+            }}
+            checkMaterial={checkMaterial}
+            onChangeMaterial={(m) => {
+              setCheckMaterial(m);
+              setMatched(null);
+            }}
+            materialChoices={materialChoices}
+            doIHave={doIHave}
+            familyInputId="off-fam"
+            materialInputId="off-cmat"
+          />
 
           <section className="shop-panel">
             <h2>Browse what you have</h2>
@@ -627,28 +645,15 @@ function OfflineShoppingApp() {
                 <option value="brand">Brand</option>
               </select>
             </div>
-            {visibleRows.map((row) => {
-              const onList = isOnShoppingList(mergedData.items, row.reagentId, row.color);
-              return (
-                <div className="shop-row" key={row.key}>
-                  <div className="shop-row-main">
-                    <span className="shop-swatch" style={{ background: row.hex || "#9ca3af" }} />
-                    <div className="shop-row-text">
-                      <div className="shop-row-title">
-                        {row.label} — {row.color}
-                        {row.statusLabel && <span className={`shop-badge ${row.status}`}>{row.statusLabel}</span>}
-                      </div>
-                      <div className="shop-row-sub">
-                        {row.material} · {row.unopened} unopened, {row.open} open ({row.remainingG} g)
-                      </div>
-                    </div>
-                  </div>
-                  <button type="button" className="btn small" disabled={onList} onClick={() => addFromRow(row)}>
-                    {onList ? "On the list" : "Add to list"}
-                  </button>
-                </div>
-              );
-            })}
+            {visibleRows.map((row) => (
+              <InventoryRowItem
+                key={row.key}
+                row={row}
+                onList={isOnShoppingList(mergedData.items, row.reagentId, row.color)}
+                disabled={queueUnreadable}
+                onAdd={() => addFromRow(row)}
+              />
+            ))}
           </section>
         </>
       )}
