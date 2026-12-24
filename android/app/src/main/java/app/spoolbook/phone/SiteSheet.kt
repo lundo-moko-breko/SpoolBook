@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.ViewGroup
+import android.os.Message
 import android.webkit.CookieManager
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
@@ -76,6 +77,7 @@ private sealed interface SiteNote {
     data class Sending(val name: String) : SiteNote
     data class Sent(val name: String, val id: String, val duplicate: Boolean) : SiteNote
     data class Failed(val message: String, val file: File?) : SiteNote
+    data class Blocked(val url: String) : SiteNote
 }
 
 /**
@@ -192,7 +194,14 @@ fun SiteSheet(
                         )
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
-                        settings.setSupportMultipleWindows(false)
+                        settings.setSupportMultipleWindows(true)
+                        val handleExternalUrl = { targetUrl: String, fromTap: Boolean ->
+                            if (fromTap) {
+                                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))) }
+                            } else {
+                                note = SiteNote.Blocked(targetUrl)
+                            }
+                        }
                         webChromeClient = object : WebChromeClient() {
                             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                 progress = newProgress / 100f
@@ -200,6 +209,34 @@ fun SiteSheet(
                             }
                             override fun onReceivedTitle(view: WebView?, newTitle: String?) {
                                 if (!newTitle.isNullOrBlank()) title = newTitle
+                            }
+                            override fun onCreateWindow(
+                                view: WebView?,
+                                isDialog: Boolean,
+                                isUserGesture: Boolean,
+                                resultMsg: Message?,
+                            ): Boolean {
+                                val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                                val temp = WebView(ctx).apply {
+                                    webViewClient = object : WebViewClient() {
+                                        override fun shouldOverrideUrlLoading(
+                                            popup: WebView,
+                                            req: WebResourceRequest,
+                                        ): Boolean {
+                                            val target = req.url?.toString().orEmpty()
+                                            if (ModelSitePolicy.isAllowed(target)) {
+                                                view?.loadUrl(target)
+                                            } else if (target.isNotEmpty()) {
+                                                handleExternalUrl(target, isUserGesture || req.hasGesture())
+                                            }
+                                            popup.destroy()
+                                            return true
+                                        }
+                                    }
+                                }
+                                transport.webView = temp
+                                resultMsg.sendToTarget()
+                                return true
                             }
                         }
                         webViewClient = object : WebViewClient() {
@@ -212,18 +249,27 @@ fun SiteSheet(
                                 view: WebView,
                                 req: WebResourceRequest,
                             ): Boolean {
+                                if (!req.isForMainFrame) return false
                                 val scheme = req.url?.scheme?.lowercase() ?: return false
                                 if (scheme !in setOf("http", "https", "about", "blob", "data")) {
                                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
                                     return true
                                 }
-                                return false
+                                if (scheme in setOf("about", "blob", "data")) return false
+                                val target = req.url.toString()
+                                if (ModelSitePolicy.isAllowed(target)) return false
+                                handleExternalUrl(target, req.hasGesture())
+                                return true
                             }
                         }
                         setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                            val pageUrl = currentUrl
+                            if (!ModelSitePolicy.isDownloadAllowed(url, pageUrl)) {
+                                note = SiteNote.Blocked(url)
+                                return@setDownloadListener
+                            }
                             val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
                                 .ifBlank { "download" }
-                            val pageUrl = currentUrl
                             val pageTitle = title
                             sending = true
                             note = SiteNote.Sending(filename)
@@ -244,7 +290,11 @@ fun SiteSheet(
                             }
                         }
                         webViewRef = this
-                        loadUrl(request.url)
+                        if (ModelSitePolicy.isAllowed(request.url)) {
+                            loadUrl(request.url)
+                        } else {
+                            note = SiteNote.Blocked(request.url)
+                        }
                     }
                 },
             )
@@ -258,6 +308,10 @@ fun SiteSheet(
                         bridge.emit("spoolbook-go", JSONObject().put("page", "vault").put("focus", id))
                     },
                     onShareFile = { file -> shareLocalFile(context, file) },
+                    onOpenInBrowser = { url ->
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        note = null
+                    },
                     onDismiss = { note = null },
                 )
             }
@@ -271,6 +325,7 @@ private fun SiteBanner(
     sending: Boolean,
     onShowVault: (String) -> Unit,
     onShareFile: (File) -> Unit,
+    onOpenInBrowser: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     Surface(tonalElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
@@ -299,6 +354,11 @@ private fun SiteBanner(
                     note.file?.let { file ->
                         OutlinedButton(onClick = { onShareFile(file) }) { Text("Share file") }
                     }
+                }
+                is SiteNote.Blocked -> {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFED6C02))
+                    Text(ModelSitePolicy.BLOCKED_MESSAGE, modifier = Modifier.weight(1f))
+                    Button(onClick = { onOpenInBrowser(note.url) }) { Text("Open in browser") }
                 }
             }
             if (!sending) {

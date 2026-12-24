@@ -99,6 +99,15 @@ struct SiteSheet: View {
                 if let file {
                     ShareLink(item: file) { Text("Share file") }.buttonStyle(.bordered)
                 }
+            case .blocked(let target):
+                Image(systemName: "hand.raised.fill").foregroundStyle(.orange)
+                Text(ModelSitePolicy.blockedMessage).font(.callout).lineLimit(3)
+                Spacer()
+                Button("Open in browser") {
+                    UIApplication.shared.open(target)
+                    site.note = nil
+                }
+                .buttonStyle(.borderedProminent)
             }
             if !site.sending {
                 Button { site.note = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
@@ -125,7 +134,11 @@ struct SiteWebView: UIViewRepresentable {
         web.allowsBackForwardNavigationGestures = true
         web.isInspectable = true
         site.attach(web)
-        web.load(URLRequest(url: start))
+        if ModelSitePolicy.isAllowed(start) {
+            web.load(URLRequest(url: start))
+        } else {
+            site.note = .blocked(start)
+        }
         return web
     }
 
@@ -138,6 +151,7 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
         case sending(String)
         case sent(String, id: String, duplicate: Bool)
         case failed(String, file: URL?)
+        case blocked(URL)
     }
 
     @Published var title = ""
@@ -175,13 +189,41 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
 
     // ---- what becomes a download ----
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if action.shouldPerformDownload { return decisionHandler(.download) }
+        let u = action.request.url
+        if action.shouldPerformDownload {
+            let page = webView.url ?? action.sourceFrame.request.url
+            if ModelSitePolicy.isDownloadAllowed(downloadURL: u, fromPage: page) {
+                return decisionHandler(.download)
+            }
+            if let u { note = .blocked(u) }
+            return decisionHandler(.cancel)
+        }
+        guard let u, let scheme = u.scheme?.lowercased() else {
+            return decisionHandler(.allow)
+        }
         // Only web pages here; mail, app links and the like go to iOS.
-        if let u = action.request.url, let scheme = u.scheme?.lowercased(), !["http", "https", "about", "blob", "data"].contains(scheme) {
+        if !["http", "https", "about", "blob", "data"].contains(scheme) {
             UIApplication.shared.open(u)
             return decisionHandler(.cancel)
         }
-        decisionHandler(.allow)
+        // Subframes / iframes may load as normal so captchas and sign-in keep working.
+        if let target = action.targetFrame, !target.isMainFrame {
+            return decisionHandler(.allow)
+        }
+        // Main-frame about/blob/data are allowed when already inside a sheet.
+        if ["about", "blob", "data"].contains(scheme) {
+            return decisionHandler(.allow)
+        }
+        if ModelSitePolicy.isAllowed(u) {
+            return decisionHandler(.allow)
+        }
+        // Disallowed main-frame URL: tapped links open in browser; redirects stop with a note.
+        if action.navigationType == .linkActivated {
+            UIApplication.shared.open(u)
+        } else {
+            note = .blocked(u)
+        }
+        decisionHandler(.cancel)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
@@ -189,7 +231,12 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
         let disposition = (http?.value(forHTTPHeaderField: "Content-Disposition") ?? "").lowercased()
         let ext = (response.response.suggestedFilename as NSString?)?.pathExtension.lowercased() ?? ""
         if disposition.hasPrefix("attachment") || !response.canShowMIMEType || (response.isForMainFrame && modelTypes.contains(ext)) {
-            return decisionHandler(.download)
+            let targetURL = response.response.url
+            if ModelSitePolicy.isDownloadAllowed(downloadURL: targetURL, fromPage: webView.url) {
+                return decisionHandler(.download)
+            }
+            if let targetURL { note = .blocked(targetURL) }
+            return decisionHandler(.cancel)
         }
         decisionHandler(.allow)
     }
@@ -197,9 +244,16 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
     func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { started(download) }
     func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { started(download) }
 
-    /// Links that open a new window stay in this sheet.
+    /// New windows apply the same allow-list as main-frame navigation.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if action.targetFrame == nil { webView.load(action.request) }
+        guard action.targetFrame == nil, let u = action.request.url else { return nil }
+        if ModelSitePolicy.isAllowed(u) {
+            webView.load(action.request)
+        } else if action.navigationType == .linkActivated {
+            UIApplication.shared.open(u)
+        } else {
+            note = .blocked(u)
+        }
         return nil
     }
 
