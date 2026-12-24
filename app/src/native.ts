@@ -56,9 +56,9 @@ export interface NativeScanEvent extends NativeReading {
 
 export function native(): Native | null {
   if (typeof window === "undefined") return null;
-  const raw = (window as unknown as { spoolbookNative?: Partial<Native> }).spoolbookNative;
-  if (!raw || typeof raw.startScanning !== "function") return null;
-  return raw as Native;
+  // In the demo the app offers only leaveDemo (see nativeLeaveDemo), so no scanner, chips or addresses.
+  if (typeof __SPOOLBOOK_DEMO__ !== "undefined" && __SPOOLBOOK_DEMO__) return null;
+  return (window as unknown as { spoolbookNative?: Native }).spoolbookNative ?? null;
 }
 
 /** Phone app builds in demo mode expose only `spoolbookNative.leaveDemo()`. */
