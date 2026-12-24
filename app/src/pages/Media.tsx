@@ -64,6 +64,7 @@ export default function MediaPage(props: { focus?: string }) {
   const [printer, setPrinter] = useState("");
   const [modelQuery, setModelQuery] = useState("");
   const [status, setStatus] = useState("");
+  const [role, setRole] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [favouritesOnly, setFavouritesOnly] = useState(false);
@@ -71,6 +72,7 @@ export default function MediaPage(props: { focus?: string }) {
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.media);
   const savedScrollRef = useRef<number>(0);
+  const focusOpenedRef = useRef<string | null>(null);
   const [page, setPage] = useState(0);
 
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -167,7 +169,7 @@ export default function MediaPage(props: { focus?: string }) {
   // Reset to page 0 when filters change.
   useEffect(() => {
     setPage(0);
-  }, [printer, modelQuery, status, from, to, favouritesOnly]);
+  }, [printer, modelQuery, status, role, from, to, favouritesOnly]);
 
   useEffect(() => {
     let dead = false;
@@ -177,6 +179,7 @@ export default function MediaPage(props: { focus?: string }) {
       printer: printer || null,
       model: modelQuery.trim() || null,
       status: status || null,
+      role: role || null,
       from: from || null,
       to: to || null,
       favourites_only: favouritesOnly,
@@ -186,7 +189,16 @@ export default function MediaPage(props: { focus?: string }) {
     api
       .mediaList(filter)
       .then((res) => {
-        if (!dead) setItems(res);
+        if (!dead) {
+          setItems(res);
+          if (props.focus && focusOpenedRef.current !== props.focus) {
+            const hit = res.find((it) => it.path === props.focus);
+            if (hit) {
+              focusOpenedRef.current = props.focus;
+              setOpenItem(hit);
+            }
+          }
+        }
       })
       .catch((e) => {
         if (!dead) setErr(String(e).replace(/^Error:\s*/, ""));
@@ -197,7 +209,7 @@ export default function MediaPage(props: { focus?: string }) {
     return () => {
       dead = true;
     };
-  }, [printer, modelQuery, status, from, to, favouritesOnly, page]);
+  }, [printer, modelQuery, status, role, from, to, favouritesOnly, page]);
 
   // Deep link: ?focus=<picture path> opens that picture in the large view.
   useEffect(() => {
@@ -241,11 +253,12 @@ export default function MediaPage(props: { focus?: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [openItem]);
 
-  const hasFilters = !!(printer || modelQuery.trim() || status || from || to || favouritesOnly);
+  const hasFilters = !!(printer || modelQuery.trim() || status || role || from || to || favouritesOnly);
   const clearFilters = () => {
     setPrinter("");
     setModelQuery("");
     setStatus("");
+    setRole("");
     setFrom("");
     setTo("");
     setFavouritesOnly(false);
@@ -286,8 +299,10 @@ export default function MediaPage(props: { focus?: string }) {
     if (!item.path) return null;
     const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
     const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
-    const st = statusLabel(item.status);
     const isTl = item.kind === "timelapse";
+    const isSnap = item.role === "snapshot";
+    const snapDetail = [item.progress != null ? `${item.progress} %` : "", item.layer != null ? `layer ${item.layer}` : ""].filter(Boolean).join(" · ");
+    const st = isSnap ? (snapDetail ? `Snapshot · ${snapDetail}` : "Snapshot") : statusLabel(item.status);
     const thumbPath = isTl ? (item.last_frame || item.first_frame || null) : item.path;
     const showCardActions = isTl ? (!inHub || (canDownload && !!item.video)) : canDownload;
     return (
@@ -317,12 +332,12 @@ export default function MediaPage(props: { focus?: string }) {
             {item.favourite && (
               <span className="media-fav-badge" title="Favourite" aria-label="Favourite">★</span>
             )}
-            {st && <span className={`media-status-pill ${item.status ?? ""}`}>{st}</span>}
+            {st && <span className={`media-status-pill ${isSnap ? "snapshot" : (item.status ?? "")}`}>{st}</span>}
           </div>
           <div className="media-card-meta">
             <div className="media-card-title">{mTitle || item.file || (isTl ? "Timelapse" : "Print picture")}</div>
             <div className="media-card-sub muted small">
-              {[isTl ? "Timelapse" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
+              {[isTl ? "Timelapse" : item.role === "snapshot" ? "Snapshot" : "", pName, item.taken_at ? fmtShortDate(item.taken_at) : ""].filter(Boolean).join(" · ")}
             </div>
           </div>
         </button>
@@ -409,6 +424,13 @@ export default function MediaPage(props: { focus?: string }) {
           <option value="finished">Finished</option>
           <option value="cancelled">Cancelled</option>
           <option value="failed">Failed</option>
+        </select>
+
+        <select aria-label="Filter by type" value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="">All types</option>
+          <option value="finished">Finished</option>
+          <option value="snapshot">Snapshot</option>
+          <option value="timelapse">Timelapse</option>
         </select>
 
         <label className="media-date-field">
@@ -559,7 +581,7 @@ export default function MediaPage(props: { focus?: string }) {
         <TimelapsePlayer
           item={openItem}
           title={openModel?.title || openItem.file || "Timelapse"}
-          subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+          subtitle={[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", openItem.role === "snapshot" ? (["Snapshot", openItem.progress != null ? `${openItem.progress} %` : "", openItem.layer != null ? `layer ${openItem.layer}` : ""].filter(Boolean).join(" · ")) : statusLabel(openItem.status)].filter(Boolean).join(" · ")}
           onVideoExported={(vp, sz) => markVideoExported(openItem.path, vp, sz)}
           onDeleted={() => removeItem(openItem.path)}
           onClose={() => setOpenItem(null)}
@@ -582,7 +604,7 @@ export default function MediaPage(props: { focus?: string }) {
               <div>
                 <h3>{openModel?.title || openItem.file || "Print picture"}</h3>
                 <p className="muted small">
-                  {[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", statusLabel(openItem.status)].filter(Boolean).join(" · ")}
+                  {[openPrinterName, openItem.taken_at ? fmtDateTime(openItem.taken_at) : "", openItem.role === "snapshot" ? (["Snapshot", openItem.progress != null ? `${openItem.progress} %` : "", openItem.layer != null ? `layer ${openItem.layer}` : ""].filter(Boolean).join(" · ")) : statusLabel(openItem.status)].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <button type="button" className="btn ghost small" onClick={() => setOpenItem(null)} aria-label="Close">×</button>

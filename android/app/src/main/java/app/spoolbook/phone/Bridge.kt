@@ -113,6 +113,7 @@ class Bridge(private val context: Context) {
                 version: 1,
                 connectionButton: true,
                 connectionButtonRoom: (room) => post("connectionButtonRoom", { room: room || null }),
+                fullScreen: (on) => post("fullScreen", { on: !!on }),
                 token: $t,
                 platform: "android",
                 startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),
@@ -158,6 +159,7 @@ class Bridge(private val context: Context) {
     data class ConnectionButtonRoom(val right: Float, val top: Float, val height: Float)
 
     var buttonRoom by mutableStateOf<ConnectionButtonRoom?>(null)
+    var inFullScreen by mutableStateOf(false)
     var panel by mutableStateOf<ScanMode?>(null)
     var oneShot by mutableStateOf<OneShotRequest?>(null)
     var site by mutableStateOf<SiteRequest?>(null)
@@ -313,6 +315,7 @@ class Bridge(private val context: Context) {
             origin = null
             lastHeardAtMs = null
             buttonRoom = null
+            inFullScreen = false
             onForgot?.invoke()
         }
     }
@@ -336,6 +339,7 @@ class Bridge(private val context: Context) {
             origin = null
             lastHeardAtMs = null
             buttonRoom = null
+            inFullScreen = false
             onForgot?.invoke()
         }
     }
@@ -472,6 +476,10 @@ class Bridge(private val context: Context) {
                     site = SiteRequest(url = url, name = name)
                     reply(id, true, null)
                 }
+                "fullScreen" -> {
+                    inFullScreen = body.optBoolean("on", false)
+                    reply(id, true, null)
+                }
                 "connectionButtonRoom" -> {
                     val roomObj = body.optJSONObject("room")
                     buttonRoom = if (roomObj != null) {
@@ -517,6 +525,16 @@ class Bridge(private val context: Context) {
             }
             val errJs = if (error != null) JSONObject.quote(error) else "null"
             web.evaluateJavascript("window.__spoolbookReply(${JSONObject.quote(id)}, $valJs, $errJs)", null)
+        }
+    }
+
+    /** Tells the web page to leave full screen when Android Back is pressed. */
+    fun exitFullScreen() {
+        webView?.post {
+            webView?.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('spoolbook-exit-fullscreen'))",
+                null,
+            )
         }
     }
 }

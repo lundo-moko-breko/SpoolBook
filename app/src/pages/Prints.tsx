@@ -437,10 +437,12 @@ export default function PrintsPage(props: { focus?: string | null }) {
                 const prev = lastTime(p);
                 const isOpen = open === p.path;
                 const pics = mediaByPrint[r.id] ?? [];
-                const firstPic = pics.find((m) => m.kind !== "timelapse" && !!m.path) ?? pics.find((m) => !!m.path);
+                const firstPic =
+                  pics.find((m) => m.kind !== "timelapse" && m.role === "finished" && !!m.path) ??
+                  pics.find((m) => m.kind === "timelapse" && !!m.path);
                 const firstThumb = firstPic ? (firstPic.kind === "timelapse" ? (firstPic.last_frame || firstPic.first_frame || null) : firstPic.path) : null;
                 const thumbUrl = firstThumb ? picUrl[firstThumb] : undefined;
-                const missingPic = !firstPic ? pics.find((m) => !!m.reason) : undefined;
+                const missingPic = !firstPic ? pics.find((m) => m.role !== "snapshot" && !!m.reason) : undefined;
                 return (
                   <Fragment key={p.path}>
                     <tr className={isOpen ? "sel" : ""} onClick={() => setOpen(isOpen ? null : p.path)}>
@@ -610,14 +612,18 @@ function PrintDetail(props: {
   const [deletingPath, setDeletingPath] = useState<string | null>(null);
   const extra = (r.reasons ?? []).filter((k) => !props.groups.some((g) => g.id === reasonGroup(k) && g.items.includes(reasonWords(k))));
   const readyPics = props.media
-    .filter((m) => m.kind !== "timelapse")
+    .filter((m) => m.kind !== "timelapse" && m.role !== "snapshot")
+    .map((m) => ({ item: m, url: m.path ? props.picUrl[m.path] : undefined }))
+    .filter((x): x is { item: MediaItem & { path: string }; url: string } => !!x.url && !!x.item.path);
+  const snapPics = props.media
+    .filter((m) => m.role === "snapshot")
     .map((m) => ({ item: m, url: m.path ? props.picUrl[m.path] : undefined }))
     .filter((x): x is { item: MediaItem & { path: string }; url: string } => !!x.url && !!x.item.path);
   const timelapses = props.media.filter((m) => m.kind === "timelapse" && !!m.path);
-  const missingPic = readyPics.length === 0 && timelapses.length === 0 ? props.media.find((m) => !m.path && !!m.reason) : undefined;
+  const missingPic = readyPics.length === 0 && timelapses.length === 0 ? props.media.find((m) => m.role !== "snapshot" && !m.path && !!m.reason) : undefined;
   return (
     <div className="prints-detail">
-      {(readyPics.length > 0 || timelapses.length > 0) && (
+      {(readyPics.length > 0 || timelapses.length > 0 || snapPics.length > 0) && (
         <div className="prints-detail-pics">
           {readyPics.map(({ item, url }) => (
             <div key={item.path} className="prints-detail-pic-wrap">
@@ -678,6 +684,28 @@ function PrintDetail(props: {
                   <button type="button" className="btn small-btn" onClick={() => setConfirmPath(null)}>Cancel</button>
                 </div>
               )}
+            </div>
+          ))}
+          {snapPics.map(({ item, url }) => (
+            <div key={item.path} className="prints-detail-pic-wrap">
+              <button
+                type="button"
+                className="prints-detail-pic"
+                title="Click to open full size"
+                onClick={() => props.onZoom(url, `${r.file} — snapshot`)}
+              >
+                <img src={url} alt={`${r.file} — snapshot`} />
+              </button>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                <span className="small muted">Snapshot{item.progress != null ? ` · ${item.progress} %` : ""}{item.layer != null ? ` · layer ${item.layer}` : ""}</span>
+                <button
+                  type="button"
+                  className="linkish small"
+                  onClick={() => props.onOpenMedia(item.path)}
+                >
+                  Open in Media
+                </button>
+              </div>
             </div>
           ))}
           {timelapses.map((item) => {

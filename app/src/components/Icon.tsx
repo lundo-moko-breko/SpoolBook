@@ -37,6 +37,8 @@ const PATHS: Record<string, string> = {
   vault: "M4 4.5h16v14.5H4zM12 7.6a4.15 4.15 0 1 1 0 8.3 4.15 4.15 0 0 1 0-8.3zM12 9.9v3.7M10.15 11.75h3.7M6.5 19v1.6M17.5 19v1.6M17.5 9.5v4.5",
   // Media gallery: a framed picture with mountains and a sun.
   media: "M3.5 5.5h17v13h-17zM8.5 10a1.3 1.3 0 1 1 0 .01M3.5 16l4.8-4.2 3.7 3.4 2.8-2.4 5.7 5.2",
+  // Save picture: a camera.
+  camera: "M4 8.5h3.2l1.6-2.5h6.4l1.6 2.5H20a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5V10A1.5 1.5 0 0 1 4 8.5zM12 17a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z",
   // Trash: a wastebasket with a lid.
   trash: "M4.5 6.5h15M9.5 6.5V4.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5l1-13M10 10.5v6M14 10.5v6",
 };

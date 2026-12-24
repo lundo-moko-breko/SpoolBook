@@ -1971,6 +1971,7 @@ fn late_finished_candidate(
     }
     let already_has_pic = sidecars.iter().any(|sc| {
         sc.companion == companion
+            && sc.role == "finished"
             && sc.picture.is_some()
             && (sc.print_id.as_deref() == Some(print_id.as_str()) || crate::media::matches_print(sc, newest))
     });
@@ -5111,11 +5112,24 @@ mod tests {
             reason: None,
             reason_detail: None,
             late: false,
+            progress: None,
+            layer: None,
         };
         assert_eq!(
-            late_finished_candidate(&[recent_print.clone()], &[existing], "kobra", end_secs + 1800),
+            late_finished_candidate(&[recent_print.clone()], &[existing.clone()], "kobra", end_secs + 1800),
             LateCandidate::Done
         );
+
+        // A manual snapshot alone must NOT block the late finished picture.
+        let snap_only = crate::media::MediaSidecar {
+            role: "snapshot".into(),
+            picture: Some("media/kobra/2026/20261222-100100-snapshot.jpg".into()),
+            ..existing.clone()
+        };
+        assert!(matches!(
+            late_finished_candidate(&[recent_print.clone()], &[snap_only], "kobra", end_secs + 1800),
+            LateCandidate::Capture(_)
+        ));
 
         // Newer print still marked printing -> StillPrinting (retries on later look).
         let newer_printing = json!({

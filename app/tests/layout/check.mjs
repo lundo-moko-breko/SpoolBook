@@ -18,11 +18,14 @@ const { chromium } = require("playwright");
 
 /** The screens the layout must fit. */
 const SIZES = [
-  { name: "duo-outer", width: 373, height: 644 },
-  { name: "iphone", width: 393, height: 852 },
-  { name: "duo-inner", width: 669, height: 951 },
-  { name: "ipad-mini", width: 744, height: 1133 },
+  { name: "duo-outer", width: 373, height: 644, hasTouch: true, isMobile: true },
+  { name: "iphone", width: 393, height: 852, hasTouch: true, isMobile: true },
+  { name: "iphone-land", width: 852, height: 393, hasTouch: true, isMobile: true },
+  { name: "duo-inner", width: 669, height: 951, hasTouch: true, isMobile: true },
+  { name: "ipad-mini", width: 744, height: 1133, hasTouch: true, isMobile: true },
+  { name: "ipad-land", width: 1180, height: 820, hasTouch: true, isMobile: true },
 ];
+const CONCURRENCY = 6;
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
@@ -53,6 +56,48 @@ const PAGES = [
     });
     await p.click(".wall-exit");
     if (!top) throw new Error("something covers the full-screen wall's close button");
+  } },
+  { name: "monitor-full-flow", nav: "Printer monitor", then: async (p) => {
+    const checkFull = async (step, exitSel) => {
+      const res = await p.locator(exitSel).first().evaluate((b) => {
+        const fs = document.documentElement.classList.contains("monitor-fullscreen");
+        const vis = (q) => {
+          const el = document.querySelector(q);
+          if (!el) return false;
+          const st = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0;
+        };
+        const barsHidden = !vis(".phone-bar") && !vis(".tab-bar") && !vis(".sidebar");
+        const r = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const exitTop = hit === b || b.contains(hit);
+        return { fs, barsHidden, exitTop, why: exitTop ? "" : `covered by ${hit?.tagName ?? "none"}.${hit?.className ?? ""}` };
+      });
+      if (!res.fs) throw new Error(`${step}: monitor-fullscreen class missing`);
+      if (!res.barsHidden) throw new Error(`${step}: app bars still visible in full screen`);
+      if (!res.exitTop) throw new Error(`${step}: exit button ${res.why}`);
+    };
+    await p.click(".page-head button:has-text('Full screen')");
+    await p.waitForTimeout(250);
+    await checkFull("monitor", ".page-head button:has-text('Exit')");
+    await p.click(".live-mini >> nth=0");
+    await p.waitForTimeout(250);
+    await checkFull("printer", ".page-head button:has-text('Exit')");
+    await p.click(".page-head button[aria-label='All watched printers']");
+    await p.waitForTimeout(250);
+    await checkFull("monitor-back", ".page-head button:has-text('Exit')");
+    await p.click(".page-head button:has-text('Exit')");
+    await p.waitForTimeout(250);
+    await p.click("button:has-text('All cameras')");
+    await p.waitForTimeout(250);
+    await p.click("button:has-text('Full screen')");
+    await p.waitForTimeout(250);
+    await checkFull("all-cameras", ".wall-exit");
+    await p.click(".wall-exit");
+    await p.waitForTimeout(250);
+    const exited = await p.evaluate(() => !document.documentElement.classList.contains("monitor-fullscreen") && !document.fullscreenElement);
+    if (!exited) throw new Error("exit: still in full screen after closing All cameras");
   } },
   { name: "start-print", nav: "Printer monitor", then: async (p) => {
     await p.click(".live-mini:has-text('H2D')");
@@ -391,20 +436,38 @@ const url = server.resolvedUrls.local[0];
 
 const browser = await chromium.launch();
 const problems = [];
-try {
-  for (const size of SIZES) {
-    const page = await browser.newPage({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 1 });
-    page.on("pageerror", (e) => problems.push(`${size.name}: page error: ${e.message}`));
+const runSize = async (size) => {
+  let at = "start";
+  const context = await browser.newContext({
+    viewport: { width: size.width, height: size.height },
+    deviceScaleFactor: 1,
+    hasTouch: Boolean(size.hasTouch),
+    isMobile: Boolean(size.isMobile),
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  page.on("pageerror", (e) => problems.push(`${size.name}: page error: ${e.message}`));
+  try {
     await page.goto(url);
     await page.waitForSelector(".main", { timeout: 20000 });
     await page.waitForTimeout(800);
     for (const pg of PAGES) {
-      // Some pages are phone-only (Home); skip what this size doesn't have.
-      if (!(await open(page, pg.nav))) continue;
+      at = pg.name;
+      if (!(await open(page, pg.nav))) {
+        if (pg.name === "home" && size.isMobile) {
+          problems.push(`${size.name}/home: could not open Home`);
+        }
+        continue;
+      }
       if (pg.then) await pg.then(page).catch((e) => problems.push(`${size.name}/${pg.name}: ${e.message.split("\n")[0]}`));
       await page.waitForTimeout(500);
       for (const o of await overflow(page)) problems.push(`${size.name}/${pg.name}: ${o}`);
       if (shots) await page.screenshot({ path: join(shots, `${size.name}-${pg.name}.png`) });
+      // A step that failed in full screen must not hide the menus from the next page.
+      if (await page.evaluate(() => document.documentElement.classList.contains("monitor-fullscreen"))) {
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("spoolbook-exit-fullscreen")));
+        await page.waitForTimeout(250);
+      }
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
       if (await cancel.count()) await cancel.first().click();
@@ -414,13 +477,54 @@ try {
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
       if (await page.locator(".modal-scrim").isVisible().catch(() => false)) await page.keyboard.press("Escape");
+      // The column list closes with a tap outside it.
+      if (await page.locator(".vault-cols-arrow").isVisible().catch(() => false)) await page.mouse.click(4, 4);
       // The Lore drawer (opened from the wizard icon) closes on Escape.
       if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
       // The Vault folder drawer (on phones) closes on Escape.
       if (await page.locator(".vault-tree-panel.mobile-open").isVisible().catch(() => false)) await page.keyboard.press("Escape");
     }
-    await page.close();
+  } catch (e) {
+    if (shots) await page.screenshot({ path: join(shots, `${size.name}-stopped.png`) }).catch(() => {});
+    problems.push(`${size.name}: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+  } finally {
+    await context.close();
   }
+};
+
+try {
+  for (let i = 0; i < SIZES.length; i += CONCURRENCY) {
+    await Promise.all(SIZES.slice(i, i + CONCURRENCY).map(runSize));
+  }
+  // Rotate-and-compare: portrait -> landscape -> portrait on Home must leave no overflow and match original width.
+  const rotCtx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  const rotPage = await rotCtx.newPage();
+  rotPage.on("pageerror", (e) => problems.push(`rotate: page error: ${e.message}`));
+  await rotPage.goto(url);
+  await rotPage.waitForSelector(".main", { timeout: 20000 });
+  await rotPage.waitForTimeout(500);
+  if (!(await open(rotPage, "Home"))) problems.push("rotate: could not open Home");
+  await rotPage.waitForTimeout(300);
+  const before = await rotPage.evaluate(() => ({
+    vw: window.innerWidth,
+    sw: document.scrollingElement.scrollWidth,
+    mainW: document.querySelector(".main")?.clientWidth ?? 0,
+  }));
+  await rotPage.setViewportSize({ width: 852, height: 393 });
+  await rotPage.waitForTimeout(400);
+  for (const o of await overflow(rotPage)) problems.push(`rotate/landscape: ${o}`);
+  await rotPage.setViewportSize({ width: 393, height: 852 });
+  await rotPage.waitForTimeout(400);
+  for (const o of await overflow(rotPage)) problems.push(`rotate/portrait-back: ${o}`);
+  const after = await rotPage.evaluate(() => ({
+    vw: window.innerWidth,
+    sw: document.scrollingElement.scrollWidth,
+    mainW: document.querySelector(".main")?.clientWidth ?? 0,
+  }));
+  if (after.vw !== before.vw || Math.abs(after.mainW - before.mainW) > 1 || after.sw > after.vw + 1) {
+    problems.push(`rotate: width changed after round-trip (${JSON.stringify(before)} -> ${JSON.stringify(after)})`);
+  }
+  await rotCtx.close();
 } finally {
   await browser.close();
   await server.close();

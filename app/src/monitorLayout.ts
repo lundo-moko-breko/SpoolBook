@@ -61,6 +61,20 @@ export function useLayout(): [MonitorLayout, (l: MonitorLayout) => void] {
 /** Phone-sized: the compact layout, with more boxes folded to start with. */
 export const isCompact = () => typeof window !== "undefined" && window.matchMedia("(max-width: 599px)").matches;
 
+/** Reactive compact check that updates on rotation and window resize. */
+export function useCompact(): boolean {
+  const q = "(max-width: 599px)";
+  const [c, setC] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const m = window.matchMedia(q);
+    const f = () => setC(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return c;
+}
+
 /** Folded to start with, until the person opens or folds a box. */
 const FOLDED_COMPACT: string[] = ["chart", "fans", "recent"];
 const FOLDED_DESKTOP: string[] = ["chart"];
@@ -78,7 +92,7 @@ export function useFold(printer: string): [(box: string) => boolean, (box: strin
   };
   const [m, setM] = useState<Record<string, boolean>>(read);
   useEffect(() => setM(read()), [printer]);
-  const compact = isCompact();
+  const compact = useCompact();
   const isOpen = (box: string) => m[box] ?? !(compact ? FOLDED_COMPACT : FOLDED_DESKTOP).includes(box);
   const set = (box: string, open: boolean) => {
     const next = { ...m, [box]: open };
@@ -92,9 +106,9 @@ export function useFold(printer: string): [(box: string) => boolean, (box: strin
   return [isOpen, set];
 }
 
-/** The monitor shows the camera and the boxes side by side (900 px and up). */
+/** The monitor shows the camera and the boxes side by side (600 px and up: tablets and open folding phones too). */
 export function useWide(): boolean {
-  const q = "(min-width: 900px)";
+  const q = "(min-width: 600px)";
   const [w, setW] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {
     const m = window.matchMedia(q);

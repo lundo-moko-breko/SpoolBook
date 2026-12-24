@@ -20,22 +20,32 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", closeTopDialog);
 }
 
-// On a phone, keep the page fitted to the screen: when the screen size changes
-// (rotation, a foldable's inner/outer screen), set the viewport again so a
-// leftover zoom snaps back.
+// On a phone, keep the page fitted to the screen: when the screen rotates or
+// resizes and a leftover pinch-zoom stays stuck, snap the viewport scale back.
 if (typeof window !== "undefined") {
-  let w = window.innerWidth;
-  const refit = () => {
-    if (window.innerWidth === w && (window.visualViewport?.scale ?? 1) === 1) return;
-    w = window.innerWidth;
+  let timer: number | undefined;
+  let raf: number | undefined;
+  const snap = () => {
+    const scale = window.visualViewport?.scale ?? 1;
+    if (Math.abs(scale - 1) < 0.01) return;
     const meta = document.querySelector('meta[name="viewport"]');
     if (!meta) return;
     const was = meta.getAttribute("content") ?? "";
-    meta.setAttribute("content", was.replace(/,?\s*initial-scale=[^,]*/, "") + ", initial-scale=1.0");
-    requestAnimationFrame(() => meta.setAttribute("content", was));
+    const base = was.replace(/,?\s*(initial|maximum)-scale=[^,]*/g, "");
+    meta.setAttribute("content", `${base}, initial-scale=1.0, maximum-scale=1.0`);
+    if (raf !== undefined) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      raf = undefined;
+      meta.setAttribute("content", was);
+    });
   };
-  window.addEventListener("resize", refit);
-  window.addEventListener("orientationchange", refit);
+  const onOrientation = () => {
+    if (timer !== undefined) window.clearTimeout(timer);
+    // orientationchange can fire before iOS/Android updates innerWidth and visualViewport.scale.
+    timer = window.setTimeout(snap, 150);
+  };
+  window.addEventListener("resize", snap);
+  window.addEventListener("orientationchange", onOrientation);
 }
 
 createRoot(document.getElementById("root")!).render(

@@ -160,6 +160,7 @@ export default function HomePage() {
   const reserveMonitor = showMonitor && !loaded && lastCount > 0;
   return (
     <PullRefresh onRefresh={() => ws.reload()}>
+    <div className="home-container">
     <div className="home-page">
       {name && <div className="home-lib">{name}</div>}
       {showMonitor && (watched.length > 0 || reserveMonitor) ? (
@@ -184,6 +185,7 @@ export default function HomePage() {
         <Tile icon="anvil" title="Printers" text={`${ws.companions.length} · what's loaded where`} onClick={() => go("my-printers")} />
         <Tile icon={ws.colorsOnly ? "flask" : "quill"} title={ws.colorsOnly ? "Filaments" : "Spools"} text={ws.colorsOnly ? `${ws.stash.length} colors` : `${spools.length} spools`} onClick={() => go(ws.colorsOnly ? "my-filaments" : "edit-spools")} />
         <Tile icon="flask" title="My filaments" text="Everything you have, by color" onClick={() => go("my-filaments")} />
+        {/* Future Shopping tile slot at bottom of .home-grid */}
       </div>
       {recent.length > 0 && (
         <div className="home-activity">
@@ -196,6 +198,7 @@ export default function HomePage() {
           ))}
         </div>
       )}
+    </div>
     </div>
     </PullRefresh>
   );
