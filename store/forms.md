@@ -132,7 +132,7 @@ Both Apple (App Review Guideline 3.1.1 / 3.2.2) and Google Play (Payments Policy
 2. **Decide `SiteSheet` navigation scope** (keep Unrestricted Web Access = Yes / 16+ on Apple, or restrict to curated model sites + sign-in pages for 4+).
 3. **Confirm how `assets/icons/android/playstore-icon.png` was created** for Google Play's AI-generated content self-declaration checkbox.
 4. **Publish `spoolbook.net/privacy`** (by merging the privacy policy commit from this branch) so both stores can fetch `https://spoolbook.net/privacy` during review.
-5. **Prepare public contact details:** A developer support email (`[Ryan fills in]`) and physical address if required by store trader/account rules (`[Ryan fills in]`).
+5. **Prepare public contact details:** Support email: `info@spoolbook.net` (works since 2026-12-24). A physical address if required by store trader/account rules (`[Ryan fills in]`).
 
 ### Apple App Store Connect (in order)
 1. **Enroll in the Apple Developer Program** (personal or organization account; annual fee) and note the 10-character Team ID (`[Ryan fills in]`).
