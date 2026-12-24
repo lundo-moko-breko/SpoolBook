@@ -309,6 +309,43 @@ class ServerStoreEngine(
         updated
     }
 
+    fun server(id: String): ServerRecord? = synchronized(lock) {
+        readServersLocked().firstOrNull { it.id == id }
+    }
+
+    fun readToken(serverId: String): String? = synchronized(lock) {
+        when (val res = tokens.readResult(serverId)) {
+            is TokenReadResult.Found -> res.token
+            is TokenReadResult.NotFound, is TokenReadResult.Error -> {
+                if (store.getString(KEY_ACTIVE_ID) == serverId) tokens.readLegacy() else null
+            }
+        }
+    }
+
+    fun saveToken(serverId: String, token: String): Boolean = synchronized(lock) {
+        if (readServersLocked().none { it.id == serverId }) return@synchronized false
+        tokens.save(serverId, token)
+    }
+
+    fun switchServer(id: String): ServerRecord? = synchronized(lock) {
+        val target = readServersLocked().firstOrNull { it.id == id } ?: return@synchronized null
+        store.putString(KEY_ACTIVE_ID, target.id)
+        target
+    }
+
+    fun renameServer(id: String, name: String): ServerRecord? =
+        updateServer(id) { it.copy(name = name.trim()) }
+
+    fun updateServer(id: String, transform: (ServerRecord) -> ServerRecord): ServerRecord? = synchronized(lock) {
+        val list = readServersLocked().toMutableList()
+        val idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return@synchronized null
+        val updated = transform(list[idx])
+        list[idx] = updated
+        saveServersLocked(list)
+        updated
+    }
+
     fun removeServer(id: String) = synchronized(lock) {
         tokens.clear(id)
         // Reset before the migration finished: the old keys must not bring this Hub back.
@@ -459,23 +496,64 @@ object ServerStore {
 
     fun activeServer(): ServerRecord? = engine?.activeServer()
 
+    fun server(id: String): ServerRecord? = engine?.server(id)
+
     fun servers(): List<ServerRecord> = engine?.servers() ?: emptyList()
 
     fun beginNewServer(origin: String, alt: List<String> = emptyList()): ServerRecord? =
         engine?.beginNewServer(origin, alt)
 
+    fun switchServer(id: String): ServerRecord? = engine?.switchServer(id)
+
+    fun renameServer(id: String, name: String): ServerRecord? = engine?.renameServer(id, name)
+
     fun updateActive(transform: (ServerRecord) -> ServerRecord): ServerRecord? =
         engine?.updateActive(transform)
+
+    fun updateServer(id: String, transform: (ServerRecord) -> ServerRecord): ServerRecord? =
+        engine?.updateServer(id, transform)
+
+    fun removeServer(id: String) {
+        engine?.removeServer(id)
+    }
 
     fun removeActiveServer() {
         val id = activeServerId ?: return
         engine?.removeServer(id)
     }
 
+    fun displayName(server: ServerRecord?): String {
+        if (server == null) return "SpoolBook Hub"
+        val trimmed = server.name.trim()
+        if (trimmed.isNotEmpty()) return trimmed
+        val first = server.addresses.firstOrNull()
+        if (!first.isNullOrBlank()) return ConnectionModel.displayAddress(first)
+        return "SpoolBook Hub"
+    }
+
     fun pinActiveIfAbsent(fingerprint: String): Boolean = engine?.pinIfAbsent(fingerprint) ?: false
+
+    fun pinServerIfAbsent(serverId: String, fingerprint: String): Boolean {
+        var ok = false
+        engine?.updateServer(serverId) { rec ->
+            val existing = rec.pinnedCA
+            if (existing != null) {
+                ok = existing.equals(fingerprint, ignoreCase = true)
+                rec
+            } else {
+                ok = true
+                rec.copy(pinnedCA = fingerprint)
+            }
+        }
+        return ok
+    }
 
     fun setActivePinnedCA(fingerprint: String?) {
         engine?.updateActive { it.copy(pinnedCA = fingerprint) }
+    }
+
+    fun setPinnedCA(serverId: String, fingerprint: String?) {
+        engine?.updateServer(serverId) { it.copy(pinnedCA = fingerprint) }
     }
 
     fun activePinnedCA(): String? = engine?.activeServer()?.pinnedCA
@@ -484,6 +562,12 @@ object ServerStore {
         val trimmed = name?.trim().orEmpty()
         if (trimmed.isEmpty()) return
         engine?.updateActive { if (it.name.isBlank()) it.copy(name = trimmed) else it }
+    }
+
+    fun setNameIfBlank(serverId: String, name: String?) {
+        val trimmed = name?.trim().orEmpty()
+        if (trimmed.isEmpty()) return
+        engine?.updateServer(serverId) { if (it.name.isBlank()) it.copy(name = trimmed) else it }
     }
 }
 
@@ -535,15 +619,16 @@ object HubAddresses {
      * Appends addresses learned from `/api/hub` to the end of the active server's list.
      * Never changes the user's manual order and never brings back removed addresses.
      */
-    fun addLearned(items: List<String>) {
-        val current = ServerStore.activeServer() ?: return
+    fun addLearned(items: List<String>, serverId: String? = null) {
+        val targetId = serverId ?: ServerStore.activeServerId ?: return
+        val current = ServerStore.server(targetId) ?: return
         val merged = mergeLearnedAddresses(
             existing = current.addresses,
             removed = current.removedAddresses,
             learned = items,
         )
         if (merged != current.addresses) {
-            ServerStore.updateActive { it.copy(addresses = merged) }
+            ServerStore.updateServer(targetId) { it.copy(addresses = merged) }
         }
     }
 
@@ -604,6 +689,12 @@ object HubAddresses {
     /** Returns the normalized set of paired Hub HTTPS origins for WebView script/bridge allowlisting. */
     fun allowedOrigins(extraUrl: String? = null): Set<String> =
         collectAllowedOrigins(all, hubOrigin, extraUrl)
+
+    /** Returns the normalized set of paired HTTPS origins for a specific server. */
+    fun allowedOrigins(serverId: String, extraUrl: String? = null): Set<String> {
+        val rec = ServerStore.server(serverId) ?: return emptySet()
+        return collectAllowedOrigins(rec.addresses, rec.addresses.firstOrNull().orEmpty(), extraUrl)
+    }
 
     /** Pure helpers (unit-testable without Android Context). */
     internal fun collectAllowedOrigins(
@@ -798,6 +889,8 @@ object HubProbe {
     suspend fun probeAll(
         bases: List<String>,
         token: String? = null,
+        serverId: String? = null,
+        pinnedOverride: String? = null,
         isPairing: Boolean = false,
         isOffline: Boolean = false,
         timeoutSeconds: Long = 4,
@@ -805,10 +898,17 @@ object HubProbe {
         callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
         onUpdate: (AddressProbeResult) -> Unit = {},
     ): ProbeSummary = withContext(Dispatchers.IO) {
-        val hasPin = HubTrust.hasPinnedCA()
+        val targetId = serverId ?: ServerStore.activeServerId
+        val pinned = pinnedOverride ?: targetId?.let { ServerStore.server(it)?.pinnedCA }
+        val hasPin = !pinned.isNullOrBlank()
         val requirePinned = !isPairing && hasPin
         val sendToken = requirePinned && !token.isNullOrBlank()
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+        val client = HubTrust.okHttpClient(
+            timeoutSeconds = timeoutSeconds,
+            requirePinnedCA = requirePinned,
+            serverId = targetId,
+            pinnedOverride = pinned,
+        )
         probeAllWithRunner(
             bases = bases,
             isOffline = isOffline,
@@ -917,6 +1017,8 @@ object HubProbe {
     suspend fun probeStatuses(
         bases: List<String>,
         token: String? = null,
+        serverId: String? = null,
+        pinnedOverride: String? = null,
         isOffline: Boolean = false,
         timeoutSeconds: Long = 4,
         callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
@@ -928,9 +1030,16 @@ object HubProbe {
             for (r in offline) withContext(callbackDispatcher) { onUpdate(r) }
             return@withContext offline
         }
-        val requirePinned = HubTrust.hasPinnedCA()
+        val targetId = serverId ?: ServerStore.activeServerId
+        val pinned = pinnedOverride ?: targetId?.let { ServerStore.server(it)?.pinnedCA }
+        val requirePinned = !pinned.isNullOrBlank()
         val sendToken = requirePinned && !token.isNullOrBlank()
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+        val client = HubTrust.okHttpClient(
+            timeoutSeconds = timeoutSeconds,
+            requirePinnedCA = requirePinned,
+            serverId = targetId,
+            pinnedOverride = pinned,
+        )
         coroutineScope {
             bases.map { base ->
                 async {
@@ -959,9 +1068,13 @@ object HubProbe {
     suspend fun probeSingle(
         base: String,
         token: String? = null,
+        serverId: String? = null,
+        pinnedOverride: String? = null,
         timeoutSeconds: Long = 4,
     ): AddressProbeResult = withContext(Dispatchers.IO) {
-        if (!HubTrust.hasPinnedCA()) {
+        val targetId = serverId ?: ServerStore.activeServerId
+        val pinned = pinnedOverride ?: targetId?.let { ServerStore.server(it)?.pinnedCA }
+        if (pinned.isNullOrBlank()) {
             return@withContext AddressProbeResult(
                 address = base,
                 state = AddressProbeState.CertMismatch("Pair with a Hub first."),
@@ -969,7 +1082,12 @@ object HubProbe {
             )
         }
         val sendToken = !token.isNullOrBlank()
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = true)
+        val client = HubTrust.okHttpClient(
+            timeoutSeconds = timeoutSeconds,
+            requirePinnedCA = true,
+            serverId = targetId,
+            pinnedOverride = pinned,
+        )
         probeOne(
             client = client,
             base = base,
@@ -980,9 +1098,21 @@ object HubProbe {
     }
 
     /** Quiet single-address check used while a page is open in the foreground. */
-    suspend fun ping(base: String, timeoutSeconds: Long = 4): Boolean = withContext(Dispatchers.IO) {
-        val requirePinned = HubTrust.hasPinnedCA()
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = requirePinned)
+    suspend fun ping(
+        base: String,
+        serverId: String? = null,
+        pinnedOverride: String? = null,
+        timeoutSeconds: Long = 4,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val targetId = serverId ?: ServerStore.activeServerId
+        val pinned = pinnedOverride ?: targetId?.let { ServerStore.server(it)?.pinnedCA }
+        val requirePinned = !pinned.isNullOrBlank()
+        val client = HubTrust.okHttpClient(
+            timeoutSeconds = timeoutSeconds,
+            requirePinnedCA = requirePinned,
+            serverId = targetId,
+            pinnedOverride = pinned,
+        )
         val res = probeOne(client, base, token = null, isPairing = false, verifiedPinnedCA = requirePinned)
         res.state is AddressProbeState.Answered
     }

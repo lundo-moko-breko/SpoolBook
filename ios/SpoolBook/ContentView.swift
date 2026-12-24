@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject var bridge: Bridge
     @Environment(\.scenePhase) private var phase
+    @State private var activeServerId: String = ServerStore.activeServerId ?? ""
+    @State private var servers: [ServerRecord] = ServerStore.servers()
     @State private var hubOrigin: String = HubAddresses.hubOrigin
     /// The address currently in use by the open WebView (kept separate from the user's saved order).
     @State private var activeOrigin: String?
@@ -11,6 +13,7 @@ struct ContentView: View {
     /// Where the page opens, once one of the Hub's addresses has answered.
     @State private var start: URL?
     @State private var showAddresses = false
+    @State private var showSwitchServer = false
 
     // Connection screen state
     @State private var isFinding = false
@@ -33,7 +36,10 @@ struct ContentView: View {
     var body: some View {
         Group {
             if !hubOrigin.isEmpty, start == nil {
+                let activeRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
                 ConnectionView(
+                    serverName: ServerStore.displayName(for: activeRec),
+                    serverCount: servers.count,
                     isFinding: isFinding,
                     showActions: showActions,
                     results: probeResults,
@@ -42,23 +48,34 @@ struct ContentView: View {
                     nextRetryInSeconds: nextRetryInSeconds,
                     onRetry: { triggerRetry(resetBackoff: true) },
                     onOpenAddresses: { showAddresses = true },
+                    onSwitchServer: servers.count >= 2 ? { showSwitchServer = true } : nil,
                     onResetConfirmed: {
                         // Cancel any running probe first so a late TLS callback
                         // cannot write into cleared state.
+                        let idToForget = activeServerId.isEmpty ? ServerStore.activeServerId : activeServerId
                         probeGuard.cancelActive()
-                        hubOrigin = ""
-                        activeOrigin = nil
                         start = nil
+                        activeOrigin = nil
                         pairLink = nil
                         showAddresses = false
                         resetConnectionUi()
-                        bridge.forget()
+                        if let idToForget {
+                            bridge.forgetServer(id: idToForget)
+                        } else {
+                            bridge.forget()
+                        }
+                        syncServersFromStore()
                     }
                 )
-                .task(id: "\(hubOrigin)|\(probeGeneration)") {
+                .task(id: "\(activeServerId)|\(hubOrigin)|\(probeGeneration)") {
                     await runProbeCycle()
                 }
             } else if let start {
+                let capturedRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
+                let capturedId = capturedRec?.id ?? activeServerId
+                let capturedPin = capturedRec?.pinnedCA
+                let capturedToken = capturedId.isEmpty ? TokenStore.read() : TokenStore.read(serverId: capturedId)
+                let capturedAddrs = capturedRec?.addresses ?? HubAddresses.all
                 GeometryReader { geo in
                     VStack(spacing: 0) {
                         if let mode = bridge.panel {
@@ -70,13 +87,19 @@ struct ContentView: View {
                             visible: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold
                         )
                         HubWebView(
+                            serverId: capturedId,
+                            pinnedCA: capturedPin,
+                            token: capturedToken,
+                            allowedAddresses: capturedAddrs,
                             start: start,
                             onPageFinished: {
+                                guard activeServerId == capturedId else { return }
                                 retryAttempt = 0
                                 reconnectingMisses = 0
                                 hasCompletedInitialSearch = false
                             },
                             onLoadFailed: { failingUrl, state, detail in
+                                guard activeServerId == capturedId else { return }
                                 let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? (activeOrigin ?? hubOrigin)
                                 let res = [AddressProbeResult(address: failingOrigin, state: state, detail: detail)]
                                 let reason = ConnectionModel.classify(
@@ -98,19 +121,22 @@ struct ContentView: View {
                                 triggerRetry(resetBackoff: false, delaySeconds: waitSec)
                             }
                         )
+                        .id("\(capturedId)|\(start.absoluteString)")
                     }
                     .animation(.easeOut(duration: 0.2), value: bridge.panel)
                     .animation(.easeOut(duration: 0.2), value: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold)
                 }
-                .task(id: "\(start.absoluteString)|\(phase == .active)|\(pingTriggerTick)") {
-                    await runForegroundPingLoop(activeURL: start)
+                .task(id: "\(capturedId)|\(start.absoluteString)|\(phase == .active)|\(pingTriggerTick)") {
+                    await runForegroundPingLoop(serverId: capturedId, pinnedCA: capturedPin, activeURL: start)
                 }
             } else {
                 PairView { parsed in
                     let origin = HubAddresses.origin(of: parsed.url)
-                    ServerStore.beginNewServer(origin: origin, alt: parsed.alt)
-                    HubTrust.beginPairing(expectedCAPrefix: parsed.caPrefix)
+                    let rec = ServerStore.beginNewServer(origin: origin, alt: parsed.alt)
+                    HubTrust.beginPairing(expectedCAPrefix: parsed.caPrefix, serverId: rec.id)
                     pairLink = parsed.url
+                    activeServerId = rec.id
+                    servers = ServerStore.servers()
                     hubOrigin = origin
                     activeOrigin = nil
                     start = nil
@@ -137,9 +163,17 @@ struct ContentView: View {
             )
             .environmentObject(bridge)
         }
+        .confirmationDialog("Switch server", isPresented: $showSwitchServer, titleVisibility: .visible) {
+            ForEach(servers) { rec in
+                Button(ServerStore.displayName(for: rec)) {
+                    switchToServer(id: rec.id)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
         .onAppear {
             ServerStore.migrateIfNeeded()
-            if hubOrigin.isEmpty { hubOrigin = HubAddresses.hubOrigin }
+            syncServersFromStore()
             bridge.localNetwork.check()
             bridge.watchNetwork()
         }
@@ -184,9 +218,38 @@ struct ContentView: View {
             start = nil
             activeOrigin = nil
             showAddresses = false
-            hubOrigin = ""
             resetConnectionUi()
+            syncServersFromStore()
         }
+    }
+
+    private func syncServersFromStore() {
+        let list = ServerStore.servers()
+        servers = list
+        if let active = ServerStore.activeServer() {
+            activeServerId = active.id
+            hubOrigin = active.addresses.first ?? ""
+        } else {
+            activeServerId = ""
+            hubOrigin = ""
+        }
+    }
+
+    private func switchToServer(id: String) {
+        probeGuard.cancelActive()
+        bridge.panel = nil
+        bridge.site = nil
+        guard let target = ServerStore.switchServer(id: id) else { return }
+        servers = ServerStore.servers()
+        activeServerId = target.id
+        hubOrigin = target.addresses.first ?? ""
+        activeOrigin = nil
+        pairLink = nil
+        start = nil
+        showAddresses = false
+        showSwitchServer = false
+        resetConnectionUi()
+        triggerRetry(resetBackoff: true)
     }
 
     private func resetConnectionUi() {
@@ -212,7 +275,7 @@ struct ContentView: View {
     /// Quiet foreground reachability check every 15s while a Hub page is open.
     /// Shows ReconnectingBar after 2 consecutive misses (or offline), hides on first answer,
     /// and pauses completely when backgrounded.
-    private func runForegroundPingLoop(activeURL: URL) async {
+    private func runForegroundPingLoop(serverId: String, pinnedCA: String?, activeURL: URL) async {
         guard phase == .active else { return }
 
         var immediate = pingTriggerTick > 0
@@ -222,14 +285,15 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: intervalNs)
             }
             immediate = false
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, activeServerId == serverId else { return }
             if bridge.isOffline {
                 reconnectingMisses = ConnectionModel.reconnectingMissThreshold
             } else {
                 // The page may have moved to another of the Hub's addresses since it opened.
                 let target = (activeOrigin?.isEmpty == false ? activeOrigin! : HubAddresses.origin(of: activeURL))
-                let ok = await HubProbe.ping(target)
-                guard !Task.isCancelled else { return }
+                let ok = await HubProbe.ping(target, serverId: serverId, pinnedOverride: pinnedCA)
+                guard !Task.isCancelled, activeServerId == serverId else { return }
+                if ok { bridge.lastHeardAt = Date() }
                 reconnectingMisses = ok ? 0 : (reconnectingMisses + 1)
             }
         }
@@ -239,6 +303,8 @@ struct ContentView: View {
     /// the rest in parallel), updating the connection screen live. Never opens a blank web view.
     private func runProbeCycle() async {
         guard !hubOrigin.isEmpty, start == nil else { return }
+        let capturedId = activeServerId.isEmpty ? (ServerStore.activeServerId ?? "") : activeServerId
+        guard let capturedRec = ServerStore.server(id: capturedId) ?? ServerStore.activeServer() else { return }
         let myGen = probeGuard.beginNext()
 
         let waitBeforeProbe = initialDelaySeconds
@@ -255,7 +321,7 @@ struct ContentView: View {
 
         guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
 
-        let saved = HubAddresses.all
+        let saved = capturedRec.addresses
         let candidates = saved.isEmpty ? [hubOrigin] : saved
         isFinding = true
         nextRetryInSeconds = nil
@@ -284,27 +350,35 @@ struct ContentView: View {
         let localDenied = bridge.localNetwork.denied
         let isPairing = pairLink != nil
 
+        let capturedToken = TokenStore.read(serverId: capturedRec.id)
+        let capturedPin = capturedRec.pinnedCA
         let summary = await HubProbe.probeAll(
             candidates,
-            token: TokenStore.read(),
+            token: capturedToken,
+            serverId: capturedRec.id,
+            pinnedOverride: capturedPin,
             isPairing: isPairing,
             isOffline: offlineNow,
             localNetworkDenied: localDenied,
             timeout: 4,
             primaryHeadStart: ConnectionModel.primaryHeadStartSeconds
         ) { updated in
-            guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+            guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled),
+                  activeServerId == capturedRec.id else { return }
             if let idx = probeResults.firstIndex(where: { $0.address == updated.address }) {
                 probeResults[idx] = updated
             }
         }
         revealTask?.cancel()
-        guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled) else { return }
+        guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled),
+              activeServerId == capturedRec.id else { return }
 
         if let winner = summary.winner {
+            bridge.lastHeardAt = Date()
             if let info = summary.winnerInfo {
-                ServerStore.setActiveNameIfBlank(info.name)
-                if !info.urls.isEmpty { HubAddresses.addLearned(info.urls) }
+                ServerStore.setNameIfBlank(serverId: capturedRec.id, name: info.name)
+                if !info.urls.isEmpty { HubAddresses.addLearned(info.urls, serverId: capturedRec.id) }
+                servers = ServerStore.servers()
             }
             let base = URL(string: winner) ?? URL(string: hubOrigin)!
             let resolved = pairLink.map { HubAddresses.rebase($0, onto: base) } ?? base

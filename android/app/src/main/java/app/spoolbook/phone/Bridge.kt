@@ -157,6 +157,7 @@ class Bridge(private val context: Context) {
     var oneShot by mutableStateOf<OneShotRequest?>(null)
     var site by mutableStateOf<SiteRequest?>(null)
     var origin by mutableStateOf<String?>(null)
+    var lastHeardAtMs by mutableStateOf<Long?>(null)
     var nfcPrompt by mutableStateOf<String?>(null)
     var isOffline by mutableStateOf(false)
     var networkChangeTick by mutableStateOf(0)
@@ -295,7 +296,29 @@ class Bridge(private val context: Context) {
         }
     }
 
+    fun forgetServer(serverId: String) {
+        mainHandler.post {
+            HubTrust.forget(serverId)
+            TokenStore.clear(serverId)
+            ServerStore.removeServer(serverId)
+            HubWebStorage.clear(serverId)
+            webView?.clearCache(true)
+            panel = null
+            site = null
+            if (ServerStore.servers().isEmpty()) {
+                origin = null
+                lastHeardAtMs = null
+            }
+            onForgot?.invoke()
+        }
+    }
+
     fun forget() {
+        val activeId = ServerStore.activeServerId
+        if (activeId != null) {
+            forgetServer(activeId)
+            return
+        }
         mainHandler.post {
             HubTrust.forgetAll()
             TokenStore.clear()
@@ -307,6 +330,7 @@ class Bridge(private val context: Context) {
             panel = null
             site = null
             origin = null
+            lastHeardAtMs = null
             onForgot?.invoke()
         }
     }
@@ -327,13 +351,14 @@ class Bridge(private val context: Context) {
         runCatching { vibrator.vibrate(effect) }
     }
 
-    fun handle(id: String, rawJson: String) {
+    fun handle(id: String, rawJson: String, serverId: String? = null) {
         val body = runCatching { JSONObject(rawJson) }.getOrElse { JSONObject() }
-        handle(id, body)
+        handle(id, body, serverId)
     }
 
-    fun handle(id: String, body: JSONObject) {
+    fun handle(id: String, body: JSONObject, serverId: String? = null) {
         val cmd = body.optString("cmd", "")
+        val targetServerId = serverId ?: ServerStore.activeServerId
         mainHandler.post {
             when (cmd) {
                 "startScanning" -> {
@@ -397,13 +422,15 @@ class Bridge(private val context: Context) {
                 }
                 "saveToken" -> {
                     val token = body.optString("token", "")
-                    if (token.isNotEmpty()) TokenStore.save(token)
+                    if (token.isNotEmpty() && targetServerId != null) {
+                        TokenStore.save(targetServerId, token)
+                    }
                     reply(id, true, null)
                 }
                 "addresses" -> {
                     val arr = body.optJSONArray("urls")
                     val urls = if (arr != null) List(arr.length()) { arr.optString(it) } else emptyList()
-                    HubAddresses.addLearned(urls)
+                    HubAddresses.addLearned(urls, serverId = targetServerId)
                     onAddressesChanged?.invoke()
                     reply(id, true, null)
                 }
@@ -447,7 +474,7 @@ class Bridge(private val context: Context) {
                     reply(id, true, null)
                 }
                 "forget" -> {
-                    forget()
+                    if (targetServerId != null) forgetServer(targetServerId) else forget()
                     reply(id, true, null)
                 }
                 else -> reply(id, null, "SpoolBook for Android doesn't know $cmd yet. Update the app.")

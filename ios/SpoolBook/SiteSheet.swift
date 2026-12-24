@@ -56,7 +56,9 @@ struct SiteSheet: View {
             .accessibilityLabel("Back")
             VStack(spacing: 1) {
                 Text(site.title.isEmpty ? request.name : site.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                Text(site.url?.host ?? request.url.host ?? "").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                let host = site.url?.host ?? request.url.host ?? ""
+                let serverLabel = ServerStore.servers().count >= 2 ? " \u{00B7} \(ServerStore.displayName(for: ServerStore.activeServer()))" : ""
+                Text(host + serverLabel).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: .infinity)
             Button { UIApplication.shared.open(site.url ?? request.url) } label: {
@@ -237,7 +239,8 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
             note = .failed("\(name) isn't a model file the Vault takes (3MF, STL, OBJ, STEP or ZIP).", file: file)
             return
         }
-        guard let origin = bridge?.origin ?? HubAddresses.all.first, let target = URL(string: origin + "/api/upload"), let token = TokenStore.read() else {
+        let targetServerId = ServerStore.activeServerId
+        guard let origin = bridge?.origin ?? HubAddresses.all.first, let target = URL(string: origin + "/api/upload"), let token = targetServerId.flatMap({ TokenStore.read(serverId: $0) }) ?? TokenStore.read() else {
             note = .failed("This phone isn't connected to your SpoolBook Hub, so \(name) couldn't be sent.", file: file)
             return
         }
@@ -251,7 +254,8 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
         if let page { req.setValue(enc(page.absoluteString), forHTTPHeaderField: "X-SpoolBook-Page") }
         if !title.isEmpty { req.setValue(enc(title), forHTTPHeaderField: "X-SpoolBook-Title") }
         if !siteName.isEmpty { req.setValue(enc(siteName), forHTTPHeaderField: "X-SpoolBook-Site") }
-        let session = URLSession(configuration: .default, delegate: HubSessionTrust(), delegateQueue: nil)
+        let pinned = targetServerId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
+        let session = URLSession(configuration: .default, delegate: HubSessionTrust(serverId: targetServerId, pinnedOverride: pinned), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         do {
             let (data, response) = try await session.upload(for: req, fromFile: file)
@@ -272,11 +276,19 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
 
 /// Uploads to the Hub trust its own certificate authority, like the Hub's page does.
 final class HubSessionTrust: NSObject, URLSessionDelegate {
+    let serverId: String?
+    let pinnedOverride: String?
+
+    init(serverId: String? = nil, pinnedOverride: String? = nil) {
+        self.serverId = serverId
+        self.pinnedOverride = pinnedOverride
+    }
+
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge, completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
         guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust, let trust = challenge.protectionSpace.serverTrust else {
             return completionHandler(.performDefaultHandling, nil)
         }
-        switch HubTrust.check(trust, host: challenge.protectionSpace.host).verdict {
+        switch HubTrust.check(trust, host: challenge.protectionSpace.host, requirePinnedCA: (pinnedOverride?.isEmpty == false), serverId: serverId, pinnedOverride: pinnedOverride).verdict {
         case .trusted: completionHandler(.useCredential, URLCredential(trust: trust))
         case .system: completionHandler(.performDefaultHandling, nil)
         case .refused: completionHandler(.cancelAuthenticationChallenge, nil)

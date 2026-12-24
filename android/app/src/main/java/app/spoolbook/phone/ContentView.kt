@@ -68,11 +68,14 @@ import org.json.JSONObject
  */
 @Composable
 fun ContentView(bridge: Bridge) {
+    var activeServerId by remember { mutableStateOf(ServerStore.activeServerId.orEmpty()) }
+    var servers by remember { mutableStateOf(ServerStore.servers()) }
     var hubOrigin by remember { mutableStateOf(HubAddresses.hubOrigin) }
     var activeOrigin by remember { mutableStateOf<String?>(null) }
     var pairLink by remember { mutableStateOf<String?>(null) }
     var startUrl by remember { mutableStateOf<String?>(null) }
     var showAddresses by remember { mutableStateOf(false) }
+    var showSwitchServer by remember { mutableStateOf(false) }
 
     // Connection screen state
     var isFinding by remember { mutableStateOf(false) }
@@ -108,6 +111,31 @@ fun ContentView(bridge: Bridge) {
         reconnectingMisses = 0
     }
 
+    fun syncServersFromStore() {
+        val list = ServerStore.servers()
+        servers = list
+        val active = ServerStore.activeServer()
+        activeServerId = active?.id.orEmpty()
+        hubOrigin = active?.addresses?.firstOrNull().orEmpty()
+    }
+
+    fun switchToServer(id: String) {
+        probeGuard.cancelActive()
+        bridge.panel = null
+        bridge.site = null
+        val target = ServerStore.switchServer(id) ?: return
+        servers = ServerStore.servers()
+        activeServerId = target.id
+        hubOrigin = target.addresses.firstOrNull().orEmpty()
+        activeOrigin = null
+        pairLink = null
+        startUrl = null
+        showAddresses = false
+        showSwitchServer = false
+        resetConnectionUi()
+        triggerRetry(resetBackoff = true)
+    }
+
     fun triggerRetry(resetBackoff: Boolean, delaySeconds: Int = 0) {
         if (resetBackoff) retryAttempt = 0
         initialDelaySeconds = delaySeconds
@@ -132,8 +160,8 @@ fun ContentView(bridge: Bridge) {
             startUrl = null
             activeOrigin = null
             showAddresses = false
-            hubOrigin = ""
             resetConnectionUi()
+            syncServersFromStore()
         }
         bridge.onReconnect = {
             reconnectingMisses = 0
@@ -192,8 +220,10 @@ fun ContentView(bridge: Bridge) {
     // Quiet foreground reachability check every 15s while a Hub page is open.
     // Shows ReconnectingBar after 2 consecutive misses (or when offline), hides on first answer,
     // and pauses completely when backgrounded.
-    LaunchedEffect(startUrl, isForeground, pingTriggerTick) {
+    LaunchedEffect(activeServerId, startUrl, isForeground, pingTriggerTick) {
         val activeUrl = startUrl ?: return@LaunchedEffect
+        val capturedId = activeServerId
+        val capturedPin = ServerStore.server(capturedId)?.pinnedCA
         if (!isForeground) return@LaunchedEffect
 
         var immediate = pingTriggerTick > 0
@@ -202,22 +232,25 @@ fun ContentView(bridge: Bridge) {
                 delay(ConnectionModel.FOREGROUND_PING_INTERVAL_MS)
             }
             immediate = false
-            if (!isActive) break
+            if (!isActive || activeServerId != capturedId) break
             if (bridge.checkOfflineNow()) {
                 reconnectingMisses = ConnectionModel.RECONNECTING_MISS_THRESHOLD
             } else {
                 // The page may have moved to another of the Hub's addresses since it opened.
                 val target = activeOrigin?.takeIf { it.isNotBlank() } ?: HubAddresses.origin(activeUrl)
-                val ok = HubProbe.ping(target)
-                if (!isActive) break
+                val ok = HubProbe.ping(target, serverId = capturedId, pinnedOverride = capturedPin)
+                if (!isActive || activeServerId != capturedId) break
+                if (ok) bridge.lastHeardAtMs = System.currentTimeMillis()
                 reconnectingMisses = if (ok) 0 else (reconnectingMisses + 1)
             }
         }
     }
 
     // Probe all known Hub addresses in parallel whenever paired and startUrl is null.
-    LaunchedEffect(hubOrigin, startUrl, probeGeneration) {
+    LaunchedEffect(activeServerId, hubOrigin, startUrl, probeGeneration) {
         if (hubOrigin.isEmpty() || startUrl != null) return@LaunchedEffect
+        val capturedId = activeServerId.ifEmpty { ServerStore.activeServerId.orEmpty() }
+        val capturedRec = ServerStore.server(capturedId) ?: ServerStore.activeServer() ?: return@LaunchedEffect
         val myGen = probeGuard.beginNext()
 
         val waitBeforeProbe = initialDelaySeconds
@@ -234,7 +267,7 @@ fun ContentView(bridge: Bridge) {
 
         if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
 
-        val candidates = HubAddresses.all.ifEmpty { listOfNotNull(hubOrigin.ifBlank { null }) }
+        val candidates = capturedRec.addresses.ifEmpty { listOfNotNull(hubOrigin.ifBlank { null }) }
         isFinding = true
         nextRetryInSeconds = null
         // Only the very first search hides actions for up to 4s. Later retries keep
@@ -258,27 +291,33 @@ fun ContentView(bridge: Bridge) {
 
         val offlineNow = bridge.checkOfflineNow()
         val isPairing = pairLink != null
+        val capturedToken = TokenStore.read(capturedRec.id)
+        val capturedPin = capturedRec.pinnedCA
         val summary = HubProbe.probeAll(
             bases = candidates,
-            token = TokenStore.read(),
+            token = capturedToken,
+            serverId = capturedRec.id,
+            pinnedOverride = capturedPin,
             isPairing = isPairing,
             isOffline = offlineNow,
             timeoutSeconds = 4,
             primaryHeadStartMs = ConnectionModel.PRIMARY_HEAD_START_MS,
             onUpdate = { updated ->
-                if (!probeGuard.shouldAccept(myGen, !isActive)) return@probeAll
+                if (!probeGuard.shouldAccept(myGen, !isActive) || activeServerId != capturedRec.id) return@probeAll
                 probeResults = probeResults.map { if (it.address == updated.address) updated else it }
             },
         )
         revealJob?.cancel()
 
-        if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
+        if (!probeGuard.shouldAccept(myGen, !isActive) || activeServerId != capturedRec.id) return@LaunchedEffect
 
         val winner = summary.winner
         if (winner != null) {
+            bridge.lastHeardAtMs = System.currentTimeMillis()
             summary.winnerInfo?.let { info ->
-                ServerStore.setActiveNameIfBlank(info.name)
-                if (info.urls.isNotEmpty()) HubAddresses.addLearned(info.urls)
+                ServerStore.setNameIfBlank(capturedRec.id, info.name)
+                if (info.urls.isNotEmpty()) HubAddresses.addLearned(info.urls, serverId = capturedRec.id)
+                servers = ServerStore.servers()
             }
             val resolved = pairLink?.let { HubAddresses.rebase(it, winner) } ?: winner
             pairLink = null
@@ -325,7 +364,10 @@ fun ContentView(bridge: Bridge) {
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 hubOrigin.isNotEmpty() && startUrl == null -> {
+                    val activeRec = ServerStore.server(activeServerId) ?: ServerStore.activeServer()
                     ConnectionView(
+                        serverName = ServerStore.displayName(activeRec),
+                        serverCount = servers.size,
                         isFinding = isFinding,
                         showActions = showActions,
                         results = probeResults,
@@ -334,21 +376,28 @@ fun ContentView(bridge: Bridge) {
                         nextRetryInSeconds = nextRetryInSeconds,
                         onRetry = { triggerRetry(resetBackoff = true) },
                         onOpenAddresses = { showAddresses = true },
+                        onSwitchServer = if (servers.size >= 2) ({ showSwitchServer = true }) else null,
                         onResetConfirmed = {
                             // Cancel any running probe first so a late TLS callback
                             // cannot write into cleared state.
+                            val idToForget = activeServerId.ifEmpty { ServerStore.activeServerId }
                             probeGuard.cancelActive()
-                            hubOrigin = ""
-                            activeOrigin = null
                             startUrl = null
+                            activeOrigin = null
                             pairLink = null
                             showAddresses = false
                             resetConnectionUi()
-                            bridge.forget()
+                            if (idToForget != null) bridge.forgetServer(idToForget) else bridge.forget()
+                            syncServersFromStore()
                         },
                     )
                 }
                 startUrl != null -> {
+                    val capturedRec = ServerStore.server(activeServerId) ?: ServerStore.activeServer()
+                    val capturedId = capturedRec?.id ?: activeServerId
+                    val capturedPin = capturedRec?.pinnedCA
+                    val capturedToken = if (capturedId.isNotEmpty()) TokenStore.read(capturedId) else TokenStore.read()
+                    val capturedAddrs = capturedRec?.addresses ?: HubAddresses.all
                     Column(modifier = Modifier.fillMaxSize()) {
                         val panelMode = bridge.panel
                         AnimatedVisibility(
@@ -369,13 +418,19 @@ fun ContentView(bridge: Bridge) {
                         )
                         HubWebView(
                             bridge = bridge,
+                            serverId = capturedId,
+                            pinnedCA = capturedPin,
+                            token = capturedToken,
+                            allowedAddresses = capturedAddrs,
                             startUrl = startUrl!!,
                             onPageFinished = {
+                                if (activeServerId != capturedId) return@HubWebView
                                 retryAttempt = 0
                                 reconnectingMisses = 0
                                 hasCompletedInitialSearch = false
                             },
                             onLoadFailed = { failingUrl, state, detail ->
+                                if (activeServerId != capturedId) return@HubWebView
                                 val origin = HubAddresses.origin(failingUrl).ifEmpty { activeOrigin ?: hubOrigin }
                                 val res = listOf(AddressProbeResult(origin, state, detail))
                                 val reason = ConnectionModel.classify(
@@ -405,9 +460,11 @@ fun ContentView(bridge: Bridge) {
                         bridge = bridge,
                         onLink = { parsed ->
                             val origin = HubAddresses.origin(parsed.url)
-                            ServerStore.beginNewServer(origin, parsed.alt)
-                            HubTrust.beginPairing(parsed.caPrefix)
+                            val rec = ServerStore.beginNewServer(origin, parsed.alt)
+                            HubTrust.beginPairing(parsed.caPrefix, serverId = rec?.id)
                             pairLink = parsed.url
+                            activeServerId = rec?.id.orEmpty()
+                            servers = ServerStore.servers()
                             hubOrigin = origin
                             activeOrigin = null
                             startUrl = null
@@ -416,6 +473,29 @@ fun ContentView(bridge: Bridge) {
                         },
                     )
                 }
+            }
+
+            if (showSwitchServer && servers.size >= 2) {
+                AlertDialog(
+                    onDismissRequest = { showSwitchServer = false },
+                    title = { Text("Switch server") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            servers.forEach { rec ->
+                                TextButton(
+                                    onClick = { switchToServer(rec.id) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(ServerStore.displayName(rec))
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showSwitchServer = false }) { Text("Cancel") }
+                    },
+                )
             }
 
             if (showAddresses && hubOrigin.isNotEmpty()) {

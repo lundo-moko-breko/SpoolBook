@@ -55,6 +55,8 @@ final class Bridge: ObservableObject {
     let localNetwork = LocalNetwork()
     /// The address the page last loaded from, saved by ContentView.
     @Published var origin: String?
+    /// Last time the active server answered a probe, ping, or page load.
+    @Published var lastHeardAt: Date?
     /// True while NWPathMonitor reports no usable network path.
     @Published var isOffline = false
     /// Incremented whenever the active network path changes.
@@ -157,7 +159,27 @@ final class Bridge: ObservableObject {
         path.start(queue: DispatchQueue(label: "app.spoolbook.path"))
     }
 
+    /// Removes a single server's pin, token, record, and isolated web storage.
+    func forgetServer(id: String) {
+        HubTrust.forget(serverId: id)
+        TokenStore.clear(serverId: id)
+        ServerStore.removeServer(id: id)
+        HubWebStorage.clear(serverId: id)
+        if ServerStore.activeServerId == nil || ServerStore.servers().isEmpty {
+            panel = nil
+            site = nil
+            origin = nil
+            lastHeardAt = nil
+        }
+        panel = nil
+        forgot.send()
+    }
+
     func forget() {
+        if let activeId = ServerStore.activeServerId {
+            forgetServer(id: activeId)
+            return
+        }
         HubTrust.forgetAll()
         TokenStore.clear()
         HubAddresses.clear()
@@ -175,8 +197,11 @@ final class Bridge: ObservableObject {
     }
 
     /// A call from the page; the reply resolves its promise.
-    func handle(_ body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+    /// `serverId` is bound to the WebView that sent the message so a late call
+    /// after switching servers never mutates the newly active server.
+    func handle(_ body: [String: Any], serverId: String? = nil, reply: @escaping (Any?, String?) -> Void) {
         let cmd = body["cmd"] as? String ?? ""
+        let targetServerId = serverId ?? ServerStore.activeServerId
         switch cmd {
         case "startScanning":
             guard Scanner.available else { return reply(nil, Scanner.unavailableReason) }
@@ -212,10 +237,12 @@ final class Bridge: ObservableObject {
             haptic(body["kind"] as? String ?? "success")
             reply(true, nil)
         case "saveToken":
-            if let t = body["token"] as? String, !t.isEmpty { TokenStore.save(t) }
+            if let t = body["token"] as? String, !t.isEmpty, let targetServerId {
+                TokenStore.save(t, serverId: targetServerId)
+            }
             reply(true, nil)
         case "addresses":
-            HubAddresses.addLearned(body["urls"] as? [String] ?? [])
+            HubAddresses.addLearned(body["urls"] as? [String] ?? [], serverId: targetServerId)
             reply(true, nil)
         case "openAddresses":
             openAddresses.send()
@@ -242,7 +269,11 @@ final class Bridge: ObservableObject {
             reconnect.send()
             reply(true, nil)
         case "forget":
-            forget()
+            if let targetServerId {
+                forgetServer(id: targetServerId)
+            } else {
+                forget()
+            }
             reply(true, nil)
         default:
             reply(nil, "SpoolBook for iPhone doesn't know \(cmd) yet. Update the app.")

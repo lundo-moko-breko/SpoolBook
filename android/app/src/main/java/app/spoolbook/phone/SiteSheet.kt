@@ -139,8 +139,12 @@ fun SiteSheet(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val host = runCatching { Uri.parse(currentUrl).host }.getOrNull().orEmpty()
+                    val serverSuffix = if (ServerStore.servers().size >= 2) {
+                        " · ${ServerStore.displayName(ServerStore.activeServer())}"
+                    } else ""
                     Text(
-                        text = runCatching { Uri.parse(currentUrl).host }.getOrNull().orEmpty(),
+                        text = host + serverSuffix,
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -344,8 +348,10 @@ private suspend fun downloadAndUploadToVault(
         )
     }
 
+    val targetServerId = ServerStore.activeServerId
+    val targetPinned = targetServerId?.let { ServerStore.server(it)?.pinnedCA }
     val origin = bridge.origin ?: HubAddresses.all.firstOrNull()
-    val token = TokenStore.read()
+    val token = targetServerId?.let { TokenStore.read(it) } ?: TokenStore.read()
     if (origin.isNullOrEmpty() || token.isNullOrEmpty()) {
         return@withContext SiteNote.Failed(
             "This phone isn't connected to your SpoolBook Hub, so $filename couldn't be sent.",
@@ -367,7 +373,12 @@ private suspend fun downloadAndUploadToVault(
         .build()
 
     return@withContext try {
-        HubTrust.okHttpClient(timeoutSeconds = 900).newCall(uploadReq).execute().use { resp ->
+        HubTrust.okHttpClient(
+            timeoutSeconds = 900,
+            requirePinnedCA = !targetPinned.isNullOrBlank(),
+            serverId = targetServerId,
+            pinnedOverride = targetPinned,
+        ).newCall(uploadReq).execute().use { resp ->
             val raw = resp.body?.string().orEmpty()
             val json = runCatching { JSONObject(raw) }.getOrElse { JSONObject() }
             if (resp.code != 200) {

@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 fun ConnectionView(
+    serverName: String = "SpoolBook Hub",
+    serverCount: Int = 1,
     isFinding: Boolean,
     showActions: Boolean,
     results: List<AddressProbeResult>,
@@ -84,6 +86,7 @@ fun ConnectionView(
     nextRetryInSeconds: Int?,
     onRetry: () -> Unit,
     onOpenAddresses: () -> Unit,
+    onSwitchServer: (() -> Unit)? = null,
     onResetConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -249,6 +252,15 @@ fun ConnectionView(
                         Text("Addresses…")
                     }
 
+                    if (serverCount >= 2 && onSwitchServer != null) {
+                        OutlinedButton(
+                            onClick = onSwitchServer,
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                        ) {
+                            Text("Switch server")
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -332,10 +344,10 @@ fun ConnectionView(
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Reset the connection?") },
+            title = { Text("Reset $serverName?") },
             text = {
                 Text(
-                    "This phone will forget the Hub, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.",
+                    "This phone will forget “$serverName”, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.",
                 )
             },
             confirmButton = {
