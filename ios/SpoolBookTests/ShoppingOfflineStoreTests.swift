@@ -152,4 +152,12 @@ final class ShoppingOfflineStoreTests: XCTestCase {
         XCTAssertFalse(store.confirmEntry(serverId: "server-a", entryId: "e1"))
         XCTAssertEqual(try Data(contentsOf: target), corrupt)
     }
+
+    /// The page must be found in the real app bundle, under the folder name project.yml packs.
+    func testOfflinePageIsFoundInTheAppBundle() throws {
+        let packed = Bundle.main.resourceURL!.appendingPathComponent("dist-shopping-offline/offline-shopping.html")
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: packed.path), "Run 'npm --prefix app run build:shopping-offline' first.")
+        XCTAssertTrue(ShoppingOfflineAssets.isAvailable())
+        XCTAssertNotNil(ShoppingOfflineAssets.resolveFile(for: ShoppingOfflineAssets.startURL))
+    }
 }

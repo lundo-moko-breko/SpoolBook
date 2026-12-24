@@ -1,11 +1,22 @@
 import type { ReactNode } from "react";
+import { colorGroups, colorHex, GROUP_SWATCH, guessHex, type ColorGroup } from "../colors";
 import {
   SHOPPING_COLOR_FAMILIES,
   type DoIHaveResult,
   type InventoryRow,
   type ShoppingColorFamily,
+  type ShoppingColorHelpers,
 } from "../shopping.pure";
 import type { ShoppingItem } from "../types";
+
+/** One color rule for the connected and the offline page, so both give the same answer. */
+export const SHOPPING_COLOR_HELPERS: ShoppingColorHelpers = {
+  colorGroups: (c) => colorGroups(c),
+  colorHex: (c) => colorHex(c),
+  guessHex: (n) => guessHex(n),
+  familySwatch: (fam) =>
+    GROUP_SWATCH[(fam === "Other" ? "Unknown" : fam) as ColorGroup] || "#9ca3af",
+};
 
 export interface DoIHavePanelProps {
   onScanBox?: () => void;

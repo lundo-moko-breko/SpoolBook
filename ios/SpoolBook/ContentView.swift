@@ -238,11 +238,13 @@ struct ContentView: View {
                 onLeave: {
                     showShoppingOffline = false
                     offlineMetaTick += 1
+                    bridge.emit("spoolbook-offline-left", nil)
                 },
                 onOpenLiveShopping: {
                     showShoppingOffline = false
                     offlineMetaTick += 1
                     if start != nil {
+                        bridge.emit("spoolbook-offline-left", nil)
                         bridge.emit("spoolbook-go", ["page": "shopping"])
                     } else {
                         triggerRetry(resetBackoff: true)

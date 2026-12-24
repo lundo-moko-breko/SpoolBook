@@ -4,7 +4,7 @@ import CameraScanner from "../components/CameraScanner";
 import CloseX from "../components/CloseX";
 import FilamentPicker from "../components/FilamentPicker";
 import { StoreInput } from "../components/StoreInput";
-import { colorGroups, colorHex, GROUP_SWATCH, guessHex, type ColorGroup } from "../colors";
+import { colorHex, guessHex } from "../colors";
 import { identify } from "../identify";
 import { findBarcode, parseLabelText } from "../labels";
 import { isSafeHttpUrl } from "../reports.pure";
@@ -28,24 +28,15 @@ import {
   shoppingItemId,
   type InventoryRow,
   type ShoppingColorFamily,
-  type ShoppingColorHelpers,
   type ShoppingData,
   type ShoppingSort,
   type ShoppingSuggestion,
 } from "../shopping.pure";
-import { DoIHavePanel, InventoryRowItem, ShoppingListRow } from "../components/ShoppingShared";
+import { DoIHavePanel, InventoryRowItem, SHOPPING_COLOR_HELPERS, ShoppingListRow } from "../components/ShoppingShared";
 import { dismissOfflineEntry, getOfflineSyncBanner, subscribeOfflineSyncBanner, type OfflineSyncBannerState } from "../components/ShoppingOfflineSync";
 import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 import { addFromBarcode } from "./Scan";
-
-const COLOR_HELPERS: ShoppingColorHelpers = {
-  colorGroups: (c) => colorGroups(c),
-  colorHex: (c) => colorHex(c),
-  guessHex: (n) => guessHex(n),
-  familySwatch: (fam) =>
-    GROUP_SWATCH[(fam === "Other" ? "Unknown" : fam) as ColorGroup] || "#9ca3af",
-};
 
 function formatPrice(price: number | undefined, currency: string): string {
   if (typeof price !== "number" || !Number.isFinite(price)) return "";
@@ -143,16 +134,16 @@ export default function Shopping() {
     return [...set].sort((a, b) => a.localeCompare(b));
   }, [data.reagents]);
 
-  const inventoryRows = useMemo(() => buildInventoryRows(data, Date.now(), COLOR_HELPERS), [data]);
+  const inventoryRows = useMemo(() => buildInventoryRows(data, Date.now(), SHOPPING_COLOR_HELPERS), [data]);
   const visibleRows = useMemo(
     () => filterAndSortInventory(inventoryRows, sort, query, colorFilter),
     [inventoryRows, sort, query, colorFilter],
   );
   const colorCounts = useMemo(
-    () => countByColorFamily(data.spools, COLOR_HELPERS, data.stash, data.reagents),
+    () => countByColorFamily(data.spools, SHOPPING_COLOR_HELPERS, data.stash, data.reagents),
     [data.spools, data.stash, data.reagents],
   );
-  const suggestions = useMemo(() => buildSuggestions(data, Date.now(), COLOR_HELPERS), [data]);
+  const suggestions = useMemo(() => buildSuggestions(data, Date.now(), SHOPPING_COLOR_HELPERS), [data]);
 
   // Subscribe to app-level offline sync results (queue sync & copy refresh live in App.tsx).
   useEffect(() => {
@@ -172,7 +163,7 @@ export default function Shopping() {
           hex: matchedReagent?.hex,
         },
         Date.now(),
-        COLOR_HELPERS,
+        SHOPPING_COLOR_HELPERS,
       ),
     [data, checkFamily, checkMaterial, matchedReagent],
   );
@@ -573,7 +564,7 @@ export default function Shopping() {
     if (top) {
       const mat = (top.r.reagent.material || top.r.reagent.family || "").trim();
       if (mat) setCheckMaterial(mat);
-      const fam = colorFamiliesOf({ name: top.color || "Other", hex: top.hex }, COLOR_HELPERS)[0];
+      const fam = colorFamiliesOf({ name: top.color || "Other", hex: top.hex }, SHOPPING_COLOR_HELPERS)[0];
       setCheckFamily(fam);
       setMatchedReagent({
         id: top.r.id,
@@ -719,7 +710,7 @@ export default function Shopping() {
                 >
                   <span
                     className="shop-chip-dot"
-                    style={{ background: familySwatch(f, COLOR_HELPERS) }}
+                    style={{ background: familySwatch(f, SHOPPING_COLOR_HELPERS) }}
                   />
                   {f} ({colorCounts.byFamily[f]})
                 </button>

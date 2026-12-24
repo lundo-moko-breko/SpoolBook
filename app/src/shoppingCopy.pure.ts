@@ -546,6 +546,8 @@ export interface ShoppingOfflineChange {
     ticked?: boolean;
     ticked_at?: string;
     qty?: number;
+    /** The amount the phone showed before this change. */
+    was_qty?: number;
     deleted_at?: string;
     reagent_id?: string;
     brand?: string;
@@ -666,7 +668,8 @@ export function applyOfflineChangeDetailed(
         Number.isFinite(serverMs) && Number.isFinite(entryMs)
           ? serverMs > entryMs
           : existing.updated_at > entry.at;
-      if (serverIsNewer) {
+      // Newer only counts when the amount itself changed there, not a note or a price.
+      if (serverIsNewer && existing.qty !== entry.patch.was_qty) {
         return {
           kind: "conflict",
           reason: `Changed to ${existing.qty} on your computer after this offline change (${nextQty}).`,
@@ -729,100 +732,102 @@ export interface OfflineSyncResult {
   failed: { entry: ShoppingOfflineChange; reason: string }[];
 }
 
+type ShoppingRow = StoredRecord<ShoppingItem>;
+
+/** Works out one item's waiting changes together, against the item as it is now. */
+function planItemChanges(existing: ShoppingItem | undefined, entries: ShoppingOfflineChange[]) {
+  const failed: { entry: ShoppingOfflineChange; reason: string }[] = [];
+  const done: ShoppingOfflineChange[] = [];
+  const applied: string[] = [];
+  const qtys = entries.filter((e) => e.kind === "qty");
+  const lastQty = qtys.at(-1);
+  const lastRemove = entries.filter((e) => e.kind === "remove").at(-1);
+  let work = existing;
+  for (const entry of entries) {
+    // Only the last amount counts, compared with what the phone showed before the first change.
+    if (entry.kind === "qty" && entry !== lastQty) {
+      done.push(entry);
+      continue;
+    }
+    // Removed further on: what happened to it before no longer matters.
+    if (lastRemove && work?.deleted_at && (entry.kind === "tick" || entry.kind === "qty")) {
+      done.push(entry);
+      continue;
+    }
+    const use = entry === lastQty ? { ...entry, patch: { ...entry.patch, was_qty: qtys[0].patch.was_qty } } : entry;
+    // `updated_at` stays the library's own until the save, so our changes never look like someone else's.
+    const base = work && existing ? { ...work, updated_at: existing.updated_at } : work;
+    const out = applyOfflineChangeDetailed(base, use);
+    if (out.kind === "missing" || out.kind === "conflict") {
+      failed.push({ entry, reason: out.reason });
+      continue;
+    }
+    if (out.kind === "save") {
+      work = out.item;
+      applied.push(entry.entry_id);
+    }
+    done.push(entry);
+  }
+  // Added and removed again before it ever reached the library: nothing to save.
+  const save = applied.length > 0 && !(!existing && work?.deleted_at) ? work : undefined;
+  return { save, applied, done, failed };
+}
+
 /**
- * Applies waiting offline entries to the live server items one by one.
- * - Once an entry fails for an `item_id`, every later entry for that item is kept too.
- * - Uses `isChangedError` to reload and apply the entry directly onto the fresh remote item (no merge loss).
- * - Keeps missing-item entries and newer-desk quantity conflicts with a plain reason so the user can review/dismiss.
- * - Calls `confirmEntry(entry_id)` ONLY after the save succeeds or is a true idempotent no-op.
+ * Applies waiting offline entries to the live items, with one save per item.
+ * The library stamps its own `updated_at` on every save, so saving entry by entry would
+ * make the second change to an item look older than the first.
+ * - If the item changed meanwhile: read again, work it out afresh, try once more.
+ * - An entry is confirmed only after the save worked, or when there was nothing left to do.
+ * - Anything else stays on the phone, with a plain reason.
  */
 export async function syncOfflineQueue(
   queue: ShoppingOfflineChange[],
   deps: {
-    listItems: () => Promise<StoredRecord<ShoppingItem>[]>;
-    saveItem: (
-      item: ShoppingItem,
-      existing?: StoredRecord<ShoppingItem>,
-    ) => Promise<StoredRecord<ShoppingItem>>;
+    listItems: () => Promise<ShoppingRow[]>;
+    saveItem: (item: ShoppingItem, existing?: ShoppingRow) => Promise<ShoppingRow>;
     confirmEntry: (entryId: string) => Promise<void>;
   },
 ): Promise<OfflineSyncResult> {
   const appliedIds: string[] = [];
   const confirmedIds: string[] = [];
   const failed: { entry: ShoppingOfflineChange; reason: string }[] = [];
-  const failedItemIds = new Set<string>();
+
+  const groups = new Map<string, ShoppingOfflineChange[]>();
   const seen = new Set<string>();
-
-  const ordered = [...queue].sort((a, b) => a.at.localeCompare(b.at));
-  let cache = await deps.listItems();
-
-  for (const entry of ordered) {
-    if (seen.has(entry.entry_id)) {
-      await deps.confirmEntry(entry.entry_id);
-      confirmedIds.push(entry.entry_id);
-      continue;
-    }
+  for (const entry of [...queue].sort((a, b) => a.at.localeCompare(b.at))) {
+    if (seen.has(entry.entry_id)) continue;
     seen.add(entry.entry_id);
+    groups.set(entry.item_id, [...(groups.get(entry.item_id) ?? []), entry]);
+  }
 
-    if (failedItemIds.has(entry.item_id)) {
-      failed.push({ entry, reason: "Waiting for an earlier change on this item." });
-      continue;
-    }
-
-    const existing = cache.find((r) => r.record.id === entry.item_id);
-    const outcome = applyOfflineChangeDetailed(existing?.record, entry);
-
-    if (outcome.kind === "noop") {
-      await deps.confirmEntry(entry.entry_id);
-      confirmedIds.push(entry.entry_id);
-      continue;
-    }
-
-    if (outcome.kind === "missing" || outcome.kind === "conflict") {
-      failedItemIds.add(entry.item_id);
-      failed.push({ entry, reason: outcome.reason });
-      continue;
-    }
-
+  let cache = await deps.listItems();
+  for (const [itemId, entries] of groups) {
+    const find = () => cache.find((r) => r.record.id === itemId);
+    let existing = find();
+    let plan = planItemChanges(existing?.record, entries);
     try {
-      const saved = await deps.saveItem(outcome.item, existing);
-      cache = existing
-        ? cache.map((r) => (r.record.id === saved.record.id ? saved : r))
-        : [...cache, saved];
-      await deps.confirmEntry(entry.entry_id);
-      appliedIds.push(entry.entry_id);
-      confirmedIds.push(entry.entry_id);
+      if (plan.save) {
+        try {
+          await deps.saveItem(plan.save, existing);
+        } catch (err) {
+          if (!isChangedError(err) && !/already exists/i.test(String(err))) throw err;
+          cache = await deps.listItems();
+          existing = find();
+          plan = planItemChanges(existing?.record, entries);
+          if (plan.save) await deps.saveItem(plan.save, existing);
+        }
+      }
     } catch (err) {
-      if (!existing || !isChangedError(err)) {
-        failedItemIds.add(entry.item_id);
-        failed.push({ entry, reason: String(err) });
-        continue;
-      }
-      // Real version conflict: reload once, apply directly onto fresh remote item, retry once.
-      try {
-        cache = await deps.listItems();
-        const remote = cache.find((r) => r.record.id === entry.item_id);
-        const retryOutcome = applyOfflineChangeDetailed(remote?.record, entry);
-        if (retryOutcome.kind === "noop") {
-          await deps.confirmEntry(entry.entry_id);
-          confirmedIds.push(entry.entry_id);
-          continue;
-        }
-        if (retryOutcome.kind === "missing" || retryOutcome.kind === "conflict") {
-          failedItemIds.add(entry.item_id);
-          failed.push({ entry, reason: retryOutcome.reason });
-          continue;
-        }
-        const saved = await deps.saveItem(retryOutcome.item, remote);
-        cache = cache.map((r) => (r.record.id === saved.record.id ? saved : r));
-        await deps.confirmEntry(entry.entry_id);
-        appliedIds.push(entry.entry_id);
-        confirmedIds.push(entry.entry_id);
-      } catch (retryErr) {
-        failedItemIds.add(entry.item_id);
-        failed.push({ entry, reason: String(retryErr) });
-      }
+      for (const entry of entries) failed.push({ entry, reason: String(err) });
+      continue;
     }
+    for (const entry of plan.done) {
+      await deps.confirmEntry(entry.entry_id);
+      confirmedIds.push(entry.entry_id);
+    }
+    appliedIds.push(...plan.applied);
+    failed.push(...plan.failed);
   }
 
   return { appliedIds, confirmedIds, failed };

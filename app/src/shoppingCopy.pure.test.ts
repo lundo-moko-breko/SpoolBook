@@ -411,7 +411,7 @@ describe("shoppingCopy.pure (Part E2)", () => {
     assert.deepEqual(confirmed, []);
     assert.equal(res.failed.length, 3);
     assert.deepEqual(res.failed.map((f) => f.entry.entry_id), ["e1", "e2", "e3"]);
-    assert.match(res.failed[1].reason, /earlier change/i);
+    assert.match(res.failed[1].reason, /not reachable/i);
   });
 
   it("keeps newer desk qty when an older offline qty arrives (probe B)", async () => {
@@ -521,5 +521,78 @@ describe("shoppingCopy.pure (Part E2)", () => {
       assert.equal(r.ok, false, `Expected invalid for ${JSON.stringify(bad)}`);
       if (!r.ok) assert.equal(r.message, "Connect once to refresh.");
     }
+  });
+
+  // The library sets `updated_at` to the moment of the save (library.rs, save_record_full).
+  const stampingHub = (first: Record<string, unknown>[]) => {
+    let rows = first.map((r) => ({ path: `shopping/${r.id}.json`, version: "1", record: r as unknown as ShoppingItem }));
+    const confirmed: string[] = [];
+    let saves = 0;
+    return {
+      confirmed,
+      saves: () => saves,
+      items: () => rows.map((r) => r.record),
+      deps: {
+        listItems: async () => [...rows],
+        saveItem: async (it: ShoppingItem) => {
+          saves++;
+          const row = { path: `shopping/${it.id}.json`, version: String(saves + 1), record: { ...it, updated_at: "2026-12-24T18:00:00Z" } };
+          rows = [...rows.filter((r) => r.record.id !== it.id), row];
+          return row;
+        },
+        confirmEntry: async (id: string) => { confirmed.push(id); },
+      },
+    };
+  };
+  const change = (n: number, kind: ShoppingOfflineChange["kind"], patch: ShoppingOfflineChange["patch"], item_id = "i1"): ShoppingOfflineChange =>
+    ({ entry_id: `e${n}`, item_id, at: `2026-12-24T10:00:0${n}Z`, kind, patch });
+
+  it("keeps several changes to one item, although the library stamps its own save time", async () => {
+    const hub = stampingHub([{ id: "i1", name: "x", qty: 1, note: "keep", updated_at: "2026-12-20T09:00:00Z" }]);
+    const res = await syncOfflineQueue([
+      change(1, "qty", { qty: 2, was_qty: 1 }),
+      change(2, "tick", { ticked: true, ticked_at: "2026-12-24T10:00:02Z" }),
+      change(3, "qty", { qty: 3, was_qty: 2 }),
+      change(4, "add", { name: "New", qty: 1 }, "n1"),
+      change(5, "qty", { qty: 4, was_qty: 1 }, "n1"),
+    ], hub.deps);
+    assert.deepEqual(res.failed, []);
+    assert.deepEqual(hub.confirmed.sort(), ["e1", "e2", "e3", "e4", "e5"]);
+    assert.equal(hub.saves(), 2);
+    const [old, added] = ["i1", "n1"].map((id) => hub.items().find((r) => r.id === id)!);
+    assert.deepEqual([old.qty, old.ticked, old.note, added.qty], [3, true, "keep", 4]);
+  });
+
+  it("does the same changes again without harm when confirming was cut off", async () => {
+    const hub = stampingHub([{ id: "i1", name: "x", qty: 1, updated_at: "2026-12-20T09:00:00Z" }]);
+    const queue = [
+      change(1, "qty", { qty: 2, was_qty: 1 }),
+      change(2, "qty", { qty: 3, was_qty: 2 }),
+      change(3, "tick", { ticked: true, ticked_at: "2026-12-24T10:00:03Z" }),
+    ];
+    await syncOfflineQueue(queue, hub.deps);
+    const again = await syncOfflineQueue(queue, hub.deps);
+    assert.deepEqual(again.failed, []);
+    assert.equal(hub.saves(), 1);
+    assert.equal(hub.items()[0].qty, 3);
+  });
+
+  it("only calls an amount a conflict when the amount changed on the desk", async () => {
+    const note = stampingHub([{ id: "i1", name: "x", qty: 1, note: "new note", updated_at: "2026-12-24T12:00:00Z" }]);
+    assert.deepEqual((await syncOfflineQueue([change(1, "qty", { qty: 2, was_qty: 1 })], note.deps)).failed, []);
+    assert.equal(note.items()[0].qty, 2);
+    const amount = stampingHub([{ id: "i1", name: "x", qty: 5, updated_at: "2026-12-24T12:00:00Z" }]);
+    const res = await syncOfflineQueue([change(1, "qty", { qty: 2, was_qty: 1 })], amount.deps);
+    assert.equal(res.failed.length, 1);
+    assert.equal(amount.items()[0].qty, 5);
+  });
+
+  it("saves nothing for an item added and removed again offline", async () => {
+    const hub = stampingHub([]);
+    const res = await syncOfflineQueue([
+      change(1, "add", { name: "Oops", qty: 1 }, "n1"),
+      change(2, "remove", { deleted_at: "2026-12-24T10:00:02Z" }, "n1"),
+    ], hub.deps);
+    assert.deepEqual([res.failed.length, hub.saves(), hub.confirmed.length], [0, 0, 2]);
   });
 });

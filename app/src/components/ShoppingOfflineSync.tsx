@@ -1,18 +1,10 @@
 import { useEffect, useRef } from "react";
 import { api, inDemo, onHubLink } from "../api";
-import { colorGroups, colorHex, GROUP_SWATCH, guessHex, type ColorGroup } from "../colors";
 import { native } from "../native";
-import type { ShoppingColorHelpers, ShoppingData } from "../shopping.pure";
+import type { ShoppingData } from "../shopping.pure";
 import { buildShoppingCopy, syncOfflineQueue, type ShoppingOfflineChange } from "../shoppingCopy.pure";
 import type { ShoppingItem, StoredRecord } from "../types";
-
-export const SHOPPING_COLOR_HELPERS: ShoppingColorHelpers = {
-  colorGroups: (c) => colorGroups(c),
-  colorHex: (c) => colorHex(c),
-  guessHex: (n) => guessHex(n),
-  familySwatch: (fam) =>
-    GROUP_SWATCH[(fam === "Other" ? "Unknown" : fam) as ColorGroup] || "#9ca3af",
-};
+import { SHOPPING_COLOR_HELPERS } from "./ShoppingShared";
 
 export interface OfflineSyncBannerState {
   appliedCount: number;
@@ -82,6 +74,7 @@ export default function ShoppingOfflineSync({
   readyRef.current = ready;
 
   const syncInFlightRef = useRef(false);
+  const syncAgainRef = useRef(false);
   const lastCopyPushRef = useRef(0);
   const copyTimerRef = useRef<number | undefined>(undefined);
 
@@ -104,7 +97,11 @@ export default function ShoppingOfflineSync({
   });
 
   const runSyncThenCopy = useRef(async () => {
-    if (inDemo || syncInFlightRef.current) return;
+    if (inDemo) return;
+    if (syncInFlightRef.current) {
+      syncAgainRef.current = true;
+      return;
+    }
     const n = native();
     if (!n?.shoppingOfflineReadQueue || !n.shoppingOfflineConfirmEntry) {
       pushCopyNow.current();
@@ -133,6 +130,9 @@ export default function ShoppingOfflineSync({
               existing?.version,
             );
             patchRef.current(saved);
+            // The copy below must already hold this, before the page has drawn it.
+            const rest = dataRef.current.items.filter((r) => r.record.id !== saved.record.id);
+            dataRef.current = { ...dataRef.current, items: [...rest, saved] };
             return saved;
           },
           confirmEntry: async (entryId) => {
@@ -145,7 +145,8 @@ export default function ShoppingOfflineSync({
           queueError: null,
         });
       } else {
-        setOfflineSyncBanner(EMPTY_BANNER);
+        // Nothing waits any more; keep the note about what was just sent.
+        setOfflineSyncBanner({ ...EMPTY_BANNER, appliedCount: latestBanner.appliedCount });
       }
       // Queue first, then fresh copy.
       pushCopyNow.current();
@@ -156,6 +157,10 @@ export default function ShoppingOfflineSync({
       });
     } finally {
       syncInFlightRef.current = false;
+    }
+    if (syncAgainRef.current) {
+      syncAgainRef.current = false;
+      void runSyncThenCopy.current();
     }
   });
 
@@ -183,9 +188,12 @@ export default function ShoppingOfflineSync({
       void runSyncThenCopy.current();
     };
     window.addEventListener("online", onOnline);
+    // The offline page can be used and left without the connection ever dropping.
+    window.addEventListener("spoolbook-offline-left", onOnline);
     return () => {
       offHub();
       window.removeEventListener("online", onOnline);
+      window.removeEventListener("spoolbook-offline-left", onOnline);
     };
   }, []);
 

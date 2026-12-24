@@ -6,7 +6,7 @@ import WebKit
 enum ShoppingOfflineAssets {
     static let scheme = "spoolbook-offline"
     static let host = "app"
-    static let bundleFolder = "shopping-offline"
+    static let bundleFolder = "dist-shopping-offline"
     static let startURL = URL(string: "\(scheme)://\(host)/offline-shopping.html")!
 
     static func isAvailable() -> Bool {

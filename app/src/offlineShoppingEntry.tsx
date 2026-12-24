@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import { applyAppearance } from "./theme";
@@ -6,6 +6,7 @@ import { findBarcode, identify, parseLabelText } from "./identify.pure";
 import {
   DoIHavePanel,
   InventoryRowItem,
+  SHOPPING_COLOR_HELPERS,
   ShoppingListRow,
 } from "./components/ShoppingShared";
 import {
@@ -62,6 +63,8 @@ function OfflineShoppingApp() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [rawCopy, setRawCopy] = useState<string | null>(null);
   const [queue, setQueue] = useState<ShoppingOfflineChange[]>([]);
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
   const [queueUnreadable, setQueueUnreadable] = useState(false);
   const [hubBack, setHubBack] = useState(false);
 
@@ -74,6 +77,8 @@ function OfflineShoppingApp() {
   const [checkFamily, setCheckFamily] = useState<ShoppingColorFamily>("Black");
   const [checkMaterial, setCheckMaterial] = useState("PLA");
   const [scanMsg, setScanMsg] = useState<string | null>(null);
+  // After an unknown box, no answer until a color or material is picked for it.
+  const [noMatch, setNoMatch] = useState(false);
   const [matched, setMatched] = useState<{ id: string; label: string; color?: string; hex?: string } | null>(null);
 
   // Add by hand
@@ -140,6 +145,25 @@ function OfflineShoppingApp() {
     };
   }, [bridge]);
 
+  // Once connected, the app behind this page sends the waiting changes and saves a new copy: follow along.
+  useEffect(() => {
+    if (!bridge || !hubBack) return;
+    const timer = window.setInterval(async () => {
+      try {
+        const [copyStr, queueStr] = await Promise.all([bridge.readCopy(), bridge.readQueue()]);
+        const waiting = JSON.parse(queueStr || "[]");
+        if (!copyStr || !Array.isArray(waiting)) return;
+        setRawCopy(copyStr);
+        setQueue((prev) => (JSON.stringify(prev) === JSON.stringify(waiting) ? prev : waiting));
+        // "Will sync when connected" is no longer true once everything was sent.
+        if (waiting.length === 0 && queueRef.current.length > 0) setNotice(null);
+      } catch {
+        // Keep what is on screen; the next round tries again.
+      }
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [bridge, hubBack]);
+
   const parsed = useMemo(() => {
     if (rawCopy === null) return null;
     if (!rawCopy.trim()) {
@@ -171,7 +195,7 @@ function OfflineShoppingApp() {
   }, [mergedData]);
 
   const inventoryRows = useMemo(
-    () => (mergedData ? buildInventoryRows(mergedData) : []),
+    () => (mergedData ? buildInventoryRows(mergedData, undefined, SHOPPING_COLOR_HELPERS) : []),
     [mergedData],
   );
   const visibleRows = useMemo(
@@ -181,7 +205,7 @@ function OfflineShoppingApp() {
   const colorCounts = useMemo(
     () =>
       mergedData
-        ? countByColorFamily(mergedData.spools, undefined, mergedData.stash, mergedData.reagents)
+        ? countByColorFamily(mergedData.spools, SHOPPING_COLOR_HELPERS, mergedData.stash, mergedData.reagents)
         : null,
     [mergedData],
   );
@@ -194,7 +218,7 @@ function OfflineShoppingApp() {
             reagentId: matched?.id,
             reagentColor: matched?.color,
             hex: matched?.hex,
-          })
+          }, undefined, SHOPPING_COLOR_HELPERS)
         : null,
     [mergedData, checkFamily, checkMaterial, matched],
   );
@@ -222,7 +246,7 @@ function OfflineShoppingApp() {
     }
     const saved = await bridge.saveEntry(JSON.stringify(entry));
     if (saved) {
-      setQueue((prev) => [...prev, entry]);
+      setQueue((prev) => (prev.some((e) => e.entry_id === entry.entry_id) ? prev : [...prev, entry]));
       if (okMsg) setNotice(okMsg);
     } else {
       setNotice("Could not save change on this phone.");
@@ -268,10 +292,16 @@ function OfflineShoppingApp() {
         color: top.color,
         hex: top.hex,
       });
-      setScanMsg(`Matched ${top.r.reagent.brand} ${top.r.reagent.name}${top.color ? ` (${top.color})` : ""}.`);
+      const name = `${top.r.reagent.brand} ${top.r.reagent.name}${top.color ? ` (${top.color})` : ""}`;
+      // This copy only knows your own filaments, so words alone can't rule out one you don't have.
+      setScanMsg(direct || res.candidates[0]?.sure
+        ? `Matched ${name}.`
+        : `Closest of yours: ${name}. Check that the name on the box is the same.`);
+      setNoMatch(false);
     } else {
       setMatched(null);
-      setScanMsg("No match in your offline copy. Pick color family and material below.");
+      setNoMatch(true);
+      setScanMsg("This box isn't in your offline copy. Pick its color and material below.");
     }
   }
 
@@ -461,7 +491,7 @@ function OfflineShoppingApp() {
                                   item_id: it.id,
                                   at: new Date().toISOString(),
                                   kind: "qty",
-                                  patch: { qty: Math.max(1, it.qty - 1) },
+                                  patch: { qty: Math.max(1, it.qty - 1), was_qty: it.qty },
                                 })
                               }
                             >
@@ -477,7 +507,7 @@ function OfflineShoppingApp() {
                                   item_id: it.id,
                                   at: new Date().toISOString(),
                                   kind: "qty",
-                                  patch: { qty: Math.min(100, it.qty + 1) },
+                                  patch: { qty: Math.min(100, it.qty + 1), was_qty: it.qty },
                                 })
                               }
                             >
@@ -610,14 +640,16 @@ function OfflineShoppingApp() {
             onChangeFamily={(f) => {
               setCheckFamily(f);
               setMatched(null);
+              setNoMatch(false);
             }}
             checkMaterial={checkMaterial}
             onChangeMaterial={(m) => {
               setCheckMaterial(m);
               setMatched(null);
+              setNoMatch(false);
             }}
             materialChoices={materialChoices}
-            doIHave={doIHave}
+            doIHave={noMatch ? null : doIHave}
             familyInputId="off-fam"
             materialInputId="off-cmat"
           />

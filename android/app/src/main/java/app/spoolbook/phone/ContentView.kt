@@ -786,11 +786,13 @@ fun ContentView(bridge: Bridge) {
                         onLeave = {
                             showShoppingOffline = false
                             offlineMetaTick++
+                            bridge.emit("spoolbook-offline-left", JSONObject())
                         },
                         onOpenLiveShopping = {
                             showShoppingOffline = false
                             offlineMetaTick++
                             if (startUrl != null) {
+                                bridge.emit("spoolbook-offline-left", JSONObject())
                                 bridge.emit("spoolbook-go", JSONObject().put("page", "shopping"))
                             } else {
                                 triggerRetry(resetBackoff = true)
