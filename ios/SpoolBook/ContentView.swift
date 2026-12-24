@@ -68,6 +68,9 @@ struct ContentView: View {
                         probeGuard.cancelActive()
                         start = nil
                         activeOrigin = nil
+                        bridge.origin = nil
+                        bridge.lastHeardAt = nil
+                        bridge.buttonRoom = nil
                         pairLink = nil
                         showAddresses = false
                         resetConnectionUi()
@@ -98,44 +101,60 @@ struct ContentView: View {
                         ReconnectingBar(
                             visible: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold
                         )
-                        HubWebView(
-                            serverId: capturedId,
-                            pinnedCA: capturedPin,
-                            token: capturedToken,
-                            allowedAddresses: capturedAddrs,
-                            start: start,
-                            onPageFinished: {
-                                guard activeServerId == capturedId else { return }
-                                pageLoaded = true
-                                retryAttempt = 0
-                                reconnectingMisses = 0
-                                hasCompletedInitialSearch = false
-                            },
-                            onLoadFailed: { failingUrl, state, detail in
-                                guard activeServerId == capturedId else { return }
-                                let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? (activeOrigin ?? hubOrigin)
-                                let res = [AddressProbeResult(address: failingOrigin, state: state, detail: detail)]
-                                let reason = ConnectionModel.classify(
-                                    results: res,
-                                    isOffline: bridge.isOffline,
-                                    localNetworkDenied: bridge.localNetwork.denied
-                                )
-                                probeResults = res
-                                failureReason = reason
-                                detailsText = detail
-                                isFinding = false
-                                hasCompletedInitialSearch = true
-                                showActions = true
-                                reconnectingMisses = 0
-                                let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
-                                retryAttempt += 1
-                                self.pageLoaded = false
-                                self.start = nil
-                                self.activeOrigin = nil
-                                triggerRetry(resetBackoff: false, delaySeconds: waitSec)
+                        ZStack(alignment: .topTrailing) {
+                            HubWebView(
+                                serverId: capturedId,
+                                pinnedCA: capturedPin,
+                                token: capturedToken,
+                                allowedAddresses: capturedAddrs,
+                                start: start,
+                                onPageFinished: {
+                                    // Sync active server in case pairing deduplicated into an existing CA entry.
+                                    if let actual = ServerStore.activeServerId, actual != activeServerId {
+                                        syncServersFromStore()
+                                    }
+                                    guard activeServerId == capturedId || ServerStore.activeServerId == activeServerId else { return }
+                                    pageLoaded = true
+                                    retryAttempt = 0
+                                    reconnectingMisses = 0
+                                    hasCompletedInitialSearch = false
+                                },
+                                onLoadFailed: { failingUrl, state, detail in
+                                    guard activeServerId == capturedId else { return }
+                                    let failingOrigin = URL(string: failingUrl).map { HubAddresses.origin(of: $0) } ?? (activeOrigin ?? hubOrigin)
+                                    let res = [AddressProbeResult(address: failingOrigin, state: state, detail: detail)]
+                                    let reason = ConnectionModel.classify(
+                                        results: res,
+                                        isOffline: bridge.isOffline,
+                                        localNetworkDenied: bridge.localNetwork.denied
+                                    )
+                                    probeResults = res
+                                    failureReason = reason
+                                    detailsText = detail
+                                    isFinding = false
+                                    hasCompletedInitialSearch = true
+                                    showActions = true
+                                    reconnectingMisses = 0
+                                    let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
+                                    retryAttempt += 1
+                                    self.pageLoaded = false
+                                    self.start = nil
+                                    self.activeOrigin = nil
+                                    self.bridge.origin = nil
+                                    self.bridge.buttonRoom = nil
+                                    triggerRetry(resetBackoff: false, delaySeconds: waitSec)
+                                }
+                            )
+                            .id("\(capturedId)|\(start.absoluteString)")
+                            if let room = bridge.buttonRoom {
+                                ConnectionButton(state: connectionButtonState, compact: true) {
+                                    servers = ServerStore.servers()
+                                    showConnectionPanel = true
+                                }
+                                .padding(.trailing, max(0, room.right))
+                                .padding(.top, max(0, room.top - max(0, (44 - room.height) / 2)))
                             }
-                        )
-                        .id("\(capturedId)|\(start.absoluteString)")
+                        }
                     }
                     .animation(.easeOut(duration: 0.2), value: bridge.panel)
                     .animation(.easeOut(duration: 0.2), value: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold)
@@ -153,6 +172,9 @@ struct ContentView: View {
                     servers = ServerStore.servers()
                     hubOrigin = origin
                     activeOrigin = nil
+                    bridge.origin = nil
+                    bridge.lastHeardAt = nil
+                    bridge.buttonRoom = nil
                     start = nil
                     pageLoaded = false
                     resetConnectionUi()
@@ -160,7 +182,7 @@ struct ContentView: View {
                 }
             }
         }
-        if !hubOrigin.isEmpty {
+        if !hubOrigin.isEmpty && start == nil {
             ConnectionButton(state: connectionButtonState) {
                 servers = ServerStore.servers()
                 showConnectionPanel = true
@@ -206,6 +228,9 @@ struct ContentView: View {
                 },
                 onReconnect: {
                     bridge.panel = nil
+                    bridge.origin = nil
+                    bridge.lastHeardAt = nil
+                    bridge.buttonRoom = nil
                     reconnectingMisses = 0
                     pageLoaded = false
                     start = nil
@@ -225,6 +250,9 @@ struct ContentView: View {
                     pageLoaded = false
                     start = nil
                     activeOrigin = nil
+                    bridge.origin = nil
+                    bridge.lastHeardAt = nil
+                    bridge.buttonRoom = nil
                     syncServersFromStore()
                     if !hubOrigin.isEmpty { triggerRetry(resetBackoff: true) }
                 },
@@ -235,6 +263,9 @@ struct ContentView: View {
                     pageLoaded = false
                     start = nil
                     activeOrigin = nil
+                    bridge.origin = nil
+                    bridge.lastHeardAt = nil
+                    bridge.buttonRoom = nil
                     pairLink = nil
                     showAddresses = false
                     resetConnectionUi()
@@ -257,6 +288,9 @@ struct ContentView: View {
                     servers = ServerStore.servers()
                     hubOrigin = origin
                     activeOrigin = nil
+                    bridge.origin = nil
+                    bridge.lastHeardAt = nil
+                    bridge.buttonRoom = nil
                     pageLoaded = false
                     start = nil
                     resetConnectionUi()
@@ -301,6 +335,9 @@ struct ContentView: View {
         .onReceive(bridge.reconnect) { _ in
             // A new web view at whichever address answers now.
             bridge.panel = nil
+            bridge.origin = nil
+            bridge.lastHeardAt = nil
+            bridge.buttonRoom = nil
             reconnectingMisses = 0
             start = nil
             activeOrigin = nil
@@ -318,6 +355,9 @@ struct ContentView: View {
             pairLink = nil
             start = nil
             activeOrigin = nil
+            bridge.origin = nil
+            bridge.lastHeardAt = nil
+            bridge.buttonRoom = nil
             showAddresses = false
             resetConnectionUi()
             syncServersFromStore()
@@ -340,6 +380,9 @@ struct ContentView: View {
         probeGuard.cancelActive()
         bridge.panel = nil
         bridge.site = nil
+        bridge.origin = nil
+        bridge.lastHeardAt = nil
+        bridge.buttonRoom = nil
         guard let target = ServerStore.switchServer(id: id) else { return }
         servers = ServerStore.servers()
         activeServerId = target.id

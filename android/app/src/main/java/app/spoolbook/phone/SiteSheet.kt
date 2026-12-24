@@ -349,10 +349,20 @@ private suspend fun downloadAndUploadToVault(
     }
 
     val targetServerId = ServerStore.activeServerId
-    val targetPinned = targetServerId?.let { ServerStore.server(it)?.pinnedCA }
-    val origin = bridge.origin ?: HubAddresses.all.firstOrNull()
-    val token = targetServerId?.let { TokenStore.read(it) } ?: TokenStore.read()
-    if (origin.isNullOrEmpty() || token.isNullOrEmpty()) {
+    val server = targetServerId?.let { ServerStore.server(it) }
+    val targetPinned = server?.pinnedCA
+    val token = targetServerId?.let { TokenStore.read(it) }
+    if (server == null || targetPinned.isNullOrBlank() || token.isNullOrEmpty()) {
+        return@withContext SiteNote.Failed(
+            "This phone isn't connected to your SpoolBook Hub, so $filename couldn't be sent.",
+            file,
+        )
+    }
+    val bridgeOrigin = bridge.origin
+    val originMatchesServer = !bridgeOrigin.isNullOrBlank() &&
+        server.addresses.any { it.equals(bridgeOrigin, ignoreCase = true) }
+    val origin = (if (originMatchesServer) bridgeOrigin else null) ?: server.addresses.firstOrNull()
+    if (origin.isNullOrEmpty()) {
         return@withContext SiteNote.Failed(
             "This phone isn't connected to your SpoolBook Hub, so $filename couldn't be sent.",
             file,
@@ -375,7 +385,7 @@ private suspend fun downloadAndUploadToVault(
     return@withContext try {
         HubTrust.okHttpClient(
             timeoutSeconds = 900,
-            requirePinnedCA = !targetPinned.isNullOrBlank(),
+            requirePinnedCA = true,
             serverId = targetServerId,
             pinnedOverride = targetPinned,
         ).newCall(uploadReq).execute().use { resp ->

@@ -36,7 +36,12 @@ enum HubTrust {
     }
 
     static func hasPinnedCA(serverId: String? = nil) -> Bool {
-        let ca = serverId.flatMap { ServerStore.server(id: $0)?.pinnedCA } ?? ServerStore.activePinnedCA()
+        let ca: String?
+        if let serverId {
+            ca = ServerStore.server(id: serverId)?.pinnedCA
+        } else {
+            ca = ServerStore.activePinnedCA()
+        }
         return ca != nil && !ca!.isEmpty
     }
 
@@ -66,8 +71,14 @@ enum HubTrust {
         let ok: Bool
         if let target = serverId {
             ok = ServerStore.pinServerIfAbsent(id: target, fingerprint: fingerprint)
+            if ok {
+                _ = ServerStore.mergeDuplicateByCA(serverId: target, fingerprint: fingerprint)
+            }
         } else {
             ok = ServerStore.pinActiveIfAbsent(fingerprint)
+            if ok, let activeId = ServerStore.activeServerId {
+                _ = ServerStore.mergeDuplicateByCA(serverId: activeId, fingerprint: fingerprint)
+            }
         }
         guard ok else { return false }
         if serverId == nil || pairingServerId == serverId {

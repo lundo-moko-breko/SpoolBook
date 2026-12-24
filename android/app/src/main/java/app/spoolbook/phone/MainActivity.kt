@@ -24,6 +24,8 @@ class MainActivity : ComponentActivity() {
         TokenStore.init(applicationContext)
         HubTrust.init(applicationContext)
         HubAddresses.init(applicationContext)
+        HubWebStorage.init(applicationContext)
+        HubWebStorage.drainPendingDeletes()
 
         bridge = Bridge(applicationContext)
         tagReader = TagReader(this)

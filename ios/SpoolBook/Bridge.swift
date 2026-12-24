@@ -53,6 +53,13 @@ final class Bridge: ObservableObject {
     private var lastPath: String?
     weak var web: WKWebView?
     let localNetwork = LocalNetwork()
+    /// Position reported by the web page's phone-bar spacer (in CSS pixels relative to the WebView).
+    struct ConnectionButtonRoom: Equatable {
+        let right: CGFloat
+        let top: CGFloat
+        let height: CGFloat
+    }
+    @Published var buttonRoom: ConnectionButtonRoom?
     /// The address the page last loaded from, saved by ContentView.
     @Published var origin: String?
     /// Last time the active server answered a probe, ping, or page load.
@@ -96,6 +103,7 @@ final class Bridge: ObservableObject {
       window.spoolbookNative = {
         version: 1,
         connectionButton: true,
+        connectionButtonRoom: (room) => post("connectionButtonRoom", { room: room || null }),
         token: \(t),
         platform: "ios",
         startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),
@@ -166,13 +174,13 @@ final class Bridge: ObservableObject {
         TokenStore.clear(serverId: id)
         ServerStore.removeServer(id: id)
         HubWebStorage.clear(serverId: id)
-        if ServerStore.activeServerId == nil || ServerStore.servers().isEmpty {
-            panel = nil
-            site = nil
-            origin = nil
-            lastHeardAt = nil
-        }
         panel = nil
+        origin = nil
+        lastHeardAt = nil
+        buttonRoom = nil
+        if ServerStore.activeServerId == nil || ServerStore.servers().isEmpty {
+            site = nil
+        }
         forgot.send()
     }
 
@@ -186,6 +194,9 @@ final class Bridge: ObservableObject {
         HubAddresses.clear()
         WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {}
         panel = nil
+        origin = nil
+        lastHeardAt = nil
+        buttonRoom = nil
         forgot.send()
     }
 
@@ -264,6 +275,16 @@ final class Bridge: ObservableObject {
             }
             let name = (body["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url.host ?? "Model site"
             site = SiteRequest(url: url, name: name)
+            reply(true, nil)
+        case "connectionButtonRoom":
+            if let dict = body["room"] as? [String: Any],
+               let right = (dict["right"] as? NSNumber)?.doubleValue,
+               let top = (dict["top"] as? NSNumber)?.doubleValue,
+               let height = (dict["height"] as? NSNumber)?.doubleValue {
+                buttonRoom = ConnectionButtonRoom(right: CGFloat(right), top: CGFloat(top), height: CGFloat(height))
+            } else {
+                buttonRoom = nil
+            }
             reply(true, nil)
         case "reconnect":
             netLog.notice("reconnect asked by the page")

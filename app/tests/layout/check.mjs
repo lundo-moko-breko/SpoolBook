@@ -357,6 +357,37 @@ const PAGES = [
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
   { name: "settings-sensors", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Sensors") },
+  { name: "home-native-spacer", nav: "Home", then: async (p) => {
+    await p.evaluate(() => {
+      window.spoolbookNative = {
+        connectionButton: true,
+        connectionButtonRoom: (room) => { window.__lastRoom = room; },
+        openConnectionPanel: () => {},
+      };
+    });
+    await p.goto(url, { waitUntil: "domcontentloaded" });
+    await p.waitForSelector(".main", { timeout: 20000 });
+    await p.waitForTimeout(300);
+    const spacer = p.locator(".hub-link-spacer");
+    if (await spacer.count() && await spacer.first().isVisible()) {
+      const hit = await p.evaluate(() => {
+        const sp = document.querySelector(".hub-link-spacer");
+        if (!sp) return null;
+        const r = sp.getBoundingClientRect();
+        const others = [...document.querySelectorAll(".top-bar *, .bar *, header *")].filter((el) => el !== sp && !sp.contains(el) && !el.contains(sp));
+        for (const el of others) {
+          const b = el.getBoundingClientRect();
+          if (!b.width || !b.height) continue;
+          const overlapX = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+          const overlapY = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+          if (overlapX > 1 && overlapY > 1) return `${el.tagName}.${el.className}`;
+        }
+        return null;
+      });
+      if (hit) throw new Error(`something overlaps the native connection button spacer: ${hit}`);
+    }
+    await p.evaluate(() => { delete window.spoolbookNative; });
+  } },
 ];
 
 const shots = process.argv[2];

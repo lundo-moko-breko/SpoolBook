@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hubLink, inHub, onHubLink, pingHub, reconnectHub, refreshHub, type HubLinkState } from "../api";
 import { native } from "../native";
 import { useWorkshop } from "../workshop";
@@ -16,14 +16,17 @@ const ago = (t?: number) => {
  * checks every 20 seconds while the app is open, and reloads when the Hub
  * comes back.
  */
-export default function HubLink(props: { compact?: boolean }) {
+export default function HubLink(props: { compact?: boolean; inSidebar?: boolean }) {
   const ws = useWorkshop();
   const [l, setL] = useState<HubLinkState>(hubLink);
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
+  const spacerRef = useRef<HTMLSpanElement | null>(null);
   const hiddenByNative = !!native()?.connectionButton;
+
+  // Keep polling and reloading even when the native app draws the button.
   useEffect(() => {
-    if (!inHub || hiddenByNative) return;
+    if (!inHub) return;
     let was = hubLink().state;
     const off = onHubLink((n) => {
       setL(n);
@@ -43,8 +46,47 @@ export default function HubLink(props: { compact?: boolean }) {
       document.removeEventListener("visibilitychange", fresh);
       window.removeEventListener("online", fresh);
     };
-  }, [ws, hiddenByNative]);
-  if (!inHub || hiddenByNative) return null;
+  }, [ws]);
+
+  // Tell the native app where the phone-bar spacer is so it never covers page buttons.
+  useEffect(() => {
+    if (!inHub || !hiddenByNative || props.inSidebar) return;
+    const report = native()?.connectionButtonRoom;
+    if (!report) return;
+    const el = spacerRef.current;
+    if (!el) {
+      report(null);
+      return;
+    }
+    const send = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) {
+        report(null);
+        return;
+      }
+      report({
+        right: Math.max(0, window.innerWidth - r.right),
+        top: Math.max(0, r.top),
+        height: r.height,
+      });
+    };
+    send();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(send) : null;
+    ro?.observe(el);
+    if (el.parentElement) ro?.observe(el.parentElement);
+    window.addEventListener("resize", send);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", send);
+      report(null);
+    };
+  }, [hiddenByNative, props.inSidebar]);
+
+  if (!inHub) return null;
+  if (hiddenByNative) {
+    if (props.inSidebar) return null;
+    return <span className="hub-link-spacer" ref={spacerRef} aria-hidden="true" />;
+  }
   const name = ws.status?.library?.name ?? "the Hub";
   const label = l.state === "online" ? "Connected" : l.state === "offline" ? "Offline" : "Checking…";
   return (

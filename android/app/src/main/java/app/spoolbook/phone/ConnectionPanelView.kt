@@ -93,14 +93,58 @@ enum class ConnectionButtonState(val label: String) {
     }
 }
 
-/** Top-right native connection pill button (dot + word, never color alone). */
+/** Top-right native connection pill button (full pill on connection screen; compact 44dp button over Hub page). */
 @Composable
 fun ConnectionButton(
     state: ConnectionButtonState,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val dotColor = state.color()
+    if (compact) {
+        Box(
+            modifier = modifier
+                .size(width = if (state == ConnectionButtonState.CONNECTED) 44.dp else androidx.compose.ui.unit.Dp.Unspecified, height = 44.dp)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (state == ConnectionButtonState.CONNECTED) {
+                Box(
+                    modifier = Modifier
+                        .size(9.dp)
+                        .background(dotColor, CircleShape),
+                )
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                    shadowElevation = 3.dp,
+                    border = BorderStroke(1.dp, dotColor.copy(alpha = 0.45f)),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(8.dp)
+                                .background(dotColor, CircleShape),
+                        )
+                        Text(
+                            text = state.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
     Surface(
         onClick = onClick,
         modifier = modifier,
@@ -180,10 +224,14 @@ fun ConnectionPanelView(
         }.getOrDefault("—")
     }
     val localNetworkStatus = if (LocalNetwork.isDenied(context)) "Off" else "Allowed"
-    val cameraStatus = if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-        "Allowed"
-    } else {
-        "Off"
+    val cameraAsked = remember {
+        context.getSharedPreferences("spoolbook_prefs", Context.MODE_PRIVATE)
+            .getBoolean("camera_permission_asked", false)
+    }
+    val cameraStatus = when {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED -> "Allowed"
+        !cameraAsked -> "Not allowed yet"
+        else -> "Off"
     }
     val notificationsStatus = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {

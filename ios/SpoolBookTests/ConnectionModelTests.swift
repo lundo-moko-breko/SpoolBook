@@ -661,4 +661,53 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertFalse(engine.saveToken("ghost-alpha", serverId: a.id))
         XCTAssertEqual(engine.readToken(serverId: b.id), "secret-beta")
     }
+
+    func testUnfinishedMigrationDoesNotLeakLegacyTokenToNewServer() {
+        let (_, tokens, engine) = unreadableLegacy()
+        // srv-1 is the migrating server and may read legacy token.
+        XCTAssertEqual(engine.readToken(serverId: "srv-1"), "old-token")
+        XCTAssertEqual(engine.readActiveToken(), "old-token")
+
+        // User adds a brand new server B while migration is still unfinished.
+        let b = engine.beginNewServer(origin: "\(https)new-hub.local:8443")
+        XCTAssertEqual(engine.activeServerId, b.id)
+
+        // B must NEVER read the old server's legacy token.
+        XCTAssertNil(engine.readToken(serverId: b.id))
+        XCTAssertNil(engine.readActiveToken())
+        // srv-1 still falls back to legacy token until migration completes.
+        XCTAssertEqual(engine.readToken(serverId: "srv-1"), "old-token")
+        XCTAssertEqual(tokens.readLegacyResult(), .found("old-token"))
+    }
+
+    func testMergeDuplicateByCAKeepsOldNameOrderMovesTokenAndAppendsNewAddresses() {
+        let kv = MemoryKV()
+        let tokens = MemoryTokens()
+        var ids = ["srv-old", "srv-new"]
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { ids.removeFirst() }
+
+        let old = engine.beginNewServer(origin: "\(https)old-1.local:8443", alt: ["192.168.1.10:8443"])
+        engine.renameServer(id: old.id, name: "Home Workshop")
+        engine.saveToken("tok-old", serverId: old.id)
+        engine.updateServer(id: old.id) { var r = $0; r.pinnedCA = "abcdef0123456789"; return r }
+
+        let newer = engine.beginNewServer(origin: "\(https)100.64.0.9:8443", alt: ["192.168.1.10:8443"])
+        engine.saveToken("tok-new", serverId: newer.id)
+        engine.updateServer(id: newer.id) { var r = $0; r.pinnedCA = "abcdef0123456789"; return r }
+
+        let keptId = engine.mergeDuplicateByCA(serverId: newer.id, fingerprint: "ABCDEF0123456789")
+        XCTAssertEqual(keptId, old.id)
+        XCTAssertEqual(engine.activeServerId, old.id)
+        XCTAssertEqual(engine.servers().count, 1)
+
+        let merged = engine.server(id: old.id)
+        XCTAssertEqual(merged?.name, "Home Workshop")
+        XCTAssertEqual(merged?.addresses, [
+            "\(https)old-1.local:8443",
+            "\(https)192.168.1.10:8443",
+            "\(https)100.64.0.9:8443",
+        ])
+        XCTAssertEqual(engine.readToken(serverId: old.id), "tok-new")
+        XCTAssertNil(engine.readToken(serverId: newer.id))
+    }
 }

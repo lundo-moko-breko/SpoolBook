@@ -42,6 +42,8 @@ export interface Native {
   openAddresses?(): Promise<boolean>;
   /** Newer phone app builds show a native connection button and panel over the page. */
   connectionButton?: boolean;
+  /** Tells the native app where the spacer sits in the phone bar (CSS pixels), or null when hidden. */
+  connectionButtonRoom?(room: { right: number; top: number; height: number } | null): void;
   /** Newer iPhone app builds only: a model site in a slide-up sheet that sends downloads to the Vault. */
   openSite?(url: string, name?: string): Promise<boolean>;
 }

@@ -113,6 +113,13 @@ fun ContentView(bridge: Bridge) {
         reconnectingMisses = 0
     }
 
+    fun triggerRetry(resetBackoff: Boolean, delaySeconds: Int = 0) {
+        if (resetBackoff) retryAttempt = 0
+        initialDelaySeconds = delaySeconds
+        nextRetryInSeconds = null
+        probeGeneration++
+    }
+
     fun syncServersFromStore() {
         val list = ServerStore.servers()
         servers = list
@@ -125,6 +132,9 @@ fun ContentView(bridge: Bridge) {
         probeGuard.cancelActive()
         bridge.panel = null
         bridge.site = null
+        bridge.origin = null
+        bridge.lastHeardAtMs = null
+        bridge.buttonRoom = null
         val target = ServerStore.switchServer(id) ?: return
         servers = ServerStore.servers()
         activeServerId = target.id
@@ -137,13 +147,6 @@ fun ContentView(bridge: Bridge) {
         pageLoaded = false
         resetConnectionUi()
         triggerRetry(resetBackoff = true)
-    }
-
-    fun triggerRetry(resetBackoff: Boolean, delaySeconds: Int = 0) {
-        if (resetBackoff) retryAttempt = 0
-        initialDelaySeconds = delaySeconds
-        nextRetryInSeconds = null
-        probeGeneration++
     }
 
     // Android 17+: ask once there's a Hub to reach, then search again with the answer.
@@ -162,6 +165,9 @@ fun ContentView(bridge: Bridge) {
             pairLink = null
             startUrl = null
             activeOrigin = null
+            bridge.origin = null
+            bridge.lastHeardAtMs = null
+            bridge.buttonRoom = null
             showAddresses = false
             resetConnectionUi()
             syncServersFromStore()
@@ -170,6 +176,9 @@ fun ContentView(bridge: Bridge) {
             reconnectingMisses = 0
             startUrl = null
             activeOrigin = null
+            bridge.origin = null
+            bridge.lastHeardAtMs = null
+            bridge.buttonRoom = null
             resetConnectionUi()
             triggerRetry(resetBackoff = true)
         }
@@ -364,6 +373,17 @@ fun ContentView(bridge: Bridge) {
         modifier = Modifier.fillMaxSize().safeDrawingPadding(),
         color = MaterialTheme.colorScheme.background,
     ) {
+        val pillState = when {
+            bridge.isOffline -> ConnectionButtonState.OFFLINE
+            startUrl != null -> if (reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD) {
+                ConnectionButtonState.OFFLINE
+            } else {
+                ConnectionButtonState.CONNECTED
+            }
+            isFinding -> ConnectionButtonState.CHECKING
+            else -> ConnectionButtonState.OFFLINE
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 hubOrigin.isNotEmpty() && startUrl == null -> {
@@ -387,6 +407,9 @@ fun ContentView(bridge: Bridge) {
                             probeGuard.cancelActive()
                             startUrl = null
                             activeOrigin = null
+                            bridge.origin = null
+                            bridge.lastHeardAtMs = null
+                            bridge.buttonRoom = null
                             pairLink = null
                             showAddresses = false
                             resetConnectionUi()
@@ -419,45 +442,69 @@ fun ContentView(bridge: Bridge) {
                         ReconnectingBar(
                             visible = bridge.isOffline || reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD,
                         )
-                        HubWebView(
-                            bridge = bridge,
-                            serverId = capturedId,
-                            pinnedCA = capturedPin,
-                            token = capturedToken,
-                            allowedAddresses = capturedAddrs,
-                            startUrl = startUrl!!,
-                            onPageFinished = {
-                                if (activeServerId != capturedId) return@HubWebView
-                                pageLoaded = true
-                                retryAttempt = 0
-                                reconnectingMisses = 0
-                                hasCompletedInitialSearch = false
-                            },
-                            onLoadFailed = { failingUrl, state, detail ->
-                                if (activeServerId != capturedId) return@HubWebView
-                                val origin = HubAddresses.origin(failingUrl).ifEmpty { activeOrigin ?: hubOrigin }
-                                val res = listOf(AddressProbeResult(origin, state, detail))
-                                val reason = ConnectionModel.classify(
-                                    results = res,
-                                    isOffline = bridge.checkOfflineNow(),
-                                    localNetworkDenied = LocalNetwork.isDenied(context),
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            HubWebView(
+                                bridge = bridge,
+                                serverId = capturedId,
+                                pinnedCA = capturedPin,
+                                token = capturedToken,
+                                allowedAddresses = capturedAddrs,
+                                startUrl = startUrl!!,
+                                onPageFinished = {
+                                    val actual = ServerStore.activeServerId
+                                    if (!actual.isNullOrEmpty() && actual != activeServerId) {
+                                        syncServersFromStore()
+                                    }
+                                    if (activeServerId != capturedId && ServerStore.activeServerId != activeServerId) return@HubWebView
+                                    pageLoaded = true
+                                    retryAttempt = 0
+                                    reconnectingMisses = 0
+                                    hasCompletedInitialSearch = false
+                                },
+                                onLoadFailed = { failingUrl, state, detail ->
+                                    if (activeServerId != capturedId) return@HubWebView
+                                    val origin = HubAddresses.origin(failingUrl).ifEmpty { activeOrigin ?: hubOrigin }
+                                    val res = listOf(AddressProbeResult(origin, state, detail))
+                                    val reason = ConnectionModel.classify(
+                                        results = res,
+                                        isOffline = bridge.checkOfflineNow(),
+                                        localNetworkDenied = LocalNetwork.isDenied(context),
+                                    )
+                                    probeResults = res
+                                    failureReason = reason
+                                    detailsText = detail
+                                    isFinding = false
+                                    hasCompletedInitialSearch = true
+                                    showActions = true
+                                    reconnectingMisses = 0
+                                    val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
+                                    retryAttempt++
+                                    pageLoaded = false
+                                    startUrl = null
+                                    activeOrigin = null
+                                    bridge.origin = null
+                                    bridge.buttonRoom = null
+                                    triggerRetry(resetBackoff = false, delaySeconds = waitSec)
+                                },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                            bridge.buttonRoom?.let { room ->
+                                ConnectionButton(
+                                    state = pillState,
+                                    compact = true,
+                                    onClick = {
+                                        servers = ServerStore.servers()
+                                        showConnectionPanel = true
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(
+                                            top = (room.top - maxOf(0f, (44f - room.height) / 2f)).coerceAtLeast(0f).dp,
+                                            end = room.right.coerceAtLeast(0f).dp,
+                                        ),
                                 )
-                                probeResults = res
-                                failureReason = reason
-                                detailsText = detail
-                                isFinding = false
-                                hasCompletedInitialSearch = true
-                                showActions = true
-                                reconnectingMisses = 0
-                                val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
-                                retryAttempt++
-                                pageLoaded = false
-                                startUrl = null
-                                activeOrigin = null
-                                triggerRetry(resetBackoff = false, delaySeconds = waitSec)
-                            },
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                        )
+                            }
+                        }
                     }
                 }
                 else -> {
@@ -472,6 +519,9 @@ fun ContentView(bridge: Bridge) {
                             servers = ServerStore.servers()
                             hubOrigin = origin
                             activeOrigin = null
+                            bridge.origin = null
+                            bridge.lastHeardAtMs = null
+                            bridge.buttonRoom = null
                             startUrl = null
                             resetConnectionUi()
                             triggerRetry(resetBackoff = true)
@@ -480,18 +530,7 @@ fun ContentView(bridge: Bridge) {
                 }
             }
 
-            val pillState = when {
-                bridge.isOffline -> ConnectionButtonState.OFFLINE
-                startUrl != null -> if (reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD) {
-                    ConnectionButtonState.OFFLINE
-                } else {
-                    ConnectionButtonState.CONNECTED
-                }
-                isFinding -> ConnectionButtonState.CHECKING
-                else -> ConnectionButtonState.OFFLINE
-            }
-
-            if (hubOrigin.isNotEmpty()) {
+            if (hubOrigin.isNotEmpty() && startUrl == null) {
                 ConnectionButton(
                     state = pillState,
                     onClick = {
@@ -523,6 +562,9 @@ fun ContentView(bridge: Bridge) {
                         pageLoaded = false
                         startUrl = null
                         activeOrigin = null
+                        bridge.origin = null
+                        bridge.lastHeardAtMs = null
+                        bridge.buttonRoom = null
                         resetConnectionUi()
                         triggerRetry(resetBackoff = true)
                     },
@@ -538,6 +580,9 @@ fun ContentView(bridge: Bridge) {
                         pageLoaded = false
                         startUrl = null
                         activeOrigin = null
+                        bridge.origin = null
+                        bridge.lastHeardAtMs = null
+                        bridge.buttonRoom = null
                         syncServersFromStore()
                         if (hubOrigin.isNotEmpty()) triggerRetry(resetBackoff = true)
                     },
@@ -548,6 +593,9 @@ fun ContentView(bridge: Bridge) {
                         pageLoaded = false
                         startUrl = null
                         activeOrigin = null
+                        bridge.origin = null
+                        bridge.lastHeardAtMs = null
+                        bridge.buttonRoom = null
                         pairLink = null
                         showAddresses = false
                         resetConnectionUi()
@@ -559,34 +607,51 @@ fun ContentView(bridge: Bridge) {
             }
 
             if (showAddServer) {
-                AlertDialog(
+                androidx.compose.ui.window.Dialog(
                     onDismissRequest = { showAddServer = false },
-                    title = { Text("Add a server") },
-                    text = {
-                        PairView(
-                            bridge = bridge,
-                            onLink = { parsed ->
-                                showAddServer = false
-                                val origin = HubAddresses.origin(parsed.url)
-                                val rec = ServerStore.beginNewServer(origin, parsed.alt)
-                                HubTrust.beginPairing(parsed.caPrefix, serverId = rec?.id)
-                                pairLink = parsed.url
-                                activeServerId = rec?.id.orEmpty()
-                                servers = ServerStore.servers()
-                                hubOrigin = origin
-                                activeOrigin = null
-                                pageLoaded = false
-                                startUrl = null
-                                resetConnectionUi()
-                                triggerRetry(resetBackoff = true)
-                            },
-                        )
-                    },
-                    confirmButton = {},
-                    dismissButton = {
-                        TextButton(onClick = { showAddServer = false }) { Text("Cancel") }
-                    },
-                )
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = "Add a server",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                TextButton(onClick = { showAddServer = false }) { Text("Cancel") }
+                            }
+                            PairView(
+                                bridge = bridge,
+                                onLink = { parsed ->
+                                    showAddServer = false
+                                    val origin = HubAddresses.origin(parsed.url)
+                                    val rec = ServerStore.beginNewServer(origin, parsed.alt)
+                                    HubTrust.beginPairing(parsed.caPrefix, serverId = rec?.id)
+                                    pairLink = parsed.url
+                                    activeServerId = rec?.id.orEmpty()
+                                    servers = ServerStore.servers()
+                                    hubOrigin = origin
+                                    activeOrigin = null
+                                    bridge.origin = null
+                                    bridge.lastHeardAtMs = null
+                                    bridge.buttonRoom = null
+                                    pageLoaded = false
+                                    startUrl = null
+                                    resetConnectionUi()
+                                    triggerRetry(resetBackoff = true)
+                                },
+                            )
+                        }
+                    }
+                }
             }
 
             if (showAddresses && hubOrigin.isNotEmpty()) {

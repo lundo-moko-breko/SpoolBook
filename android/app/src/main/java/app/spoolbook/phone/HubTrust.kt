@@ -112,8 +112,16 @@ object HubTrust {
     @Synchronized
     private fun pinOnce(fingerprint: String, serverId: String?): Boolean {
         val ok = if (ServerStore.isInitialized()) {
-            if (serverId != null) ServerStore.pinServerIfAbsent(serverId, fingerprint)
-            else ServerStore.pinActiveIfAbsent(fingerprint)
+            if (serverId != null) {
+                ServerStore.pinServerIfAbsent(serverId, fingerprint).also { pinned ->
+                    if (pinned) ServerStore.mergeDuplicateByCA(serverId, fingerprint)
+                }
+            } else {
+                ServerStore.pinActiveIfAbsent(fingerprint).also { pinned ->
+                    val activeId = ServerStore.activeServerId
+                    if (pinned && activeId != null) ServerStore.mergeDuplicateByCA(activeId, fingerprint)
+                }
+            }
         } else {
             if (memoryPin == null) memoryPin = fingerprint
             memoryPin == fingerprint

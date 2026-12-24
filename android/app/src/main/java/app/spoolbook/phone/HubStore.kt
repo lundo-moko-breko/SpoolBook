@@ -131,17 +131,15 @@ object TokenStore : TokenBackend {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    /** Active server's pairing token; falls back to legacy token if migration hasn't completed yet. */
+    /** Active server's pairing token; falls back to legacy token only for the migrating server. */
     fun read(): String? {
-        val id = ServerStore.activeServerId
-        if (id != null) {
-            when (val res = readResult(id)) {
-                is TokenReadResult.Found -> return res.token
-                is TokenReadResult.NotFound -> return readLegacy()
-                is TokenReadResult.Error -> return readLegacy()
+        val id = ServerStore.activeServerId ?: return null
+        return when (val res = readResult(id)) {
+            is TokenReadResult.Found -> res.token
+            is TokenReadResult.NotFound, is TokenReadResult.Error -> {
+                if (ServerStore.migratingServerId == id) readLegacy() else null
             }
         }
-        return readLegacy()
     }
 
     fun save(token: String): Boolean {
@@ -277,15 +275,18 @@ class ServerStoreEngine(
         return list.firstOrNull { it.id == id } ?: list.first()
     }
 
+    val migratingServerId: String?
+        get() = synchronized(lock) { store.getString(KEY_MIGRATING_ID)?.ifBlank { null } }
+
     fun readActiveToken(): String? = synchronized(lock) {
-        val id = store.getString(KEY_ACTIVE_ID)?.ifBlank { null }
-        if (id != null) {
-            when (val res = tokens.readResult(id)) {
-                is TokenReadResult.Found -> return res.token
-                is TokenReadResult.NotFound, is TokenReadResult.Error -> return tokens.readLegacy()
+        val id = store.getString(KEY_ACTIVE_ID)?.ifBlank { null } ?: return null
+        when (val res = tokens.readResult(id)) {
+            is TokenReadResult.Found -> res.token
+            is TokenReadResult.NotFound, is TokenReadResult.Error -> {
+                val migrating = store.getString(KEY_MIGRATING_ID)?.ifBlank { null }
+                if (migrating != null && migrating == id) tokens.readLegacy() else null
             }
         }
-        tokens.readLegacy()
     }
 
     fun upsert(record: ServerRecord, makeActive: Boolean = false) = synchronized(lock) {
@@ -317,7 +318,8 @@ class ServerStoreEngine(
         when (val res = tokens.readResult(serverId)) {
             is TokenReadResult.Found -> res.token
             is TokenReadResult.NotFound, is TokenReadResult.Error -> {
-                if (store.getString(KEY_ACTIVE_ID) == serverId) tokens.readLegacy() else null
+                val migrating = store.getString(KEY_MIGRATING_ID)?.ifBlank { null }
+                if (migrating != null && migrating == serverId) tokens.readLegacy() else null
             }
         }
     }
@@ -448,6 +450,31 @@ class ServerStoreEngine(
         true
     }
 
+    /**
+     * If another saved server already has the same pinned CA, fold [serverId] into it:
+     * keep the old name and address order, move the new token over, append any new addresses,
+     * remove the duplicate record, and make the existing server active.
+     */
+    fun mergeDuplicateByCA(serverId: String, fingerprint: String): String = synchronized(lock) {
+        val list = readServersLocked().toMutableList()
+        val newIdx = list.indexOfFirst { it.id == serverId }
+        val existingIdx = list.indexOfFirst { it.id != serverId && it.pinnedCA.equals(fingerprint, ignoreCase = true) }
+        if (newIdx < 0 || existingIdx < 0) return@synchronized serverId
+        val newer = list[newIdx]
+        val existing = list[existingIdx]
+        val mergedAddrs = HubAddresses.mergeAddresses(existing.addresses, newer.addresses, first = false)
+        list[existingIdx] = existing.copy(addresses = mergedAddrs)
+        val newTok = (tokens.readResult(newer.id) as? TokenReadResult.Found)?.token?.ifEmpty { null }
+        if (newTok != null) {
+            tokens.save(existing.id, newTok)
+        }
+        tokens.clear(newer.id)
+        list.removeAll { it.id == newer.id }
+        saveServersLocked(list)
+        store.putString(KEY_ACTIVE_ID, existing.id)
+        existing.id
+    }
+
     private fun migrateTokenVerifiedLocked(serverId: String, legacyToken: String?): Boolean {
         if (legacyToken == null) return true
         when (tokens.readResult(serverId)) {
@@ -493,6 +520,12 @@ object ServerStore {
 
     val activeServerId: String?
         get() = engine?.activeServerId
+
+    val migratingServerId: String?
+        get() = engine?.migratingServerId
+
+    fun mergeDuplicateByCA(serverId: String, fingerprint: String): String =
+        engine?.mergeDuplicateByCA(serverId, fingerprint) ?: serverId
 
     fun activeServer(): ServerRecord? = engine?.activeServer()
 

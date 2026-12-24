@@ -34,30 +34,57 @@ enum ConnectionButtonState: Equatable {
     }
 }
 
-/// Top-right native connection pill button (dot + word, never color alone).
+/// Top-right native connection pill button (full pill on connection screen; compact 44pt button over Hub page).
 struct ConnectionButton: View {
     let state: ConnectionButtonState
+    var compact: Bool = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(state.color)
-                    .frame(width: 8, height: 8)
-                Text(state.label)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
+            if compact {
+                HStack(spacing: state == .connected ? 0 : 6) {
+                    Circle()
+                        .fill(state.color)
+                        .frame(width: 9, height: 9)
+                    if state != .connected {
+                        Text(state.label)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                    }
+                }
+                .padding(.horizontal, state == .connected ? 0 : 10)
+                .padding(.vertical, state == .connected ? 0 : 6)
+                .frame(minWidth: 44, minHeight: 44)
+                .background {
+                    if state != .connected {
+                        Capsule()
+                            .fill(.regularMaterial)
+                            .overlay(Capsule().strokeBorder(state.color.opacity(0.45), lineWidth: 1))
+                            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+            } else {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(state.color)
+                        .frame(width: 8, height: 8)
+                    Text(state.label)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.regularMaterial, in: Capsule())
+                .overlay(
+                    Capsule()
+                        .strokeBorder(state.color.opacity(0.45), lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(.regularMaterial, in: Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(state.color.opacity(0.45), lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Connection: \(state.label)")

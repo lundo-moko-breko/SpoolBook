@@ -7,6 +7,8 @@ let netLog = Logger(subsystem: "app.spoolbook.phone", category: "net")
 
 /// Per-server WKWebsiteDataStore isolation (iOS 17+).
 enum HubWebStorage {
+    private static let pendingRemovalsKey = "pendingWebStoreRemovals_v1"
+
     static func identifier(for serverId: String) -> UUID {
         if let uuid = UUID(uuidString: serverId) { return uuid }
         let hash = Array(SHA256.hash(data: Data("spoolbook.server.\(serverId)".utf8)))
@@ -28,10 +30,65 @@ enum HubWebStorage {
         return .default()
     }
 
+    /// Retries removing any website data stores whose deletion failed while a WebView was open.
+    /// Call early at app start before any WebView is created.
+    static func drainPendingRemovals() {
+        guard #available(iOS 17.0, *) else { return }
+        let defaults = UserDefaults.standard
+        let pending = defaults.stringArray(forKey: pendingRemovalsKey) ?? []
+        guard !pending.isEmpty else { return }
+        for raw in pending {
+            guard let uuid = UUID(uuidString: raw) else {
+                removePending(raw)
+                continue
+            }
+            WKWebsiteDataStore.remove(forIdentifier: uuid) { error in
+                if error == nil {
+                    removePending(raw)
+                }
+            }
+        }
+    }
+
+    private static func addPending(_ uuidString: String) {
+        let defaults = UserDefaults.standard
+        var list = defaults.stringArray(forKey: pendingRemovalsKey) ?? []
+        if !list.contains(uuidString) {
+            list.append(uuidString)
+            defaults.set(list, forKey: pendingRemovalsKey)
+        }
+    }
+
+    private static func removePending(_ uuidString: String) {
+        let defaults = UserDefaults.standard
+        let list = (defaults.stringArray(forKey: pendingRemovalsKey) ?? []).filter { $0 != uuidString }
+        if list.isEmpty {
+            defaults.removeObject(forKey: pendingRemovalsKey)
+        } else {
+            defaults.set(list, forKey: pendingRemovalsKey)
+        }
+    }
+
     static func clear(serverId: String) {
         if #available(iOS 17.0, *) {
             let uuid = identifier(for: serverId)
-            WKWebsiteDataStore.remove(forIdentifier: uuid) { _ in }
+            let targetStore = WKWebsiteDataStore(forIdentifier: uuid)
+            let finishRemove = {
+                WKWebsiteDataStore.remove(forIdentifier: uuid) { error in
+                    if error != nil {
+                        addPending(uuid.uuidString)
+                    } else {
+                        removePending(uuid.uuidString)
+                    }
+                }
+            }
+            // Empty cookies and web storage first, then attempt to delete the store itself.
+            targetStore.removeData(
+                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+                modifiedSince: .distantPast
+            ) {
+                finishRemove()
+            }
         } else {
             WKWebsiteDataStore.default().removeData(
                 ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),

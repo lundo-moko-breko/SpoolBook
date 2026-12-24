@@ -122,22 +122,17 @@ final class KeychainTokenBackend: TokenBackend {
 }
 
 enum TokenStore {
-    /// Active server's pairing token; falls back to legacy token if migration hasn't completed yet.
+    /// Active server's pairing token; falls back to legacy token only for the migrating server.
     static func read() -> String? {
-        if let id = ServerStore.activeServerId {
-            switch KeychainTokenBackend.shared.readResult(serverId: id) {
-            case .found(let tok): return tok
-            case .notFound, .error: return KeychainTokenBackend.shared.readLegacy()
-            }
-        }
-        return KeychainTokenBackend.shared.readLegacy()
+        guard let id = ServerStore.activeServerId else { return nil }
+        return read(serverId: id)
     }
 
     static func read(serverId: String) -> String? {
         switch KeychainTokenBackend.shared.readResult(serverId: serverId) {
         case .found(let tok): return tok
         case .notFound, .error:
-            return ServerStore.activeServerId == serverId ? KeychainTokenBackend.shared.readLegacy() : nil
+            return ServerStore.migratingServerId == serverId ? KeychainTokenBackend.shared.readLegacy() : nil
         }
     }
 
@@ -240,15 +235,22 @@ final class ServerStoreEngine {
         return list.first
     }
 
+    var migratingServerId: String? {
+        withLock {
+            let v = kv.string(forKey: Self.keyMigratingId)
+            return (v?.isEmpty == false) ? v : nil
+        }
+    }
+
     func readActiveToken() -> String? {
         withLock {
-            if let id = kv.string(forKey: Self.keyActiveId), !id.isEmpty {
-                switch tokens.readResult(serverId: id) {
-                case .found(let tok): return tok
-                case .notFound, .error: return tokens.readLegacy()
-                }
+            guard let id = kv.string(forKey: Self.keyActiveId), !id.isEmpty else { return nil }
+            switch tokens.readResult(serverId: id) {
+            case .found(let tok): return tok
+            case .notFound, .error:
+                let migrating = kv.string(forKey: Self.keyMigratingId)
+                return (migrating?.isEmpty == false && migrating == id) ? tokens.readLegacy() : nil
             }
-            return tokens.readLegacy()
         }
     }
 
@@ -289,7 +291,8 @@ final class ServerStoreEngine {
             switch tokens.readResult(serverId: serverId) {
             case .found(let tok): return tok
             case .notFound, .error:
-                if kv.string(forKey: Self.keyActiveId) == serverId {
+                let migrating = kv.string(forKey: Self.keyMigratingId)
+                if migrating?.isEmpty == false, migrating == serverId {
                     return tokens.readLegacy()
                 }
                 return nil
@@ -431,6 +434,33 @@ final class ServerStoreEngine {
         }
     }
 
+    /// If another saved server already has the same pinned CA, fold `serverId` into it:
+    /// keep the old name and address order, move the new token over, append any new addresses,
+    /// remove the duplicate record, and make the existing server active.
+    @discardableResult
+    func mergeDuplicateByCA(serverId: String, fingerprint: String) -> String {
+        withLock {
+            let fp = fingerprint.lowercased()
+            var list = readServersLocked()
+            guard let newIdx = list.firstIndex(where: { $0.id == serverId }),
+                  let existingIdx = list.firstIndex(where: { $0.id != serverId && ($0.pinnedCA?.lowercased() == fp) }) else {
+                return serverId
+            }
+            let newer = list[newIdx]
+            var existing = list[existingIdx]
+            existing.addresses = HubAddresses.merge(existing: existing.addresses, items: newer.addresses, first: false)
+            list[existingIdx] = existing
+            if case .found(let newTok) = tokens.readResult(serverId: newer.id), !newTok.isEmpty {
+                _ = tokens.save(newTok, serverId: existing.id)
+            }
+            tokens.clear(serverId: newer.id)
+            list.removeAll { $0.id == newer.id }
+            saveServersLocked(list)
+            kv.set(existing.id, forKey: Self.keyActiveId)
+            return existing.id
+        }
+    }
+
     private func migrateTokenVerifiedLocked(serverId: String, legacyToken: String?) -> Bool {
         guard let legacyToken else { return true }
         switch tokens.readResult(serverId: serverId) {
@@ -456,6 +486,11 @@ enum ServerStore {
 
     static func migrateIfNeeded() { engine.migrateIfNeeded() }
     static var activeServerId: String? { engine.activeServerId }
+    static var migratingServerId: String? { engine.migratingServerId }
+    @discardableResult
+    static func mergeDuplicateByCA(serverId: String, fingerprint: String) -> String {
+        engine.mergeDuplicateByCA(serverId: serverId, fingerprint: fingerprint)
+    }
     static func activeServer() -> ServerRecord? { engine.activeServer() }
     static func server(id: String) -> ServerRecord? { engine.server(id: id) }
     static func servers() -> [ServerRecord] { engine.servers() }

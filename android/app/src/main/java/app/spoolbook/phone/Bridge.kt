@@ -112,6 +112,7 @@ class Bridge(private val context: Context) {
               window.spoolbookNative = {
                 version: 1,
                 connectionButton: true,
+                connectionButtonRoom: (room) => post("connectionButtonRoom", { room: room || null }),
                 token: $t,
                 platform: "android",
                 startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),
@@ -154,6 +155,9 @@ class Bridge(private val context: Context) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    data class ConnectionButtonRoom(val right: Float, val top: Float, val height: Float)
+
+    var buttonRoom by mutableStateOf<ConnectionButtonRoom?>(null)
     var panel by mutableStateOf<ScanMode?>(null)
     var oneShot by mutableStateOf<OneShotRequest?>(null)
     var site by mutableStateOf<SiteRequest?>(null)
@@ -306,10 +310,9 @@ class Bridge(private val context: Context) {
             webView?.clearCache(true)
             panel = null
             site = null
-            if (ServerStore.servers().isEmpty()) {
-                origin = null
-                lastHeardAtMs = null
-            }
+            origin = null
+            lastHeardAtMs = null
+            buttonRoom = null
             onForgot?.invoke()
         }
     }
@@ -332,6 +335,7 @@ class Bridge(private val context: Context) {
             site = null
             origin = null
             lastHeardAtMs = null
+            buttonRoom = null
             onForgot?.invoke()
         }
     }
@@ -466,6 +470,18 @@ class Bridge(private val context: Context) {
                     val host = runCatching { Uri.parse(url).host }.getOrNull() ?: "Model site"
                     val name = body.optString("name", "").ifBlank { host }
                     site = SiteRequest(url = url, name = name)
+                    reply(id, true, null)
+                }
+                "connectionButtonRoom" -> {
+                    val roomObj = body.optJSONObject("room")
+                    buttonRoom = if (roomObj != null) {
+                        val r = roomObj.optDouble("right", Double.NaN)
+                        val t = roomObj.optDouble("top", Double.NaN)
+                        val h = roomObj.optDouble("height", Double.NaN)
+                        if (r.isFinite() && t.isFinite() && h.isFinite()) {
+                            ConnectionButtonRoom(right = r.toFloat(), top = t.toFloat(), height = h.toFloat())
+                        } else null
+                    } else null
                     reply(id, true, null)
                 }
                 "reconnect" -> {

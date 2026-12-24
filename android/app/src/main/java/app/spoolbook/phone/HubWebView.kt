@@ -57,23 +57,92 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 /**
  * Per-server WebView storage isolation. Uses AndroidX `MULTI_PROFILE` (`ProfileStore`)
- * when available; otherwise clears cookies/storage/cache whenever switching servers.
+ * when available; otherwise clears default cookies/storage only when the active server changes.
+ * Failed profile deletions are persisted and retried at next app start before any WebView exists.
  */
 object HubWebStorage {
+    private const val PREFS = "spoolbook_web_storage"
+    private const val KEY_LAST_SERVER_ID = "last_server_id"
+    private const val KEY_PENDING_DELETES = "pending_profile_deletes"
+
+    private var prefs: android.content.SharedPreferences? = null
+
+    fun init(context: android.content.Context) {
+        prefs = context.applicationContext.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+    }
+
     private fun profileName(serverId: String): String = "sb_${serverId.replace(Regex("[^a-zA-Z0-9_-]"), "_")}"
 
-    fun applyProfile(view: WebView, serverId: String) {
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-            runCatching { WebViewCompat.setProfile(view, profileName(serverId)) }
-                .onFailure { Log.w("SpoolBook.Web", "setProfile failed: ${it.message}") }
-        } else {
-            clearDefault()
+    fun drainPendingDeletes() {
+        val p = prefs ?: return
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) return
+        val pending = p.getStringSet(KEY_PENDING_DELETES, emptySet())?.toSet().orEmpty()
+        if (pending.isEmpty()) return
+        val remaining = pending.toMutableSet()
+        val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return
+        for (name in pending) {
+            val ok = runCatching { store.deleteProfile(name) }.getOrDefault(false)
+            if (ok) remaining.remove(name)
+        }
+        p.edit().putStringSet(KEY_PENDING_DELETES, remaining).apply()
+    }
+
+    private fun addPendingDelete(name: String) {
+        val p = prefs ?: return
+        val next = p.getStringSet(KEY_PENDING_DELETES, emptySet())?.toMutableSet() ?: mutableSetOf()
+        next.add(name)
+        p.edit().putStringSet(KEY_PENDING_DELETES, next).apply()
+    }
+
+    private fun removePendingDelete(name: String) {
+        val p = prefs ?: return
+        val next = p.getStringSet(KEY_PENDING_DELETES, emptySet())?.toMutableSet() ?: return
+        if (next.remove(name)) {
+            p.edit().putStringSet(KEY_PENDING_DELETES, next).apply()
         }
     }
 
-    fun clear(serverId: String) {
+    fun applyProfile(view: WebView, serverId: String) {
+        val p = prefs
+        val last = p?.getString(KEY_LAST_SERVER_ID, null)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
-            runCatching { ProfileStore.getInstance().deleteProfile(profileName(serverId)) }
+            runCatching { WebViewCompat.setProfile(view, profileName(serverId)) }
+                .onFailure {
+                    Log.w("SpoolBook.Web", "setProfile failed: ${it.message}")
+                    if (last != serverId) clearDefault()
+                }
+        } else {
+            if (last != serverId) clearDefault()
+        }
+        p?.edit()?.putString(KEY_LAST_SERVER_ID, serverId)?.apply()
+    }
+
+    fun clear(serverId: String) {
+        val p = prefs
+        if (p?.getString(KEY_LAST_SERVER_ID, null) == serverId) {
+            p.edit().remove(KEY_LAST_SERVER_ID).apply()
+        }
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
+            val name = profileName(serverId)
+            val store = runCatching { ProfileStore.getInstance() }.getOrNull()
+            if (store != null) {
+                runCatching {
+                    val profile = store.getProfile(name)
+                    if (profile != null) {
+                        profile.cookieManager.removeAllCookies(null)
+                        profile.cookieManager.flush()
+                        profile.webStorage.deleteAllData()
+                    }
+                }
+                val deleted = runCatching { store.deleteProfile(name) }.getOrDefault(false)
+                if (!deleted) {
+                    addPendingDelete(name)
+                } else {
+                    removePendingDelete(name)
+                }
+            } else {
+                addPendingDelete(name)
+            }
         } else {
             clearDefault()
         }

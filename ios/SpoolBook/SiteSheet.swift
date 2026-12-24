@@ -240,7 +240,20 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
             return
         }
         let targetServerId = ServerStore.activeServerId
-        guard let origin = bridge?.origin ?? HubAddresses.all.first, let target = URL(string: origin + "/api/upload"), let token = targetServerId.flatMap({ TokenStore.read(serverId: $0) }) ?? TokenStore.read() else {
+        guard let targetServerId,
+              let server = ServerStore.server(id: targetServerId),
+              let pinned = server.pinnedCA, !pinned.isEmpty,
+              let token = TokenStore.read(serverId: targetServerId), !token.isEmpty else {
+            note = .failed("This phone isn't connected to your SpoolBook Hub, so \(name) couldn't be sent.", file: file)
+            return
+        }
+        let bridgeOrigin = bridge?.origin
+        let matchesServer = bridgeOrigin.map { o in
+            let lower = o.lowercased()
+            return server.addresses.contains { $0.lowercased() == lower }
+        } ?? false
+        guard let origin = (matchesServer ? bridgeOrigin : nil) ?? server.addresses.first,
+              let target = URL(string: origin + "/api/upload") else {
             note = .failed("This phone isn't connected to your SpoolBook Hub, so \(name) couldn't be sent.", file: file)
             return
         }
@@ -254,7 +267,6 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
         if let page { req.setValue(enc(page.absoluteString), forHTTPHeaderField: "X-SpoolBook-Page") }
         if !title.isEmpty { req.setValue(enc(title), forHTTPHeaderField: "X-SpoolBook-Title") }
         if !siteName.isEmpty { req.setValue(enc(siteName), forHTTPHeaderField: "X-SpoolBook-Site") }
-        let pinned = targetServerId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
         let session = URLSession(configuration: .default, delegate: HubSessionTrust(serverId: targetServerId, pinnedOverride: pinned), delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         do {

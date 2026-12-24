@@ -104,6 +104,8 @@ private fun CameraScannerView(
 
     LaunchedEffect(Unit) {
         if (!hasPermission) {
+            context.getSharedPreferences("spoolbook_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean("camera_permission_asked", true).apply()
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -124,7 +126,11 @@ private fun CameraScannerView(
                     "SpoolBook needs camera access to scan barcodes and labels.",
                     color = Color.White,
                 )
-                Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                Button(onClick = {
+                    context.getSharedPreferences("spoolbook_prefs", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("camera_permission_asked", true).apply()
+                    permissionLauncher.launch(Manifest.permission.CAMERA)
+                }) {
                     Text("Allow camera")
                 }
             }
