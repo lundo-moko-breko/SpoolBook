@@ -50,6 +50,7 @@ import {
   createDemoStash,
   createDemoVaultStore,
 } from "./sampleData";
+import { renderGcodeDataUrl } from "./renderGcodeFrame";
 import { DEMO_SAMPLE_MODELS, sampleModelByIdOrFile } from "./sampleGcode";
 import { demoModelPicture, demoOfflineCameraPicture } from "./samplePictures";
 import type { DemoActivePrintInfo, DemoBackend } from "./types";
@@ -311,10 +312,28 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       record: nextPrint,
     });
 
-    // 3. Add finished/cancelled picture to Media.
+    // 3. Add finished/cancelled picture to Media (always the last frame of the animation).
+    const model = sampleModelByIdOrFile(job.modelId);
+    const finalFrameInfo: DemoActivePrintInfo = {
+      printerId: job.id,
+      modelId: job.modelId,
+      file: job.file,
+      color: job.color,
+      state: snap.liveState,
+      stage: snap.stage,
+      progress: snap.progress,
+      layer: snap.layer,
+      layers: snap.layers,
+      nozzleActual: snap.nozzleActual,
+      nozzleTarget: snap.nozzleTarget,
+      bedActual: snap.bedActual,
+      bedTarget: snap.bedTarget,
+      gcode: model.gcode(),
+    };
+    const renderedLastFrame = renderGcodeDataUrl(finalFrameInfo, { light: lights.get(job.id) ?? true });
     const captured = frameCapturers.get(job.id)?.();
     const label = status === "completed" ? "Finished" : `Stopped at ${Math.round(snap.shareUsed * 100)}%`;
-    const dataUrl = captured || demoModelPicture(job.modelId, job.color, label);
+    const dataUrl = renderedLastFrame || captured || demoModelPicture(job.modelId, job.color, label);
     const ext = dataUrl.startsWith("data:image/png") ? "png" : "svg";
     const mediaPath = `media/${job.id}/2026/${job.printId}-finished.${ext}`;
     mediaPictures.set(mediaPath, dataUrl);
@@ -573,9 +592,11 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       const frame = capture?.();
       if (frame) return frame;
       if (id === "cedar") return demoOfflineCameraPicture("Cedar");
-      const active = snapshotFor(id);
-      if (active) {
-        return demoModelPicture(active.job.modelId, active.job.color, active.snap.stage);
+      const info = this.activePrintInfo(id);
+      const rendered = renderGcodeDataUrl(info, { light: lights.get(id) ?? true });
+      if (rendered) return rendered;
+      if (info) {
+        return demoModelPicture(info.modelId, info.color, info.stage);
       }
       return demoModelPicture("cable-clip", "#2E7D4F", "Ready");
     },

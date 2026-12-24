@@ -6,7 +6,7 @@ import { portal } from "./portal";
  * doesn't zoom, so it can't get stuck zoomed in). Double-tap or double-click
  * switches between fit and 2x; Esc or ✕ closes.
  */
-export default function ZoomView(props: { src: string; alt: string; onClose: () => void; children?: React.ReactNode }) {
+export default function ZoomView(props: { src: string; alt: string; onClose: () => void; children?: React.ReactNode; media?: React.ReactNode }) {
   const [z, setZ] = useState({ s: 1, x: 0, y: 0 });
   const pts = useRef(new Map<number, { x: number; y: number }>());
   const start = useRef<{ d: number; s: number; cx: number; cy: number; x: number; y: number } | null>(null);
@@ -57,7 +57,13 @@ export default function ZoomView(props: { src: string; alt: string; onClose: () 
         onPointerCancel={(e) => { pts.current.delete(e.pointerId); begin(); }}
         onWheel={(e) => setZ((o) => { const s = clamp(o.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); return s === 1 ? { s, x: 0, y: 0 } : { ...o, s }; })}
       >
-        <img src={props.src} alt={props.alt} draggable={false} style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }} />
+        {props.media ? (
+          <div className="zoom-media" style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }}>
+            {props.media}
+          </div>
+        ) : (
+          <img src={props.src} alt={props.alt} draggable={false} style={{ transform: `translate(${z.x}px, ${z.y}px) scale(${z.s})` }} />
+        )}
       </div>
       {props.children}
       <div className="zoom-bar">

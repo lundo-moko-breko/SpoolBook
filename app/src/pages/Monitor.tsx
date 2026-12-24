@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import type { SpinDir } from "../feedInk.pure";
 import { loadPrints } from "../prints";
-import { api, bridgePrinter, hubToken, inHub, wallLink } from "../api";
+import DemoCameraCanvas from "@demo-camera";
+import { api, bridgePrinter, hubToken, inDemo, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
 import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob, SlotMap } from "../types";
 import TimelapsePlayer from "../components/TimelapsePlayer";
@@ -652,7 +653,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     } catch (e) {
       setImgError(String(e).replace(/^Error: /, ""));
     }
-  }, 400, view === "camera" && !(inHub && streamOk), [entry.id]);
+  }, 400, !inDemo && view === "camera" && !(inHub && streamOk), [entry.id]);
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
@@ -1270,13 +1271,15 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         <div className="live-picture">
           {view === "off" ? (
             <span className="live-picture-note">{l.camera ? "Camera off" : !l.online ? "Not connected" : entry.kind === "anycubic" ? "LAN Mode's camera isn't supported yet. With Rinkhals on the printer, SpoolBook shows its camera instead." : "No camera found on this printer"}</span>
+          ) : inDemo && view === "camera" && l.camera ? (
+            <DemoCameraCanvas printerId={entry.id} nickname={entry.nickname} live={l} />
           ) : shown ? (
             <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
           ) : (
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
           <span className={`live-state live-picture-state ${l.state}`}>{STATE_LABEL[l.state] ?? l.state}</span>
-            <CameraHealthDot id={entry.id} active={view === "camera" && l.camera} />
+            <CameraHealthDot id={entry.id} active={!inDemo && view === "camera" && l.camera} />
         </div>
         <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
@@ -1286,11 +1289,16 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
         </div>
         {view === "camera" && l.camera && <SavePictureBtn printer={entry.id} />}
-        {shown && view !== "off" && (
+        {(shown || (inDemo && view === "camera" && l.camera)) && view !== "off" && (
           <button className="btn small-btn" title="Full screen (pinch or scroll to zoom)" aria-label="Full screen" onClick={() => setFull(true)}>⛶</button>
         )}
-        {full && shown && (
-          <ZoomView src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onClose={() => setFull(false)}>
+        {full && (shown || (inDemo && view === "camera" && l.camera)) && (
+          <ZoomView
+            src={shown ?? ""}
+            alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)}
+            onClose={() => setFull(false)}
+            media={inDemo && view === "camera" ? <DemoCameraCanvas printerId={entry.id} nickname={entry.nickname} live={l} fullscreen /> : undefined}
+          >
             {view === "camera" && <CameraOverlay entry={entry} printer={printer} style={overlay.camera} prefs={overlay} />}
             {view === "camera" && l.camera && (
               <div style={{ position: "fixed", left: "max(12px, env(safe-area-inset-left))", bottom: "max(12px, env(safe-area-inset-bottom))", zIndex: 1003, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -1728,7 +1736,7 @@ function WallTile(props: {
     } catch (err) {
       setProblem(String(err).replace(/^Error: /, ""));
     }
-  }, props.every, !streaming && l.online, [e.id]);
+  }, props.every, !inDemo && !streaming && l.online, [e.id]);
   const pic = url ?? img;
   // Small tiles (8 + 2 big, 16 to a page) start with the minimal overlay so the picture shows.
   const ws = useWorkshop();
@@ -1748,7 +1756,9 @@ function WallTile(props: {
       onDrop={(ev) => { ev.preventDefault(); props.onDropHere(); }}
       onDoubleClick={props.onBig}
     >
-      {pic ? (
+      {inDemo && l.online ? (
+        <DemoCameraCanvas printerId={e.id} nickname={e.nickname} live={l} compact={props.compact} />
+      ) : pic ? (
         <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && setStreamOk(false)} />
       ) : (
         <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
