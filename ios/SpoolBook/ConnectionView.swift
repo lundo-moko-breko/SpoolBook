@@ -13,6 +13,8 @@ import UIKit
 /// - Never offers "connect anyway" on certificate mismatch.
 /// - Reset is tappable at any time once actions are shown, with confirmation.
 struct ConnectionView: View {
+    var serverName: String = "SpoolBook Hub"
+    var serverCount: Int = 1
     let isFinding: Bool
     let showActions: Bool
     let results: [AddressProbeResult]
@@ -21,6 +23,7 @@ struct ConnectionView: View {
     let nextRetryInSeconds: Int?
     let onRetry: () -> Void
     let onOpenAddresses: () -> Void
+    var onSwitchServer: (() -> Void)? = nil
     let onResetConfirmed: () -> Void
 
     @State private var showDetails = false
@@ -146,6 +149,15 @@ struct ConnectionView: View {
                         .buttonStyle(.bordered)
                         .controlSize(.large)
 
+                        if serverCount >= 2, let onSwitchServer {
+                            Button(action: onSwitchServer) {
+                                Label("Switch server", systemImage: "arrow.triangle.2.circlepath")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.large)
+                        }
+
                         HStack(spacing: 10) {
                             if !isCertOrRemoved {
                                 Button(role: .destructive) {
@@ -217,11 +229,11 @@ struct ConnectionView: View {
         }
         .background(Color(.systemBackground))
         .onChange(of: detailsText) { _, _ in copied = false }
-        .alert("Reset the connection?", isPresented: $confirmReset) {
+        .alert("Reset \(serverName)?", isPresented: $confirmReset) {
             Button("Reset connection", role: .destructive, action: onResetConfirmed)
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This phone will forget the Hub, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.")
+            Text("This phone will forget \u{201C}\(serverName)\u{201D}, its saved addresses, its certificate, and its pairing key. Nothing in your SpoolBook library will change.")
         }
     }
 }

@@ -111,6 +111,8 @@ class Bridge(private val context: Context) {
               });
               window.spoolbookNative = {
                 version: 1,
+                connectionButton: true,
+                connectionButtonRoom: (room) => post("connectionButtonRoom", { room: room || null }),
                 token: $t,
                 platform: "android",
                 startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),
@@ -153,10 +155,14 @@ class Bridge(private val context: Context) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    data class ConnectionButtonRoom(val right: Float, val top: Float, val height: Float)
+
+    var buttonRoom by mutableStateOf<ConnectionButtonRoom?>(null)
     var panel by mutableStateOf<ScanMode?>(null)
     var oneShot by mutableStateOf<OneShotRequest?>(null)
     var site by mutableStateOf<SiteRequest?>(null)
     var origin by mutableStateOf<String?>(null)
+    var lastHeardAtMs by mutableStateOf<Long?>(null)
     var nfcPrompt by mutableStateOf<String?>(null)
     var isOffline by mutableStateOf(false)
     var networkChangeTick by mutableStateOf(0)
@@ -295,7 +301,28 @@ class Bridge(private val context: Context) {
         }
     }
 
+    fun forgetServer(serverId: String) {
+        mainHandler.post {
+            HubTrust.forget(serverId)
+            TokenStore.clear(serverId)
+            ServerStore.removeServer(serverId)
+            HubWebStorage.clear(serverId)
+            webView?.clearCache(true)
+            panel = null
+            site = null
+            origin = null
+            lastHeardAtMs = null
+            buttonRoom = null
+            onForgot?.invoke()
+        }
+    }
+
     fun forget() {
+        val activeId = ServerStore.activeServerId
+        if (activeId != null) {
+            forgetServer(activeId)
+            return
+        }
         mainHandler.post {
             HubTrust.forgetAll()
             TokenStore.clear()
@@ -307,6 +334,8 @@ class Bridge(private val context: Context) {
             panel = null
             site = null
             origin = null
+            lastHeardAtMs = null
+            buttonRoom = null
             onForgot?.invoke()
         }
     }
@@ -327,13 +356,14 @@ class Bridge(private val context: Context) {
         runCatching { vibrator.vibrate(effect) }
     }
 
-    fun handle(id: String, rawJson: String) {
+    fun handle(id: String, rawJson: String, serverId: String? = null) {
         val body = runCatching { JSONObject(rawJson) }.getOrElse { JSONObject() }
-        handle(id, body)
+        handle(id, body, serverId)
     }
 
-    fun handle(id: String, body: JSONObject) {
+    fun handle(id: String, body: JSONObject, serverId: String? = null) {
         val cmd = body.optString("cmd", "")
+        val targetServerId = serverId ?: ServerStore.activeServerId
         mainHandler.post {
             when (cmd) {
                 "startScanning" -> {
@@ -397,13 +427,15 @@ class Bridge(private val context: Context) {
                 }
                 "saveToken" -> {
                     val token = body.optString("token", "")
-                    if (token.isNotEmpty()) TokenStore.save(token)
+                    if (token.isNotEmpty() && targetServerId != null) {
+                        ServerStore.saveToken(targetServerId, token)
+                    }
                     reply(id, true, null)
                 }
                 "addresses" -> {
                     val arr = body.optJSONArray("urls")
                     val urls = if (arr != null) List(arr.length()) { arr.optString(it) } else emptyList()
-                    HubAddresses.addLearned(urls)
+                    HubAddresses.addLearned(urls, serverId = targetServerId)
                     onAddressesChanged?.invoke()
                     reply(id, true, null)
                 }
@@ -440,6 +472,18 @@ class Bridge(private val context: Context) {
                     site = SiteRequest(url = url, name = name)
                     reply(id, true, null)
                 }
+                "connectionButtonRoom" -> {
+                    val roomObj = body.optJSONObject("room")
+                    buttonRoom = if (roomObj != null) {
+                        val r = roomObj.optDouble("right", Double.NaN)
+                        val t = roomObj.optDouble("top", Double.NaN)
+                        val h = roomObj.optDouble("height", Double.NaN)
+                        if (r.isFinite() && t.isFinite() && h.isFinite()) {
+                            ConnectionButtonRoom(right = r.toFloat(), top = t.toFloat(), height = h.toFloat())
+                        } else null
+                    } else null
+                    reply(id, true, null)
+                }
                 "reconnect" -> {
                     Log.i(TAG, "reconnect asked by the page")
                     panel = null
@@ -447,7 +491,7 @@ class Bridge(private val context: Context) {
                     reply(id, true, null)
                 }
                 "forget" -> {
-                    forget()
+                    if (targetServerId != null) forgetServer(targetServerId) else forget()
                     reply(id, true, null)
                 }
                 else -> reply(id, null, "SpoolBook for Android doesn't know $cmd yet. Update the app.")

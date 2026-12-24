@@ -104,6 +104,8 @@ private fun CameraScannerView(
 
     LaunchedEffect(Unit) {
         if (!hasPermission) {
+            context.getSharedPreferences("spoolbook_prefs", android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean("camera_permission_asked", true).apply()
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -124,7 +126,11 @@ private fun CameraScannerView(
                     "SpoolBook needs camera access to scan barcodes and labels.",
                     color = Color.White,
                 )
-                Button(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                Button(onClick = {
+                    context.getSharedPreferences("spoolbook_prefs", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("camera_permission_asked", true).apply()
+                    permissionLauncher.launch(Manifest.permission.CAMERA)
+                }) {
                     Text("Allow camera")
                 }
             }
@@ -296,6 +302,21 @@ fun ScannerPanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (ServerStore.servers().size >= 2) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color.Black.copy(alpha = 0.65f),
+                ) {
+                    Text(
+                        text = ServerStore.displayName(ServerStore.activeServer()),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                }
+            }
             lastCode?.let { code ->
                 Surface(
                     shape = RoundedCornerShape(50),
@@ -375,6 +396,21 @@ fun OneShotScanner(
         ) {
             OutlinedButton(onClick = { finish(null) }) {
                 Text("Cancel", color = Color.White)
+            }
+            if (request.mode == ScanMode.LABEL && ServerStore.servers().size >= 2) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color.Black.copy(alpha = 0.65f),
+                ) {
+                    Text(
+                        text = ServerStore.displayName(ServerStore.activeServer()),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                }
             }
             if (request.mode == ScanMode.LABEL) {
                 Button(onClick = { finish(latestReading) }) {

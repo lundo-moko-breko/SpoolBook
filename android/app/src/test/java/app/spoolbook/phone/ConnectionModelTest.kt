@@ -589,4 +589,54 @@ class ConnectionModelTest {
         assertTrue("Expected head start before secondary (>= 100ms), took ${elapsedMs3}ms", elapsedMs3 >= 100L)
         assertTrue("Expected secondary to cancel hanging primary (< 800ms), took ${elapsedMs3}ms", elapsedMs3 < 800L)
     }
+
+    @Test
+    fun unfinishedMigrationDoesNotLeakLegacyTokenToNewServer() {
+        val tokens = MemoryTokens(failReadLegacy = true)
+        val engine = unreadableLegacy(tokens)
+        tokens.failReadLegacy = false
+        assertEquals("old-token", engine.readToken("srv-1"))
+        assertEquals("old-token", engine.readActiveToken())
+
+        val b = engine.beginNewServer("${https}new-hub.local:8443")
+        assertEquals(b.id, engine.activeServerId)
+
+        assertNull(engine.readToken(b.id))
+        assertNull(engine.readActiveToken())
+        assertEquals("old-token", engine.readToken("srv-1"))
+        assertEquals(TokenReadResult.Found("old-token"), tokens.readLegacyResult())
+    }
+
+    @Test
+    fun mergeDuplicateByCAKeepsOldNameOrderMovesTokenAndAppendsNewAddresses() {
+        val ids = ArrayDeque(listOf("srv-old", "srv-new"))
+        val engine = ServerStoreEngine(MemoryKv(), MemoryKv(), MemoryKv(), MemoryTokens()) { ids.removeFirst() }
+
+        val old = engine.beginNewServer("${https}old-1.local:8443", listOf("192.168.1.10:8443"))
+        engine.renameServer(old.id, "Home Workshop")
+        engine.saveToken(old.id, "tok-old")
+        engine.updateServer(old.id) { it.copy(pinnedCA = "abcdef0123456789") }
+
+        val newer = engine.beginNewServer("${https}100.64.0.9:8443", listOf("192.168.1.10:8443"))
+        engine.saveToken(newer.id, "tok-new")
+        engine.updateServer(newer.id) { it.copy(pinnedCA = "abcdef0123456789") }
+
+        val keptId = engine.mergeDuplicateByCA(newer.id, "ABCDEF0123456789")
+        assertEquals(old.id, keptId)
+        assertEquals(old.id, engine.activeServerId)
+        assertEquals(1, engine.servers().size)
+
+        val merged = engine.server(old.id)
+        assertEquals("Home Workshop", merged?.name)
+        assertEquals(
+            listOf(
+                "${https}old-1.local:8443",
+                "${https}192.168.1.10:8443",
+                "${https}100.64.0.9:8443",
+            ),
+            merged?.addresses,
+        )
+        assertEquals("tok-new", engine.readToken(old.id))
+        assertNull(engine.readToken(newer.id))
+    }
 }

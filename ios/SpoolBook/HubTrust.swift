@@ -20,26 +20,38 @@ enum HubTrust {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var allowFirstContactPin = false
     nonisolated(unsafe) private static var expectedPairingCAPrefix: String?
+    nonisolated(unsafe) private static var pairingServerId: String?
 
-    /// Armed only during an explicit pairing flow so the Hub's CA can be pinned once.
-    static func beginPairing(expectedCAPrefix: String? = nil) {
+    /// Armed only during an explicit pairing flow so the Hub's CA can be pinned once
+    /// onto `serverId` (or the active server when omitted).
+    static func beginPairing(expectedCAPrefix: String? = nil, serverId: String? = nil) {
         let normalized = expectedCAPrefix?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
         lock.lock()
         allowFirstContactPin = true
         expectedPairingCAPrefix = (normalized?.isEmpty == false) ? normalized : nil
+        pairingServerId = serverId ?? ServerStore.activeServerId
         lock.unlock()
     }
 
-    static func hasPinnedCA() -> Bool {
-        let ca = ServerStore.activePinnedCA()
+    static func hasPinnedCA(serverId: String? = nil) -> Bool {
+        let ca: String?
+        if let serverId {
+            ca = ServerStore.server(id: serverId)?.pinnedCA
+        } else {
+            ca = ServerStore.activePinnedCA()
+        }
         return ca != nil && !ca!.isEmpty
     }
 
-    private static func pairingState() -> (mayPin: Bool, expectedPrefix: String?) {
+    private static func pairingState(for serverId: String?) -> (mayPin: Bool, expectedPrefix: String?) {
         lock.lock()
         defer { lock.unlock() }
+        // Only allow first-contact pinning for the exact server that initiated pairing.
+        if let target = serverId, let armed = pairingServerId, target != armed {
+            return (false, nil)
+        }
         return (allowFirstContactPin, expectedPairingCAPrefix)
     }
 
@@ -53,12 +65,27 @@ enum HubTrust {
     }
 
     /// Pins the CA of the first address that passed every check; false if another CA got there first.
-    private static func pinOnce(_ fingerprint: String) -> Bool {
+    private static func pinOnce(_ fingerprint: String, serverId: String?) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard ServerStore.pinActiveIfAbsent(fingerprint) else { return false }
-        allowFirstContactPin = false
-        expectedPairingCAPrefix = nil
+        let ok: Bool
+        if let target = serverId {
+            ok = ServerStore.pinServerIfAbsent(id: target, fingerprint: fingerprint)
+            if ok {
+                _ = ServerStore.mergeDuplicateByCA(serverId: target, fingerprint: fingerprint)
+            }
+        } else {
+            ok = ServerStore.pinActiveIfAbsent(fingerprint)
+            if ok, let activeId = ServerStore.activeServerId {
+                _ = ServerStore.mergeDuplicateByCA(serverId: activeId, fingerprint: fingerprint)
+            }
+        }
+        guard ok else { return false }
+        if serverId == nil || pairingServerId == serverId {
+            allowFirstContactPin = false
+            expectedPairingCAPrefix = nil
+            pairingServerId = nil
+        }
         return true
     }
 
@@ -66,10 +93,16 @@ enum HubTrust {
     /// Once a CA is pinned (or when `requirePinnedCA` is true, or when `&ca=` is armed
     /// during pairing), the chain MUST end in the expected/pinned CA even if the OS
     /// system trusts the certificate.
-    static func check(_ trust: SecTrust, host: String, requirePinnedCA: Bool = false) -> CheckResult {
-        let pinned = ServerStore.activePinnedCA()
+    static func check(
+        _ trust: SecTrust,
+        host: String,
+        requirePinnedCA: Bool = false,
+        serverId: String? = nil,
+        pinnedOverride: String? = nil
+    ) -> CheckResult {
+        let pinned = pinnedOverride ?? (serverId.flatMap { ServerStore.server(id: $0)?.pinnedCA } ?? (serverId == nil ? ServerStore.activePinnedCA() : nil))
         let hasPin = (pinned?.isEmpty == false)
-        let pairing = pairingState()
+        let pairing = pairingState(for: serverId)
 
         if requirePinnedCA || hasPin {
             guard let pinned, !pinned.isEmpty else {
@@ -84,7 +117,8 @@ enum HubTrust {
                 host: host,
                 expectedPin: pinned,
                 canPin: false,
-                expectedPrefix: nil
+                expectedPrefix: nil,
+                serverId: serverId
             )
         }
 
@@ -95,7 +129,8 @@ enum HubTrust {
                 host: host,
                 expectedPin: nil,
                 canPin: pairing.mayPin,
-                expectedPrefix: pairing.expectedPrefix
+                expectedPrefix: pairing.expectedPrefix,
+                serverId: serverId
             )
         }
 
@@ -111,7 +146,8 @@ enum HubTrust {
             host: host,
             expectedPin: nil,
             canPin: pairing.mayPin,
-            expectedPrefix: nil
+            expectedPrefix: nil,
+            serverId: serverId
         )
     }
 
@@ -120,7 +156,8 @@ enum HubTrust {
         host: String,
         expectedPin: String?,
         canPin: Bool,
-        expectedPrefix: String?
+        expectedPrefix: String?,
+        serverId: String?
     ) -> CheckResult {
         guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
               let root = chain.last,
@@ -176,7 +213,7 @@ enum HubTrust {
             )
         }
 
-        if (expectedPin ?? "").isEmpty, !pinOnce(fingerprint) {
+        if (expectedPin ?? "").isEmpty, !pinOnce(fingerprint, serverId: serverId) {
             return CheckResult(
                 verdict: .refused,
                 detail: "another address of this Hub answered with a different CA",
@@ -190,10 +227,22 @@ enum HubTrust {
         )
     }
 
+    static func forget(serverId: String) {
+        lock.lock()
+        if pairingServerId == serverId {
+            allowFirstContactPin = false
+            expectedPairingCAPrefix = nil
+            pairingServerId = nil
+        }
+        lock.unlock()
+        ServerStore.setPinnedCA(serverId: serverId, fingerprint: nil)
+    }
+
     static func forgetAll() {
         lock.lock()
         allowFirstContactPin = false
         expectedPairingCAPrefix = nil
+        pairingServerId = nil
         lock.unlock()
         ServerStore.setActivePinnedCA(nil)
     }

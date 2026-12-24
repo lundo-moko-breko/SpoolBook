@@ -555,7 +555,7 @@ export default function App() {
               <span className="lib-none">Browser preview: changes aren't saved</span>
             ) : inHub && status?.library ? (
               <span className="lib-name">
-                <HubLink compact /> Hub: <b>{status.library.name}</b>
+                <HubLink compact inSidebar /> Hub: <b>{status.library.name}</b>
               </span>
             ) : status?.library ? (
               <button className="lib-name" onClick={() => ws.go("library")} title="Your library's name. Rename it in Settings, Library.">

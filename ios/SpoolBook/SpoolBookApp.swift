@@ -8,6 +8,7 @@ struct SpoolBookApp: App {
     @StateObject private var bridge = Bridge()
 
     init() {
+        HubWebStorage.drainPendingRemovals()
         ServerStore.migrateIfNeeded()
     }
 

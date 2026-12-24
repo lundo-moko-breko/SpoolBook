@@ -570,4 +570,145 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(elapsed3, 0.1)
         XCTAssertLessThan(elapsed3, 0.8)
     }
+
+    // ---- Part C: Multi-server switching, rename, and mid-probe credential isolation ----
+
+    func testSwitchRenameAndRemoveFallbackPreservePerServerIsolation() {
+        let kv = MemoryKV()
+        let tokens = MemoryTokens()
+        var ids = ["srv-a", "srv-b", "srv-c"]
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { ids.removeFirst() }
+
+        let a = engine.beginNewServer(origin: "\(https)a.local:8443")
+        engine.saveToken("tok-a", serverId: a.id)
+        engine.updateServer(id: a.id) { var r = $0; r.name = "Home"; r.pinnedCA = "ca-a"; return r }
+
+        let b = engine.beginNewServer(origin: "\(https)b.local:8443")
+        engine.saveToken("tok-b", serverId: b.id)
+        engine.updateServer(id: b.id) { var r = $0; r.name = "Shop"; r.pinnedCA = "ca-b"; return r }
+
+        let c = engine.beginNewServer(origin: "\(https)c.local:8443")
+        engine.saveToken("tok-c", serverId: c.id)
+
+        XCTAssertEqual(engine.activeServerId, "srv-c")
+        XCTAssertNotNil(engine.switchServer(id: "srv-a"))
+        XCTAssertEqual(engine.activeServerId, "srv-a")
+
+        engine.renameServer(id: "srv-b", name: "  Garage  ")
+        XCTAssertEqual(engine.server(id: "srv-b")?.name, "Garage")
+        XCTAssertEqual(engine.server(id: "srv-a")?.name, "Home")
+
+        // Remove active server A -> falls back to next remaining (B)
+        engine.removeServer(id: "srv-a")
+        XCTAssertEqual(engine.activeServerId, "srv-b")
+        XCTAssertNil(engine.readToken(serverId: "srv-a"))
+        XCTAssertEqual(engine.readToken(serverId: "srv-b"), "tok-b")
+        XCTAssertEqual(engine.server(id: "srv-b")?.pinnedCA, "ca-b")
+
+        // Remove non-active C -> B stays active
+        engine.removeServer(id: "srv-c")
+        XCTAssertEqual(engine.activeServerId, "srv-b")
+        XCTAssertEqual(engine.servers().count, 1)
+
+        // Remove last server B -> no active server
+        engine.removeServer(id: "srv-b")
+        XCTAssertNil(engine.activeServerId)
+        XCTAssertTrue(engine.servers().isEmpty)
+    }
+
+    func testSwitchingMidProbeNeverMixesTokensOrPins() {
+        let kv = MemoryKV()
+        let tokens = MemoryTokens()
+        var ids = ["srv-a", "srv-b"]
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { ids.removeFirst() }
+
+        let a = engine.beginNewServer(origin: "\(https)alpha.local:8443")
+        engine.saveToken("secret-alpha", serverId: a.id)
+        engine.updateServer(id: a.id) { var r = $0; r.pinnedCA = "ca-alpha"; return r }
+
+        let b = engine.beginNewServer(origin: "\(https)beta.local:8443")
+        engine.saveToken("secret-beta", serverId: b.id)
+        engine.updateServer(id: b.id) { var r = $0; r.pinnedCA = "ca-beta"; return r }
+
+        // Start a probe against server A and capture its credentials up front.
+        engine.switchServer(id: a.id)
+        let guardObj = ProbeUpdateGuard()
+        let genA = guardObj.beginNext()
+        let capturedId = a.id
+        let capturedToken = engine.readToken(serverId: capturedId)
+        let capturedPin = engine.server(id: capturedId)?.pinnedCA
+
+        // User switches to server B while A's probe is still in flight.
+        guardObj.cancelActive()
+        engine.switchServer(id: b.id)
+
+        // Stale update from A's probe must be rejected by ProbeUpdateGuard.
+        XCTAssertFalse(guardObj.shouldAccept(generation: genA, isCancelled: false))
+
+        // Captured credentials stay bound to A and never turn into B's token/pin.
+        XCTAssertEqual(capturedToken, "secret-alpha")
+        XCTAssertEqual(capturedPin, "ca-alpha")
+        XCTAssertNotEqual(capturedToken, engine.readToken(serverId: b.id))
+        XCTAssertNotEqual(capturedPin, engine.server(id: b.id)?.pinnedCA)
+
+        // A late saveToken bound to A's WebView must only update A, never overwrite B.
+        engine.saveToken("rotated-alpha", serverId: capturedId)
+        XCTAssertEqual(engine.readToken(serverId: a.id), "rotated-alpha")
+        XCTAssertEqual(engine.readToken(serverId: b.id), "secret-beta")
+
+        // After removal of A, a late saveToken bound to A is rejected.
+        engine.removeServer(id: a.id)
+        XCTAssertFalse(engine.saveToken("ghost-alpha", serverId: a.id))
+        XCTAssertEqual(engine.readToken(serverId: b.id), "secret-beta")
+    }
+
+    func testUnfinishedMigrationDoesNotLeakLegacyTokenToNewServer() {
+        let (_, tokens, engine) = unreadableLegacy()
+        tokens.failReadLegacy = false
+        // srv-1 is the migrating server and may read legacy token.
+        XCTAssertEqual(engine.readToken(serverId: "srv-1"), "old-token")
+        XCTAssertEqual(engine.readActiveToken(), "old-token")
+
+        // User adds a brand new server B while migration is still unfinished.
+        let b = engine.beginNewServer(origin: "\(https)new-hub.local:8443")
+        XCTAssertEqual(engine.activeServerId, b.id)
+
+        // B must NEVER read the old server's legacy token.
+        XCTAssertNil(engine.readToken(serverId: b.id))
+        XCTAssertNil(engine.readActiveToken())
+        // srv-1 still falls back to legacy token until migration completes.
+        XCTAssertEqual(engine.readToken(serverId: "srv-1"), "old-token")
+        XCTAssertEqual(tokens.readLegacyResult(), .found("old-token"))
+    }
+
+    func testMergeDuplicateByCAKeepsOldNameOrderMovesTokenAndAppendsNewAddresses() {
+        let kv = MemoryKV()
+        let tokens = MemoryTokens()
+        var ids = ["srv-old", "srv-new"]
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { ids.removeFirst() }
+
+        let old = engine.beginNewServer(origin: "\(https)old-1.local:8443", alt: ["192.168.1.10:8443"])
+        engine.renameServer(id: old.id, name: "Home Workshop")
+        engine.saveToken("tok-old", serverId: old.id)
+        engine.updateServer(id: old.id) { var r = $0; r.pinnedCA = "abcdef0123456789"; return r }
+
+        let newer = engine.beginNewServer(origin: "\(https)100.64.0.9:8443", alt: ["192.168.1.10:8443"])
+        engine.saveToken("tok-new", serverId: newer.id)
+        engine.updateServer(id: newer.id) { var r = $0; r.pinnedCA = "abcdef0123456789"; return r }
+
+        let keptId = engine.mergeDuplicateByCA(serverId: newer.id, fingerprint: "ABCDEF0123456789")
+        XCTAssertEqual(keptId, old.id)
+        XCTAssertEqual(engine.activeServerId, old.id)
+        XCTAssertEqual(engine.servers().count, 1)
+
+        let merged = engine.server(id: old.id)
+        XCTAssertEqual(merged?.name, "Home Workshop")
+        XCTAssertEqual(merged?.addresses, [
+            "\(https)old-1.local:8443",
+            "\(https)192.168.1.10:8443",
+            "\(https)100.64.0.9:8443",
+        ])
+        XCTAssertEqual(engine.readToken(serverId: old.id), "tok-new")
+        XCTAssertNil(engine.readToken(serverId: newer.id))
+    }
 }

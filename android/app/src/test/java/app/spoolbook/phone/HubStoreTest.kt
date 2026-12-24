@@ -182,4 +182,120 @@ class HubStoreTest {
         assertFalse(Bridge.isAllowedBridgeMessage(null, true, allowed))
         assertFalse(Bridge.isAllowedBridgeMessage("", true, allowed))
     }
+
+    private class FakeKV : KeyValueStore {
+        val map = mutableMapOf<String, String>()
+        override fun getString(key: String): String? = map[key]
+        override fun putString(key: String, value: String) { map[key] = value }
+        override fun remove(key: String) { map.remove(key) }
+    }
+
+    private class FakeTokens : TokenBackend {
+        val byId = mutableMapOf<String, String>()
+        var legacy: String? = null
+        override fun readResult(serverId: String): TokenReadResult =
+            byId[serverId]?.let { TokenReadResult.Found(it) } ?: TokenReadResult.NotFound
+        override fun save(serverId: String, token: String): Boolean {
+            byId[serverId] = token
+            return true
+        }
+        override fun clear(serverId: String) { byId.remove(serverId) }
+        override fun readLegacyResult(): TokenReadResult =
+            legacy?.let { TokenReadResult.Found(it) } ?: TokenReadResult.NotFound
+        override fun clearLegacy() { legacy = null }
+    }
+
+    @Test
+    fun switchRenameAndRemoveFallbackPreservePerServerIsolation() {
+        val ids = ArrayDeque(listOf("srv-a", "srv-b", "srv-c"))
+        val engine = ServerStoreEngine(
+            store = FakeKV(),
+            legacyAddrStore = FakeKV(),
+            legacyTrustStore = FakeKV(),
+            tokens = FakeTokens(),
+            idGenerator = { ids.removeFirst() },
+        )
+
+        val a = engine.beginNewServer("${https}a.local:8443")
+        engine.saveToken(a.id, "tok-a")
+        engine.updateServer(a.id) { it.copy(name = "Home", pinnedCA = "ca-a") }
+
+        val b = engine.beginNewServer("${https}b.local:8443")
+        engine.saveToken(b.id, "tok-b")
+        engine.updateServer(b.id) { it.copy(name = "Shop", pinnedCA = "ca-b") }
+
+        val c = engine.beginNewServer("${https}c.local:8443")
+        engine.saveToken(c.id, "tok-c")
+
+        assertEquals("srv-c", engine.activeServerId)
+        engine.switchServer("srv-a")
+        assertEquals("srv-a", engine.activeServerId)
+
+        engine.renameServer("srv-b", "  Garage  ")
+        assertEquals("Garage", engine.server("srv-b")?.name)
+        assertEquals("Home", engine.server("srv-a")?.name)
+
+        // Removing active A falls back to B while keeping B's credentials intact.
+        engine.removeServer("srv-a")
+        assertEquals("srv-b", engine.activeServerId)
+        assertNull(engine.readToken("srv-a"))
+        assertEquals("tok-b", engine.readToken("srv-b"))
+        assertEquals("ca-b", engine.server("srv-b")?.pinnedCA)
+
+        // Removing non-active C keeps B active.
+        engine.removeServer("srv-c")
+        assertEquals("srv-b", engine.activeServerId)
+        assertEquals(1, engine.servers().size)
+
+        // Removing last server leaves no active server.
+        engine.removeServer("srv-b")
+        assertNull(engine.activeServerId)
+        assertTrue(engine.servers().isEmpty())
+    }
+
+    @Test
+    fun switchingMidProbeOrLoadNeverMixesTokensPinsOrOrigins() {
+        val ids = ArrayDeque(listOf("srv-a", "srv-b"))
+        val engine = ServerStoreEngine(
+            store = FakeKV(),
+            legacyAddrStore = FakeKV(),
+            legacyTrustStore = FakeKV(),
+            tokens = FakeTokens(),
+            idGenerator = { ids.removeFirst() },
+        )
+
+        val a = engine.beginNewServer("${https}alpha.local:8443")
+        engine.saveToken(a.id, "secret-alpha")
+        engine.updateServer(a.id) { it.copy(pinnedCA = "ca-alpha") }
+
+        val b = engine.beginNewServer("${https}beta.local:8443")
+        engine.saveToken(b.id, "secret-beta")
+        engine.updateServer(b.id) { it.copy(pinnedCA = "ca-beta") }
+
+        engine.switchServer(a.id)
+        val guard = ProbeUpdateGuard()
+        val genA = guard.beginNext()
+        val capturedToken = engine.readToken(a.id)
+        val capturedPin = engine.server(a.id)?.pinnedCA
+        val allowedA = HubAddresses.collectAllowedOrigins(a.addresses, a.addresses.first())
+
+        // User switches to B while A's probe/load is in flight.
+        guard.cancelActive()
+        engine.switchServer(b.id)
+
+        assertFalse(guard.shouldAccept(genA, isCancelled = false))
+        assertEquals("secret-alpha", capturedToken)
+        assertEquals("ca-alpha", capturedPin)
+        assertFalse(Bridge.isAllowedBridgeMessage("${https}beta.local:8443", true, allowedA))
+
+        // Late token save bound to A updates A only, never B.
+        engine.saveToken(a.id, "rotated-alpha")
+        assertEquals("rotated-alpha", engine.readToken(a.id))
+        assertEquals("secret-beta", engine.readToken(b.id))
+
+        // After A is removed, a late saveToken bound to A is rejected.
+        engine.removeServer(a.id)
+        assertFalse(engine.saveToken(a.id, "ghost-alpha"))
+        assertEquals("secret-beta", engine.readToken(b.id))
+    }
 }

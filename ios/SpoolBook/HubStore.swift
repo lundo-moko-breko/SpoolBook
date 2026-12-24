@@ -122,15 +122,18 @@ final class KeychainTokenBackend: TokenBackend {
 }
 
 enum TokenStore {
-    /// Active server's pairing token; falls back to legacy token if migration hasn't completed yet.
+    /// Active server's pairing token; falls back to legacy token only for the migrating server.
     static func read() -> String? {
-        if let id = ServerStore.activeServerId {
-            switch KeychainTokenBackend.shared.readResult(serverId: id) {
-            case .found(let tok): return tok
-            case .notFound, .error: return KeychainTokenBackend.shared.readLegacy()
-            }
+        guard let id = ServerStore.activeServerId else { return nil }
+        return read(serverId: id)
+    }
+
+    static func read(serverId: String) -> String? {
+        switch KeychainTokenBackend.shared.readResult(serverId: serverId) {
+        case .found(let tok): return tok
+        case .notFound, .error:
+            return ServerStore.migratingServerId == serverId ? KeychainTokenBackend.shared.readLegacy() : nil
         }
-        return KeychainTokenBackend.shared.readLegacy()
     }
 
     @discardableResult
@@ -139,11 +142,20 @@ enum TokenStore {
         return KeychainTokenBackend.shared.save(token, serverId: id)
     }
 
+    @discardableResult
+    static func save(_ token: String, serverId: String) -> Bool {
+        KeychainTokenBackend.shared.save(token, serverId: serverId)
+    }
+
     static func clear() {
         if let id = ServerStore.activeServerId {
             KeychainTokenBackend.shared.clear(serverId: id)
         }
         KeychainTokenBackend.shared.clearLegacy()
+    }
+
+    static func clear(serverId: String) {
+        KeychainTokenBackend.shared.clear(serverId: serverId)
     }
 }
 
@@ -223,15 +235,22 @@ final class ServerStoreEngine {
         return list.first
     }
 
+    var migratingServerId: String? {
+        withLock {
+            let v = kv.string(forKey: Self.keyMigratingId)
+            return (v?.isEmpty == false) ? v : nil
+        }
+    }
+
     func readActiveToken() -> String? {
         withLock {
-            if let id = kv.string(forKey: Self.keyActiveId), !id.isEmpty {
-                switch tokens.readResult(serverId: id) {
-                case .found(let tok): return tok
-                case .notFound, .error: return tokens.readLegacy()
-                }
+            guard let id = kv.string(forKey: Self.keyActiveId), !id.isEmpty else { return nil }
+            switch tokens.readResult(serverId: id) {
+            case .found(let tok): return tok
+            case .notFound, .error:
+                let migrating = kv.string(forKey: Self.keyMigratingId)
+                return (migrating?.isEmpty == false && migrating == id) ? tokens.readLegacy() : nil
             }
-            return tokens.readLegacy()
         }
     }
 
@@ -259,6 +278,60 @@ final class ServerStoreEngine {
             guard let current = activeServerLocked() else { return nil }
             let updated = transform(current)
             upsertLocked(updated, makeActive: true)
+            return updated
+        }
+    }
+
+    func server(id: String) -> ServerRecord? {
+        withLock { readServersLocked().first { $0.id == id } }
+    }
+
+    func readToken(serverId: String) -> String? {
+        withLock {
+            switch tokens.readResult(serverId: serverId) {
+            case .found(let tok): return tok
+            case .notFound, .error:
+                let migrating = kv.string(forKey: Self.keyMigratingId)
+                if migrating?.isEmpty == false, migrating == serverId {
+                    return tokens.readLegacy()
+                }
+                return nil
+            }
+        }
+    }
+
+    @discardableResult
+    func saveToken(_ token: String, serverId: String) -> Bool {
+        withLock {
+            guard readServersLocked().contains(where: { $0.id == serverId }) else { return false }
+            return tokens.save(token, serverId: serverId)
+        }
+    }
+
+    @discardableResult
+    func switchServer(id: String) -> ServerRecord? {
+        withLock {
+            let list = readServersLocked()
+            guard let target = list.first(where: { $0.id == id }) else { return nil }
+            kv.set(target.id, forKey: Self.keyActiveId)
+            return target
+        }
+    }
+
+    @discardableResult
+    func renameServer(id: String, name: String) -> ServerRecord? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return updateServer(id: id) { var r = $0; r.name = trimmed; return r }
+    }
+
+    @discardableResult
+    func updateServer(id: String, _ transform: (ServerRecord) -> ServerRecord) -> ServerRecord? {
+        withLock {
+            var list = readServersLocked()
+            guard let idx = list.firstIndex(where: { $0.id == id }) else { return nil }
+            let updated = transform(list[idx])
+            list[idx] = updated
+            saveServersLocked(list)
             return updated
         }
     }
@@ -361,6 +434,33 @@ final class ServerStoreEngine {
         }
     }
 
+    /// If another saved server already has the same pinned CA, fold `serverId` into it:
+    /// keep the old name and address order, move the new token over, append any new addresses,
+    /// remove the duplicate record, and make the existing server active.
+    @discardableResult
+    func mergeDuplicateByCA(serverId: String, fingerprint: String) -> String {
+        withLock {
+            let fp = fingerprint.lowercased()
+            var list = readServersLocked()
+            guard let newIdx = list.firstIndex(where: { $0.id == serverId }),
+                  let existingIdx = list.firstIndex(where: { $0.id != serverId && ($0.pinnedCA?.lowercased() == fp) }) else {
+                return serverId
+            }
+            let newer = list[newIdx]
+            var existing = list[existingIdx]
+            existing.addresses = HubAddresses.merge(existing: existing.addresses, items: newer.addresses, first: false)
+            list[existingIdx] = existing
+            if case .found(let newTok) = tokens.readResult(serverId: newer.id), !newTok.isEmpty {
+                _ = tokens.save(newTok, serverId: existing.id)
+            }
+            tokens.clear(serverId: newer.id)
+            list.removeAll { $0.id == newer.id }
+            saveServersLocked(list)
+            kv.set(existing.id, forKey: Self.keyActiveId)
+            return existing.id
+        }
+    }
+
     private func migrateTokenVerifiedLocked(serverId: String, legacyToken: String?) -> Bool {
         guard let legacyToken else { return true }
         switch tokens.readResult(serverId: serverId) {
@@ -386,25 +486,72 @@ enum ServerStore {
 
     static func migrateIfNeeded() { engine.migrateIfNeeded() }
     static var activeServerId: String? { engine.activeServerId }
+    static var migratingServerId: String? { engine.migratingServerId }
+    /// Keeps a key only for a server that's still saved.
+    @discardableResult
+    static func saveToken(_ token: String, serverId: String) -> Bool { engine.saveToken(token, serverId: serverId) }
+    @discardableResult
+    static func mergeDuplicateByCA(serverId: String, fingerprint: String) -> String {
+        engine.mergeDuplicateByCA(serverId: serverId, fingerprint: fingerprint)
+    }
     static func activeServer() -> ServerRecord? { engine.activeServer() }
+    static func server(id: String) -> ServerRecord? { engine.server(id: id) }
     static func servers() -> [ServerRecord] { engine.servers() }
     @discardableResult
     static func beginNewServer(origin: String, alt: [String] = []) -> ServerRecord {
         engine.beginNewServer(origin: origin, alt: alt)
     }
+    @discardableResult
+    static func switchServer(id: String) -> ServerRecord? { engine.switchServer(id: id) }
+    @discardableResult
+    static func renameServer(id: String, name: String) -> ServerRecord? { engine.renameServer(id: id, name: name) }
+    static func removeServer(id: String) { engine.removeServer(id: id) }
     static func removeActiveServer() {
         guard let id = engine.activeServerId else { return }
         engine.removeServer(id: id)
     }
+    static func displayName(for server: ServerRecord?) -> String {
+        guard let server else { return "SpoolBook Hub" }
+        let trimmed = server.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.isEmpty { return trimmed }
+        if let first = server.addresses.first { return ConnectionModel.displayAddress(first) }
+        return "SpoolBook Hub"
+    }
     static func activePinnedCA() -> String? { engine.activeServer()?.pinnedCA }
     static func pinActiveIfAbsent(_ fingerprint: String) -> Bool { engine.pinIfAbsent(fingerprint) }
+    static func pinServerIfAbsent(id: String, fingerprint: String) -> Bool {
+        var ok = false
+        engine.updateServer(id: id) { rec in
+            if let pin = rec.pinnedCA {
+                ok = (pin.lowercased() == fingerprint.lowercased())
+                return rec
+            }
+            ok = true
+            var r = rec
+            r.pinnedCA = fingerprint
+            return r
+        }
+        return ok
+    }
     static func setActivePinnedCA(_ fingerprint: String?) {
         engine.updateActive { var r = $0; r.pinnedCA = fingerprint; return r }
+    }
+    static func setPinnedCA(serverId: String, fingerprint: String?) {
+        engine.updateServer(id: serverId) { var r = $0; r.pinnedCA = fingerprint; return r }
     }
     static func setActiveNameIfBlank(_ name: String?) {
         let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !trimmed.isEmpty else { return }
         engine.updateActive {
+            var r = $0
+            if r.name.isEmpty { r.name = trimmed }
+            return r
+        }
+    }
+    static func setNameIfBlank(serverId: String, name: String?) {
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else { return }
+        engine.updateServer(id: serverId) {
             var r = $0
             if r.name.isEmpty { r.name = trimmed }
             return r
@@ -451,15 +598,16 @@ enum HubAddresses {
 
     /// Appends addresses learned from `/api/hub` to the end without changing the user's
     /// manual order, and never re-adds addresses the user explicitly removed.
-    static func addLearned(_ items: [String]) {
-        guard let current = ServerStore.activeServer() else { return }
+    static func addLearned(_ items: [String], serverId: String? = nil) {
+        let targetId = serverId ?? ServerStore.activeServerId
+        guard let targetId, let current = ServerStore.server(id: targetId) else { return }
         let merged = mergeLearned(
             existing: current.addresses,
             removed: Set(current.removedAddresses),
             learned: items
         )
         guard merged != current.addresses else { return }
-        ServerStore.engine.updateActive { var r = $0; r.addresses = merged; return r }
+        ServerStore.engine.updateServer(id: targetId) { var r = $0; r.addresses = merged; return r }
     }
 
     /// Adds a user-entered address (after strict validation) to the active server and
@@ -709,6 +857,8 @@ enum HubProbe {
     static func probeAll(
         _ bases: [String],
         token: String? = nil,
+        serverId: String? = nil,
+        pinnedOverride: String? = nil,
         isPairing: Bool = false,
         isOffline: Bool = false,
         localNetworkDenied: Bool = false,
@@ -727,7 +877,9 @@ enum HubProbe {
             return ProbeSummary(winner: nil, winnerInfo: nil, results: offlineResults)
         }
 
-        let hasPin = HubTrust.hasPinnedCA()
+        let targetId = serverId ?? ServerStore.activeServerId
+        let pinned = pinnedOverride ?? targetId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
+        let hasPin = (pinned?.isEmpty == false)
         let requirePin = !isPairing && hasPin
         let sendToken = requirePin && !(token ?? "").isEmpty
 
@@ -739,6 +891,8 @@ enum HubProbe {
             await probeOne(
                 base,
                 token: sendToken ? token : nil,
+                serverId: targetId,
+                pinnedOverride: pinned,
                 isPairing: isPairing,
                 requirePinnedCA: requirePin,
                 localNetworkDenied: localNetworkDenied,
@@ -836,6 +990,8 @@ enum HubProbe {
     static func probeStatuses(
         _ bases: [String],
         token: String? = nil,
+        serverId: String? = nil,
+        pinnedOverride: String? = nil,
         isOffline: Bool = false,
         localNetworkDenied: Bool = false,
         timeout: TimeInterval = 4,
@@ -848,7 +1004,9 @@ enum HubProbe {
             }
             return
         }
-        let hasPin = HubTrust.hasPinnedCA()
+        let targetId = serverId ?? ServerStore.activeServerId
+        let pinned = pinnedOverride ?? targetId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
+        let hasPin = (pinned?.isEmpty == false)
         let sendToken = hasPin && !(token ?? "").isEmpty
         await withTaskGroup(of: AddressProbeResult.self) { group in
             for base in bases {
@@ -856,6 +1014,8 @@ enum HubProbe {
                     await probeOne(
                         base,
                         token: sendToken ? token : nil,
+                        serverId: targetId,
+                        pinnedOverride: pinned,
                         isPairing: false,
                         requirePinnedCA: hasPin,
                         localNetworkDenied: localNetworkDenied,
@@ -874,12 +1034,18 @@ enum HubProbe {
     static func probeSingle(
         _ base: String,
         token: String? = nil,
+        serverId: String? = nil,
+        pinnedOverride: String? = nil,
         timeout: TimeInterval = 5
     ) async -> AddressProbeResult {
-        let hasPin = HubTrust.hasPinnedCA()
+        let targetId = serverId ?? ServerStore.activeServerId
+        let pinned = pinnedOverride ?? targetId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
+        let hasPin = (pinned?.isEmpty == false)
         return await probeOne(
             base,
             token: hasPin ? token : nil,
+            serverId: targetId,
+            pinnedOverride: pinned,
             isPairing: false,
             requirePinnedCA: true,
             localNetworkDenied: false,
@@ -888,12 +1054,21 @@ enum HubProbe {
     }
 
     /// Quiet single-address check used while a page is open in the foreground.
-    static func ping(_ base: String, timeout: TimeInterval = 4) async -> Bool {
+    static func ping(
+        _ base: String,
+        serverId: String? = nil,
+        pinnedOverride: String? = nil,
+        timeout: TimeInterval = 4
+    ) async -> Bool {
+        let targetId = serverId ?? ServerStore.activeServerId
+        let pinned = pinnedOverride ?? targetId.flatMap { ServerStore.server(id: $0)?.pinnedCA }
         let res = await probeOne(
             base,
             token: nil,
+            serverId: targetId,
+            pinnedOverride: pinned,
             isPairing: false,
-            requirePinnedCA: HubTrust.hasPinnedCA(),
+            requirePinnedCA: (pinned?.isEmpty == false),
             localNetworkDenied: false,
             timeout: timeout
         )
@@ -908,6 +1083,8 @@ enum HubProbe {
     private static func probeOne(
         _ base: String,
         token: String?,
+        serverId: String?,
+        pinnedOverride: String?,
         isPairing: Bool,
         requirePinnedCA: Bool,
         localNetworkDenied: Bool,
@@ -920,7 +1097,11 @@ enum HubProbe {
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = timeout
         config.waitsForConnectivity = false
-        let delegate = TrustDelegate(requirePinnedCA: requirePinnedCA)
+        let delegate = TrustDelegate(
+            requirePinnedCA: requirePinnedCA,
+            serverId: serverId,
+            pinnedOverride: pinnedOverride
+        )
         let session = URLSession(configuration: config, delegate: delegate, delegateQueue: nil)
         defer { session.invalidateAndCancel() }
 
@@ -987,13 +1168,17 @@ enum HubProbe {
     /// Per-request TLS delegate so certificate verdicts never bleed across parallel probes.
     private final class TrustDelegate: NSObject, URLSessionDelegate, @unchecked Sendable {
         private let requirePinnedCA: Bool
+        private let serverId: String?
+        private let pinnedOverride: String?
         private let lock = NSLock()
         private var refused = false
         private var detail: String?
         private var matchedPinnedCA = false
 
-        init(requirePinnedCA: Bool) {
+        init(requirePinnedCA: Bool, serverId: String?, pinnedOverride: String?) {
             self.requirePinnedCA = requirePinnedCA
+            self.serverId = serverId
+            self.pinnedOverride = pinnedOverride
         }
 
         func snapshot() -> (refused: Bool, detail: String?, matchedPinnedCA: Bool) {
@@ -1013,7 +1198,13 @@ enum HubProbe {
         func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
             guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
                   let trust = challenge.protectionSpace.serverTrust else { return (.performDefaultHandling, nil) }
-            let result = HubTrust.check(trust, host: challenge.protectionSpace.host, requirePinnedCA: requirePinnedCA)
+            let result = HubTrust.check(
+                trust,
+                host: challenge.protectionSpace.host,
+                requirePinnedCA: requirePinnedCA,
+                serverId: serverId,
+                pinnedOverride: pinnedOverride
+            )
             record(result)
             switch result.verdict {
             case .trusted: return (.useCredential, URLCredential(trust: trust))

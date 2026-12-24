@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { hubLink, inHub, onHubLink, pingHub, reconnectHub, refreshHub, type HubLinkState } from "../api";
+import { native } from "../native";
 import { useWorkshop } from "../workshop";
 
 /** How long ago, in words: "just now", "2 min ago". */
@@ -15,11 +16,15 @@ const ago = (t?: number) => {
  * checks every 20 seconds while the app is open, and reloads when the Hub
  * comes back.
  */
-export default function HubLink(props: { compact?: boolean }) {
+export default function HubLink(props: { compact?: boolean; inSidebar?: boolean }) {
   const ws = useWorkshop();
   const [l, setL] = useState<HubLinkState>(hubLink);
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
+  const spacerRef = useRef<HTMLSpanElement | null>(null);
+  const hiddenByNative = !!native()?.connectionButton;
+
+  // Keep polling and reloading even when the native app draws the button.
   useEffect(() => {
     if (!inHub) return;
     let was = hubLink().state;
@@ -42,6 +47,41 @@ export default function HubLink(props: { compact?: boolean }) {
       window.removeEventListener("online", fresh);
     };
   }, [ws]);
+
+  // Tell the native app where the phone-bar spacer is so it never covers page buttons.
+  useEffect(() => {
+    if (!hiddenByNative || props.inSidebar) return;
+    const report = native()?.connectionButtonRoom;
+    if (!report) return;
+    const el = spacerRef.current;
+    if (!el) return;
+    let last = "null";
+    const send = () => {
+      const r = el.getBoundingClientRect();
+      // Nothing to show while the bar is hidden, or while a dialog, the menu or a full-screen
+      // camera lies over it: the app's button would float on top of that.
+      const free = r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+      const room = free ? { right: Math.max(0, window.innerWidth - r.right), top: Math.max(0, r.top), height: r.height } : null;
+      const now = JSON.stringify(room);
+      if (now === last) return;
+      last = now;
+      report(room);
+    };
+    const look = setInterval(send, 300);
+    send();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(send) : null;
+    ro?.observe(el);
+    if (el.parentElement) ro?.observe(el.parentElement);
+    window.addEventListener("resize", send);
+    return () => {
+      clearInterval(look);
+      ro?.disconnect();
+      window.removeEventListener("resize", send);
+      report(null);
+    };
+  }, [hiddenByNative, props.inSidebar]);
+
+  if (hiddenByNative) return props.inSidebar ? null : <span className="hub-link-spacer" ref={spacerRef} aria-hidden="true" />;
   if (!inHub) return null;
   const name = ws.status?.library?.name ?? "the Hub";
   const label = l.state === "online" ? "Connected" : l.state === "offline" ? "Offline" : "Checking…";

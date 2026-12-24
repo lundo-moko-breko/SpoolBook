@@ -1,32 +1,134 @@
+import CryptoKit
 import OSLog
 import SwiftUI
 import WebKit
 
 let netLog = Logger(subsystem: "app.spoolbook.phone", category: "net")
 
+/// Per-server WKWebsiteDataStore isolation (iOS 17+).
+enum HubWebStorage {
+    private static let pendingRemovalsKey = "pendingWebStoreRemovals_v1"
+
+    static func identifier(for serverId: String) -> UUID {
+        if let uuid = UUID(uuidString: serverId) { return uuid }
+        let hash = Array(SHA256.hash(data: Data("spoolbook.server.\(serverId)".utf8)))
+        var bytes = Array(hash.prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x40
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        return UUID(uuid: (
+            bytes[0], bytes[1], bytes[2], bytes[3],
+            bytes[4], bytes[5], bytes[6], bytes[7],
+            bytes[8], bytes[9], bytes[10], bytes[11],
+            bytes[12], bytes[13], bytes[14], bytes[15]
+        ))
+    }
+
+    static func store(for serverId: String) -> WKWebsiteDataStore {
+        if #available(iOS 17.0, *) {
+            return WKWebsiteDataStore(forIdentifier: identifier(for: serverId))
+        }
+        return .default()
+    }
+
+    /// Retries removing any website data stores whose deletion failed while a WebView was open.
+    /// Call early at app start before any WebView is created.
+    static func drainPendingRemovals() {
+        guard #available(iOS 17.0, *) else { return }
+        let defaults = UserDefaults.standard
+        let pending = defaults.stringArray(forKey: pendingRemovalsKey) ?? []
+        guard !pending.isEmpty else { return }
+        for raw in pending {
+            guard let uuid = UUID(uuidString: raw) else {
+                removePending(raw)
+                continue
+            }
+            WKWebsiteDataStore.remove(forIdentifier: uuid) { error in
+                if error == nil {
+                    removePending(raw)
+                }
+            }
+        }
+    }
+
+    private static func addPending(_ uuidString: String) {
+        let defaults = UserDefaults.standard
+        var list = defaults.stringArray(forKey: pendingRemovalsKey) ?? []
+        if !list.contains(uuidString) {
+            list.append(uuidString)
+            defaults.set(list, forKey: pendingRemovalsKey)
+        }
+    }
+
+    private static func removePending(_ uuidString: String) {
+        let defaults = UserDefaults.standard
+        let list = (defaults.stringArray(forKey: pendingRemovalsKey) ?? []).filter { $0 != uuidString }
+        if list.isEmpty {
+            defaults.removeObject(forKey: pendingRemovalsKey)
+        } else {
+            defaults.set(list, forKey: pendingRemovalsKey)
+        }
+    }
+
+    static func clear(serverId: String) {
+        if #available(iOS 17.0, *) {
+            let uuid = identifier(for: serverId)
+            // Noted first, so it's still removed at the next start if the app is closed right now.
+            addPending(uuid.uuidString)
+            let targetStore = WKWebsiteDataStore(forIdentifier: uuid)
+            let finishRemove = {
+                WKWebsiteDataStore.remove(forIdentifier: uuid) { error in
+                    if error == nil { removePending(uuid.uuidString) }
+                }
+            }
+            // Empty cookies and web storage first, then attempt to delete the store itself.
+            targetStore.removeData(
+                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+                modifiedSince: .distantPast
+            ) {
+                finishRemove()
+            }
+        } else {
+            WKWebsiteDataStore.default().removeData(
+                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+                modifiedSince: .distantPast
+            ) {}
+        }
+    }
+}
+
 /// The Hub's web app, with `window.spoolbookNative` added.
-/// When the main page fails to load (or TLS refuses a mismatched CA), delegates
-/// back to the native `ConnectionView` via `onLoadFailed` instead of rendering
-/// an HTML error page. Certificate refusal details are tracked per host on this
-/// coordinator — never via shared static state.
+/// Bound strictly to one `serverId`, its isolated `WKWebsiteDataStore`, its pinned CA,
+/// and its pairing token captured at creation so switching servers discards this WebView
+/// completely and never leaks credentials across servers.
 struct HubWebView: UIViewRepresentable {
     @EnvironmentObject var bridge: Bridge
+    let serverId: String
+    let pinnedCA: String?
+    let token: String?
+    let allowedAddresses: [String]
     let start: URL
     let onPageFinished: () -> Void
     let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(bridge: bridge, onPageFinished: onPageFinished, onLoadFailed: onLoadFailed)
+        Coordinator(
+            bridge: bridge,
+            serverId: serverId,
+            pinnedCA: pinnedCA,
+            allowedAddresses: allowedAddresses,
+            onPageFinished: onPageFinished,
+            onLoadFailed: onLoadFailed
+        )
     }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.websiteDataStore = .default()
+        config.websiteDataStore = HubWebStorage.store(for: serverId)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         let ucc = config.userContentController
         ucc.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "spoolbook")
-        ucc.addUserScript(WKUserScript(source: Bridge.script(token: TokenStore.read()), injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ucc.addUserScript(WKUserScript(source: Bridge.script(token: token), injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
@@ -44,6 +146,9 @@ struct HubWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let bridge: Bridge
+        let serverId: String
+        let pinnedCA: String?
+        let allowedAddresses: [String]
         let onPageFinished: () -> Void
         let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
         /// Addresses tried for the current load, so falling back never loops.
@@ -54,10 +159,16 @@ struct HubWebView: UIViewRepresentable {
 
         init(
             bridge: Bridge,
+            serverId: String,
+            pinnedCA: String?,
+            allowedAddresses: [String],
             onPageFinished: @escaping () -> Void,
             onLoadFailed: @escaping (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
         ) {
             self.bridge = bridge
+            self.serverId = serverId
+            self.pinnedCA = pinnedCA
+            self.allowedAddresses = allowedAddresses
             self.onPageFinished = onPageFinished
             self.onLoadFailed = onLoadFailed
         }
@@ -87,7 +198,9 @@ struct HubWebView: UIViewRepresentable {
             clearRefusals()
             let origin = HubAddresses.origin(of: url)
             MainActor.assumeIsolated {
+                guard ServerStore.activeServerId == serverId else { return }
                 bridge.origin = origin
+                bridge.lastHeardAt = Date()
                 bridge.flushPendingGo()
                 onPageFinished()
             }
@@ -99,7 +212,7 @@ struct HubWebView: UIViewRepresentable {
         func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
             let body = message.body as? [String: Any] ?? [:]
             MainActor.assumeIsolated {
-                bridge.handle(body, reply: replyHandler)
+                bridge.handle(body, serverId: serverId, reply: replyHandler)
             }
         }
 
@@ -110,8 +223,14 @@ struct HubWebView: UIViewRepresentable {
                 return completionHandler(.performDefaultHandling, nil)
             }
             let host = challenge.protectionSpace.host
-            let hasPin = HubTrust.hasPinnedCA()
-            let result = HubTrust.check(trust, host: host, requirePinnedCA: hasPin)
+            let hasPin = (pinnedCA?.isEmpty == false)
+            let result = HubTrust.check(
+                trust,
+                host: host,
+                requirePinnedCA: hasPin,
+                serverId: serverId,
+                pinnedOverride: pinnedCA
+            )
             netLog.notice("TLS \(host, privacy: .public):\(challenge.protectionSpace.port) -> \(String(describing: result.verdict), privacy: .public) (\(result.detail, privacy: .public))")
             switch result.verdict {
             case .trusted:
@@ -174,11 +293,16 @@ struct HubWebView: UIViewRepresentable {
                 return
             }
 
-            // The name didn't resolve or the address didn't answer: try the Hub's next address.
+            // The name didn't resolve or the address didn't answer: try this server's next address.
             let unreachable = [NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorDNSLookupFailed]
             if certDetail == nil, e.domain == NSURLErrorDomain, unreachable.contains(e.code), let failing = failingURLObj {
                 tried.insert(HubAddresses.origin(of: failing))
-                if let next = HubAddresses.next(after: failing, tried: tried) {
+                let nextBase = allowedAddresses.first { base in
+                    guard let b = URL(string: base), let host = b.host else { return false }
+                    return !tried.contains(base) && (host != failing.host || b.port != failing.port)
+                }
+                if let nextBase, let b = URL(string: nextBase) {
+                    let next = HubAddresses.rebase(failing, onto: b)
                     netLog.notice("\(failing.host ?? "", privacy: .public) unreachable (\(e.code)); trying \(next.host ?? "", privacy: .public)")
                     webView.load(URLRequest(url: next))
                     return

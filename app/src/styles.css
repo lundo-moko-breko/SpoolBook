@@ -1033,6 +1033,7 @@ label.flow-row input { width: 22px; height: 22px; accent-color: var(--accent); f
 
 /* ---- the phone's link to the Hub ---- */
 .hub-link-wrap { position: relative; margin-left: auto; }
+.hub-link-spacer { flex: 0 0 44px; width: 44px; height: 44px; margin-left: auto; }
 .sidebar-foot .hub-link-wrap { margin-left: 0; }
 .hub-link { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .sidebar-foot .hub-link { border: 0; padding: 0 4px 0 0; background: none; }

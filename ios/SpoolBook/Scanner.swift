@@ -90,6 +90,14 @@ struct ScannerPanel: View {
         ZStack(alignment: .bottom) {
             DataScannerView(mode: mode, onChange: changed, onTap: tapped)
             HStack(spacing: 10) {
+                if ServerStore.servers().count >= 2 {
+                    Text(ServerStore.displayName(for: ServerStore.activeServer()))
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
                 if let last {
                     Text(last).font(.footnote.monospaced()).lineLimit(1).padding(.horizontal, 10).padding(.vertical, 6)
                         .background(.ultraThinMaterial, in: Capsule())
@@ -162,6 +170,15 @@ struct OneShotScanner: View {
             }
             HStack {
                 Button("Cancel") { finish(nil) }.buttonStyle(.bordered).tint(.white)
+                Spacer()
+                if request.mode == .label, ServerStore.servers().count >= 2 {
+                    Text(ServerStore.displayName(for: ServerStore.activeServer()))
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
                 Spacer()
                 if request.mode == .label {
                     Button("Use what's in view") { finish(Scanner.reading(items)) }.buttonStyle(.borderedProminent)
