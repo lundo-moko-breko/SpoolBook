@@ -225,7 +225,7 @@ struct ContentView: View {
                 store: bridge.shoppingOfflineStore,
                 hubBack: hubBackNow,
                 onScanOnce: { done in
-                    bridge.scanOnce(.codes) { reading in
+                    bridge.scanOnce(.label) { reading in
                         if let reading,
                            let data = try? JSONSerialization.data(withJSONObject: reading.json),
                            let str = String(data: data, encoding: .utf8) {
@@ -350,7 +350,7 @@ struct ContentView: View {
                 },
                 onRemoveOfflineData: {
                     if !activeServerId.isEmpty {
-                        bridge.shoppingOfflineStore.removeServer(serverId: activeServerId)
+                        bridge.shoppingOfflineStore.removeData(serverId: activeServerId)
                         offlineMetaTick += 1
                     }
                 },

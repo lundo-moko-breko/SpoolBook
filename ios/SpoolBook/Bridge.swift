@@ -217,7 +217,7 @@ final class Bridge: ObservableObject {
     /// A call from the page; the reply resolves its promise.
     /// `serverId` is bound to the WebView that sent the message so a late call
     /// after switching servers never mutates the newly active server.
-    func handle(_ body: [String: Any], serverId: String? = nil, sourceOrigin: String? = nil, isMainFrame: Bool = true, reply: @escaping (Any?, String?) -> Void) {
+    func handle(_ body: [String: Any], serverId: String? = nil, sourceOrigin: String? = nil, isMainFrame: Bool = false, reply: @escaping (Any?, String?) -> Void) {
         let cmd = body["cmd"] as? String ?? ""
         let targetServerId = serverId ?? ServerStore.activeServerId
         switch cmd {
@@ -312,14 +312,22 @@ final class Bridge: ObservableObject {
             }
             reply(ok, nil)
         case "shoppingOfflineReadQueue":
-            if let targetServerId, isMainFrame {
+            let expectedRead = origin ?? targetServerId.flatMap { ServerStore.server(id: $0)?.addresses.first } ?? ""
+            if let targetServerId, isMainFrame,
+               let normExpected = ShoppingOfflineStore.normalizeOrigin(expectedRead),
+               let normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin),
+               normExpected == normActual {
                 reply(shoppingOfflineStore.readQueue(serverId: targetServerId), nil)
             } else {
                 reply("[]", nil)
             }
         case "shoppingOfflineConfirmEntry":
+            let expectedConfirm = origin ?? targetServerId.flatMap { ServerStore.server(id: $0)?.addresses.first } ?? ""
             let entryId = body["entryId"] as? String ?? ""
-            if let targetServerId, isMainFrame, !entryId.isEmpty {
+            if let targetServerId, isMainFrame, !entryId.isEmpty,
+               let normExpected = ShoppingOfflineStore.normalizeOrigin(expectedConfirm),
+               let normActual = ShoppingOfflineStore.normalizeOrigin(sourceOrigin),
+               normExpected == normActual {
                 reply(shoppingOfflineStore.confirmEntry(serverId: targetServerId, entryId: entryId), nil)
             } else {
                 reply(false, nil)

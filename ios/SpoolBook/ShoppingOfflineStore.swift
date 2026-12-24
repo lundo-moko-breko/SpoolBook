@@ -7,6 +7,23 @@ struct ShoppingOfflineMeta: Equatable {
     let savedAt: String?
     let pendingCount: Int
     let enabled: Bool
+    let queueError: Bool
+
+    init(
+        hasCopy: Bool,
+        sizeBytes: Int64,
+        savedAt: String?,
+        pendingCount: Int,
+        enabled: Bool,
+        queueError: Bool = false
+    ) {
+        self.hasCopy = hasCopy
+        self.sizeBytes = sizeBytes
+        self.savedAt = savedAt
+        self.pendingCount = pendingCount
+        self.enabled = enabled
+        self.queueError = queueError
+    }
 }
 
 /// Per-server storage for the allow-listed offline Shopping copy and pending delta queue.
@@ -15,11 +32,13 @@ struct ShoppingOfflineMeta: Equatable {
 /// - Accepts writes ONLY from the active paired Hub origin on the main frame.
 /// - Enforces a strict 2 MiB size limit.
 /// - On/off switch defaults to ON; turning OFF deletes the copy immediately.
+/// - Unreadable queue files fail closed (never treated as empty) so edits are not overwritten.
 final class ShoppingOfflineStore {
     static let maxCopyBytes = 2 * 1024 * 1024 // 2 MiB
     static let shared = ShoppingOfflineStore()
 
     let baseDir: URL
+    private let lock = NSLock()
 
     init(baseDir: URL? = nil) {
         if let baseDir {
@@ -92,7 +111,7 @@ final class ShoppingOfflineStore {
         serverDir(serverId).appendingPathComponent("prefs.json")
     }
 
-    func isEnabled(serverId: String) -> Bool {
+    private func isEnabledUnlocked(serverId: String) -> Bool {
         let url = prefsFile(serverId)
         guard let data = try? Data(contentsOf: url),
               let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
@@ -102,7 +121,17 @@ final class ShoppingOfflineStore {
         return enabled
     }
 
+    func isEnabled(serverId: String) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return isEnabledUnlocked(serverId: serverId)
+    }
+
     func setEnabled(serverId: String, enabled: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        setEnabledUnlocked(serverId: serverId, enabled: enabled)
+    }
+
+    private func setEnabledUnlocked(serverId: String, enabled: Bool) {
         let dir = serverDir(serverId)
         Self.ensureProtectedDir(dir)
         let data = try? JSONSerialization.data(withJSONObject: ["enabled": enabled])
@@ -123,7 +152,8 @@ final class ShoppingOfflineStore {
         isMainFrame: Bool,
         json: String
     ) -> Bool {
-        guard isEnabled(serverId), isMainFrame else { return false }
+        lock.lock(); defer { lock.unlock() }
+        guard isEnabledUnlocked(serverId: serverId), isMainFrame else { return false }
         guard let expected = Self.normalizeOrigin(expectedOrigin),
               let actual = Self.normalizeOrigin(sourceOrigin),
               expected == actual else {
@@ -141,31 +171,56 @@ final class ShoppingOfflineStore {
         }
     }
 
-    func readCopy(serverId: String) -> String? {
-        guard isEnabled(serverId) else { return nil }
+    private func readCopyUnlocked(serverId: String) -> String? {
+        guard isEnabledUnlocked(serverId: serverId) else { return nil }
         guard let data = try? Data(contentsOf: copyFile(serverId)) else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
-    func readQueue(serverId: String) -> String {
-        guard let data = try? Data(contentsOf: queueFile(serverId)),
-              let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]],
+    func readCopy(serverId: String) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        return readCopyUnlocked(serverId: serverId)
+    }
+
+    /// Returns `[]` only when the file does not exist yet. Returns `nil` when it exists but is unreadable.
+    private func readQueueArrayStrictUnlocked(serverId: String) -> [[String: Any]]? {
+        let url = queueFile(serverId)
+        if !FileManager.default.fileExists(atPath: url.path) {
+            return []
+        }
+        guard let data = try? Data(contentsOf: url),
+              let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
+            return nil
+        }
+        return arr
+    }
+
+    func readQueueStrict(serverId: String) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        guard let arr = readQueueArrayStrictUnlocked(serverId: serverId),
               let out = try? JSONSerialization.data(withJSONObject: arr),
               let str = String(data: out, encoding: .utf8) else {
-            return "[]"
+            return nil
         }
         return str
     }
 
+    func readQueue(serverId: String) -> String {
+        readQueueStrict(serverId: serverId) ?? "null"
+    }
+
     @discardableResult
     func enqueueEntry(serverId: String, entryJson: String) -> Bool {
+        lock.lock(); defer { lock.unlock() }
         guard let entryData = entryJson.data(using: .utf8),
               let entry = (try? JSONSerialization.jsonObject(with: entryData)) as? [String: Any],
               let entryId = (entry["entry_id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !entryId.isEmpty else {
             return false
         }
-        var items = readQueueArray(serverId: serverId)
+        guard var items = readQueueArrayStrictUnlocked(serverId: serverId) else {
+            return false
+        }
         if items.contains(where: { ($0["entry_id"] as? String) == entryId }) {
             return true // Idempotent
         }
@@ -186,7 +241,11 @@ final class ShoppingOfflineStore {
 
     @discardableResult
     func confirmEntry(serverId: String, entryId: String) -> Bool {
-        let next = readQueueArray(serverId: serverId).filter { ($0["entry_id"] as? String) != entryId }
+        lock.lock(); defer { lock.unlock() }
+        guard let items = readQueueArrayStrictUnlocked(serverId: serverId) else {
+            return false
+        }
+        let next = items.filter { ($0["entry_id"] as? String) != entryId }
         guard let raw = try? JSONSerialization.data(withJSONObject: next) else { return false }
         let dir = serverDir(serverId)
         Self.ensureProtectedDir(dir)
@@ -199,40 +258,44 @@ final class ShoppingOfflineStore {
     }
 
     func meta(serverId: String) -> ShoppingOfflineMeta {
-        let enabled = isEnabled(serverId)
+        lock.lock(); defer { lock.unlock() }
+        let enabled = isEnabledUnlocked(serverId: serverId)
         let cf = copyFile(serverId)
         let attrs = try? FileManager.default.attributesOfItem(atPath: cf.path)
         let hasCopy = enabled && attrs != nil
         let sizeBytes = hasCopy ? ((attrs?[.size] as? NSNumber)?.int64Value ?? 0) : 0
         var savedAt: String? = nil
-        if hasCopy, let text = readCopy(serverId), let data = text.data(using: .utf8),
+        if hasCopy, let text = readCopyUnlocked(serverId: serverId), let data = text.data(using: .utf8),
            let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
            let raw = obj["savedAt"] as? String, !raw.isEmpty {
             savedAt = raw
         }
-        let pendingCount = readQueueArray(serverId: serverId).count
+        let queueArr = readQueueArrayStrictUnlocked(serverId: serverId)
         return ShoppingOfflineMeta(
             hasCopy: hasCopy,
             sizeBytes: sizeBytes,
             savedAt: savedAt,
-            pendingCount: pendingCount,
-            enabled: enabled
+            pendingCount: queueArr?.count ?? 0,
+            enabled: enabled,
+            queueError: queueArr == nil
         )
     }
 
+    /// Deletes the copy and queue for `serverId` and turns the switch OFF so it stays off.
+    func removeData(serverId: String) {
+        lock.lock(); defer { lock.unlock() }
+        try? FileManager.default.removeItem(at: copyFile(serverId))
+        try? FileManager.default.removeItem(at: queueFile(serverId))
+        setEnabledUnlocked(serverId: serverId, enabled: false)
+    }
+
     func removeServer(serverId: String) {
+        lock.lock(); defer { lock.unlock() }
         try? FileManager.default.removeItem(at: serverDir(serverId))
     }
 
     func resetAll() {
+        lock.lock(); defer { lock.unlock() }
         try? FileManager.default.removeItem(at: baseDir)
-    }
-
-    private func readQueueArray(serverId: String) -> [[String: Any]] {
-        guard let data = try? Data(contentsOf: queueFile(serverId)),
-              let arr = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
-            return []
-        }
-        return arr
     }
 }

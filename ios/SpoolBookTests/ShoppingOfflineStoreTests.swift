@@ -103,4 +103,53 @@ final class ShoppingOfflineStoreTests: XCTestCase {
         store.resetAll()
         XCTAssertFalse(store.meta(serverId: "server-b").hasCopy)
     }
+
+    func testRemoveDataDeletesCopyAndQueueAndTurnsSwitchOff() {
+        _ = store.saveCopy(
+            serverId: "server-a",
+            expectedOrigin: "https://a.local:8443",
+            sourceOrigin: "https://a.local:8443",
+            isMainFrame: true,
+            json: "{\"version\":1,\"savedAt\":\"2026-12-24T12:00:00Z\"}"
+        )
+        XCTAssertTrue(store.enqueueEntry(serverId: "server-a", entryJson: "{\"entry_id\":\"e1\",\"kind\":\"tick\"}"))
+
+        store.removeData(serverId: "server-a")
+        XCTAssertFalse(store.isEnabled(serverId: "server-a"))
+        XCTAssertNil(store.readCopy(serverId: "server-a"))
+        XCTAssertEqual(store.meta(serverId: "server-a").pendingCount, 0)
+        XCTAssertFalse(store.meta(serverId: "server-a").queueError)
+        XCTAssertFalse(store.saveCopy(
+            serverId: "server-a",
+            expectedOrigin: "https://a.local:8443",
+            sourceOrigin: "https://a.local:8443",
+            isMainFrame: true,
+            json: "{\"version\":1}"
+        ))
+    }
+
+    func testUnreadableQueueFailsClosedAndRefusesOverwrite() throws {
+        XCTAssertTrue(store.enqueueEntry(serverId: "server-a", entryJson: "{\"entry_id\":\"e1\",\"kind\":\"tick\"}"))
+        let fm = FileManager.default
+        let enumerator = fm.enumerator(at: tmpDir, includingPropertiesForKeys: nil)
+        var queueURL: URL?
+        while let url = enumerator?.nextObject() as? URL {
+            if url.lastPathComponent == "queue.json" {
+                queueURL = url
+                break
+            }
+        }
+        let target = try XCTUnwrap(queueURL)
+        let corrupt = Data("not-json{".utf8)
+        try corrupt.write(to: target)
+
+        let meta = store.meta(serverId: "server-a")
+        XCTAssertTrue(meta.queueError)
+        XCTAssertEqual(meta.pendingCount, 0)
+        XCTAssertNil(store.readQueueStrict(serverId: "server-a"))
+        XCTAssertEqual(store.readQueue(serverId: "server-a"), "null")
+        XCTAssertFalse(store.enqueueEntry(serverId: "server-a", entryJson: "{\"entry_id\":\"e2\",\"kind\":\"tick\"}"))
+        XCTAssertFalse(store.confirmEntry(serverId: "server-a", entryId: "e1"))
+        XCTAssertEqual(try Data(contentsOf: target), corrupt)
+    }
 }

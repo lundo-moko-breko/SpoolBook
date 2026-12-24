@@ -47,7 +47,7 @@ enum ShoppingOfflineAssets {
         }
     }
 
-    /// Restricted bridge exposing ONLY: readCopy, readQueue, saveEntry, scanOnce, copyText, leave, openLiveShopping.
+    /// Restricted bridge exposing ONLY: readCopy, readQueue, saveEntry, scanOnce, copyText, leave, openLiveShopping, getHubBack.
     static let bridgeScript = """
     (function() {
       function send(cmd, payload) {
@@ -55,12 +55,13 @@ enum ShoppingOfflineAssets {
       }
       var api = Object.freeze({
         readCopy: function() { return send("readCopy", null).then(function(v) { return v || ""; }); },
-        readQueue: function() { return send("readQueue", null).then(function(v) { return v || "[]"; }); },
+        readQueue: function() { return send("readQueue", null).then(function(v) { return v == null ? "null" : v; }); },
         saveEntry: function(entryJson) { return send("saveEntry", entryJson).then(function(v) { return v === true; }); },
         scanOnce: function() { return send("scanOnce", null); },
         copyText: function(text) { return send("copyText", text).then(function(v) { return v === true; }); },
         leave: function() { send("leave", null); },
-        openLiveShopping: function() { send("openLiveShopping", null); }
+        openLiveShopping: function() { send("openLiveShopping", null); },
+        getHubBack: function() { return send("getHubBack", null).then(function(v) { return v === true; }); }
       });
       Object.defineProperty(window, "spoolbookOffline", {
         value: api,
@@ -158,9 +159,11 @@ struct ShoppingOfflineWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {
-        if hubBack && !context.coordinator.didEmitHubBack {
-            context.coordinator.didEmitHubBack = true
-            web.evaluateJavaScript("window.dispatchEvent(new Event('spoolbook-hub-back'));")
+        let changed = context.coordinator.currentHubBack != hubBack
+        context.coordinator.currentHubBack = hubBack
+        if changed {
+            let onlineJs = hubBack ? "true" : "false"
+            web.evaluateJavaScript("window.dispatchEvent(new CustomEvent('spoolbook-hub-back', { detail: { online: \(onlineJs) } }));")
         }
     }
 
@@ -170,7 +173,7 @@ struct ShoppingOfflineWebView: UIViewRepresentable {
         let onScanOnce: (@escaping (String?) -> Void) -> Void
         let onLeave: () -> Void
         let onOpenLiveShopping: () -> Void
-        var didEmitHubBack = false
+        var currentHubBack = false
 
         init(
             serverId: String,
@@ -225,6 +228,8 @@ struct ShoppingOfflineWebView: UIViewRepresentable {
             case "openLiveShopping":
                 onOpenLiveShopping()
                 replyHandler(true, nil)
+            case "getHubBack":
+                replyHandler(currentHubBack, nil)
             default:
                 replyHandler(nil, "Unknown command")
             }
