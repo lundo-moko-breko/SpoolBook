@@ -851,7 +851,8 @@ details.sticky-bar:not([open]) .sticky-title { margin-bottom: 0; }
 /* ---- phones and narrow windows: the sidebar becomes a slide-in menu ---- */
 .phone-bar { display: none; }
 .tab-bar { display: none; }
-.home-page { padding: 14px 14px 24px; max-width: 720px; }
+.home-container { container-type: inline-size; container-name: home; width: 100%; }
+.home-page { padding: 14px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left)); max-width: 720px; }
 .home-lib { font-size: 22px; font-weight: 800; }
 .home-stats { display: flex; gap: 14px; color: var(--ink-2); font-size: 14px; margin: 4px 0 14px; }
 .home-stats b { color: var(--ink); }
@@ -1704,6 +1705,44 @@ button.live-slot:disabled { cursor: default; }
   .home-tile .home-icon { height: 24px; }
   .home-tile .home-text { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .home-monitor:not(.empty) { padding: 8px; gap: 6px; }
+}
+/* Tablets & landscape phones: two columns from ~700 px content width, centered up to 1400 px.
+ * DOM order stays Monitor, Needs attention, Scan/tiles, Activity for reading & keyboard navigation. */
+@container home (min-width: 700px) {
+  .home-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas:
+      "lib lib"
+      "monitor grid"
+      "due grid"
+      "activity grid"
+      ". grid";
+    column-gap: 18px;
+    row-gap: 0;
+    align-items: start;
+  }
+  .home-lib { grid-area: lib; margin-bottom: 10px; }
+  .home-monitor { grid-area: monitor; margin-bottom: 12px; }
+  .home-due { grid-area: due; margin-bottom: 12px; }
+  .home-grid { grid-area: grid; }
+  .home-activity { grid-area: activity; margin-top: 0; }
+}
+/* Short landscape screens (phones rotated sideways): lower tiles and tighter vertical spacing. */
+@media (max-height: 500px) {
+  @container home (min-width: 700px) {
+    .home-page { padding-top: 8px; padding-bottom: 16px; column-gap: 14px; }
+    .home-lib { font-size: 18px; margin-bottom: 6px; }
+    .home-monitor { margin-bottom: 8px; }
+    .home-due { margin-bottom: 8px; }
+    .home-grid { gap: 8px; }
+    .home-tile { min-height: 0; padding: 10px 12px; gap: 2px; }
+    .home-tile.wide { min-height: 0; }
+    .home-tile .home-icon { height: 24px; }
+  }
 }
 /* Look up's next steps, right under what was found. */
 .smart-actions { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
