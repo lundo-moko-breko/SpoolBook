@@ -1,0 +1,1 @@
+spool,spools,printing,pla,petg,abs,tpu,nfc,barcode,qr,camera,timelapse,vault,stl,3mf,gcode,drybox

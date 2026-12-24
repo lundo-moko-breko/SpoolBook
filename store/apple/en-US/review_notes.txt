@@ -1,0 +1,9 @@
+SpoolBook is a local-network companion app for the free desktop SpoolBook Hub (spoolbook.net).
+
+How to test without setting up a desktop server:
+1. Open the app.
+2. On the pairing screen, tap "Try the demo".
+3. The app opens a self-contained offline demo with sample spools, a 3D model Vault, a Print log and a pretend running printer. No account, login or network server is required.
+4. Tap "Leave the demo" in the top bar to return to the pairing screen.
+
+Camera, NFC and Local Network permissions are only requested when using real-server features (scanning pairing QR codes, filament barcodes/labels, NFC spool tags, or connecting to a SpoolBook Hub on the local network). They are not required for the demo.
