@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../../api";
+import { api, inDemo } from "../../api";
 import { money } from "../../ledger";
 import {
   buildMaterialsReport,
@@ -505,7 +505,7 @@ export default function ReportsTab(props: { focus?: string }) {
                         <td className="num">{row.burnRateGPerDay > 0 ? `${row.burnRateGPerDay.toFixed(1)} g/d` : "0 g/d"}</td>
                         <td className="num">{fmtDaysLeft(row.daysLeft)}</td>
                         <td className="num">
-                          {row.storeUrl && isSafeHttpUrl(row.storeUrl) && (
+                          {!inDemo && row.storeUrl && isSafeHttpUrl(row.storeUrl) && (
                             <a
                               className="btn small-btn"
                               href={row.storeUrl}

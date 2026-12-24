@@ -46,6 +46,8 @@ export interface Native {
   connectionButtonRoom?(room: { right: number; top: number; height: number } | null): void;
   /** Newer iPhone app builds only: a model site in a slide-up sheet that sends downloads to the Vault. */
   openSite?(url: string, name?: string): Promise<boolean>;
+  /** Phone app builds: leaves the built-in offline demo and returns to the Hub/pairing screen. */
+  leaveDemo?(): Promise<boolean> | void;
 }
 export interface NativeScanEvent extends NativeReading {
   /** "code": a code came into view. "label": the user asked for everything in view. */

@@ -1651,7 +1651,7 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
               <option value={60}>Every minute</option>
             </select>
           )}
-          {!inHub && <button className="btn" onClick={() => setShare(true)} title="A link that opens this wall on a TV, a Raspberry Pi or any browser">Link for another screen</button>}
+          {!inHub && !inDemo && <button className="btn" onClick={() => setShare(true)} title="A link that opens this wall on a TV, a Raspberry Pi or any browser">Link for another screen</button>}
           <button className="btn" onClick={() => goKiosk(true)} title="Fill the screen, for a spare monitor. Esc to leave.">Full screen</button>
         </div>
       )}
@@ -1877,6 +1877,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
  * change nothing, and Settings › Devices removes it.
  */
 function WallLink(props: { hash: string; onClose: () => void }) {
+  if (inDemo) return null;
   const [name, setName] = useState("Wall screen");
   const [link, setLink] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

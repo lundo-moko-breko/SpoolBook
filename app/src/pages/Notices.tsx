@@ -8,7 +8,7 @@ import {
   saveAlertHistoryMonths,
   type AlertLogRec,
 } from "../alertlog";
-import { api } from "../api";
+import { api, inDemo } from "../api";
 import Icon from "../components/Icon";
 import { clearNotice, clearNotices, NOTICE_KINDS, openNotices, restoreNotice, sortNotices, type NoticeRec } from "../notices";
 import { isSafeHttpUrl } from "../reports.pure";
@@ -313,7 +313,7 @@ export default function NoticesPage(props: { focus?: string }) {
               {r.link.label ?? "Go there"}
             </button>
           )}
-          {r.external && !isCleared && isSafeHttpUrl(r.external.url) && (
+          {!inDemo && r.external && !isCleared && isSafeHttpUrl(r.external.url) && (
             <a className="btn" href={r.external.url} target="_blank" rel="noopener noreferrer">
               {r.external.label ?? "Reorder"}
             </a>
