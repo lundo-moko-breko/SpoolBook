@@ -6,10 +6,12 @@ import UIKit
 /// Native light/dark SwiftUI connection screen that replaces both the blind
 /// "open it anyway" fallback and the HTML error page:
 /// - Lists each address being tried with live status as results arrive.
-/// - Shows actions after 4 seconds while still finding, or immediately when not found.
+/// - Only the very first search hides actions for up to 4 seconds; during later
+///   retries the reason, message, buttons, and open details stay in place while
+///   only the address rows and a small "Trying again…" line update.
 /// - Explains the failure in one plain sentence.
 /// - Never offers "connect anyway" on certificate mismatch.
-/// - Asks for confirmation before resetting the connection.
+/// - Reset is tappable at any time once actions are shown, with confirmation.
 struct ConnectionView: View {
     let isFinding: Bool
     let showActions: Bool
@@ -32,6 +34,11 @@ struct ConnectionView: View {
         reason == .certMismatch || reason == .phoneRemoved
     }
 
+    private var otherNetworkNote: String? {
+        guard let reason else { return nil }
+        return ConnectionModel.otherNetworkCertNote(results: results, reason: reason)
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -42,11 +49,11 @@ struct ConnectionView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .padding(.top, 8)
 
-                Text(isFinding ? "Finding your SpoolBook…" : (copy?.title ?? "Can't reach your SpoolBook"))
+                Text(copy?.title ?? (isFinding ? "Finding your SpoolBook…" : "Can't reach your SpoolBook"))
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
 
-                if !isFinding, let copy {
+                if let copy {
                     Text(copy.message)
                         .font(.subheadline)
                         .foregroundStyle(reason == .certMismatch ? .red : .secondary)
@@ -54,6 +61,13 @@ struct ConnectionView: View {
                 } else if isFinding {
                     Text("Checking your saved Hub addresses…")
                         .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+
+                if let otherNetworkNote {
+                    Text(otherNetworkNote)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
@@ -71,13 +85,17 @@ struct ConnectionView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
 
-                if !isFinding, let sec = nextRetryInSeconds, sec > 0, copy?.allowAutoRetry == true {
+                if isFinding, copy != nil {
+                    Text("Trying again…")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else if !isFinding, let sec = nextRetryInSeconds, sec > 0, copy?.allowAutoRetry == true {
                     Text("Trying again automatically in \(sec)s…")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
 
-                if !isFinding || showActions {
+                if showActions || !isFinding {
                     VStack(spacing: 10) {
                         if reason == .localNetworkDenied {
                             Button {
@@ -112,7 +130,7 @@ struct ConnectionView: View {
                             .controlSize(.large)
 
                             Button(action: onRetry) {
-                                Label("Try again", systemImage: "arrow.clockwise")
+                                Label(isFinding ? "Trying…" : "Try again", systemImage: "arrow.clockwise")
                                     .frame(maxWidth: .infinity)
                             }
                             .buttonStyle(.bordered)

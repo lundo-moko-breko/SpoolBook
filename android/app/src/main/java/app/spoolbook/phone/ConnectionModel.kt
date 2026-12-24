@@ -3,8 +3,9 @@ package app.spoolbook.phone
 import java.net.URI
 
 /**
- * Pure connection-probing state, reason classification, backoff schedule, and
- * diagnostic formatting. Mirrors ios/SpoolBook/ConnectionModel.swift.
+ * Pure connection-probing state, reason classification, backoff schedule,
+ * generation-based stale-update filtering, and diagnostic formatting.
+ * Mirrors ios/SpoolBook/ConnectionModel.swift.
  */
 sealed class AddressProbeState {
     data object Trying : AddressProbeState()
@@ -63,14 +64,42 @@ data class ConnectionCopy(
     val allowAutoRetry: Boolean,
 )
 
+/**
+ * Guards live probe row updates against stale/cancelled searches overwriting a newer search.
+ */
+class ProbeUpdateGuard {
+    var activeGeneration: Int = 0
+        private set
+
+    fun beginNext(): Int {
+        activeGeneration++
+        return activeGeneration
+    }
+
+    fun cancelActive() {
+        activeGeneration++
+    }
+
+    fun shouldAccept(generation: Int, isCancelled: Boolean): Boolean =
+        !isCancelled && generation == activeGeneration
+}
+
 object ConnectionModel {
     val HELP_AWAY_FROM_HOME_URL: String = "https" + "://spoolbook.net/help/away-from-home-tailscale"
     const val ACTIONS_REVEAL_DELAY_MS = 4_000L
+    const val FOREGROUND_PING_INTERVAL_MS = 15_000L
+    const val RECONNECTING_MISS_THRESHOLD = 2
 
     private val BACKOFF_SECONDS = intArrayOf(2, 5, 15, 30)
+    private const val CERT_MISMATCH_RETRY_SECONDS = 30
 
-    /** Returns the retry wait in seconds for zero-based attempt index: 2, 5, 15, then 30. */
-    fun retryDelaySeconds(attempt: Int): Int {
+    /**
+     * Returns the retry wait in seconds for zero-based attempt index:
+     * - 2, 5, 15, then 30 for normal failures
+     * - 30 for [ConnectionReason.CERT_MISMATCH] (keeps retrying in case the phone returns to home Wi-Fi)
+     */
+    fun retryDelaySeconds(attempt: Int, reason: ConnectionReason = ConnectionReason.NO_ANSWER): Int {
+        if (reason == ConnectionReason.CERT_MISMATCH) return CERT_MISMATCH_RETRY_SECONDS
         if (attempt <= 0) return BACKOFF_SECONDS[0]
         return BACKOFF_SECONDS[minOf(attempt, BACKOFF_SECONDS.lastIndex)]
     }
@@ -84,9 +113,21 @@ object ConnectionModel {
         if (results.any { it.state is AddressProbeState.Removed }) {
             return ConnectionReason.PHONE_REMOVED
         }
-        if (results.any { it.state is AddressProbeState.CertMismatch }) {
+
+        val hasCertMismatch = results.any { it.state is AddressProbeState.CertMismatch }
+        val hasUnreachable = results.any {
+            it.state is AddressProbeState.TimedOut ||
+                it.state is AddressProbeState.Refused ||
+                it.state is AddressProbeState.DnsNotFound ||
+                it.state is AddressProbeState.Offline ||
+                it.state is AddressProbeState.LocalNetworkDenied
+        }
+        // Only show the red Reset-first cert screen when every answering address was refused
+        // and no other address timed out, was refused a connection, or wasn't found.
+        if (hasCertMismatch && !hasUnreachable) {
             return ConnectionReason.CERT_MISMATCH
         }
+
         if (isOffline || (results.isNotEmpty() && results.all { it.state is AddressProbeState.Offline })) {
             return ConnectionReason.OFFLINE
         }
@@ -102,6 +143,16 @@ object ConnectionModel {
             }
         }
         return ConnectionReason.NO_ANSWER
+    }
+
+    /**
+     * When a private IP on another network answers with a different certificate while other
+     * addresses timed out or weren't found, returns a calm explanatory note for the normal screen.
+     */
+    fun otherNetworkCertNote(results: List<AddressProbeResult>, reason: ConnectionReason): String? {
+        if (reason == ConnectionReason.CERT_MISMATCH || reason == ConnectionReason.PHONE_REMOVED) return null
+        val certAddr = results.firstOrNull { it.state is AddressProbeState.CertMismatch }?.address ?: return null
+        return "Another device answered at ${displayAddress(certAddr)}. That's normal on a different network."
     }
 
     fun copyFor(reason: ConnectionReason): ConnectionCopy = when (reason) {
@@ -133,7 +184,7 @@ object ConnectionModel {
         ConnectionReason.CERT_MISMATCH -> ConnectionCopy(
             title = "This isn't the SpoolBook you paired with",
             message = "The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address. If you know why, reset the connection and pair again with a fresh code.",
-            allowAutoRetry = false,
+            allowAutoRetry = true,
         )
         ConnectionReason.PHONE_REMOVED -> ConnectionCopy(
             title = "This phone was removed",

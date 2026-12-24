@@ -3,67 +3,137 @@ import Foundation
 import Security
 
 /// The Hub signs its HTTPS certificate with its own certificate authority (CA).
-/// The app remembers that CA the first time it connects to a Hub, right after
-/// you scan the pairing code on your own network, and from then on only trusts
-/// certificates from that same CA, at any of the Hub's addresses. Nothing is installed on the
-/// phone, and Safari's "Not Secure" warning doesn't apply in the app.
+/// The app pins that CA only once during an explicit pairing flow (`beginPairing()`),
+/// and from then on only trusts certificates from that same CA at any of the Hub's
+/// addresses. Per-request check results are returned directly (no shared `lastRefused`
+/// state), and legacy `hubCAPin` is never read or written here after migration.
 enum HubTrust {
     enum Verdict { case trusted, system, refused }
 
-    private static let legacyKey = "hubCAPin"
-    /// The host whose certificate changed, for the error screen.
-    nonisolated(unsafe) static var lastRefused: String?
-    /// Why the last check decided what it did, for the error screen and the log.
-    nonisolated(unsafe) static var lastDetail: String?
+    struct CheckResult {
+        let verdict: Verdict
+        let detail: String
+        let matchedPinnedCA: Bool
+    }
 
-    static func check(_ trust: SecTrust, host: String) -> Verdict {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var allowFirstContactPin = false
+
+    /// Armed only during an explicit pairing flow so the Hub's CA can be pinned once.
+    static func beginPairing() {
+        lock.lock()
+        allowFirstContactPin = true
+        lock.unlock()
+    }
+
+    static func hasPinnedCA() -> Bool {
+        let ca = ServerStore.activePinnedCA()
+        return ca != nil && !ca!.isEmpty
+    }
+
+    private static func consumeFirstContactPin() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        if allowFirstContactPin {
+            allowFirstContactPin = false
+            return true
+        }
+        return false
+    }
+
+    /// Evaluates `trust` for `host`, returning a per-request `CheckResult`.
+    /// When `requirePinnedCA` is true (used whenever a probe sends the Bearer token),
+    /// the chain MUST end in the stored pinned CA even if the OS system trusts the cert.
+    static func check(_ trust: SecTrust, host: String, requirePinnedCA: Bool = false) -> CheckResult {
+        let pinned = ServerStore.activePinnedCA()
+
+        if requirePinnedCA {
+            guard let pinned, !pinned.isEmpty else {
+                return CheckResult(
+                    verdict: .refused,
+                    detail: "no pinned Hub CA stored",
+                    matchedPinnedCA: false
+                )
+            }
+            return verifyAgainstHubCA(trust, host: host, expectedPin: pinned, canPin: false)
+        }
+
         // A certificate the phone already trusts (a public one, or a CA profile you installed).
         var cfError: CFError?
-        if SecTrustEvaluateWithError(trust, &cfError) { lastDetail = "trusted by the system"; return .system }
-        lastDetail = "system: \(cfError.map { CFErrorCopyDescription($0) as String } ?? "untrusted")"
-        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let root = chain.last, chain.count >= 2 else {
-            lastDetail = "the Hub didn't send its CA with its certificate"
-            lastRefused = host
-            return .refused
+        if SecTrustEvaluateWithError(trust, &cfError) {
+            return CheckResult(verdict: .system, detail: "trusted by the system", matchedPinnedCA: false)
         }
-        let fingerprint = SHA256.hash(data: SecCertificateCopyData(root) as Data).map { String(format: "%02x", $0) }.joined()
-        let pinned = ServerStore.activePinnedCA() ?? UserDefaults.standard.string(forKey: legacyKey)
-        if let pinned, pinned != fingerprint {
-            lastDetail = "CA \(fingerprint.prefix(12)) isn't the paired one (\(pinned.prefix(12)))"
-            lastRefused = host
-            return .refused
+
+        return verifyAgainstHubCA(trust, host: host, expectedPin: pinned, canPin: pinned == nil)
+    }
+
+    private static func verifyAgainstHubCA(
+        _ trust: SecTrust,
+        host: String,
+        expectedPin: String?,
+        canPin: Bool
+    ) -> CheckResult {
+        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate],
+              let root = chain.last,
+              chain.count >= 2 else {
+            return CheckResult(
+                verdict: .refused,
+                detail: "the Hub didn't send its CA with its certificate",
+                matchedPinnedCA: false
+            )
         }
+
+        let fingerprint = SHA256.hash(data: SecCertificateCopyData(root) as Data)
+            .map { String(format: "%02x", $0) }
+            .joined()
+
+        if let expectedPin, !expectedPin.isEmpty {
+            if expectedPin != fingerprint {
+                return CheckResult(
+                    verdict: .refused,
+                    detail: "CA \(fingerprint.prefix(12)) isn't the paired one (\(expectedPin.prefix(12)))",
+                    matchedPinnedCA: false
+                )
+            }
+        } else {
+            // No pin stored: refuse unless we are explicitly in a first-contact pairing flow.
+            guard canPin, consumeFirstContactPin() else {
+                return CheckResult(
+                    verdict: .refused,
+                    detail: "no paired Hub CA stored; pair again to trust a new Hub",
+                    matchedPinnedCA: false
+                )
+            }
+        }
+
         // The CA must actually sign this certificate, for this host name.
+        var cfError: CFError?
         SecTrustSetPolicies(trust, SecPolicyCreateSSL(true, host as CFString))
         SecTrustSetAnchorCertificates(trust, [root] as CFArray)
         SecTrustSetAnchorCertificatesOnly(trust, true)
         guard SecTrustEvaluateWithError(trust, &cfError) else {
-            lastDetail = "with the Hub's CA: \(cfError.map { CFErrorCopyDescription($0) as String } ?? "untrusted")"
-            lastRefused = host
-            return .refused
+            let errText = cfError.map { CFErrorCopyDescription($0) as String } ?? "untrusted"
+            return CheckResult(
+                verdict: .refused,
+                detail: "with the Hub's CA: \(errText)",
+                matchedPinnedCA: false
+            )
         }
-        if pinned == nil {
-            if ServerStore.activeServer() != nil {
-                ServerStore.setActivePinnedCA(fingerprint)
-            } else {
-                UserDefaults.standard.set(fingerprint, forKey: legacyKey)
-            }
+
+        if expectedPin == nil {
+            ServerStore.setActivePinnedCA(fingerprint)
         }
-        lastRefused = nil
-        lastDetail = "trusted with the Hub's CA \(fingerprint.prefix(12))"
-        return .trusted
+        return CheckResult(
+            verdict: .trusted,
+            detail: "trusted with the Hub's CA \(fingerprint.prefix(12))",
+            matchedPinnedCA: true
+        )
     }
 
     static func forgetAll() {
+        lock.lock()
+        allowFirstContactPin = false
+        lock.unlock()
         ServerStore.setActivePinnedCA(nil)
-        UserDefaults.standard.removeObject(forKey: legacyKey)
-        lastRefused = nil
-        lastDetail = nil
     }
-
-    static let refusedPage = """
-    <h2>This isn't the SpoolBook you paired with</h2>
-    <p>The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address.</p>
-    <p>If you know why, pair again with a fresh code from the computer.</p>
-    """
 }

@@ -44,15 +44,35 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertEqual(ConnectionModel.classify(results: r), .noAnswer)
     }
 
-    func testClassifyCertMismatchBeatsOtherErrorsAndDisablesAutoRetry() {
+    func testClassifyCertMismatchOnlyWhenNoUnreachableAddressesAndKeepsAutoRetry() {
+        let allRefused = [
+            AddressProbeResult(address: "\(https)192.168.1.42", state: .certMismatch(detail: "CA mismatch")),
+        ]
+        XCTAssertEqual(ConnectionModel.classify(results: allRefused), .certMismatch)
+        let copy = ConnectionModel.copy(for: .certMismatch)
+        XCTAssertTrue(copy.allowAutoRetry)
+        XCTAssertTrue(copy.title.contains("paired with"))
+        XCTAssertEqual(ConnectionModel.retryDelaySeconds(attempt: 0, reason: .certMismatch), 30)
+        XCTAssertEqual(ConnectionModel.retryDelaySeconds(attempt: 3, reason: .certMismatch), 30)
+    }
+
+    func testClassifyOneRefusedAndOneTimedOutUsesNormalCantReachWithOtherNetworkNote() {
         let r = [
+            AddressProbeResult(address: "\(https)hub.local", state: .timedOut),
+            AddressProbeResult(address: "\(https)192.168.1.42", state: .certMismatch(detail: "CA mismatch")),
+        ]
+        XCTAssertEqual(ConnectionModel.classify(results: r), .noAnswer)
+        let note = ConnectionModel.otherNetworkCertNote(results: r, reason: .noAnswer)
+        XCTAssertEqual(
+            note,
+            "Another device answered at 192.168.1.42. That's normal on a different network."
+        )
+
+        let dnsAndRefused = [
             AddressProbeResult(address: "\(https)hub.local", state: .dnsNotFound),
             AddressProbeResult(address: "\(https)192.168.1.42", state: .certMismatch(detail: "CA mismatch")),
         ]
-        XCTAssertEqual(ConnectionModel.classify(results: r), .certMismatch)
-        let copy = ConnectionModel.copy(for: .certMismatch)
-        XCTAssertFalse(copy.allowAutoRetry)
-        XCTAssertTrue(copy.title.contains("paired with"))
+        XCTAssertEqual(ConnectionModel.classify(results: dnsAndRefused), .dnsNotFoundWithIp)
     }
 
     func testClassifyPhoneRemovedBeatsOtherErrorsAndDisablesAutoRetry() {
@@ -72,6 +92,17 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertEqual(ConnectionModel.retryDelaySeconds(attempt: 2), 15)
         XCTAssertEqual(ConnectionModel.retryDelaySeconds(attempt: 3), 30)
         XCTAssertEqual(ConnectionModel.retryDelaySeconds(attempt: 10), 30)
+    }
+
+    func testProbeUpdateGuardDropsStaleGenerations() {
+        let guardObj = ProbeUpdateGuard()
+        let gen1 = guardObj.beginNext()
+        XCTAssertTrue(guardObj.shouldAccept(generation: gen1, isCancelled: false))
+        XCTAssertFalse(guardObj.shouldAccept(generation: gen1, isCancelled: true))
+
+        let gen2 = guardObj.beginNext()
+        XCTAssertFalse(guardObj.shouldAccept(generation: gen1, isCancelled: false))
+        XCTAssertTrue(guardObj.shouldAccept(generation: gen2, isCancelled: false))
     }
 
     func testFormatDetailsIncludesEveryAddressAndCertDetail() {
@@ -109,11 +140,29 @@ final class ConnectionModelTests: XCTestCase {
     private final class MemoryTokens: TokenBackend {
         var byId: [String: String] = [:]
         var legacy: String?
+        var failSave = false
+        var failReadLegacy = false
 
-        func read(serverId: String) -> String? { byId[serverId] }
-        func save(_ token: String, serverId: String) { byId[serverId] = token }
+        func readResult(serverId: String) -> TokenReadResult {
+            if let v = byId[serverId] { return .found(v) }
+            return .notFound
+        }
+
+        @discardableResult
+        func save(_ token: String, serverId: String) -> Bool {
+            if failSave { return false }
+            byId[serverId] = token
+            return true
+        }
+
         func clear(serverId: String) { byId.removeValue(forKey: serverId) }
-        func readLegacy() -> String? { legacy }
+
+        func readLegacyResult() -> TokenReadResult {
+            if failReadLegacy { return .error }
+            if let v = legacy { return .found(v) }
+            return .notFound
+        }
+
         func clearLegacy() { legacy = nil }
     }
 
@@ -133,12 +182,62 @@ final class ConnectionModelTests: XCTestCase {
         XCTAssertEqual(active?.id, "srv-1")
         XCTAssertEqual(active?.addresses, ["\(https)hub.local", "\(https)192.168.1.10:8443"])
         XCTAssertEqual(active?.pinnedCA, "deadbeef1234")
-        XCTAssertEqual(tokens.read(serverId: "srv-1"), "secret-pairing-token")
+        XCTAssertEqual(tokens.readResult(serverId: "srv-1"), .found("secret-pairing-token"))
 
         XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin))
         XCTAssertNil(kv.stringArray(forKey: ServerStoreEngine.legacyKeyAddresses))
         XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin))
-        XCTAssertNil(tokens.readLegacy())
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
+    }
+
+    func testMigrateKeepsAllLegacyKeysWhenTokenSaveFailsAndRetriesLater() {
+        let kv = MemoryKV()
+        kv.strings[ServerStoreEngine.legacyKeyOrigin] = "\(https)hub.local"
+        kv.strings[ServerStoreEngine.legacyKeyCAPin] = "deadbeef1234"
+        let tokens = MemoryTokens()
+        tokens.legacy = "secret-pairing-token"
+        tokens.failSave = true
+
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { "srv-1" }
+        engine.migrateIfNeeded()
+
+        XCTAssertEqual(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin), "\(https)hub.local")
+        XCTAssertEqual(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin), "deadbeef1234")
+        XCTAssertEqual(tokens.readLegacyResult(), .found("secret-pairing-token"))
+        XCTAssertEqual(engine.readActiveToken(), "secret-pairing-token")
+
+        tokens.failSave = false
+        engine.migrateIfNeeded()
+        XCTAssertEqual(engine.activeServerId, "srv-1")
+        XCTAssertEqual(engine.readActiveToken(), "secret-pairing-token")
+        XCTAssertEqual(tokens.readResult(serverId: "srv-1"), .found("secret-pairing-token"))
+        XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin))
+        XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin))
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
+    }
+
+    func testMigrateKeepsAllLegacyKeysWhenLegacyTokenReadFails() {
+        let kv = MemoryKV()
+        kv.strings[ServerStoreEngine.legacyKeyOrigin] = "\(https)hub.local"
+        kv.strings[ServerStoreEngine.legacyKeyCAPin] = "deadbeef1234"
+        let tokens = MemoryTokens()
+        tokens.legacy = "secret-pairing-token"
+        tokens.failReadLegacy = true
+
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { "srv-1" }
+        engine.migrateIfNeeded()
+
+        XCTAssertEqual(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin), "\(https)hub.local")
+        XCTAssertEqual(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin), "deadbeef1234")
+        XCTAssertEqual(tokens.legacy, "secret-pairing-token")
+
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        XCTAssertEqual(engine.activeServerId, "srv-1")
+        XCTAssertEqual(engine.readActiveToken(), "secret-pairing-token")
+        XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin))
+        XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin))
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
     }
 
     func testMigrateRecoversWhenInterruptedAfterCopyingTokenBeforeSavingServer() {
@@ -155,10 +254,10 @@ final class ConnectionModelTests: XCTestCase {
 
         XCTAssertEqual(engine.servers().count, 1)
         XCTAssertEqual(engine.activeServerId, "srv-interrupted")
-        XCTAssertEqual(tokens.read(serverId: "srv-interrupted"), "tok-1")
+        XCTAssertEqual(tokens.readResult(serverId: "srv-interrupted"), .found("tok-1"))
         XCTAssertEqual(engine.activeServer()?.pinnedCA, "cafebabe")
         XCTAssertEqual(engine.activeServer()?.addresses, ["\(https)hub.local"])
-        XCTAssertNil(tokens.readLegacy())
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
         XCTAssertNil(kv.string(forKey: ServerStoreEngine.keyMigratingId))
     }
 
@@ -176,11 +275,41 @@ final class ConnectionModelTests: XCTestCase {
 
         XCTAssertEqual(engine.servers().count, 1)
         XCTAssertEqual(engine.activeServerId, "srv-partial")
-        XCTAssertEqual(tokens.read(serverId: "srv-partial"), "tok-2")
+        XCTAssertEqual(tokens.readResult(serverId: "srv-partial"), .found("tok-2"))
         XCTAssertEqual(engine.activeServer()?.pinnedCA, "feedface")
         XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyOrigin))
         XCTAssertNil(kv.string(forKey: ServerStoreEngine.legacyKeyCAPin))
-        XCTAssertNil(tokens.readLegacy())
+        XCTAssertEqual(tokens.readLegacyResult(), .notFound)
+    }
+
+    func testConcurrentUpdatesToPinAndAddressesDoNotLoseEitherWrite() {
+        let kv = MemoryKV()
+        let tokens = MemoryTokens()
+        let engine = ServerStoreEngine(kv: kv, tokens: tokens) { "srv-race" }
+        engine.beginNewServer(origin: "\(https)hub.local")
+
+        DispatchQueue.concurrentPerform(iterations: 8) { idx in
+            if idx % 2 == 0 {
+                for _ in 0..<50 {
+                    engine.updateActive { var r = $0; r.pinnedCA = "pinned-ca-fp"; return r }
+                }
+            } else {
+                let bucket = idx / 2
+                for i in 0..<50 {
+                    let addr = "\(https)10.0.\(bucket).\(i):8443"
+                    engine.updateActive {
+                        var r = $0
+                        if !r.addresses.contains(addr) { r.addresses.append(addr) }
+                        return r
+                    }
+                }
+            }
+        }
+
+        let active = engine.activeServer()
+        XCTAssertNotNil(active)
+        XCTAssertEqual(active?.pinnedCA, "pinned-ca-fp")
+        XCTAssertEqual(active?.addresses.count, 201)
     }
 
     func testMultiServerRecordsStayIsolatedOnRemoval() {
@@ -202,8 +331,8 @@ final class ConnectionModelTests: XCTestCase {
 
         engine.removeServer(id: "srv-work")
         XCTAssertEqual(engine.servers().count, 1)
-        XCTAssertNil(tokens.read(serverId: "srv-work"))
-        XCTAssertEqual(tokens.read(serverId: "srv-home"), "tok-home")
+        XCTAssertEqual(tokens.readResult(serverId: "srv-work"), .notFound)
+        XCTAssertEqual(tokens.readResult(serverId: "srv-home"), .found("tok-home"))
         XCTAssertEqual(engine.activeServerId, "srv-home")
     }
 }

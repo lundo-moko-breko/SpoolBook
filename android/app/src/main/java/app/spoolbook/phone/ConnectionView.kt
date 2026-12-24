@@ -67,10 +67,12 @@ import androidx.compose.ui.unit.dp
  * Native light/dark connection screen that replaces both the blind "open it anyway"
  * fallback and the HTML error page:
  * - Shows each address being tried with live status as results arrive.
- * - Reveals actions after 4 seconds while still finding, or immediately when not found.
+ * - Only the very first search hides actions for up to 4 seconds; during later
+ *   retries the reason, message, buttons, and open details stay in place while
+ *   only the address rows and a small "Trying again…" line update.
  * - Explains the failure in one plain sentence.
  * - Never offers "connect anyway" on certificate mismatch.
- * - Asks for confirmation before resetting the connection.
+ * - Reset is tappable at any time once actions are shown, with confirmation.
  */
 @Composable
 fun ConnectionView(
@@ -91,6 +93,7 @@ fun ConnectionView(
 
     val copy = reason?.let { ConnectionModel.copyFor(it) }
     val isCertOrRemoved = reason == ConnectionReason.CERT_MISMATCH || reason == ConnectionReason.PHONE_REMOVED
+    val otherNetworkNote = reason?.let { ConnectionModel.otherNetworkCertNote(results, it) }
 
     Box(
         modifier = modifier
@@ -115,13 +118,13 @@ fun ConnectionView(
             )
 
             Text(
-                text = if (isFinding) "Finding your SpoolBook…" else (copy?.title ?: "Can't reach your SpoolBook"),
+                text = copy?.title ?: if (isFinding) "Finding your SpoolBook…" else "Can't reach your SpoolBook",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
 
-            if (!isFinding && copy != null) {
+            if (copy != null) {
                 Text(
                     text = copy.message,
                     style = MaterialTheme.typography.bodyMedium,
@@ -136,6 +139,15 @@ fun ConnectionView(
                 Text(
                     text = "Checking your saved Hub addresses…",
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            if (otherNetworkNote != null) {
+                Text(
+                    text = otherNetworkNote,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
@@ -160,7 +172,13 @@ fun ConnectionView(
                 }
             }
 
-            if (!isFinding && nextRetryInSeconds != null && nextRetryInSeconds > 0 && copy?.allowAutoRetry == true) {
+            if (isFinding && copy != null) {
+                Text(
+                    text = "Trying again…",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (!isFinding && nextRetryInSeconds != null && nextRetryInSeconds > 0 && copy?.allowAutoRetry == true) {
                 Text(
                     text = "Trying again automatically in ${nextRetryInSeconds}s…",
                     style = MaterialTheme.typography.labelMedium,
@@ -168,7 +186,7 @@ fun ConnectionView(
                 )
             }
 
-            AnimatedVisibility(visible = !isFinding || showActions) {
+            AnimatedVisibility(visible = showActions || !isFinding) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -219,7 +237,7 @@ fun ConnectionView(
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Try again")
+                            Text(if (isFinding) "Trying…" else "Try again")
                         }
                     }
 

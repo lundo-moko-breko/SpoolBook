@@ -7,13 +7,17 @@ let netLog = Logger(subsystem: "app.spoolbook.phone", category: "net")
 /// The Hub's web app, with `window.spoolbookNative` added.
 /// When the main page fails to load (or TLS refuses a mismatched CA), delegates
 /// back to the native `ConnectionView` via `onLoadFailed` instead of rendering
-/// an HTML error page.
+/// an HTML error page. Certificate refusal details are tracked per host on this
+/// coordinator — never via shared static state.
 struct HubWebView: UIViewRepresentable {
     @EnvironmentObject var bridge: Bridge
     let start: URL
+    let onPageFinished: () -> Void
     let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
 
-    func makeCoordinator() -> Coordinator { Coordinator(bridge: bridge, onLoadFailed: onLoadFailed) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(bridge: bridge, onPageFinished: onPageFinished, onLoadFailed: onLoadFailed)
+    }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -40,22 +44,52 @@ struct HubWebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let bridge: Bridge
+        let onPageFinished: () -> Void
         let onLoadFailed: (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
         /// Addresses tried for the current load, so falling back never loops.
         var tried = Set<String>()
+        /// Per-host TLS refusal detail recorded for this WebView only (never shared static state).
+        private let tlsLock = NSLock()
+        private var refusedByHost: [String: String] = [:]
 
-        init(bridge: Bridge, onLoadFailed: @escaping (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void) {
+        init(
+            bridge: Bridge,
+            onPageFinished: @escaping () -> Void,
+            onLoadFailed: @escaping (_ failingUrl: String, _ state: AddressProbeState, _ detail: String) -> Void
+        ) {
             self.bridge = bridge
+            self.onPageFinished = onPageFinished
             self.onLoadFailed = onLoadFailed
+        }
+
+        private func recordRefusal(host: String, detail: String) {
+            tlsLock.lock()
+            refusedByHost[host.lowercased()] = detail
+            tlsLock.unlock()
+        }
+
+        private func takeRefusal(host: String?) -> String? {
+            guard let host, !host.isEmpty else { return nil }
+            tlsLock.lock()
+            defer { tlsLock.unlock() }
+            return refusedByHost.removeValue(forKey: host.lowercased())
+        }
+
+        private func clearRefusals() {
+            tlsLock.lock()
+            refusedByHost.removeAll()
+            tlsLock.unlock()
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             guard let url = webView.url, url.scheme == "https" else { return }
             tried = []
+            clearRefusals()
             let origin = HubAddresses.origin(of: url)
             MainActor.assumeIsolated {
                 bridge.origin = origin
                 bridge.flushPendingGo()
+                onPageFinished()
             }
             HubAddresses.add([origin], first: true)
             // Learn the Hub's other addresses for next time.
@@ -76,12 +110,19 @@ struct HubWebView: UIViewRepresentable {
                   let trust = challenge.protectionSpace.serverTrust else {
                 return completionHandler(.performDefaultHandling, nil)
             }
-            let verdict = HubTrust.check(trust, host: challenge.protectionSpace.host)
-            netLog.notice("TLS \(challenge.protectionSpace.host, privacy: .public):\(challenge.protectionSpace.port) -> \(String(describing: verdict), privacy: .public) (\(HubTrust.lastDetail ?? "", privacy: .public))")
-            switch verdict {
-            case .trusted: completionHandler(.useCredential, URLCredential(trust: trust))
-            case .system: completionHandler(.performDefaultHandling, nil)
-            case .refused: completionHandler(.cancelAuthenticationChallenge, nil)
+            let host = challenge.protectionSpace.host
+            let result = HubTrust.check(trust, host: host)
+            netLog.notice("TLS \(host, privacy: .public):\(challenge.protectionSpace.port) -> \(String(describing: result.verdict), privacy: .public) (\(result.detail, privacy: .public))")
+            switch result.verdict {
+            case .trusted:
+                _ = takeRefusal(host: host)
+                completionHandler(.useCredential, URLCredential(trust: trust))
+            case .system:
+                _ = takeRefusal(host: host)
+                completionHandler(.performDefaultHandling, nil)
+            case .refused:
+                recordRefusal(host: host, detail: result.detail)
+                completionHandler(.cancelAuthenticationChallenge, nil)
             }
         }
 
@@ -99,7 +140,7 @@ struct HubWebView: UIViewRepresentable {
         }
 
         /// Everything about a failed load, down to the TLS layer, in plain text.
-        static func details(_ error: Error, _ web: WKWebView) -> String {
+        static func details(_ error: Error, _ web: WKWebView, certDetail: String?) -> String {
             var out: [String] = []
             var e: NSError? = error as NSError
             while let x = e {
@@ -109,7 +150,7 @@ struct HubWebView: UIViewRepresentable {
                 out.append(line)
                 e = x.userInfo[NSUnderlyingErrorKey] as? NSError
             }
-            if let d = HubTrust.lastDetail { out.append("Certificate check: \(d)") }
+            if let certDetail, !certDetail.isEmpty { out.append("Certificate check: \(certDetail)") }
             if let u = web.url?.absoluteString { out.append("Page: \(u)") }
             out.append("Lockdown Mode for this app: \(web.configuration.defaultWebpagePreferences.isLockdownModeEnabled ? "on" : "off")")
             return out.joined(separator: "\n")
@@ -117,10 +158,25 @@ struct HubWebView: UIViewRepresentable {
 
         private func failed(_ webView: WKWebView, _ error: Error) {
             let e = error as NSError
+            // Ignore WebKitErrorDomain 102 (frame load interrupted by download or external handler).
+            if e.domain == "WebKitErrorDomain" && e.code == 102 {
+                return
+            }
+
+            let failingURLObj = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)
+                ?? (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String).flatMap(URL.init(string:))
+                ?? webView.url
+            let failingUrl = failingURLObj?.absoluteString ?? ""
+            let certDetail = takeRefusal(host: failingURLObj?.host)
+
+            // Ignore ordinary cancelled loads unless our own TLS check refused this host.
+            if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled && certDetail == nil {
+                return
+            }
+
             // The name didn't resolve or the address didn't answer: try the Hub's next address.
             let unreachable = [NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorTimedOut, NSURLErrorNetworkConnectionLost, NSURLErrorDNSLookupFailed]
-            if e.domain == NSURLErrorDomain, unreachable.contains(e.code),
-               let failing = (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String).flatMap(URL.init(string:)) {
+            if certDetail == nil, e.domain == NSURLErrorDomain, unreachable.contains(e.code), let failing = failingURLObj {
                 tried.insert(HubAddresses.origin(of: failing))
                 if let next = HubAddresses.next(after: failing, tried: tried) {
                     netLog.notice("\(failing.host ?? "", privacy: .public) unreachable (\(e.code)); trying \(next.host ?? "", privacy: .public)")
@@ -128,18 +184,13 @@ struct HubWebView: UIViewRepresentable {
                     return
                 }
             }
-            let info = Self.details(error, webView)
-            netLog.error("load failed: \(info, privacy: .public)")
-            if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled && HubTrust.lastRefused == nil { return }
 
-            let failingUrl = (e.userInfo[NSURLErrorFailingURLStringErrorKey] as? String)
-                ?? (e.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.absoluteString
-                ?? webView.url?.absoluteString
-                ?? ""
+            let info = Self.details(error, webView, certDetail: certDetail)
+            netLog.error("load failed: \(info, privacy: .public)")
 
             let state: AddressProbeState
-            if HubTrust.lastRefused != nil {
-                state = .certMismatch(detail: HubTrust.lastDetail ?? e.localizedDescription)
+            if let certDetail {
+                state = .certMismatch(detail: certDetail)
             } else {
                 switch e.code {
                 case NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed:

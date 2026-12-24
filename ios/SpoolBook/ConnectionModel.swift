@@ -1,7 +1,8 @@
 import Foundation
 
-/// Pure connection-probing state, reason classification, backoff schedule, and
-/// diagnostic formatting. Mirrors android/.../phone/ConnectionModel.kt.
+/// Pure connection-probing state, reason classification, backoff schedule,
+/// generation-based stale-update filtering, and diagnostic formatting.
+/// Mirrors android/.../phone/ConnectionModel.kt.
 enum AddressProbeState: Equatable {
     case trying
     case answered(name: String?, urls: [String], paired: Bool)
@@ -66,13 +67,38 @@ struct ConnectionCopy: Equatable {
     let allowAutoRetry: Bool
 }
 
+/// Guards live probe row updates against stale/cancelled searches overwriting a newer search.
+final class ProbeUpdateGuard {
+    private(set) var activeGeneration: Int = 0
+
+    func beginNext() -> Int {
+        activeGeneration += 1
+        return activeGeneration
+    }
+
+    func cancelActive() {
+        activeGeneration += 1
+    }
+
+    func shouldAccept(generation: Int, isCancelled: Bool) -> Bool {
+        !isCancelled && generation == activeGeneration
+    }
+}
+
 enum ConnectionModel {
     static let helpAwayFromHomeURLString = "https" + "://spoolbook.net/help/away-from-home-tailscale"
     static let actionsRevealDelaySeconds: TimeInterval = 4
-    private static let backoffSeconds = [2, 5, 15, 30]
+    static let foregroundPingIntervalSeconds: TimeInterval = 15
+    static let reconnectingMissThreshold = 2
 
-    /// Returns the retry wait in seconds for zero-based attempt index: 2, 5, 15, then 30.
-    static func retryDelaySeconds(attempt: Int) -> Int {
+    private static let backoffSeconds = [2, 5, 15, 30]
+    private static let certMismatchRetrySeconds = 30
+
+    /// Returns the retry wait in seconds for zero-based attempt index:
+    /// - 2, 5, 15, then 30 for normal failures
+    /// - 30 for `.certMismatch` (keeps retrying in case the phone returns to home Wi-Fi)
+    static func retryDelaySeconds(attempt: Int, reason: ConnectionReason = .noAnswer) -> Int {
+        if reason == .certMismatch { return certMismatchRetrySeconds }
         if attempt <= 0 { return backoffSeconds[0] }
         return backoffSeconds[min(attempt, backoffSeconds.count - 1)]
     }
@@ -86,9 +112,25 @@ enum ConnectionModel {
         if results.contains(where: { if case .removed = $0.state { return true }; return false }) {
             return .phoneRemoved
         }
-        if results.contains(where: { if case .certMismatch = $0.state { return true }; return false }) {
+
+        let hasCertMismatch = results.contains {
+            if case .certMismatch = $0.state { return true }
+            return false
+        }
+        let hasUnreachable = results.contains {
+            switch $0.state {
+            case .timedOut, .refused, .dnsNotFound, .offline, .localNetworkDenied:
+                return true
+            default:
+                return false
+            }
+        }
+        // Only show the red Reset-first cert screen when every answering address was refused
+        // and no other address timed out, was refused a connection, or wasn't found.
+        if hasCertMismatch && !hasUnreachable {
             return .certMismatch
         }
+
         if isOffline || (!results.isEmpty && results.allSatisfy({ if case .offline = $0.state { return true }; return false })) {
             return .offline
         }
@@ -100,6 +142,17 @@ enum ConnectionModel {
             return triedIp ? .dnsNotFoundWithIp : .dnsNotFound
         }
         return .noAnswer
+    }
+
+    /// When a private IP on another network answers with a different certificate while other
+    /// addresses timed out or weren't found, returns a calm explanatory note for the normal screen.
+    static func otherNetworkCertNote(results: [AddressProbeResult], reason: ConnectionReason) -> String? {
+        if reason == .certMismatch || reason == .phoneRemoved { return nil }
+        guard let certAddr = results.first(where: {
+            if case .certMismatch = $0.state { return true }
+            return false
+        })?.address else { return nil }
+        return "Another device answered at \(displayAddress(certAddr)). That's normal on a different network."
     }
 
     static func copy(for reason: ConnectionReason) -> ConnectionCopy {
@@ -138,7 +191,7 @@ enum ConnectionModel {
             return ConnectionCopy(
                 title: "This isn't the SpoolBook you paired with",
                 message: "The computer at this address has a different certificate than when you paired. That happens if SpoolBook was reinstalled or its keychain item was reset, or if something else is answering at this address. If you know why, reset the connection and pair again with a fresh code.",
-                allowAutoRetry: false
+                allowAutoRetry: true
             )
         case .phoneRemoved:
             return ConnectionCopy(

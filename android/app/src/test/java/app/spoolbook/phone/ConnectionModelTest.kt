@@ -7,6 +7,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import javax.net.ssl.SSLHandshakeException
 
 class ConnectionModelTest {
     private val https = "https" + "://"
@@ -60,15 +63,36 @@ class ConnectionModelTest {
     }
 
     @Test
-    fun classifyCertMismatchBeatsOtherErrorsAndDisablesAutoRetry() {
+    fun classifyCertMismatchOnlyWhenNoUnreachableAddressesAndKeepsAutoRetry() {
+        val allRefused = listOf(
+            AddressProbeResult("${https}192.168.1.42", AddressProbeState.CertMismatch("CA mismatch")),
+        )
+        assertEquals(ConnectionReason.CERT_MISMATCH, ConnectionModel.classify(allRefused))
+        val copy = ConnectionModel.copyFor(ConnectionReason.CERT_MISMATCH)
+        assertTrue(copy.allowAutoRetry)
+        assertTrue(copy.title.contains("paired with"))
+        assertEquals(30, ConnectionModel.retryDelaySeconds(0, ConnectionReason.CERT_MISMATCH))
+        assertEquals(30, ConnectionModel.retryDelaySeconds(3, ConnectionReason.CERT_MISMATCH))
+    }
+
+    @Test
+    fun classifyOneRefusedAndOneTimedOutUsesNormalCantReachWithOtherNetworkNote() {
         val r = listOf(
+            AddressProbeResult("${https}hub.local", AddressProbeState.TimedOut),
+            AddressProbeResult("${https}192.168.1.42", AddressProbeState.CertMismatch("CA mismatch")),
+        )
+        assertEquals(ConnectionReason.NO_ANSWER, ConnectionModel.classify(r))
+        val note = ConnectionModel.otherNetworkCertNote(r, ConnectionReason.NO_ANSWER)
+        assertEquals(
+            "Another device answered at 192.168.1.42. That's normal on a different network.",
+            note,
+        )
+
+        val dnsAndRefused = listOf(
             AddressProbeResult("${https}hub.local", AddressProbeState.DnsNotFound),
             AddressProbeResult("${https}192.168.1.42", AddressProbeState.CertMismatch("CA mismatch")),
         )
-        assertEquals(ConnectionReason.CERT_MISMATCH, ConnectionModel.classify(r))
-        val copy = ConnectionModel.copyFor(ConnectionReason.CERT_MISMATCH)
-        assertFalse(copy.allowAutoRetry)
-        assertTrue(copy.title.contains("paired with"))
+        assertEquals(ConnectionReason.DNS_NOT_FOUND_WITH_IP, ConnectionModel.classify(dnsAndRefused))
     }
 
     @Test
@@ -90,6 +114,34 @@ class ConnectionModelTest {
         assertEquals(15, ConnectionModel.retryDelaySeconds(2))
         assertEquals(30, ConnectionModel.retryDelaySeconds(3))
         assertEquals(30, ConnectionModel.retryDelaySeconds(10))
+    }
+
+    @Test
+    fun probeUpdateGuardDropsStaleGenerations() {
+        val guard = ProbeUpdateGuard()
+        val gen1 = guard.beginNext()
+        assertTrue(guard.shouldAccept(gen1, isCancelled = false))
+        assertFalse(guard.shouldAccept(gen1, isCancelled = true))
+
+        val gen2 = guard.beginNext()
+        assertFalse(guard.shouldAccept(gen1, isCancelled = false))
+        assertTrue(guard.shouldAccept(gen2, isCancelled = false))
+    }
+
+    @Test
+    fun classifyExceptionOnlyMapsExplicitHubCertRefusalToCertMismatch() {
+        val refused = SSLHandshakeException("handshake failed").apply {
+            initCause(HubCertificateRefusedException("CA aabb isn't the paired one"))
+        }
+        val stateRefused = HubProbe.classifyException(refused)
+        assertTrue(stateRefused is AddressProbeState.CertMismatch)
+        assertEquals("CA aabb isn't the paired one", (stateRefused as AddressProbeState.CertMismatch).detail)
+
+        // Generic SSLException (e.g. connection cut mid-handshake) must NOT be CertMismatch.
+        val genericSsl = SSLHandshakeException("Connection reset by peer")
+        val stateGeneric = HubProbe.classifyException(genericSsl)
+        assertFalse(stateGeneric is AddressProbeState.CertMismatch)
+        assertTrue(stateGeneric is AddressProbeState.Other)
     }
 
     @Test
@@ -115,13 +167,32 @@ class ConnectionModelTest {
         override fun remove(key: String) { map.remove(key) }
     }
 
-    private class MemoryTokens : TokenBackend {
+    private class MemoryTokens(
+        var failSave: Boolean = false,
+        var failReadLegacy: Boolean = false,
+    ) : TokenBackend {
         val byId = LinkedHashMap<String, String>()
         var legacy: String? = null
-        override fun read(serverId: String): String? = byId[serverId]
-        override fun save(serverId: String, token: String) { byId[serverId] = token }
+
+        override fun readResult(serverId: String): TokenReadResult {
+            val v = byId[serverId]
+            return if (v != null) TokenReadResult.Found(v) else TokenReadResult.NotFound
+        }
+
+        override fun save(serverId: String, token: String): Boolean {
+            if (failSave) return false
+            byId[serverId] = token
+            return true
+        }
+
         override fun clear(serverId: String) { byId.remove(serverId) }
-        override fun readLegacy(): String? = legacy
+
+        override fun readLegacyResult(): TokenReadResult {
+            if (failReadLegacy) return TokenReadResult.Error
+            val v = legacy
+            return if (v != null) TokenReadResult.Found(v) else TokenReadResult.NotFound
+        }
+
         override fun clearLegacy() { legacy = null }
     }
 
@@ -150,13 +221,77 @@ class ConnectionModelTest {
         assertEquals("srv-1", active!!.id)
         assertEquals(listOf("${https}hub.local", "${https}192.168.1.10:8443"), active.addresses)
         assertEquals("deadbeef1234", active.pinnedCA)
-        assertEquals("secret-pairing-token", tokens.read("srv-1"))
+        assertEquals(TokenReadResult.Found("secret-pairing-token"), tokens.readResult("srv-1"))
 
         // Legacy keys removed after migration
         assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
         assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_LIST))
         assertNull(legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
-        assertNull(tokens.readLegacy())
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
+    }
+
+    @Test
+    fun migrateKeepsAllLegacyKeysWhenTokenSaveFailsAndRetriesLater() {
+        val store = MemoryKv()
+        val legacyAddr = MemoryKv().apply {
+            putString(ServerStoreEngine.LEGACY_KEY_ORIGIN, "${https}hub.local")
+        }
+        val legacyTrust = MemoryKv().apply {
+            putString(ServerStoreEngine.LEGACY_KEY_CA_PIN, "deadbeef1234")
+        }
+        val tokens = MemoryTokens(failSave = true).apply {
+            legacy = "secret-pairing-token"
+        }
+
+        val engine = ServerStoreEngine(store, legacyAddr, legacyTrust, tokens) { "srv-1" }
+        engine.migrateIfNeeded()
+
+        // All legacy keys must remain intact and active token fallback still works.
+        assertEquals("${https}hub.local", legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
+        assertEquals("deadbeef1234", legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
+        assertEquals(TokenReadResult.Found("secret-pairing-token"), tokens.readLegacyResult())
+        assertEquals("secret-pairing-token", engine.readActiveToken())
+
+        // On next start, once save succeeds, migration completes and cleans up legacy keys.
+        tokens.failSave = false
+        engine.migrateIfNeeded()
+        assertEquals("srv-1", engine.activeServerId)
+        assertEquals("secret-pairing-token", engine.readActiveToken())
+        assertEquals(TokenReadResult.Found("secret-pairing-token"), tokens.readResult("srv-1"))
+        assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
+        assertNull(legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
+    }
+
+    @Test
+    fun migrateKeepsAllLegacyKeysWhenLegacyTokenReadFails() {
+        val store = MemoryKv()
+        val legacyAddr = MemoryKv().apply {
+            putString(ServerStoreEngine.LEGACY_KEY_ORIGIN, "${https}hub.local")
+        }
+        val legacyTrust = MemoryKv().apply {
+            putString(ServerStoreEngine.LEGACY_KEY_CA_PIN, "deadbeef1234")
+        }
+        val tokens = MemoryTokens(failReadLegacy = true).apply {
+            legacy = "secret-pairing-token"
+        }
+
+        val engine = ServerStoreEngine(store, legacyAddr, legacyTrust, tokens) { "srv-1" }
+        engine.migrateIfNeeded()
+
+        // Migration aborted without deleting any legacy keys.
+        assertEquals("${https}hub.local", legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
+        assertEquals("deadbeef1234", legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
+        assertEquals("secret-pairing-token", tokens.legacy)
+
+        // Once keystore is readable again, next start completes migration cleanly.
+        tokens.failReadLegacy = false
+        engine.migrateIfNeeded()
+        assertEquals("srv-1", engine.activeServerId)
+        assertEquals("secret-pairing-token", engine.readActiveToken())
+        assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
+        assertNull(legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
     }
 
     @Test
@@ -181,10 +316,10 @@ class ConnectionModelTest {
         // Reused the in-flight ID rather than creating an orphan
         assertEquals(1, engine.servers().size)
         assertEquals("srv-interrupted", engine.activeServerId)
-        assertEquals("tok-1", tokens.read("srv-interrupted"))
+        assertEquals(TokenReadResult.Found("tok-1"), tokens.readResult("srv-interrupted"))
         assertEquals("cafebabe", engine.activeServer()?.pinnedCA)
         assertEquals(listOf("${https}hub.local"), engine.activeServer()?.addresses)
-        assertNull(tokens.readLegacy())
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
         assertNull(store.getString(ServerStoreEngine.KEY_MIGRATING_ID))
     }
 
@@ -210,11 +345,49 @@ class ConnectionModelTest {
 
         assertEquals(1, engine.servers().size)
         assertEquals("srv-partial", engine.activeServerId)
-        assertEquals("tok-2", tokens.read("srv-partial"))
+        assertEquals(TokenReadResult.Found("tok-2"), tokens.readResult("srv-partial"))
         assertEquals("feedface", engine.activeServer()?.pinnedCA)
         assertNull(legacyAddr.getString(ServerStoreEngine.LEGACY_KEY_ORIGIN))
         assertNull(legacyTrust.getString(ServerStoreEngine.LEGACY_KEY_CA_PIN))
-        assertNull(tokens.readLegacy())
+        assertEquals(TokenReadResult.NotFound, tokens.readLegacyResult())
+    }
+
+    @Test
+    fun concurrentUpdatesToPinAndAddressesDoNotLoseEitherWrite() {
+        val store = MemoryKv()
+        val tokens = MemoryTokens()
+        val engine = ServerStoreEngine(store, MemoryKv(), MemoryKv(), tokens) { "srv-race" }
+        engine.beginNewServer("${https}hub.local")
+
+        val pool = Executors.newFixedThreadPool(8)
+        try {
+            val tasks = mutableListOf<Callable<Unit>>()
+            // 4 threads setting/refreshing pinnedCA, 4 threads adding distinct addresses
+            for (t in 0 until 4) {
+                tasks.add(Callable {
+                    repeat(50) {
+                        engine.updateActive { it.copy(pinnedCA = "pinned-ca-fp") }
+                    }
+                })
+                tasks.add(Callable {
+                    repeat(50) { i ->
+                        val addr = "${https}10.0.$t.$i:8443"
+                        engine.updateActive { rec ->
+                            if (addr in rec.addresses) rec else rec.copy(addresses = rec.addresses + addr)
+                        }
+                    }
+                })
+            }
+            pool.invokeAll(tasks).forEach { it.get() }
+        } finally {
+            pool.shutdownNow()
+        }
+
+        val active = engine.activeServer()
+        assertNotNull(active)
+        assertEquals("pinned-ca-fp", active!!.pinnedCA)
+        // 1 initial address + 4 * 50 distinct addresses = 201
+        assertEquals(201, active.addresses.size)
     }
 
     @Test
@@ -237,8 +410,8 @@ class ConnectionModelTest {
 
         engine.removeServer("srv-work")
         assertEquals(1, engine.servers().size)
-        assertNull(tokens.read("srv-work"))
-        assertEquals("tok-home", tokens.read("srv-home"))
+        assertEquals(TokenReadResult.NotFound, tokens.readResult("srv-work"))
+        assertEquals(TokenReadResult.Found("tok-home"), tokens.readResult("srv-home"))
         assertEquals("srv-home", engine.activeServerId)
     }
 }

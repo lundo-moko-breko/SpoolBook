@@ -50,6 +50,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -59,7 +60,7 @@ import org.json.JSONObject
  * Manages the top-level phone app states:
  * - Unpaired -> [PairView]
  * - Paired, probing or unreachable -> native [ConnectionView] (never opens a blank white WebView)
- * - Connected -> [ScannerPanel] (when active) + slim [ReconnectingBar] (if offline) + [HubWebView]
+ * - Connected -> [ScannerPanel] (when active) + slim [ReconnectingBar] + [HubWebView]
  * - Overlays: [OneShotScanner], [SiteSheet], and the NFC prompt dialog.
  */
 @Composable
@@ -71,19 +72,39 @@ fun ContentView(bridge: Bridge) {
     // Connection screen state
     var isFinding by remember { mutableStateOf(false) }
     var showActions by remember { mutableStateOf(false) }
+    var hasCompletedInitialSearch by remember { mutableStateOf(false) }
     var probeResults by remember { mutableStateOf<List<AddressProbeResult>>(emptyList()) }
     var failureReason by remember { mutableStateOf<ConnectionReason?>(null) }
     var detailsText by remember { mutableStateOf("") }
     var probeGeneration by remember { mutableIntStateOf(0) }
     var retryAttempt by remember { mutableIntStateOf(0) }
     var nextRetryInSeconds by remember { mutableStateOf<Int?>(null) }
-    var skipNextProbe by remember { mutableStateOf(false) }
+    var initialDelaySeconds by remember { mutableIntStateOf(0) }
 
+    // Foreground reachability check state for the ReconnectingBar
+    var isForeground by remember { mutableStateOf(true) }
+    var reconnectingMisses by remember { mutableIntStateOf(0) }
+    var pingTriggerTick by remember { mutableIntStateOf(0) }
+
+    val probeGuard = remember { ProbeUpdateGuard() }
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    fun triggerRetry(resetBackoff: Boolean) {
+    fun resetConnectionUi() {
+        isFinding = false
+        showActions = false
+        hasCompletedInitialSearch = false
+        probeResults = emptyList()
+        failureReason = null
+        detailsText = ""
+        retryAttempt = 0
+        nextRetryInSeconds = null
+        initialDelaySeconds = 0
+        reconnectingMisses = 0
+    }
+
+    fun triggerRetry(resetBackoff: Boolean, delaySeconds: Int = 0) {
         if (resetBackoff) retryAttempt = 0
-        skipNextProbe = false
+        initialDelaySeconds = delaySeconds
         nextRetryInSeconds = null
         probeGeneration++
     }
@@ -92,28 +113,33 @@ fun ContentView(bridge: Bridge) {
     DisposableEffect(bridge, lifecycleOwner) {
         bridge.watchNetwork()
         bridge.onForgot = {
+            probeGuard.cancelActive()
             pairLink = null
             startUrl = null
             hubOrigin = ""
-            isFinding = false
-            showActions = false
-            probeResults = emptyList()
-            failureReason = null
-            detailsText = ""
-            retryAttempt = 0
-            nextRetryInSeconds = null
+            resetConnectionUi()
         }
         bridge.onReconnect = {
+            reconnectingMisses = 0
             startUrl = null
+            resetConnectionUi()
             triggerRetry(resetBackoff = true)
         }
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                if (startUrl != null) {
-                    bridge.emit("spoolbook-network", JSONObject().put("reason", "foreground"))
-                } else if (hubOrigin.isNotEmpty()) {
-                    triggerRetry(resetBackoff = true)
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    isForeground = true
+                    if (startUrl != null) {
+                        bridge.emit("spoolbook-network", JSONObject().put("reason", "foreground"))
+                        pingTriggerTick++
+                    } else if (hubOrigin.isNotEmpty() && !isFinding) {
+                        triggerRetry(resetBackoff = true)
+                    }
                 }
+                Lifecycle.Event.ON_PAUSE -> {
+                    isForeground = false
+                }
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -123,10 +149,15 @@ fun ContentView(bridge: Bridge) {
         }
     }
 
-    // Retry automatically when the network changes while the connection screen is open.
+    // Retry automatically when the network changes while the connection screen is open,
+    // or ping immediately if a page is already open.
     LaunchedEffect(bridge.networkChangeTick) {
-        if (bridge.networkChangeTick > 0 && hubOrigin.isNotEmpty() && startUrl == null) {
-            triggerRetry(resetBackoff = true)
+        if (bridge.networkChangeTick > 0) {
+            if (hubOrigin.isNotEmpty() && startUrl == null) {
+                triggerRetry(resetBackoff = true)
+            } else if (startUrl != null && isForeground) {
+                pingTriggerTick++
+            }
         }
     }
 
@@ -139,24 +170,71 @@ fun ContentView(bridge: Bridge) {
         }
     }
 
+    // Quiet foreground reachability check every 15s while a Hub page is open.
+    // Shows ReconnectingBar after 2 consecutive misses (or when offline), hides on first answer,
+    // and pauses completely when backgrounded.
+    LaunchedEffect(startUrl, isForeground, pingTriggerTick) {
+        val activeUrl = startUrl ?: return@LaunchedEffect
+        if (!isForeground) return@LaunchedEffect
+        val origin = HubAddresses.origin(activeUrl).ifEmpty { hubOrigin }
+        if (origin.isEmpty()) return@LaunchedEffect
+
+        var immediate = pingTriggerTick > 0
+        while (isActive) {
+            if (!immediate) {
+                delay(ConnectionModel.FOREGROUND_PING_INTERVAL_MS)
+            }
+            immediate = false
+            if (!isActive) break
+            if (bridge.checkOfflineNow()) {
+                reconnectingMisses = ConnectionModel.RECONNECTING_MISS_THRESHOLD
+            } else {
+                val ok = HubProbe.ping(origin)
+                if (!isActive) break
+                reconnectingMisses = if (ok) 0 else (reconnectingMisses + 1)
+            }
+        }
+    }
+
     // Probe all known Hub addresses in parallel whenever paired and startUrl is null.
     LaunchedEffect(hubOrigin, startUrl, probeGeneration) {
         if (hubOrigin.isEmpty() || startUrl != null) return@LaunchedEffect
-        if (skipNextProbe) {
-            skipNextProbe = false
-            return@LaunchedEffect
+        val myGen = probeGuard.beginNext()
+
+        val waitBeforeProbe = initialDelaySeconds
+        initialDelaySeconds = 0
+        if (waitBeforeProbe > 0) {
+            isFinding = false
+            for (remaining in waitBeforeProbe downTo 1) {
+                if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
+                nextRetryInSeconds = remaining
+                delay(1_000L)
+            }
+            nextRetryInSeconds = null
         }
+
+        if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
 
         val candidates = (listOf(hubOrigin) + HubAddresses.all).distinct()
         isFinding = true
-        showActions = false
-        failureReason = null
         nextRetryInSeconds = null
+        // Only the very first search hides actions for up to 4s. Later retries keep
+        // the reason, message, buttons, and open details in place.
+        if (!hasCompletedInitialSearch) {
+            showActions = false
+            failureReason = null
+        }
         probeResults = candidates.map { AddressProbeResult(it, AddressProbeState.Trying) }
 
-        val revealJob = launch {
-            delay(ConnectionModel.ACTIONS_REVEAL_DELAY_MS)
-            showActions = true
+        val revealJob = if (!hasCompletedInitialSearch) {
+            launch {
+                delay(ConnectionModel.ACTIONS_REVEAL_DELAY_MS)
+                if (probeGuard.shouldAccept(myGen, !isActive)) {
+                    showActions = true
+                }
+            }
+        } else {
+            null
         }
 
         val offlineNow = bridge.checkOfflineNow()
@@ -168,10 +246,13 @@ fun ContentView(bridge: Bridge) {
             isOffline = offlineNow,
             timeoutSeconds = 4,
             onUpdate = { updated ->
+                if (!probeGuard.shouldAccept(myGen, !isActive)) return@probeAll
                 probeResults = probeResults.map { if (it.address == updated.address) updated else it }
             },
         )
-        revealJob.cancel()
+        revealJob?.cancel()
+
+        if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
 
         val winner = summary.winner
         if (winner != null) {
@@ -186,7 +267,7 @@ fun ContentView(bridge: Bridge) {
                 HubAddresses.hubOrigin = winner
             }
             isFinding = false
-            retryAttempt = 0
+            // Do NOT reset retryAttempt here; only reset once the page finishes loading.
             startUrl = resolved
         } else {
             val reason = ConnectionModel.classify(
@@ -198,20 +279,24 @@ fun ContentView(bridge: Bridge) {
             failureReason = reason
             detailsText = ConnectionModel.formatDetails(
                 results = summary.results,
-                certDetail = HubTrust.lastDetail,
+                certDetail = null,
             )
             isFinding = false
+            hasCompletedInitialSearch = true
             showActions = true
 
             if (ConnectionModel.copyFor(reason).allowAutoRetry) {
-                val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt)
+                val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
                 retryAttempt++
                 for (remaining in waitSec downTo 1) {
+                    if (!probeGuard.shouldAccept(myGen, !isActive)) return@LaunchedEffect
                     nextRetryInSeconds = remaining
                     delay(1_000L)
                 }
                 nextRetryInSeconds = null
-                probeGeneration++
+                if (probeGuard.shouldAccept(myGen, !isActive)) {
+                    probeGeneration++
+                }
             }
         }
     }
@@ -231,7 +316,16 @@ fun ContentView(bridge: Bridge) {
                         detailsText = detailsText,
                         nextRetryInSeconds = nextRetryInSeconds,
                         onRetry = { triggerRetry(resetBackoff = true) },
-                        onResetConfirmed = { bridge.forget() },
+                        onResetConfirmed = {
+                            // Cancel any running probe first so a late TLS callback
+                            // cannot write into cleared state.
+                            probeGuard.cancelActive()
+                            hubOrigin = ""
+                            startUrl = null
+                            pairLink = null
+                            resetConnectionUi()
+                            bridge.forget()
+                        },
                     )
                 }
                 startUrl != null -> {
@@ -250,25 +344,36 @@ fun ContentView(bridge: Bridge) {
                                 )
                             }
                         }
-                        ReconnectingBar(visible = bridge.isOffline)
+                        ReconnectingBar(
+                            visible = bridge.isOffline || reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD,
+                        )
                         HubWebView(
                             bridge = bridge,
                             startUrl = startUrl!!,
+                            onPageFinished = {
+                                retryAttempt = 0
+                                reconnectingMisses = 0
+                                hasCompletedInitialSearch = false
+                            },
                             onLoadFailed = { failingUrl, state, detail ->
                                 val origin = HubAddresses.origin(failingUrl).ifEmpty { hubOrigin }
                                 val res = listOf(AddressProbeResult(origin, state, detail))
-                                probeResults = res
-                                failureReason = ConnectionModel.classify(
+                                val reason = ConnectionModel.classify(
                                     results = res,
                                     isOffline = bridge.checkOfflineNow(),
                                     localNetworkDenied = false,
                                 )
+                                probeResults = res
+                                failureReason = reason
                                 detailsText = detail
                                 isFinding = false
+                                hasCompletedInitialSearch = true
                                 showActions = true
-                                nextRetryInSeconds = null
-                                skipNextProbe = true
+                                reconnectingMisses = 0
+                                val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
+                                retryAttempt++
                                 startUrl = null
+                                triggerRetry(resetBackoff = false, delaySeconds = waitSec)
                             },
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                         )
@@ -284,6 +389,7 @@ fun ContentView(bridge: Bridge) {
                             pairLink = link
                             hubOrigin = origin
                             startUrl = null
+                            resetConnectionUi()
                             triggerRetry(resetBackoff = true)
                         },
                     )

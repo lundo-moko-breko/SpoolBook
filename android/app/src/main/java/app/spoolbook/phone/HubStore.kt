@@ -10,10 +10,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
@@ -25,17 +30,16 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.net.ssl.SSLException
-import javax.net.ssl.SSLHandshakeException
-import javax.net.ssl.SSLPeerUnverifiedException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /**
  * Mirrors ios/SpoolBook/HubStore.swift:
- * - [ServerRecord] & [ServerStore]: per-server storage (id, name, ordered addresses, pinned CA)
- *   with automatic, crash-safe migration from the legacy single-server keys.
+ * - [ServerRecord] & [ServerStoreEngine]: thread-safe per-server storage with verified,
+ *   crash-safe migration from legacy single-server keys.
  * - [TokenStore]: keeps each server's pairing token encrypted in Android Keystore under its id.
  * - [HubAddresses]: active server's ordered addresses & URL normalization helpers.
- * - [HubProbe]: probes all known addresses in parallel, reporting live per-address status.
+ * - [HubProbe]: cancellable parallel probe with live per-address status and pinned-CA token gating.
  */
 data class ServerRecord(
     val id: String,
@@ -75,7 +79,13 @@ data class ServerRecord(
     }
 }
 
-/** Minimal key-value abstraction so [ServerStore] migration is unit-testable without Android Context. */
+sealed class TokenReadResult {
+    data class Found(val token: String) : TokenReadResult()
+    data object NotFound : TokenReadResult()
+    data object Error : TokenReadResult()
+}
+
+/** Minimal key-value abstraction so [ServerStoreEngine] is unit-testable without Android Context. */
 interface KeyValueStore {
     fun getString(key: String): String?
     fun putString(key: String, value: String)
@@ -84,11 +94,14 @@ interface KeyValueStore {
 
 /** Minimal token storage abstraction for per-server and legacy token migration. */
 interface TokenBackend {
-    fun read(serverId: String): String?
-    fun save(serverId: String, token: String)
+    fun readResult(serverId: String): TokenReadResult
+    fun save(serverId: String, token: String): Boolean
     fun clear(serverId: String)
-    fun readLegacy(): String?
+    fun readLegacyResult(): TokenReadResult
     fun clearLegacy()
+
+    fun read(serverId: String): String? = (readResult(serverId) as? TokenReadResult.Found)?.token
+    fun readLegacy(): String? = (readLegacyResult() as? TokenReadResult.Found)?.token
 }
 
 private class PrefsKeyValueStore(private val prefs: SharedPreferences) : KeyValueStore {
@@ -115,15 +128,22 @@ object TokenStore : TokenBackend {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    /** Active server's pairing token. */
+    /** Active server's pairing token; falls back to legacy token if migration hasn't completed yet. */
     fun read(): String? {
-        val id = ServerStore.activeServerId ?: return readLegacy()
-        return read(id)
+        val id = ServerStore.activeServerId
+        if (id != null) {
+            when (val res = readResult(id)) {
+                is TokenReadResult.Found -> return res.token
+                is TokenReadResult.NotFound -> return readLegacy()
+                is TokenReadResult.Error -> return readLegacy()
+            }
+        }
+        return readLegacy()
     }
 
-    fun save(token: String) {
-        val id = ServerStore.activeServerId ?: return
-        save(id, token)
+    fun save(token: String): Boolean {
+        val id = ServerStore.activeServerId ?: return false
+        return save(id, token)
     }
 
     fun clear() {
@@ -132,46 +152,51 @@ object TokenStore : TokenBackend {
         clearLegacy()
     }
 
-    override fun read(serverId: String): String? = readKey("$KEY_PREFIX$serverId")
+    override fun readResult(serverId: String): TokenReadResult = readKeyResult("$KEY_PREFIX$serverId")
 
-    override fun save(serverId: String, token: String) = saveKey("$KEY_PREFIX$serverId", token)
+    override fun save(serverId: String, token: String): Boolean = saveKey("$KEY_PREFIX$serverId", token)
 
     override fun clear(serverId: String) {
         if (::prefs.isInitialized) {
-            prefs.edit().remove("$KEY_PREFIX$serverId").apply()
+            prefs.edit().remove("$KEY_PREFIX$serverId").commit()
         }
     }
 
-    override fun readLegacy(): String? = readKey(KEY_LEGACY_TOKEN)
+    override fun readLegacyResult(): TokenReadResult = readKeyResult(KEY_LEGACY_TOKEN)
 
     override fun clearLegacy() {
         if (::prefs.isInitialized) {
-            prefs.edit().remove(KEY_LEGACY_TOKEN).apply()
+            prefs.edit().remove(KEY_LEGACY_TOKEN).commit()
         }
     }
 
-    private fun readKey(key: String): String? {
-        if (!::prefs.isInitialized) return null
-        val stored = prefs.getString(key, null) ?: return null
+    private fun readKeyResult(key: String): TokenReadResult {
+        if (!::prefs.isInitialized) return TokenReadResult.NotFound
+        if (!prefs.contains(key)) return TokenReadResult.NotFound
+        val stored = prefs.getString(key, null) ?: return TokenReadResult.NotFound
         val parts = stored.split(":", limit = 2)
-        if (parts.size != 2) return null
-        return runCatching {
+        if (parts.size != 2) return TokenReadResult.Error
+        return try {
             val iv = Base64.decode(parts[0], Base64.NO_WRAP)
             val ct = Base64.decode(parts[1], Base64.NO_WRAP)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
-            String(cipher.doFinal(ct), Charsets.UTF_8)
-        }.getOrNull()
+            TokenReadResult.Found(String(cipher.doFinal(ct), Charsets.UTF_8))
+        } catch (_: Exception) {
+            TokenReadResult.Error
+        }
     }
 
-    private fun saveKey(key: String, token: String) {
-        if (!::prefs.isInitialized) return
-        runCatching {
+    private fun saveKey(key: String, token: String): Boolean {
+        if (!::prefs.isInitialized) return false
+        return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
             val iv = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
             val ct = Base64.encodeToString(cipher.doFinal(token.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
-            prefs.edit().putString(key, "$iv:$ct").apply()
+            prefs.edit().putString(key, "$iv:$ct").commit()
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -194,9 +219,9 @@ object TokenStore : TokenBackend {
 }
 
 /**
- * Per-server storage engine. Holds a list of [ServerRecord]s and an [activeServerId].
+ * Thread-safe per-server storage engine. Holds a list of [ServerRecord]s and an [activeServerId].
  * Migrates legacy single-server keys (`hubOrigin`, `hubAddresses`, `hubCAPin`, legacy token)
- * automatically and idempotently on first start so existing users never have to pair again.
+ * automatically, verifying token read-back before removing any legacy keys.
  */
 class ServerStoreEngine(
     private val store: KeyValueStore,
@@ -215,14 +240,18 @@ class ServerStoreEngine(
         const val LEGACY_KEY_CA_PIN = "hubCAPin"
     }
 
+    private val lock = Any()
+
     var activeServerId: String?
-        get() = store.getString(KEY_ACTIVE_ID)?.ifBlank { null }
-        set(value) {
+        get() = synchronized(lock) { store.getString(KEY_ACTIVE_ID)?.ifBlank { null } }
+        set(value) = synchronized(lock) {
             if (value.isNullOrBlank()) store.remove(KEY_ACTIVE_ID)
             else store.putString(KEY_ACTIVE_ID, value)
         }
 
-    fun servers(): List<ServerRecord> {
+    fun servers(): List<ServerRecord> = synchronized(lock) { readServersLocked() }
+
+    private fun readServersLocked(): List<ServerRecord> {
         val raw = store.getString(KEY_SERVERS) ?: return emptyList()
         return runCatching {
             val arr = JSONArray(raw)
@@ -230,46 +259,64 @@ class ServerStoreEngine(
         }.getOrDefault(emptyList())
     }
 
-    private fun saveServers(list: List<ServerRecord>) {
+    private fun saveServersLocked(list: List<ServerRecord>) {
         val arr = JSONArray()
         list.forEach { arr.put(it.toJson()) }
         store.putString(KEY_SERVERS, arr.toString())
     }
 
-    fun activeServer(): ServerRecord? {
-        val list = servers()
+    fun activeServer(): ServerRecord? = synchronized(lock) { activeServerLocked() }
+
+    private fun activeServerLocked(): ServerRecord? {
+        val list = readServersLocked()
         if (list.isEmpty()) return null
-        val id = activeServerId
+        val id = store.getString(KEY_ACTIVE_ID)?.ifBlank { null }
         return list.firstOrNull { it.id == id } ?: list.first()
     }
 
-    fun upsert(record: ServerRecord, makeActive: Boolean = false) {
-        val list = servers().toMutableList()
+    fun readActiveToken(): String? = synchronized(lock) {
+        val id = store.getString(KEY_ACTIVE_ID)?.ifBlank { null }
+        if (id != null) {
+            when (val res = tokens.readResult(id)) {
+                is TokenReadResult.Found -> return res.token
+                is TokenReadResult.NotFound, is TokenReadResult.Error -> return tokens.readLegacy()
+            }
+        }
+        tokens.readLegacy()
+    }
+
+    fun upsert(record: ServerRecord, makeActive: Boolean = false) = synchronized(lock) {
+        upsertLocked(record, makeActive)
+    }
+
+    private fun upsertLocked(record: ServerRecord, makeActive: Boolean) {
+        val list = readServersLocked().toMutableList()
         val idx = list.indexOfFirst { it.id == record.id }
         if (idx >= 0) list[idx] = record else list.add(record)
-        saveServers(list)
-        if (makeActive || activeServerId == null) {
-            activeServerId = record.id
+        saveServersLocked(list)
+        if (makeActive || store.getString(KEY_ACTIVE_ID).isNullOrBlank()) {
+            store.putString(KEY_ACTIVE_ID, record.id)
         }
     }
 
-    fun updateActive(transform: (ServerRecord) -> ServerRecord): ServerRecord? {
-        val current = activeServer() ?: return null
+    fun updateActive(transform: (ServerRecord) -> ServerRecord): ServerRecord? = synchronized(lock) {
+        val current = activeServerLocked() ?: return null
         val updated = transform(current)
-        upsert(updated, makeActive = true)
-        return updated
+        upsertLocked(updated, makeActive = true)
+        updated
     }
 
-    fun removeServer(id: String) {
+    fun removeServer(id: String) = synchronized(lock) {
         tokens.clear(id)
-        val remaining = servers().filter { it.id != id }
-        saveServers(remaining)
-        if (activeServerId == id) {
-            activeServerId = remaining.firstOrNull()?.id
+        val remaining = readServersLocked().filter { it.id != id }
+        saveServersLocked(remaining)
+        if (store.getString(KEY_ACTIVE_ID) == id) {
+            val next = remaining.firstOrNull()?.id
+            if (next != null) store.putString(KEY_ACTIVE_ID, next) else store.remove(KEY_ACTIVE_ID)
         }
     }
 
-    fun beginNewServer(origin: String, alt: List<String> = emptyList()): ServerRecord {
+    fun beginNewServer(origin: String, alt: List<String> = emptyList()): ServerRecord = synchronized(lock) {
         val addresses = HubAddresses.mergeAddresses(emptyList(), listOf(origin) + alt, first = true)
         val record = ServerRecord(
             id = idGenerator(),
@@ -278,16 +325,17 @@ class ServerStoreEngine(
             pinnedCA = null,
             removedAddresses = emptyList(),
         )
-        upsert(record, makeActive = true)
-        return record
+        upsertLocked(record, makeActive = true)
+        record
     }
 
     /**
      * Moves legacy single-server state into [ServerRecord] + per-server token storage.
-     * Safe to interrupt and re-run at any point: legacy keys are only removed after both
-     * the new server record and its per-server token are persisted.
+     * Safe to interrupt and re-run at any point: if reading the legacy token fails (other than
+     * not-found), or saving/verifying the new token fails, ALL legacy keys are preserved for
+     * the next start (and reads fall back to the legacy token in the meantime).
      */
-    fun migrateIfNeeded() {
+    fun migrateIfNeeded() = synchronized(lock) {
         val legacyOrigin = legacyAddrStore.getString(LEGACY_KEY_ORIGIN)?.trim().orEmpty()
         val legacyListRaw = legacyAddrStore.getString(LEGACY_KEY_LIST)
         val legacyAddresses = legacyListRaw?.let { raw ->
@@ -297,15 +345,23 @@ class ServerStoreEngine(
             }.getOrDefault(emptyList())
         } ?: emptyList()
         val legacyCa = legacyTrustStore.getString(LEGACY_KEY_CA_PIN)?.trim()?.ifEmpty { null }
-        val legacyToken = tokens.readLegacy()?.ifEmpty { null }
+        val legacyTokenResult = tokens.readLegacyResult()
+
+        // If reading the legacy token failed (keychain/keystore unavailable), keep ALL old keys.
+        if (legacyTokenResult is TokenReadResult.Error) {
+            return@synchronized
+        }
+        val legacyToken = (legacyTokenResult as? TokenReadResult.Found)?.token?.ifEmpty { null }
 
         val hasLegacy = legacyOrigin.isNotEmpty() || legacyAddresses.isNotEmpty() || legacyCa != null || legacyToken != null
         if (!hasLegacy) {
             store.remove(KEY_MIGRATING_ID)
-            return
+            return@synchronized
         }
 
-        val existing = servers()
+        val existing = readServersLocked()
+        val targetId: String
+
         if (existing.isEmpty()) {
             val addresses = HubAddresses.mergeAddresses(
                 existing = emptyList(),
@@ -315,38 +371,42 @@ class ServerStoreEngine(
                 },
                 first = true,
             )
-            if (addresses.isNotEmpty() || legacyCa != null || legacyToken != null) {
-                val id = store.getString(KEY_MIGRATING_ID)?.ifBlank { null } ?: idGenerator().also {
-                    store.putString(KEY_MIGRATING_ID, it)
-                }
-                // Step 1: Copy token under the new server id first.
-                if (legacyToken != null && tokens.read(id) == null) {
-                    tokens.save(id, legacyToken)
-                }
-                // Step 2: Persist the server record and mark it active.
-                val record = ServerRecord(
-                    id = id,
-                    name = "",
-                    addresses = addresses,
-                    pinnedCA = legacyCa,
-                    removedAddresses = emptyList(),
-                )
-                saveServers(listOf(record))
-                activeServerId = id
+            if (addresses.isEmpty() && legacyCa == null && legacyToken == null) {
+                store.remove(KEY_MIGRATING_ID)
+                return@synchronized
             }
+            targetId = store.getString(KEY_MIGRATING_ID)?.ifBlank { null } ?: idGenerator().also {
+                store.putString(KEY_MIGRATING_ID, it)
+            }
+            if (!migrateTokenVerifiedLocked(targetId, legacyToken)) {
+                // Keep all legacy keys untouched and retry next start.
+                return@synchronized
+            }
+            val record = ServerRecord(
+                id = targetId,
+                name = "",
+                addresses = addresses,
+                pinnedCA = legacyCa,
+                removedAddresses = emptyList(),
+            )
+            saveServersLocked(listOf(record))
+            store.putString(KEY_ACTIVE_ID, targetId)
         } else {
-            // Crash recovery: record was already persisted before legacy cleanup finished.
-            val target = activeServer() ?: existing.first()
-            if (activeServerId == null) {
-                activeServerId = target.id
+            val target = activeServerLocked() ?: existing.first()
+            targetId = target.id
+            if (store.getString(KEY_ACTIVE_ID).isNullOrBlank()) {
+                store.putString(KEY_ACTIVE_ID, targetId)
             }
-            if (legacyToken != null && tokens.read(target.id) == null) {
-                tokens.save(target.id, legacyToken)
+            if (!migrateTokenVerifiedLocked(targetId, legacyToken)) {
+                return@synchronized
             }
-            if (target.pinnedCA == null && legacyCa != null) {
-                upsert(target.copy(pinnedCA = legacyCa), makeActive = true)
+            var patched = target
+            var changed = false
+            if (patched.pinnedCA == null && legacyCa != null) {
+                patched = patched.copy(pinnedCA = legacyCa)
+                changed = true
             }
-            if (target.addresses.isEmpty() && (legacyOrigin.isNotEmpty() || legacyAddresses.isNotEmpty())) {
+            if (patched.addresses.isEmpty() && (legacyOrigin.isNotEmpty() || legacyAddresses.isNotEmpty())) {
                 val merged = HubAddresses.mergeAddresses(
                     existing = emptyList(),
                     items = buildList {
@@ -355,16 +415,33 @@ class ServerStoreEngine(
                     },
                     first = true,
                 )
-                upsert(target.copy(addresses = merged), makeActive = true)
+                patched = patched.copy(addresses = merged)
+                changed = true
+            }
+            if (changed) {
+                upsertLocked(patched, makeActive = true)
             }
         }
 
-        // Step 3: Clean up legacy keys only after the new record + token are safely persisted.
+        // Only delete legacy keys after both the server record and verified token are persisted.
         legacyAddrStore.remove(LEGACY_KEY_ORIGIN)
         legacyAddrStore.remove(LEGACY_KEY_LIST)
         legacyTrustStore.remove(LEGACY_KEY_CA_PIN)
         tokens.clearLegacy()
         store.remove(KEY_MIGRATING_ID)
+    }
+
+    private fun migrateTokenVerifiedLocked(serverId: String, legacyToken: String?): Boolean {
+        if (legacyToken == null) return true
+        val existingNew = tokens.readResult(serverId)
+        if (existingNew is TokenReadResult.Found && existingNew.token == legacyToken) {
+            return true
+        }
+        if (!tokens.save(serverId, legacyToken)) {
+            return false
+        }
+        val readBack = tokens.readResult(serverId)
+        return readBack is TokenReadResult.Found && readBack.token == legacyToken
     }
 }
 
@@ -373,7 +450,10 @@ object ServerStore {
     private const val PREFS_LEGACY_ADDR = "spoolbook_hub_addresses"
     private const val PREFS_LEGACY_TRUST = "spoolbook_hub_trust"
 
+    @Volatile
     private var engine: ServerStoreEngine? = null
+
+    fun isInitialized(): Boolean = engine != null
 
     fun init(context: Context) {
         val app = context.applicationContext
@@ -566,8 +646,10 @@ object HubProbe {
 
     /**
      * Probes every address in parallel, emitting live per-address results via [onUpdate].
-     * Cancels remaining probes as soon as one address answers with a valid pairing
-     * (or any HTTP 200 during an initial pairing flow).
+     * Cancels in-flight OkHttp calls immediately as soon as one address answers.
+     *
+     * Security: sends the Bearer token ONLY when a pinned CA exists and [requirePinnedCA]
+     * is enforced by the TLS trust manager (even if the system trusts the cert).
      */
     suspend fun probeAll(
         bases: List<String>,
@@ -575,6 +657,7 @@ object HubProbe {
         isPairing: Boolean = false,
         isOffline: Boolean = false,
         timeoutSeconds: Long = 4,
+        callbackDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.Main.immediate,
         onUpdate: (AddressProbeResult) -> Unit = {},
     ): ProbeSummary = withContext(Dispatchers.IO) {
         if (bases.isEmpty()) {
@@ -584,7 +667,7 @@ object HubProbe {
         for (base in bases) {
             val initial = AddressProbeResult(base, AddressProbeState.Trying)
             byAddress[base] = initial
-            withContext(Dispatchers.Main) { onUpdate(initial) }
+            withContext(callbackDispatcher) { onUpdate(initial) }
         }
 
         if (isOffline) {
@@ -593,18 +676,27 @@ object HubProbe {
             }
             for (r in offlineResults) {
                 byAddress[r.address] = r
-                withContext(Dispatchers.Main) { onUpdate(r) }
+                withContext(callbackDispatcher) { onUpdate(r) }
             }
             return@withContext ProbeSummary(winner = null, winnerInfo = null, results = offlineResults)
         }
 
-        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds)
+        val sendToken = !isPairing && !token.isNullOrBlank() && HubTrust.hasPinnedCA()
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = sendToken)
         var winner: String? = null
         var winnerInfo: AddressProbeState.Answered? = null
 
         coroutineScope {
             val jobs = bases.map { base ->
-                async { probeOne(client, base, token = if (isPairing) null else token, isPairing = isPairing) }
+                async {
+                    probeOne(
+                        client = client,
+                        base = base,
+                        token = if (sendToken) token else null,
+                        isPairing = isPairing,
+                        verifiedPinnedCA = sendToken,
+                    )
+                }
             }
             val remaining = jobs.toMutableList()
             while (remaining.isNotEmpty() && winner == null) {
@@ -615,7 +707,7 @@ object HubProbe {
                 }
                 remaining.remove(doneJob)
                 byAddress[res.address] = res
-                withContext(Dispatchers.Main) { onUpdate(res) }
+                withContext(callbackDispatcher) { onUpdate(res) }
                 if (res.state is AddressProbeState.Answered) {
                     winner = res.address
                     winnerInfo = res.state
@@ -631,15 +723,23 @@ object HubProbe {
         )
     }
 
+    /** Quiet single-address check used while a page is open in the foreground. */
+    suspend fun ping(base: String, timeoutSeconds: Long = 4): Boolean = withContext(Dispatchers.IO) {
+        val client = HubTrust.okHttpClient(timeoutSeconds = timeoutSeconds, requirePinnedCA = false)
+        val res = probeOne(client, base, token = null, isPairing = false, verifiedPinnedCA = false)
+        res.state is AddressProbeState.Answered
+    }
+
     /** Convenience wrapper for callers that only need the winning address. */
     suspend fun fastest(bases: List<String>, timeoutSeconds: Long = 4): String? =
         probeAll(bases, timeoutSeconds = timeoutSeconds).winner
 
-    private fun probeOne(
+    private suspend fun probeOne(
         client: okhttp3.OkHttpClient,
         base: String,
         token: String?,
         isPairing: Boolean,
+        verifiedPinnedCA: Boolean,
     ): AddressProbeResult {
         val reqBuilder = runCatching { Request.Builder().url("$base/api/hub").get() }.getOrNull()
             ?: return AddressProbeResult(base, AddressProbeState.Other("Invalid address"), "Invalid URL: $base")
@@ -647,7 +747,7 @@ object HubProbe {
             reqBuilder.header("Authorization", "Bearer $token")
         }
         return try {
-            client.newCall(reqBuilder.build()).execute().use { resp ->
+            executeCancellable(client.newCall(reqBuilder.build())).use { resp ->
                 if (resp.code == 200) {
                     val bodyStr = runCatching { resp.body?.string() }.getOrNull().orEmpty()
                     val json = runCatching { JSONObject(bodyStr) }.getOrNull()
@@ -658,7 +758,8 @@ object HubProbe {
                     } ?: emptyList()
 
                     Log.i(TAG, "probe $base: answered (paired=$paired)")
-                    if (!isPairing && !token.isNullOrBlank() && !paired) {
+                    // Only honor phoneRemoved from an address verified against the pinned CA.
+                    if (!isPairing && verifiedPinnedCA && !token.isNullOrBlank() && !paired) {
                         AddressProbeResult(
                             address = base,
                             state = AddressProbeState.Removed,
@@ -680,6 +781,8 @@ object HubProbe {
                     )
                 }
             }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             val detail = "${e.javaClass.simpleName}: ${e.message ?: "error"}"
             Log.i(TAG, "probe $base: $detail")
@@ -688,18 +791,41 @@ object HubProbe {
         }
     }
 
-    internal fun classifyException(e: Throwable): AddressProbeState = when (e) {
-        is SSLHandshakeException, is SSLPeerUnverifiedException, is SSLException -> {
-            val msg = e.message ?: HubTrust.lastDetail ?: "Certificate check failed"
-            AddressProbeState.CertMismatch(msg)
+    private suspend fun executeCancellable(call: Call): Response = suspendCancellableCoroutine { cont ->
+        cont.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (cont.isActive) cont.resumeWithException(e)
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                if (cont.isActive) {
+                    cont.resume(response)
+                } else {
+                    response.close()
+                }
+            }
+        })
+    }
+
+    internal fun classifyException(e: Throwable): AddressProbeState {
+        // Walk the cause chain first for an explicit HubTrust certificate refusal.
+        var cur: Throwable? = e
+        while (cur != null) {
+            if (cur is HubCertificateRefusedException) {
+                return AddressProbeState.CertMismatch(cur.detail)
+            }
+            cur = cur.cause?.takeIf { it !== cur }
         }
-        is UnknownHostException -> AddressProbeState.DnsNotFound
-        is SocketTimeoutException -> AddressProbeState.TimedOut
-        is ConnectException, is NoRouteToHostException -> AddressProbeState.Refused
-        else -> {
-            val cause = e.cause
-            if (cause != null && cause !== e) classifyException(cause)
-            else AddressProbeState.Other(e.message ?: e.javaClass.simpleName)
+        return when (e) {
+            is UnknownHostException -> AddressProbeState.DnsNotFound
+            is SocketTimeoutException -> AddressProbeState.TimedOut
+            is ConnectException, is NoRouteToHostException -> AddressProbeState.Refused
+            else -> {
+                val cause = e.cause
+                if (cause != null && cause !== e) classifyException(cause)
+                else AddressProbeState.Other(e.message ?: e.javaClass.simpleName)
+            }
         }
     }
 }
