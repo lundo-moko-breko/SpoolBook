@@ -11,7 +11,7 @@ struct SiteRequest: Identifiable {
 }
 
 /// File types the Vault can bring in. Anything else is offered to share instead.
-private let modelTypes: Set<String> = ["3mf", "stl", "obj", "step", "stp", "zip"]
+private let modelTypes = ModelSitePolicy.modelTypes
 
 /// Model sites in a sheet that slides up over the app, like other apps' in-app
 /// browsers. Sign-ins stay in the app. A model downloaded here goes straight to
@@ -217,6 +217,10 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
         if ModelSitePolicy.isAllowed(u) {
             return decisionHandler(.allow)
         }
+        // The file itself, on the site's storage host.
+        if ModelSitePolicy.isModelFileLink(u, fromPage: webView.url) {
+            return decisionHandler(.download)
+        }
         // Disallowed main-frame URL: tapped links open in browser; redirects stop with a note.
         if action.navigationType == .linkActivated {
             UIApplication.shared.open(u)
@@ -247,7 +251,7 @@ final class SiteModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDel
     /// New windows apply the same allow-list as main-frame navigation.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard action.targetFrame == nil, let u = action.request.url else { return nil }
-        if ModelSitePolicy.isAllowed(u) {
+        if ModelSitePolicy.isAllowed(u) || ModelSitePolicy.isModelFileLink(u, fromPage: webView.url) {
             webView.load(action.request)
         } else if action.navigationType == .linkActivated {
             UIApplication.shared.open(u)

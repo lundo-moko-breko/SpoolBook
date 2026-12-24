@@ -20,10 +20,16 @@ export const MODEL_SITE_EXACT_HOSTS = [
   "account.prusa3d.com",
   "accounts.google.com",
   "appleid.apple.com",
-  "www.facebook.com",
-  "m.facebook.com",
-  "github.com",
 ] as const;
+
+const FACEBOOK_PATHS = ["/login", "/login.php", "/dialog", "/checkpoint", "/privacy/consent", "/two_step_verification", "/recover", "/oidc"];
+
+/** Shared sign-in providers: only their sign-in pages, or the whole of Facebook and GitHub would open in the app. */
+export const MODEL_SITE_SIGN_IN_PATHS: Record<string, string[]> = {
+  "www.facebook.com": FACEBOOK_PATHS,
+  "m.facebook.com": FACEBOOK_PATHS,
+  "github.com": ["/login", "/session", "/sessions", "/password_reset"],
+};
 
 export const MODEL_SITE_LABELS = "MakerWorld, Printables, Thingiverse, Thangs, Cults3D, and MyMiniFactory";
 
@@ -64,5 +70,11 @@ export function isAllowedModelSiteUrl(raw: string): boolean {
   if (host.endsWith(".")) host = host.slice(0, -1);
   if (!host || isIpAddressLiteral(host)) return false;
   if ((MODEL_SITE_EXACT_HOSTS as readonly string[]).includes(host)) return true;
+  const allowed = MODEL_SITE_SIGN_IN_PATHS[host];
+  if (allowed) {
+    // Facebook puts its version first: /v19.0/dialog/oauth
+    const path = parsed.pathname.toLowerCase().replace(/^\/v[0-9.]+(?=\/)/, "");
+    return allowed.some((p) => path === p || path.startsWith(`${p}/`));
+  }
   return MODEL_SITE_DOMAIN_SUFFIXES.some((d) => host === d || host.endsWith(`.${d}`));
 }

@@ -60,8 +60,31 @@ class ModelSitePolicyTest {
         assertTrue(ModelSitePolicy.isDownloadAllowed(makeUrl("https", "files.printables.com", "/a.3mf"), allowedPage))
         assertTrue(ModelSitePolicy.isDownloadAllowed("blob:" + makeUrl("https", "www.printables.com", "/abc-123"), allowedPage))
         assertTrue(ModelSitePolicy.isDownloadAllowed("data:application/octet-stream;base64,AA==", allowedPage))
-        assertFalse(ModelSitePolicy.isDownloadAllowed(makeUrl("https", "$fakeSuffix.test", "/a.3mf"), allowedPage))
         assertFalse(ModelSitePolicy.isDownloadAllowed(makeUrl("https", "files.printables.com", "/a.3mf"), blockedPage))
         assertFalse(ModelSitePolicy.isDownloadAllowed("blob:" + makeUrl("https", "$fakeSuffix.test", "/abc"), blockedPage))
+    }
+
+    @Test
+    fun sharedSignInProvidersOpenOnlyAtTheirSignInPages() {
+        listOf("www.facebook.com/login.php?next=x", "m.facebook.com/login/device", "www.facebook.com/v19.0/dialog/oauth?client_id=1", "github.com/login/oauth/authorize?a=b", "github.com/sessions/two-factor").forEach { assertTrue(it, ModelSitePolicy.isAllowed("https://$it")) }
+        listOf("www.facebook.com/", "www.facebook.com/Thangs3D", "www.facebook.com/loginfan", "www.facebook.com/v19.0/me", "github.com/", "github.com/someone/repo", "github.com/login/../someone", "github.com/login/%2e%2e/someone", "sub.github.com/login").forEach { assertFalse(it, ModelSitePolicy.isAllowed("https://$it")) }
+    }
+
+    @Test
+    fun charactersThatJavaRefusesDoNotBlockAModelPage() {
+        assertTrue(ModelSitePolicy.isAllowed("https://www.printables.com/search?q={a|b}&x=[1]^"))
+        assertFalse(ModelSitePolicy.isAllowed("https://evil.test\\.printables.com/"))
+        assertFalse(ModelSitePolicy.isAllowed("https://evil.test\\@printables.com/"))
+    }
+
+    @Test
+    fun modelFilesMayComeFromASitesStorageHost() {
+        val page = "https://thangs.com/designer/x"
+        val file = "https://storage.example.test/a.STL?sig=1"
+        assertTrue(ModelSitePolicy.isDownloadAllowed(file, page))
+        assertTrue(ModelSitePolicy.isModelFileLink(file, page))
+        assertFalse(ModelSitePolicy.isModelFileLink(file, "https://example.test/"))
+        assertFalse(ModelSitePolicy.isModelFileLink("https://storage.example.test/a?file=a.stl", page))
+        assertFalse(ModelSitePolicy.isDownloadAllowed("http://storage.example.test/a.stl", page))
     }
 }

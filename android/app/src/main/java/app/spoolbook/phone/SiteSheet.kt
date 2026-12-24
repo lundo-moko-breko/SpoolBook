@@ -195,6 +195,33 @@ fun SiteSheet(
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
                         settings.setSupportMultipleWindows(true)
+                        fun startDownload(url: String, userAgent: String, contentDisposition: String?, mimeType: String?) {
+                            val pageUrl = currentUrl
+                            if (!ModelSitePolicy.isDownloadAllowed(url, pageUrl)) {
+                                note = SiteNote.Blocked(url)
+                                return
+                            }
+                            val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                                .ifBlank { "download" }
+                            val pageTitle = title
+                            sending = true
+                            note = SiteNote.Sending(filename)
+                            scope.launch {
+                                val result = downloadAndUploadToVault(
+                                    downloadUrl = url,
+                                    filename = filename,
+                                    userAgent = userAgent,
+                                    pageUrl = pageUrl,
+                                    pageTitle = pageTitle,
+                                    siteName = request.name,
+                                    tempDir = tempDir,
+                                    bridge = bridge,
+                                )
+                                sending = false
+                                note = result
+                                if (result is SiteNote.Sent) bridge.haptic("success")
+                            }
+                        }
                         val handleExternalUrl = { targetUrl: String, fromTap: Boolean ->
                             if (fromTap) {
                                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))) }
@@ -226,6 +253,8 @@ fun SiteSheet(
                                             val target = req.url?.toString().orEmpty()
                                             if (ModelSitePolicy.isAllowed(target)) {
                                                 view?.loadUrl(target)
+                                            } else if (ModelSitePolicy.isModelFileLink(target, currentUrl)) {
+                                                startDownload(target, popup.settings.userAgentString, null, null)
                                             } else if (target.isNotEmpty()) {
                                                 handleExternalUrl(target, isUserGesture || req.hasGesture())
                                             }
@@ -258,36 +287,16 @@ fun SiteSheet(
                                 if (scheme in setOf("about", "blob", "data")) return false
                                 val target = req.url.toString()
                                 if (ModelSitePolicy.isAllowed(target)) return false
+                                if (ModelSitePolicy.isModelFileLink(target, currentUrl)) {
+                                    startDownload(target, view.settings.userAgentString, null, null)
+                                    return true
+                                }
                                 handleExternalUrl(target, req.hasGesture())
                                 return true
                             }
                         }
                         setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
-                            val pageUrl = currentUrl
-                            if (!ModelSitePolicy.isDownloadAllowed(url, pageUrl)) {
-                                note = SiteNote.Blocked(url)
-                                return@setDownloadListener
-                            }
-                            val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
-                                .ifBlank { "download" }
-                            val pageTitle = title
-                            sending = true
-                            note = SiteNote.Sending(filename)
-                            scope.launch {
-                                val result = downloadAndUploadToVault(
-                                    downloadUrl = url,
-                                    filename = filename,
-                                    userAgent = userAgent,
-                                    pageUrl = pageUrl,
-                                    pageTitle = pageTitle,
-                                    siteName = request.name,
-                                    tempDir = tempDir,
-                                    bridge = bridge,
-                                )
-                                sending = false
-                                note = result
-                                if (result is SiteNote.Sent) bridge.haptic("success")
-                            }
+                            startDownload(url, userAgent, contentDisposition, mimeType)
                         }
                         webViewRef = this
                         if (ModelSitePolicy.isAllowed(request.url)) {
