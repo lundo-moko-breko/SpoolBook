@@ -212,7 +212,9 @@ a { color: var(--accent); }
 /* drawer + modal */
 .overlay { position: fixed; inset: 0; background: rgba(10, 6, 20, 0.45); display: flex; justify-content: flex-end; z-index: 10; }
 /* Tablets and phones on their side: dialogs sit over the bottom bar, with their buttons always in view. */
-:where(html.dock) .overlay { z-index: 70; }
+/* After a turn, iOS can keep this layer at the old screen width, which pushes the
+   dialog off the side. 100vw always follows the real width. */
+:where(html.dock) .overlay { z-index: 70; right: auto; width: 100vw; }
 .overlay.center { justify-content: center; align-items: center; }
 .drawer { width: min(560px, 100%); height: 100%; background: var(--panel); overflow-y: auto; padding: 22px 24px 40px; box-shadow: var(--shadow); }
 .modal { width: min(720px, 94vw); max-height: 90vh; max-height: 90dvh; overflow-y: auto; background: var(--panel); border-radius: 14px; padding: 22px 24px; box-shadow: var(--shadow); }
@@ -312,7 +314,7 @@ html.mac .modal-x { float: left; margin: -10px 10px 4px -12px; }
 }
 .pick-row:last-child { border-bottom: 0; }
 .pick-row:hover { background: var(--accent-soft); }
-.pick-row .swatch { height: 20px; }
+.pick-row .swatch { flex: none; width: 20px; height: 20px; }
 .wide-input { max-width: none; width: 100%; margin-top: 12px; }
 .cdot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0, 0, 0, 0.18); flex: none; }
 .color-chip { display: inline-flex; align-items: center; gap: 6px; }
