@@ -44,7 +44,11 @@ Android:
 
 ## Build & test
 
+Build the bundled offline demo first if you want "Try the demo" in the app
+(Release builds require it):
+
 ```sh
+npm --prefix app run build:demo
 cd android
 ./gradlew testDebugUnitTest assembleDebug
 ```
