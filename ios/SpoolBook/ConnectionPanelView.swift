@@ -43,28 +43,16 @@ struct ConnectionButton: View {
     var body: some View {
         Button(action: action) {
             if compact {
-                HStack(spacing: state == .connected ? 0 : 6) {
-                    Circle()
-                        .fill(state.color)
-                        .frame(width: 9, height: 9)
-                    if state != .connected {
-                        Text(state.label)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
+                // The page keeps exactly 44 free, so this never grows. Filled when connected, a ring
+                // when not (never color alone); the bar above the page says the rest in words.
+                Group {
+                    if state == .connected {
+                        Circle().fill(state.color).frame(width: 10, height: 10)
+                    } else {
+                        Circle().strokeBorder(state.color, lineWidth: 3).frame(width: 14, height: 14)
                     }
                 }
-                .padding(.horizontal, state == .connected ? 0 : 10)
-                .padding(.vertical, state == .connected ? 0 : 6)
-                .frame(minWidth: 44, minHeight: 44)
-                .background {
-                    if state != .connected {
-                        Capsule()
-                            .fill(.regularMaterial)
-                            .overlay(Capsule().strokeBorder(state.color.opacity(0.45), lineWidth: 1))
-                            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
-                    }
-                }
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
             } else {
                 HStack(spacing: 6) {

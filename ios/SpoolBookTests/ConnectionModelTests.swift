@@ -664,6 +664,7 @@ final class ConnectionModelTests: XCTestCase {
 
     func testUnfinishedMigrationDoesNotLeakLegacyTokenToNewServer() {
         let (_, tokens, engine) = unreadableLegacy()
+        tokens.failReadLegacy = false
         // srv-1 is the migrating server and may read legacy token.
         XCTAssertEqual(engine.readToken(serverId: "srv-1"), "old-token")
         XCTAssertEqual(engine.readActiveToken(), "old-token")

@@ -524,6 +524,10 @@ object ServerStore {
     val migratingServerId: String?
         get() = engine?.migratingServerId
 
+    /** Keeps a key only for a server that's still saved. */
+    fun saveToken(serverId: String, token: String): Boolean =
+        engine?.saveToken(serverId, token) ?: false
+
     fun mergeDuplicateByCA(serverId: String, fingerprint: String): String =
         engine?.mergeDuplicateByCA(serverId, fingerprint) ?: serverId
 

@@ -250,7 +250,7 @@ final class Bridge: ObservableObject {
             reply(true, nil)
         case "saveToken":
             if let t = body["token"] as? String, !t.isEmpty, let targetServerId {
-                TokenStore.save(t, serverId: targetServerId)
+                ServerStore.saveToken(t, serverId: targetServerId)
             }
             reply(true, nil)
         case "addresses":

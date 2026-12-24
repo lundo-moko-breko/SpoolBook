@@ -321,6 +321,12 @@ fun ContentView(bridge: Bridge) {
         )
         revealJob?.cancel()
 
+        // Pairing a Hub that's already saved folds the new entry into the saved one as soon as its
+        // certificate is known. Go on under the saved one; this search then starts again there.
+        if (probeGuard.shouldAccept(myGen, !isActive) && ServerStore.server(capturedRec.id) == null) {
+            syncServersFromStore()
+            return@LaunchedEffect
+        }
         if (!probeGuard.shouldAccept(myGen, !isActive) || activeServerId != capturedRec.id) return@LaunchedEffect
 
         val winner = summary.winner
@@ -442,6 +448,32 @@ fun ContentView(bridge: Bridge) {
                         ReconnectingBar(
                             visible = bridge.isOffline || reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD,
                         )
+                        // The pairing page and pages from an older Hub leave no room for the connection
+                        // button. With several servers saved, give it a row of its own, so there's
+                        // always a way to another server.
+                        var roomSeen by remember(capturedId, startUrl) { mutableStateOf(false) }
+                        var ownRow by remember(capturedId, startUrl) { mutableStateOf(false) }
+                        LaunchedEffect(capturedId, startUrl, bridge.buttonRoom, pageLoaded) {
+                            if (bridge.buttonRoom != null) {
+                                roomSeen = true
+                                ownRow = false
+                            } else if (pageLoaded && !roomSeen) {
+                                delay(3_000L)
+                                ownRow = true
+                            }
+                        }
+                        if (ownRow && servers.size >= 2) {
+                            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                                ConnectionButton(
+                                    state = pillState,
+                                    onClick = {
+                                        servers = ServerStore.servers()
+                                        showConnectionPanel = true
+                                    },
+                                    modifier = Modifier.align(Alignment.CenterEnd),
+                                )
+                            }
+                        }
                         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                             HubWebView(
                                 bridge = bridge,
@@ -451,11 +483,7 @@ fun ContentView(bridge: Bridge) {
                                 allowedAddresses = capturedAddrs,
                                 startUrl = startUrl!!,
                                 onPageFinished = {
-                                    val actual = ServerStore.activeServerId
-                                    if (!actual.isNullOrEmpty() && actual != activeServerId) {
-                                        syncServersFromStore()
-                                    }
-                                    if (activeServerId != capturedId && ServerStore.activeServerId != activeServerId) return@HubWebView
+                                    if (activeServerId != capturedId) return@HubWebView
                                     pageLoaded = true
                                     retryAttempt = 0
                                     reconnectingMisses = 0

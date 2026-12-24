@@ -12,6 +12,9 @@ import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,7 +41,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
@@ -103,45 +106,22 @@ fun ConnectionButton(
 ) {
     val dotColor = state.color()
     if (compact) {
+        // The page keeps exactly 44 free, so this never grows. Filled when connected, a ring when
+        // not (never color alone); the bar above the page says the rest in words.
         Box(
             modifier = modifier
-                .size(width = if (state == ConnectionButtonState.CONNECTED) 44.dp else androidx.compose.ui.unit.Dp.Unspecified, height = 44.dp)
-                .clickable(onClick = onClick),
+                .size(44.dp)
+                .clickable(onClickLabel = "Connection: ${state.label}", onClick = onClick)
+                .semantics { contentDescription = "Connection: ${state.label}" },
             contentAlignment = Alignment.Center,
         ) {
-            if (state == ConnectionButtonState.CONNECTED) {
-                Box(
-                    modifier = Modifier
-                        .size(9.dp)
-                        .background(dotColor, CircleShape),
-                )
-            } else {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                    shadowElevation = 3.dp,
-                    border = BorderStroke(1.dp, dotColor.copy(alpha = 0.45f)),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .background(dotColor, CircleShape),
-                        )
-                        Text(
-                            text = state.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
+            Box(
+                modifier = if (state == ConnectionButtonState.CONNECTED) {
+                    Modifier.size(10.dp).background(dotColor, CircleShape)
+                } else {
+                    Modifier.size(14.dp).border(3.dp, dotColor, CircleShape)
+                },
+            )
         }
         return
     }
@@ -442,7 +422,7 @@ fun ConnectionPanelView(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(Icons.Default.List, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Filled.List, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Addresses…")
             }

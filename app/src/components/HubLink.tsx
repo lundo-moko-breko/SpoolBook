@@ -50,43 +50,39 @@ export default function HubLink(props: { compact?: boolean; inSidebar?: boolean 
 
   // Tell the native app where the phone-bar spacer is so it never covers page buttons.
   useEffect(() => {
-    if (!inHub || !hiddenByNative || props.inSidebar) return;
+    if (!hiddenByNative || props.inSidebar) return;
     const report = native()?.connectionButtonRoom;
     if (!report) return;
     const el = spacerRef.current;
-    if (!el) {
-      report(null);
-      return;
-    }
+    if (!el) return;
+    let last = "null";
     const send = () => {
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) {
-        report(null);
-        return;
-      }
-      report({
-        right: Math.max(0, window.innerWidth - r.right),
-        top: Math.max(0, r.top),
-        height: r.height,
-      });
+      // Nothing to show while the bar is hidden, or while a dialog, the menu or a full-screen
+      // camera lies over it: the app's button would float on top of that.
+      const free = r.width > 0 && r.height > 0 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+      const room = free ? { right: Math.max(0, window.innerWidth - r.right), top: Math.max(0, r.top), height: r.height } : null;
+      const now = JSON.stringify(room);
+      if (now === last) return;
+      last = now;
+      report(room);
     };
+    const look = setInterval(send, 300);
     send();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(send) : null;
     ro?.observe(el);
     if (el.parentElement) ro?.observe(el.parentElement);
     window.addEventListener("resize", send);
     return () => {
+      clearInterval(look);
       ro?.disconnect();
       window.removeEventListener("resize", send);
       report(null);
     };
   }, [hiddenByNative, props.inSidebar]);
 
+  if (hiddenByNative) return props.inSidebar ? null : <span className="hub-link-spacer" ref={spacerRef} aria-hidden="true" />;
   if (!inHub) return null;
-  if (hiddenByNative) {
-    if (props.inSidebar) return null;
-    return <span className="hub-link-spacer" ref={spacerRef} aria-hidden="true" />;
-  }
   const name = ws.status?.library?.name ?? "the Hub";
   const label = l.state === "online" ? "Connected" : l.state === "offline" ? "Offline" : "Checking…";
   return (

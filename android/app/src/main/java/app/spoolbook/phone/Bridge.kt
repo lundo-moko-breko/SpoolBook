@@ -428,7 +428,7 @@ class Bridge(private val context: Context) {
                 "saveToken" -> {
                     val token = body.optString("token", "")
                     if (token.isNotEmpty() && targetServerId != null) {
-                        TokenStore.save(targetServerId, token)
+                        ServerStore.saveToken(targetServerId, token)
                     }
                     reply(id, true, null)
                 }

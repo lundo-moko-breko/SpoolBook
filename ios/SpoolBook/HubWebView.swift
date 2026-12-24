@@ -72,14 +72,12 @@ enum HubWebStorage {
     static func clear(serverId: String) {
         if #available(iOS 17.0, *) {
             let uuid = identifier(for: serverId)
+            // Noted first, so it's still removed at the next start if the app is closed right now.
+            addPending(uuid.uuidString)
             let targetStore = WKWebsiteDataStore(forIdentifier: uuid)
             let finishRemove = {
                 WKWebsiteDataStore.remove(forIdentifier: uuid) { error in
-                    if error != nil {
-                        addPending(uuid.uuidString)
-                    } else {
-                        removePending(uuid.uuidString)
-                    }
+                    if error == nil { removePending(uuid.uuidString) }
                 }
             }
             // Empty cookies and web storage first, then attempt to delete the store itself.

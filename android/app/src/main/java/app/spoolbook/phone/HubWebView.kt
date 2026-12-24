@@ -81,8 +81,8 @@ object HubWebStorage {
         val remaining = pending.toMutableSet()
         val store = runCatching { ProfileStore.getInstance() }.getOrNull() ?: return
         for (name in pending) {
-            val ok = runCatching { store.deleteProfile(name) }.getOrDefault(false)
-            if (ok) remaining.remove(name)
+            // false means there's no such profile any more; only an error leaves it for next time.
+            if (runCatching { store.deleteProfile(name) }.isSuccess) remaining.remove(name)
         }
         p.edit().putStringSet(KEY_PENDING_DELETES, remaining).apply()
     }
@@ -124,6 +124,8 @@ object HubWebStorage {
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)) {
             val name = profileName(serverId)
+            // Noted first, so it's still deleted at the next start if the app is closed right now.
+            addPendingDelete(name)
             val store = runCatching { ProfileStore.getInstance() }.getOrNull()
             if (store != null) {
                 runCatching {
@@ -134,14 +136,7 @@ object HubWebStorage {
                         profile.webStorage.deleteAllData()
                     }
                 }
-                val deleted = runCatching { store.deleteProfile(name) }.getOrDefault(false)
-                if (!deleted) {
-                    addPendingDelete(name)
-                } else {
-                    removePendingDelete(name)
-                }
-            } else {
-                addPendingDelete(name)
+                if (runCatching { store.deleteProfile(name) }.isSuccess) removePendingDelete(name)
             }
         } else {
             clearDefault()

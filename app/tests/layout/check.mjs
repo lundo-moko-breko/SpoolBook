@@ -357,36 +357,27 @@ const PAGES = [
   { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
   { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
   { name: "settings-sensors", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Sensors") },
-  { name: "home-native-spacer", nav: "Home", then: async (p) => {
-    await p.evaluate(() => {
-      window.spoolbookNative = {
-        connectionButton: true,
-        connectionButtonRoom: (room) => { window.__lastRoom = room; },
-        openConnectionPanel: () => {},
-      };
-    });
-    await p.goto(url, { waitUntil: "domcontentloaded" });
+  // Last: the page is loaded again as the phone app shows it, with its own connection button.
+  { name: "native-button", nav: "Home", then: async (p) => {
+    await p.addInitScript(() => { window.spoolbookNative = { connectionButton: true, connectionButtonRoom: (r) => { window.__room = r; } }; });
+    await p.reload();
     await p.waitForSelector(".main", { timeout: 20000 });
-    await p.waitForTimeout(300);
-    const spacer = p.locator(".hub-link-spacer");
-    if (await spacer.count() && await spacer.first().isVisible()) {
-      const hit = await p.evaluate(() => {
-        const sp = document.querySelector(".hub-link-spacer");
-        if (!sp) return null;
-        const r = sp.getBoundingClientRect();
-        const others = [...document.querySelectorAll(".top-bar *, .bar *, header *")].filter((el) => el !== sp && !sp.contains(el) && !el.contains(sp));
-        for (const el of others) {
-          const b = el.getBoundingClientRect();
-          if (!b.width || !b.height) continue;
-          const overlapX = Math.min(r.right, b.right) - Math.max(r.left, b.left);
-          const overlapY = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
-          if (overlapX > 1 && overlapY > 1) return `${el.tagName}.${el.className}`;
-        }
-        return null;
-      });
-      if (hit) throw new Error(`something overlaps the native connection button spacer: ${hit}`);
-    }
-    await p.evaluate(() => { delete window.spoolbookNative; });
+    if (!(await p.locator(".phone-bar").isVisible())) return;
+    await p.waitForTimeout(500);
+    await open(p, "Home");
+    const room = () => p.waitForTimeout(400).then(() => p.evaluate(() => window.__room ?? null));
+    const hit = await p.evaluate(() => {
+      const r = document.querySelector(".hub-link-spacer").getBoundingClientRect();
+      if (r.width < 44 || r.height < 44) return `it is only ${r.width} x ${r.height}`;
+      const on = [...document.querySelectorAll(".phone-bar > :not(.hub-link-spacer)")].find((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1; });
+      return on && `${on.className} overlaps it`;
+    });
+    if (hit) throw new Error(`the room for the app's connection button: ${hit}`);
+    if (!(await room())) throw new Error("the app isn't told where its connection button goes");
+    await p.click(".home-tile >> text=Quick actions");
+    await p.waitForSelector(".modal-scrim, .overlay, .modal", { timeout: 3000 }).catch(() => {});
+    const covered = await p.evaluate(() => { const r = document.querySelector(".hub-link-spacer").getBoundingClientRect(); return !document.elementFromPoint(r.left + 22, r.top + 22)?.classList.contains("hub-link-spacer"); });
+    if (covered && (await room())) throw new Error("the app's connection button would float over a dialog");
   } },
 ];
 

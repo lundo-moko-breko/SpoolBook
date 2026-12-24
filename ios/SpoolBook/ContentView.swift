@@ -35,6 +35,10 @@ struct ContentView: View {
 
     @State private var probeGuard = ProbeUpdateGuard()
 
+    /// The page (server and address) that has given the connection button a place, and the one that hasn't.
+    @State private var roomSeen: String?
+    @State private var ownRow: String?
+
     private var connectionButtonState: ConnectionButtonState {
         if bridge.isOffline { return .offline }
         if start != nil {
@@ -101,6 +105,18 @@ struct ContentView: View {
                         ReconnectingBar(
                             visible: bridge.isOffline || reconnectingMisses >= ConnectionModel.reconnectingMissThreshold
                         )
+                        // The pairing page and pages from an older Hub leave no room for the connection
+                        // button. With several servers saved, give it a row of its own, so there's
+                        // always a way to another server.
+                        if ownRow == "\(capturedId)|\(start.absoluteString)", servers.count >= 2 {
+                            ConnectionButton(state: connectionButtonState) {
+                                servers = ServerStore.servers()
+                                showConnectionPanel = true
+                            }
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 4)
+                        }
                         ZStack(alignment: .topTrailing) {
                             HubWebView(
                                 serverId: capturedId,
@@ -109,11 +125,7 @@ struct ContentView: View {
                                 allowedAddresses: capturedAddrs,
                                 start: start,
                                 onPageFinished: {
-                                    // Sync active server in case pairing deduplicated into an existing CA entry.
-                                    if let actual = ServerStore.activeServerId, actual != activeServerId {
-                                        syncServersFromStore()
-                                    }
-                                    guard activeServerId == capturedId || ServerStore.activeServerId == activeServerId else { return }
+                                    guard activeServerId == capturedId else { return }
                                     pageLoaded = true
                                     retryAttempt = 0
                                     reconnectingMisses = 0
@@ -154,6 +166,16 @@ struct ContentView: View {
                                 .padding(.trailing, max(0, room.right))
                                 .padding(.top, max(0, room.top - max(0, (44 - room.height) / 2)))
                             }
+                        }
+                    }
+                    .task(id: "\(capturedId)|\(start.absoluteString)|\(pageLoaded)|\(bridge.buttonRoom != nil)") {
+                        let page = "\(capturedId)|\(start.absoluteString)"
+                        if bridge.buttonRoom != nil {
+                            roomSeen = page
+                            ownRow = nil
+                        } else if pageLoaded, roomSeen != page {
+                            try? await Task.sleep(nanoseconds: 3_000_000_000)
+                            if !Task.isCancelled { ownRow = page }
                         }
                     }
                     .animation(.easeOut(duration: 0.2), value: bridge.panel)
@@ -515,6 +537,12 @@ struct ContentView: View {
             }
         }
         revealTask?.cancel()
+        // Pairing a Hub that's already saved folds the new entry into the saved one as soon as its
+        // certificate is known. Go on under the saved one; this search then starts again there.
+        if probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled), ServerStore.server(id: capturedRec.id) == nil {
+            syncServersFromStore()
+            return
+        }
         guard probeGuard.shouldAccept(generation: myGen, isCancelled: Task.isCancelled),
               activeServerId == capturedRec.id else { return }
 

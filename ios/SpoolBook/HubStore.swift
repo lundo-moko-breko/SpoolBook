@@ -487,6 +487,9 @@ enum ServerStore {
     static func migrateIfNeeded() { engine.migrateIfNeeded() }
     static var activeServerId: String? { engine.activeServerId }
     static var migratingServerId: String? { engine.migratingServerId }
+    /// Keeps a key only for a server that's still saved.
+    @discardableResult
+    static func saveToken(_ token: String, serverId: String) -> Bool { engine.saveToken(token, serverId: serverId) }
     @discardableResult
     static func mergeDuplicateByCA(serverId: String, fingerprint: String) -> String {
         engine.mergeDuplicateByCA(serverId: serverId, fingerprint: fingerprint)
