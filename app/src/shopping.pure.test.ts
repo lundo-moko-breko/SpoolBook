@@ -11,6 +11,10 @@ import {
   mergeShoppingItems,
   planBoughtSpools,
   type ShoppingData,
+  isChangedError,
+  missingBoughtIds,
+  nextSpoolNo,
+  spoolIdsForItem,
 } from "./shopping.pure.ts";
 import type { ResolvedReagent, ShoppingItem, SpoolRecord, StashFilament, StoredRecord } from "./types.ts";
 
@@ -231,7 +235,7 @@ describe("shopping.pure (Part E1 + r2 fixes)", () => {
     const created: string[] = [];
     const outcome = await executeBoughtFlow(plan, true, {
       saveItem: async () => {
-        throw new Error("version conflict");
+        throw new Error("shopping/x.json changed since it was read (edited on another computer?). Reload and try again.");
       },
       saveSpool: async (sp) => {
         created.push(sp.id);
@@ -290,7 +294,7 @@ describe("shopping.pure (Part E1 + r2 fixes)", () => {
     const spoolsCreated: string[] = [];
 
     const saveItemWithVersion = (expected: string) => async (it: ShoppingItem) => {
-      if (expected !== version) throw new Error("conflict: version mismatch");
+      if (expected !== version) throw new Error("shopping/race-1.json changed since it was read (edited on another computer?). Reload and try again.");
       version = "v2";
       return { path: "shopping/race-1.json", version, record: it };
     };
@@ -308,5 +312,38 @@ describe("shopping.pure (Part E1 + r2 fixes)", () => {
     assert.equal(outA.status, "done");
     assert.equal(outB.status, "conflict");
     assert.deepEqual(spoolsCreated, ["race-1-sp-1", "race-1-sp-2"]);
+  });
+
+  it("recognizes the library's own words for a changed record", () => {
+    assert.equal(isChangedError("shopping/a.json changed since it was read (edited on another computer?). Reload and try again."), true);
+    assert.equal(isChangedError("shopping/a.json already exists"), false);
+    assert.equal(isChangedError("Can't reach the Hub"), false);
+  });
+
+  it("new spools continue the numbers of their own color", () => {
+    const on = [
+      { id: "tpu-clear-2", reagent_id: "r", color: "Clear" },
+      { id: "milk-abc123-sp-7", reagent_id: "r", color: "clear" },
+      { id: "tpu-red-9", reagent_id: "r", color: "Red" },
+    ];
+    assert.equal(nextSpoolNo(on, "r", "Clear"), 8);
+    assert.equal(nextSpoolNo(on, "r", "Blue"), 1);
+    assert.deepEqual(spoolIdsForItem("it", 2, 8), ["it-sp-8", "it-sp-9"]);
+  });
+
+  it("a spool saved by an earlier try isn't a failure, and one deleted later isn't missing", async () => {
+    const data = baseData();
+    const item: ShoppingItem = { id: "again", name: "TPU", reagent_id: "r-tpu-clear", qty: 2 };
+    const plan = planBoughtSpools(item, { reagents: data.reagents, qty: 2, existingSpoolIds: [] });
+    const out = await executeBoughtFlow(plan, false, {
+      saveItem: async (it) => ({ path: "shopping/again.json", version: "v", record: it }),
+      saveSpool: async (sp) => {
+        if (sp.id === "again-sp-1") throw new Error("stash/spools/again-sp-1.json already exists");
+        return { path: `stash/spools/${sp.id}.json`, version: "v", record: sp };
+      },
+    });
+    assert.equal(out.status, "done");
+    assert.deepEqual(missingBoughtIds(plan.updatedItem, new Set(["again-sp-1"])), ["again-sp-2"]);
+    assert.deepEqual(missingBoughtIds({ ...plan.updatedItem, bought_done: true }, new Set()), []);
   });
 });

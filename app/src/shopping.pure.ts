@@ -714,6 +714,12 @@ export function isOnShoppingList(
   });
 }
 
+/** Planned spools of a bought item that were never added. Once all were, deleting one later doesn't count. */
+export function missingBoughtIds(item: ShoppingItem, existing: Set<string>): string[] {
+  if (!item.bought_at || item.bought_done) return [];
+  return (item.bought_spools ?? []).filter((id) => !existing.has(id));
+}
+
 /**
  * Merges two versions of the same shopping item:
  * - Removed (`deleted_at`) stays removed.
@@ -726,6 +732,7 @@ export function mergeShoppingItems(a: ShoppingItem, b: ShoppingItem): ShoppingIt
   const boughtSpools = boughtSpoolsSet.size > 0 ? [...boughtSpoolsSet] : undefined;
   const boughtPlace = b.bought_place || a.bought_place;
   const preserve = {
+    ...(a.bought_done || b.bought_done ? { bought_done: true } : {}),
     ...(boughtAt ? { bought_at: boughtAt } : {}),
     ...(boughtSpools ? { bought_spools: boughtSpools } : {}),
     ...(boughtPlace ? { bought_place: boughtPlace } : {}),
@@ -750,11 +757,26 @@ export interface BoughtPlan {
   updatedItem: ShoppingItem;
 }
 
-/** Deterministic spool IDs derived from the shopping item ID so retries never invent new spools. */
-export function spoolIdsForItem(itemId: string, qty: number): string[] {
+/**
+ * Whether a save was refused because the record changed meanwhile. The words come from the
+ * library itself (`Error::Changed` in crates/spoolbook-core/src/error.rs).
+ */
+export const isChangedError = (err: unknown) => /changed since it was read/i.test(String(err));
+
+/** The number people see on a spool is the end of its id: the next free one for this color. */
+export function nextSpoolNo(spools: Pick<SpoolRecord, "id" | "reagent_id" | "color">[], reagentId: string, color: string): number {
+  const same = color.trim().toLowerCase();
+  const nos = spools
+    .filter((sp) => sp.reagent_id === reagentId && sp.color.trim().toLowerCase() === same)
+    .map((sp) => Number(sp.id.match(/-(\d+)$/)?.[1] ?? 0));
+  return Math.max(0, ...nos) + 1;
+}
+
+/** Spool ids made from the shopping item's id. They're saved on the item, so a retry uses the same ones. */
+export function spoolIdsForItem(itemId: string, qty: number, firstNo = 1): string[] {
   const base = slugPart(itemId) || "item";
   const count = Math.max(1, Math.min(100, Math.round(qty)));
-  return Array.from({ length: count }, (_, i) => `${base}-sp-${i + 1}`);
+  return Array.from({ length: count }, (_, i) => `${base}-sp-${firstNo + i}`);
 }
 
 /**
@@ -776,6 +798,8 @@ export function planBoughtSpools(
     store?: string;
     placeId?: string;
     existingSpoolIds: string[];
+    /** The number the first new spool gets (`nextSpoolNo`). */
+    firstNo?: number;
     nowIso?: string;
     today?: string;
   },
@@ -797,7 +821,7 @@ export function planBoughtSpools(
 
   const plannedIds = item.bought_spools?.length
     ? item.bought_spools
-    : spoolIdsForItem(item.id, opts.qty);
+    : spoolIdsForItem(item.id, opts.qty, opts.firstNo);
   const missingIds = plannedIds.filter((id) => !existingSet.has(id));
 
   if (item.bought_at && missingIds.length === 0) {
@@ -907,6 +931,8 @@ export async function executeBoughtFlow(
       const saved = await deps.saveSpool(sp);
       createdSpools.push(saved);
     } catch (err) {
+      // The id has this item's own id in it, so a spool that's there already is from an earlier try.
+      if (/already exists/i.test(String(err))) continue;
       failedIds.push(sp.id);
       if (!firstErr) firstErr = String(err);
     }

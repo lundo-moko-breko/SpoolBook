@@ -2232,6 +2232,8 @@ export interface ShoppingItem {
   ticked_at?: string;
   bought_at?: string;
   bought_spools?: string[];
+  /** Every bought spool was added, so one deleted later isn't offered again. */
+  bought_done?: boolean;
   bought_place?: string;
   deleted_at?: string;
   added_at?: string;

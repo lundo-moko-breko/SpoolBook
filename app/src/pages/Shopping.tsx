@@ -17,8 +17,11 @@ import {
   executeBoughtFlow,
   familySwatch,
   filterAndSortInventory,
+  isChangedError,
   isOnShoppingList,
   mergeShoppingItems,
+  missingBoughtIds,
+  nextSpoolNo,
   packageForReagentColor,
   planBoughtSpools,
   SHOPPING_COLOR_FAMILIES,
@@ -30,8 +33,9 @@ import {
   type ShoppingSort,
   type ShoppingSuggestion,
 } from "../shopping.pure";
-import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StashFilament, StoredRecord } from "../types";
+import type { LabelRecord, ResolvedReagent, ShoppingItem, SpoolRecord, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
+import { addFromBarcode } from "./Scan";
 
 const COLOR_HELPERS: ShoppingColorHelpers = {
   colorGroups: (c) => colorGroups(c),
@@ -68,11 +72,6 @@ function nextLabelCode(taken: Set<string>): string {
     }
   }
   throw new Error("Could not generate a unique label code.");
-}
-
-function isConflictError(err: unknown): boolean {
-  const msg = String(err);
-  return /conflict|version|mismatch|etag|412|409/i.test(msg);
 }
 
 export default function Shopping() {
@@ -182,9 +181,9 @@ export default function Shopping() {
     [data.items],
   );
   const openCount = visibleItems.filter((r) => !r.record.ticked).length;
-  const tickedItems = visibleItems.filter((r) => r.record.ticked && !r.record.bought_at);
-
   const existingSpoolIds = useMemo(() => new Set(data.spools.map((s) => s.id)), [data.spools]);
+  // A bought item stays until all its spools are added.
+  const tickedItems = visibleItems.filter((r) => r.record.ticked && missingBoughtIds(r.record, existingSpoolIds).length === 0);
   const buyResolved = useMemo(
     () => data.reagents.find((r) => r.id === buyReagentId),
     [data.reagents, buyReagentId],
@@ -206,7 +205,7 @@ export default function Shopping() {
       ws.patchRecord("shopping_item", saved);
       return saved;
     } catch (err) {
-      if (!existing || !isConflictError(err)) throw err;
+      if (!existing || !isChangedError(err)) throw err;
       const latest = await api.listRecords<ShoppingItem>("shopping_item");
       const remote = latest.records.find((r) => r.record.id === rec.id);
       if (!remote) throw err;
@@ -379,27 +378,8 @@ export default function Shopping() {
     }
     const colorName = buyColor.trim() || resolved.reagent.colors?.[0]?.name || "Default";
     const nowIso = new Date().toISOString();
-    const existingStash = ws.stash.find((st) => st.record.reagent_id === resolved.id);
     const hex = rec.record.hex || colorHex({ name: colorName }) || guessHex(colorName);
-    if (existingStash) {
-      const hasColor = existingStash.record.colors.some((c) => c.name.toLowerCase() === colorName.toLowerCase());
-      if (!hasColor) {
-        const updatedStash: StashFilament = {
-          ...existingStash.record,
-          colors: [...existingStash.record.colors, { name: colorName, hex, spools: 0 }],
-        };
-        const savedStash = await api.saveRecord<StashFilament>("stash_filament", updatedStash, existingStash.path, existingStash.version);
-        ws.patchRecord("stash_filament", savedStash);
-      }
-    } else {
-      const newStash: StashFilament = {
-        id: `stash-${resolved.id}`,
-        reagent_id: resolved.id,
-        colors: [{ name: colorName, hex, spools: 0 }],
-      };
-      const savedStash = await api.saveRecord<StashFilament>("stash_filament", newStash);
-      ws.patchRecord("stash_filament", savedStash);
-    }
+    await addFromBarcode(ws, resolved, colorName, hex, 0);
     const saved = await api.saveRecord<ShoppingItem>(
       "shopping_item",
       {
@@ -419,6 +399,17 @@ export default function Shopping() {
     ws.patchRecord("shopping_item", saved);
     setNotice(`Added ${resolved.reagent.brand} ${resolved.reagent.name} (${colorName}) to your colors.`);
     setBuying(null);
+  }
+
+  /** A spool shows under its filament in My filaments, so the filament and color must be there first. */
+  async function ownFilament(it: ShoppingItem) {
+    const r = data.reagents.find((x) => x.id === it.reagent_id);
+    if (r && it.color) await addFromBarcode(ws, r, it.color, it.hex, 0);
+  }
+
+  /** Only a note for later: the spools are in, so a failed save here is no error. */
+  async function markAllAdded(rec: StoredRecord<ShoppingItem>) {
+    await saveItemWithMerge({ ...rec.record, bought_done: true }, rec).catch(() => {});
   }
 
   async function confirmBought(e: React.FormEvent) {
@@ -448,6 +439,7 @@ export default function Shopping() {
         store: buyStore.trim() || undefined,
         placeId: buyPlaceId || undefined,
         existingSpoolIds: data.spools.map((s) => s.id),
+        firstNo: nextSpoolNo(data.spools, buyReagentId, buyColor || buyResolved?.reagent.colors?.[0]?.name || "Default"),
       });
 
       if (plan.alreadyBought) {
@@ -456,6 +448,7 @@ export default function Shopping() {
         return;
       }
 
+      await ownFilament(plan.updatedItem);
       const itemNeedsSave = !buying.record.bought_at;
       const outcome = await executeBoughtFlow(plan, itemNeedsSave, {
         saveItem: async (it) => {
@@ -471,7 +464,13 @@ export default function Shopping() {
       });
 
       if (outcome.status === "conflict") {
-        setError("Another device changed this item first, so no spools were added. Refresh and try again.");
+        setBuying(null);
+        await ws.reload();
+        setError(
+          isChangedError(outcome.error)
+            ? "Another device changed this item first, so no spools were added. The list is up to date now. Check the item and try again."
+            : `Nothing was added: ${outcome.error}`,
+        );
         return;
       }
 
@@ -490,6 +489,7 @@ export default function Shopping() {
         setCreatedLabelsReady(true);
       }
 
+      if (outcome.status === "done") await markAllAdded(outcome.savedItem ?? buying);
       if (outcome.status === "partial") {
         setError(
           `Added ${outcome.createdSpools.length} spools, but ${outcome.failedIds.length} could not be saved. Use "Finish adding" on the item to retry only the missing spools.`,
@@ -523,6 +523,7 @@ export default function Shopping() {
         placeId: rec.record.bought_place,
         existingSpoolIds: data.spools.map((s) => s.id),
       });
+      await ownFilament(rec.record);
       const outcome = await executeBoughtFlow(plan, false, {
         saveItem: async (it) => it as unknown as StoredRecord<ShoppingItem>,
         saveSpool: async (sp) => {
@@ -534,7 +535,9 @@ export default function Shopping() {
       if (outcome.status === "partial") {
         setError(`Still missing ${outcome.failedIds.length} spool(s): ${outcome.error || "save failed"}.`);
       } else {
-        setNotice(`Finished adding ${outcome.createdSpools.length} missing spool(s).`);
+        await markAllAdded(rec);
+        await ws.reload();
+        setNotice("All spools are added.");
       }
     } catch (err) {
       setError(String(err));
@@ -590,14 +593,15 @@ export default function Shopping() {
   }
 
   return (
-    <div className="shop-page">
-      <div className="shop-head">
+    <>
+      <div className="page-head">
         <h1>Shopping</h1>
         <span className="shop-row-sub">
           {openCount} open on your list · {colorCounts.uniqueTotal} spools on hand
         </span>
       </div>
 
+      <div className="shop-page">
       <div className="lore-tabs" role="tablist" aria-label="Shopping">
         <button
           role="tab"
@@ -827,6 +831,120 @@ export default function Shopping() {
       {tab === "list" && (
         <>
           <section className="shop-panel">
+            <div className="shop-head">
+              <h2>Your list</h2>
+              {tickedItems.length > 0 && (
+                <button type="button" className="btn small" disabled={saving} onClick={clearTicked}>
+                  Clear ticked ({tickedItems.length})
+                </button>
+              )}
+            </div>
+            {visibleItems.length === 0 ? (
+              <div className="shop-row-sub">Your shopping list is empty.</div>
+            ) : (
+              visibleItems.map((rec) => {
+                const it = rec.record;
+                const isBought = Boolean(it.bought_at);
+                const plannedIds = it.bought_spools ?? [];
+                const missingIds = missingBoughtIds(it, existingSpoolIds);
+                const showColorSuffix =
+                  it.color && !it.name.toLowerCase().includes(it.color.toLowerCase());
+                return (
+                  <div className={`shop-row ${it.ticked ? "shop-ticked" : ""}`} key={it.id}>
+                    <div className="shop-row-main">
+                      <span
+                        className="shop-swatch"
+                        style={{ background: it.hex || "#9ca3af" }}
+                      />
+                      <div className="shop-row-text">
+                        <div className="shop-row-title">
+                          {it.name}
+                          {showColorSuffix ? ` — ${it.color}` : ""}
+                          <span className="shop-badge">× {it.qty}</span>
+                        </div>
+                        <div className="shop-row-sub">
+                          {it.material ? `${it.material} · ` : ""}
+                          {it.price !== undefined ? `${formatPrice(it.price, currency)} · ` : ""}
+                          {it.buy_again ? `${buyAgainLabel(it.buy_again)} · ` : ""}
+                          {it.note ? `${it.note}${isBought ? " · " : ""}` : ""}
+                          {isBought && !ws.colorsOnly && (
+                            <>
+                              {plannedIds.length > 0
+                                ? `${plannedIds.length - missingIds.length} of ${plannedIds.length} spools added`
+                                : "Bought"}
+                            </>
+                          )}
+                          {isBought && ws.colorsOnly && "Added to colors"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="shop-row-actions">
+                      {it.store_url && isSafeHttpUrl(it.store_url) && (
+                        <a
+                          className="btn small"
+                          href={it.store_url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Store
+                        </a>
+                      )}
+                      {isBought ? (
+                        <>
+                          {missingIds.length > 0 && !ws.colorsOnly && (
+                            <button
+                              type="button"
+                              className="btn small primary"
+                              disabled={saving}
+                              onClick={() => finishAddingMissing(rec)}
+                            >
+                              Finish adding ({missingIds.length})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="btn small"
+                            onClick={() => ws.go(ws.colorsOnly ? "my-filaments" : "edit-spools")}
+                          >
+                            {ws.colorsOnly ? "View colors" : "View spools"}
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="btn small"
+                            disabled={saving}
+                            onClick={() => toggleTick(rec)}
+                          >
+                            {it.ticked ? "Undo" : "Tick"}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn small primary"
+                            disabled={saving}
+                            onClick={() => openBoughtModal(rec)}
+                          >
+                            Bought
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="btn small"
+                        disabled={saving}
+                        onClick={() => removeItem(rec)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </section>
+
+          <section className="shop-panel">
             <h2>Suggested to buy</h2>
             {suggestions.length === 0 ? (
               <div className="shop-row-sub">Nothing is below your minimums right now.</div>
@@ -931,120 +1049,6 @@ export default function Shopping() {
                 </button>
               </div>
             </form>
-          </section>
-
-          <section className="shop-panel">
-            <div className="shop-head">
-              <h2>Your list</h2>
-              {tickedItems.length > 0 && (
-                <button type="button" className="btn small" disabled={saving} onClick={clearTicked}>
-                  Clear ticked ({tickedItems.length})
-                </button>
-              )}
-            </div>
-            {visibleItems.length === 0 ? (
-              <div className="shop-row-sub">Your shopping list is empty.</div>
-            ) : (
-              visibleItems.map((rec) => {
-                const it = rec.record;
-                const isBought = Boolean(it.bought_at);
-                const plannedIds = it.bought_spools ?? [];
-                const missingIds = isBought ? plannedIds.filter((id) => !existingSpoolIds.has(id)) : [];
-                const showColorSuffix =
-                  it.color && !it.name.toLowerCase().includes(it.color.toLowerCase());
-                return (
-                  <div className={`shop-row ${it.ticked ? "shop-ticked" : ""}`} key={it.id}>
-                    <div className="shop-row-main">
-                      <span
-                        className="shop-swatch"
-                        style={{ background: it.hex || "#9ca3af" }}
-                      />
-                      <div className="shop-row-text">
-                        <div className="shop-row-title">
-                          {it.name}
-                          {showColorSuffix ? ` — ${it.color}` : ""}
-                          <span className="shop-badge">{it.qty}</span>
-                        </div>
-                        <div className="shop-row-sub">
-                          {it.material ? `${it.material} · ` : ""}
-                          {it.price !== undefined ? `${formatPrice(it.price, currency)} · ` : ""}
-                          {it.buy_again ? `${buyAgainLabel(it.buy_again)} · ` : ""}
-                          {it.note || ""}
-                          {isBought && !ws.colorsOnly && (
-                            <>
-                              {plannedIds.length > 0
-                                ? `${plannedIds.length - missingIds.length} of ${plannedIds.length} spools added`
-                                : "Bought"}
-                            </>
-                          )}
-                          {isBought && ws.colorsOnly && "Added to colors"}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="shop-row-actions">
-                      {it.store_url && isSafeHttpUrl(it.store_url) && (
-                        <a
-                          className="btn small"
-                          href={it.store_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Store
-                        </a>
-                      )}
-                      {isBought ? (
-                        <>
-                          {missingIds.length > 0 && !ws.colorsOnly && (
-                            <button
-                              type="button"
-                              className="btn small primary"
-                              disabled={saving}
-                              onClick={() => finishAddingMissing(rec)}
-                            >
-                              Finish adding ({missingIds.length})
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="btn small"
-                            onClick={() => ws.go(ws.colorsOnly ? "my-filaments" : "edit-spools")}
-                          >
-                            {ws.colorsOnly ? "View colors" : "View spools"}
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            className="btn small"
-                            disabled={saving}
-                            onClick={() => toggleTick(rec)}
-                          >
-                            {it.ticked ? "Undo" : "Tick"}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn small primary"
-                            disabled={saving}
-                            onClick={() => openBoughtModal(rec)}
-                          >
-                            Bought
-                          </button>
-                        </>
-                      )}
-                      <button
-                        type="button"
-                        className="btn small"
-                        disabled={saving}
-                        onClick={() => removeItem(rec)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                );
-              })
-            )}
           </section>
         </>
       )}
@@ -1206,6 +1210,7 @@ export default function Shopping() {
           onClose={() => setShowBuyPicker(false)}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }
