@@ -13,3 +13,6 @@ familiar/mac/*.xcodeproj/
 
 # STEP converter builds fetched by scripts/fetch-step-helper.sh
 app/src-tauri/binaries/
+
+# Generated store screenshots (recreated by store/pictures/make.mjs)
+store/pictures/out/
