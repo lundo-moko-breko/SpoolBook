@@ -251,6 +251,8 @@ struct ContentView: View {
                     }
                 }
             )
+            // Cover the connection screen below, also behind the home indicator.
+            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
             .zIndex(101)
         }
         if showDemo {
