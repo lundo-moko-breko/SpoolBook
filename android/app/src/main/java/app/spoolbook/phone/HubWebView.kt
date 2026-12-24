@@ -221,7 +221,13 @@ fun HubWebView(
                             val body = runCatching { JSONObject(raw) }.getOrNull() ?: return
                             val id = body.optString("id", "")
                             if (id.isEmpty()) return
-                            bridge.handle(id, body, serverId = serverId)
+                            bridge.handle(
+                                id = id,
+                                body = body,
+                                serverId = serverId,
+                                sourceOrigin = originStr,
+                                isMainFrame = isMainFrame,
+                            )
                         }
                     },
                 )

@@ -63,6 +63,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -183,6 +184,10 @@ fun ConnectionPanelView(
     onRemoveServer: (String) -> Unit,
     onOpenAddresses: () -> Unit,
     onResetConfirmed: () -> Unit,
+    offlineMeta: ShoppingOfflineMeta? = null,
+    onOpenShoppingMode: (() -> Unit)? = null,
+    onSetOfflineEnabled: ((Boolean) -> Unit)? = null,
+    onRemoveOfflineData: (() -> Unit)? = null,
     onTryDemo: (() -> Unit)? = null,
     onDismiss: () -> Unit,
 ) {
@@ -194,6 +199,7 @@ fun ConnectionPanelView(
     var renameDraft by remember { mutableStateOf("") }
     var removeTarget by remember { mutableStateOf<ServerRecord?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmRemoveOffline by remember { mutableStateOf(false) }
 
     val serverName = ServerStore.displayName(activeServer)
     val totalAddressCount = servers.sumOf { it.addresses.size }
@@ -293,6 +299,17 @@ fun ConnectionPanelView(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (onOpenShoppingMode != null) {
+                        OutlinedButton(
+                            onClick = {
+                                onDismiss()
+                                onOpenShoppingMode()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Shopping mode")
+                        }
+                    }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -536,6 +553,44 @@ fun ConnectionPanelView(
                     SettingRow("App version", appVersion)
                     SettingRow("Stored servers", servers.size.toString())
                     SettingRow("Stored addresses", totalAddressCount.toString())
+                    if (activeServer != null && offlineMeta != null) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                "Offline Shopping copy",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Switch(
+                                checked = offlineMeta.enabled,
+                                onCheckedChange = { enabled -> onSetOfflineEnabled?.invoke(enabled) },
+                            )
+                        }
+                        if (offlineMeta.hasCopy) {
+                            SettingRow("Offline copy size", formatOfflineBytes(offlineMeta.sizeBytes))
+                            offlineMeta.savedAt?.let { savedAt ->
+                                SettingRow("Offline copy saved", savedAt)
+                            }
+                        } else {
+                            SettingRow("Offline copy", if (offlineMeta.enabled) "Not saved yet" else "Off")
+                        }
+                        if (offlineMeta.pendingCount > 0) {
+                            SettingRow("Waiting offline edits", offlineMeta.pendingCount.toString())
+                        }
+                        if (offlineMeta.hasCopy || offlineMeta.pendingCount > 0) {
+                            TextButton(
+                                onClick = { confirmRemoveOffline = true },
+                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.align(Alignment.End),
+                            ) {
+                                Text("Remove from this phone")
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(4.dp))
                     OutlinedButton(
                         onClick = {
@@ -641,6 +696,31 @@ fun ConnectionPanelView(
         )
     }
 
+    if (confirmRemoveOffline && offlineMeta != null) {
+        val pendingText = if (offlineMeta.pendingCount > 0) {
+            " This will also delete ${offlineMeta.pendingCount} waiting offline edit(s) that have not been saved to your computer yet."
+        } else {
+            ""
+        }
+        AlertDialog(
+            onDismissRequest = { confirmRemoveOffline = false },
+            title = { Text("Remove offline Shopping copy?") },
+            text = { Text("Removes the saved offline Shopping list for “$serverName” from this phone.$pendingText") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmRemoveOffline = false
+                        onRemoveOfflineData?.invoke()
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmRemoveOffline = false }) { Text("Cancel") }
+            },
+        )
+    }
+
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
@@ -672,6 +752,12 @@ private fun SettingRow(label: String, value: String) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
     }
+}
+
+private fun formatOfflineBytes(bytes: Long): String = when {
+    bytes < 1024L -> "$bytes B"
+    bytes < 1024L * 1024L -> "${bytes / 1024L} KB"
+    else -> String.format("%.1f MB", bytes / (1024.0 * 1024.0))
 }
 
 private fun formatLastHeard(lastHeardAtMs: Long?): String {

@@ -39,6 +39,7 @@ android {
         getByName("main") {
             // A plain folder: the source set API takes no providers. preBuild fills it (copyDemoAssets).
             assets.srcDir(layout.buildDirectory.dir("generated/demoAssets").get().asFile)
+            assets.srcDir(layout.buildDirectory.dir("generated/shoppingOfflineAssets").get().asFile)
         }
     }
 }
@@ -65,8 +66,20 @@ val verifyDemoAssetsForRelease by tasks.registering {
     }
 }
 
+val shoppingOfflineSourceDir = rootProject.layout.projectDirectory.dir("../app/dist-shopping-offline")
+val shoppingOfflineAssetsOutDir = layout.buildDirectory.dir("generated/shoppingOfflineAssets/shopping-offline")
+
+val copyShoppingOfflineAssets by tasks.registering(Sync::class) {
+    description = "Copies built offline Shopping web files from app/dist-shopping-offline into generated Android assets/shopping-offline/."
+    into(shoppingOfflineAssetsOutDir)
+    if (shoppingOfflineSourceDir.file("offline-shopping.html").asFile.isFile) {
+        from(shoppingOfflineSourceDir)
+    }
+}
+
 tasks.named("preBuild") {
     dependsOn(copyDemoAssets)
+    dependsOn(copyShoppingOfflineAssets)
 }
 
 tasks.matching { it.name == "preReleaseBuild" || it.name == "mergeReleaseAssets" }.configureEach {

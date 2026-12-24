@@ -87,6 +87,7 @@ fun ConnectionView(
     onRetry: () -> Unit,
     onOpenAddresses: () -> Unit,
     onSwitchServer: (() -> Unit)? = null,
+    onOpenShoppingMode: (() -> Unit)? = null,
     onTryDemo: (() -> Unit)? = null,
     onResetConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
@@ -243,6 +244,15 @@ fun ConnectionView(
                             Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(if (isFinding) "Trying…" else "Try again")
+                        }
+                    }
+
+                    if (onOpenShoppingMode != null) {
+                        OutlinedButton(
+                            onClick = onOpenShoppingMode,
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                        ) {
+                            Text("Shopping mode")
                         }
                     }
 
