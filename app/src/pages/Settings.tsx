@@ -140,7 +140,7 @@ function GeneralTab() {
   const [look, setLook] = useAppearance();
   const nav = useNavPrefs();
   const theme = THEMES.find((t) => t.id === look.theme);
-  const canOpenAddresses = inHub && !!native()?.openAddresses;
+  const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
   return (
     <>
         {canOpenAddresses && (

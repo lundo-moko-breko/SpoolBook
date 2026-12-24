@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { hubLink, inHub, onHubLink, pingHub, reconnectHub, refreshHub, type HubLinkState } from "../api";
+import { native } from "../native";
 import { useWorkshop } from "../workshop";
 
 /** How long ago, in words: "just now", "2 min ago". */
@@ -20,8 +21,9 @@ export default function HubLink(props: { compact?: boolean }) {
   const [l, setL] = useState<HubLinkState>(hubLink);
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
+  const hiddenByNative = !!native()?.connectionButton;
   useEffect(() => {
-    if (!inHub) return;
+    if (!inHub || hiddenByNative) return;
     let was = hubLink().state;
     const off = onHubLink((n) => {
       setL(n);
@@ -41,8 +43,8 @@ export default function HubLink(props: { compact?: boolean }) {
       document.removeEventListener("visibilitychange", fresh);
       window.removeEventListener("online", fresh);
     };
-  }, [ws]);
-  if (!inHub) return null;
+  }, [ws, hiddenByNative]);
+  if (!inHub || hiddenByNative) return null;
   const name = ws.status?.library?.name ?? "the Hub";
   const label = l.state === "online" ? "Connected" : l.state === "offline" ? "Offline" : "Checking…";
   return (

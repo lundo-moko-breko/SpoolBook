@@ -75,7 +75,9 @@ fun ContentView(bridge: Bridge) {
     var pairLink by remember { mutableStateOf<String?>(null) }
     var startUrl by remember { mutableStateOf<String?>(null) }
     var showAddresses by remember { mutableStateOf(false) }
-    var showSwitchServer by remember { mutableStateOf(false) }
+    var showConnectionPanel by remember { mutableStateOf(false) }
+    var showAddServer by remember { mutableStateOf(false) }
+    var pageLoaded by remember { mutableStateOf(false) }
 
     // Connection screen state
     var isFinding by remember { mutableStateOf(false) }
@@ -131,7 +133,8 @@ fun ContentView(bridge: Bridge) {
         pairLink = null
         startUrl = null
         showAddresses = false
-        showSwitchServer = false
+        showConnectionPanel = false
+        pageLoaded = false
         resetConnectionUi()
         triggerRetry(resetBackoff = true)
     }
@@ -376,7 +379,7 @@ fun ContentView(bridge: Bridge) {
                         nextRetryInSeconds = nextRetryInSeconds,
                         onRetry = { triggerRetry(resetBackoff = true) },
                         onOpenAddresses = { showAddresses = true },
-                        onSwitchServer = if (servers.size >= 2) ({ showSwitchServer = true }) else null,
+                        onSwitchServer = if (servers.size >= 2) ({ showConnectionPanel = true }) else null,
                         onResetConfirmed = {
                             // Cancel any running probe first so a late TLS callback
                             // cannot write into cleared state.
@@ -425,6 +428,7 @@ fun ContentView(bridge: Bridge) {
                             startUrl = startUrl!!,
                             onPageFinished = {
                                 if (activeServerId != capturedId) return@HubWebView
+                                pageLoaded = true
                                 retryAttempt = 0
                                 reconnectingMisses = 0
                                 hasCompletedInitialSearch = false
@@ -447,6 +451,7 @@ fun ContentView(bridge: Bridge) {
                                 reconnectingMisses = 0
                                 val waitSec = ConnectionModel.retryDelaySeconds(retryAttempt, reason)
                                 retryAttempt++
+                                pageLoaded = false
                                 startUrl = null
                                 activeOrigin = null
                                 triggerRetry(resetBackoff = false, delaySeconds = waitSec)
@@ -475,25 +480,111 @@ fun ContentView(bridge: Bridge) {
                 }
             }
 
-            if (showSwitchServer && servers.size >= 2) {
+            val pillState = when {
+                bridge.isOffline -> ConnectionButtonState.OFFLINE
+                startUrl != null -> if (reconnectingMisses >= ConnectionModel.RECONNECTING_MISS_THRESHOLD) {
+                    ConnectionButtonState.OFFLINE
+                } else {
+                    ConnectionButtonState.CONNECTED
+                }
+                isFinding -> ConnectionButtonState.CHECKING
+                else -> ConnectionButtonState.OFFLINE
+            }
+
+            if (hubOrigin.isNotEmpty()) {
+                ConnectionButton(
+                    state = pillState,
+                    onClick = {
+                        servers = ServerStore.servers()
+                        showConnectionPanel = true
+                    },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 8.dp, end = 12.dp),
+                )
+            }
+
+            if (showConnectionPanel) {
+                val activeRec = ServerStore.server(activeServerId) ?: ServerStore.activeServer()
+                ConnectionPanelView(
+                    bridge = bridge,
+                    activeServer = activeRec,
+                    servers = servers,
+                    buttonState = pillState,
+                    activeOrigin = if (startUrl != null) activeOrigin else null,
+                    lastHeardAtMs = bridge.lastHeardAtMs,
+                    pageLoaded = pageLoaded,
+                    probeResults = probeResults,
+                    onCheckNow = {
+                        if (startUrl != null) pingTriggerTick++ else triggerRetry(resetBackoff = true)
+                    },
+                    onReconnect = {
+                        reconnectingMisses = 0
+                        pageLoaded = false
+                        startUrl = null
+                        activeOrigin = null
+                        resetConnectionUi()
+                        triggerRetry(resetBackoff = true)
+                    },
+                    onSwitchServer = { id -> switchToServer(id) },
+                    onAddServer = { showAddServer = true },
+                    onRenameServer = { id, newName ->
+                        ServerStore.renameServer(id, newName)
+                        servers = ServerStore.servers()
+                    },
+                    onRemoveServer = { id ->
+                        probeGuard.cancelActive()
+                        bridge.forgetServer(id)
+                        pageLoaded = false
+                        startUrl = null
+                        activeOrigin = null
+                        syncServersFromStore()
+                        if (hubOrigin.isNotEmpty()) triggerRetry(resetBackoff = true)
+                    },
+                    onOpenAddresses = { showAddresses = true },
+                    onResetConfirmed = {
+                        val idToForget = activeServerId.ifEmpty { ServerStore.activeServerId }
+                        probeGuard.cancelActive()
+                        pageLoaded = false
+                        startUrl = null
+                        activeOrigin = null
+                        pairLink = null
+                        showAddresses = false
+                        resetConnectionUi()
+                        if (idToForget != null) bridge.forgetServer(idToForget) else bridge.forget()
+                        syncServersFromStore()
+                    },
+                    onDismiss = { showConnectionPanel = false },
+                )
+            }
+
+            if (showAddServer) {
                 AlertDialog(
-                    onDismissRequest = { showSwitchServer = false },
-                    title = { Text("Switch server") },
+                    onDismissRequest = { showAddServer = false },
+                    title = { Text("Add a server") },
                     text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            servers.forEach { rec ->
-                                TextButton(
-                                    onClick = { switchToServer(rec.id) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) {
-                                    Text(ServerStore.displayName(rec))
-                                }
-                            }
-                        }
+                        PairView(
+                            bridge = bridge,
+                            onLink = { parsed ->
+                                showAddServer = false
+                                val origin = HubAddresses.origin(parsed.url)
+                                val rec = ServerStore.beginNewServer(origin, parsed.alt)
+                                HubTrust.beginPairing(parsed.caPrefix, serverId = rec?.id)
+                                pairLink = parsed.url
+                                activeServerId = rec?.id.orEmpty()
+                                servers = ServerStore.servers()
+                                hubOrigin = origin
+                                activeOrigin = null
+                                pageLoaded = false
+                                startUrl = null
+                                resetConnectionUi()
+                                triggerRetry(resetBackoff = true)
+                            },
+                        )
                     },
                     confirmButton = {},
                     dismissButton = {
-                        TextButton(onClick = { showSwitchServer = false }) { Text("Cancel") }
+                        TextButton(onClick = { showAddServer = false }) { Text("Cancel") }
                     },
                 )
             }

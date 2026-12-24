@@ -95,6 +95,7 @@ final class Bridge: ObservableObject {
       const post = (cmd, args) => window.webkit.messageHandlers.spoolbook.postMessage(Object.assign({ cmd }, args || {}));
       window.spoolbookNative = {
         version: 1,
+        connectionButton: true,
         token: \(t),
         platform: "ios",
         startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),

@@ -40,6 +40,8 @@ export interface Native {
   forget(): Promise<boolean>;
   /** Newer phone app builds only: opens the native Hub addresses sheet. */
   openAddresses?(): Promise<boolean>;
+  /** Newer phone app builds show a native connection button and panel over the page. */
+  connectionButton?: boolean;
   /** Newer iPhone app builds only: a model site in a slide-up sheet that sends downloads to the Vault. */
   openSite?(url: string, name?: string): Promise<boolean>;
 }

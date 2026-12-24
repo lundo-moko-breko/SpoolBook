@@ -111,6 +111,7 @@ class Bridge(private val context: Context) {
               });
               window.spoolbookNative = {
                 version: 1,
+                connectionButton: true,
                 token: $t,
                 platform: "android",
                 startScanning: (mode) => post("startScanning", { mode: mode || "codes" }),

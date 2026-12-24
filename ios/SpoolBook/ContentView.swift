@@ -13,7 +13,9 @@ struct ContentView: View {
     /// Where the page opens, once one of the Hub's addresses has answered.
     @State private var start: URL?
     @State private var showAddresses = false
-    @State private var showSwitchServer = false
+    @State private var showConnectionPanel = false
+    @State private var showAddServer = false
+    @State private var pageLoaded = false
 
     // Connection screen state
     @State private var isFinding = false
@@ -33,7 +35,17 @@ struct ContentView: View {
 
     @State private var probeGuard = ProbeUpdateGuard()
 
+    private var connectionButtonState: ConnectionButtonState {
+        if bridge.isOffline { return .offline }
+        if start != nil {
+            return reconnectingMisses >= ConnectionModel.reconnectingMissThreshold ? .offline : .connected
+        }
+        if isFinding { return .checking }
+        return .offline
+    }
+
     var body: some View {
+        ZStack(alignment: .topTrailing) {
         Group {
             if !hubOrigin.isEmpty, start == nil {
                 let activeRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
@@ -48,7 +60,7 @@ struct ContentView: View {
                     nextRetryInSeconds: nextRetryInSeconds,
                     onRetry: { triggerRetry(resetBackoff: true) },
                     onOpenAddresses: { showAddresses = true },
-                    onSwitchServer: servers.count >= 2 ? { showSwitchServer = true } : nil,
+                    onSwitchServer: servers.count >= 2 ? { showConnectionPanel = true } : nil,
                     onResetConfirmed: {
                         // Cancel any running probe first so a late TLS callback
                         // cannot write into cleared state.
@@ -94,6 +106,7 @@ struct ContentView: View {
                             start: start,
                             onPageFinished: {
                                 guard activeServerId == capturedId else { return }
+                                pageLoaded = true
                                 retryAttempt = 0
                                 reconnectingMisses = 0
                                 hasCompletedInitialSearch = false
@@ -116,6 +129,7 @@ struct ContentView: View {
                                 reconnectingMisses = 0
                                 let waitSec = ConnectionModel.retryDelaySeconds(attempt: retryAttempt, reason: reason)
                                 retryAttempt += 1
+                                self.pageLoaded = false
                                 self.start = nil
                                 self.activeOrigin = nil
                                 triggerRetry(resetBackoff: false, delaySeconds: waitSec)
@@ -140,10 +154,20 @@ struct ContentView: View {
                     hubOrigin = origin
                     activeOrigin = nil
                     start = nil
+                    pageLoaded = false
                     resetConnectionUi()
                     triggerRetry(resetBackoff: true)
                 }
             }
+        }
+        if !hubOrigin.isEmpty {
+            ConnectionButton(state: connectionButtonState) {
+                servers = ServerStore.servers()
+                showConnectionPanel = true
+            }
+            .padding(.top, 8)
+            .padding(.trailing, 12)
+        }
         }
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
@@ -163,13 +187,90 @@ struct ContentView: View {
             )
             .environmentObject(bridge)
         }
-        .confirmationDialog("Switch server", isPresented: $showSwitchServer, titleVisibility: .visible) {
-            ForEach(servers) { rec in
-                Button(ServerStore.displayName(for: rec)) {
-                    switchToServer(id: rec.id)
+        .sheet(isPresented: $showConnectionPanel) {
+            let activeRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
+            ConnectionPanelView(
+                activeServer: activeRec,
+                servers: servers,
+                buttonState: connectionButtonState,
+                activeOrigin: start != nil ? activeOrigin : nil,
+                lastHeardAt: bridge.lastHeardAt,
+                pageLoaded: pageLoaded,
+                probeResults: probeResults,
+                onCheckNow: {
+                    if start != nil {
+                        pingTriggerTick += 1
+                    } else {
+                        triggerRetry(resetBackoff: true)
+                    }
+                },
+                onReconnect: {
+                    bridge.panel = nil
+                    reconnectingMisses = 0
+                    pageLoaded = false
+                    start = nil
+                    activeOrigin = nil
+                    resetConnectionUi()
+                    triggerRetry(resetBackoff: true)
+                },
+                onSwitchServer: { id in switchToServer(id: id) },
+                onAddServer: { showAddServer = true },
+                onRenameServer: { id, newName in
+                    ServerStore.renameServer(id: id, name: newName)
+                    servers = ServerStore.servers()
+                },
+                onRemoveServer: { id in
+                    probeGuard.cancelActive()
+                    bridge.forgetServer(id: id)
+                    pageLoaded = false
+                    start = nil
+                    activeOrigin = nil
+                    syncServersFromStore()
+                    if !hubOrigin.isEmpty { triggerRetry(resetBackoff: true) }
+                },
+                onOpenAddresses: { showAddresses = true },
+                onResetConfirmed: {
+                    let idToForget = activeServerId.isEmpty ? ServerStore.activeServerId : activeServerId
+                    probeGuard.cancelActive()
+                    pageLoaded = false
+                    start = nil
+                    activeOrigin = nil
+                    pairLink = nil
+                    showAddresses = false
+                    resetConnectionUi()
+                    if let idToForget { bridge.forgetServer(id: idToForget) } else { bridge.forget() }
+                    syncServersFromStore()
+                },
+                onDismiss: { showConnectionPanel = false }
+            )
+            .environmentObject(bridge)
+        }
+        .sheet(isPresented: $showAddServer) {
+            NavigationStack {
+                PairView { parsed in
+                    showAddServer = false
+                    let origin = HubAddresses.origin(of: parsed.url)
+                    let rec = ServerStore.beginNewServer(origin: origin, alt: parsed.alt)
+                    HubTrust.beginPairing(expectedCAPrefix: parsed.caPrefix, serverId: rec.id)
+                    pairLink = parsed.url
+                    activeServerId = rec.id
+                    servers = ServerStore.servers()
+                    hubOrigin = origin
+                    activeOrigin = nil
+                    pageLoaded = false
+                    start = nil
+                    resetConnectionUi()
+                    triggerRetry(resetBackoff: true)
+                }
+                .environmentObject(bridge)
+                .navigationTitle("Add a server")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { showAddServer = false }
+                    }
                 }
             }
-            Button("Cancel", role: .cancel) {}
         }
         .onAppear {
             ServerStore.migrateIfNeeded()
@@ -247,7 +348,8 @@ struct ContentView: View {
         pairLink = nil
         start = nil
         showAddresses = false
-        showSwitchServer = false
+        showConnectionPanel = false
+        pageLoaded = false
         resetConnectionUi()
         triggerRetry(resetBackoff: true)
     }
