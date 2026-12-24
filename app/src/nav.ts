@@ -39,6 +39,7 @@ export const NAV: NavSection[] = [
       { id: "bulk-add", label: "Bulk add spools", colorsLabel: "Bulk add colors", icon: "chest" },
       { id: "edit-spools", label: "Edit spools", icon: "quill", spoolsOnly: true },
       { id: "scan", label: "Scan station", icon: "orb" },
+      { id: "shopping", label: "Shopping", icon: "chest" },
       { id: "trash", label: "Trash", icon: "trash" },
     ],
   },

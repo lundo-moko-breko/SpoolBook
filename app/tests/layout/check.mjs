@@ -30,6 +30,7 @@ const CONCURRENCY = 6;
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
+  { name: "shopping", nav: "Shopping" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
   { name: "camera-full", nav: "Printer monitor", then: async (p) => {
@@ -510,6 +511,7 @@ const DEMO_MIME = {
 
 const DEMO_PAGES = [
   { name: "home", nav: "Home" },
+  { name: "shopping", nav: "Shopping" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
   { name: "camera-full", nav: "Printer monitor", then: async (p) => {

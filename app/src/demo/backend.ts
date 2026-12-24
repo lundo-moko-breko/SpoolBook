@@ -14,6 +14,7 @@ import type {
   MediaItem,
   PrinterJob,
   RecordKind,
+  ShoppingItem,
   SlicedFile,
   SlotMap,
   SpoolRecord,
@@ -75,6 +76,7 @@ const DIR_OF: Record<RecordKind, string> = {
   ticket: "tickets/",
   maintenance: "maintenance/",
   note: "notes/",
+  shopping_item: "shopping/",
 };
 
 const DEMO_HEATING_MS = 15_000;
@@ -140,6 +142,41 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
   seedKind("notice", createDemoNotices());
   seedKind("maintenance", createDemoMaintenance());
   seedKind("note", createDemoNotes());
+  seedKind("shopping_item", [
+    {
+      id: "demo-shop-1",
+      schema: 1,
+      reagent_id: "pinespool-pla-matte",
+      name: "PineSpool Matte PLA",
+      color: "Forest Green",
+      hex: "#2E7D4F",
+      material: "PLA",
+      brand: "PineSpool",
+      qty: 2,
+      ticked: false,
+      note: "Restock for planter prints",
+      buy_again: "yes",
+      price: 22,
+      added_at: new Date(getNow() - 86_400_000 * 2).toISOString(),
+    } satisfies ShoppingItem,
+    {
+      id: "demo-shop-2",
+      schema: 1,
+      reagent_id: "clearview-petg",
+      name: "Glassbrook High-Flow PETG",
+      color: "Cobalt Blue",
+      hex: "#2A62B6",
+      material: "PETG",
+      brand: "Glassbrook",
+      qty: 1,
+      ticked: true,
+      ticked_at: new Date(getNow() - 86_400_000 * 1).toISOString(),
+      note: "Backup spool for outdoor brackets",
+      buy_again: "yes",
+      price: 24,
+      added_at: new Date(getNow() - 86_400_000 * 7).toISOString(),
+    } satisfies ShoppingItem,
+  ]);
 
   // Pre-seed Birch with an active print already underway (~50 s in).
   {

@@ -1649,7 +1649,31 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!("note"))).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!(["note"]))).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), None).await.status(), StatusCode::FORBIDDEN);
-        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh, ask(json!("companion"))).await.status(), StatusCode::OK);
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!("companion"))).await.status(), StatusCode::OK);
+        // Shared shopping list: viewer can read, cannot save; paired phone can save.
+        assert_eq!(call(State(s.clone()), Path("list_records".into()), vh.clone(), ask(json!("shopping_item"))).await.status(), StatusCode::OK);
+        assert_eq!(
+            call(
+                State(s.clone()),
+                Path("save_record".into()),
+                vh.clone(),
+                Some(Json(json!({ "kind": "shopping_item", "record": { "id": "s1", "name": "PLA Black", "qty": 1 } })))
+            )
+            .await
+            .status(),
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(
+            call(
+                State(s.clone()),
+                Path("save_record".into()),
+                h.clone(),
+                Some(Json(json!({ "kind": "shopping_item", "record": { "id": "s1", "name": "PLA Black", "qty": 1 } })))
+            )
+            .await
+            .status(),
+            StatusCode::OK
+        );
         // A paired phone still can.
         assert_eq!(call(State(s.clone()), Path("list_records".into()), h.clone(), ask(json!("note"))).await.status(), StatusCode::OK);
         hub.revoke(&hub.devices()[1].id.clone()).unwrap();

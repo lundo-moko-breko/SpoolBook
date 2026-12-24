@@ -185,7 +185,7 @@ export default function HomePage() {
         <Tile icon="anvil" title="Printers" text={`${ws.companions.length} · what's loaded where`} onClick={() => go("my-printers")} />
         <Tile icon={ws.colorsOnly ? "flask" : "quill"} title={ws.colorsOnly ? "Filaments" : "Spools"} text={ws.colorsOnly ? `${ws.stash.length} colors` : `${spools.length} spools`} onClick={() => go(ws.colorsOnly ? "my-filaments" : "edit-spools")} />
         <Tile icon="flask" title="My filaments" text="Everything you have, by color" onClick={() => go("my-filaments")} />
-        {/* Future Shopping tile slot at bottom of .home-grid */}
+        <Tile icon="chest" title="Shopping" text="What you have, what is low, and your list" onClick={() => go("shopping")} />
       </div>
       {recent.length > 0 && (
         <div className="home-activity">
