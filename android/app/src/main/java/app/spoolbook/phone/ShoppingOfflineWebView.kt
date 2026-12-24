@@ -236,10 +236,6 @@ fun ShoppingOfflineWebView(
                     view: WebView,
                     request: WebResourceRequest,
                 ): Boolean = !ShoppingOfflineAssets.isAllowedUrl(request.url?.toString())
-
-                override fun onPageFinished(view: WebView, url: String?) {
-                    SystemBarAppearance.syncFromPage(view)
-                }
             }
 
             loadUrl(ShoppingOfflineAssets.START_URL)
@@ -262,6 +258,8 @@ fun ShoppingOfflineWebView(
             webView.destroy()
         }
     }
+
+    FollowPageColor(webView)
 
     Box(
         modifier = modifier

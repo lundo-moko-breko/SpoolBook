@@ -772,7 +772,7 @@ fun ContentView(bridge: Bridge) {
                     reconnectingMisses < ConnectionModel.RECONNECTING_MISS_THRESHOLD
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
+                    color = SystemBarAppearance.pageColor ?: MaterialTheme.colorScheme.background,
                 ) {
                     ShoppingOfflineWebView(
                         serverId = activeServerId,
@@ -805,7 +805,7 @@ fun ContentView(bridge: Bridge) {
             if (showDemo) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
+                    color = SystemBarAppearance.pageColor ?: MaterialTheme.colorScheme.background,
                 ) {
                     DemoWebView(onLeave = { showDemo = false })
                 }

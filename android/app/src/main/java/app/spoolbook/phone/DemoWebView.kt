@@ -274,7 +274,6 @@ fun DemoWebView(
                     if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                         view.evaluateJavascript(DemoAssets.BRIDGE_SCRIPT, null)
                     }
-                    SystemBarAppearance.syncFromPage(view)
                 }
             }
 
@@ -298,6 +297,8 @@ fun DemoWebView(
             webView.destroy()
         }
     }
+
+    FollowPageColor(webView)
 
     Box(
         modifier = modifier

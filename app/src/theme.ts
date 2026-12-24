@@ -30,12 +30,18 @@ export interface Appearance {
 const KEY = "spoolbook.appearance";
 const DEFAULT: Appearance = { mode: "system", theme: "arcane" };
 
+/** A saved appearance, with anything unknown replaced by the default. */
+export function cleanAppearance(v: unknown): Appearance {
+  const a = (v && typeof v === "object" ? v : {}) as Partial<Appearance>;
+  return {
+    mode: a.mode && ["system", "light", "dark"].includes(a.mode) ? a.mode : DEFAULT.mode,
+    theme: THEMES.some((t) => t.id === a.theme) ? a.theme! : DEFAULT.theme,
+  };
+}
+
 export function loadAppearance(): Appearance {
   try {
-    const a = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
-    if (!THEMES.some((t) => t.id === a.theme)) a.theme = DEFAULT.theme;
-    if (!["system", "light", "dark"].includes(a.mode)) a.mode = DEFAULT.mode;
-    return a;
+    return cleanAppearance(JSON.parse(localStorage.getItem(KEY) ?? "{}"));
   } catch {
     return DEFAULT;
   }

@@ -3,6 +3,7 @@ import { api, inDemo, onHubLink } from "../api";
 import { native } from "../native";
 import type { ShoppingData } from "../shopping.pure";
 import { buildShoppingCopy, syncOfflineQueue, type ShoppingOfflineChange } from "../shoppingCopy.pure";
+import { loadAppearance, useAppearance } from "../theme";
 import type { ShoppingItem, StoredRecord } from "../types";
 import { SHOPPING_COLOR_HELPERS } from "./ShoppingShared";
 
@@ -90,7 +91,7 @@ export default function ShoppingOfflineSync({
       placesRef.current,
     );
     try {
-      void n.shoppingOfflineSaveCopy(JSON.stringify(copy));
+      void n.shoppingOfflineSaveCopy(JSON.stringify({ ...copy, appearance: loadAppearance() }));
     } catch {
       // Best-effort quiet refresh.
     }
@@ -196,6 +197,15 @@ export default function ShoppingOfflineSync({
       window.removeEventListener("spoolbook-offline-left", onOnline);
     };
   }, []);
+
+  // The offline page uses the same light or dark mode and theme.
+  const [appearance] = useAppearance();
+  const shownAppearance = useRef(appearance);
+  useEffect(() => {
+    if (shownAppearance.current === appearance) return;
+    shownAppearance.current = appearance;
+    pushCopyNow.current();
+  }, [appearance]);
 
   // Throttled copy refresh after data changes (at most once per minute).
   useEffect(() => {

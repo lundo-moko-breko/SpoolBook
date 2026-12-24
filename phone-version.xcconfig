@@ -1,6 +1,6 @@
-# Single source of truth for iOS and Android phone app version numbers.
-# Xcode reads this file directly via ios/project.yml (configFiles).
-# Gradle reads this file directly in android/app/build.gradle.kts.
-# Raise CURRENT_PROJECT_VERSION for every store upload.
+// Single source of truth for iOS and Android phone app version numbers.
+// Xcode reads this file directly via ios/project.yml (configFiles).
+// Gradle reads this file directly in android/app/build.gradle.kts.
+// Raise CURRENT_PROJECT_VERSION for every store upload.
 MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1

@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
             MaterialTheme(colorScheme = colors) {
-                ContentView(bridge = bridge)
+                SystemBarBackground { ContentView(bridge = bridge) }
             }
         }
     }

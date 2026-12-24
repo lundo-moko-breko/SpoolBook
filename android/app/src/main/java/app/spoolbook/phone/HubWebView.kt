@@ -311,7 +311,6 @@ fun HubWebView(
                     }
                     bridge.lastHeardAtMs = System.currentTimeMillis()
                     bridge.flushPendingGo()
-                    SystemBarAppearance.syncFromPage(view)
                     onPageFinished()
                     // Learn the Hub's other addresses for next time.
                     view.evaluateJavascript(
@@ -444,6 +443,8 @@ fun HubWebView(
             webView.destroy()
         }
     }
+
+    FollowPageColor(webView)
 
     Box(modifier = modifier) {
         AndroidView(
