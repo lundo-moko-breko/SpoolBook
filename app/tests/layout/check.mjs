@@ -25,7 +25,7 @@ const SIZES = [
   { name: "ipad-mini", width: 744, height: 1133, hasTouch: true, isMobile: true },
   { name: "ipad-land", width: 1180, height: 820, hasTouch: true, isMobile: true },
 ];
-const CONCURRENCY = 3;
+const CONCURRENCY = 6;
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
@@ -59,7 +59,7 @@ const PAGES = [
   } },
   { name: "monitor-full-flow", nav: "Printer monitor", then: async (p) => {
     const checkFull = async (step, exitSel) => {
-      const res = await p.evaluate((sel) => {
+      const res = await p.locator(exitSel).first().evaluate((b) => {
         const fs = document.documentElement.classList.contains("monitor-fullscreen");
         const vis = (q) => {
           const el = document.querySelector(q);
@@ -69,13 +69,11 @@ const PAGES = [
           return st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 0;
         };
         const barsHidden = !vis(".phone-bar") && !vis(".tab-bar") && !vis(".sidebar");
-        const b = document.querySelector(sel);
-        if (!b) return { fs, barsHidden, exitTop: false, why: `missing ${sel}` };
         const r = b.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
         const exitTop = hit === b || b.contains(hit);
         return { fs, barsHidden, exitTop, why: exitTop ? "" : `covered by ${hit?.tagName ?? "none"}.${hit?.className ?? ""}` };
-      }, exitSel);
+      });
       if (!res.fs) throw new Error(`${step}: monitor-fullscreen class missing`);
       if (!res.barsHidden) throw new Error(`${step}: app bars still visible in full screen`);
       if (!res.exitTop) throw new Error(`${step}: exit button ${res.why}`);
@@ -439,6 +437,7 @@ const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch();
 const problems = [];
 const runSize = async (size) => {
+  let at = "start";
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     deviceScaleFactor: 1,
@@ -446,12 +445,14 @@ const runSize = async (size) => {
     isMobile: Boolean(size.isMobile),
   });
   const page = await context.newPage();
+  page.setDefaultTimeout(8000);
   page.on("pageerror", (e) => problems.push(`${size.name}: page error: ${e.message}`));
   try {
     await page.goto(url);
     await page.waitForSelector(".main", { timeout: 20000 });
     await page.waitForTimeout(800);
     for (const pg of PAGES) {
+      at = pg.name;
       if (!(await open(page, pg.nav))) {
         if (pg.name === "home" && size.isMobile) {
           problems.push(`${size.name}/home: could not open Home`);
@@ -462,6 +463,11 @@ const runSize = async (size) => {
       await page.waitForTimeout(500);
       for (const o of await overflow(page)) problems.push(`${size.name}/${pg.name}: ${o}`);
       if (shots) await page.screenshot({ path: join(shots, `${size.name}-${pg.name}.png`) });
+      // A step that failed in full screen must not hide the menus from the next page.
+      if (await page.evaluate(() => document.documentElement.classList.contains("monitor-fullscreen"))) {
+        await page.evaluate(() => window.dispatchEvent(new CustomEvent("spoolbook-exit-fullscreen")));
+        await page.waitForTimeout(250);
+      }
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
       if (await cancel.count()) await cancel.first().click();
@@ -471,11 +477,16 @@ const runSize = async (size) => {
       const close = page.locator(".model-viewer-head button", { hasText: "Close" });
       if (await close.count()) await close.first().click();
       if (await page.locator(".modal-scrim").isVisible().catch(() => false)) await page.keyboard.press("Escape");
+      // The column list closes with a tap outside it.
+      if (await page.locator(".vault-cols-arrow").isVisible().catch(() => false)) await page.mouse.click(4, 4);
       // The Lore drawer (opened from the wizard icon) closes on Escape.
       if (await page.locator(".lore-sidebar").isVisible().catch(() => false)) await page.keyboard.press("Escape");
       // The Vault folder drawer (on phones) closes on Escape.
       if (await page.locator(".vault-tree-panel.mobile-open").isVisible().catch(() => false)) await page.keyboard.press("Escape");
     }
+  } catch (e) {
+    if (shots) await page.screenshot({ path: join(shots, `${size.name}-stopped.png`) }).catch(() => {});
+    problems.push(`${size.name}: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {
     await context.close();
   }

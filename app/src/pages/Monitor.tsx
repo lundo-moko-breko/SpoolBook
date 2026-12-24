@@ -1766,7 +1766,7 @@ function WallTile(props: {
         <span className="wall-plate-note small">Plate not cleared yet</span>
       )}
       <CameraHealthDot id={e.id} active={l.online} className="wall-cam-health" />
-      <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 6, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
+      <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 42, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
         <SavePictureBtn printer={e.id} compact />
       </span>
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">

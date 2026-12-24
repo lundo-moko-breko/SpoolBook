@@ -174,7 +174,7 @@ fun ContentView(bridge: Bridge) {
             bridge.origin = null
             bridge.lastHeardAtMs = null
             bridge.buttonRoom = null
-        bridge.inFullScreen = false
+            bridge.inFullScreen = false
             showAddresses = false
             resetConnectionUi()
             syncServersFromStore()
@@ -186,7 +186,7 @@ fun ContentView(bridge: Bridge) {
             bridge.origin = null
             bridge.lastHeardAtMs = null
             bridge.buttonRoom = null
-        bridge.inFullScreen = false
+            bridge.inFullScreen = false
             resetConnectionUi()
             triggerRetry(resetBackoff = true)
         }
@@ -424,7 +424,7 @@ fun ContentView(bridge: Bridge) {
                             bridge.origin = null
                             bridge.lastHeardAtMs = null
                             bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                            bridge.inFullScreen = false
                             pairLink = null
                             showAddresses = false
                             resetConnectionUi()
@@ -521,7 +521,7 @@ fun ContentView(bridge: Bridge) {
                                     activeOrigin = null
                                     bridge.origin = null
                                     bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                                    bridge.inFullScreen = false
                                     triggerRetry(resetBackoff = false, delaySeconds = waitSec)
                                 },
                                 modifier = Modifier.fillMaxSize(),
@@ -560,7 +560,7 @@ fun ContentView(bridge: Bridge) {
                             bridge.origin = null
                             bridge.lastHeardAtMs = null
                             bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                            bridge.inFullScreen = false
                             startUrl = null
                             resetConnectionUi()
                             triggerRetry(resetBackoff = true)
@@ -604,7 +604,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                        bridge.inFullScreen = false
                         resetConnectionUi()
                         triggerRetry(resetBackoff = true)
                     },
@@ -623,7 +623,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                        bridge.inFullScreen = false
                         syncServersFromStore()
                         if (hubOrigin.isNotEmpty()) triggerRetry(resetBackoff = true)
                     },
@@ -637,7 +637,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                        bridge.inFullScreen = false
                         pairLink = null
                         showAddresses = false
                         resetConnectionUi()
@@ -685,7 +685,7 @@ fun ContentView(bridge: Bridge) {
                                     bridge.origin = null
                                     bridge.lastHeardAtMs = null
                                     bridge.buttonRoom = null
-        bridge.inFullScreen = false
+                                    bridge.inFullScreen = false
                                     pageLoaded = false
                                     startUrl = null
                                     resetConnectionUi()
