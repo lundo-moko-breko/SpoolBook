@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -100,6 +101,10 @@ fun ContentView(bridge: Bridge) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
 
+    BackHandler(enabled = bridge.inFullScreen) {
+        bridge.exitFullScreen()
+    }
+
     fun resetConnectionUi() {
         isFinding = false
         showActions = false
@@ -135,6 +140,7 @@ fun ContentView(bridge: Bridge) {
         bridge.origin = null
         bridge.lastHeardAtMs = null
         bridge.buttonRoom = null
+        bridge.inFullScreen = false
         val target = ServerStore.switchServer(id) ?: return
         servers = ServerStore.servers()
         activeServerId = target.id
@@ -168,6 +174,7 @@ fun ContentView(bridge: Bridge) {
             bridge.origin = null
             bridge.lastHeardAtMs = null
             bridge.buttonRoom = null
+        bridge.inFullScreen = false
             showAddresses = false
             resetConnectionUi()
             syncServersFromStore()
@@ -179,6 +186,7 @@ fun ContentView(bridge: Bridge) {
             bridge.origin = null
             bridge.lastHeardAtMs = null
             bridge.buttonRoom = null
+        bridge.inFullScreen = false
             resetConnectionUi()
             triggerRetry(resetBackoff = true)
         }
@@ -416,6 +424,7 @@ fun ContentView(bridge: Bridge) {
                             bridge.origin = null
                             bridge.lastHeardAtMs = null
                             bridge.buttonRoom = null
+        bridge.inFullScreen = false
                             pairLink = null
                             showAddresses = false
                             resetConnectionUi()
@@ -512,6 +521,7 @@ fun ContentView(bridge: Bridge) {
                                     activeOrigin = null
                                     bridge.origin = null
                                     bridge.buttonRoom = null
+        bridge.inFullScreen = false
                                     triggerRetry(resetBackoff = false, delaySeconds = waitSec)
                                 },
                                 modifier = Modifier.fillMaxSize(),
@@ -550,6 +560,7 @@ fun ContentView(bridge: Bridge) {
                             bridge.origin = null
                             bridge.lastHeardAtMs = null
                             bridge.buttonRoom = null
+        bridge.inFullScreen = false
                             startUrl = null
                             resetConnectionUi()
                             triggerRetry(resetBackoff = true)
@@ -593,6 +604,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
+        bridge.inFullScreen = false
                         resetConnectionUi()
                         triggerRetry(resetBackoff = true)
                     },
@@ -611,6 +623,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
+        bridge.inFullScreen = false
                         syncServersFromStore()
                         if (hubOrigin.isNotEmpty()) triggerRetry(resetBackoff = true)
                     },
@@ -624,6 +637,7 @@ fun ContentView(bridge: Bridge) {
                         bridge.origin = null
                         bridge.lastHeardAtMs = null
                         bridge.buttonRoom = null
+        bridge.inFullScreen = false
                         pairLink = null
                         showAddresses = false
                         resetConnectionUi()
@@ -671,6 +685,7 @@ fun ContentView(bridge: Bridge) {
                                     bridge.origin = null
                                     bridge.lastHeardAtMs = null
                                     bridge.buttonRoom = null
+        bridge.inFullScreen = false
                                     pageLoaded = false
                                     startUrl = null
                                     resetConnectionUi()

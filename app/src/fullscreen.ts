@@ -1,15 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+type NativeBridge = { fullScreen?: (on: boolean) => void };
+const native = () => (window as { spoolbookNative?: NativeBridge }).spoolbookNative;
+
+let nextToken = 1;
+
 /**
  * Shared full-screen controller for Monitor, a printer's page, and All cameras.
  * - Uses the Fullscreen API when available, falling back cleanly to filling the web view.
  * - Hides the top bar, menu, tab bar, and phone connection bar (`html.monitor-fullscreen`).
+ * - Tells the Android app (`spoolbookNative.fullScreen`) so Back leaves full screen instead of closing the app.
  * - Keeps the screen awake via Wake Lock while active.
- * - Leaves full screen on Esc or Android Back (`popstate`).
+ * - Exits browser full screen if the page unmounts (navigating to another page).
+ * - Scopes `popstate` strictly to the history entry pushed when entering full screen.
  */
 export function useFullscreen(initial = false): [boolean, (on: boolean) => void] {
   const [full, setFull] = useState(initial);
-  const pushedRef = useRef(false);
+  const pushedTokenRef = useRef<number | null>(null);
 
   const set = useCallback(async (on: boolean) => {
     setFull(on);
@@ -23,18 +30,38 @@ export function useFullscreen(initial = false): [boolean, (on: boolean) => void]
 
   useEffect(() => {
     document.documentElement.classList.toggle("monitor-fullscreen", full);
+    native()?.fullScreen?.(full);
     return () => {
       document.documentElement.classList.remove("monitor-fullscreen");
+      native()?.fullScreen?.(false);
     };
   }, [full]);
+
+  // Leaving the page while in browser full screen must also exit browser full screen.
+  useEffect(() => {
+    return () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      document.documentElement.classList.remove("monitor-fullscreen");
+      native()?.fullScreen?.(false);
+    };
+  }, []);
 
   useEffect(() => {
     const onFs = () => {
       if (!document.fullscreenElement) setFull(false);
     };
+    const onNativeBack = () => {
+      void set(false);
+    };
     document.addEventListener("fullscreenchange", onFs);
-    return () => document.removeEventListener("fullscreenchange", onFs);
-  }, []);
+    window.addEventListener("spoolbook-exit-fullscreen", onNativeBack);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFs);
+      window.removeEventListener("spoolbook-exit-fullscreen", onNativeBack);
+    };
+  }, [set]);
 
   useEffect(() => {
     if (!full) return;
@@ -45,28 +72,32 @@ export function useFullscreen(initial = false): [boolean, (on: boolean) => void]
     return () => window.removeEventListener("keydown", onKey);
   }, [full, set]);
 
-  // Android Back button: push a dummy history entry on enter and exit full screen on popstate.
+  // Only treat popstate as "exit full screen" when the entry being left is our own full-screen entry.
   useEffect(() => {
     if (!full) {
-      if (pushedRef.current) {
-        pushedRef.current = false;
-        if (window.history.state?.__sbFull) {
-          window.history.back();
-        }
+      const tok = pushedTokenRef.current;
+      pushedTokenRef.current = null;
+      if (tok !== null && window.history.state?.__sbFullToken === tok) {
+        window.history.back();
       }
       return;
     }
-    if (!pushedRef.current) {
-      pushedRef.current = true;
+    if (pushedTokenRef.current === null) {
+      const tok = nextToken++;
+      pushedTokenRef.current = tok;
       try {
-        window.history.pushState({ ...(window.history.state ?? {}), __sbFull: true }, "");
+        window.history.pushState({ ...(window.history.state ?? {}), __sbFullToken: tok }, "");
       } catch {
         /* ignore in restricted contexts */
       }
     }
-    const onPop = () => {
-      if (pushedRef.current) {
-        pushedRef.current = false;
+    const onPop = (ev: PopStateEvent) => {
+      const tok = pushedTokenRef.current;
+      if (tok === null) return;
+      const curTok = ev.state?.__sbFullToken;
+      // Only leave full screen when we popped off our own entry (not when navigating between sub-views).
+      if (curTok !== tok) {
+        pushedTokenRef.current = null;
         setFull(false);
         if (document.fullscreenElement) {
           document.exitFullscreen?.().catch(() => {});

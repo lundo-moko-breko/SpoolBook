@@ -72,6 +72,7 @@ export default function MediaPage(props: { focus?: string }) {
   const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
   const [thumbSize, setThumbSize] = useThumbSize(THUMB_SIZES.media);
   const savedScrollRef = useRef<number>(0);
+  const focusOpenedRef = useRef<string | null>(null);
   const [page, setPage] = useState(0);
 
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -188,7 +189,16 @@ export default function MediaPage(props: { focus?: string }) {
     api
       .mediaList(filter)
       .then((res) => {
-        if (!dead) setItems(res);
+        if (!dead) {
+          setItems(res);
+          if (props.focus && focusOpenedRef.current !== props.focus) {
+            const hit = res.find((it) => it.path === props.focus);
+            if (hit) {
+              focusOpenedRef.current = props.focus;
+              setOpenItem(hit);
+            }
+          }
+        }
       })
       .catch((e) => {
         if (!dead) setErr(String(e).replace(/^Error:\s*/, ""));

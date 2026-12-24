@@ -18,6 +18,7 @@ import { MaintenanceBadge } from "../components/lore/Tickets";
 import { MaintenanceDueChip } from "../components/lore/Maintenance";
 import { underMaintenance } from "../tickets";
 import ZoomView from "../components/ZoomView";
+import Icon from "../components/Icon";
 import { useFullscreen } from "../fullscreen";
 import StartPrint from "../components/StartPrint";
 import { makePrintId, recordStart, type RunSlot } from "../printRuns";
@@ -296,17 +297,23 @@ const FILTERS: { id: string; label: string; keep: (l: Live) => boolean }[] = [
 function SavePictureBtn(props: { printer: string; compact?: boolean; className?: string }) {
   const ws = useWorkshop();
   const [busy, setBusy] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [savedPath, setSavedPath] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!savedPath) return;
+    const t = window.setTimeout(() => setSavedPath(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [savedPath]);
+  if (wallLink || bridgePrinter) return null;
   const save = async (ev: React.MouseEvent) => {
     ev.stopPropagation();
     if (busy) return;
     setBusy(true);
     setErr(null);
-    setSaved(false);
+    setSavedPath(null);
     try {
-      await api.mediaSnapshot(props.printer);
-      setSaved(true);
+      const item = await api.mediaSnapshot(props.printer);
+      setSavedPath(item.path ?? "");
     } catch (e) {
       setErr(String(e).replace(/^Error:\s*/, ""));
     } finally {
@@ -323,21 +330,21 @@ function SavePictureBtn(props: { printer: string; compact?: boolean; className?:
         title="Saves a fresh picture (may be a moment later than on screen)"
         onClick={save}
       >
-        {busy ? "…" : props.compact ? "📷" : "📷 Save picture"}
+        {busy ? "…" : <><Icon name="camera" size={14} />{props.compact ? "" : " Save picture"}</>}
       </button>
-      {saved && !props.compact && (
+      {savedPath !== null && !props.compact && (
         <span className="snap-toast" role="status">
           Saved to Media{" "}
-          <button type="button" className="linkish" onClick={() => ws.go("media")}>Open</button>
+          <button type="button" className="linkish" onClick={() => ws.go("media", savedPath || undefined)}>Open</button>
         </span>
       )}
-      {saved && props.compact && (
+      {savedPath !== null && props.compact && (
         <button
           type="button"
           className="btn small-btn"
           style={{ marginLeft: 4 }}
-          title="Saved to Media — open Media"
-          onClick={(ev) => { ev.stopPropagation(); ws.go("media"); }}
+          title="Saved to Media. Open Media"
+          onClick={(ev) => { ev.stopPropagation(); ws.go("media", savedPath || undefined); }}
         >
           Saved · Open
         </button>
@@ -382,7 +389,7 @@ function MonitorPages(props: { focus?: string }) {
   const ws = useWorkshop();
   const { list, error, at } = useLive();
   const [filter, setFilter] = useState("all");
-  const [pageFull, setPageFull] = useFullscreen();
+  const [pageFull, setPageFull] = useFullscreen(wallLink);
   const [, redraw] = useState(0);
   useEffect(() => {
     if (props.focus) touchPrinter(props.focus);
@@ -395,7 +402,7 @@ function MonitorPages(props: { focus?: string }) {
   const focusComp = focus ? watched.find((c) => c.record.id === focus)?.record : undefined;
   useLoreContext(focusComp ? { kind: "companion", id: focusComp.id, label: focusComp.nickname } : null);
 
-  if (props.focus === WALL) return <Wall list={list} at={at} error={error} />;
+  if (props.focus === WALL) return <Wall list={list} at={at} error={error} kiosk={pageFull} goKiosk={setPageFull} />;
 
   if (focus) {
     const printer = watched.find((c) => c.record.id === focus)!.record;
@@ -413,17 +420,20 @@ function MonitorPages(props: { focus?: string }) {
               return <option key={c.record.id} value={c.record.id}>{c.record.nickname}{l ? ` · ${STATE_LABEL[l.state] ?? l.state}${l.state === "printing" && l.progress !== undefined ? ` ${Math.round(l.progress * 100)}%` : ""}` : ""}</option>;
             })}
           </select>
-          <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
-            {isFavorite(focus) ? "★" : "☆"}
-          </button>
-          {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
-          <MaintenanceDueChip companionId={focus} />
+          {!pageFull && (
+            <>
+              <button className={`btn star ${isFavorite(focus) ? "on" : ""}`} aria-pressed={isFavorite(focus)} title="Favorite printers show first on Home (on this device)" onClick={() => { toggleFavorite(focus); redraw((x) => x + 1); }}>
+                {isFavorite(focus) ? "★" : "☆"}
+              </button>
+              {underMaintenance(focus, ws.tickets) && <MaintenanceBadge />}
+              <MaintenanceDueChip companionId={focus} />
+            </>
+          )}
           <span style={{ flex: 1 }} />
-          <Updated at={at} />
+          {!pageFull && <Updated at={at} />}
           <button className="btn" onClick={() => setPageFull(!pageFull)} title="Fill the screen. Esc or Back to leave.">{pageFull ? "Exit" : "Full screen"}</button>
-          <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>
+          {!pageFull && <button className="btn hide-phone" onClick={() => ws.go("my-printers", focus)}>Printer details</button>}
         </div>
-        {pageFull && <button className="btn small-btn wall-exit" onClick={() => setPageFull(false)} aria-label="Leave full screen">✕</button>}
         <div className="monitor">
           {error && <div className="notice error">{error}</div>}
           {entry ? <Detail key={focus} entry={entry} printer={printer} onSaved={ws.reload} /> : <div className="muted">Asking {printer.nickname}…</div>}
@@ -438,12 +448,11 @@ function MonitorPages(props: { focus?: string }) {
         <h1>Printer monitor</h1>
         <span className="muted small hide-phone">Live from your printers. Only reads; nothing here changes what a printer does.</span>
         <span style={{ flex: 1 }} />
-        <Updated at={at} />
-        {sorted.some((e) => e.live.camera) && <button className="btn" onClick={() => ws.go("monitor", WALL)} title="Every printer's camera on one screen">All cameras</button>}
+        {!pageFull && <Updated at={at} />}
+        {!pageFull && sorted.some((e) => e.live.camera) && <button className="btn" onClick={() => ws.go("monitor", WALL)} title="Every printer's camera on one screen">All cameras</button>}
         <button className="btn" onClick={() => setPageFull(!pageFull)} title="Fill the screen. Esc or Back to leave.">{pageFull ? "Exit" : "Full screen"}</button>
-        <button className="btn" onClick={() => ws.go("my-printers")}>My printers</button>
+        {!pageFull && <button className="btn" onClick={() => ws.go("my-printers")}>My printers</button>}
       </div>
-      {pageFull && <button className="btn small-btn wall-exit" onClick={() => setPageFull(false)} aria-label="Leave full screen">✕</button>}
       <div className="monitor">
         {error && <div className="notice error">{error}</div>}
         {list === null && !error && watched.length > 0 && <div className="muted">Asking your printers…</div>}
@@ -1516,11 +1525,11 @@ function wallHash(): { layout?: string; page?: number } {
  * however many screens watch); on the desktop, or with "Snapshots" on for a
  * slow link, each tile is a picture every few seconds. Read-only.
  */
-function Wall(props: { list: LiveEntry[] | null; at: number; error: string | null }) {
+function Wall(props: { list: LiveEntry[] | null; at: number; error: string | null; kiosk: boolean; goKiosk: (on: boolean) => void }) {
   const ws = useWorkshop();
   const [order, setOrder] = useState<string[]>(() => readPref(WALL_ORDER_KEY, []));
   const [snaps, setSnaps] = useState<boolean>(() => readPref(WALL_SNAP_KEY, false));
-  const [kiosk, goKiosk] = useFullscreen(wallLink);
+  const { kiosk, goKiosk } = props;
   const [share, setShare] = useState(false);
   const [big, setBig] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
@@ -1757,7 +1766,7 @@ function WallTile(props: {
         <span className="wall-plate-note small">Plate not cleared yet</span>
       )}
       <CameraHealthDot id={e.id} active={l.online} className="wall-cam-health" />
-      <span className="wall-tile-actions" style={{ position: "absolute", right: 6, bottom: 6, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
+      <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 6, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
         <SavePictureBtn printer={e.id} compact />
       </span>
       <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
