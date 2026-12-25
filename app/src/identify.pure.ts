@@ -77,20 +77,51 @@ export function findBarcode(
   return null;
 }
 
+/** True when a code is a web link that isn't a SpoolBook label or sensor QR. */
+export function isWebLink(text: string): boolean {
+  const t = text.trim();
+  if (!/^(?:https?:\/\/|www\.)\S+$/i.test(t)) return false;
+  return parseScan(t).kind === "unknown";
+}
+
+/** Amazon FNSKU stock code: "X00" + 7 letters or digits. Treated as a product code, never a serial. */
+export function isAmazonCode(code: string): boolean {
+  return /^X00[A-Z0-9]{7}$/i.test(code.trim());
+}
+
+/** True when a SKU has a trailing pack-count suffix such as "AHPE01-103-2". */
+export function isPackSku(sku?: string): boolean {
+  return !!sku && /^[A-Z]{3,}[A-Z0-9]*-\d{2,}-([2-9]|1\d|20)$/i.test(sku.trim());
+}
+
 /** What a maker's printed label says, picked out of its text. */
 export interface LabelText {
   sku?: string;
   sn?: string;
   color?: string;
+  /** All colors read from a Color/Colour field (for multi-roll boxes). */
+  colors?: string[];
+  /** Number of rolls in the box when stated (e.g. "1 kg x 2" → 2). */
+  count?: number;
   material?: string;
   weight_g?: number;
   diameter?: number;
   temps?: [number, number];
 }
 
+const NOT_COLOR_LINE = /\b(?:sku|item|model|p\/?n|s\/?n|serial|lot|batch|made|net|weight|length|diameter|temp|nozzle|bed|print|speed|brand|filament|pla\+?|petg|abs|asa|tpu|pctg|pa6?|pa12|pc|pva|hips|kg|mm|cm|℃|°c|anycubic|sunlu|bambu|elegoo|esun|polymaker|inland|hatchbox|overture|creality|prusa)\b|\d+\s*m\b/i;
+
+function splitColorList(raw: string): string[] {
+  return raw
+    .split(/\s*(?:,|\/|\+|&|\band\b)\s*/i)
+    .map((s) => s.trim().replace(/^[:：\-–—]+|[:：\-–—]+$/g, "").trim())
+    .filter((s) => s.length >= 2 && s.length <= 28 && /^[A-Za-z][A-Za-z \-]*$/.test(s) && !NOT_COLOR_LINE.test(s));
+}
+
 /**
  * Picks the useful parts out of a label's text lines, e.g. Anycubic's spool
- * sticker "SKU : AHPLCY-107 / Color : Cyan / S/N : A14 26010 3165".
+ * sticker "SKU : AHPLCY-107 / Color : Cyan / S/N : A14 26010 3165", or a
+ * multi-roll box like "AHPE01-103-2 / 1 kg x 2 / 230-250℃ / Color: Black, White".
  */
 export function parseLabelText(lines: string[]): LabelText {
   const out: LabelText = {};
@@ -107,17 +138,70 @@ export function parseLabelText(lines: string[]): LabelText {
   };
   const sku = after(/\b(?:SKU|Item|Model|P\/?N)\b\s*(?:No\.?)?\s*[:：]?\s*(.*)$/i);
   const skuTok = (t?: string) => t?.match(/[A-Z0-9][A-Z0-9-]{3,}/i)?.[0];
-  out.sku = skuTok(sku) ?? lines.map((l) => l.trim()).find((l) => /^[A-Z]{3,}[A-Z0-9]*-\d{2,}$/.test(l));
+  out.sku =
+    skuTok(sku) ??
+    lines.map((l) => l.trim()).find((l) => /^[A-Z]{3,}[A-Z0-9]*-\d{2,}(?:-\d+)?$/i.test(l));
   const sn = after(/\b(?:S\/?N|Serial(?:\s*No\.?)?)\b\s*(?:No\.?)?\s*[:：]?\s*(.*)$/i);
   if (sn) out.sn = sn.replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/i)?.[0];
-  const color = after(/^\s*Colou?r\b\s*[:：]?\s*(.*)$/i);
-  if (color && /^[A-Za-z][A-Za-z \-]{1,30}$/.test(color)) out.color = color.trim();
+
+  // Colors: single or multiple, on the same line or continuing across column lines.
+  const colorIdx = lines.findIndex((l) => /^\s*Colou?r\b\s*[:：]?/i.test(l));
+  if (colorIdx >= 0) {
+    const collected: string[] = [];
+    const first = lines[colorIdx].replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim();
+    let openList = false;
+    if (first) {
+      collected.push(...splitColorList(first));
+      openList = /[,/+&]\s*$/.test(first);
+    } else {
+      openList = true;
+    }
+    for (let j = colorIdx + 1; j < lines.length && j <= colorIdx + 4; j++) {
+      const nextLine = lines[j].trim();
+      if (!nextLine) continue;
+      if (!openList && collected.length > 0) break;
+      const parts = splitColorList(nextLine);
+      if (!parts.length) break;
+      collected.push(...parts);
+      openList = /[,/+&]\s*$/.test(nextLine);
+      if (!openList && collected.length >= 2) break;
+      if (!openList && collected.length === 1 && !/^\s*$/.test(first)) break;
+    }
+    const dedup = collected.filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
+    if (dedup.length === 1) {
+      out.color = dedup[0];
+      out.colors = dedup;
+    } else if (dedup.length > 1) {
+      out.colors = dedup;
+    }
+  }
+
   out.material = all.match(/\b(PLA\+?|PETG|ABS|ASA|TPU|PCTG|PA6?|PA12|PC|PVA|HIPS)\b/)?.[1];
-  const w = all.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i);
-  if (w) out.weight_g = Math.round(parseFloat(w[1].replace(",", ".")) * (w[2].toLowerCase() === "kg" ? 1000 : 1));
+
+  // Count and weight: "1 kg x 2", "2 x 1kg", "1kg*2", "2-Pack", "2 rolls", "2 spools".
+  const trailCount = all.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\s*[x×*]\s*(\d+)\b/i);
+  const leadCount = all.match(/\b(\d+)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i);
+  const wordCount = all.match(/\b(\d+)\s*[-\s]?\s*(?:pack|rolls?|spools?)\b/i);
+  if (trailCount) {
+    out.weight_g = Math.round(parseFloat(trailCount[1].replace(",", ".")) * (trailCount[2].toLowerCase() === "kg" ? 1000 : 1));
+    const n = Number(trailCount[3]);
+    if (n >= 2 && n <= 20) out.count = n;
+  } else if (leadCount) {
+    const n = Number(leadCount[1]);
+    if (n >= 2 && n <= 20) out.count = n;
+    out.weight_g = Math.round(parseFloat(leadCount[2].replace(",", ".")) * (leadCount[3].toLowerCase() === "kg" ? 1000 : 1));
+  } else {
+    const w = all.match(/(\d+(?:[.,]\d+)?)\s*(kg|g)\b/i);
+    if (w) out.weight_g = Math.round(parseFloat(w[1].replace(",", ".")) * (w[2].toLowerCase() === "kg" ? 1000 : 1));
+    if (wordCount) {
+      const n = Number(wordCount[1]);
+      if (n >= 2 && n <= 20) out.count = n;
+    }
+  }
+
   const d = all.match(/\b(1\.75|2\.85|3\.0?0?)\s*(?:±\s*[\d.]+\s*)?mm/);
   if (d) out.diameter = parseFloat(d[1]);
-  const t = all.match(/(\d{3})\s*[-–~]\s*(\d{3})\s*°?\s*C\b/);
+  const t = all.match(/(\d{3})\s*[-–~]\s*(\d{3})\s*(?:℃|°?\s*C\b)/);
   if (t) out.temps = [Number(t[1]), Number(t[2])];
   return out;
 }
@@ -140,6 +224,8 @@ export interface Identified {
   productCodes: string[];
   /** A code unique to one box or spool (a serial), if one was read. */
   serial?: string;
+  /** True when the label looks like a multi-roll box (count > 1, several colors, or pack SKU ending). */
+  isPack?: boolean;
   candidates: Candidate[];
 }
 
@@ -206,7 +292,7 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
   let serial: string | undefined = label.sn;
   for (const code of all) {
     const p = parseScan(code);
-    if (p.kind === "label") continue;
+    if (p.kind === "label" || isWebLink(code)) continue;
     const hit = findBarcode(ws, code);
     if (hit) {
       add(
@@ -224,7 +310,7 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
       serial ??= code;
       continue;
     }
-    if (p.kind === "gtin" || code === label.sku) productCodes.push(code);
+    if (p.kind === "gtin" || code === label.sku || isAmazonCode(code)) productCodes.push(code);
     else if (!serial && code !== label.sn) serial = code;
   }
 
@@ -345,12 +431,14 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
     }
   }
 
+  const isPack = (label.count ?? 1) > 1 || (label.colors?.length ?? 0) > 1 || isPackSku(label.sku);
   const candidates = [...out.values()].sort((a, b) => b.score - a.score);
   const top = candidates[0]?.score ?? 0;
   return {
     label,
-    productCodes: [...new Set(productCodes.map((c) => c.trim()))].filter((c) => !!gtinKey(c)),
+    productCodes: [...new Set(productCodes.map((c) => c.trim()))].filter((c) => !!gtinKey(c) && !isWebLink(c)),
     serial,
+    ...(isPack ? { isPack: true } : {}),
     candidates: candidates.filter((c) => c.score >= top * 0.6).slice(0, 4),
   };
 }

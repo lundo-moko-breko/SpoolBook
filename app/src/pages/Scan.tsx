@@ -24,7 +24,7 @@ import {
   type SpoolRec,
 } from "../spools";
 import { native, visionFormat, type NativeScanEvent } from "../native";
-import { identify, type Candidate, type Identified } from "../identify";
+import { identify, isWebLink, type Candidate, type Identified } from "../identify";
 import { addPack, findPack, packSummary } from "../packs";
 import { PackCard, PackEditor } from "../components/Packs";
 import { assignLabel, describeTarget, findBarcode, isSpent, labelOf, newLabels, parseLabelText, parseScan, showCode } from "../labels";
@@ -243,6 +243,9 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     // Already asking about this code: the camera just read it again.
     if ((held?.kind === "guess" && held.code === raw.trim()) || (held?.kind === "gtin" && held.gtin === raw.trim()) || ((held?.kind === "pack" || held?.kind === "packEdit") && held.code === raw.trim())) return;
     let scan = parseScan(raw);
+    if (scan.kind === "unknown" && isWebLink(scan.text)) {
+      return say("That's a web link, not a filament code.", false);
+    }
     // A pack's box: several spools under one code.
     const boxCode = scan.kind === "gtin" ? scan.gtin : scan.kind === "unknown" ? scan.text : "";
     const pack = boxCode ? findPack(w, boxCode) : undefined;
@@ -483,10 +486,15 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     return true;
   };
 
-  /** The user confirmed a guess: remember its codes, and add the spools. */
+  /** The user confirmed a guess: remember its codes (unless it's a multi-roll box), and add the spools. */
   const confirm = async (c: Candidate, id: Identified) => {
     const w = wsRef.current;
-    const codes = id.productCodes.filter((x) => !findBarcode(w, x));
+    if (id.isPack) {
+      const code = id.productCodes.find((x) => !isWebLink(x));
+      setHeld({ kind: "packEdit", code });
+      return say(`This looks like a multi-roll box${id.label.colors?.length ? ` (${id.label.colors.join(", ")})` : ""}. Save it as a pack so its code isn't tied to one color.`);
+    }
+    const codes = id.productCodes.filter((x) => !isWebLink(x) && !findBarcode(w, x));
     setHeld(null);
     if (mode === "look") {
       await addFromBarcode(w, c.r, c.color, c.hex, 0, codes);

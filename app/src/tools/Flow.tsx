@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import CameraScanner, { beep, FORMAT_NAME, showBarcode } from "../components/CameraScanner";
 import { portal } from "../components/portal";
+import { isWebLink } from "../identify";
 import { resolveScan } from "./resolve";
 import { useTrailSlot } from "./trail";
 import Spool from "../components/Spool";
@@ -88,6 +89,8 @@ export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
         : f.reason === "used-up" ? "Used-up spool"
         : f.reason === "none-owned" ? "Filament you don't have"
         : f.reason === "foreign" ? "Another library's label"
+        : f.reason === "web-link" ? "Web link"
+        : f.reason === "unknown-label" ? "Unknown label"
         : "Not known yet";
       return { kind, title: f.message, read };
     }
@@ -110,10 +113,14 @@ export function ScanWindow(props: {
   searchLabel?: string;
   chip?: boolean;
   busy?: boolean;
+  /** Preferred native scanner mode when opening the camera. */
+  startMode?: "codes" | "label";
+  /** Open the camera immediately on mount. */
+  autoOpen?: boolean;
 }) {
   const ws = useWorkshop();
   const nat = native();
-  const [mode, setMode] = useState<Mode>("start");
+  const [mode, setMode] = useState<Mode>(props.autoOpen ? "camera" : "start");
   const [typed, setTyped] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -160,6 +167,7 @@ export function ScanWindow(props: {
   caughtRef.current = caught;
 
   // The iPhone app's own scanner opens above the page only while Camera is on.
+  const startMode = props.startMode ?? "codes";
   useEffect(() => {
     if (!nat || mode !== "camera") return;
     const onScan = (e: Event) => {
@@ -167,11 +175,15 @@ export function ScanWindow(props: {
       if (d.kind === "label") caughtRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines }, "camera");
       else if (d.codes[0]) {
         const c = visionFormat(d.codes[0].format, d.codes[0].text);
+        if (isWebLink(c.text)) {
+          setError("That's a web link, not a filament code.");
+          return;
+        }
         caughtRef.current({ kind: "code", text: c.text, format: c.format, lines: d.lines }, "camera");
       }
     };
     window.addEventListener("spoolbook-scan", onScan);
-    nat.startScanning("codes").catch((x) => {
+    nat.startScanning(startMode).catch((x) => {
       setError(String(x).replace(/^Error: /, ""));
       setMode("start");
     });
@@ -179,7 +191,7 @@ export function ScanWindow(props: {
       window.removeEventListener("spoolbook-scan", onScan);
       nat.stopScanning().catch(() => {});
     };
-  }, [nat, mode]);
+  }, [nat, mode, startMode]);
 
   const readChip = async () => {
     if (!nat) return;

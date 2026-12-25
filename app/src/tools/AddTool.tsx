@@ -1,14 +1,16 @@
 import { useRef, useState } from "react";
+import { api } from "../api";
 import Spool from "../components/Spool";
 import LabelPrinter from "../components/LabelPrinter";
 import { priceCheck } from "../ledger";
-import { identify, type Candidate, type Identified } from "../identify";
+import { identify, isWebLink, type Candidate, type Identified } from "../identify";
 import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } from "../labels";
 import { native } from "../native";
+import { addPack, findPack, newPackId, packCount, packSummary } from "../packs";
 import { chipLabel, tagClues } from "../runeSpool";
 import { addFromBarcode, blankSticky, stickyExtra, stickySummary, type Sticky } from "../pages/Scan";
-import { sameColor } from "../spools";
-import type { ColorPattern, ResolvedReagent } from "../types";
+import { sameColor, updateSpool } from "../spools";
+import type { ColorPattern, PackItem, PackRecord, ResolvedReagent, StoredRecord } from "../types";
 import { ColorInputs } from "../components/OwnColors";
 import { AREA_KINDS, defaultShelf, here } from "../sites";
 import { useWorkshop, type Workshop } from "../workshop";
@@ -62,9 +64,75 @@ interface Pending {
   read: string;
   codes: string[];
   chip?: string;
+  /** True when we arrived from an unknown barcode scan without label text. */
+  unknownBarcode?: boolean;
 }
 
-type Step = "setup" | "scan" | "confirm" | "extra" | "label" | "details" | "place" | "added" | "review" | "saving" | "saved";
+/** Editable row when confirming a newly read multi-roll box. */
+interface DraftPackRow {
+  color: string;
+  count: number;
+  hex?: string;
+  weight_g?: number;
+}
+
+/** One already-saved spool from a pack, waiting for its own label, chip, and place step. */
+interface PackQueueItem {
+  id: string;
+  reagent: ResolvedReagent;
+  color: string;
+  hex?: string;
+  label?: string;
+  chip?: string;
+  place: string;
+}
+
+type Step =
+  | "setup"
+  | "scan"
+  | "read-label"
+  | "confirm"
+  | "pack-confirm"
+  | "pack-known"
+  | "pack-spool-label"
+  | "pack-spool-place"
+  | "extra"
+  | "label"
+  | "details"
+  | "place"
+  | "added"
+  | "review"
+  | "saving"
+  | "saved";
+
+/** Build initial pack rows from a multi-roll label reading. */
+function draftRowsFromLabel(ws: Workshop, id: Identified, r?: ResolvedReagent): DraftPackRow[] {
+  const colors = id.label.colors?.length ? id.label.colors : id.label.color ? [id.label.color] : [];
+  const total = id.label.count && id.label.count > 1 ? id.label.count : Math.max(colors.length, 2);
+  const findHex = (name: string) =>
+    r?.reagent.colors?.find((c) => sameColor(c.name, name))?.hex ??
+    (r ? ws.stashById.get(r.id)?.record.colors.find((c) => sameColor(c.name, name))?.hex : undefined);
+  if (colors.length > 1) {
+    return colors.map((color, i) => ({
+      color,
+      count: i === 0 && total > colors.length ? total - (colors.length - 1) : 1,
+      hex: findHex(color),
+      weight_g: id.label.weight_g,
+    }));
+  }
+  const single = colors[0] ?? "Color 1";
+  return [{ color: single, count: total, hex: findHex(single), weight_g: id.label.weight_g }];
+}
+
+function summarizeDraft(rows: DraftPackRow[]): string {
+  const total = rows.reduce((n, row) => n + Math.max(0, row.count), 0);
+  const parts = rows
+    .filter((row) => row.count > 0 && row.color.trim())
+    .map((row) => (row.count > 1 ? `${row.count}× ${row.color.trim()}` : row.color.trim()));
+  const joined =
+    parts.length <= 2 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `This box has ${total} spool${total === 1 ? "" : "s"}: ${joined || "none"}. Right?`;
+}
 
 /**
  * Add spools, guided: set the batch options, then scan, confirm, (sticker,
@@ -84,6 +152,13 @@ export default function AddTool(props: { onClose: () => void }) {
   const [step, setStep] = useState<Step>("setup");
   const [items, setItems] = useState<Item[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [keptCodes, setKeptCodes] = useState<string[]>([]);
+  const [matchedPack, setMatchedPack] = useState<{ pack: StoredRecord<PackRecord>; code: string } | null>(null);
+  const [packReagent, setPackReagent] = useState<ResolvedReagent | null>(null);
+  const [packRows, setPackRows] = useState<DraftPackRow[]>([]);
+  const [packEditing, setPackEditing] = useState(false);
+  const [packQueue, setPackQueue] = useState<PackQueueItem[]>([]);
+  const [packIndex, setPackIndex] = useState(0);
   const [current, setCurrent] = useState<Item | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,8 +168,11 @@ export default function AddTool(props: { onClose: () => void }) {
   const colorsOnly = ws.colorsOnly;
   const counter = items.length ? ` · ${items.length} in this batch` : "";
 
+  const cleanCodes = (list: string[]) =>
+    [...new Set(list.map((c) => c.trim()).filter((c) => c && !isWebLink(c) && parseScan(c).kind !== "label"))];
+
   // ---- scanning a box or spool ----
-  const onScan = async (s: Scanned) => {
+  const onScan = async (s: Scanned, extraKept: string[] = keptCodes) => {
     setMessage(null);
     const w = wsRef.current;
     let codes: string[] = [];
@@ -114,10 +192,14 @@ export default function AddTool(props: { onClose: () => void }) {
       ({ codes, lines, hex } = tagClues(s.tag));
       if (lines.length) read = `chip: ${lines[0]}`;
     } else if (s.kind === "label") {
-      codes = s.codes.map((c) => c.text);
+      codes = s.codes.map((c) => c.text).filter((c) => !isWebLink(c));
       lines = s.lines;
       read = codes[0] ?? "the label";
     } else {
+      if (isWebLink(s.text)) {
+        setMessage("That's a web link, not a filament code.");
+        return setStep("scan");
+      }
       const p = parseScan(s.text);
       if (p.kind === "label") {
         setMessage(`${showCode(p.code)} is a SpoolBook label. Scan the box or spool's own barcode first${opt.qr ? "; you'll scan the sticker next" : ""}.`);
@@ -127,32 +209,241 @@ export default function AddTool(props: { onClose: () => void }) {
       lines = s.lines ?? [];
       read = s.text;
     }
-    let id = identify(w, codes, lines, hex);
-    // A code nobody taught yet, read without the text around it: ask the computer to read the frame isn't possible here, so offer search.
-    if (!id.candidates.length && codes.length === 1) {
-      const hit = findBarcode(w, codes[0]);
-      if (hit) id = { ...id, candidates: [{ r: hit.r, color: hit.color, hex: hit.hex, score: 100, why: ["known code"], sure: true }] };
+
+    // Check saved packs first for any scanned barcode or printed code.
+    const combinedCodes = cleanCodes([...extraKept, ...codes]);
+    for (const c of combinedCodes) {
+      const hitPack = findPack(w, c);
+      if (hitPack) {
+        setKeptCodes([]);
+        setMatchedPack({ pack: hitPack, code: c });
+        return setStep("pack-known");
+      }
     }
-    setPending({ id, read, codes: id.productCodes.length ? id.productCodes : codes.filter((c) => parseScan(c).kind === "gtin"), chip });
+
+    let id = identify(w, combinedCodes, lines, hex);
+    // Also check if a parsed SKU matches a saved pack.
+    if (id.label.sku) {
+      const hitPack = findPack(w, id.label.sku);
+      if (hitPack) {
+        setKeptCodes([]);
+        setMatchedPack({ pack: hitPack, code: id.label.sku });
+        return setStep("pack-known");
+      }
+    }
+
+    const rememberCodes = cleanCodes([...extraKept, ...id.productCodes, ...codes.filter((c) => parseScan(c).kind === "gtin")]);
+
+    // Multi-roll box: ask to confirm/edit the pack and NEVER teach its code to one single color.
+    if (id.isPack) {
+      const bestReagent = id.candidates[0]?.r ?? null;
+      setKeptCodes(rememberCodes);
+      setPending({ id, read, codes: rememberCodes, chip });
+      setPackReagent(bestReagent);
+      setPackRows(draftRowsFromLabel(w, id, bestReagent ?? undefined));
+      setPackEditing(false);
+      return setStep("pack-confirm");
+    }
+
+    // Unknown barcode without label text: prompt "Read the label" in Label mode while keeping the code.
+    const isCodeOnly = s.kind === "code" && !id.candidates.length;
+    if (isCodeOnly && codes.length === 1) {
+      const hit = findBarcode(w, codes[0]);
+      if (hit) {
+        id = { ...id, candidates: [{ r: hit.r, color: hit.color, hex: hit.hex, score: 100, why: ["known code"], sure: true }] };
+      } else {
+        setKeptCodes(rememberCodes);
+        setPending({ id, read, codes: rememberCodes, chip, unknownBarcode: true });
+        return setStep("confirm");
+      }
+    }
+
+    setKeptCodes([]);
+    setPending({ id, read, codes: id.productCodes.length ? id.productCodes : rememberCodes, chip });
     setStep("confirm");
   };
 
   // ---- confirmed: on to the optional steps ----
   const accept = (r: ResolvedReagent, color: string, hex?: string, look?: Item["look"]) => {
     if (!pending) return;
+    // Never teach a pack's code to one single color.
+    const teachCodes = pending.id.isPack ? [] : cleanCodes([...keptCodes, ...pending.codes]);
     const it: Item = {
       n: ++seq.current,
       r,
       color,
       hex,
       look,
-      codes: pending.codes,
+      codes: teachCodes,
       chip: pending.chip,
       details: opt.sameDetails ? opt.details : blankSticky(),
       place: opt.place || homeShelf(ws)?.id || "",
     };
+    setKeptCodes([]);
     setCurrent(it);
     next(it, "confirm");
+  };
+
+  // ---- pack confirmed: save pack (with all codes) and add each spool with its own steps ----
+  const beginPackSpools = (newIds: string[], w: Workshop) => {
+    const queue: PackQueueItem[] = [];
+    for (const sid of newIds) {
+      const sp = w.spools.find((x) => x.record.id === sid);
+      if (!sp) continue;
+      const r = w.reagentById.get(sp.record.reagent_id);
+      if (!r) continue;
+      queue.push({
+        id: sid,
+        reagent: r,
+        color: sp.record.color,
+        hex: sp.record.hex,
+        place: opt.place || homeShelf(w)?.id || "",
+      });
+    }
+    setSaved((prev) => [...prev, ...newIds]);
+    setMatchedPack(null);
+    setPending(null);
+    setKeptCodes([]);
+    if (!queue.length || colorsOnly) {
+      return setStep("saved");
+    }
+    setPackQueue(queue);
+    setPackIndex(0);
+    if (opt.qr) return setStep("pack-spool-label");
+    if (!opt.samePlace) return setStep("pack-spool-place");
+    setStep("saved");
+  };
+
+  const confirmKnownPack = async (packRec: StoredRecord<PackRecord>) => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const w = wsRef.current;
+      const extra = stickyExtra({ ...opt.details, put: opt.samePlace ? opt.place : "" }, w);
+      const ids = await addPack(w, packRec.record, extra);
+      await w.reload();
+      nat?.haptic("success").catch(() => {});
+      beginPackSpools(ids, wsRef.current);
+    } catch (e) {
+      setMessage(`Could not add pack: ${String(e).replace(/^Error: /, "")}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmNewPack = async () => {
+    if (!packReagent) {
+      setMessage("Pick a filament for this box first.");
+      return;
+    }
+    const validRows = packRows.filter((row) => row.color.trim() && row.count > 0);
+    if (!validRows.length) {
+      setMessage("Add at least one color and count.");
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    try {
+      const w = wsRef.current;
+      const allCodes = cleanCodes([...keptCodes, ...(pending?.codes ?? [])]);
+      const itemsToSave: PackItem[] = validRows.map((row) => ({
+        reagent_id: packReagent.id,
+        color: row.color.trim(),
+        ...(row.hex ? { hex: row.hex } : {}),
+        count: Math.max(1, Math.round(row.count)),
+        ...(row.weight_g ? { weight_g: row.weight_g } : {}),
+      }));
+      const totalRolls = itemsToSave.reduce((n, it) => n + it.count, 0);
+      const packName = `${packReagent.reagent.brand} ${packReagent.reagent.name} ${itemsToSave.map((x) => x.color).join(" / ")} ${totalRolls}-pack`;
+      const pack: PackRecord = {
+        id: newPackId(w, packName),
+        name: packName,
+        codes: allCodes,
+        items: itemsToSave,
+      };
+      await api.saveRecord("pack", pack);
+      const extra = stickyExtra({ ...opt.details, put: opt.samePlace ? opt.place : "" }, w);
+      const ids = await addPack(w, pack, extra);
+      await w.reload();
+      nat?.haptic("success").catch(() => {});
+      beginPackSpools(ids, wsRef.current);
+    } catch (e) {
+      setMessage(`Could not save pack: ${String(e).replace(/^Error: /, "")}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const advancePackQueue = (from: "label" | "place") => {
+    if (from === "label" && !opt.samePlace) {
+      return setStep("pack-spool-place");
+    }
+    const nextIdx = packIndex + 1;
+    if (nextIdx < packQueue.length) {
+      setPackIndex(nextIdx);
+      if (opt.qr) return setStep("pack-spool-label");
+      if (!opt.samePlace) return setStep("pack-spool-place");
+    }
+    setStep("saved");
+  };
+
+  const onPackSpoolLabel = async (s: Scanned) => {
+    const pq = packQueue[packIndex];
+    if (!pq) return;
+    setMessage(null);
+    const w = wsRef.current;
+    if (s.kind === "chip") {
+      try {
+        const have = chipLabel(w, s.uid);
+        if (have) await assignLabel(have, { kind: "spool", id: pq.id });
+        else await newLabels([{ kind: "spool", id: pq.id }], { aliases: [`nfc:${s.uid}`] });
+        await w.reload();
+        setPackQueue((q) => q.map((x, i) => (i === packIndex ? { ...x, chip: s.uid } : x)));
+        return advancePackQueue("label");
+      } catch (e) {
+        setMessage(String(e).replace(/^Error: /, ""));
+        return;
+      }
+    }
+    const text = s.kind === "code" ? s.text : s.kind === "label" ? (s.codes[0]?.text ?? "") : "";
+    const p = parseScan(text);
+    if (p.kind !== "label") {
+      setMessage("That isn't a SpoolBook label. Scan the QR sticker you just put on it, or tap its chip, or skip.");
+      return;
+    }
+    const l = w.labels.find((x) => x.record.id === p.code);
+    if (!l) {
+      setMessage(`Label ${showCode(p.code)} isn't from this library.`);
+      return;
+    }
+    if (l.record.target && !isSpent(w, l)) {
+      setMessage(`Label ${showCode(p.code)} is already in use. Use a fresh sticker, or skip.`);
+      return;
+    }
+    await assignLabel(l, { kind: "spool", id: pq.id });
+    await w.reload();
+    setPackQueue((q) => q.map((x, i) => (i === packIndex ? { ...x, label: p.code } : x)));
+    advancePackQueue("label");
+  };
+
+  const onPackSpoolPlace = async (placeId: string) => {
+    const pq = packQueue[packIndex];
+    if (!pq) return;
+    setBusy(true);
+    try {
+      const w = wsRef.current;
+      const sp = w.spools.find((x) => x.record.id === pq.id);
+      if (sp && placeId) {
+        await updateSpool(sp, { location: { place: placeId } });
+        await w.reload();
+      }
+      setPackQueue((q) => q.map((x, i) => (i === packIndex ? { ...x, place: placeId } : x)));
+      advancePackQueue("place");
+    } catch (e) {
+      setMessage(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const ORDER: Step[] = ["confirm", "label", "details", "place", "added"];
@@ -224,7 +515,7 @@ export default function AddTool(props: { onClose: () => void }) {
           if (it.label || it.chip) await wsRef.current.reload();
         }
       }
-      setSaved(ids);
+      setSaved((prev) => [...prev, ...ids]);
       setItems([]);
       setStep("saved");
     } catch (e) {
@@ -297,7 +588,187 @@ export default function AddTool(props: { onClose: () => void }) {
         }
       >
         {message && <div className="notice">{message}</div>}
-        <ScanWindow key={`scan-${seq.current}-${items.length}`} prompt="Scan the barcode, read the label, or read its chip." onScan={onScan} />
+        <ScanWindow key={`scan-${seq.current}-${items.length}`} prompt="Scan the barcode, read the label, or read its chip." onScan={(s) => onScan(s, [])} />
+      </Flow>
+    );
+  }
+
+  if (step === "read-label") {
+    return (
+      <Flow
+        title={title}
+        step="Read the box label"
+        onClose={() => setStep("scan")}
+      >
+        {keptCodes.length > 0 && <div className="small muted">Keeping barcode: {keptCodes.join(", ")}</div>}
+        {message && <div className="notice">{message}</div>}
+        <ScanWindow
+          key={`read-label-${keptCodes.join(",")}`}
+          prompt="Aim at the main filament label and tap Read this label."
+          startMode="label"
+          autoOpen={!!nat}
+          chip={false}
+          onScan={(s) => onScan(s, keptCodes)}
+        />
+      </Flow>
+    );
+  }
+
+  if (step === "pack-known" && matchedPack) {
+    const p = matchedPack.pack.record;
+    const count = packCount(p);
+    return (
+      <Flow
+        title={title}
+        step={`Known pack${counter}`}
+        onClose={close}
+        footer={
+          <>
+            <button className="btn primary big wide" disabled={busy} onClick={() => confirmKnownPack(matchedPack.pack)}>
+              {busy ? "Adding…" : `Yes, add ${count} spool${count === 1 ? "" : "s"}`}
+            </button>
+            <button className="btn big wide" disabled={busy} onClick={() => { setMatchedPack(null); setStep("scan"); }}>
+              Scan again
+            </button>
+          </>
+        }
+      >
+        {message && <div className="notice error">{message}</div>}
+        <div className="flow-card column">
+          <b>{p.name}</b>
+          <span>This box has {packSummary(ws, p)}. Right?</span>
+          <span className="small muted">Matched code: {matchedPack.code}</span>
+        </div>
+      </Flow>
+    );
+  }
+
+  if (step === "pack-confirm" && pending) {
+    const allCodes = cleanCodes([...keptCodes, ...pending.codes]);
+    return (
+      <Flow
+        title={title}
+        step={`Multi-roll box${counter}`}
+        onClose={close}
+        footer={
+          <>
+            <button className="btn primary big wide" disabled={busy || !packReagent} onClick={confirmNewPack}>
+              {busy ? "Saving…" : "Yes, add these spools"}
+            </button>
+            <div className="flow-foot-row">
+              <button className="btn big" disabled={busy} onClick={() => setPackEditing(!packEditing)}>
+                {packEditing ? "Done editing" : "Change colors or counts"}
+              </button>
+              <button className="btn big" disabled={busy} onClick={() => { setPending(null); setKeptCodes([]); setStep("scan"); }}>
+                Scan again
+              </button>
+            </div>
+          </>
+        }
+      >
+        {message && <div className="notice error">{message}</div>}
+        <div className="flow-card column">
+          <b>{summarizeDraft(packRows)}</b>
+          {packReagent ? (
+            <span className="small muted">{packReagent.reagent.brand} {packReagent.reagent.name}</span>
+          ) : (
+            <span className="small warn-text">Pick which filament this box is below.</span>
+          )}
+          {allCodes.length > 0 && (
+            <span className="small muted">Will save as a pack with code{allCodes.length === 1 ? "" : "s"}: {allCodes.join(", ")} (never tied to one single color).</span>
+          )}
+        </div>
+        {(packEditing || !packReagent) && (
+          <div className="flow-card column">
+            {packEditing && (
+              <div className="flow-fields">
+                {packRows.map((row, i) => (
+                  <div key={i} className="flow-row static" style={{ gap: 8 }}>
+                    <input
+                      value={row.color}
+                      onChange={(e) => setPackRows((rows) => rows.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))}
+                      placeholder="Color"
+                      aria-label={`Color ${i + 1}`}
+                      style={{ flex: 1 }}
+                    />
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={row.count}
+                      onChange={(e) => setPackRows((rows) => rows.map((x, j) => (j === i ? { ...x, count: Math.max(1, Math.min(20, Number(e.target.value) || 1)) } : x)))}
+                      aria-label={`Count for ${row.color || i + 1}`}
+                      style={{ width: 64 }}
+                    />
+                    {packRows.length > 1 && (
+                      <button className="btn small-btn" onClick={() => setPackRows((rows) => rows.filter((_, j) => j !== i))} aria-label="Remove color">✕</button>
+                    )}
+                  </div>
+                ))}
+                <button className="btn small-btn" onClick={() => setPackRows((rows) => [...rows, { color: "", count: 1, weight_g: pending.id.label.weight_g }])}>
+                  + Add color
+                </button>
+              </div>
+            )}
+            <FilamentSearch
+              ws={ws}
+              onPick={(r) => {
+                setPackReagent(r);
+                setPackRows((rows) =>
+                  rows.map((row) => ({
+                    ...row,
+                    hex: row.hex ?? r.reagent.colors?.find((c) => sameColor(c.name, row.color))?.hex,
+                  })),
+                );
+              }}
+            />
+          </div>
+        )}
+      </Flow>
+    );
+  }
+
+  if (step === "pack-spool-label" && packQueue[packIndex]) {
+    const pq = packQueue[packIndex];
+    return (
+      <Flow
+        title={title}
+        step={`Spool ${packIndex + 1} of ${packQueue.length}: label or chip`}
+        onClose={close}
+        footer={<button className="btn big wide" onClick={() => advancePackQueue("label")}>Skip, no label for this one</button>}
+      >
+        <div className="flow-card">
+          <Spool color={{ name: pq.color, hex: pq.hex }} size={40} traits={pq.reagent.reagent.traits} />
+          <div className="flow-card-text">
+            <b>{pq.reagent.reagent.brand} {pq.reagent.reagent.name} {pq.color}</b>
+            <span className="small muted">Spool {packIndex + 1} of {packQueue.length} from the box</span>
+          </div>
+        </div>
+        {message && <div className="notice">{message}</div>}
+        <ScanWindow prompt="Stick a SpoolBook QR label on this spool and scan it, or tap its NFC chip." onScan={onPackSpoolLabel} />
+      </Flow>
+    );
+  }
+
+  if (step === "pack-spool-place" && packQueue[packIndex]) {
+    const pq = packQueue[packIndex];
+    return (
+      <Flow
+        title={title}
+        step={`Spool ${packIndex + 1} of ${packQueue.length}: where does it go?`}
+        onClose={close}
+      >
+        <div className="flow-card">
+          <Spool color={{ name: pq.color, hex: pq.hex }} size={40} traits={pq.reagent.reagent.traits} />
+          <div className="flow-card-text">
+            <b>{pq.reagent.reagent.brand} {pq.reagent.reagent.name} {pq.color}</b>
+            <span className="small muted">
+              {[pq.label && `label ${showCode(pq.label)}`, pq.chip && "chip"].filter(Boolean).join(" · ") || `Spool ${packIndex + 1} of ${packQueue.length}`}
+            </span>
+          </div>
+        </div>
+        {message && <div className="notice error">{message}</div>}
+        <PlaceStep ws={ws} value={pq.place} onDone={(p) => onPackSpoolPlace(p)} />
       </Flow>
     );
   }
@@ -310,7 +781,8 @@ export default function AddTool(props: { onClose: () => void }) {
           pending={pending}
           nat={!!nat}
           onPick={accept}
-          onRescan={() => setStep("scan")}
+          onReadLabel={() => { setMessage(null); setStep("read-label"); }}
+          onRescan={() => { setKeptCodes([]); setStep("scan"); }}
           onChip={async () => {
             try {
               const tag = await nat!.readTag();
@@ -333,7 +805,8 @@ export default function AddTool(props: { onClose: () => void }) {
           chip={false}
           onScan={(s) => {
             const t = s.kind === "code" ? [s.text] : s.kind === "label" ? s.codes.map((c) => c.text) : [];
-            setPending({ ...pending, codes: [...new Set([...pending.codes, ...t.filter((c) => parseScan(c).kind !== "label")])] });
+            const nextCodes = cleanCodes([...pending.codes, ...t]);
+            setPending({ ...pending, codes: nextCodes });
             setStep("confirm");
           }}
         />
@@ -576,19 +1049,20 @@ function LeaveConfirm(props: { n: number; onLeave: () => void; onStay: () => voi
   );
 }
 
-/** "Is this correct?": the best guess and why, other guesses, or search. */
+/** "Is this correct?": the best guess and why, other guesses, Read the label, or search. */
 function Confirm(props: {
   ws: Workshop;
   pending: Pending;
   nat: boolean;
   onPick: (r: ResolvedReagent, color: string, hex?: string, look?: Item["look"]) => void;
+  onReadLabel: () => void;
   onRescan: () => void;
   onChip: () => void;
   onBarcode: () => void;
 }) {
   const { ws, pending } = props;
   const c = pending.id.candidates;
-  const [searching, setSearching] = useState(!c.length);
+  const [searching, setSearching] = useState(!c.length && !pending.unknownBarcode);
   const lab = pending.id.label;
   const read = [lab.sku && `SKU ${lab.sku}`, lab.material, lab.color, pending.read && !lab.sku ? pending.read : ""].filter(Boolean);
   return (
@@ -604,7 +1078,16 @@ function Confirm(props: {
           <span className={`btn small-btn ${i === 0 ? "primary" : ""}`}>{i === 0 ? "Yes" : "This one"}</span>
         </button>
       ))}
-      {!c.length && <div className="notice">SpoolBook doesn't know {pending.read} yet. Find it below and it'll be remembered.</div>}
+      {!c.length && pending.unknownBarcode && (
+        <div className="flow-card column">
+          <b>SpoolBook doesn't know this barcode yet</b>
+          <span className="small muted">Code {pending.read} will be kept when you read the main label.</span>
+          <button className="btn primary big wide" onClick={props.onReadLabel}>Read the label</button>
+        </div>
+      )}
+      {!c.length && !pending.unknownBarcode && (
+        <div className="notice">SpoolBook doesn't know {pending.read} yet. Find it below and it'll be remembered.</div>
+      )}
       <div className="flow-foot-row">
         <button className="btn big" onClick={() => setSearching(!searching)}>{searching ? "Hide search" : "Something else…"}</button>
         <button className="btn big" onClick={props.onRescan}>Scan again</button>
@@ -673,4 +1156,3 @@ function FilamentSearch(props: { ws: Workshop; onPick: (r: ResolvedReagent, colo
     </div>
   );
 }
-

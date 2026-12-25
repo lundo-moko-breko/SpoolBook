@@ -1,5 +1,6 @@
 import { defaultShelf } from "../sites";
 import { dumpTag } from "../components/ChipDump";
+import { identify, isWebLink } from "../identify";
 import { describeTag } from "../runeSpool";
 import { findBarcode, parseScan, showCode } from "../labels";
 import { feedSlots, isAt, slotLabel, type SpoolRec } from "../spools";
@@ -18,12 +19,12 @@ export type Found =
       message: string;
       dump?: string;
       /** Why, for Look up's next steps. */
-      reason?: "chip" | "blank-chip" | "chip-unread" | "blank-label" | "foreign" | "unknown-code" | "none-owned" | "used-up" | "gone";
+      reason?: "chip" | "blank-chip" | "chip-unread" | "blank-label" | "foreign" | "unknown-code" | "unknown-label" | "web-link" | "none-owned" | "used-up" | "gone";
       /** The chip's serial (chip, blank-chip, chip-unread). */
       uid?: string;
       /** The label (blank-label, used-up). */
       code?: string;
-      /** The code as read (unknown-code). */
+      /** The code as read (unknown-code, web-link). */
       text?: string;
       /** The filament a barcode stands for (none-owned). */
       reagent?: string;
@@ -73,7 +74,8 @@ const labelText = (s: Scanned) => (s.kind === "code" ? s.text : s.kind === "labe
 /**
  * Works out what a scan points at: a SpoolBook label (on a spool, a place,
  * a printer or one of its slots), a code or chip that stands for a label,
- * or a maker's barcode (your spools of that filament and color).
+ * a maker's barcode (your spools of that filament and color), or a full
+ * label reading matched by brand/material/color.
  */
 export function resolveScan(ws: Workshop, s: Scanned): Found {
   const live = ws.spools.filter((x) => !x.record.emptied);
@@ -95,12 +97,14 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
     shown = "that chip";
   } else {
     const text = labelText(s).trim();
-    if (!text) return { kind: "none", message: "Nothing readable there. Try the barcode or the QR label." };
-    const p = parseScan(text);
-    if (p.kind === "label") {
+    if (s.kind === "code" && isWebLink(text)) {
+      return { kind: "none", message: "That's a web link, not a filament code.", reason: "web-link", text };
+    }
+    const p = text ? parseScan(text) : null;
+    if (p?.kind === "label") {
       code = p.code;
       shown = `label ${showCode(p.code)}`;
-    } else {
+    } else if (text) {
       const alias = ws.labels.find((x) => x.record.aliases?.some((a) => a.toLowerCase() === text.toLowerCase()));
       if (alias) {
         code = alias.record.id;
@@ -108,11 +112,78 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
       } else {
         // A maker's barcode or a taught SKU: your spools of that filament and color.
         const hit = findBarcode(ws, text);
-        if (!hit) return { kind: "none", message: `SpoolBook doesn't know "${text}".`, reason: "unknown-code", text };
-        const spools = live.filter((x) => x.record.reagent_id === hit.r.id && x.record.color.toLowerCase() === hit.color.toLowerCase());
-        if (!spools.length) return { kind: "none", message: `That's ${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}, but you have no spools of it.`, reason: "none-owned", reagent: hit.r.id, color: hit.color };
-        return { kind: "spools", spools, why: `${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}` };
+        if (hit) {
+          const spools = live.filter((x) => x.record.reagent_id === hit.r.id && x.record.color.toLowerCase() === hit.color.toLowerCase());
+          if (!spools.length) return { kind: "none", message: `That's ${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}, but you have no spools of it.`, reason: "none-owned", reagent: hit.r.id, color: hit.color };
+          return { kind: "spools", spools, why: `${hit.r.reagent.brand} ${hit.r.reagent.name} ${hit.color}` };
+        }
+        if (s.kind !== "label") {
+          return { kind: "none", message: `SpoolBook doesn't know "${text}".`, reason: "unknown-code", text };
+        }
       }
+    }
+    if (!code && s.kind === "label") {
+      // Check any other codes read on the label before falling back to printed text.
+      const extraCodes = s.codes.map((c) => c.text.trim()).filter((c) => c && !isWebLink(c));
+      for (const ec of extraCodes) {
+        const ep = parseScan(ec);
+        if (ep.kind === "label") {
+          code = ep.code;
+          shown = `label ${showCode(ep.code)}`;
+          break;
+        }
+        const alias = ws.labels.find((x) => x.record.aliases?.some((a) => a.toLowerCase() === ec.toLowerCase()));
+        if (alias) {
+          code = alias.record.id;
+          shown = `"${ec}"`;
+          break;
+        }
+      }
+    }
+    if (!code && s.kind === "label") {
+      const id = identify(ws, s.codes.map((c) => c.text), s.lines);
+      const sure = id.candidates.filter((c) => c.sure);
+      if (sure.length === 1) {
+        const c = sure[0];
+        const spools = live.filter((x) => x.record.reagent_id === c.r.id && x.record.color.toLowerCase() === c.color.toLowerCase());
+        if (!spools.length) {
+          return { kind: "none", message: `That's ${c.r.reagent.brand} ${c.r.reagent.name} ${c.color}, but you have no spools of it.`, reason: "none-owned", reagent: c.r.id, color: c.color };
+        }
+        return { kind: "spools", spools, why: `${c.r.reagent.brand} ${c.r.reagent.name} ${c.color}` };
+      }
+      if (id.candidates.length) {
+        const seen = new Set<string>();
+        const spools: SpoolRec[] = [];
+        for (const c of id.candidates) {
+          for (const sp of live) {
+            if (seen.has(sp.record.id)) continue;
+            if (sp.record.reagent_id === c.r.id && sp.record.color.toLowerCase() === c.color.toLowerCase()) {
+              seen.add(sp.record.id);
+              spools.push(sp);
+            }
+          }
+        }
+        if (spools.length) {
+          const best = id.candidates[0];
+          const why = id.candidates.length === 1
+            ? `${best.r.reagent.brand} ${best.r.reagent.name} ${best.color}`
+            : "matches from the label";
+          return { kind: "spools", spools, why };
+        }
+      }
+      const preview = s.lines.map((l) => l.trim()).filter(Boolean).slice(0, 3).join(" · ");
+      if (preview) {
+        return {
+          kind: "none",
+          message: `SpoolBook read the label but doesn't know this filament (${preview}).`,
+          reason: "unknown-label",
+          text: preview,
+        };
+      }
+      return { kind: "none", message: "Nothing readable there. Try the barcode or the QR label." };
+    }
+    if (!code) {
+      return { kind: "none", message: "Nothing readable there. Try the barcode or the QR label." };
     }
   }
   const l = ws.labels.find((x) => x.record.id === code);
