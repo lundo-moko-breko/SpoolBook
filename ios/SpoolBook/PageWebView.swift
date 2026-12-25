@@ -1,30 +1,17 @@
 import SwiftUI
 import WebKit
 
-/// A web view that shows a whole page of SpoolBook. It does two things the plain one doesn't:
-///
-/// - It follows the phone's own light or dark mode, never the app's. ContentView sets the app's mode from
-///   the page's color, to keep the clock readable. A page on "Same as this device" must not see that, or it
-///   would follow itself: opening the black scanner would turn a light page dark, and it would stay dark.
-/// - It reports the color at the top of the page, so the screen edges around it can match.
+/// A web view that shows a whole page of SpoolBook and reports the color at its top,
+/// so the screen edges around it can match.
 final class PageWebView: WKWebView {
     var onEdgeColor: ((EdgeColor) -> Void)?
     private var sampling: Task<Void, Never>?
-    private weak var watchedScene: UIWindowScene?
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
         sampling?.cancel()
         sampling = nil
-        guard let scene = window?.windowScene else { return }
-        overrideUserInterfaceStyle = scene.traitCollection.userInterfaceStyle
-        if watchedScene !== scene {
-            watchedScene = scene
-            scene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (scene: UIWindowScene, _) in
-                self?.overrideUserInterfaceStyle = scene.traitCollection.userInterfaceStyle
-            }
-        }
-        guard onEdgeColor != nil else { return }
+        guard window != nil else { return }
         sampling = Task { [weak self] in
             while !Task.isCancelled {
                 self?.sampleEdgeColor()
@@ -89,4 +76,42 @@ struct EdgeColor: Equatable {
       return document.documentElement ? getComputedStyle(document.documentElement).backgroundColor : '';
     })()
     """
+}
+
+/// Makes the clock and battery light or dark, and nothing else.
+///
+/// SwiftUI's `preferredColorScheme` would do it too, but it changes the whole app's light or dark mode,
+/// and a page on "Same as this device" would then follow the app instead of the phone.
+/// The system asks the topmost window for this style, so an empty one that takes no touches gives it.
+@MainActor
+final class ClockStyle {
+    static let shared = ClockStyle()
+    private var window: UIWindow?
+
+    private final class Controller: UIViewController {
+        var style = UIStatusBarStyle.default { didSet { setNeedsStatusBarAppearanceUpdate() } }
+        override var preferredStatusBarStyle: UIStatusBarStyle { style }
+    }
+
+    /// Nil leaves the clock to the system.
+    func set(dark: Bool?) {
+        guard let dark else {
+            window?.isHidden = true
+            window = nil
+            return
+        }
+        if window == nil {
+            let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            guard let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
+            let w = UIWindow(windowScene: scene)
+            w.windowLevel = .normal + 1
+            w.isUserInteractionEnabled = false
+            w.backgroundColor = .clear
+            w.rootViewController = Controller()
+            w.rootViewController?.view.backgroundColor = .clear
+            w.isHidden = false
+            window = w
+        }
+        (window?.rootViewController as? Controller)?.style = dark ? .lightContent : .darkContent
+    }
 }

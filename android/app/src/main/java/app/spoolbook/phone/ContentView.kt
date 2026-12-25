@@ -1,5 +1,6 @@
 package app.spoolbook.phone
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -463,7 +464,10 @@ fun ContentView(bridge: Bridge) {
                                 ScannerPanel(
                                     bridge = bridge,
                                     mode = panelMode,
-                                    modifier = Modifier.height(if (panelMode == ScanMode.LABEL) 420.dp else 280.dp),
+                                    modifier = Modifier.height(
+                                        // Never more than most of a phone held sideways.
+                                        minOf(if (panelMode == ScanMode.LABEL) 420 else 280, LocalConfiguration.current.screenHeightDp * 3 / 4).dp,
+                                    ),
                                 )
                             }
                         }

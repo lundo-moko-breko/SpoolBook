@@ -187,7 +187,6 @@ struct DemoWebView: View {
                 if let ruleList {
                     DemoWebViewRepresentable(root: root, ruleList: ruleList, onLeave: onLeave, onEdgeColor: onEdgeColor)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemBackground))
                 } else if let ruleError {
                     VStack(spacing: 16) {
                         Text("Could not start the demo")

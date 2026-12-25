@@ -62,6 +62,12 @@ struct ContentView: View {
         return start != nil && !hubOrigin.isEmpty ? bridge.pageEdge : nil
     }
 
+    /// Whether what's under the clock is dark. Nil leaves the clock to the system.
+    private var darkUnderClock: Bool? {
+        if scannerOpen { return true }
+        return bridge.site == nil ? topEdge?.isDark : nil
+    }
+
     private var edgeBackground: Color {
         scannerOpen ? .black : (topEdge?.color ?? Color(uiColor: .systemBackground))
     }
@@ -120,6 +126,7 @@ struct ContentView: View {
                     VStack(spacing: 0) {
                         if let mode = bridge.panel {
                             ScannerPanel(mode: mode)
+                                .environment(\.colorScheme, .dark)
                                 .frame(height: geo.size.height * (mode == .label ? 0.58 : 0.42))
                                 .transition(.move(edge: .top))
                         }
@@ -278,10 +285,10 @@ struct ContentView: View {
                 .zIndex(100)
         }
         }
-        // Keeps the clock and battery readable. Pages don't follow this (see PageWebView).
-        .preferredColorScheme(scannerOpen ? .dark : topEdge.map { $0.isDark ? .dark : .light })
+        .onChange(of: darkUnderClock, initial: true) { _, dark in ClockStyle.shared.set(dark: dark) }
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
+                .environment(\.colorScheme, .dark)
         }
         .sheet(item: $bridge.site) { req in
             SiteSheet(request: req).environmentObject(bridge)
