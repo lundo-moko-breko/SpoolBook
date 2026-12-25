@@ -170,6 +170,8 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
             : "matches from the label";
           return { kind: "spools", spools, why };
         }
+        const { r, color } = id.candidates[0];
+        return { kind: "none", message: `That looks like ${r.reagent.brand} ${r.reagent.name} ${color}. You have no spools of it.`, reason: "none-owned", reagent: r.id, color };
       }
       const preview = s.lines.map((l) => l.trim()).filter(Boolean).slice(0, 3).join(" · ");
       if (preview) {

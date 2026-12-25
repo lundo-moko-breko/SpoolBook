@@ -154,6 +154,7 @@ struct ScannerPanel: View {
     let mode: ScanMode
     @State private var activeMode: ScanMode
     @State private var items: [RecognizedItem] = []
+    @State private var memory = LabelMemory()
     /// Codes in view now, and when each was last seen: a code counts again only after it has left the picture.
     @State private var inView: [String: Date] = [:]
     @State private var last: String?
@@ -206,7 +207,7 @@ struct ScannerPanel: View {
                             Spacer()
                             Button {
                                 guard hasContent else { return }
-                                bridge.send(reading, kind: "label")
+                                bridge.send(memory.merged(now: Date()), kind: "label")
                                 bridge.haptic("tap")
                             } label: {
                                 Label("Read this label", systemImage: "text.viewfinder")
@@ -272,6 +273,7 @@ struct ScannerPanel: View {
             // The panel is taller for a label.
             if bridge.panel != nil { bridge.panel = next }
             items = []
+            memory.clear()
             inView = [:]
             last = nil
         }
@@ -279,6 +281,7 @@ struct ScannerPanel: View {
 
     private func changed(_ all: [RecognizedItem], box: CGRect) {
         items = all
+        memory.add(Scanner.reading(all, centerHint: CGPoint(x: box.midX, y: box.midY)), now: Date())
         // In Label mode no code is ever sent by itself.
         guard activeMode == .codes else { return }
         let now = Date()
@@ -317,6 +320,7 @@ struct OneShotScanner: View {
     @Environment(\.dismiss) private var dismiss
     let request: OneShotRequest
     @State private var items: [RecognizedItem] = []
+    @State private var memory = LabelMemory()
     @State private var answered = false
     @State private var bottomBarHeight: CGFloat = 80
 
@@ -342,7 +346,7 @@ struct OneShotScanner: View {
                         regionOfInterest: box,
                         onChange: { all in changed(all, box: box) },
                         onTap: { _ in
-                            let r = Scanner.reading(items, centerHint: CGPoint(x: box.midX, y: box.midY))
+                            let r = memory.merged(now: Date())
                             if !r.codes.isEmpty || !r.lines.isEmpty { finish(r) }
                         }
                     )
@@ -367,7 +371,7 @@ struct OneShotScanner: View {
                     }
                     Spacer()
                     if request.mode == .label {
-                        Button("Use what's in view") { finish(currentReading) }
+                        Button("Use what's in view") { finish(memory.merged(now: Date())) }
                             .buttonStyle(.borderedProminent)
                             .disabled(!hasContent)
                     }
@@ -390,6 +394,7 @@ struct OneShotScanner: View {
 
     private func changed(_ all: [RecognizedItem], box: CGRect) {
         items = all
+        memory.add(Scanner.reading(all, centerHint: CGPoint(x: box.midX, y: box.midY)), now: Date())
         // A QR code is the whole answer.
         if request.mode == .qr, let code = Scanner.reading(all, centerHint: CGPoint(x: box.midX, y: box.midY)).codes.first {
             finish(Reading(codes: [code], lines: []))

@@ -61,7 +61,7 @@ export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
     s.kind === "chip"
       ? `NFC chip · ${s.uid}`
       : s.kind === "label"
-        ? `Label · ${s.codes.length ? s.codes.map((c) => showBarcode(c.text)).join(", ") : "no codes"}`
+        ? `Label · ${s.codes.length ? s.codes.map((c) => showBarcode(c.text)).join(", ") : s.lines.slice(0, 3).join(", ") || "nothing read"}`
         : `${FORMAT_NAME[s.format ?? ""] ?? "Code"} · ${showBarcode(s.text)}`;
   const f = resolveScan(ws, s);
   switch (f.kind) {

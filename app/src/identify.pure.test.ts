@@ -80,6 +80,28 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
     assert.equal(res.candidates[0].r.id, "r-silk");
   });
 
+  it("reads Ryan's real one-spool label from the phone's text, with every degree sign", () => {
+    for (const deg of ["º", "°", "˚", "", "℃"]) {
+      const temp = deg === "℃" ? "190-230℃" : `190-230${deg}C`;
+      const lines = ["ANYCUBIC", "AHPLCY-107", "PLA", "Diameter", "Net Weight", "1.75±0.02mm", "1 kg", "Printing Temp", "Length", temp, "330m", "Color", "Cyan"];
+      const r = makeReagent("anycubic-pla", "Anycubic", "PLA", "PLA", ["Black", "Cyan"]);
+      const res = identify({ loaded: { reagents: [r] }, stash: [], reagentById: new Map([[r.id, r]]), labels: [] }, [], lines);
+      assert.equal(res.label.sku, "AHPLCY-107");
+      assert.equal(res.label.color, "Cyan");
+      assert.equal(res.label.weight_g, 1000);
+      assert.deepEqual(res.label.temps, [190, 230], temp);
+      assert.equal(res.isPack, undefined);
+      assert.equal(res.candidates[0].r.id, "anycubic-pla");
+      assert.equal(res.candidates[0].color, "Cyan");
+    }
+  });
+
+  it("takes a two-color filament on one roll as one spool, and a counted box as a pack", () => {
+    assert.equal(parseLabelText(["PLA Silk", "1 kg", "Color: Red/Blue"]).color, "Red/Blue");
+    assert.deepEqual(parseLabelText(["PLA Silk", "1 kg x 2", "Color: Red/Blue"]).colors, ["Red", "Blue"]);
+    assert.deepEqual(parseLabelText(["PETG", "Color: Black, White"]).colors, ["Black", "White"]);
+  });
+
   it("parses a two-color box label in reading order and treats X00 as productCode, not serial", () => {
     const r = makeReagent("anycubic-petg", "Anycubic", "PETG", "PETG", ["Black", "White"]);
     const lines = [

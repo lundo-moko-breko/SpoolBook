@@ -192,6 +192,8 @@ export function unknownSmart(f: Extract<Found, { kind: "none" }>): Smart | null 
       return { why: f.message, acts: [{ id: "teach", label: "Teach it" }, { id: "web", label: "Search the web" }] };
     case "none-owned":
       return { why: f.message, acts: [{ id: "add", label: "Add spool" }, { id: "filament", label: "See the filament" }] };
+    case "unknown-label":
+      return { why: f.message, acts: [{ id: "add", label: "Add spool" }] };
     case "used-up":
       return f.spool ? { why: f.message, acts: [{ id: "restore", label: "Not used up: restore" }, { id: "details", label: "Details" }] } : null;
     case "foreign":

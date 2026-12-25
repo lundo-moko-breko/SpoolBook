@@ -51,7 +51,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -486,7 +485,7 @@ fun ScannerPanel(
 ) {
     var activeMode by remember { mutableStateOf(if (mode == ScanMode.LABEL) ScanMode.LABEL else ScanMode.CODES) }
     var latestReading by remember { mutableStateOf(Reading(emptyList(), emptyList())) }
-    var readAt by remember { mutableLongStateOf(0L) }
+    val memory = remember { LabelMemory() }
     var lastCode by remember { mutableStateOf<String?>(null) }
     var lockFlash by remember { mutableStateOf(false) }
     var textReady by remember { mutableStateOf(false) }
@@ -500,6 +499,7 @@ fun ScannerPanel(
         if (next != activeMode) {
             activeMode = next
             latestReading = Reading(emptyList(), emptyList())
+            memory.clear()
             seenAt.clear()
             lastCode = null
         }
@@ -536,11 +536,10 @@ fun ScannerPanel(
                 textFailed = failed
             },
             onReading = { reading ->
-                // One empty frame between two good ones must not switch the button off under a finger.
+                // Also keeps one empty frame from switching the button off under a finger.
                 val at = System.currentTimeMillis()
-                val empty = reading.codes.isEmpty() && reading.lines.isEmpty()
-                if (!empty || at - readAt > 800L) latestReading = reading
-                if (!empty) readAt = at
+                memory.add(reading, at)
+                latestReading = memory.merged(at)
                 // In Label mode no code is ever sent by itself.
                 if (activeMode == ScanMode.LABEL) return@CameraScannerView
                 val code = reading.codes.firstOrNull() ?: return@CameraScannerView
@@ -626,6 +625,7 @@ fun ScannerPanel(
                                     activeMode = ScanMode.CODES
                                     bridge.panel = ScanMode.CODES
                                     latestReading = Reading(emptyList(), emptyList())
+                                    memory.clear()
                                     seenAt.clear()
                                     lastCode = null
                                 }
@@ -639,6 +639,7 @@ fun ScannerPanel(
                                     activeMode = ScanMode.LABEL
                                     bridge.panel = ScanMode.LABEL
                                     latestReading = Reading(emptyList(), emptyList())
+                                    memory.clear()
                                     lastCode = null
                                     textReady = false
                                     textFailed = false
@@ -720,6 +721,7 @@ fun OneShotScanner(
     request: OneShotRequest,
 ) {
     var latestReading by remember { mutableStateOf(Reading(emptyList(), emptyList())) }
+    val memory = remember(request.id) { LabelMemory() }
     var answered by remember(request.id) { mutableStateOf(false) }
     var bottomBarHeightPx by remember { mutableFloatStateOf(0f) }
 
@@ -750,7 +752,9 @@ fun OneShotScanner(
             mode = request.mode,
             viewBox = boxRect,
             onReading = { reading ->
-                latestReading = reading
+                val at = System.currentTimeMillis()
+                memory.add(reading, at)
+                latestReading = memory.merged(at)
                 if (request.mode == ScanMode.QR && reading.codes.isNotEmpty()) {
                     finish(Reading(codes = listOf(reading.codes.first()), lines = emptyList()))
                 }

@@ -201,8 +201,15 @@ export function parseLabelText(lines: string[]): LabelText {
 
   const d = all.match(/\b(1\.75|2\.85|3\.0?0?)\s*(?:±\s*[\d.]+\s*)?mm/);
   if (d) out.diameter = parseFloat(d[1]);
-  const t = all.match(/(\d{3})\s*[-–~]\s*(\d{3})\s*(?:℃|°?\s*C\b)/);
+  const t = all.match(/(\d{3})\s*[-–~]\s*(\d{3})\s*(?:℃|[°º˚]?\s*C\b)/);
   if (t) out.temps = [Number(t[1]), Number(t[2])];
+
+  // "Color: Red/Blue" on one roll is one two-color filament. Only a count, a pack code or a comma list means several rolls.
+  const line = colorIdx >= 0 ? lines[colorIdx].replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim() || (lines[colorIdx + 1] ?? "").trim() : "";
+  if ((out.colors?.length ?? 0) > 1 && !out.count && !isPackSku(out.sku) && /[/+&]|\band\b/i.test(line) && !line.includes(",")) {
+    out.color = line;
+    out.colors = [line];
+  }
   return out;
 }
 

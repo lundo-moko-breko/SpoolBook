@@ -19,6 +19,7 @@ import MoveTool from "./MoveTool";
 import { destOf, resolveScan, type Found } from "./resolve";
 import { chainMs, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
 import CloseX from "../components/CloseX";
+import { addFrom } from "./AddTool";
 
 type View =
   | { kind: "scan" }
@@ -51,6 +52,7 @@ export default function SmartTool(props: { onClose: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const scans = useRef(0);
+  const lastScan = useRef<Scanned | null>(null);
   const dev = useDeviceWorkflow();
   /** The last place or slot scanned, and when: the next spool may be going there. */
   const recent = useRef<{ dest: Dest; at: number } | null>(null);
@@ -74,6 +76,7 @@ export default function SmartTool(props: { onClose: () => void }) {
 
   const onScan = (s: Scanned) => {
     scans.current++;
+    lastScan.current = s;
     setNote(null);
     setError(null);
     setMore(false);
@@ -143,7 +146,10 @@ export default function SmartTool(props: { onClose: () => void }) {
         return view.kind === "place" && setMoveWith({ start: view.f.spools });
       case "dry-all":
         return view.kind === "place" && save("marked dried", view.f.spools, () => saveAll(view.f.spools.map((x) => patched(x, driedNow()))));
-      case "add": return w.go("tool", "add");
+      case "add":
+        // A label already read: Add spools starts from it.
+        if (view.kind === "none" && (view.f.reason === "none-owned" || view.f.reason === "unknown-label") && lastScan.current) addFrom(lastScan.current);
+        return w.go("tool", "add");
       case "teach": return w.go("bulk-add");
       case "filament": return view.kind === "none" && w.go("filaments", view.f.reagent);
       case "web":

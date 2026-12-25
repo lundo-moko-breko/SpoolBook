@@ -68,6 +68,12 @@ interface Pending {
   unknownBarcode?: boolean;
 }
 
+/** A scan another tool already made, for Add spools to start with. Only for a minute, so an old one never comes back. */
+let handed: { s: Scanned; at: number } | null = null;
+export const addFrom = (s: Scanned) => {
+  handed = { s, at: Date.now() };
+};
+
 /** Editable row when confirming a newly read multi-roll box. */
 interface DraftPackRow {
   color: string;
@@ -150,6 +156,7 @@ export default function AddTool(props: { onClose: () => void }) {
     saveOptions(n);
   };
   const [step, setStep] = useState<Step>("setup");
+  const [first] = useState(() => (handed && Date.now() - handed.at < 60_000 ? handed.s : null));
   const [items, setItems] = useState<Item[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [keptCodes, setKeptCodes] = useState<string[]>([]);
@@ -285,21 +292,15 @@ export default function AddTool(props: { onClose: () => void }) {
   };
 
   // ---- pack confirmed: save pack (with all codes) and add each spool with its own steps ----
-  const beginPackSpools = (newIds: string[], w: Workshop) => {
+  // The ids come in the pack's own order; the page's list of spools may not have caught up yet.
+  const beginPackSpools = (newIds: string[], pack: PackRecord, w: Workshop) => {
     const queue: PackQueueItem[] = [];
-    for (const sid of newIds) {
-      const sp = w.spools.find((x) => x.record.id === sid);
-      if (!sp) continue;
-      const r = w.reagentById.get(sp.record.reagent_id);
-      if (!r) continue;
-      queue.push({
-        id: sid,
-        reagent: r,
-        color: sp.record.color,
-        hex: sp.record.hex,
-        place: opt.place || homeShelf(w)?.id || "",
-      });
-    }
+    const rolls = pack.items.flatMap((it) => Array.from({ length: Math.max(0, it.count) }, () => it));
+    newIds.forEach((id, i) => {
+      const it = rolls[i];
+      const r = it && w.reagentById.get(it.reagent_id);
+      if (r) queue.push({ id, reagent: r, color: it.color, hex: it.hex, place: opt.place || homeShelf(w)?.id || "" });
+    });
     setSaved((prev) => [...prev, ...newIds]);
     setMatchedPack(null);
     setPending(null);
@@ -323,7 +324,7 @@ export default function AddTool(props: { onClose: () => void }) {
       const ids = await addPack(w, packRec.record, extra);
       await w.reload();
       nat?.haptic("success").catch(() => {});
-      beginPackSpools(ids, wsRef.current);
+      beginPackSpools(ids, packRec.record, w);
     } catch (e) {
       setMessage(`Could not add pack: ${String(e).replace(/^Error: /, "")}`);
     } finally {
@@ -366,7 +367,7 @@ export default function AddTool(props: { onClose: () => void }) {
       const ids = await addPack(w, pack, extra);
       await w.reload();
       nat?.haptic("success").catch(() => {});
-      beginPackSpools(ids, wsRef.current);
+      beginPackSpools(ids, pack, w);
     } catch (e) {
       setMessage(`Could not save pack: ${String(e).replace(/^Error: /, "")}`);
     } finally {
@@ -541,7 +542,11 @@ export default function AddTool(props: { onClose: () => void }) {
         title={title}
         step="Batch options"
         onClose={props.onClose}
-        footer={<button className="btn primary big wide" onClick={() => setStep("scan")}>Start scanning</button>}
+        footer={<button className="btn primary big wide" onClick={() => {
+          handed = null;
+          if (first) onScan(first, []);
+          else setStep("scan");
+        }}>{first ? "Start with what you scanned" : "Start scanning"}</button>}
       >
         {!colorsOnly && (
           <>
