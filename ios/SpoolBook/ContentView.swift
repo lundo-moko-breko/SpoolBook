@@ -51,10 +51,19 @@ struct ContentView: View {
         return .offline
     }
 
+    @State private var demoEdge: EdgeColor?
+    @State private var shoppingEdge: EdgeColor?
     private var scannerOpen: Bool { bridge.panel != nil || bridge.oneShot != nil }
 
+    /// The page on top, if one is showing. Connection screens follow the phone's own colors.
+    private var topEdge: EdgeColor? {
+        if showShoppingOffline, !activeServerId.isEmpty { return shoppingEdge }
+        if showDemo { return demoEdge }
+        return start != nil && !hubOrigin.isEmpty ? bridge.pageEdge : nil
+    }
+
     private var edgeBackground: Color {
-        scannerOpen ? .black : bridge.pageColor
+        scannerOpen ? .black : (topEdge?.color ?? Color(uiColor: .systemBackground))
     }
 
     var body: some View {
@@ -111,7 +120,7 @@ struct ContentView: View {
                     VStack(spacing: 0) {
                         if let mode = bridge.panel {
                             ScannerPanel(mode: mode)
-                                .frame(height: geo.size.height * (mode == .label ? 0.5 : 0.42))
+                                .frame(height: geo.size.height * (mode == .label ? 0.58 : 0.42))
                                 .transition(.move(edge: .top))
                         }
                         ReconnectingBar(
@@ -231,6 +240,7 @@ struct ContentView: View {
                 serverId: activeServerId,
                 store: bridge.shoppingOfflineStore,
                 hubBack: hubBackNow,
+                onEdgeColor: { shoppingEdge = $0 },
                 onScanOnce: { done in
                     bridge.scanOnce(.label) { reading in
                         if let reading,
@@ -259,32 +269,17 @@ struct ContentView: View {
                 }
             )
             // Cover the connection screen below, also behind the home indicator.
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+            .background(edgeBackground.ignoresSafeArea())
             .zIndex(101)
         }
         if showDemo {
-            DemoWebView(onLeave: { showDemo = false })
+            DemoWebView(onLeave: { showDemo = false }, onEdgeColor: { demoEdge = $0 })
+                .background(edgeBackground.ignoresSafeArea())
                 .zIndex(100)
         }
         }
-        .preferredColorScheme(scannerOpen ? .dark : (start != nil ? (bridge.pageColorIsDark ? .dark : .light) : nil))
-        .task(id: "\(start?.absoluteString ?? "")|\(phase == .active)") {
-            guard start != nil, phase == .active else { return }
-            while !Task.isCancelled {
-                if let web = bridge.web {
-                    web.evaluateJavaScript(HubWebView.topColorJS) { result, _ in
-                        guard let rgb = HubWebView.parseRgb(result as? String) else { return }
-                        let color = Color(red: rgb.r, green: rgb.g, blue: rgb.b)
-                        let dark = HubWebView.isDark(r: rgb.r, g: rgb.g, b: rgb.b)
-                        DispatchQueue.main.async {
-                            bridge.pageColor = color
-                            bridge.pageColorIsDark = dark
-                        }
-                    }
-                }
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-            }
-        }
+        // Keeps the clock and battery readable. Pages don't follow this (see PageWebView).
+        .preferredColorScheme(scannerOpen ? .dark : topEdge.map { $0.isDark ? .dark : .light })
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
         }

@@ -268,7 +268,9 @@ struct ScannerPanel: View {
             let normalized: ScanMode = next == .label ? .label : .codes
             if normalized != activeMode { activeMode = normalized }
         }
-        .onChange(of: activeMode) { _, _ in
+        .onChange(of: activeMode) { _, next in
+            // The panel is taller for a label.
+            if bridge.panel != nil { bridge.panel = next }
             items = []
             inView = [:]
             last = nil
@@ -290,7 +292,7 @@ struct ScannerPanel: View {
         lockFlash = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { lockFlash = false }
         bridge.haptic("success")
-        bridge.send(Reading(codes: [code], lines: []), kind: "code")
+        bridge.send(Reading(codes: [code], lines: reading.lines), kind: "code")
     }
 
     private func tapped(_ item: RecognizedItem, box: CGRect) {
@@ -298,7 +300,7 @@ struct ScannerPanel: View {
         let reading = Scanner.reading([item], centerHint: CGPoint(x: box.midX, y: box.midY))
         if let code = reading.codes.first {
             last = code.text
-            bridge.send(Reading(codes: [code], lines: []), kind: "code")
+            bridge.send(Reading(codes: [code], lines: Scanner.reading(items).lines), kind: "code")
             bridge.haptic("tap")
         }
     }

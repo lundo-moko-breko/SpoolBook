@@ -75,3 +75,19 @@ test("readAce rejects partial pages shorter than pages 4..31", () => {
   assert.equal(readAce(full.slice(0, full.length - 4)), null);
   assert.equal(readAce(new Uint8Array(32)), null);
 });
+
+test("a new NTAG213 with only its factory notes is blank, old data after them is not", () => {
+  const mem = new Uint8Array(28 * 4);
+  mem.set([0x01, 0x03, 0xa0, 0x0c, 0x34, 0x03, 0x00, 0xfe]);
+  const tag = { uid: "04000000000007", kind: "NTAG / MIFARE Ultralight", pagesRead: 28 };
+  assert.equal(describeTag({ ...tag, pages: toBase64(mem) }).empty, true);
+  mem[40] = 7;
+  assert.equal(describeTag({ ...tag, pages: toBase64(mem) }).empty, false);
+});
+
+test("a kind of chip SpoolBook never reads is not blank, and doesn't ask to hold still", () => {
+  for (const kind of ["MIFARE Classic 1K", "ISO 15693 (NFC-V)", "FeliCa"]) {
+    const d = describeTag({ uid: "04000000000008", kind, pagesRead: 0 });
+    assert.deepEqual([d.empty, d.unread, d.closed], [false, undefined, true]);
+  }
+});

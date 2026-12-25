@@ -463,7 +463,7 @@ fun ContentView(bridge: Bridge) {
                                 ScannerPanel(
                                     bridge = bridge,
                                     mode = panelMode,
-                                    modifier = Modifier.height(if (panelMode == ScanMode.LABEL) 340.dp else 280.dp),
+                                    modifier = Modifier.height(if (panelMode == ScanMode.LABEL) 420.dp else 280.dp),
                                 )
                             }
                         }

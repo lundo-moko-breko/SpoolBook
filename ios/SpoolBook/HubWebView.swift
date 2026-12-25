@@ -129,7 +129,8 @@ struct HubWebView: UIViewRepresentable {
         let ucc = config.userContentController
         ucc.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "spoolbook")
         ucc.addUserScript(WKUserScript(source: Bridge.script(token: token), injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = PageWebView(frame: .zero, configuration: config)
+        web.onEdgeColor = { [weak bridge] in if bridge?.pageEdge != $0 { bridge?.pageEdge = $0 } }
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
         web.allowsBackForwardNavigationGestures = true
@@ -145,48 +146,6 @@ struct HubWebView: UIViewRepresentable {
     }
 
     func updateUIView(_ web: WKWebView, context: Context) {}
-
-    /// Reads the color actually shown at the top of the page (elementFromPoint -> solid ancestor -> body).
-    static let topColorJS = """
-    (() => {
-      const isSolid = (c) => {
-        if (!c || c === 'transparent') return false;
-        const m = c.match(/^rgba?\\(([^)]+)\\)$/);
-        if (!m) return false;
-        const parts = m[1].split(',').map((s) => parseFloat(s.trim()));
-        return parts.length < 4 || parts[3] >= 0.99;
-      };
-      let el = document.elementFromPoint(Math.floor(window.innerWidth / 2), 8);
-      while (el) {
-        const bg = getComputedStyle(el).backgroundColor;
-        if (isSolid(bg)) return bg;
-        el = el.parentElement;
-      }
-      if (document.body) {
-        const bg = getComputedStyle(document.body).backgroundColor;
-        if (isSolid(bg)) return bg;
-      }
-      return document.documentElement ? getComputedStyle(document.documentElement).backgroundColor : '';
-    })()
-    """
-
-    static func parseRgb(_ raw: String?) -> (r: CGFloat, g: CGFloat, b: CGFloat)? {
-        guard let raw else { return nil }
-        let s = raw.trimmingCharacters(in: CharacterSet(charactersIn: " \"'"))
-        guard s.hasPrefix("rgb(") || s.hasPrefix("rgba("), s.hasSuffix(")") else { return nil }
-        let inner = s.drop(while: { $0 != "(" }).dropFirst().dropLast()
-        let parts = inner.split(separator: ",").map { Double($0.trimmingCharacters(in: .whitespaces)) }
-        guard parts.count >= 3, let r = parts[0], let g = parts[1], let b = parts[2] else { return nil }
-        let a = parts.count >= 4 ? (parts[3] ?? 1.0) : 1.0
-        guard a >= 0.99, r >= 0, r <= 255, g >= 0, g <= 255, b >= 0, b <= 255 else { return nil }
-        return (CGFloat(r / 255.0), CGFloat(g / 255.0), CGFloat(b / 255.0))
-    }
-
-    static func isDark(r: CGFloat, g: CGFloat, b: CGFloat) -> Bool {
-        // Relative luminance threshold matching Android's luminance() > 0.5 check.
-        let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
-        return lum <= 0.5
-    }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply {
         let bridge: Bridge
@@ -250,16 +209,7 @@ struct HubWebView: UIViewRepresentable {
             }
             // Learn the Hub's other addresses for next time (appended without reordering).
             webView.evaluateJavaScript("fetch('/api/hub').then(r => r.json()).then(j => j.urls && window.spoolbookNative.addresses(j.urls)).catch(() => {})")
-            // Sample the top-of-page color immediately on load.
-            webView.evaluateJavaScript(HubWebView.topColorJS) { [weak self] result, _ in
-                guard let self, let rgb = HubWebView.parseRgb(result as? String) else { return }
-                let color = Color(red: rgb.r, green: rgb.g, blue: rgb.b)
-                let dark = HubWebView.isDark(r: rgb.r, g: rgb.g, b: rgb.b)
-                DispatchQueue.main.async {
-                    self.bridge.pageColor = color
-                    self.bridge.pageColorIsDark = dark
-                }
-            }
+            (webView as? PageWebView)?.sampleEdgeColor()
         }
 
         // ---- calls from the page ----

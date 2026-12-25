@@ -17,7 +17,7 @@ import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
-import androidx.camera.core.UseCaseGroup
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -51,6 +51,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -319,7 +320,10 @@ private fun CameraScannerView(
                 {
                     if (closed.get()) return@addListener
                     val provider = runCatching { future.get() }.getOrNull() ?: return@addListener
+                    // Both streams get the same shape, so they show the same part of the scene and
+                    // ScanBox can work out what's in the box from the view's size, also after a turn.
                     val resolutionSelector = ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
                         .setResolutionStrategy(
                             ResolutionStrategy(
                                 Size(1280, 720),
@@ -344,12 +348,19 @@ private fun CameraScannerView(
                             return@setAnalyzer
                         }
                         val (vw, vh) = viewSizeRef.get()
-                        val needText = currentMode == ScanMode.LABEL && textRecognizer != null
+                        // The activity isn't restarted when the phone turns, so follow the screen here.
+                        previewView.display?.rotation?.let {
+                            if (analysis.targetRotation != it) {
+                                analysis.targetRotation = it
+                                previewView.post { preview.targetRotation = it }
+                            }
+                        }
                         analyzeFrame(
                             imageProxy = imageProxy,
                             busy = busy,
                             barcodeScanner = barcodeScanner,
-                            textRecognizer = if (needText) textRecognizer else null,
+                            textRecognizer = textRecognizer,
+                            textAlways = currentMode == ScanMode.LABEL,
                             viewWidth = vw,
                             viewHeight = vh,
                             boxInView = viewBoxRef.get(),
@@ -360,14 +371,11 @@ private fun CameraScannerView(
 
                     runCatching {
                         provider.unbindAll()
-                        val groupBuilder = UseCaseGroup.Builder()
-                            .addUseCase(preview)
-                            .addUseCase(analysis)
-                        previewView.viewPort?.let { groupBuilder.setViewPort(it) }
                         val camera = provider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_BACK_CAMERA,
-                            groupBuilder.build(),
+                            preview,
+                            analysis,
                         )
                         activeCamera.set(camera)
                     }.onFailure { e ->
@@ -387,6 +395,7 @@ private fun analyzeFrame(
     busy: AtomicBoolean,
     barcodeScanner: com.google.mlkit.vision.barcode.BarcodeScanner,
     textRecognizer: com.google.mlkit.vision.text.TextRecognizer?,
+    textAlways: Boolean,
     viewWidth: Float,
     viewHeight: Float,
     boxInView: ScanBox.BoxRect,
@@ -429,7 +438,8 @@ private fun analyzeFrame(
             }
             val codeList = codes.entries.map { it.key to it.value }
 
-            if (textRecognizer == null) {
+            // A code goes out with the text around it, so the page can work out what an unknown box is.
+            if (textRecognizer == null || (!textAlways && codeList.isEmpty())) {
                 onReading(Reading(codes = codeList, lines = emptyList()))
                 busy.set(false)
                 imageProxy.close()
@@ -476,6 +486,7 @@ fun ScannerPanel(
 ) {
     var activeMode by remember { mutableStateOf(if (mode == ScanMode.LABEL) ScanMode.LABEL else ScanMode.CODES) }
     var latestReading by remember { mutableStateOf(Reading(emptyList(), emptyList())) }
+    var readAt by remember { mutableLongStateOf(0L) }
     var lastCode by remember { mutableStateOf<String?>(null) }
     var lockFlash by remember { mutableStateOf(false) }
     var textReady by remember { mutableStateOf(false) }
@@ -525,7 +536,11 @@ fun ScannerPanel(
                 textFailed = failed
             },
             onReading = { reading ->
-                latestReading = reading
+                // One empty frame between two good ones must not switch the button off under a finger.
+                val at = System.currentTimeMillis()
+                val empty = reading.codes.isEmpty() && reading.lines.isEmpty()
+                if (!empty || at - readAt > 800L) latestReading = reading
+                if (!empty) readAt = at
                 // In Label mode no code is ever sent by itself.
                 if (activeMode == ScanMode.LABEL) return@CameraScannerView
                 val code = reading.codes.firstOrNull() ?: return@CameraScannerView
@@ -537,7 +552,7 @@ fun ScannerPanel(
                 lastCode = code.first
                 lockFlash = true
                 bridge.haptic("success")
-                bridge.send(Reading(codes = listOf(code), lines = emptyList()), kind = "code")
+                bridge.send(Reading(codes = listOf(code), lines = reading.lines), kind = "code")
             },
         )
 
@@ -555,7 +570,7 @@ fun ScannerPanel(
             if (activeMode == ScanMode.LABEL) {
                 val hasContent = latestReading.codes.isNotEmpty() || latestReading.lines.isNotEmpty()
                 val statusText = when {
-                    textFailed -> "Text reader unavailable"
+                    textFailed -> "The text reader isn't ready. Android may still be downloading it."
                     !textReady && !hasContent -> "Starting text reader…"
                     !hasContent -> "Point at a label"
                     else -> null
@@ -570,7 +585,7 @@ fun ScannerPanel(
                             text = statusText,
                             color = Color.White.copy(alpha = 0.85f),
                             fontSize = 12.sp,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
@@ -609,6 +624,7 @@ fun ScannerPanel(
                             onClick = {
                                 if (activeMode != ScanMode.CODES) {
                                     activeMode = ScanMode.CODES
+                                    bridge.panel = ScanMode.CODES
                                     latestReading = Reading(emptyList(), emptyList())
                                     seenAt.clear()
                                     lastCode = null
@@ -621,6 +637,7 @@ fun ScannerPanel(
                             onClick = {
                                 if (activeMode != ScanMode.LABEL) {
                                     activeMode = ScanMode.LABEL
+                                    bridge.panel = ScanMode.LABEL
                                     latestReading = Reading(emptyList(), emptyList())
                                     lastCode = null
                                     textReady = false

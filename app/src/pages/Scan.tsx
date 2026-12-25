@@ -448,7 +448,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
         say(says.summary, false);
         return;
       }
-      const what = says.empty ? "" : ` It says: ${says.summary}.`;
+      const what = says.empty || says.closed ? "" : ` It says: ${says.summary}.`;
       say(`Read the ${tag.model ?? tag.kind ?? "NFC"} chip ${tag.uid}.${what} It isn't linked to a spool yet: scan or add the spool, then read the chip again to link it.${opt}`, false);
     } catch (x) {
       say(String(x).replace(/^Error: /, ""), false);

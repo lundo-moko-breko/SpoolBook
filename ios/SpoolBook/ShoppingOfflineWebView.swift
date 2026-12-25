@@ -118,6 +118,7 @@ struct ShoppingOfflineWebView: UIViewRepresentable {
     let serverId: String
     let store: ShoppingOfflineStore
     let hubBack: Bool
+    let onEdgeColor: (EdgeColor) -> Void
     let onScanOnce: (@escaping (String?) -> Void) -> Void
     let onLeave: () -> Void
     let onOpenLiveShopping: () -> Void
@@ -143,7 +144,8 @@ struct ShoppingOfflineWebView: UIViewRepresentable {
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = PageWebView(frame: .zero, configuration: config)
+        web.onEdgeColor = onEdgeColor
         web.navigationDelegate = context.coordinator
         web.scrollView.contentInsetAdjustmentBehavior = .automatic
         WKContentRuleListStore.default().compileContentRuleList(

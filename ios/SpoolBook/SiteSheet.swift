@@ -128,7 +128,7 @@ struct SiteWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()
         config.allowsInlineMediaPlayback = true
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = PageWebView(frame: .zero, configuration: config)
         web.navigationDelegate = site
         web.uiDelegate = site
         web.allowsBackForwardNavigationGestures = true

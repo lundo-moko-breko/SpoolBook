@@ -88,7 +88,7 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
         return { kind: "none", message: says.summary, dump: dumpTag(s.tag), reason: "chip-unread", uid: s.uid };
       }
       const chip = s.tag.model ?? s.tag.kind ?? "NFC";
-      const what = says.empty ? "It's blank." : `It says: ${says.summary}.`;
+      const what = says.empty ? "It's blank." : says.closed ? "SpoolBook can't look inside this kind, but you can still link it." : `It says: ${says.summary}.`;
       return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what}`, dump: dumpTag(s.tag), reason: says.empty ? "blank-chip" : "chip", uid: s.uid };
     }
     code = l.record.id;

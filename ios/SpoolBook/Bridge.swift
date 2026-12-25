@@ -69,10 +69,8 @@ final class Bridge: ObservableObject {
     @Published var isOffline = false
     /// Incremented whenever the active network path changes.
     @Published var networkChangeTick = 0
-    /// Background color sampled from the top of the active Hub page (for safe-area edges).
-    @Published var pageColor: Color = Color(uiColor: .systemBackground)
-    /// True when `pageColor` is dark enough that status-bar text should be light.
-    @Published var pageColorIsDark = false
+    /// Color at the top of the Hub page, for the screen edges around it.
+    @Published var pageEdge: EdgeColor?
     /// Deep link queued until the Hub page finishes loading.
     private var pendingGo: (page: String, focus: String)?
     private var pageReady = false
