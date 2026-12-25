@@ -182,6 +182,8 @@ export function unknownSmart(f: Extract<Found, { kind: "none" }>): Smart | null 
   switch (f.reason) {
     case "chip":
       return { why: f.message, acts: [{ id: "add", label: "Add spool" }, { id: "link-chip", label: "Link to a spool I have" }] };
+    case "chip-unread":
+      return { why: f.message, acts: [] };
     case "blank-chip":
       return { why: f.message, acts: [{ id: "link-chip", label: "Link to a spool" }, { id: "add", label: "Add a new spool" }] };
     case "blank-label":

@@ -51,8 +51,15 @@ struct ContentView: View {
         return .offline
     }
 
+    private var scannerOpen: Bool { bridge.panel != nil || bridge.oneShot != nil }
+
+    private var edgeBackground: Color {
+        scannerOpen ? .black : bridge.pageColor
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
+            edgeBackground.ignoresSafeArea()
         Group {
             if !hubOrigin.isEmpty, start == nil {
                 let activeRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
@@ -259,6 +266,24 @@ struct ContentView: View {
             DemoWebView(onLeave: { showDemo = false })
                 .zIndex(100)
         }
+        }
+        .preferredColorScheme(scannerOpen ? .dark : (start != nil ? (bridge.pageColorIsDark ? .dark : .light) : nil))
+        .task(id: "\(start?.absoluteString ?? "")|\(phase == .active)") {
+            guard start != nil, phase == .active else { return }
+            while !Task.isCancelled {
+                if let web = bridge.web {
+                    web.evaluateJavaScript(HubWebView.topColorJS) { result, _ in
+                        guard let rgb = HubWebView.parseRgb(result as? String) else { return }
+                        let color = Color(red: rgb.r, green: rgb.g, blue: rgb.b)
+                        let dark = HubWebView.isDark(r: rgb.r, g: rgb.g, b: rgb.b)
+                        DispatchQueue.main.async {
+                            bridge.pageColor = color
+                            bridge.pageColorIsDark = dark
+                        }
+                    }
+                }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
         }
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)

@@ -82,6 +82,7 @@ export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
     default: {
       const kind =
         f.reason === "blank-label" ? "Blank label"
+        : f.reason === "chip-unread" ? "Couldn't read chip"
         : f.reason === "blank-chip" ? "Blank chip"
         : f.reason === "chip" ? "Maker's chip"
         : f.reason === "used-up" ? "Used-up spool"
@@ -218,7 +219,7 @@ export function ScanWindow(props: {
       {error && <div className="notice error">{error}</div>}
       {mode === "camera" && nat ? (
         <div className="scan-native">
-          <div>The camera is open at the top of the screen. Hold a code in view, or tap Read the label there for everything on it.</div>
+          <div>The camera is open at the top of the screen. Use Barcode to scan a code, or switch to Label and tap Read this label.</div>
           <button className="btn big wide" onClick={closeCamera}>Stop the camera</button>
         </div>
       ) : (

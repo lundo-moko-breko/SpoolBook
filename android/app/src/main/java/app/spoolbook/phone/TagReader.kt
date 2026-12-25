@@ -113,15 +113,28 @@ class TagReader(private val activity: Activity) {
             return
         }
 
-        // Read path: NTAG model + raw pages 4..31 (if NfcA / Ultralight), plus NDEF records.
-        val model = readNtagModel(tag)
-        if (model != null) out.put("model", model)
-
-        val pages = readUltralightPages(tag)
-        if (pages != null) out.put("pages", Base64.encodeToString(pages, Base64.NO_WRAP))
+        // Read path: single connection for NTAG model + raw pages 4..31 (if NfcA / Ultralight), plus NDEF records.
+        val pageResult = readModelAndPages(tag)
+        if (pageResult.model != null) out.put("model", pageResult.model)
+        if (pageResult.pages != null) out.put("pages", Base64.encodeToString(pageResult.pages, Base64.NO_WRAP))
+        out.put("pagesRead", pageResult.pagesRead)
+        if (pageResult.pagesError != null) out.put("pagesError", pageResult.pagesError)
 
         readNdef(tag, out)
         finish(Result.success(out))
+    }
+
+    internal data class ModelAndPagesResult(
+        val model: String? = null,
+        val pages: ByteArray? = null,
+        val pagesRead: Int = 0,
+        val pagesError: String? = null,
+    )
+
+    private fun debugLogStep(cmd: String, page: Int?, error: Throwable) {
+        if (!BuildConfig.DEBUG) return
+        val where = if (page != null) "page $page" else "chip"
+        android.util.Log.d("SpoolBook.NFC", "cmd=$cmd $where failed: ${error.javaClass.simpleName}")
     }
 
     private fun handleWrite(tag: Tag, job: WriteJob, out: JSONObject) {
@@ -133,6 +146,7 @@ class TagReader(private val activity: Activity) {
             }
             try {
                 nfcA.connect()
+                nfcA.timeout = TRANSCEIVE_TIMEOUT_MS
                 val count = (job.pages.size + 3) / 4
                 for (i in 0 until count) {
                     val chunk = ByteArray(4)
@@ -144,6 +158,7 @@ class TagReader(private val activity: Activity) {
                 }
                 finish(Result.success(out))
             } catch (e: Exception) {
+                debugLogStep("WRITE", job.startPage, e)
                 finish(Result.failure(IllegalStateException("Writing stopped part way: ${e.message ?: "connection lost"}. Try again.")))
             } finally {
                 runCatching { nfcA.close() }
@@ -177,6 +192,7 @@ class TagReader(private val activity: Activity) {
                 ndef.writeNdefMessage(message)
                 finish(Result.success(out))
             } catch (e: Exception) {
+                debugLogStep("WRITE_NDEF", null, e)
                 finish(Result.failure(IllegalStateException("Couldn't write: ${e.message ?: "connection lost"}")))
             } finally {
                 runCatching { ndef.close() }
@@ -191,6 +207,7 @@ class TagReader(private val activity: Activity) {
                 formatable.format(message)
                 finish(Result.success(out))
             } catch (e: Exception) {
+                debugLogStep("FORMAT_NDEF", null, e)
                 finish(Result.failure(IllegalStateException("Couldn't format and write: ${e.message ?: "connection lost"}")))
             } finally {
                 runCatching { formatable.close() }
@@ -215,7 +232,8 @@ class TagReader(private val activity: Activity) {
                 }
             }
             out.put("records", arr)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            debugLogStep("READ_NDEF", null, e)
             // Keep UID + kind + pages even if NDEF read fails.
         } finally {
             runCatching { ndef.close() }
@@ -227,53 +245,71 @@ class TagReader(private val activity: Activity) {
         val nfcA = NfcA.get(tag) ?: return null
         return try {
             nfcA.connect()
+            nfcA.timeout = TRANSCEIVE_TIMEOUT_MS
             val resp = nfcA.transceive(byteArrayOf(0x60))
             parseNtagGetVersion(resp)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            debugLogStep("GET_VERSION", null, e)
             null
         } finally {
             runCatching { nfcA.close() }
         }
     }
 
-    private fun readUltralightPages(tag: Tag): ByteArray? {
-        if (MifareClassic.get(tag) != null) return null
-        val ul = MifareUltralight.get(tag)
-        if (ul != null) {
+    /**
+     * Reads GET_VERSION (0x60) and raw pages 4..31 (0x30) over a single connection,
+     * with a sensible timeout and one retry per page group. Keeps any pages that
+     * did arrive and reports `pagesError` + `pagesRead` honestly.
+     */
+    private fun readModelAndPages(tag: Tag): ModelAndPagesResult {
+        if (MifareClassic.get(tag) != null) return ModelAndPagesResult()
+
+        // Prefer NfcA when available so version and raw page reads share one connection.
+        val nfcA = NfcA.get(tag)
+        if (nfcA != null) {
             return try {
-                ul.connect()
-                val all = ArrayList<Byte>(112)
-                var page = 4
-                while (page <= 28) {
-                    val data = ul.readPages(page)
-                    if (data.size < 16) break
-                    for (i in 0 until 16) all.add(data[i])
-                    page += 4
+                nfcA.connect()
+                nfcA.timeout = TRANSCEIVE_TIMEOUT_MS
+                val model = try {
+                    parseNtagGetVersion(nfcA.transceive(byteArrayOf(0x60)))
+                } catch (e: Exception) {
+                    debugLogStep("GET_VERSION", null, e)
+                    null
                 }
-                if (all.isEmpty()) null else all.toByteArray()
-            } catch (_: Exception) {
-                null
+                val (bytes, err) = readPageGroups(
+                    onFail = { page, e -> debugLogStep("READ", page, e) },
+                ) { page -> nfcA.transceive(byteArrayOf(0x30, page.toByte())) }
+                ModelAndPagesResult(
+                    model = model,
+                    pages = bytes,
+                    pagesRead = (bytes?.size ?: 0) / 4,
+                    pagesError = err,
+                )
+            } catch (e: Exception) {
+                debugLogStep("CONNECT_NFCA", null, e)
+                ModelAndPagesResult(pagesError = e.javaClass.simpleName)
             } finally {
-                runCatching { ul.close() }
+                runCatching { nfcA.close() }
             }
         }
-        // Ultralight C clones (like Anycubic ACE tags) may appear as plain NfcA.
-        val nfcA = NfcA.get(tag) ?: return null
+
+        val ul = MifareUltralight.get(tag) ?: return ModelAndPagesResult()
         return try {
-            nfcA.connect()
-            val all = ArrayList<Byte>(112)
-            var page = 4
-            while (page <= 28) {
-                val data = nfcA.transceive(byteArrayOf(0x30, page.toByte()))
-                if (data.size < 16) break
-                for (i in 0 until 16) all.add(data[i])
-                page += 4
-            }
-            if (all.isEmpty()) null else all.toByteArray()
-        } catch (_: Exception) {
-            null
+            ul.connect()
+            ul.timeout = TRANSCEIVE_TIMEOUT_MS
+            val (bytes, err) = readPageGroups(
+                onFail = { page, e -> debugLogStep("READ", page, e) },
+            ) { page -> ul.readPages(page) }
+            ModelAndPagesResult(
+                pages = bytes,
+                pagesRead = (bytes?.size ?: 0) / 4,
+                pagesError = err,
+            )
+        } catch (e: Exception) {
+            debugLogStep("CONNECT_UL", null, e)
+            ModelAndPagesResult(pagesError = e.javaClass.simpleName)
         } finally {
-            runCatching { nfcA.close() }
+            runCatching { ul.close() }
         }
     }
 
@@ -290,6 +326,46 @@ class TagReader(private val activity: Activity) {
     }
 
     companion object {
+        internal const val TRANSCEIVE_TIMEOUT_MS = 1_500
+
+        /**
+         * Reads pages 4..31 in 4-page groups (16 bytes each) with 1 retry per group.
+         * Stops on failure and returns whatever pages did arrive alongside a short error.
+         */
+        internal fun readPageGroups(
+            onFail: (page: Int, error: Throwable) -> Unit = { _, _ -> },
+            readFourPages: (startPage: Int) -> ByteArray,
+        ): Pair<ByteArray?, String?> {
+            val all = ArrayList<Byte>(112)
+            var page = 4
+            while (page <= 28) {
+                var data: ByteArray? = null
+                var lastErr: Throwable? = null
+                for (attempt in 0..1) {
+                    try {
+                        val resp = readFourPages(page)
+                        if (resp.size >= 16) {
+                            data = resp
+                            lastErr = null
+                            break
+                        }
+                        lastErr = IllegalStateException("short read (${resp.size} bytes)")
+                        onFail(page, lastErr)
+                    } catch (e: Exception) {
+                        lastErr = e
+                        onFail(page, e)
+                    }
+                }
+                if (data == null) {
+                    val err = "page $page: ${lastErr?.javaClass?.simpleName ?: "read error"}"
+                    return (if (all.isEmpty()) null else all.toByteArray()) to err
+                }
+                for (i in 0 until 16) all.add(data[i])
+                page += 4
+            }
+            return all.toByteArray() to null
+        }
+
         internal fun bytesToHex(bytes: ByteArray): String =
             bytes.joinToString("") { "%02X".format(it) }
 

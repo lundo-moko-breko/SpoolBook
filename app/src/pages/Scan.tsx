@@ -444,6 +444,10 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       }
       // What the chip says about its filament (OpenSpool, Anycubic ACE), to help pick it.
       const says = describeTag(tag);
+      if (says.unread) {
+        say(says.summary, false);
+        return;
+      }
       const what = says.empty ? "" : ` It says: ${says.summary}.`;
       say(`Read the ${tag.model ?? tag.kind ?? "NFC"} chip ${tag.uid}.${what} It isn't linked to a spool yet: scan or add the spool, then read the chip again to link it.${opt}`, false);
     } catch (x) {
@@ -698,7 +702,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
             <div className="scan-tools native-tools">
               <button className="btn" onClick={readChip}>Read a spool's chip</button>
               {chipDump && <ChipDump text={chipDump} />}
-              {camera && <span className="small muted">The scanner is above. Tap a code to send it, or Read the label for the whole label.</span>}
+              {camera && <span className="small muted">The scanner is above. Use Barcode to scan a code, or switch to Label and tap Read this label.</span>}
             </div>
           )}
           {camera && !nat && <CameraScanner grab={grab} onScan={(t, f) => submitRef.current(t, f)} onLabel={api.canReadLabels ? readLabel : undefined} assist={api.canReadLabels ? assistRead : undefined} />}

@@ -52,8 +52,8 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
   // Size check with a placeholder link as long as the real one.
   const sample = format === "openspool" ? ndefTlvSize(openspoolMessage(facts, runeLink(ws, s, "XXXXXX"))) : (31 - ACE_FIRST_PAGE + 1) * 4;
   const fit = tag ? chipFits(format, { kind: tag.kind, model: tag.model, capacity: tag.capacity }, sample) : null;
-  const mustConfirm = !!info && !info.empty && !info.ours;
-  const ready = !!tag && !!fit?.ok && tag.writable !== false && (!mustConfirm || replace);
+  const mustConfirm = !!info && !info.empty && !info.unread && !info.ours;
+  const ready = !!tag && !!fit?.ok && tag.writable !== false && !info?.unread && (!mustConfirm || replace);
 
   const write = async () => {
     if (!tag?.uid) return;

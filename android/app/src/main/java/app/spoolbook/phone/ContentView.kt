@@ -396,7 +396,7 @@ fun ContentView(bridge: Bridge) {
 
     Surface(
         modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-        color = MaterialTheme.colorScheme.background,
+        color = if (bridge.panel != null || bridge.oneShot != null) androidx.compose.ui.graphics.Color.Black else MaterialTheme.colorScheme.background,
     ) {
         val pillState = when {
             bridge.isOffline -> ConnectionButtonState.OFFLINE

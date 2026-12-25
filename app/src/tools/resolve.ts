@@ -18,8 +18,8 @@ export type Found =
       message: string;
       dump?: string;
       /** Why, for Look up's next steps. */
-      reason?: "chip" | "blank-chip" | "blank-label" | "foreign" | "unknown-code" | "none-owned" | "used-up" | "gone";
-      /** The chip's serial (chip, blank-chip). */
+      reason?: "chip" | "blank-chip" | "chip-unread" | "blank-label" | "foreign" | "unknown-code" | "none-owned" | "used-up" | "gone";
+      /** The chip's serial (chip, blank-chip, chip-unread). */
       uid?: string;
       /** The label (blank-label, used-up). */
       code?: string;
@@ -84,6 +84,9 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
     if (!l) {
       // Say what the chip holds (a maker's Anycubic tag, OpenSpool...), so it isn't mistaken for a blank.
       const says = describeTag(s.tag);
+      if (says.unread) {
+        return { kind: "none", message: says.summary, dump: dumpTag(s.tag), reason: "chip-unread", uid: s.uid };
+      }
       const chip = s.tag.model ?? s.tag.kind ?? "NFC";
       const what = says.empty ? "It's blank." : `It says: ${says.summary}.`;
       return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what}`, dump: dumpTag(s.tag), reason: says.empty ? "blank-chip" : "chip", uid: s.uid };

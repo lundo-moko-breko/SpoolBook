@@ -44,19 +44,7 @@ export function formatFor(ws: Ws, s: SpoolRecord): RuneFormat {
   return /\bACE\b/i.test(f.name) ? "ace" : "openspool";
 }
 
-/** What's on a chip now, in words, from a read. */
-export function describeTag(t: NativeTag): { summary: string; empty: boolean; ours?: string } {
-  const recs = (t.records ?? []).map((r) => ({ tnf: r.tnf, type: r.type, payload: fromBase64(r.payload), uri: r.uri }));
-  const os = readOpenspool(recs.map(({ tnf, type, payload }) => ({ tnf, type, payload })));
-  const link = recs.find((r) => r.uri)?.uri;
-  const ours = link?.match(/\/L\/([A-Z0-9]{4,10})$/i)?.[1]?.toUpperCase();
-  if (os) return { summary: `OpenSpool: ${os.brand} ${os.type}${os.hex ? ` ${os.hex}` : ""}${link ? ", with a link" : ""}`, empty: false, ours };
-  const ace = t.pages ? readAce(fromBase64(t.pages)) : null;
-  if (ace) return { summary: `Anycubic ACE: ${ace.brand} ${ace.type} ${ace.hex ?? ""}, SKU ${ace.sku}, ${ace.nozzle?.join("–")} °C, ${ace.weight_g ?? "?"} g`, empty: false };
-  if (recs.length) return { summary: `${recs.length} other record${recs.length === 1 ? "" : "s"}${link ? `: ${link}` : ""}`, empty: false, ours };
-  if (t.pages && fromBase64(t.pages).some((b) => b !== 0)) return { summary: "data SpoolBook doesn't know yet (see Chip details)", empty: false };
-  return { summary: "Blank", empty: true };
-}
+export { describeTag } from "./runeDescribe.pure";
 
 /** The label that stands for a chip (`nfc:<uid>`), if any. */
 export const chipLabel = (ws: Pick<Workshop, "labels">, uid: string) =>
