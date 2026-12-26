@@ -1,4 +1,4 @@
-import { typicalDrying } from "../drying";
+import { spoolMayWarp, typicalDrying } from "../drying";
 import { useState, type ReactNode } from "react";
 import { api, inDemo } from "../api";
 import type { CatalogColor, Layer, ResolvedReagent } from "../types";
@@ -238,6 +238,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool
           <div className="kv"><span className="k">Overhang fan</span><span className="v">{fmt(r.fan?.overhang, "%")}</span></div>
           <div className="kv"><span className="k">Chamber</span><span className="v">{fmt(r.chamber_temp, "°C")}</span></div>
           <div className="kv"><span className="k">Drying</span><span className="v">{r.drying?.temp != null ? `${tempsText(r.drying.range ? undefined : r.drying.temp, r.drying.range?.[0], r.drying.range?.[1])}${r.drying.hours_range ? `, ${r.drying.hours_range.join("–")} h` : r.drying.hours ? `, ${fmt(r.drying.hours)} h` : ""}` : typicalDrying(r) ?? "–"}</span></div>
+          {spoolMayWarp(r) && <div className="small muted">Plastic spools can warp above 70 °C. Dry it on a cardboard or heat-resistant spool.</div>}
         </div>
       </div>
 

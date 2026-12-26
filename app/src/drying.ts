@@ -13,6 +13,8 @@ export interface MaterialCare {
   /** Drying temperature, °C, and hours. */
   temp: number;
   hours: number;
+  /** The usual range, from the standard drying chart (Ryan, 2026-12-26). `temp` and `hours` are one pick inside it. */
+  range?: { temp: [number, number]; hours: [number, number] };
   /** Above this the spool softens, sticks to itself or warps (°C). */
   max_safe: number;
   /** Target maximum relative humidity for storage (%). */
@@ -24,20 +26,21 @@ export interface MaterialCare {
 }
 
 const CARE: [RegExp, MaterialCare][] = [
-  [/^(PA|PPA|PPS|PET)[-\s]?(CF|GF)/, { label: "CF / GF blends", temp: 85, hours: 12, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
-  [/^(PETG|PCTG|PET)[-\s]?(CF|GF)/, { label: "PETG-CF / GF", temp: 65, hours: 8, max_safe: 70, storage_rh_max: 15, enclosure: "vent", max_chamber: 45 }],
-  [/^(PETG|PCTG|PET)/, { label: "PETG", temp: 60, hours: 6, max_safe: 70, storage_rh_max: 25, enclosure: "vent", max_chamber: 45 }],
-  [/^PLA/, { label: "PLA", temp: 50, hours: 6, max_safe: 55, storage_rh_max: 30, enclosure: "vent", max_chamber: 35 }],
-  [/^(TPU|TPE|TPC)/, { label: "TPU", temp: 50, hours: 6, max_safe: 60, storage_rh_max: 20, enclosure: "vent", max_chamber: 40 }],
-  [/^(PVA|BVOH)/, { label: "PVA / BVOH", temp: 50, hours: 8, max_safe: 55, storage_rh_max: 15, enclosure: "either", max_chamber: 45 }],
+  [/^(PPA|PPS|PET)[-\s]?(CF|GF)/, { label: "PPA / PPS / PET-CF", temp: 85, hours: 12, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PETG|PCTG|PET)[-\s]?(CF|GF)/, { label: "PETG-CF / GF", temp: 65, hours: 8, range: { temp: [60, 65], hours: [4, 8] }, max_safe: 70, storage_rh_max: 15, enclosure: "vent", max_chamber: 45 }],
+  [/^(PETG|PCTG|PET)/, { label: "PETG", temp: 60, hours: 6, range: { temp: [60, 65], hours: [4, 8] }, max_safe: 70, storage_rh_max: 25, enclosure: "vent", max_chamber: 45 }],
+  [/^PLA[-\s]?(CF|GF)/, { label: "PLA-CF / GF", temp: 50, hours: 6, range: { temp: [45, 55], hours: [4, 8] }, max_safe: 55, storage_rh_max: 30, enclosure: "vent", max_chamber: 35 }],
+  [/^PLA/, { label: "PLA", temp: 50, hours: 6, range: { temp: [45, 50], hours: [4, 6] }, max_safe: 55, storage_rh_max: 30, enclosure: "vent", max_chamber: 35 }],
+  [/^(TPU|TPE|TPC)/, { label: "TPU", temp: 55, hours: 6, range: { temp: [50, 65], hours: [4, 8] }, max_safe: 65, storage_rh_max: 20, enclosure: "vent", max_chamber: 40 }],
+  [/^(PVA|BVOH)/, { label: "PVA / BVOH", temp: 50, hours: 8, range: { temp: [45, 55], hours: [4, 10] }, max_safe: 55, storage_rh_max: 15, enclosure: "either", max_chamber: 45 }],
   [/^PVB/, { label: "PVB", temp: 55, hours: 6, max_safe: 60, storage_rh_max: 25, enclosure: "vent", max_chamber: 40 }],
   [/^HIPS/, { label: "HIPS", temp: 60, hours: 6, max_safe: 75, storage_rh_max: 25, enclosure: "closed" }],
-  [/^ABS/, { label: "ABS", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
-  [/^ASA/, { label: "ASA", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
+  [/^ABS/, { label: "ABS", temp: 70, hours: 6, range: { temp: [65, 80], hours: [4, 8] }, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
+  [/^ASA/, { label: "ASA", temp: 70, hours: 6, range: { temp: [65, 80], hours: [4, 8] }, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
   // Not PCL: it melts at about 60 °C.
-  [/^PC(?!L)/, { label: "PC", temp: 70, hours: 8, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
-  [/^(PA|PPA|NYLON)/, { label: "PA / Nylon", temp: 70, hours: 12, max_safe: 90, storage_rh_max: 15, enclosure: "closed" }],
-  [/^(PEEK|PEKK|PEI|ULTEM)/, { label: "PEEK / PEI", temp: 120, hours: 8, max_safe: 150, storage_rh_max: 10, enclosure: "closed" }],
+  [/^PC(?!L)/, { label: "PC", temp: 80, hours: 8, range: { temp: [80, 100], hours: [6, 12] }, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PA|PPA|NYLON)/, { label: "PA / Nylon", temp: 70, hours: 12, range: { temp: [70, 90], hours: [8, 12] }, max_safe: 90, storage_rh_max: 15, enclosure: "closed" }],
+  [/^(PEEK|PEKK|PEI|ULTEM)/, { label: "PEEK / PEI", temp: 120, hours: 6, range: { temp: [120, 120], hours: [4, 6] }, max_safe: 150, storage_rh_max: 10, enclosure: "closed" }],
 ];
 
 /** Everything in the picker, in a friendly order. */
@@ -51,7 +54,21 @@ export function careFor(material?: string): MaterialCare | undefined {
 /** What to show when a filament has no drying figures of its own: the usual ones for its material, and saying so. */
 export function typicalDrying(reagent?: { family?: string; material?: string }): string | undefined {
   const c = careFor(reagent?.material ?? reagent?.family);
-  return c && `About ${c.temp} °C, ${c.hours} h (typical for ${c.label})`;
+  if (!c) return undefined;
+  const span = ([a, b]: [number, number]) => (a === b ? `${a}` : `${a}–${b}`);
+  return c.range
+    ? `${span(c.range.temp)} °C, ${span(c.range.hours)} h (typical for ${c.label})`
+    : `About ${c.temp} °C, ${c.hours} h (typical for ${c.label})`;
+}
+
+/** Ordinary plastic spools can warp above this (°C). */
+const PLASTIC_SPOOL_MAX = 70;
+
+/** True when drying at a filament's own or usual figures can warp a plastic spool. */
+export function spoolMayWarp(reagent?: { drying?: { temp?: number; range?: [number, number] }; family?: string; material?: string }): boolean {
+  const own = reagent?.drying?.temp != null ? Math.max(reagent.drying.temp, reagent.drying.range?.[1] ?? 0) : undefined;
+  const c = careFor(reagent?.material ?? reagent?.family);
+  return (own ?? c?.range?.temp[1] ?? c?.temp ?? 0) > PLASTIC_SPOOL_MAX;
 }
 
 /** Target maximum storage RH (%) for a reagent, preferring explicit `storage_rh_max` over family defaults. */
