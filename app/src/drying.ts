@@ -34,7 +34,8 @@ const CARE: [RegExp, MaterialCare][] = [
   [/^HIPS/, { label: "HIPS", temp: 60, hours: 6, max_safe: 75, storage_rh_max: 25, enclosure: "closed" }],
   [/^ABS/, { label: "ABS", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
   [/^ASA/, { label: "ASA", temp: 70, hours: 6, max_safe: 85, storage_rh_max: 20, enclosure: "closed" }],
-  [/^PC/, { label: "PC", temp: 70, hours: 8, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
+  // Not PCL: it melts at about 60 °C.
+  [/^PC(?!L)/, { label: "PC", temp: 70, hours: 8, max_safe: 110, storage_rh_max: 15, enclosure: "closed" }],
   [/^(PA|PPA|NYLON)/, { label: "PA / Nylon", temp: 70, hours: 12, max_safe: 90, storage_rh_max: 15, enclosure: "closed" }],
   [/^(PEEK|PEKK|PEI|ULTEM)/, { label: "PEEK / PEI", temp: 120, hours: 8, max_safe: 150, storage_rh_max: 10, enclosure: "closed" }],
 ];
@@ -45,6 +46,12 @@ export const CARE_LIST: MaterialCare[] = CARE.map(([, c]) => c);
 export function careFor(material?: string): MaterialCare | undefined {
   const m = (material ?? "").toUpperCase().trim();
   return m ? CARE.find(([re]) => re.test(m))?.[1] : undefined;
+}
+
+/** What to show when a filament has no drying figures of its own: the usual ones for its material, and saying so. */
+export function typicalDrying(reagent?: { family?: string; material?: string }): string | undefined {
+  const c = careFor(reagent?.material ?? reagent?.family);
+  return c && `About ${c.temp} °C, ${c.hours} h (typical for ${c.label})`;
 }
 
 /** Target maximum storage RH (%) for a reagent, preferring explicit `storage_rh_max` over family defaults. */
