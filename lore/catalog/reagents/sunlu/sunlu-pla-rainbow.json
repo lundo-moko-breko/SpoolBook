@@ -9,6 +9,7 @@
  "nozzle_temp": {"min": 185, "max": 225, "recommended": 205},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.21,
+ "drying": {"temp": 50},
  "colors": [
   {"name": "02", "hex": "#f4a0b1", "hex_source": "community", "hexes": ["#f4a0b1", "#a67dff", "#583061", "#0353ba"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315481", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_rainbow/02", "openprinttag": "sunlu-rainbow-pla-02"}},
   {"name": "03", "hex": "#6c47b2", "hex_source": "community", "hexes": ["#6c47b2", "#f4d9de", "#f4a0b1", "#ae96d4"], "traits": ["multicolor"], "pattern": "gradient", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582316624", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_rainbow/03", "openprinttag": "sunlu-rainbow-pla-03"}},
@@ -28,7 +29,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-cyan-blue-purple.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-rainbow-red-pink-green-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-rainbow-pla-02.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-rainbow-pla-02.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/bbd3e778-b424-49b7-b203-058327f2f6fc.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/bbd3e778-b424-49b7-b203-058327f2f6fc.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

@@ -5,6 +5,9 @@
  "name": "High Speed PLA+",
  "family": "PLA",
  "density": 1.27,
+ "nozzle_temp": {"min": 210, "max": 230},
+ "bed_temp": {"range": [50, 60]},
+ "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314170", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/black"}},
   {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314446", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/blue"}},
@@ -19,6 +22,6 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/high_speed_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/high_speed_pla+", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/1cc08af0-45a6-41af-9b5a-07533ce567f3.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/1cc08af0-45a6-41af-9b5a-07533ce567f3.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ]
 }

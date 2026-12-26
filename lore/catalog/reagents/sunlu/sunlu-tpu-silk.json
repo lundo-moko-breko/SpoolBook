@@ -5,6 +5,8 @@
  "name": "TPU Silk",
  "family": "TPU",
  "density": 1.21,
+ "nozzle_temp": {"min": 210, "max": 240},
+ "bed_temp": {"range": [50, 60]},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309268", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/black", "spoolmandb": "sunlu_tpu_silkblack_1000_175_p", "openprinttag": "sunlu-tpu-silk-black"}},
   {"name": "Burgundy", "hex": "#512a44", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/burgundy", "spoolmandb": "sunlu_tpu_silkburgundy_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},
@@ -21,6 +23,6 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-burgundy-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-tpu-silk-cream-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/04545ebf-ef5c-4fd9-b425-42a06d39c7c0.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/04545ebf-ef5c-4fd9-b425-42a06d39c7c0.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ]
 }

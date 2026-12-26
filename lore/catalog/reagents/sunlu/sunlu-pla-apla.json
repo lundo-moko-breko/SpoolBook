@@ -8,6 +8,7 @@
  "nozzle_temp": {"min": 205, "max": 245, "recommended": 225},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.23,
+ "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/apla/black"}},
   {"name": "Cream White", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/PLA/apla/cream_white"}},
@@ -18,7 +19,7 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/apla", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/apla", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260414/8479d923-5cbe-4574-97b7-f0b9e356c243.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260414/8479d923-5cbe-4574-97b7-f0b9e356c243.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

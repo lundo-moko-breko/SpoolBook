@@ -9,6 +9,7 @@
  "nozzle_temp": {"min": 200, "max": 240, "recommended": 220},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.23,
+ "drying": {"temp": 50},
  "colors": [
   {"name": "Blue", "hex": "#0099e6", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/blue", "openprinttag": "sunlu-glow-in-the-dark-pla-blue"}},
   {"name": "Green", "hex": "#00cc00", "hex_source": "community", "traits": ["abrasive", "glow"], "catalog": {"ofd": "sunlu/PLA/glow_pla/green", "openprinttag": "sunlu-glow-in-the-dark-pla-green"}},
@@ -29,7 +30,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-glow-in-the-dark-pla-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-glow-in-the-dark-pla-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/25674e7f-8c9e-4ff2-8bf6-74bae7d6a030.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260327/25674e7f-8c9e-4ff2-8bf6-74bae7d6a030.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

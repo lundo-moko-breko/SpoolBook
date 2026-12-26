@@ -4,6 +4,9 @@
  "brand": "SUNLU",
  "name": "PETG",
  "family": "PETG",
+ "nozzle_temp": {"min": 240, "max": 260},
+ "bed_temp": {"range": [60, 70]},
+ "drying": {"temp": 60, "max_c": 65},
  "colors": [
   {"name": "Beige", "hex": "#ead8ab", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309824", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/petg/beige", "spoolmandb": "sunlu_petg_beige_1000_175_p", "openprinttag": "sunlu-petg-beige"}},
   {"name": "Black", "hex": "#000000", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309763", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949551816613", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949550961864", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949550962038", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949551816712", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/petg/black", "spoolmandb": "sunlu_petg_black_1000_175_p", "openprinttag": "sunlu-petg-black"}},
@@ -59,6 +62,6 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-petg-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-petg-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-petg-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-petg-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-petg-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-petg-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/f27808f0-3a19-49e3-bd79-6e846d6f4c15.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/f27808f0-3a19-49e3-bd79-6e846d6f4c15.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ]
 }

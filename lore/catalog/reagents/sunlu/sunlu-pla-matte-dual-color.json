@@ -9,6 +9,7 @@
  "nozzle_temp": {"min": 205, "max": 245, "recommended": 225},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.31,
+ "drying": {"temp": 50},
  "colors": [
   {"name": "Black Blue", "hex": "#0d146e", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582320485", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_matte_dual_color/black_blue"}},
   {"name": "Black Red", "hex": "#6a0611", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582320430", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/pla_matte_dual_color/black_red"}},
@@ -20,7 +21,7 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/pla_matte_dual_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/pla_matte_dual_color", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/a47cd225-7892-4788-9c73-bd27bfd791f5.pdf?filename=TDS"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/a47cd225-7892-4788-9c73-bd27bfd791f5.pdf?filename=TDS", "retrieved": "2026-12-25"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }
