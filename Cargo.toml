@@ -5,7 +5,7 @@ members = ["crates/spoolbook-core", "crates/spoolbook-cli", "crates/spoolbook-hu
 exclude = ["crates/spoolbook-step"]
 
 [workspace.package]
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 license = "AGPL-3.0-only"
 repository = "https://github.com/lundo-moko-breko/SpoolBook"
