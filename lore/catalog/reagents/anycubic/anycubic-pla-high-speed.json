@@ -4,6 +4,7 @@
  "brand": "Anycubic",
  "name": "PLA High Speed",
  "family": "PLA",
+ "drying": {"temp": 45, "range": [45, 50]},
  "colors": [
   {"name": "Black", "hex": "#212721", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/black", "spoolmandb": "anycubic_pla_highspeedblack_1000_175_c"}},
   {"name": "Blue", "hex": "#3e55ab", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/blue", "spoolmandb": "anycubic_pla_highspeedblue_1000_175_c"}},
@@ -32,7 +33,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-bright-red.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-bright-red.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-bright-white.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-bright-white.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-high-speed-classic-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-high-speed-classic-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_HS_V3.0.pdf?v=1757558773"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_HS_V3.0.pdf?v=1757558773", "retrieved": "2026-12-25"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_ANYCUBIC_High_Speed_PLA__SDS_SGS_GHS_ANNEXII_CLP_2024516_SGS-SHENZHEN-33_Shenzhen_Anycubic_Technology_Co._Ltd.pdf?v=1757558681"}
  ]
 }
