@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAllowedModelSiteUrl, MODEL_SITE_DOMAIN_SUFFIXES, MODEL_SITE_EXACT_HOSTS } from "./modelSitePolicy.ts";
+import { webPageUrl, isAllowedModelSiteUrl, MODEL_SITE_DOMAIN_SUFFIXES, MODEL_SITE_EXACT_HOSTS } from "./modelSitePolicy.ts";
 
 // Shared allow-list test cases matching iOS ModelSitePolicyTests and Android ModelSitePolicyTest
 const makeUrl = (scheme: string, authority: string, path = "/") => scheme + "://" + authority + path;
@@ -49,4 +49,12 @@ test("blocks spoofed hosts, non-https, userinfo, odd ports, and IP literals", ()
   assert.equal(isAllowedModelSiteUrl(makeUrl("https", ["127", "0", "0", "1"].join("."), "/")), false);
   assert.equal(isAllowedModelSiteUrl(makeUrl("https", ["192", "168", "1", "10"].join("."), "/")), false);
   assert.equal(isAllowedModelSiteUrl(makeUrl("https", "[::1]", "/")), false);
+});
+
+test("only web pages can be opened from the link box", () => {
+  assert.equal(webPageUrl(" https://example.com/a?b=1 "), "https://example.com/a?b=1");
+  assert.equal(webPageUrl("http://example.com"), "http://example.com/");
+  for (const bad of ["javascript:alert(1)", " JavaScript:alert(1)", "java\nscript:alert(1)", "data:text/html,x", "file:///etc/hosts", "printables", ""]) {
+    assert.equal(webPageUrl(bad), null, bad);
+  }
 });

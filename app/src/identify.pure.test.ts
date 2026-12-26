@@ -204,7 +204,7 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
       ["https://example.com/filament-guide"],
       ["Sunlu", "PLA", "Color: Black"],
     );
-    assert.ok(!res.productCodes.includes("https://example.com/filament-guide"));
+    assert.deepEqual(res.productCodes, []);
     assert.equal(res.serial, undefined);
   });
 

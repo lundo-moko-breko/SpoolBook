@@ -53,6 +53,16 @@ function isIpAddressLiteral(host: string): boolean {
   });
 }
 
+/** The address of a web page someone typed, or null for anything else ("javascript:", "file:", a bare word). */
+export function webPageUrl(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export function isAllowedModelSiteUrl(raw: string): boolean {
   const trimmed = raw.trim();
   if (!trimmed) return false;

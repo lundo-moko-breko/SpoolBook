@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, inDemo, inHub } from "../api";
-import { isAllowedModelSiteUrl, MODEL_SITE_LABELS } from "../modelSitePolicy";
+import { isAllowedModelSiteUrl, MODEL_SITE_LABELS, webPageUrl } from "../modelSitePolicy";
 import { native } from "../native";
 import { onSiteDownload, type SiteDownload } from "../siteDownloads";
 
@@ -61,12 +61,16 @@ function SitesPageInner() {
   const open = async (site: string, url?: string) => {
     setError(null);
     setBlockedUrl(null);
+    if (url !== undefined && !webPageUrl(url)) {
+      setError("That isn't a web address. It starts with https://");
+      return;
+    }
     try {
       if (sheet) {
         const row = sites.find((s) => s.id === site);
         const target = url ?? row?.url ?? "";
         if (!isAllowedModelSiteUrl(target)) {
-          setBlockedUrl(target);
+          setBlockedUrl(webPageUrl(target));
           return;
         }
         await native()!.openSite!(target, row?.name ?? "");
