@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-cf",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA CF",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

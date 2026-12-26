@@ -1,0 +1,11 @@
+{
+  "id": "novtau-asa",
+  "schema": 1,
+  "brand": "NOVTAU",
+  "name": "ASA",
+  "family": "ASA",
+  "drying": {
+    "temp": 70,
+    "hours": 7
+  }
+}

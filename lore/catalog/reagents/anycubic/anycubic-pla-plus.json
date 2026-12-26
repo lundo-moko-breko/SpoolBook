@@ -4,7 +4,6 @@
  "brand": "Anycubic",
  "name": "PLA+",
  "family": "PLA",
- "drying": {"temp": 45, "range": [45, 50], "hours_range": [6, 8]},
  "colors": [
   {"name": "Beige", "hex": "#d4b996", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352477", "spool_weight_g": 125, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_plus/beige", "openprinttag": "anycubic-pla-beige"}},
   {"name": "Black", "hex": "#212721", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6974662352378", "spool_weight_g": 125, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 127, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "anycubic/PLA/pla_plus/black", "spoolmandb": "anycubic_pla+_black_1000_175_p", "openprinttag": "anycubic-pla-black"}},
@@ -36,7 +35,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-beige.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-beige.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0698/1235/5357/files/ANYCUBIC_TDS_PLA__V3.0.pdf?v=1757589534", "retrieved": "2026-12-25"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0698/1235/5357/files/ANYCUBIC_TDS_PLA__V3.0.pdf?v=1757589534"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0698/1235/5357/files/EN_SDS_PLA_Filament_CANEC25014242601_SZP25-029821_-Final.pdf?v=1757589493"}
  ]
 }

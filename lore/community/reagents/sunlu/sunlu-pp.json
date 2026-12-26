@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pp",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PP",
+  "family": "PP",
+  "drying": {
+    "temp": 50
+  }
+}

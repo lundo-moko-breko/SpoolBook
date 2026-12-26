@@ -9,7 +9,6 @@
  "nozzle_temp": {"min": 205, "max": 235, "recommended": 220},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.25,
- "drying": {"temp": 50},
  "colors": [
   {"name": "01", "hex": "#e5cfc9", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309596", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279135", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279173", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279036", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279074", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279432", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279470", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279333", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279371", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_rainbow/01"}},
   {"name": "02", "hex": "#d4c2d8", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279142", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279180", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279043", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279081", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279449", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279487", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279340", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575279388", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+_rainbow/02"}},
@@ -24,7 +23,7 @@
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_rainbow", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_rainbow", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-silk-pla-rainbow-orange-pink-yellow-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-silk-pla-rainbow-orange-pink-yellow-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-silk-pla-rainbow-red-pink-green-yellow.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-silk-pla-rainbow-red-pink-green-yellow.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/5156fe91-c7a8-48bd-9d1a-e753bf9c53a1.pdf?filename=TDS", "retrieved": "2026-12-25"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/5156fe91-c7a8-48bd-9d1a-e753bf9c53a1.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

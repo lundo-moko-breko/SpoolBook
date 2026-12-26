@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-transparent-rainbow",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Transparent Rainbow",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

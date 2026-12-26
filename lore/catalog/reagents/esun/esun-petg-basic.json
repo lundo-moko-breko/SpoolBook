@@ -4,7 +4,6 @@
  "brand": "eSUN",
  "name": "PETG-Basic",
  "family": "PETG",
- "drying": {"temp": 60},
  "colors": [
   {"name": "Black", "hex": "#1d1d1f", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572217232", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572226555", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PETG/petg_basic/black", "openprinttag": "esun-petg-basic-black"}},
   {"name": "Blue", "hex": "#1e1e6d", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572217294", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572226586", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PETG/petg_basic/blue", "openprinttag": "esun-petg-basic-blue"}},

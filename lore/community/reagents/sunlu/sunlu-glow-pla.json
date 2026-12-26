@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-glow-pla",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Glow PLA",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

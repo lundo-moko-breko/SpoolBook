@@ -4,7 +4,6 @@
  "brand": "SUNLU",
  "name": "Wood PLA",
  "family": "PLA",
- "drying": {"temp": 50},
  "colors": [
   {"name": "Cherry Wood", "hex": "#896662", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315443", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/wood/cherry_wood"}},
   {"name": "Maple Wood", "hex": "#d1b597", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315450", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/wood/maple_wood"}},
@@ -15,6 +14,6 @@
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/wood", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/wood", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/sunlu/sunlu-pla-wood-color.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/sunlu/sunlu-pla-wood-color.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260326/9ecc53a5-f50a-4687-97fc-fab43b1db35b.pdf?filename=TDS", "retrieved": "2026-12-25"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260326/9ecc53a5-f50a-4687-97fc-fab43b1db35b.pdf?filename=TDS"}
  ]
 }

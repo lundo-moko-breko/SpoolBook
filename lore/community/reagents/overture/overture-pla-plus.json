@@ -1,0 +1,11 @@
+{
+  "id": "overture-pla-plus",
+  "schema": 1,
+  "brand": "Overture",
+  "name": "PLA Plus",
+  "family": "PLA",
+  "drying": {
+    "temp": 55,
+    "hours": 6.0
+  }
+}

@@ -32,5 +32,8 @@
     "level": "draft",
     "proved_by": 0,
     "printers_tested": []
+  },
+  "drying": {
+    "temp": 60
   }
 }

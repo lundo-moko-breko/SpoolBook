@@ -17,6 +17,6 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-metal-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-metal-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-metal-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-metal-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-metal-champagne.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-metal-champagne.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_PLA_Metal_V3.0.pdf?v=1758525990", "retrieved": "2026-12-25"}
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_PLA_Metal_V3.0.pdf?v=1758525990"}
  ]
 }

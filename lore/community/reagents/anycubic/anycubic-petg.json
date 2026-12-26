@@ -1,0 +1,12 @@
+{
+  "id": "anycubic-petg",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PETG",
+  "family": "PETG",
+  "drying": {
+    "temp": 55,
+    "range": [55, 65],
+    "hours_range": [6, 8]
+  }
+}

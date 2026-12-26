@@ -4,7 +4,6 @@
  "brand": "eSUN",
  "name": "PLA-Silk",
  "family": "PLA",
- "drying": {"temp": 50, "hours": 8.0},
  "colors": [
   {"name": "Blue", "hex": "#0544d3", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204195", "spool_weight_g": 140, "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208681", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/blue", "openprinttag": "esun-pla-silk-blue"}},
   {"name": "Copper", "hex": "#c9774b", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6922572204287", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6922572208636", "source": "ofd"}], "catalog": {"ofd": "esun_3d/PLA/pla_silk/copper", "openprinttag": "esun-pla-silk-metal-copper"}},

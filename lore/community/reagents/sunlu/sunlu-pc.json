@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-pc",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PC",
+  "family": "PC",
+  "drying": {
+    "temp": 70,
+    "range": [70, 80]
+  }
+}

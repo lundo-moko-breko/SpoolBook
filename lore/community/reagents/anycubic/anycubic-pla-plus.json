@@ -1,0 +1,12 @@
+{
+  "id": "anycubic-pla-plus",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA+",
+  "family": "PLA",
+  "drying": {
+    "temp": 45,
+    "range": [45, 50],
+    "hours_range": [6, 8]
+  }
+}

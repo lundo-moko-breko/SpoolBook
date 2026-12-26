@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pvb",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PVB",
+  "family": "PVB",
+  "drying": {
+    "temp": 50
+  }
+}

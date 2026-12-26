@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-silk-pla-plus",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Silk PLA+",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "anycubic-pla-high-speed",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "PLA High Speed",
+  "family": "PLA",
+  "drying": {
+    "temp": 45,
+    "range": [45, 50],
+    "hours_range": [6, 8]
+  }
+}

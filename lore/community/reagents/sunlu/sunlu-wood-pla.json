@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-wood-pla",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Wood PLA",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

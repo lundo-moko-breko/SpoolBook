@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-twinkling",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Twinkling",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

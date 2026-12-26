@@ -1,0 +1,12 @@
+{
+  "id": "sunlu-peek",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PEEK",
+  "family": "PEEK",
+  "drying": {
+    "temp": 110,
+    "range": [110, 140],
+    "hours_range": [4, 6]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-pa12-cf",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PA12-CF",
+  "family": "PA",
+  "drying": {
+    "temp": 80,
+    "range": [80, 110]
+  }
+}

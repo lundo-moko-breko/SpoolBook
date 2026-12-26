@@ -4,7 +4,6 @@
  "brand": "SUNLU",
  "name": "Silk PLA+",
  "family": "PLA",
- "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309466", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949550963714", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949550963677", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575283439", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+/black", "spoolmandb": "sunlu_pla+_silkblack_1000_175_p"}},
   {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309497", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949550963738", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949551136957", "source": "ofd"}, {"weight_g": 1000, "diameter": 1.75, "gtin": "6949575283460", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/silk_pla+/blue", "spoolmandb": "sunlu_pla+_silkblue_1000_175_p"}},
@@ -28,6 +27,6 @@
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+", "license": "MIT", "retrieved": "2026-12-21"},
   {"kind": "catalog", "name": "SpoolmanDB", "ref": "sunlu.json · Silk {color_name}", "url": "https://github.com/Donkie/SpoolmanDB/blob/main/filaments/sunlu.json", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/91c03fbc-a5c0-4711-b3ae-10d0efd19f27.pdf?filename=TDS", "retrieved": "2026-12-25"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/91c03fbc-a5c0-4711-b3ae-10d0efd19f27.pdf?filename=TDS"}
  ]
 }

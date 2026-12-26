@@ -1,0 +1,21 @@
+{
+  "id": "polymaker-polylite-petg-translucent",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "PolyLite PETG Translucent",
+  "family": "PETG",
+  "drying": {
+    "temp": 60,
+    "range": [60, 70],
+    "hours": 4.0,
+    "hours_range": [4, 6]
+  },
+  "sources": [
+    {
+      "kind": "data_sheet",
+      "name": "Polymaker PETG Translucent TDS V1.0",
+      "url": "https://polymaker.com/wp-content/uploads/Polymaker-PETG-Translucent-TDS-V1.0.pdf",
+      "retrieved": "2026-12-26"
+    }
+  ]
+}

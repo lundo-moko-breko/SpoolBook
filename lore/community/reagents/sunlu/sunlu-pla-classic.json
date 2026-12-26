@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-classic",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Classic",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

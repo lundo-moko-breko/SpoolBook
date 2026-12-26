@@ -1,0 +1,11 @@
+{
+  "id": "novtau-pa6",
+  "schema": 1,
+  "brand": "NOVTAU",
+  "name": "PA6",
+  "family": "PA",
+  "drying": {
+    "temp": 80,
+    "hours_range": [6, 8]
+  }
+}

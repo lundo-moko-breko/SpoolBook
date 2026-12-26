@@ -1,0 +1,11 @@
+{
+  "id": "overture-petg-refill",
+  "schema": 1,
+  "brand": "Overture",
+  "name": "PETG Refill",
+  "family": "PETG",
+  "drying": {
+    "temp": 60,
+    "hours": 5.0
+  }
+}

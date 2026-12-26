@@ -9,7 +9,6 @@
  "nozzle_temp": {"min": 210, "max": 230, "recommended": 220},
  "bed_temp": {"default": 55, "range": [50, 60]},
  "density": 1.23,
- "drying": {"temp": 50},
  "colors": [
   {"name": "Black Gray Red Yellow", "hex": "#906345", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/black_gray_red_yellow"}},
   {"name": "Blue Purple Orange Yellow", "hex": "#9a7161", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/PLA/silk_pla+_four_color/blue_purple_orange_yellow"}},
@@ -18,7 +17,7 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "sunlu/PLA/silk_pla+_four_color", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/sunlu/PLA/silk_pla+_four_color", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/27be2474-b2dd-45b3-8a14-5f742b314e33.pdf?filename=TDS", "retrieved": "2026-12-25"}
+  {"kind": "data_sheet", "name": "SUNLU data sheet", "url": "https://media.sunlu.com/prod/20260330/27be2474-b2dd-45b3-8a14-5f742b314e33.pdf?filename=TDS"}
  ],
  "confidence": {"level": "draft", "proved_by": 0, "printers_tested": []}
 }

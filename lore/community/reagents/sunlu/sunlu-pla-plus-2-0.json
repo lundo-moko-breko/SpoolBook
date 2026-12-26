@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-plus-2-0",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA+ 2.0",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

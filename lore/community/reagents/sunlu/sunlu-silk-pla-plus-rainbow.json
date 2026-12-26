@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-silk-pla-plus-rainbow",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Silk PLA+ Rainbow",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}
