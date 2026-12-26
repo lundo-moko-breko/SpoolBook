@@ -1,4 +1,5 @@
-import { describeTag } from "../runeSpool";
+import { chipLabel, describeTag, linkChip, tagClues } from "../runeSpool";
+import { chipLast4, liveChipUids, rankSpoolsForTag } from "../twoSidedTags.pure";
 import { ChipDump, dumpTag } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
 import { api, inDemo } from "../api";
@@ -56,6 +57,8 @@ type Held =
   | { kind: "guess"; id: Identified; code: string }
   /** A label that's already on something, scanned for a new spool: the user picks. */
   | { kind: "conflict"; code: string; spool: { id: string; rest?: string[] } }
+  /** An unlinked maker's tag matching a filament the user owns (sure match only). */
+  | { kind: "makerTag"; uid: string; summary: string; candidate: Candidate; spools: string[]; codes: string[] }
   | null;
 
 interface LogEntry {
@@ -453,6 +456,26 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
         return;
       }
       const what = says.empty || says.closed ? "" : ` It says: ${says.summary}.`;
+      if (!says.empty && !says.closed) {
+        const clues = tagClues(tag);
+        const id = identify(w, clues.codes, clues.lines, clues.hex);
+        const best = id.candidates[0];
+        if (best?.sure) {
+          const ranked = rankSpoolsForTag(w.spools, w.labels, best.r.id, best.color);
+          if (ranked.length > 0) {
+            setHeld({
+              kind: "makerTag",
+              uid: tag.uid,
+              summary: says.summary,
+              candidate: best,
+              spools: ranked.map((x) => x.item.record.id),
+              codes: id.productCodes,
+            });
+            say(`Read tag ···${chipLast4(tag.uid)}.${what} Link it to the other side of a spool you have, or add a new spool.`);
+            return;
+          }
+        }
+      }
       say(`Read the ${tag.model ?? tag.kind ?? "NFC"} chip ${tag.uid}.${what} It isn't linked to a spool yet: scan or add the spool, then read the chip again to link it.${opt}`, false);
     } catch (x) {
       say(String(x).replace(/^Error: /, ""), false);
@@ -817,6 +840,54 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
                   }}
                 />
               )}
+              {held?.kind === "makerTag" && (
+                <MakerTagCard
+                  ws={ws}
+                  held={held}
+                  busy={busy}
+                  onLinkSpool={(spoolId) => {
+                    const uid = held.uid;
+                    const s = spoolById(spoolId);
+                    if (!s) return;
+                    setBusy(true);
+                    (async () => {
+                      const w = wsRef.current;
+                      const prevLabel = chipLabel(w, uid);
+                      const prevTarget = prevLabel?.record.target;
+                      await linkChip(w, s.record, uid);
+                      await w.reload();
+                      setHeld(null);
+                      say(`Linked tag ···${chipLast4(uid)} to ${nameOf(s.record)} #${s.record.id.match(/-(\d+)$/)?.[1] ?? ""}.`, true, async () => {
+                        const lbl = chipLabel(wsRef.current, uid);
+                        if (lbl) {
+                          await assignLabel(lbl, prevTarget);
+                          await wsRef.current.reload();
+                        }
+                      });
+                    })()
+                      .catch((e) => say(String(e).replace(/^Error: /, ""), false))
+                      .finally(() => { setBusy(false); focusInput(); });
+                  }}
+                  onAddSpool={() => {
+                    const { candidate, uid, codes } = held;
+                    setBusy(true);
+                    (async () => {
+                      const w = wsRef.current;
+                      const ids = await addFromBarcode(w, candidate.r, candidate.color, candidate.hex, 1, codes);
+                      await w.reload();
+                      if (ids[0]) {
+                        const s = spoolById(ids[0]);
+                        if (s) await linkChip(wsRef.current, s.record, uid);
+                        await wsRef.current.reload();
+                      }
+                      setHeld(null);
+                      say(`Added ${candidate.r.reagent.brand} ${candidate.r.reagent.name} ${candidate.color} and linked tag ···${chipLast4(uid)}.`);
+                    })()
+                      .catch((e) => say(String(e).replace(/^Error: /, ""), false))
+                      .finally(() => { setBusy(false); focusInput(); });
+                  }}
+                />
+              )}
               {held?.kind === "guess" && (
                 <GuessCard
                   ws={ws}
@@ -1103,6 +1174,7 @@ function heldView(ws: Workshop, held: Held) {
     return <div style={{ flex: "1 1 100%" }}><b>{p?.name ?? "Pack"}</b> <span className="muted small">· {held.code}</span></div>;
   }
   if (held.kind === "packEdit") return <div style={{ flex: "1 1 100%" }}><b>{held.id ? "Edit pack" : `What's in the box${held.code ? ` ${held.code}` : ""}?`}</b></div>;
+  if (held.kind === "makerTag") return <div style={{ flex: "1 1 100%" }}><b>Tag ···{chipLast4(held.uid)}</b> <span className="muted small">· {held.summary}</span></div>;
   if (held.kind === "guess") return <div style={{ flex: "1 1 100%" }}><b>Is this it?</b></div>;
   if (held.kind === "gtin") return <div><b>{/^\d+$/.test(held.gtin) ? "Barcode" : "Code"} {held.gtin}</b>: which filament and color is it?</div>;
   if (held.kind === "spool") {
@@ -1173,4 +1245,46 @@ function BlankLinker(props: { ws: Workshop; onPick: (t: LabelTarget) => void }) 
     </div>
   );
 }
+
+/** Offers linking an unlinked maker's tag to an existing active spool (1-chip first, then 0-chip) or adding a new spool. */
+function MakerTagCard(props: {
+  ws: Workshop;
+  held: Extract<Held, { kind: "makerTag" }>;
+  busy: boolean;
+  onLinkSpool: (spoolId: string) => void;
+  onAddSpool: () => void;
+}) {
+  const { ws, held } = props;
+  const c = held.candidate;
+  return (
+    <div className="guess">
+      <div className="small">
+        <b>Other side of a spool I have</b>
+      </div>
+      {held.spools.map((id) => {
+        const s = ws.spools.find((x) => x.record.id === id)?.record;
+        if (!s) return null;
+        const r = ws.reagentById.get(s.reagent_id)?.reagent;
+        const chips = liveChipUids(s, ws.labels);
+        const no = s.id.match(/-(\d+)$/)?.[1];
+        return (
+          <button key={id} className={`guess-row ${chips.length === 1 ? "best" : ""}`} disabled={props.busy} onClick={() => props.onLinkSpool(id)}>
+            <Spool color={spoolColor(ws.stash, s)} size={36} traits={r?.traits} />
+            <span className="guess-text">
+              <b>{r ? `${r.brand} ${r.name}` : s.reagent_id} {s.color}{no ? ` #${no}` : ""}</b>
+              <span className="small muted">
+                {chips.length === 1 ? `1 chip linked (···${chipLast4(chips[0])})` : chips.length === 0 ? "No chip linked yet" : `${chips.length} chips linked`} · {whereIs(s, ws.companions, ws.places)}
+              </span>
+            </span>
+            <span className="btn small-btn primary">Link</span>
+          </button>
+        );
+      })}
+      <button className="btn" disabled={props.busy} onClick={props.onAddSpool}>
+        Add spool ({c.r.reagent.brand} {c.r.reagent.name} {c.color})
+      </button>
+    </div>
+  );
+}
+
 

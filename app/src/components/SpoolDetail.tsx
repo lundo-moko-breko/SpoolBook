@@ -17,6 +17,7 @@ import type { ResolvedReagent } from "../types";
 import RuneDialog from "./RuneDialog";
 import { FORMAT_LABEL, type RuneFormat } from "../runes";
 import { linkChip, retireRune } from "../runeSpool";
+import { listSpoolTags } from "../twoSidedTags.pure";
 import { native } from "../native";
 import CloseX from "./CloseX";
 import { useLoreContext } from "../loreContext";
@@ -207,15 +208,9 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
               {former.length > 0 && <span className="muted"> · before: {former.map((l) => showCode(l.record.id)).join(", ")}</span>}
             </div>
             <div className="small" style={{ marginTop: 4 }}>
-              NFC tag:{" "}
               {(() => {
-                const cur = (r.runes ?? []).find((x) => !x.removed);
-                // Chips linked to this spool that SpoolBook didn't write: a maker's own tag (Anycubic, Bambu...) or one linked by hand.
-                const linked = ws.labels
-                  .filter((l) => l.record.target?.kind === "spool" && l.record.target.id === r.id)
-                  .flatMap((l) => (l.record.aliases ?? []).filter((a) => /^nfc:/i.test(a)).map((a) => ({ l, uid: a.slice(4).toUpperCase() })))
-                  .filter((x) => x.uid !== cur?.uid.toUpperCase());
-                const unlink = (x: (typeof linked)[number]) => (
+                const tags = listSpoolTags(r, ws.labels);
+                const removeTag = (tag: (typeof tags)[number]) => (
                   <button
                     className="linkish small"
                     disabled={busy}
@@ -223,7 +218,12 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
                     onClick={async () => {
                       setBusy(true);
                       try {
-                        await assignLabel(x.l, undefined);
+                        if (tag.kind === "written") {
+                          await retireRune(ws, s, tag.uid);
+                        } else if (tag.labelId) {
+                          const lbl = ws.labels.find((l) => l.record.id === tag.labelId);
+                          if (lbl) await assignLabel(lbl, undefined);
+                        }
                         await ws.reload();
                       } catch (e) {
                         setError(String(e).replace(/^Error: /, ""));
@@ -232,47 +232,37 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
                       }
                     }}
                   >
-                    Unlink
+                    Remove
                   </button>
                 );
-                const linkedLine = linked.map((x) => (
-                  <span key={x.uid}>
-                    {" · "}also chip {x.uid} {unlink(x)}
-                  </span>
-                ));
-                if (!cur && linked.length)
-                  return (
-                    <>
-                      chip {linked[0].uid} linked (its own tag): tapping it opens this spool {unlink(linked[0])}
-                      {linkedLine.slice(1)}
-                    </>
-                  );
-                return cur ? (
+                return (
                   <>
-                    {FORMAT_LABEL[cur.format as RuneFormat] ?? cur.format} on {cur.chip ?? "a chip"}, written {cur.written.slice(0, 10)}{" "}
-                    <button className="linkish small" onClick={() => setWritingRune(true)}>Rewrite…</button>{" "}
-                    <button
-                      className="linkish small"
-                      disabled={busy}
-                      onClick={async () => {
-                        setBusy(true);
-                        try {
-                          await retireRune(ws, s);
-                          await ws.reload();
-                        } catch (e) {
-                          setError(String(e).replace(/^Error: /, ""));
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      Lost or removed
-                    </button>
-                    {linkedLine}
-                  </>
-                ) : (
-                  <>
-                    <span className="muted">none</span> {ws.workflow.nfc && <button className="linkish small" onClick={() => setWritingRune(true)}>Write a tag…</button>}
+                    NFC tag{tags.length > 1 ? "s" : ""}:{" "}
+                    {tags.length === 0 && <span className="muted">none</span>}
+                    {tags.map((tag, idx) => (
+                      <span key={tag.uid}>
+                        {idx > 0 ? " · " : ""}
+                        {tag.kind === "written" ? (
+                          <>
+                            {FORMAT_LABEL[tag.format as RuneFormat] ?? tag.format} ···{tag.last4}
+                            {tag.written ? `, written ${tag.written.slice(0, 10)}` : ""}
+                          </>
+                        ) : tag.kind === "maker" ? (
+                          <>Maker's tag ···{tag.last4}</>
+                        ) : (
+                          <>Linked tag ···{tag.last4}</>
+                        )}{" "}
+                        {removeTag(tag)}
+                      </span>
+                    ))}
+                    {ws.workflow.nfc && (
+                      <>
+                        {" "}
+                        <button className="linkish small" onClick={() => setWritingRune(true)}>
+                          {tags.some((t) => t.kind === "written") ? "Write tag…" : "Write a tag…"}
+                        </button>
+                      </>
+                    )}
                     {native() && (
                       <>
                         {" "}

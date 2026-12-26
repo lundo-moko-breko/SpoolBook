@@ -7,7 +7,8 @@ import { identify, isWebLink, makerBoxMessage, makerFromWebLink, type Candidate,
 import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } from "../labels";
 import { native } from "../native";
 import { addPack, findPack, newPackId, packCount, packSummary } from "../packs";
-import { chipLabel, tagClues } from "../runeSpool";
+import { chipLabel, tagClues, tagFacts } from "../runeSpool";
+import { checkSecondChip, chipLast4, findChipLabel, type TagFacts } from "../twoSidedTags.pure";
 import { addFromBarcode, blankSticky, stickyExtra, stickySummary, type Sticky } from "../pages/Scan";
 import { sameColor, updateSpool } from "../spools";
 import type { ColorPattern, PackItem, PackRecord, ResolvedReagent, StoredRecord } from "../types";
@@ -52,7 +53,8 @@ interface Item {
   look?: { hexes?: string[]; pattern?: ColorPattern };
   /** Product codes to remember (barcode, SKU). */
   codes: string[];
-  chip?: string;
+  chips: string[];
+  chipFacts?: TagFacts;
   label?: string;
   details: Sticky;
   place: string;
@@ -63,7 +65,8 @@ interface Pending {
   id: Identified;
   read: string;
   codes: string[];
-  chip?: string;
+  chips: string[];
+  chipFacts?: TagFacts;
   /** True when we arrived from an unknown barcode scan without label text. */
   unknownBarcode?: boolean;
   /** Brand clue from a maker box QR web link (used only for this scan, never taught). */
@@ -91,7 +94,8 @@ interface PackQueueItem {
   color: string;
   hex?: string;
   label?: string;
-  chip?: string;
+  chips: string[];
+  chipFacts?: TagFacts;
   place: string;
 }
 
@@ -100,9 +104,11 @@ type Step =
   | "scan"
   | "read-label"
   | "confirm"
+  | "second-chip"
   | "pack-confirm"
   | "pack-known"
   | "pack-spool-label"
+  | "pack-spool-second-chip"
   | "pack-spool-place"
   | "extra"
   | "label"
@@ -171,6 +177,7 @@ export default function AddTool(props: { onClose: () => void }) {
   const [packIndex, setPackIndex] = useState(0);
   const [current, setCurrent] = useState<Item | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [diffConfirm, setDiffConfirm] = useState<{ message: string; onYes: () => void } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const [printing, setPrinting] = useState(false);
@@ -181,25 +188,36 @@ export default function AddTool(props: { onClose: () => void }) {
   const cleanCodes = (list: string[]) =>
     [...new Set(list.map((c) => c.trim()).filter((c) => c && !isWebLink(c) && parseScan(c).kind !== "label"))];
 
+  const spoolOwnerName = (w: Workshop, spoolId: string) => {
+    const sp = w.spools.find((x) => x.record.id === spoolId)?.record;
+    if (!sp) return `spool ${spoolId}`;
+    const r = w.reagentById.get(sp.reagent_id)?.reagent;
+    const no = sp.id.match(/-(\d+)$/)?.[1];
+    return `${r ? `${r.brand} ${r.name}` : sp.reagent_id} ${sp.color}${no ? ` #${no}` : ""}`;
+  };
+
   // ---- scanning a box or spool ----
   const onScan = async (s: Scanned, extraKept: string[] = keptCodes) => {
     setMessage(null);
+    setDiffConfirm(null);
     const w = wsRef.current;
     let codes: string[] = [];
     let lines: string[] = [];
-    let chip: string | undefined;
+    let chips: string[] = [];
+    let chipFacts: TagFacts | undefined;
     let hex: string | undefined;
     let read = "";
     // The maker's link on the box, read just before or together with the label.
     let maker = brandLink;
     if (s.kind === "chip") {
-      chip = s.uid;
-      read = `chip ${s.uid}`;
-      const owner = w.labels.find((l) => l.record.aliases?.some((a) => a.toLowerCase() === `nfc:${s.uid}`.toLowerCase()));
+      const owner = findChipLabel(w.labels, s.uid);
       if (owner?.record.target?.kind === "spool") {
-        setMessage("That chip is already on one of your spools. Scan the next box.");
+        setMessage(`That tag is already on ${spoolOwnerName(w, owner.record.target.id)}. Scan the next box.`);
         return setStep("scan");
       }
+      chips = [s.uid];
+      chipFacts = tagFacts(s.tag);
+      read = `chip ${s.uid}`;
       // A maker's tag (Anycubic ACE, OpenSpool) says what's on the spool.
       ({ codes, lines, hex } = tagClues(s.tag));
       if (lines.length) read = `chip: ${lines[0]}`;
@@ -217,6 +235,7 @@ export default function AddTool(props: { onClose: () => void }) {
             id: { label: {}, productCodes: [], candidates: [] },
             read: s.text.trim(),
             codes: [],
+            chips: [],
             makerBrand: brand,
           });
           return setStep("confirm");
@@ -264,7 +283,7 @@ export default function AddTool(props: { onClose: () => void }) {
     if (id.isPack) {
       const bestReagent = id.candidates[0]?.r ?? null;
       setKeptCodes(rememberCodes);
-      setPending({ id, read, codes: rememberCodes, chip });
+      setPending({ id, read, codes: rememberCodes, chips, chipFacts });
       setPackReagent(bestReagent);
       setPackRows(draftRowsFromLabel(w, id, bestReagent ?? undefined));
       setPackEditing(false);
@@ -279,13 +298,13 @@ export default function AddTool(props: { onClose: () => void }) {
         id = { ...id, candidates: [{ r: hit.r, color: hit.color, hex: hit.hex, score: 100, why: ["known code"], sure: true }] };
       } else {
         setKeptCodes(rememberCodes);
-        setPending({ id, read, codes: rememberCodes, chip, unknownBarcode: true });
+        setPending({ id, read, codes: rememberCodes, chips, chipFacts, unknownBarcode: true });
         return setStep("confirm");
       }
     }
 
     setKeptCodes([]);
-    setPending({ id, read, codes: id.productCodes.length ? id.productCodes : rememberCodes, chip });
+    setPending({ id, read, codes: id.productCodes.length ? id.productCodes : rememberCodes, chips, chipFacts });
     setStep("confirm");
   };
 
@@ -301,7 +320,8 @@ export default function AddTool(props: { onClose: () => void }) {
       hex,
       look,
       codes: teachCodes,
-      chip: pending.chip,
+      chips: pending.chips,
+      chipFacts: pending.chipFacts,
       details: opt.sameDetails ? opt.details : blankSticky(),
       place: opt.place || homeShelf(ws)?.id || "",
     };
@@ -318,7 +338,7 @@ export default function AddTool(props: { onClose: () => void }) {
     newIds.forEach((id, i) => {
       const it = rolls[i];
       const r = it && w.reagentById.get(it.reagent_id);
-      if (r) queue.push({ id, reagent: r, color: it.color, hex: it.hex, place: opt.place || homeShelf(w)?.id || "" });
+      if (r) queue.push({ id, reagent: r, color: it.color, hex: it.hex, chips: [], place: opt.place || homeShelf(w)?.id || "" });
     });
     setSaved((prev) => [...prev, ...newIds]);
     setMatchedPack(null);
@@ -407,18 +427,37 @@ export default function AddTool(props: { onClose: () => void }) {
     setStep("saved");
   };
 
+  const linkPackChip = async (pq: PackQueueItem, uid: string, facts?: TagFacts) => {
+    const w = wsRef.current;
+    const have = chipLabel(w, uid);
+    if (have) await assignLabel(have, { kind: "spool", id: pq.id });
+    else await newLabels([{ kind: "spool", id: pq.id }], { aliases: [`nfc:${uid}`] });
+    await w.reload();
+    setPackQueue((q) =>
+      q.map((x, i) =>
+        i === packIndex ? { ...x, chips: [...x.chips, uid], chipFacts: x.chipFacts ?? facts } : x,
+      ),
+    );
+  };
+
   const onPackSpoolLabel = async (s: Scanned) => {
     const pq = packQueue[packIndex];
     if (!pq) return;
     setMessage(null);
+    setDiffConfirm(null);
     const w = wsRef.current;
     if (s.kind === "chip") {
       try {
-        const have = chipLabel(w, s.uid);
-        if (have) await assignLabel(have, { kind: "spool", id: pq.id });
-        else await newLabels([{ kind: "spool", id: pq.id }], { aliases: [`nfc:${s.uid}`] });
-        await w.reload();
-        setPackQueue((q) => q.map((x, i) => (i === packIndex ? { ...x, chip: s.uid } : x)));
+        const owner = findChipLabel(w.labels, s.uid);
+        if (owner?.record.target?.kind === "spool" && owner.record.target.id !== pq.id) {
+          setMessage(`That tag is already on ${spoolOwnerName(w, owner.record.target.id)}.`);
+          return;
+        }
+        const facts = tagFacts(s.tag);
+        await linkPackChip(pq, s.uid, facts);
+        if (nat && pq.chips.length === 0) {
+          return setStep("pack-spool-second-chip");
+        }
         return advancePackQueue("label");
       } catch (e) {
         setMessage(String(e).replace(/^Error: /, ""));
@@ -466,10 +505,11 @@ export default function AddTool(props: { onClose: () => void }) {
     }
   };
 
-  const ORDER: Step[] = ["confirm", "label", "details", "place", "added"];
+  const ORDER: Step[] = ["confirm", "second-chip", "label", "details", "place", "added"];
   const next = (it: Item, from: Step) => {
     const i = ORDER.indexOf(from);
     for (const st of ORDER.slice(i + 1)) {
+      if (st === "second-chip" && (it.chips.length !== 1 || !nat || colorsOnly)) continue;
       if (st === "label" && (!opt.qr || colorsOnly)) continue;
       if (st === "details" && (opt.sameDetails || colorsOnly)) continue;
       if (st === "place" && (opt.samePlace || colorsOnly)) continue;
@@ -477,6 +517,7 @@ export default function AddTool(props: { onClose: () => void }) {
         setItems((x) => [...x, it]);
         setCurrent(null);
         setPending(null);
+        setDiffConfirm(null);
         nat?.haptic("success").catch(() => {});
       }
       setCurrent(it);
@@ -526,13 +567,13 @@ export default function AddTool(props: { onClose: () => void }) {
             const l = wsRef.current.labels.find((x) => x.record.id === it.label);
             if (l) await assignLabel(l, { kind: "spool", id });
           }
-          if (it.chip) {
+          for (const uid of it.chips) {
             // One label per chip: reuse (and move) the one it already has, never a second.
-            const have = chipLabel(wsRef.current, it.chip);
+            const have = chipLabel(wsRef.current, uid);
             if (have) await assignLabel(have, { kind: "spool", id });
-            else await newLabels([{ kind: "spool", id }], { aliases: [`nfc:${it.chip}`] });
+            else await newLabels([{ kind: "spool", id }], { aliases: [`nfc:${uid}`] });
           }
-          if (it.label || it.chip) await wsRef.current.reload();
+          if (it.label || it.chips.length) await wsRef.current.reload();
         }
       }
       setSaved((prev) => [...prev, ...ids]);
@@ -774,6 +815,74 @@ export default function AddTool(props: { onClose: () => void }) {
     );
   }
 
+  if (step === "pack-spool-second-chip" && packQueue[packIndex]) {
+    const pq = packQueue[packIndex];
+    return (
+      <Flow
+        title={title}
+        step={`Spool ${packIndex + 1} of ${packQueue.length}: other side`}
+        onClose={close}
+        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); advancePackQueue("label"); }}>Skip</button>}
+      >
+        <div className="flow-card">
+          <Spool color={{ name: pq.color, hex: pq.hex }} size={40} traits={pq.reagent.reagent.traits} />
+          <div className="flow-card-text">
+            <b>{pq.reagent.reagent.brand} {pq.reagent.reagent.name} {pq.color}</b>
+            <span className="small muted">First tag: ···{chipLast4(pq.chips[0] ?? "")}</span>
+          </div>
+        </div>
+        {message && <div className="notice">{message}</div>}
+        {diffConfirm ? (
+          <div className="flow-card column warn">
+            <b>{diffConfirm.message}</b>
+            <div className="flow-foot-row">
+              <button className="btn primary big" onClick={diffConfirm.onYes}>Yes, same spool</button>
+              <button className="btn big" onClick={() => { setDiffConfirm(null); advancePackQueue("label"); }}>Skip</button>
+            </div>
+          </div>
+        ) : (
+          <ScanWindow
+            prompt="Tap the tag on the other side"
+            onScan={async (s) => {
+              if (s.kind !== "chip") return;
+              setMessage(null);
+              const w = wsRef.current;
+              const owner = findChipLabel(w.labels, s.uid);
+              const ownerSpoolId = owner?.record.target?.kind === "spool" ? owner.record.target.id : undefined;
+              const check = checkSecondChip({
+                firstUids: pq.chips,
+                newUid: s.uid,
+                firstFacts: pq.chipFacts,
+                newFacts: tagFacts(s.tag),
+                ownerSpoolId,
+                ownerName: ownerSpoolId ? spoolOwnerName(w, ownerSpoolId) : undefined,
+                currentSpoolId: pq.id,
+              });
+              if (check.kind === "same_tag" || check.kind === "other_spool") {
+                setMessage(check.message);
+                return;
+              }
+              const facts = tagFacts(s.tag);
+              if (check.kind === "diff_facts") {
+                setDiffConfirm({
+                  message: check.message,
+                  onYes: async () => {
+                    setDiffConfirm(null);
+                    await linkPackChip(pq, s.uid, facts);
+                    advancePackQueue("label");
+                  },
+                });
+                return;
+              }
+              await linkPackChip(pq, s.uid, facts);
+              advancePackQueue("label");
+            }}
+          />
+        )}
+      </Flow>
+    );
+  }
+
   if (step === "pack-spool-place" && packQueue[packIndex]) {
     const pq = packQueue[packIndex];
     return (
@@ -787,7 +896,7 @@ export default function AddTool(props: { onClose: () => void }) {
           <div className="flow-card-text">
             <b>{pq.reagent.reagent.brand} {pq.reagent.reagent.name} {pq.color}</b>
             <span className="small muted">
-              {[pq.label && `label ${showCode(pq.label)}`, pq.chip && "chip"].filter(Boolean).join(" · ") || `Spool ${packIndex + 1} of ${packQueue.length}`}
+              {[pq.label && `label ${showCode(pq.label)}`, pq.chips.length > 0 && (pq.chips.length === 1 ? "chip" : `${pq.chips.length} chips`)].filter(Boolean).join(" · ") || `Spool ${packIndex + 1} of ${packQueue.length}`}
             </span>
           </div>
         </div>
@@ -797,9 +906,67 @@ export default function AddTool(props: { onClose: () => void }) {
     );
   }
 
+  if (step === "second-chip" && current) {
+    return (
+      <Flow
+        title={title}
+        step="Tap the tag on the other side"
+        onClose={close}
+        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); next(current, "second-chip"); }}>Skip</button>}
+      >
+        <ItemLine ws={ws} it={current} />
+        {message && <div className="notice">{message}</div>}
+        {diffConfirm ? (
+          <div className="flow-card column warn">
+            <b>{diffConfirm.message}</b>
+            <div className="flow-foot-row">
+              <button className="btn primary big" onClick={diffConfirm.onYes}>Yes, same spool</button>
+              <button className="btn big" onClick={() => { setDiffConfirm(null); next(current, "second-chip"); }}>Skip</button>
+            </div>
+          </div>
+        ) : (
+          <ScanWindow
+            prompt="Tap the tag on the other side"
+            onScan={(s) => {
+              if (s.kind !== "chip") return;
+              setMessage(null);
+              const w = wsRef.current;
+              const owner = findChipLabel(w.labels, s.uid);
+              const ownerSpoolId = owner?.record.target?.kind === "spool" ? owner.record.target.id : undefined;
+              const check = checkSecondChip({
+                firstUids: current.chips,
+                newUid: s.uid,
+                firstFacts: current.chipFacts,
+                newFacts: tagFacts(s.tag),
+                ownerSpoolId,
+                ownerName: ownerSpoolId ? spoolOwnerName(w, ownerSpoolId) : undefined,
+              });
+              if (check.kind === "same_tag" || check.kind === "other_spool") {
+                setMessage(check.message);
+                return;
+              }
+              if (check.kind === "diff_facts") {
+                setDiffConfirm({
+                  message: check.message,
+                  onYes: () => {
+                    setDiffConfirm(null);
+                    next({ ...current, chips: [...current.chips, s.uid] }, "second-chip");
+                  },
+                });
+                return;
+              }
+              next({ ...current, chips: [...current.chips, s.uid] }, "second-chip");
+            }}
+          />
+        )}
+      </Flow>
+    );
+  }
+
   if (step === "confirm" && pending) {
     return (
       <Flow title={title} step={`Is this correct?${counter}`} onClose={close}>
+        {message && <div className="notice">{message}</div>}
         <Confirm
           ws={ws}
           pending={pending}
@@ -810,7 +977,24 @@ export default function AddTool(props: { onClose: () => void }) {
           onChip={async () => {
             try {
               const tag = await nat!.readTag();
-              if (tag.uid) setPending({ ...pending, chip: tag.uid });
+              if (!tag.uid) return;
+              const w = wsRef.current;
+              const owner = findChipLabel(w.labels, tag.uid);
+              const ownerSpoolId = owner?.record.target?.kind === "spool" ? owner.record.target.id : undefined;
+              const check = checkSecondChip({
+                firstUids: pending.chips,
+                newUid: tag.uid,
+                firstFacts: pending.chipFacts,
+                newFacts: tagFacts(tag),
+                ownerSpoolId,
+                ownerName: ownerSpoolId ? spoolOwnerName(w, ownerSpoolId) : undefined,
+              });
+              if (check.kind === "same_tag" || check.kind === "other_spool") {
+                setMessage(check.message);
+                return;
+              }
+              setMessage(null);
+              setPending({ ...pending, chips: [...pending.chips, tag.uid], chipFacts: pending.chipFacts ?? tagFacts(tag) });
             } catch (e) {
               setMessage(String(e));
             }
@@ -1048,7 +1232,7 @@ function PlaceStep(props: { ws: Workshop; value: string; onDone: (p: string, for
 function ItemLine(props: { ws: Workshop; it: Item }) {
   const { it, ws } = props;
   const place = it.place ? ws.places.find((p) => p.record.id === it.place)?.record.name : shelfName(ws);
-  const bits = [ws.colorsOnly ? "" : place, it.label && `label ${showCode(it.label)}`, it.chip && "chip", stickySummary({ ...it.details, put: "" }, ws)].filter(Boolean);
+  const bits = [ws.colorsOnly ? "" : place, it.label && `label ${showCode(it.label)}`, it.chips.length > 0 && (it.chips.length === 1 ? "chip" : `${it.chips.length} chips`), stickySummary({ ...it.details, put: "" }, ws)].filter(Boolean);
   return (
     <div className="flow-card">
       <Spool color={{ name: it.color, hex: it.hex, ...it.look }} size={40} traits={it.r.reagent.traits} />
@@ -1125,7 +1309,7 @@ function Confirm(props: {
       {searching && <FilamentSearch ws={ws} onPick={props.onPick} />}
       {props.nat && (
         <div className="flow-extra">
-          {pending.chip ? <span className="small">✓ Chip read: it'll find this spool too.</span> : <button className="btn" onClick={props.onChip}>Read its chip too</button>}
+          {pending.chips.length > 0 ? <span className="small">✓ {pending.chips.length === 1 ? "Chip" : `${pending.chips.length} chips`} read: {pending.chips.length === 1 ? "it'll" : "they'll"} find this spool too.</span> : <button className="btn" onClick={props.onChip}>Read its chip too</button>}
           {pending.codes.length ? <span className="small">✓ Code {pending.codes.join(", ")} will be remembered.</span> : <button className="btn" onClick={props.onBarcode}>Scan its barcode too</button>}
         </div>
       )}
