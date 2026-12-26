@@ -113,6 +113,8 @@ export function ScanWindow(props: {
   search?: ReactNode | ((q: string) => ReactNode);
   searchLabel?: string;
   chip?: boolean;
+  /** Only the NFC button: nothing else makes sense here. */
+  chipOnly?: boolean;
   busy?: boolean;
   /** Preferred native scanner mode when opening the camera. */
   startMode?: "codes" | "label";
@@ -242,16 +244,16 @@ export function ScanWindow(props: {
           <button className="btn big wide" onClick={closeCamera}>Stop the camera</button>
         </div>
       ) : (
-        <div className={`scan-ways ${chipOk ? "three" : ""}`}>
-          <button className="scan-way primary" disabled={props.busy} onClick={() => { setError(null); setListOpen(false); setMode("camera"); }}>
+        <div className={`scan-ways ${chipOk && !props.chipOnly ? "three" : ""}`}>
+          {!props.chipOnly && <button className="scan-way primary" disabled={props.busy} onClick={() => { setError(null); setListOpen(false); setMode("camera"); }}>
             <span className="scan-way-icon" aria-hidden>
               <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" /><path d="M8 9h3v3H8zM13 13h3v3h-3zM13 9h3M8 15h3" /></svg>
             </span>
             <b>Camera</b>
             <span className="small">QR code or barcode</span>
-          </button>
+          </button>}
           {chipOk && (
-            <button className="scan-way" disabled={props.busy} onClick={readChip}>
+            <button className={`scan-way ${props.chipOnly ? "primary" : ""}`} disabled={props.busy} onClick={readChip}>
               <span className="scan-way-icon" aria-hidden>
                 <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16" /></svg>
               </span>
@@ -261,7 +263,7 @@ export function ScanWindow(props: {
           )}
         </div>
       )}
-      <form
+      {!props.chipOnly && <form
         className="scan-type"
         onSubmit={(e) => {
           e.preventDefault();
@@ -278,7 +280,7 @@ export function ScanWindow(props: {
           enterKeyHint="go"
         />
         <button className="btn" disabled={!typed.trim()}>Go</button>
-      </form>
+      </form>}
       {live && typed.trim() && <div className="scan-results">{live(typed)}</div>}
       {list && (
         <>

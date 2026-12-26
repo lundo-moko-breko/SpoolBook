@@ -9,6 +9,7 @@ import {
   liveChipUids,
   rankSpoolsForTag,
   retireOneRune,
+  writeModeFor,
 } from "./twoSidedTags.pure.ts";
 import type { LabelRecord, SpoolRecord } from "./types.ts";
 
@@ -190,7 +191,7 @@ test("older spool record with one rune reads and saves unchanged; listSpoolTags 
 
   // Rewriting listSpoolTags does not mutate the spool record.
   const before = JSON.stringify(legacySpool.record);
-  const tags = listSpoolTags(legacySpool.record, labels, new Set(["04CC0000005678"]));
+  const tags = listSpoolTags(legacySpool.record, labels);
   assert.equal(JSON.stringify(legacySpool.record), before);
 
   assert.equal(tags.length, 2);
@@ -198,7 +199,41 @@ test("older spool record with one rune reads and saves unchanged; listSpoolTags 
     tags.map((t) => ({ kind: t.kind, last4: t.last4, format: t.format })),
     [
       { kind: "written", last4: "1234", format: "ace" },
-      { kind: "maker", last4: "5678", format: undefined },
+      { kind: "linked", last4: "5678", format: undefined },
     ],
   );
+});
+
+test("a written tag that moved to another spool no longer counts for the first", () => {
+  const first = makeSpool({
+    id: "spool-1",
+    runes: [
+      { uid: "04AA0000000001", format: "openspool", written: "2026-12-20T00:00:00.000Z" },
+      { uid: "04AA0000000002", format: "openspool", written: "2026-12-20T00:00:00.000Z" },
+    ],
+  });
+  const labels = [makeLabel("L1", "spool-1", "04AA0000000001"), makeLabel("L2", "spool-2", "04AA0000000002")];
+  assert.deepEqual(listSpoolTags(first.record, labels).map((t) => t.last4), ["0001"]);
+  assert.deepEqual(liveChipUids(first.record, labels), ["04AA0000000001"]);
+});
+
+test("writing asks only when the spool gets a further tag", () => {
+  const both = [
+    { uid: "04AA0000000001", format: "openspool", written: "2026-12-20T00:00:00.000Z" },
+    { uid: "04AA0000000002", format: "openspool", written: "2026-12-21T00:00:00.000Z" },
+  ];
+  assert.equal(writeModeFor(undefined, "04AA0000000001"), "add");
+  assert.equal(writeModeFor(both, "04aa0000000001"), "add");
+  assert.equal(writeModeFor(both, "04AA0000000003"), null);
+  // Rewriting one side leaves the other live.
+  const after = decideRuneWrite(both, { uid: "04AA0000000001", format: "ace", written: "2026-12-25T00:00:00.000Z" }, "add");
+  assert.equal(after.filter((r) => !r.removed).length, 2);
+});
+
+test("another color asks too, when no SKU settles it", () => {
+  const base = { firstUids: ["A1"], newUid: "B2" };
+  const facts = (hex: string, sku?: string) => ({ material: "PLA", brand: "Acme", hex, sku });
+  assert.equal(checkSecondChip({ ...base, firstFacts: facts("#FF0000"), newFacts: facts("#0000FF") }).kind, "diff_facts");
+  assert.equal(checkSecondChip({ ...base, firstFacts: facts("#FF0000"), newFacts: facts("ff0000ff") }).kind, "ok");
+  assert.equal(checkSecondChip({ ...base, firstFacts: facts("#FF0000", "S1"), newFacts: facts("#FE0000", "S1") }).kind, "ok");
 });

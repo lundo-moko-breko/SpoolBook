@@ -1,7 +1,9 @@
 import { defaultShelf } from "../sites";
 import { dumpTag } from "../components/ChipDump";
-import { identify, isWebLink, makerBoxMessage, makerFromWebLink } from "../identify";
-import { describeTag } from "../runeSpool";
+import { identify, isWebLink, makerBoxMessage, makerFromWebLink, type Candidate } from "../identify";
+import { describeTag, tagClues } from "../runeSpool";
+import { findChipLabel, rankSpoolsForTag } from "../twoSidedTags.pure";
+import type { NativeTag } from "../native";
 import { findBarcode, parseScan, showCode } from "../labels";
 import { feedSlots, isAt, slotLabel, type SpoolRec } from "../spools";
 import type { LabelTarget } from "../types";
@@ -22,6 +24,8 @@ export type Found =
       reason?: "chip" | "blank-chip" | "chip-unread" | "blank-label" | "foreign" | "unknown-code" | "unknown-label" | "web-link" | "none-owned" | "used-up" | "gone";
       /** The chip's serial (chip, blank-chip, chip-unread). */
       uid?: string;
+      /** Spools this maker's tag may be the other side of (chip). */
+      otherSide?: SpoolRec[];
       /** The label (blank-label, used-up). */
       code?: string;
       /** The code as read (unknown-code, web-link). */
@@ -34,6 +38,16 @@ export type Found =
       /** The used-up spool. */
       spool?: SpoolRec;
     };
+
+/** Your spools a maker's tag may belong to: only when it names a filament and color for sure. */
+export function otherSideSpools(ws: Workshop, tag: NativeTag): { spools: SpoolRec[]; best?: Candidate; codes: string[] } {
+  const clues = tagClues(tag);
+  if (!clues.codes.length && !clues.lines.length) return { spools: [], codes: [] };
+  const id = identify(ws, clues.codes, clues.lines, clues.hex);
+  const best = id.candidates.find((c) => c.sure);
+  if (!best) return { spools: [], codes: id.productCodes };
+  return { spools: rankSpoolsForTag(ws.spools, ws.labels, best.r.id, best.color).map((x) => x.item), best, codes: id.productCodes };
+}
 
 /** The spools at a place, a slot, or the shelf. */
 export function spoolsAt(ws: Workshop, t: LabelTarget | null): SpoolRec[] {
@@ -84,8 +98,9 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
   let code = "";
   let shown = "";
   if (s.kind === "chip") {
-    const l = ws.labels.find((x) => x.record.aliases?.some((a) => a.toLowerCase() === `nfc:${s.uid}`.toLowerCase()));
-    if (!l) {
+    const l = findChipLabel(ws.labels, s.uid);
+    // A chip taken off its spool is as good as never linked.
+    if (!l?.record.target) {
       // Say what the chip holds (a maker's Anycubic tag, OpenSpool...), so it isn't mistaken for a blank.
       const says = describeTag(s.tag);
       if (says.unread) {
@@ -93,7 +108,7 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
       }
       const chip = s.tag.model ?? s.tag.kind ?? "NFC";
       const what = says.empty ? "It's blank." : says.closed ? "SpoolBook can't look inside this kind, but you can still link it." : `It says: ${says.summary}.`;
-      return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what}`, dump: dumpTag(s.tag), reason: says.empty ? "blank-chip" : "chip", uid: s.uid };
+      return { kind: "none", message: `This ${chip} chip isn't linked to a spool yet. ${what}`, dump: dumpTag(s.tag), reason: says.empty ? "blank-chip" : "chip", uid: s.uid, otherSide: otherSideSpools(ws, s.tag).spools };
     }
     code = l.record.id;
     shown = "that chip";

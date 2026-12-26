@@ -23,7 +23,7 @@ export type SecondChipCheck =
 export interface SpoolTagItem {
   uid: string;
   last4: string;
-  kind: "written" | "maker" | "linked";
+  kind: "written" | "linked";
   format?: string;
   chip?: string;
   written?: string;
@@ -113,15 +113,40 @@ export function checkSecondChip(input: {
         message: `This tag says ${formatFactPhrase(f2)}. Is it the same spool?`,
       };
     }
+    const hex1 = normFact(f1.hex).replace("#", "").slice(0, 6);
+    const hex2 = normFact(f2.hex).replace("#", "").slice(0, 6);
+    if (!(sku1 && sku2) && hex1 && hex2 && hex1 !== hex2) {
+      return {
+        kind: "diff_facts",
+        reason: "color",
+        message: `This tag says ${formatFactPhrase(f2)} in another color. Is it the same spool?`,
+      };
+    }
   }
   return { kind: "ok" };
+}
+
+/** True when a chip's label now points at something else: the chip was moved there. */
+export function movedAway(spoolId: string, labels: Array<{ record: LabelRecord }>, uid: string): boolean {
+  const t = findChipLabel(labels, uid)?.record.target;
+  return !!t && !(t.kind === "spool" && t.id === spoolId);
+}
+
+/**
+ * How a write counts: rewriting a tag the spool already has never touches its
+ * other one, a first tag needs no question, and a further tag needs the user's choice (null).
+ */
+export function writeModeFor(existing: SpoolRune[] | undefined, uid: string): RuneWriteMode | null {
+  const live = liveRunes(existing);
+  if (!live.length || live.some((r) => normalizeUid(r.uid) === normalizeUid(uid))) return "add";
+  return null;
 }
 
 /** Unique live chip UIDs attached to a spool (from live written runes and `nfc:` labels). */
 export function liveChipUids(spool: SpoolRecord, labels: Array<{ record: LabelRecord }>): string[] {
   const seen = new Set<string>();
   for (const r of spool.runes ?? []) {
-    if (!r.removed && r.uid) seen.add(normalizeUid(r.uid));
+    if (!r.removed && r.uid && !movedAway(spool.id, labels, r.uid)) seen.add(normalizeUid(r.uid));
   }
   for (const l of labels) {
     if (l.record.target?.kind === "spool" && l.record.target.id === spool.id) {
@@ -135,18 +160,17 @@ export function liveChipUids(spool: SpoolRecord, labels: Array<{ record: LabelRe
 
 /**
  * Lists all live tags on a spool for the spool page:
- * written runes (with format and date) first, then other linked/maker tags.
+ * written runes (with format and date) first, then other linked tags (a maker's own, or one linked by hand).
  */
 export function listSpoolTags(
   spool: SpoolRecord,
   labels: Array<{ record: LabelRecord }>,
-  makerUids?: Set<string>,
 ): SpoolTagItem[] {
   const items: SpoolTagItem[] = [];
   const writtenUids = new Set<string>();
 
   for (const r of spool.runes ?? []) {
-    if (r.removed || !r.uid) continue;
+    if (r.removed || !r.uid || movedAway(spool.id, labels, r.uid)) continue;
     const uid = normalizeUid(r.uid);
     writtenUids.add(uid);
     const label = findChipLabel(labels, r.uid);
@@ -167,11 +191,10 @@ export function listSpoolTags(
       if (!/^nfc:/i.test(a)) continue;
       const uid = normalizeUid(a.slice(4));
       if (writtenUids.has(uid) || items.some((x) => x.uid === uid)) continue;
-      const isMaker = makerUids?.has(uid) ?? false;
       items.push({
         uid,
         last4: chipLast4(uid),
-        kind: isMaker ? "maker" : "linked",
+        kind: "linked",
         labelId: l.record.id,
       });
     }

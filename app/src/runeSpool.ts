@@ -3,7 +3,7 @@ import { assignLabel, labelAddress, labelUrl, newLabels } from "./labels";
 import { fromBase64, readAce, readOpenspool, type RuneFacts, type RuneFormat } from "./runes";
 import type { NativeTag } from "./native";
 import { feedOf, sameColor, updateSpool, type SpoolRec } from "./spools";
-import { decideRuneWrite, retireOneRune, type RuneWriteMode, type TagFacts } from "./twoSidedTags.pure";
+import { decideRuneWrite, liveRunes, normalizeUid, retireOneRune, type RuneWriteMode, type TagFacts } from "./twoSidedTags.pure";
 import type { LabelRecord, SpoolRecord } from "./types";
 import type { Workshop } from "./workshop";
 
@@ -81,11 +81,19 @@ export async function linkChip(ws: Ws, s: SpoolRecord, uid: string): Promise<str
 export async function noteRune(
   s: SpoolRec,
   rune: { uid: string; format: RuneFormat; chip?: string },
-  mode: RuneWriteMode = "replace",
+  mode: RuneWriteMode,
+  ws: Ws,
 ): Promise<void> {
   const now = new Date().toISOString();
   const runes = decideRuneWrite(s.record.runes, { ...rune, written: now }, mode);
   await updateSpool(s, { runes });
+  if (mode === "replace") for (const old of liveRunes(s.record.runes)) if (normalizeUid(old.uid) !== normalizeUid(rune.uid)) await freeChip(ws, s.record.id, old.uid);
+}
+
+/** Unlinks a chip from this spool. A chip that has moved to another spool stays there. */
+async function freeChip(ws: Ws, spoolId: string, uid: string): Promise<void> {
+  const l = chipLabel(ws, uid);
+  if (l?.record.target?.kind === "spool" && l.record.target.id === spoolId) await assignLabel(l, undefined);
 }
 
 /** Marks one of the spool's tags as lost or removed (only its chip label is freed). */
@@ -94,8 +102,7 @@ export async function retireRune(ws: Ws, s: SpoolRec, uid?: string): Promise<voi
   const { runes, retiredUid } = retireOneRune(s.record.runes, uid, now);
   if (!retiredUid) return;
   await updateSpool(s, { runes });
-  const l = chipLabel(ws, retiredUid);
-  if (l) await assignLabel(l, undefined);
+  await freeChip(ws, s.record.id, retiredUid);
 }
 
 

@@ -247,8 +247,6 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
                             {FORMAT_LABEL[tag.format as RuneFormat] ?? tag.format} ···{tag.last4}
                             {tag.written ? `, written ${tag.written.slice(0, 10)}` : ""}
                           </>
-                        ) : tag.kind === "maker" ? (
-                          <>Maker's tag ···{tag.last4}</>
                         ) : (
                           <>Linked tag ···{tag.last4}</>
                         )}{" "}

@@ -8,7 +8,7 @@ import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } fro
 import { native } from "../native";
 import { addPack, findPack, newPackId, packCount, packSummary } from "../packs";
 import { chipLabel, tagClues, tagFacts } from "../runeSpool";
-import { checkSecondChip, chipLast4, findChipLabel, type TagFacts } from "../twoSidedTags.pure";
+import { checkSecondChip, chipLast4, findChipLabel, normalizeUid, type TagFacts } from "../twoSidedTags.pure";
 import { addFromBarcode, blankSticky, stickyExtra, stickySummary, type Sticky } from "../pages/Scan";
 import { sameColor, updateSpool } from "../spools";
 import type { ColorPattern, PackItem, PackRecord, ResolvedReagent, StoredRecord } from "../types";
@@ -178,6 +178,8 @@ export default function AddTool(props: { onClose: () => void }) {
   const [current, setCurrent] = useState<Item | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [diffConfirm, setDiffConfirm] = useState<{ message: string; onYes: () => void } | null>(null);
+  /** Each read needs a fresh scan window: one takes a single answer. */
+  const [sideTry, setSideTry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const [printing, setPrinting] = useState(false);
@@ -187,6 +189,10 @@ export default function AddTool(props: { onClose: () => void }) {
 
   const cleanCodes = (list: string[]) =>
     [...new Set(list.map((c) => c.trim()).filter((c) => c && !isWebLink(c) && parseScan(c).kind !== "label"))];
+
+  /** A spool read earlier in this round and not saved yet already has this chip. */
+  const inThisRound = (uid: string) => items.find((x) => x.chips.some((c) => normalizeUid(c) === normalizeUid(uid)));
+  const roundMessage = (it: Item) => `That tag is already on the ${it.r.reagent.brand} ${it.r.reagent.name} ${it.color} you just added.`;
 
   const spoolOwnerName = (w: Workshop, spoolId: string) => {
     const sp = w.spools.find((x) => x.record.id === spoolId)?.record;
@@ -198,6 +204,7 @@ export default function AddTool(props: { onClose: () => void }) {
 
   // ---- scanning a box or spool ----
   const onScan = async (s: Scanned, extraKept: string[] = keptCodes) => {
+    setSideTry((n) => n + 1);
     setMessage(null);
     setDiffConfirm(null);
     const w = wsRef.current;
@@ -213,6 +220,11 @@ export default function AddTool(props: { onClose: () => void }) {
       const owner = findChipLabel(w.labels, s.uid);
       if (owner?.record.target?.kind === "spool") {
         setMessage(`That tag is already on ${spoolOwnerName(w, owner.record.target.id)}. Scan the next box.`);
+        return setStep("scan");
+      }
+      const earlier = inThisRound(s.uid);
+      if (earlier) {
+        setMessage(`${roundMessage(earlier)} Scan the next box.`);
         return setStep("scan");
       }
       chips = [s.uid];
@@ -440,9 +452,19 @@ export default function AddTool(props: { onClose: () => void }) {
     );
   };
 
+  const linkSide = async (pq: PackQueueItem, uid: string, facts?: TagFacts) => {
+    try {
+      await linkPackChip(pq, uid, facts);
+      advancePackQueue("label");
+    } catch (e) {
+      setMessage(String(e).replace(/^Error: /, ""));
+    }
+  };
+
   const onPackSpoolLabel = async (s: Scanned) => {
     const pq = packQueue[packIndex];
     if (!pq) return;
+    setSideTry((n) => n + 1);
     setMessage(null);
     setDiffConfirm(null);
     const w = wsRef.current;
@@ -653,7 +675,7 @@ export default function AddTool(props: { onClose: () => void }) {
         }
       >
         {message && <div className="notice">{message}</div>}
-        <ScanWindow key={`scan-${seq.current}-${items.length}`} prompt="Scan the barcode, read the label, or read its chip." onScan={(s) => onScan(s, [])} />
+        <ScanWindow key={`scan-${seq.current}-${items.length}-${sideTry}`} prompt="Scan the barcode, read the label, or read its chip." onScan={(s) => onScan(s, [])} />
       </Flow>
     );
   }
@@ -810,7 +832,7 @@ export default function AddTool(props: { onClose: () => void }) {
           </div>
         </div>
         {message && <div className="notice">{message}</div>}
-        <ScanWindow prompt="Stick a SpoolBook QR label on this spool and scan it, or tap its NFC chip." onScan={onPackSpoolLabel} />
+        <ScanWindow key={`pack-${packIndex}-${sideTry}`} prompt="Stick a SpoolBook QR label on this spool and scan it, or tap its NFC chip." onScan={onPackSpoolLabel} />
       </Flow>
     );
   }
@@ -822,7 +844,7 @@ export default function AddTool(props: { onClose: () => void }) {
         title={title}
         step={`Spool ${packIndex + 1} of ${packQueue.length}: other side`}
         onClose={close}
-        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); advancePackQueue("label"); }}>Skip</button>}
+        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); setMessage(null); advancePackQueue("label"); }}>Skip</button>}
       >
         <div className="flow-card">
           <Spool color={{ name: pq.color, hex: pq.hex }} size={40} traits={pq.reagent.reagent.traits} />
@@ -837,13 +859,16 @@ export default function AddTool(props: { onClose: () => void }) {
             <b>{diffConfirm.message}</b>
             <div className="flow-foot-row">
               <button className="btn primary big" onClick={diffConfirm.onYes}>Yes, same spool</button>
-              <button className="btn big" onClick={() => { setDiffConfirm(null); advancePackQueue("label"); }}>Skip</button>
+              <button className="btn big" onClick={() => setDiffConfirm(null)}>No, tap another</button>
             </div>
           </div>
         ) : (
           <ScanWindow
+            key={`side-${sideTry}`}
+            chipOnly
             prompt="Tap the tag on the other side"
             onScan={async (s) => {
+              setSideTry((n) => n + 1);
               if (s.kind !== "chip") return;
               setMessage(null);
               const w = wsRef.current;
@@ -868,14 +893,12 @@ export default function AddTool(props: { onClose: () => void }) {
                   message: check.message,
                   onYes: async () => {
                     setDiffConfirm(null);
-                    await linkPackChip(pq, s.uid, facts);
-                    advancePackQueue("label");
+                    await linkSide(pq, s.uid, facts);
                   },
                 });
                 return;
               }
-              await linkPackChip(pq, s.uid, facts);
-              advancePackQueue("label");
+              await linkSide(pq, s.uid, facts);
             }}
           />
         )}
@@ -912,7 +935,7 @@ export default function AddTool(props: { onClose: () => void }) {
         title={title}
         step="Tap the tag on the other side"
         onClose={close}
-        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); next(current, "second-chip"); }}>Skip</button>}
+        footer={<button className="btn big wide" onClick={() => { setDiffConfirm(null); setMessage(null); next(current, "second-chip"); }}>Skip</button>}
       >
         <ItemLine ws={ws} it={current} />
         {message && <div className="notice">{message}</div>}
@@ -921,13 +944,16 @@ export default function AddTool(props: { onClose: () => void }) {
             <b>{diffConfirm.message}</b>
             <div className="flow-foot-row">
               <button className="btn primary big" onClick={diffConfirm.onYes}>Yes, same spool</button>
-              <button className="btn big" onClick={() => { setDiffConfirm(null); next(current, "second-chip"); }}>Skip</button>
+              <button className="btn big" onClick={() => setDiffConfirm(null)}>No, tap another</button>
             </div>
           </div>
         ) : (
           <ScanWindow
+            key={`side-${sideTry}`}
+            chipOnly
             prompt="Tap the tag on the other side"
             onScan={(s) => {
+              setSideTry((n) => n + 1);
               if (s.kind !== "chip") return;
               setMessage(null);
               const w = wsRef.current;
@@ -945,6 +971,8 @@ export default function AddTool(props: { onClose: () => void }) {
                 setMessage(check.message);
                 return;
               }
+              const earlier = inThisRound(s.uid);
+              if (earlier) return setMessage(roundMessage(earlier));
               if (check.kind === "diff_facts") {
                 setDiffConfirm({
                   message: check.message,
@@ -978,6 +1006,8 @@ export default function AddTool(props: { onClose: () => void }) {
             try {
               const tag = await nat!.readTag();
               if (!tag.uid) return;
+              const earlier = inThisRound(tag.uid);
+              if (earlier) return setMessage(roundMessage(earlier));
               const w = wsRef.current;
               const owner = findChipLabel(w.labels, tag.uid);
               const ownerSpoolId = owner?.record.target?.kind === "spool" ? owner.record.target.id : undefined;

@@ -7,7 +7,8 @@ import SpoolDetail, { UsedUpDialog } from "../components/SpoolDetail";
 import WeighDialog from "../components/Weigh";
 import { holdersAt } from "../desiccant";
 import { assignLabel, labelOf, showCode } from "../labels";
-import { linkChip } from "../runeSpool";
+import { chipLabel, linkChip } from "../runeSpool";
+import { liveChipUids } from "../twoSidedTags.pure";
 import { driedNow, patched, saveAll, spoolState, today, updateSpool, type SpoolRec } from "../spools";
 import type { LabelTarget } from "../types";
 import { useWorkshop } from "../workshop";
@@ -152,7 +153,7 @@ export default function SmartTool(props: { onClose: () => void }) {
         return view.kind === "place" && save("marked dried", view.f.spools, () => saveAll(view.f.spools.map((x) => patched(x, driedNow()))));
       case "add":
         // A label already read: Add spools starts from it.
-        if (view.kind === "none" && (view.f.reason === "none-owned" || view.f.reason === "unknown-label") && lastScan.current) addFrom(lastScan.current);
+        if (view.kind === "none" && (view.f.reason === "none-owned" || view.f.reason === "unknown-label" || view.f.reason === "chip") && lastScan.current) addFrom(lastScan.current);
         return w.go("tool", "add");
       case "teach": return w.go("bulk-add");
       case "filament": return view.kind === "none" && w.go("filaments", view.f.reagent);
@@ -167,6 +168,13 @@ export default function SmartTool(props: { onClose: () => void }) {
       case "link-place": return setLink("place");
       case "link-chip": return setLink("chip");
     }
+  };
+
+  /** Undo for a linked chip: it wasn't on anything before. */
+  const unlink = (uid: string) => async (fresh: typeof ws) => {
+    const l = chipLabel(fresh, uid);
+    if (l) await assignLabel(l, undefined);
+    setNote(null);
   };
 
   /** Links the scanned blank label or chip to what was picked. */
@@ -185,7 +193,7 @@ export default function SmartTool(props: { onClose: () => void }) {
       }
       await w.reload();
       setLink(null);
-      trail.add(await journalStep(`${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, [{ text: `${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, links: target.kind === "spool" ? { spool: target.id } : {} }]));
+      trail.add(await journalStep(`${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, [{ text: `${f.uid ? "Chip" : `Label ${showCode(f.code ?? "")}`} linked to ${what}`, links: target.kind === "spool" ? { spool: target.id } : {} }], f.uid ? unlink(f.uid) : undefined));
       setNote(`Scanning it now opens ${what}.`);
       if (target.kind === "spool") setView({ kind: "spool", id: target.id });
     } catch (e) {
@@ -286,6 +294,19 @@ export default function SmartTool(props: { onClose: () => void }) {
       <>
         {view.f.spool && <SpoolCard ws={ws} s={view.f.spool.record} />}
         {!smart && <div className="notice">{view.f.message}</div>}
+        {!!view.f.otherSide?.length && (
+          <div className="flow-list">
+            <div className="small muted">Other side of a spool I have? Tap it to link this tag too.</div>
+            {view.f.otherSide.map((s) => {
+              const n = liveChipUids(s.record, ws.labels).length;
+              return (
+                <button key={s.record.id} className="flow-row" disabled={busy} onClick={() => linkTo({ kind: "spool", id: s.record.id }, `${s.record.color} #${s.record.id.match(/-(\d+)$/)?.[1] ?? ""}`)}>
+                  <SpoolCard ws={ws} s={s.record} note={<span className="small muted">{n === 0 ? "No tag linked yet" : `${n} tag${n === 1 ? "" : "s"} linked`}</span>} />
+                </button>
+              );
+            })}
+          </div>
+        )}
         {view.f.dump && <ChipDump text={view.f.dump} />}
       </>
     );

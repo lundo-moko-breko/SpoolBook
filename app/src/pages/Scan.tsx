@@ -1,5 +1,6 @@
-import { chipLabel, describeTag, linkChip, tagClues } from "../runeSpool";
-import { chipLast4, liveChipUids, rankSpoolsForTag } from "../twoSidedTags.pure";
+import { chipLabel, describeTag, linkChip } from "../runeSpool";
+import { otherSideSpools } from "../tools/resolve";
+import { chipLast4, liveChipUids } from "../twoSidedTags.pure";
 import { ChipDump, dumpTag } from "../components/ChipDump";
 import { useEffect, useRef, useState } from "react";
 import { api, inDemo } from "../api";
@@ -457,19 +458,16 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
       }
       const what = says.empty || says.closed ? "" : ` It says: ${says.summary}.`;
       if (!says.empty && !says.closed) {
-        const clues = tagClues(tag);
-        const id = identify(w, clues.codes, clues.lines, clues.hex);
-        const best = id.candidates[0];
-        if (best?.sure) {
-          const ranked = rankSpoolsForTag(w.spools, w.labels, best.r.id, best.color);
-          if (ranked.length > 0) {
+        const { spools, best, codes } = otherSideSpools(w, tag);
+        if (best) {
+          if (spools.length > 0) {
             setHeld({
               kind: "makerTag",
               uid: tag.uid,
               summary: says.summary,
               candidate: best,
-              spools: ranked.map((x) => x.item.record.id),
-              codes: id.productCodes,
+              spools: spools.map((x) => x.record.id),
+              codes,
             });
             say(`Read tag ···${chipLast4(tag.uid)}.${what} Link it to the other side of a spool you have, or add a new spool.`);
             return;
