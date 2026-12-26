@@ -8,7 +8,7 @@
  "nozzle_temp": {"min": 220, "max": 240, "recommended": 230},
  "bed_temp": {"default": 45, "range": [30, 60]},
  "density": 1.17,
- "drying": {"temp": 60, "max_c": 70},
+ "drying": {"temp": 60, "range": [60, 70]},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/black"}},
   {"name": "Blue", "hex": "#1825c8", "hex_source": "community", "catalog": {"ofd": "sunlu/TPU/tpu90a/blue"}},

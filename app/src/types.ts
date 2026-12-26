@@ -107,7 +107,8 @@ export interface Reagent {
   max_volumetric_speed?: number;
   flow_ratio?: number;
   fan?: { min?: number; max?: number; overhang?: number };
-  drying?: { temp?: number; hours?: number; max_c?: number };
+  /** `range` is what the maker recommends; `max_c` is the hottest that doesn't harm the spool. */
+  drying?: { temp?: number; hours?: number; range?: [number, number]; max_c?: number };
   /** Target maximum storage relative humidity (%). */
   storage_rh_max?: number;
   /** Days an opened spool is fine in open air before it's worth drying. */

@@ -6,8 +6,6 @@
  "family": "PETG",
  "density": 1.22,
  "chamber_temp": 0,
- "nozzle_temp": {"min": 230, "max": 270},
- "bed_temp": {"range": [70, 80]},
  "drying": {"temp": 65},
  "colors": [
   {"name": "Aqua Blue", "hex": "#00c3c3", "hex_source": "community", "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582327965", "spool_weight_g": 250, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/petg_2_0/aqua_blue", "spoolmandb": "sunlu_petg_2.0aquablue_1000_175_p"}, "traits": ["matte"]},

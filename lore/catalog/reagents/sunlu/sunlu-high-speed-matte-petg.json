@@ -4,9 +4,6 @@
  "brand": "SUNLU",
  "name": "High Speed Matte PETG",
  "family": "PETG",
- "nozzle_temp": {"min": 240, "max": 260},
- "bed_temp": {"range": [60, 70]},
- "drying": {"temp": 60, "max_c": 65},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315290", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/black", "spoolmandb": "sunlu_petg_highspeedmatte-black_1000_175_p", "openprinttag": "sunlu-high-speed-petg-matte-black"}},
   {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/PETG/high_speed_matte_petg/blue", "spoolmandb": "sunlu_petg_highspeedmatte-blue_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},

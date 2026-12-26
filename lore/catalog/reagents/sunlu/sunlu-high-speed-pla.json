@@ -4,9 +4,6 @@
  "brand": "SUNLU",
  "name": "High Speed PLA",
  "family": "PLA",
- "nozzle_temp": {"min": 210, "max": 230},
- "bed_temp": {"range": [50, 60]},
- "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309121", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla/black", "spoolmandb": "sunlu_pla_highspeedblack_1000_175_p", "openprinttag": "sunlu-high-speed-pla-black"}},
   {"name": "Blue", "hex": "#005bd3", "hex_source": "community", "traits": ["high_speed"], "catalog": {"ofd": "sunlu/PLA/high_speed_pla/blue", "openprinttag": "sunlu-high-speed-pla-blue"}},

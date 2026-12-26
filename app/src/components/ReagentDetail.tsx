@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { api, inDemo } from "../api";
 import type { CatalogColor, Layer, ResolvedReagent } from "../types";
-import { familyColor, fmt, LAYER_LABEL, OPEN_DATA } from "../util";
+import { familyColor, fmt, LAYER_LABEL, OPEN_DATA, tempsText } from "../util";
 import { useWorkshop } from "../workshop";
 import OwnColors from "./OwnColors";
 import Spool from "./Spool";
@@ -184,7 +184,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool
       <div className="cards">
         <div className="card">
           <h3>Nozzle</h3>
-          <div className="big">{fmt(r.nozzle_temp?.recommended, "°C")}</div>
+          <div className="big">{tempsText(r.nozzle_temp?.recommended, r.nozzle_temp?.min, r.nozzle_temp?.max) || "–"}</div>
           <div className="kv"><span className="k">Range</span><span className="v">{r.nozzle_temp?.min != null ? `${fmt(r.nozzle_temp.min)}–${fmt(r.nozzle_temp.max)} °C` : "–"} {from("nozzle_temp")}</span></div>
           <div className="kv"><span className="k">First layer</span><span className="v">{fmt(r.nozzle_temp?.first_layer, "°C")}</span></div>
           {(r.speed_temps ?? []).map((t) => (
@@ -202,7 +202,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool
             ))
           ) : (
             <>
-              <div className="big">{fmt(bed.default, "°C")}</div>
+              <div className="big">{tempsText(bed.default, bed.range?.[0], bed.range?.[1]) || "–"}</div>
               {bed.range && <div className="kv"><span className="k">Range</span><span className="v">{bed.range[0]}–{bed.range[1]} °C</span></div>}
             </>
           )}
@@ -236,7 +236,7 @@ export default function ReagentDetail(props: { item: ResolvedReagent; focusSpool
           <div className="kv"><span className="k">Part fan</span><span className="v">{r.fan?.min != null ? `${fmt(r.fan.min)}–${fmt(r.fan.max)} %` : "–"} {from("fan")}</span></div>
           <div className="kv"><span className="k">Overhang fan</span><span className="v">{fmt(r.fan?.overhang, "%")}</span></div>
           <div className="kv"><span className="k">Chamber</span><span className="v">{fmt(r.chamber_temp, "°C")}</span></div>
-          <div className="kv"><span className="k">Drying</span><span className="v">{r.drying?.temp != null ? `${fmt(r.drying.temp)} °C${r.drying.hours ? `, ${fmt(r.drying.hours)} h` : ""}` : "–"}</span></div>
+          <div className="kv"><span className="k">Drying</span><span className="v">{r.drying?.temp != null ? `${tempsText(r.drying.range ? undefined : r.drying.temp, r.drying.range?.[0], r.drying.range?.[1])}${r.drying.hours ? `, ${fmt(r.drying.hours)} h` : ""}` : "–"}</span></div>
         </div>
       </div>
 

@@ -5,8 +5,6 @@
  "name": "High Speed Matte PLA",
  "family": "PLA",
  "density": 1.36,
- "nozzle_temp": {"min": 200, "max": 260},
- "bed_temp": {"range": [50, 60]},
  "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#1f2123", "hex_source": "community", "td": 0.2, "traits": ["high_speed", "matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582315337", "spool_weight_g": 216, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/high_speed_matte_pla/black", "spoolmandb": "sunlu_pla_highspeedmatteblack_1000_175_p"}},

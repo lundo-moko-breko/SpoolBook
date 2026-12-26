@@ -5,8 +5,6 @@
  "name": "TPU Silk",
  "family": "TPU",
  "density": 1.21,
- "nozzle_temp": {"min": 210, "max": 240},
- "bed_temp": {"range": [50, 60]},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["silk"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309268", "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/TPU/tpu_silk/black", "spoolmandb": "sunlu_tpu_silkblack_1000_175_p", "openprinttag": "sunlu-tpu-silk-black"}},
   {"name": "Burgundy", "hex": "#512a44", "hex_source": "community", "traits": ["silk"], "catalog": {"ofd": "sunlu/TPU/tpu_silk/burgundy", "spoolmandb": "sunlu_tpu_silkburgundy_1000_175_p"}, "packages": [{"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}]},

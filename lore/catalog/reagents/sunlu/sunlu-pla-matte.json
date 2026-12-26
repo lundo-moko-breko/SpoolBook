@@ -4,8 +4,6 @@
  "brand": "SUNLU",
  "name": "PLA Matte",
  "family": "PLA",
- "nozzle_temp": {"min": 205, "max": 245},
- "bed_temp": {"range": [50, 60]},
  "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582309626", "spool_weight_g": 170, "source": "ofd"}, {"weight_g": 1000, "spool_weight_g": 189, "source": "spoolmandb", "spool_type": "plastic"}], "catalog": {"ofd": "sunlu/PLA/pla_matte/black", "spoolmandb": "sunlu_pla_matteblack_1000_175_p", "openprinttag": "sunlu-pla-matte-black"}},

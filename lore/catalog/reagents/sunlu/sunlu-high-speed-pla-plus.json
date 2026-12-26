@@ -5,8 +5,6 @@
  "name": "High Speed PLA+",
  "family": "PLA",
  "density": 1.27,
- "nozzle_temp": {"min": 210, "max": 230},
- "bed_temp": {"range": [50, 60]},
  "drying": {"temp": 50},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6933582314170", "source": "ofd"}], "catalog": {"ofd": "sunlu/PLA/high_speed_pla+/black"}},

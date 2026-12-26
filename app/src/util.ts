@@ -35,6 +35,14 @@ export function fmt(n: number | undefined | null, unit = ""): string {
   return unit ? `${s} ${unit}` : s;
 }
 
+/** One temperature, or the range when a maker gives no single value; empty when neither is known. */
+export function tempsText(one?: number | null, min?: number | null, max?: number | null): string {
+  if (one != null) return `${fmt(one)} °C`;
+  if (min != null && max != null && min !== max) return `${fmt(min)}–${fmt(max)} °C`;
+  const v = min ?? max;
+  return v != null ? `${fmt(v)} °C` : "";
+}
+
 export function tempRange(r: Reagent): string {
   const t = r.nozzle_temp;
   if (!t) return "–";
