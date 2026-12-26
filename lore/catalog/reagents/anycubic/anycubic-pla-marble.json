@@ -4,7 +4,6 @@
  "brand": "Anycubic",
  "name": "PLA Marble",
  "family": "PLA",
- "drying": {"temp": 55, "range": [55, 65]},
  "colors": [
   {"name": "Brick Red", "hex": "#9d4815", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_marble/brick_red", "openprinttag": "anycubic-pla-marble-brick-red"}, "traits": ["speckle"]},
   {"name": "Marble White", "hex": "#eff0f1", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_marble/marble_white"}},

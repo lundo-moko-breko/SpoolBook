@@ -4,7 +4,7 @@
  "brand": "Anycubic",
  "name": "PLA High Speed",
  "family": "PLA",
- "drying": {"temp": 45, "range": [45, 50]},
+ "drying": {"temp": 45, "range": [45, 50], "hours_range": [6, 8]},
  "colors": [
   {"name": "Black", "hex": "#212721", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/black", "spoolmandb": "anycubic_pla_highspeedblack_1000_175_c"}},
   {"name": "Blue", "hex": "#3e55ab", "hex_source": "community", "traits": ["high_speed"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 125, "refill": true, "source": "ofd", "spool_type": "cardboard"}], "catalog": {"ofd": "anycubic/PLA/high_speed_pla/blue", "spoolmandb": "anycubic_pla_highspeedblue_1000_175_c"}},
