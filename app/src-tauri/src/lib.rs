@@ -37,6 +37,8 @@ mod os_permissions {
 }
 #[cfg(desktop)]
 mod keep_awake;
+#[cfg(desktop)]
+mod links;
 #[cfg(not(desktop))]
 mod keep_awake {
     #[derive(serde::Serialize)]
@@ -1022,6 +1024,8 @@ pub fn run() {
     let builder = builder.plugin(window_state::plugin()).plugin(tauri_plugin_updater::Builder::new().build());
     builder
         .setup(|app| {
+            #[cfg(desktop)]
+            links::build_main_window(app)?;
             let config_dir = app.path().app_config_dir()?;
             let data_dir = app.path().app_data_dir()?;
             let index_dir = data_dir.join("index");
