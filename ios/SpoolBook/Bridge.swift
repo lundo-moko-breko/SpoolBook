@@ -69,6 +69,8 @@ final class Bridge: ObservableObject {
     @Published var isOffline = false
     /// Incremented whenever the active network path changes.
     @Published var networkChangeTick = 0
+    /// Color at the top of the Hub page, for the screen edges around it.
+    @Published var pageEdge: EdgeColor?
     /// Deep link queued until the Hub page finishes loading.
     private var pendingGo: (page: String, focus: String)?
     private var pageReady = false

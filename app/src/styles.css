@@ -7670,7 +7670,9 @@ html.in-demo.monitor-fullscreen .main {
 .shop-row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .shop-swatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); flex: 0 0 auto; }
 .shop-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.shop-controls input, .shop-controls select { min-height: 36px; }
+.shop-controls input, .shop-controls select, .shop-field input, .shop-field select { min-height: 36px; padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); font-family: inherit; font-size: 14px; color: var(--ink); box-sizing: border-box; }
+.shop-controls input:focus, .shop-controls select:focus, .shop-field input:focus, .shop-field select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.shop-controls input { flex: 1 1 200px; min-width: 0; }
 .shop-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .shop-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-size: 0.85rem; cursor: pointer; }
 .shop-chip.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }

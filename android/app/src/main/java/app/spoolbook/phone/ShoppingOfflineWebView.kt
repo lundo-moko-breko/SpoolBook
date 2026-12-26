@@ -259,6 +259,8 @@ fun ShoppingOfflineWebView(
         }
     }
 
+    FollowPageColor(webView)
+
     Box(
         modifier = modifier
             .fillMaxSize()

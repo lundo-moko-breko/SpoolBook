@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-abs-fr",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "ABS-FR",
+  "family": "ABS",
+  "drying": {
+    "temp": 80
+  }
+}

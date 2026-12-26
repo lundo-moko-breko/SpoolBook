@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-tpu95a",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "TPU95A",
+  "family": "TPU",
+  "drying": {
+    "temp": 50,
+    "range": [50, 60]
+  }
+}

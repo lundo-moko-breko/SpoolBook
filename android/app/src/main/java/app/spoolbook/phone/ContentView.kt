@@ -1,5 +1,6 @@
 package app.spoolbook.phone
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -396,7 +397,7 @@ fun ContentView(bridge: Bridge) {
 
     Surface(
         modifier = Modifier.fillMaxSize().safeDrawingPadding(),
-        color = MaterialTheme.colorScheme.background,
+        color = if (bridge.panel != null || bridge.oneShot != null) androidx.compose.ui.graphics.Color.Black else MaterialTheme.colorScheme.background,
     ) {
         val pillState = when {
             bridge.isOffline -> ConnectionButtonState.OFFLINE
@@ -463,7 +464,10 @@ fun ContentView(bridge: Bridge) {
                                 ScannerPanel(
                                     bridge = bridge,
                                     mode = panelMode,
-                                    modifier = Modifier.height(if (panelMode == ScanMode.LABEL) 340.dp else 280.dp),
+                                    modifier = Modifier.height(
+                                        // Never more than most of a phone held sideways.
+                                        minOf(if (panelMode == ScanMode.LABEL) 420 else 280, LocalConfiguration.current.screenHeightDp * 3 / 4).dp,
+                                    ),
                                 )
                             }
                         }
@@ -772,7 +776,7 @@ fun ContentView(bridge: Bridge) {
                     reconnectingMisses < ConnectionModel.RECONNECTING_MISS_THRESHOLD
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
+                    color = SystemBarAppearance.pageColor ?: MaterialTheme.colorScheme.background,
                 ) {
                     ShoppingOfflineWebView(
                         serverId = activeServerId,
@@ -805,7 +809,7 @@ fun ContentView(bridge: Bridge) {
             if (showDemo) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background,
+                    color = SystemBarAppearance.pageColor ?: MaterialTheme.colorScheme.background,
                 ) {
                     DemoWebView(onLeave = { showDemo = false })
                 }

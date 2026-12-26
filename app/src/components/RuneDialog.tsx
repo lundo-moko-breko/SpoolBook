@@ -2,6 +2,7 @@ import { useState } from "react";
 import { native, type NativeTag } from "../native";
 import { acePages, ACE_FIRST_PAGE, chipFits, FORMAT_LABEL, ndefTlvSize, openspoolMessage, toBase64, type RuneFormat } from "../runes";
 import { chipLabel, describeTag, factsFor, formatFor, linkChip, noteRune, runeLink } from "../runeSpool";
+import { chipLast4, liveRunes, movedAway, writeModeFor, type RuneWriteMode } from "../twoSidedTags.pure";
 import type { SpoolRec } from "../spools";
 import { useWorkshop } from "../workshop";
 import { portal } from "./portal";
@@ -24,11 +25,13 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
   const [format, setFormat] = useState<RuneFormat>(() => formatFor(ws, s));
   const [tag, setTag] = useState<NativeTag | null>(null);
   const [replace, setReplace] = useState(false);
+  const [writeMode, setWriteMode] = useState<RuneWriteMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [done, setDone] = useState("");
   const facts = factsFor(ws, s);
   const canWrite = !!nat?.writeTag;
+  const existingLive = liveRunes(s.runes).filter((x) => !movedAway(s.id, ws.labels, x.uid));
 
   const read = async () => {
     setErr("");
@@ -39,6 +42,7 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
       if (!t.uid) throw new Error("Couldn't read the chip's serial number. Try again.");
       setTag(t);
       setReplace(false);
+      setWriteMode(null);
     } catch (e) {
       setErr(String(e).replace(/^Error: /, ""));
     } finally {
@@ -52,11 +56,19 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
   // Size check with a placeholder link as long as the real one.
   const sample = format === "openspool" ? ndefTlvSize(openspoolMessage(facts, runeLink(ws, s, "XXXXXX"))) : (31 - ACE_FIRST_PAGE + 1) * 4;
   const fit = tag ? chipFits(format, { kind: tag.kind, model: tag.model, capacity: tag.capacity }, sample) : null;
-  const mustConfirm = !!info && !info.empty && !info.ours;
-  const ready = !!tag && !!fit?.ok && tag.writable !== false && (!mustConfirm || replace);
+  const mustConfirm = !!info && !info.empty && !info.unread && !info.ours;
+  const needsModeChoice = !!tag?.uid && writeModeFor(existingLive, tag.uid) === null;
+  const ready =
+    !!tag &&
+    !!fit?.ok &&
+    tag.writable !== false &&
+    !info?.unread &&
+    (!mustConfirm || replace) &&
+    (!needsModeChoice || writeMode !== null);
 
   const write = async () => {
     if (!tag?.uid) return;
+    if (needsModeChoice && !writeMode) return;
     setErr("");
     setBusy(true);
     try {
@@ -67,10 +79,15 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
           : { expectUid: tag.uid, pages: toBase64(acePages(facts)), startPage: ACE_FIRST_PAGE };
       const res = await nat!.writeTag!(job);
       if (res.cancelled) return;
-      await noteRune(props.spool, { uid: tag.uid, format, chip: tag.model ?? tag.kind });
+      const mode: RuneWriteMode = needsModeChoice ? writeMode! : "add";
+      await noteRune(props.spool, { uid: tag.uid, format, chip: tag.model ?? tag.kind }, mode, ws);
       await ws.reload();
       await nat!.haptic("success").catch(() => false);
-      setDone(`Written as ${FORMAT_LABEL[format]} and linked to this spool.`);
+      setDone(
+        needsModeChoice && mode === "add"
+          ? `Written as ${FORMAT_LABEL[format]} and added for the other side of this spool.`
+          : `Written as ${FORMAT_LABEL[format]} and linked to this spool.`,
+      );
     } catch (e) {
       setErr(String(e).replace(/^Error: /, ""));
     } finally {
@@ -118,6 +135,19 @@ export default function RuneDialog(props: { spool: SpoolRec; onClose: () => void
             )}
             {fit && !fit.ok && <div className="notice error small">{fit.why}</div>}
             {tag.writable === false && <div className="notice error small">This chip is locked, so it can't be written.</div>}
+            {needsModeChoice && fit?.ok && tag.writable !== false && (
+              <div className="field" style={{ marginTop: 6 }}>
+                <span>
+                  This spool already has {existingLive.length === 1 ? `tag ···${chipLast4(existingLive[0].uid)}` : `${existingLive.length} written tags`}:
+                </span>
+                <label className="check">
+                  <input type="radio" name="rune-write-mode" checked={writeMode === "add"} onChange={() => setWriteMode("add")} /> Add for the other side
+                </label>
+                <label className="check">
+                  <input type="radio" name="rune-write-mode" checked={writeMode === "replace"} onChange={() => setWriteMode("replace")} /> {existingLive.length === 1 ? "Replace the old one" : "Replace them"}
+                </label>
+              </div>
+            )}
             {mustConfirm && fit?.ok && (
               <label className="check">
                 <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> Replace what's on it

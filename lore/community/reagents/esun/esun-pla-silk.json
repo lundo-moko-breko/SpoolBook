@@ -1,0 +1,11 @@
+{
+  "id": "esun-pla-silk",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PLA-Silk",
+  "family": "PLA",
+  "drying": {
+    "temp": 50,
+    "hours": 8.0
+  }
+}

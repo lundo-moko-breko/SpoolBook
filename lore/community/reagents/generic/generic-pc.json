@@ -1,0 +1,8 @@
+{
+  "id": "generic-pc",
+  "schema": 1,
+  "brand": "Generic",
+  "name": "PC",
+  "family": "PC",
+  "drying": {}
+}

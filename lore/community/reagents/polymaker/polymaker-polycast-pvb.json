@@ -1,0 +1,19 @@
+{
+  "id": "polymaker-polycast-pvb",
+  "schema": 1,
+  "brand": "Polymaker",
+  "name": "PolyCast™ PVB",
+  "family": "PVB",
+  "drying": {
+    "temp": 50,
+    "hours": 12.0
+  },
+  "sources": [
+    {
+      "kind": "data_sheet",
+      "name": "Polymaker PolyCast TDS V5.5",
+      "url": "https://polymaker.com/wp-content/uploads/TDS_Polymaker_Polycast_V5.5_2025-12-10_EN.pdf",
+      "retrieved": "2026-12-26"
+    }
+  ]
+}

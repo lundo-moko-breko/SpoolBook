@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-rainbow",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Rainbow",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

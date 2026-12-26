@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import { applyAppearance } from "./theme";
+import { applyAppearance, cleanAppearance } from "./theme";
 import { findBarcode, identify, parseLabelText } from "./identify.pure";
 import {
   DoIHavePanel,
@@ -30,8 +30,8 @@ import {
 } from "./shoppingCopy.pure";
 import type { ResolvedReagent } from "./types";
 
-// Match the phone's light/dark setting before first paint (D.20).
-applyAppearance({ mode: "system", theme: "arcane" });
+// The phone's light/dark setting until the copy is read; the copy carries the look chosen in SpoolBook.
+applyAppearance(cleanAppearance(null));
 
 /**
  * Restricted native bridge injected ONLY into the offline Shopping WebView.
@@ -171,6 +171,11 @@ function OfflineShoppingApp() {
     }
     return readShoppingCopy(rawCopy);
   }, [rawCopy]);
+
+  const look = parsed?.ok ? JSON.stringify(parsed.copy.appearance ?? null) : null;
+  useLayoutEffect(() => {
+    if (look) applyAppearance(cleanAppearance(JSON.parse(look)));
+  }, [look]);
 
   const mergedData = useMemo(() => {
     if (!parsed || !parsed.ok) return null;

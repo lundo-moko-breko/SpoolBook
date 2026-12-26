@@ -119,5 +119,16 @@
     "level": "draft",
     "proved_by": 0,
     "printers_tested": []
+  },
+  "drying": {
+    "temp": 45,
+    "range": [
+      45,
+      50
+    ],
+    "hours_range": [
+      6,
+      8
+    ]
   }
 }

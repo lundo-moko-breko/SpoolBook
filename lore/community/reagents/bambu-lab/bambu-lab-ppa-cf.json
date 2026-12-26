@@ -1,0 +1,12 @@
+{
+  "id": "bambu-lab-ppa-cf",
+  "schema": 1,
+  "brand": "Bambu Lab",
+  "name": "PPA-CF",
+  "family": "PPA",
+  "drying": {
+    "temp": 100,
+    "range": [100, 140],
+    "hours_range": [8, 12]
+  }
+}

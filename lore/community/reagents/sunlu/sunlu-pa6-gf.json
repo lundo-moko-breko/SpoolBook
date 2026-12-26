@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-pa6-gf",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PA6-GF",
+  "family": "PA",
+  "drying": {
+    "temp": 80,
+    "range": [80, 110]
+  }
+}

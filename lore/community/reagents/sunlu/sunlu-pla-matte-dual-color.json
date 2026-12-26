@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-matte-dual-color",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Matte Dual-Color",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

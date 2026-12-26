@@ -3,7 +3,7 @@ import { api } from "./api";
 import type { LabelRecord, LabelSettings, LabelSheet, LabelTarget, StoredRecord } from "./types";
 import type { Workshop } from "./workshop";
 import { feedSlots, kindLabel, slotLabel, spoolNo, spoolHex, today } from "./spools";
-import { slugify } from "./util";
+import { slugify, tempsText } from "./util";
 import { AUTO_TEMPLATE, drawTemplate, type LabelTemplate } from "./labelTemplates";
 import { sensorLast4 } from "./sensors.pure";
 import {
@@ -220,12 +220,13 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
     if (!s) return { title: "A spool that's gone" };
     const r = ws.reagentById.get(s.reagent_id)?.reagent;
     const no = spoolNo(s);
-    const temps = r?.nozzle_temp ? `${r.nozzle_temp.recommended ?? r.nozzle_temp.min ?? ""} °C` : "";
-    const bed = r?.bed_temp ? r.bed_temp.default ?? Object.values(r.bed_temp).find((v) => typeof v === "number") : undefined;
+    const temps = tempsText(r?.nozzle_temp?.recommended, r?.nozzle_temp?.min, r?.nozzle_temp?.max);
+    const oneBed = r?.bed_temp ? r.bed_temp.default ?? Object.values(r.bed_temp).find((v): v is number => typeof v === "number") : undefined;
+    const bed = tempsText(oneBed, r?.bed_temp?.range?.[0], r?.bed_temp?.range?.[1]);
     return {
       title: r ? `${r.brand} ${r.name}` : s.reagent_id,
       sub: `${s.color}${no ? ` #${no}` : ""}`,
-      details: [temps, bed ? `bed ${bed} °C` : ""].filter(Boolean).join(" · ") || undefined,
+      details: [temps, bed ? `bed ${bed}` : ""].filter(Boolean).join(" · ") || undefined,
       hex: spoolHex(ws.stash, s),
       location: s.location?.place
         ? ws.places.find((p) => p.record.id === s.location?.place)?.record.name
@@ -240,7 +241,7 @@ export function describeTarget(ws: Workshop, t?: LabelTarget): { title: string; 
           material: r?.material ?? r?.family,
           color: s.color,
           nozzle: temps,
-          bed: bed ? `${bed} °C` : "",
+          bed,
           weight: s.weight_g ? `${s.weight_g} g` : "",
           store: s.store,
           lot: s.lot,

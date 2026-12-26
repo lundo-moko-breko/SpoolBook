@@ -133,6 +133,8 @@ export interface ShoppingCopy {
   places: ShoppingCopyPlace[];
   items: ShoppingCopyItem[];
   suggestions: ShoppingCopySuggestion[];
+  /** Light or dark mode and theme, so the offline page looks the same. Check with `cleanAppearance`. */
+  appearance?: unknown;
 }
 
 export type ShoppingCopyReadResult =
@@ -432,6 +434,7 @@ export function readShoppingCopy(json: string): ShoppingCopyReadResult {
     places: Array.isArray(obj.places) ? (obj.places as ShoppingCopyPlace[]) : [],
     items: obj.items as ShoppingCopyItem[],
     suggestions: Array.isArray(obj.suggestions) ? (obj.suggestions as ShoppingCopySuggestion[]) : [],
+    ...(obj.appearance ? { appearance: obj.appearance } : {}),
   };
 
   const reagents: ResolvedReagent[] = copy.reagents.map((r) => ({

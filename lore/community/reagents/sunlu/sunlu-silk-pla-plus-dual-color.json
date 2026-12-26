@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-silk-pla-plus-dual-color",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Silk PLA+ Dual-Color",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

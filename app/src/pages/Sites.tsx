@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, inDemo, inHub } from "../api";
+import { isAllowedModelSiteUrl, MODEL_SITE_LABELS, webPageUrl } from "../modelSitePolicy";
 import { native } from "../native";
 import { onSiteDownload, type SiteDownload } from "../siteDownloads";
 
@@ -41,6 +42,7 @@ function SitesPageInner() {
   const [sites, setSites] = useState<SiteRow[]>([]);
   const [other, setOther] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
   const [last, setLast] = useState<SiteDownload | null>(null);
 
   const load = () => api.portalSites().then(setSites).catch((e) => setError(String(e).replace(/^Error: /, "")));
@@ -58,10 +60,20 @@ function SitesPageInner() {
   const sheet = inHub && typeof native()?.openSite === "function";
   const open = async (site: string, url?: string) => {
     setError(null);
+    setBlockedUrl(null);
+    if (url !== undefined && !webPageUrl(url)) {
+      setError("That isn't a web address. It starts with https://");
+      return;
+    }
     try {
       if (sheet) {
         const row = sites.find((s) => s.id === site);
-        await native()!.openSite!(url ?? row?.url ?? "", row?.name ?? "");
+        const target = url ?? row?.url ?? "";
+        if (!isAllowedModelSiteUrl(target)) {
+          setBlockedUrl(webPageUrl(target));
+          return;
+        }
+        await native()!.openSite!(target, row?.name ?? "");
         return;
       }
       await api.portalOpen(site, url);
@@ -113,12 +125,22 @@ function SitesPageInner() {
         </div>
         {(!inHub || sheet) && (
           <div className="card site-other">
-            <b>Another site, or a model's page</b>
-            <div className="muted small">Paste a link. It opens in a {sheet ? "sheet" : "window"} that catches downloads the same way.</div>
+            <b>{sheet ? "Paste a model's link" : "Another site, or a model's page"}</b>
+            <div className="muted small">
+              {sheet
+                ? `Works with ${MODEL_SITE_LABELS}. It opens in a sheet that catches downloads the same way.`
+                : "Paste a link. It opens in a window that catches downloads the same way."}
+            </div>
             <div className="site-btns">
-              <input className="search" type="url" placeholder="https://" value={other} onChange={(e) => setOther(e.target.value)} onKeyDown={(e) => e.key === "Enter" && other.trim() && open(siteFor(other, sites), other.trim())} />
+              <input className="search" type="url" placeholder="https://" value={other} onChange={(e) => { setOther(e.target.value); setBlockedUrl(null); }} onKeyDown={(e) => e.key === "Enter" && other.trim() && open(siteFor(other, sites), other.trim())} />
               <button className="btn" disabled={!/^https?:\/\/\S+$/.test(other.trim())} onClick={() => open(siteFor(other, sites), other.trim())}>Open</button>
             </div>
+            {sheet && blockedUrl && (
+              <div className="notice" style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span>SpoolBook only opens {MODEL_SITE_LABELS} here.</span>
+                <a className="btn small-btn" href={blockedUrl} target="_blank" rel="noreferrer">Open in browser</a>
+              </div>
+            )}
           </div>
         )}
         <p className="muted small">SpoolBook shows the sites' own pages and never copies their listings. Your sign-ins stay on this {inHub ? "device" : "computer"}.</p>

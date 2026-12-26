@@ -118,8 +118,10 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
             }
             self.model(mifare) { model in
                 if let model { out["model"] = model }
-                self.readPages(mifare) { pages in
+                self.readPages(mifare) { pages, pagesError in
                     if let pages { out["pages"] = pages.base64EncodedString() }
+                    out["pagesRead"] = (pages?.count ?? 0) / 4
+                    if let pagesError { out["pagesError"] = pagesError }
                     self.readNdef(session, ndef: ndef, out: out)
                 }
             }
@@ -128,6 +130,13 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
 
     // ---- reading ----
 
+    private func debugLogStep(_ cmd: String, page: Int?, error: Error) {
+        #if DEBUG
+        let whereDesc = page.map { "page \($0)" } ?? "chip"
+        print("[SpoolBook.NFC] cmd=\(cmd) \(whereDesc) failed: \(type(of: error))")
+        #endif
+    }
+
     private func readNdef(_ session: NFCTagReaderSession, ndef: NFCNDEFTag?, out: [String: Any]) {
         var out = out
         guard let ndef else {
@@ -135,7 +144,8 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
             session.invalidate()
             return finish(.success(out))
         }
-        ndef.queryNDEFStatus { status, capacity, _ in
+        ndef.queryNDEFStatus { status, capacity, error in
+            if let error { self.debugLogStep("QUERY_NDEF", page: nil, error: error) }
             if capacity > 0 { out["capacity"] = capacity }
             out["writable"] = status == .readWrite
             guard status != .notSupported else {
@@ -143,7 +153,8 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
                 session.invalidate()
                 return self.finish(.success(out))
             }
-            ndef.readNDEF { message, _ in
+            ndef.readNDEF { message, readErr in
+                if let readErr { self.debugLogStep("READ_NDEF", page: nil, error: readErr) }
                 out["records"] = (message?.records ?? []).map(Self.record)
                 session.alertMessage = "Read."
                 session.invalidate()
@@ -156,7 +167,11 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
     private func model(_ t: NFCMiFareTag?, _ done: @escaping (String?) -> Void) {
         guard let t else { return done(nil) }
         t.sendMiFareCommand(commandPacket: Data([0x60])) { data, error in
-            guard error == nil, data.count >= 7, data[2] == 0x04 else { return done(nil) }
+            if let error {
+                self.debugLogStep("GET_VERSION", page: nil, error: error)
+                return done(nil)
+            }
+            guard data.count >= 7, data[2] == 0x04 else { return done(nil) }
             switch data[6] {
             case 0x0F: done("NTAG213")
             case 0x11: done("NTAG215")
@@ -166,19 +181,27 @@ final class TagReader: NSObject, NFCTagReaderSessionDelegate {
         }
     }
 
-    /// Pages 4–31, four at a time (READ returns 16 bytes).
-    private func readPages(_ t: NFCMiFareTag?, _ done: @escaping (Data?) -> Void) {
-        guard let t else { return done(nil) }
+    /// Pages 4–31, four at a time (READ returns 16 bytes), with 1 retry per group.
+    /// Keeps any pages that did arrive and reports a short `pagesError` on failure.
+    private func readPages(_ t: NFCMiFareTag?, _ done: @escaping (Data?, String?) -> Void) {
+        guard let t else { return done(nil, nil) }
         var all = Data()
-        func next(_ page: Int) {
-            guard page <= 28 else { return done(all) }
+        func next(_ page: Int, attempt: Int) {
+            guard page <= 28 else { return done(all, nil) }
             t.sendMiFareCommand(commandPacket: Data([0x30, UInt8(page)])) { data, error in
-                guard error == nil, data.count >= 16 else { return done(all.isEmpty ? nil : all) }
-                all.append(data.prefix(16))
-                next(page + 4)
+                if error == nil, data.count >= 16 {
+                    all.append(data.prefix(16))
+                    return next(page + 4, attempt: 0)
+                }
+                if let error { self.debugLogStep("READ", page: page, error: error) }
+                if attempt < 1 {
+                    return next(page, attempt: attempt + 1)
+                }
+                let reason = error.map { "\(type(of: $0))" } ?? "short read (\(data.count) bytes)"
+                done(all.isEmpty ? nil : all, "page \(page): \(reason)")
             }
         }
-        next(4)
+        next(4, attempt: 0)
     }
 
     // ---- writing ----

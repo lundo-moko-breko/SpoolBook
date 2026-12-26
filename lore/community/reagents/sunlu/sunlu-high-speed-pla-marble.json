@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-high-speed-pla-marble",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "High Speed PLA Marble",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

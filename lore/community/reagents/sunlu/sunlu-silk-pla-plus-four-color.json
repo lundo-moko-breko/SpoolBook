@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-silk-pla-plus-four-color",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "Silk PLA+ Four-Color",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

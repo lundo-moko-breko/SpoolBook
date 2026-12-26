@@ -1,0 +1,11 @@
+{
+  "id": "siraya-tech-fibreheart-petg-cf-pro",
+  "schema": 1,
+  "brand": "Siraya Tech",
+  "name": "Fibreheart PETG-CF Pro",
+  "family": "PETG",
+  "drying": {
+    "temp": 70,
+    "hours_range": [4, 6]
+  }
+}

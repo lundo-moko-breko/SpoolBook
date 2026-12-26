@@ -17,7 +17,7 @@ export type ActId =
   // places
   | "move-in" | "dry-all"
   // unknown codes
-  | "add" | "link-spool" | "link-place" | "link-chip" | "teach" | "web" | "filament" | "bulk";
+  | "add" | "link-spool" | "link-place" | "link-chip" | "teach" | "web" | "filament" | "bulk" | "read-label";
 
 export interface Act {
   id: ActId;
@@ -181,7 +181,9 @@ export function placeSmart(ws: Workshop, f: Extract<Found, { kind: "dest" | "pri
 export function unknownSmart(f: Extract<Found, { kind: "none" }>): Smart | null {
   switch (f.reason) {
     case "chip":
-      return { why: f.message, acts: [{ id: "add", label: "Add spool" }, { id: "link-chip", label: "Link to a spool I have" }] };
+      return { why: f.message, acts: [{ id: "add", label: "Add spool" }, { id: "link-chip", label: f.otherSide?.length ? "Another spool" : "Link to a spool I have" }] };
+    case "chip-unread":
+      return { why: f.message, acts: [] };
     case "blank-chip":
       return { why: f.message, acts: [{ id: "link-chip", label: "Link to a spool" }, { id: "add", label: "Add a new spool" }] };
     case "blank-label":
@@ -190,6 +192,11 @@ export function unknownSmart(f: Extract<Found, { kind: "none" }>): Smart | null 
       return { why: f.message, acts: [{ id: "teach", label: "Teach it" }, { id: "web", label: "Search the web" }] };
     case "none-owned":
       return { why: f.message, acts: [{ id: "add", label: "Add spool" }, { id: "filament", label: "See the filament" }] };
+    case "web-link":
+      // A maker's box: its label says which filament it is.
+      return f.brand ? { why: f.message, acts: [{ id: "read-label", label: "Read the label" }] } : null;
+    case "unknown-label":
+      return { why: f.message, acts: [{ id: "add", label: "Add spool" }] };
     case "used-up":
       return f.spool ? { why: f.message, acts: [{ id: "restore", label: "Not used up: restore" }, { id: "details", label: "Details" }] } : null;
     case "foreign":

@@ -51,8 +51,30 @@ struct ContentView: View {
         return .offline
     }
 
+    @State private var demoEdge: EdgeColor?
+    @State private var shoppingEdge: EdgeColor?
+    private var scannerOpen: Bool { bridge.panel != nil || bridge.oneShot != nil }
+
+    /// The page on top, if one is showing. Connection screens follow the phone's own colors.
+    private var topEdge: EdgeColor? {
+        if showShoppingOffline, !activeServerId.isEmpty { return shoppingEdge }
+        if showDemo { return demoEdge }
+        return start != nil && !hubOrigin.isEmpty ? bridge.pageEdge : nil
+    }
+
+    /// Whether what's under the clock is dark. Nil leaves the clock to the system.
+    private var darkUnderClock: Bool? {
+        if scannerOpen { return true }
+        return bridge.site == nil ? topEdge?.isDark : nil
+    }
+
+    private var edgeBackground: Color {
+        scannerOpen ? .black : (topEdge?.color ?? Color(uiColor: .systemBackground))
+    }
+
     var body: some View {
         ZStack(alignment: .topTrailing) {
+            edgeBackground.ignoresSafeArea()
         Group {
             if !hubOrigin.isEmpty, start == nil {
                 let activeRec = ServerStore.server(id: activeServerId) ?? ServerStore.activeServer()
@@ -104,7 +126,8 @@ struct ContentView: View {
                     VStack(spacing: 0) {
                         if let mode = bridge.panel {
                             ScannerPanel(mode: mode)
-                                .frame(height: geo.size.height * (mode == .label ? 0.5 : 0.42))
+                                .environment(\.colorScheme, .dark)
+                                .frame(height: geo.size.height * (mode == .label ? 0.58 : 0.42))
                                 .transition(.move(edge: .top))
                         }
                         ReconnectingBar(
@@ -224,6 +247,7 @@ struct ContentView: View {
                 serverId: activeServerId,
                 store: bridge.shoppingOfflineStore,
                 hubBack: hubBackNow,
+                onEdgeColor: { shoppingEdge = $0 },
                 onScanOnce: { done in
                     bridge.scanOnce(.label) { reading in
                         if let reading,
@@ -252,16 +276,19 @@ struct ContentView: View {
                 }
             )
             // Cover the connection screen below, also behind the home indicator.
-            .background(Color(uiColor: .systemBackground).ignoresSafeArea())
+            .background(edgeBackground.ignoresSafeArea())
             .zIndex(101)
         }
         if showDemo {
-            DemoWebView(onLeave: { showDemo = false })
+            DemoWebView(onLeave: { showDemo = false }, onEdgeColor: { demoEdge = $0 })
+                .background(edgeBackground.ignoresSafeArea())
                 .zIndex(100)
         }
         }
+        .onChange(of: darkUnderClock, initial: true) { _, dark in ClockStyle.shared.set(dark: dark) }
         .fullScreenCover(item: $bridge.oneShot) { req in
             OneShotScanner(request: req)
+                .environment(\.colorScheme, .dark)
         }
         .sheet(item: $bridge.site) { req in
             SiteSheet(request: req).environmentObject(bridge)

@@ -3,8 +3,10 @@ package app.spoolbook.phone
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.view.ViewGroup
+import android.os.Message
 import android.webkit.CookieManager
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
@@ -76,6 +78,7 @@ private sealed interface SiteNote {
     data class Sending(val name: String) : SiteNote
     data class Sent(val name: String, val id: String, val duplicate: Boolean) : SiteNote
     data class Failed(val message: String, val file: File?) : SiteNote
+    data class Blocked(val url: String) : SiteNote
 }
 
 /**
@@ -192,38 +195,15 @@ fun SiteSheet(
                         )
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
-                        settings.setSupportMultipleWindows(false)
-                        webChromeClient = object : WebChromeClient() {
-                            override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                                progress = newProgress / 100f
-                                loading = newProgress < 100
+                        settings.setSupportMultipleWindows(true)
+                        fun startDownload(url: String, userAgent: String, contentDisposition: String?, mimeType: String?) {
+                            val pageUrl = currentUrl
+                            if (!ModelSitePolicy.isDownloadAllowed(url, pageUrl)) {
+                                note = SiteNote.Blocked(url)
+                                return
                             }
-                            override fun onReceivedTitle(view: WebView?, newTitle: String?) {
-                                if (!newTitle.isNullOrBlank()) title = newTitle
-                            }
-                        }
-                        webViewClient = object : WebViewClient() {
-                            override fun onPageFinished(view: WebView, url: String?) {
-                                if (url != null) currentUrl = url
-                                canGoBack = view.canGoBack()
-                                loading = false
-                            }
-                            override fun shouldOverrideUrlLoading(
-                                view: WebView,
-                                req: WebResourceRequest,
-                            ): Boolean {
-                                val scheme = req.url?.scheme?.lowercase() ?: return false
-                                if (scheme !in setOf("http", "https", "about", "blob", "data")) {
-                                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
-                                    return true
-                                }
-                                return false
-                            }
-                        }
-                        setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                             val filename = URLUtil.guessFileName(url, contentDisposition, mimeType)
                                 .ifBlank { "download" }
-                            val pageUrl = currentUrl
                             val pageTitle = title
                             sending = true
                             note = SiteNote.Sending(filename)
@@ -243,8 +223,105 @@ fun SiteSheet(
                                 if (result is SiteNote.Sent) bridge.haptic("success")
                             }
                         }
+                        val handleExternalUrl = { targetUrl: String, fromTap: Boolean ->
+                            if (fromTap) {
+                                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl))) }
+                            } else {
+                                note = SiteNote.Blocked(targetUrl)
+                            }
+                        }
+                        webChromeClient = object : WebChromeClient() {
+                            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                progress = newProgress / 100f
+                                loading = newProgress < 100
+                            }
+                            override fun onReceivedTitle(view: WebView?, newTitle: String?) {
+                                if (!newTitle.isNullOrBlank()) title = newTitle
+                            }
+                            override fun onCreateWindow(
+                                view: WebView?,
+                                isDialog: Boolean,
+                                isUserGesture: Boolean,
+                                resultMsg: Message?,
+                            ): Boolean {
+                                val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
+                                val temp = WebView(ctx).apply {
+                                    webViewClient = object : WebViewClient() {
+                                        override fun shouldOverrideUrlLoading(
+                                            popup: WebView,
+                                            req: WebResourceRequest,
+                                        ): Boolean {
+                                            val target = req.url?.toString().orEmpty()
+                                            if (ModelSitePolicy.isAllowed(target)) {
+                                                view?.loadUrl(target)
+                                            } else if (ModelSitePolicy.isModelFileLink(target, currentUrl)) {
+                                                startDownload(target, popup.settings.userAgentString, null, null)
+                                            } else if (target.isNotEmpty()) {
+                                                handleExternalUrl(target, isUserGesture || req.hasGesture())
+                                            }
+                                            popup.destroy()
+                                            return true
+                                        }
+                                    }
+                                }
+                                transport.webView = temp
+                                resultMsg.sendToTarget()
+                                return true
+                            }
+                        }
+                        webViewClient = object : WebViewClient() {
+                            // Android doesn't ask shouldOverrideUrlLoading about forms a page sends (POST).
+                            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                                val scheme = url?.substringBefore(":")?.lowercase()
+                                if ((scheme == "http" || scheme == "https") && !ModelSitePolicy.isAllowed(url)) {
+                                    view.stopLoading()
+                                    // By now the page may already show: leave it.
+                                    if (view.canGoBack()) view.goBack() else view.loadUrl("about:blank")
+                                    note = SiteNote.Blocked(url)
+                                }
+                            }
+
+                            // The page that is really open, also when a page changes its own address.
+                            // onPageFinished also names pages that were stopped before they opened.
+                            override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                                if (url != null) currentUrl = url
+                                canGoBack = view.canGoBack()
+                            }
+
+                            override fun onPageFinished(view: WebView, url: String?) {
+                                canGoBack = view.canGoBack()
+                                loading = false
+                            }
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView,
+                                req: WebResourceRequest,
+                            ): Boolean {
+                                if (!req.isForMainFrame) return false
+                                val scheme = req.url?.scheme?.lowercase() ?: return false
+                                if (scheme !in setOf("http", "https", "about", "blob", "data")) {
+                                    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
+                                    return true
+                                }
+                                if (scheme in setOf("about", "blob", "data")) return false
+                                val target = req.url.toString()
+                                if (ModelSitePolicy.isAllowed(target)) return false
+                                if (ModelSitePolicy.isModelFileLink(target, currentUrl)) {
+                                    startDownload(target, view.settings.userAgentString, null, null)
+                                    return true
+                                }
+                                handleExternalUrl(target, req.hasGesture())
+                                return true
+                            }
+                        }
+                        setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                            startDownload(url, userAgent, contentDisposition, mimeType)
+                        }
                         webViewRef = this
-                        loadUrl(request.url)
+                        if (ModelSitePolicy.isAllowed(request.url)) {
+                            loadUrl(request.url)
+                        } else {
+                            note = SiteNote.Blocked(request.url)
+                        }
                     }
                 },
             )
@@ -258,6 +335,10 @@ fun SiteSheet(
                         bridge.emit("spoolbook-go", JSONObject().put("page", "vault").put("focus", id))
                     },
                     onShareFile = { file -> shareLocalFile(context, file) },
+                    onOpenInBrowser = { url ->
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                        note = null
+                    },
                     onDismiss = { note = null },
                 )
             }
@@ -271,6 +352,7 @@ private fun SiteBanner(
     sending: Boolean,
     onShowVault: (String) -> Unit,
     onShareFile: (File) -> Unit,
+    onOpenInBrowser: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     Surface(tonalElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
@@ -299,6 +381,11 @@ private fun SiteBanner(
                     note.file?.let { file ->
                         OutlinedButton(onClick = { onShareFile(file) }) { Text("Share file") }
                     }
+                }
+                is SiteNote.Blocked -> {
+                    Icon(Icons.Default.Warning, contentDescription = null, tint = Color(0xFFED6C02))
+                    Text(ModelSitePolicy.BLOCKED_MESSAGE, modifier = Modifier.weight(1f))
+                    Button(onClick = { onOpenInBrowser(note.url) }) { Text("Open in browser") }
                 }
             }
             if (!sending) {

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import CameraScanner, { beep, FORMAT_NAME, showBarcode } from "../components/CameraScanner";
 import { portal } from "../components/portal";
+import { isWebLink, makerFromWebLink } from "../identify";
 import { resolveScan } from "./resolve";
 import { useTrailSlot } from "./trail";
 import Spool from "../components/Spool";
@@ -56,11 +57,12 @@ export interface ScanSaid {
 }
 
 export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
+  const codes = s.kind === "label" ? s.codes.filter((c) => !isWebLink(c.text)) : [];
   const read =
     s.kind === "chip"
       ? `NFC chip · ${s.uid}`
       : s.kind === "label"
-        ? `Label · ${s.codes.length ? s.codes.map((c) => showBarcode(c.text)).join(", ") : "no codes"}`
+        ? `Label · ${codes.length ? codes.map((c) => showBarcode(c.text)).join(", ") : s.lines.slice(0, 3).join(", ") || "nothing read"}`
         : `${FORMAT_NAME[s.format ?? ""] ?? "Code"} · ${showBarcode(s.text)}`;
   const f = resolveScan(ws, s);
   switch (f.kind) {
@@ -82,11 +84,14 @@ export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
     default: {
       const kind =
         f.reason === "blank-label" ? "Blank label"
+        : f.reason === "chip-unread" ? "Couldn't read chip"
         : f.reason === "blank-chip" ? "Blank chip"
         : f.reason === "chip" ? "Maker's chip"
         : f.reason === "used-up" ? "Used-up spool"
         : f.reason === "none-owned" ? "Filament you don't have"
         : f.reason === "foreign" ? "Another library's label"
+        : f.reason === "web-link" ? "Web link"
+        : f.reason === "unknown-label" ? "Unknown label"
         : "Not known yet";
       return { kind, title: f.message, read };
     }
@@ -108,11 +113,19 @@ export function ScanWindow(props: {
   search?: ReactNode | ((q: string) => ReactNode);
   searchLabel?: string;
   chip?: boolean;
+  /** Only the NFC button: nothing else makes sense here. */
+  chipOnly?: boolean;
   busy?: boolean;
+  /** Preferred native scanner mode when opening the camera. */
+  startMode?: "codes" | "label";
+  /** A maker's link read from this box just before: goes along with its label as a clue. */
+  boxLink?: string;
+  /** Open the camera immediately on mount. */
+  autoOpen?: boolean;
 }) {
   const ws = useWorkshop();
   const nat = native();
-  const [mode, setMode] = useState<Mode>("start");
+  const [mode, setMode] = useState<Mode>(props.autoOpen ? "camera" : "start");
   const [typed, setTyped] = useState("");
   const [listOpen, setListOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -159,18 +172,27 @@ export function ScanWindow(props: {
   caughtRef.current = caught;
 
   // The iPhone app's own scanner opens above the page only while Camera is on.
+  const startMode = props.startMode ?? "codes";
   useEffect(() => {
     if (!nat || mode !== "camera") return;
     const onScan = (e: Event) => {
       const d = (e as CustomEvent<NativeScanEvent>).detail;
-      if (d.kind === "label") caughtRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines }, "camera");
+      if (d.kind === "label") {
+        const codes = d.codes.map((c) => visionFormat(c.format, c.text));
+        if (props.boxLink) codes.push(visionFormat("qr", props.boxLink));
+        caughtRef.current({ kind: "label", codes, lines: d.lines }, "camera");
+      }
       else if (d.codes[0]) {
         const c = visionFormat(d.codes[0].format, d.codes[0].text);
+        if (isWebLink(c.text) && !makerFromWebLink(c.text)) {
+          setError("That's a web link, not a filament code.");
+          return;
+        }
         caughtRef.current({ kind: "code", text: c.text, format: c.format, lines: d.lines }, "camera");
       }
     };
     window.addEventListener("spoolbook-scan", onScan);
-    nat.startScanning("codes").catch((x) => {
+    nat.startScanning(startMode).catch((x) => {
       setError(String(x).replace(/^Error: /, ""));
       setMode("start");
     });
@@ -178,7 +200,7 @@ export function ScanWindow(props: {
       window.removeEventListener("spoolbook-scan", onScan);
       nat.stopScanning().catch(() => {});
     };
-  }, [nat, mode]);
+  }, [nat, mode, startMode, props.boxLink]);
 
   const readChip = async () => {
     if (!nat) return;
@@ -218,20 +240,20 @@ export function ScanWindow(props: {
       {error && <div className="notice error">{error}</div>}
       {mode === "camera" && nat ? (
         <div className="scan-native">
-          <div>The camera is open at the top of the screen. Hold a code in view, or tap Read the label there for everything on it.</div>
+          <div>The camera is open at the top of the screen. Use Barcode to scan a code, or switch to Label and tap Read this label.</div>
           <button className="btn big wide" onClick={closeCamera}>Stop the camera</button>
         </div>
       ) : (
-        <div className={`scan-ways ${chipOk ? "three" : ""}`}>
-          <button className="scan-way primary" disabled={props.busy} onClick={() => { setError(null); setListOpen(false); setMode("camera"); }}>
+        <div className={`scan-ways ${chipOk && !props.chipOnly ? "three" : ""}`}>
+          {!props.chipOnly && <button className="scan-way primary" disabled={props.busy} onClick={() => { setError(null); setListOpen(false); setMode("camera"); }}>
             <span className="scan-way-icon" aria-hidden>
               <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3" /><path d="M8 9h3v3H8zM13 13h3v3h-3zM13 9h3M8 15h3" /></svg>
             </span>
             <b>Camera</b>
             <span className="small">QR code or barcode</span>
-          </button>
+          </button>}
           {chipOk && (
-            <button className="scan-way" disabled={props.busy} onClick={readChip}>
+            <button className={`scan-way ${props.chipOnly ? "primary" : ""}`} disabled={props.busy} onClick={readChip}>
               <span className="scan-way-icon" aria-hidden>
                 <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 8a8 8 0 0 1 0 8M10 6a12 12 0 0 1 0 12M14 4a16 16 0 0 1 0 16" /></svg>
               </span>
@@ -241,7 +263,7 @@ export function ScanWindow(props: {
           )}
         </div>
       )}
-      <form
+      {!props.chipOnly && <form
         className="scan-type"
         onSubmit={(e) => {
           e.preventDefault();
@@ -258,7 +280,7 @@ export function ScanWindow(props: {
           enterKeyHint="go"
         />
         <button className="btn" disabled={!typed.trim()}>Go</button>
-      </form>
+      </form>}
       {live && typed.trim() && <div className="scan-results">{live(typed)}</div>}
       {list && (
         <>

@@ -1,0 +1,12 @@
+{
+  "id": "siraya-tech-roamr-tpu-air-hr-85a",
+  "schema": 1,
+  "brand": "Siraya Tech",
+  "name": "Roamr TPU Air HR 85A",
+  "family": "TPU",
+  "drying": {
+    "temp": 70,
+    "range": [70, 80],
+    "hours_range": [4, 6]
+  }
+}

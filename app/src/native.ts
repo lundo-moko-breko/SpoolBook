@@ -18,6 +18,10 @@ export interface NativeTag {
   writable?: boolean;
   /** NTAG / Ultralight pages 4–31, base64 (where the ACE format lives). */
   pages?: string;
+  /** Number of 4-byte raw pages actually read (pages 4–31 is 28). */
+  pagesRead?: number;
+  /** Short error when reading raw pages failed or stopped part way. */
+  pagesError?: string;
 }
 /** What to write: an NDEF message, or raw pages from `startPage` (base64). Only to the chip with `expectUid`. */
 export interface NativeWriteJob {

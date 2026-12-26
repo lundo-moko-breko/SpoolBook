@@ -1,0 +1,10 @@
+{
+  "id": "sunlu-pla-matte",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PLA Matte",
+  "family": "PLA",
+  "drying": {
+    "temp": 50
+  }
+}

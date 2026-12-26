@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-pc-abs",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PC-ABS",
+  "family": "ABS",
+  "drying": {
+    "temp": 70,
+    "range": [70, 80]
+  }
+}

@@ -129,11 +129,14 @@ struct HubWebView: UIViewRepresentable {
         let ucc = config.userContentController
         ucc.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "spoolbook")
         ucc.addUserScript(WKUserScript(source: Bridge.script(token: token), injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = PageWebView(frame: .zero, configuration: config)
+        web.onEdgeColor = { [weak bridge] in if bridge?.pageEdge != $0 { bridge?.pageEdge = $0 } }
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
         web.allowsBackForwardNavigationGestures = true
+        #if DEBUG
         web.isInspectable = true
+        #endif
         web.scrollView.contentInsetAdjustmentBehavior = .automatic
         web.customUserAgent = nil
         bridge.web = web
@@ -206,6 +209,7 @@ struct HubWebView: UIViewRepresentable {
             }
             // Learn the Hub's other addresses for next time (appended without reordering).
             webView.evaluateJavaScript("fetch('/api/hub').then(r => r.json()).then(j => j.urls && window.spoolbookNative.addresses(j.urls)).catch(() => {})")
+            (webView as? PageWebView)?.sampleEdgeColor()
         }
 
         // ---- calls from the page ----

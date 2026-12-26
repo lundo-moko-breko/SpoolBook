@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-petg",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PETG",
+  "family": "PETG",
+  "drying": {
+    "temp": 60,
+    "range": [60, 65]
+  }
+}

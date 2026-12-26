@@ -3,6 +3,7 @@ import { assignLabel, labelAddress, labelUrl, newLabels } from "./labels";
 import { fromBase64, readAce, readOpenspool, type RuneFacts, type RuneFormat } from "./runes";
 import type { NativeTag } from "./native";
 import { feedOf, sameColor, updateSpool, type SpoolRec } from "./spools";
+import { decideRuneWrite, liveRunes, normalizeUid, retireOneRune, type RuneWriteMode, type TagFacts } from "./twoSidedTags.pure";
 import type { LabelRecord, SpoolRecord } from "./types";
 import type { Workshop } from "./workshop";
 
@@ -44,19 +45,7 @@ export function formatFor(ws: Ws, s: SpoolRecord): RuneFormat {
   return /\bACE\b/i.test(f.name) ? "ace" : "openspool";
 }
 
-/** What's on a chip now, in words, from a read. */
-export function describeTag(t: NativeTag): { summary: string; empty: boolean; ours?: string } {
-  const recs = (t.records ?? []).map((r) => ({ tnf: r.tnf, type: r.type, payload: fromBase64(r.payload), uri: r.uri }));
-  const os = readOpenspool(recs.map(({ tnf, type, payload }) => ({ tnf, type, payload })));
-  const link = recs.find((r) => r.uri)?.uri;
-  const ours = link?.match(/\/L\/([A-Z0-9]{4,10})$/i)?.[1]?.toUpperCase();
-  if (os) return { summary: `OpenSpool: ${os.brand} ${os.type}${os.hex ? ` ${os.hex}` : ""}${link ? ", with a link" : ""}`, empty: false, ours };
-  const ace = t.pages ? readAce(fromBase64(t.pages)) : null;
-  if (ace) return { summary: `Anycubic ACE: ${ace.brand} ${ace.type} ${ace.hex ?? ""}, SKU ${ace.sku}, ${ace.nozzle?.join("–")} °C, ${ace.weight_g ?? "?"} g`, empty: false };
-  if (recs.length) return { summary: `${recs.length} other record${recs.length === 1 ? "" : "s"}${link ? `: ${link}` : ""}`, empty: false, ours };
-  if (t.pages && fromBase64(t.pages).some((b) => b !== 0)) return { summary: "data SpoolBook doesn't know yet (see Chip details)", empty: false };
-  return { summary: "Blank", empty: true };
-}
+export { describeTag } from "./runeDescribe.pure";
 
 /** The label that stands for a chip (`nfc:<uid>`), if any. */
 export const chipLabel = (ws: Pick<Workshop, "labels">, uid: string) =>
@@ -88,21 +77,32 @@ export async function linkChip(ws: Ws, s: SpoolRecord, uid: string): Promise<str
   return made.id;
 }
 
-/** Records the write on the spool: retires any other tag on it, keeps the history. */
-export async function noteRune(s: SpoolRec, rune: { uid: string; format: RuneFormat; chip?: string }): Promise<void> {
+/** Records the write on the spool: adds a second tag or replaces the old one, keeping the history. */
+export async function noteRune(
+  s: SpoolRec,
+  rune: { uid: string; format: RuneFormat; chip?: string },
+  mode: RuneWriteMode,
+  ws: Ws,
+): Promise<void> {
   const now = new Date().toISOString();
-  const list = (s.record.runes ?? []).map((x) => (x.uid !== rune.uid && !x.removed ? { ...x, removed: now } : x)).filter((x) => x.uid !== rune.uid);
-  await updateSpool(s, { runes: [...list, { uid: rune.uid, format: rune.format, ...(rune.chip ? { chip: rune.chip } : {}), written: now }] });
+  const runes = decideRuneWrite(s.record.runes, { ...rune, written: now }, mode);
+  await updateSpool(s, { runes });
+  if (mode === "replace") for (const old of liveRunes(s.record.runes)) if (normalizeUid(old.uid) !== normalizeUid(rune.uid)) await freeChip(ws, s.record.id, old.uid);
 }
 
-/** Marks the spool's current tag as lost or removed (its chip label is freed). */
-export async function retireRune(ws: Ws, s: SpoolRec): Promise<void> {
+/** Unlinks a chip from this spool. A chip that has moved to another spool stays there. */
+async function freeChip(ws: Ws, spoolId: string, uid: string): Promise<void> {
+  const l = chipLabel(ws, uid);
+  if (l?.record.target?.kind === "spool" && l.record.target.id === spoolId) await assignLabel(l, undefined);
+}
+
+/** Marks one of the spool's tags as lost or removed (only its chip label is freed). */
+export async function retireRune(ws: Ws, s: SpoolRec, uid?: string): Promise<void> {
   const now = new Date().toISOString();
-  const cur = (s.record.runes ?? []).find((x) => !x.removed);
-  if (!cur) return;
-  await updateSpool(s, { runes: (s.record.runes ?? []).map((x) => (x === cur ? { ...x, removed: now } : x)) });
-  const l = chipLabel(ws, cur.uid);
-  if (l) await assignLabel(l, undefined);
+  const { runes, retiredUid } = retireOneRune(s.record.runes, uid, now);
+  if (!retiredUid) return;
+  await updateSpool(s, { runes });
+  await freeChip(ws, s.record.id, retiredUid);
 }
 
 
@@ -117,4 +117,19 @@ export function tagClues(t: NativeTag): { codes: string[]; lines: string[]; hex?
   const os = readOpenspool((t.records ?? []).map((r) => ({ tnf: r.tnf, type: r.type, payload: fromBase64(r.payload) })));
   if (os) return { codes: [], lines: [`${os.brand} ${os.type}${os.subtype ? ` ${os.subtype}` : ""}`], hex: os.hex };
   return { codes: [], lines: [] };
+}
+
+/** Extracts comparable SKU / material / brand facts from a read tag. */
+export function tagFacts(t: NativeTag): TagFacts | undefined {
+  const ace = t.pages ? readAce(fromBase64(t.pages)) : null;
+  if (ace) {
+    const summary = [ace.brand, ace.type, ace.sku ? `SKU ${ace.sku}` : ""].filter(Boolean).join(" ");
+    return { brand: ace.brand, material: ace.type, sku: ace.sku, hex: ace.hex, summary };
+  }
+  const os = readOpenspool((t.records ?? []).map((r) => ({ tnf: r.tnf, type: r.type, payload: fromBase64(r.payload) })));
+  if (os) {
+    const summary = [os.brand, os.type, os.subtype].filter(Boolean).join(" ");
+    return { brand: os.brand, material: os.type, hex: os.hex, summary };
+  }
+  return undefined;
 }

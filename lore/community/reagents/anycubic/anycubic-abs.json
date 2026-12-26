@@ -1,0 +1,12 @@
+{
+  "id": "anycubic-abs",
+  "schema": 1,
+  "brand": "Anycubic",
+  "name": "ABS",
+  "family": "ABS",
+  "drying": {
+    "temp": 70,
+    "range": [70, 80],
+    "hours_range": [8, 12]
+  }
+}

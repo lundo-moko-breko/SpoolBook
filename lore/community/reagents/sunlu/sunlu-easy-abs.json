@@ -40,9 +40,6 @@
       ]
     }
   ],
-  "drying": {
-    "temp": 50.0
-  },
   "needs_enclosure": true,
   "colors": [
     {

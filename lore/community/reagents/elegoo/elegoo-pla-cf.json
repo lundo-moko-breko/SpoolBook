@@ -1,0 +1,19 @@
+{
+  "id": "elegoo-pla-cf",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "PLA-CF",
+  "family": "PLA",
+  "drying": {
+    "temp": 55,
+    "hours": 8.0
+  },
+  "sources": [
+    {
+      "kind": "data_sheet",
+      "name": "ELEGOO PLA-CF Technical Data Sheet",
+      "url": "https://elegoo-downloads.oss-us-west-1.aliyuncs.com/tutorials/TDS/filament/en/ELEGOO%203D%20Printer%20Filament%20TDS-EN-PLA-CF.pdf",
+      "retrieved": "2026-12-26"
+    }
+  ]
+}

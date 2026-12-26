@@ -144,4 +144,4 @@ SpoolBook builds on OrcaSlicer, the Open Filament Database, SpoolmanDB, OpenPrin
 
 ## License
 
-SpoolBook is licensed under the [GNU Affero General Public License v3.0](LICENSE). It includes printer and filament profiles from [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer), also AGPL-3.0.
+SpoolBook is licensed under the [GNU Affero General Public License v3.0](LICENSE), with an [exception](LICENSE-APP-STORES.md) that lets the phone apps be offered in app stores. It includes printer and filament profiles from [OrcaSlicer](https://github.com/SoftFever/OrcaSlicer), also AGPL-3.0.

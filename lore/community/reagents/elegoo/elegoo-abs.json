@@ -1,0 +1,19 @@
+{
+  "id": "elegoo-abs",
+  "schema": 1,
+  "brand": "Elegoo",
+  "name": "ABS",
+  "family": "ABS",
+  "drying": {
+    "temp": 70,
+    "hours": 8.0
+  },
+  "sources": [
+    {
+      "kind": "data_sheet",
+      "name": "ELEGOO ABS Technical Data Sheet",
+      "url": "https://elegoo-downloads.oss-us-west-1.aliyuncs.com/tutorials/TDS/filament/en/ELEGOO%203D%20Printer%20Filament%20TDS-EN-ABS.pdf",
+      "retrieved": "2026-12-26"
+    }
+  ]
+}

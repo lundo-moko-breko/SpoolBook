@@ -444,6 +444,8 @@ fun HubWebView(
         }
     }
 
+    FollowPageColor(webView)
+
     Box(modifier = modifier) {
         AndroidView(
             factory = { webView },

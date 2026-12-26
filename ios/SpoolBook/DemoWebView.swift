@@ -176,6 +176,7 @@ final class DemoSchemeHandler: NSObject, WKURLSchemeHandler {
 /// if rule compilation fails, the demo WKWebView is never opened.
 struct DemoWebView: View {
     let onLeave: () -> Void
+    var onEdgeColor: (EdgeColor) -> Void = { _ in }
 
     @State private var ruleList: WKContentRuleList?
     @State private var ruleError: String?
@@ -184,9 +185,8 @@ struct DemoWebView: View {
         Group {
             if let root = DemoAssets.rootDirectory() {
                 if let ruleList {
-                    DemoWebViewRepresentable(root: root, ruleList: ruleList, onLeave: onLeave)
+                    DemoWebViewRepresentable(root: root, ruleList: ruleList, onLeave: onLeave, onEdgeColor: onEdgeColor)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color(.systemBackground))
                 } else if let ruleError {
                     VStack(spacing: 16) {
                         Text("Could not start the demo")
@@ -252,6 +252,7 @@ private struct DemoWebViewRepresentable: UIViewRepresentable {
     let root: URL
     let ruleList: WKContentRuleList
     let onLeave: () -> Void
+    let onEdgeColor: (EdgeColor) -> Void
 
     func makeCoordinator() -> Coordinator {
         Coordinator(onLeave: onLeave)
@@ -274,7 +275,8 @@ private struct DemoWebViewRepresentable: UIViewRepresentable {
             )
         )
 
-        let web = WKWebView(frame: .zero, configuration: config)
+        let web = PageWebView(frame: .zero, configuration: config)
+        web.onEdgeColor = onEdgeColor
         web.navigationDelegate = context.coordinator
         web.uiDelegate = context.coordinator
         web.allowsBackForwardNavigationGestures = false

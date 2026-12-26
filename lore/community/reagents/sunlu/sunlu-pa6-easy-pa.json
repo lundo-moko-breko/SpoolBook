@@ -1,0 +1,11 @@
+{
+  "id": "sunlu-pa6-easy-pa",
+  "schema": 1,
+  "brand": "SUNLU",
+  "name": "PA6 Easy PA",
+  "family": "PA",
+  "drying": {
+    "temp": 80,
+    "range": [80, 110]
+  }
+}

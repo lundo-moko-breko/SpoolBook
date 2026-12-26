@@ -298,6 +298,8 @@ fun DemoWebView(
         }
     }
 
+    FollowPageColor(webView)
+
     Box(
         modifier = modifier
             .fillMaxSize()

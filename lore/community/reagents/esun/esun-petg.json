@@ -1,0 +1,11 @@
+{
+  "id": "esun-petg",
+  "schema": 1,
+  "brand": "eSUN",
+  "name": "PETG",
+  "family": "PETG",
+  "drying": {
+    "temp": 60,
+    "hours": 8.0
+  }
+}
