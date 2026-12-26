@@ -4,6 +4,7 @@
  "brand": "Anycubic",
  "name": "PLA Matte",
  "family": "PLA",
+ "drying": {"temp": 55, "range": [55, 65]},
  "colors": [
   {"name": "Apple Green", "hex": "#b9e972", "hex_source": "community", "traits": ["matte"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 250, "source": "ofd"}], "catalog": {"ofd": "anycubic/PLA/pla_matte/apple_green", "openprinttag": "anycubic-pla-matte-apple-green"}},
   {"name": "Black", "hex": "#484a49", "hex_source": "community", "catalog": {"ofd": "anycubic/PLA/pla_matte/black", "spoolmandb": "anycubic_pla_matteblack_1000_175_c", "openprinttag": "anycubic-pla-matte-black"}, "traits": ["matte"], "packages": [{"weight_g": 1000, "spool_weight_g": 125, "source": "spoolmandb", "spool_type": "cardboard"}]},
@@ -37,7 +38,7 @@
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-apple-green.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-apple-green.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
   {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/anycubic/anycubic-pla-matte-blue.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/anycubic/anycubic-pla-matte-blue.yaml", "license": "MIT", "retrieved": "2026-12-07"},
-  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_Matte_V3.0.pdf?v=1757562867"},
+  {"kind": "data_sheet", "name": "Anycubic data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/ANYCUBIC_TDS_PLA_Matte_V3.0.pdf?v=1757562867", "retrieved": "2026-12-25"},
   {"kind": "safety_sheet", "name": "Anycubic safety data sheet", "url": "https://cdn.shopify.com/s/files/1/0685/7578/9245/files/EN_SDS_PLA_Matte_Filament_CANEC25014248601_SZP25-029821_-Final.pdf?v=1757562819"}
  ]
 }
