@@ -4,6 +4,7 @@
  "brand": "eSUN",
  "name": "PETG",
  "family": "PETG",
+ "drying": {"temp": 60, "hours": 8.0},
  "colors": [
   {"name": "Black", "hex": "#000000", "hex_source": "community", "catalog": {"ofd": "esun_3d/PETG/petg/black"}},
   {"name": "Blue", "hex": "#0353ba", "hex_source": "community", "traits": ["translucent"], "catalog": {"ofd": "esun_3d/PETG/petg/blue", "spoolmandb": "esun_petg_blue_1000_175_n", "openprinttag": "esun-petg-blue"}, "packages": [{"weight_g": 1000, "spool_weight_g": 240, "source": "spoolmandb"}]},

@@ -4,6 +4,7 @@
  "brand": "Elegoo",
  "name": "PLA-CF",
  "family": "PLA",
+ "drying": {"temp": 55, "hours": 8.0},
  "colors": [
   {"name": "Black", "hex": "#0c0908", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "gtin": "6932704908495", "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_cf/black", "openprinttag": "elegoo-pla-cf-black"}},
   {"name": "carbon fiber blue", "hex": "#0000ff", "hex_source": "community", "traits": ["abrasive", "cf"], "packages": [{"weight_g": 1000, "diameter": 1.75, "spool_weight_g": 153, "source": "ofd"}], "catalog": {"ofd": "elegoo/PLA/pla_cf/carbon_fiber_blue"}},
@@ -13,6 +14,7 @@
  ],
  "sources": [
   {"kind": "catalog", "name": "Open Filament Database", "ref": "elegoo/PLA/pla_cf", "url": "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/elegoo/PLA/pla_cf", "license": "MIT", "retrieved": "2026-12-21"},
-  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"}
+  {"kind": "catalog", "name": "OpenPrintTag database", "ref": "materials/elegoo/elegoo-pla-cf-black.yaml", "url": "https://github.com/OpenPrintTag/openprinttag-database/blob/main/data/materials/elegoo/elegoo-pla-cf-black.yaml", "license": "MIT", "retrieved": "2026-12-07"},
+  {"kind": "data_sheet", "name": "ELEGOO PLA-CF Technical Data Sheet", "url": "https://elegoo-downloads.oss-us-west-1.aliyuncs.com/tutorials/TDS/filament/en/ELEGOO%203D%20Printer%20Filament%20TDS-EN-PLA-CF.pdf", "retrieved": "2026-12-26"}
  ]
 }
