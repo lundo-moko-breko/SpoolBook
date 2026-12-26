@@ -84,6 +84,45 @@ export function isWebLink(text: string): boolean {
   return parseScan(t).kind === "unknown";
 }
 
+/**
+ * Exact web hosts found on maker boxes that name the brand, not the filament.
+ * Exact host match only (like ModelSitePolicy), https or http.
+ */
+export const MAKER_WEB_HOSTS: Record<string, string> = {
+  "3dsunlu.com": "Sunlu",
+  "www.sunlu.com": "Sunlu",
+};
+
+/** Returns the maker brand when a scanned code is a known maker box web link (never a SpoolBook label). */
+export function makerFromWebLink(text: string): string | null {
+  const t = text.trim();
+  if (!/^https?:\/\/\S+$/i.test(t)) return null;
+  if (parseScan(t).kind !== "unknown") return null;
+  const idx = t.indexOf("://");
+  const rest = t.slice(idx + 3);
+  const end = rest.search(/[/?#]/);
+  const authority = end < 0 ? rest : rest.slice(0, end);
+  if (authority.includes("@")) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(t);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  if (parsed.username || parsed.password) return null;
+  const defaultPort = parsed.protocol === "https:" ? "443" : "80";
+  if (parsed.port && parsed.port !== defaultPort) return null;
+  let host = parsed.hostname.toLowerCase();
+  if (host.endsWith(".")) host = host.slice(0, -1);
+  return Object.prototype.hasOwnProperty.call(MAKER_WEB_HOSTS, host) ? MAKER_WEB_HOSTS[host] : null;
+}
+
+/** Message shown when a scanned QR code points at a maker's main web host. */
+export function makerBoxMessage(brand: string): string {
+  return `This looks like a ${brand} box. Read the label to find the exact filament`;
+}
+
 /** Amazon FNSKU stock code: "X00" + 7 letters or digits. Treated as a product code, never a serial. */
 export function isAmazonCode(code: string): boolean {
   return /^X00[A-Z0-9]{7}$/i.test(code.trim());
@@ -296,8 +335,14 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
   // 1. Codes that already mean a filament and color: catalog barcodes and taught codes.
   const all = [...new Set([...codes, ...(label.sku ? [label.sku] : [])])];
   const productCodes: string[] = [];
+  const webBrands = new Set<string>();
   let serial: string | undefined = label.sn;
   for (const code of all) {
+    const webBrand = makerFromWebLink(code);
+    if (webBrand) {
+      webBrands.add(webBrand.toLowerCase());
+      continue;
+    }
     const p = parseScan(code);
     if (p.kind === "label" || isWebLink(code)) continue;
     const hit = findBarcode(ws, code);
@@ -340,8 +385,13 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
     const first = b.split(/\s+/)[0];
     return has(text, b) || (first.length >= 4 && has(text, first));
   };
-  // When the label names a maker, other makers' filaments are out.
-  const named = new Set([...new Set((ws.loaded?.reagents ?? []).map((r) => r.reagent.brand))].filter(brandSeen));
+  const brandFromQr = (brand: string) => webBrands.has(brand.toLowerCase());
+  // When the label or maker box QR names a maker, other makers' filaments are out.
+  const named = new Set(
+    [...new Set((ws.loaded?.reagents ?? []).map((r) => r.reagent.brand))].filter(
+      (brand) => brandSeen(brand) || brandFromQr(brand),
+    ),
+  );
   const material = label.material?.toLowerCase();
   for (const r of ws.loaded?.reagents ?? []) {
     const g = r.reagent;
@@ -365,7 +415,7 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
     const why: string[] = [];
     if (seen) {
       base += 30;
-      why.push(`the label says ${g.brand}`);
+      why.push(brandSeen(g.brand) ? `the label says ${g.brand}` : `the box's QR is ${g.brand}`);
     }
     if (hinted) {
       base += 25;

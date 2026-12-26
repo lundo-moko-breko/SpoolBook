@@ -1,6 +1,6 @@
 import { defaultShelf } from "../sites";
 import { dumpTag } from "../components/ChipDump";
-import { identify, isWebLink } from "../identify";
+import { identify, isWebLink, makerBoxMessage, makerFromWebLink } from "../identify";
 import { describeTag } from "../runeSpool";
 import { findBarcode, parseScan, showCode } from "../labels";
 import { feedSlots, isAt, slotLabel, type SpoolRec } from "../spools";
@@ -26,6 +26,8 @@ export type Found =
       code?: string;
       /** The code as read (unknown-code, web-link). */
       text?: string;
+      /** Maker brand recognized from a box QR web link (for this scan only). */
+      brand?: string;
       /** The filament a barcode stands for (none-owned). */
       reagent?: string;
       color?: string;
@@ -98,7 +100,14 @@ export function resolveScan(ws: Workshop, s: Scanned): Found {
   } else {
     const text = labelText(s).trim();
     if (s.kind === "code" && isWebLink(text)) {
-      return { kind: "none", message: "That's a web link, not a filament code.", reason: "web-link", text };
+      const brand = makerFromWebLink(text);
+      return {
+        kind: "none",
+        message: brand ? makerBoxMessage(brand) : "That's a web link, not a filament code.",
+        reason: "web-link",
+        text,
+        ...(brand ? { brand } : {}),
+      };
     }
     const p = text ? parseScan(text) : null;
     if (p?.kind === "label") {

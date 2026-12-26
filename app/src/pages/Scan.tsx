@@ -24,7 +24,7 @@ import {
   type SpoolRec,
 } from "../spools";
 import { native, visionFormat, type NativeScanEvent } from "../native";
-import { identify, isWebLink, type Candidate, type Identified } from "../identify";
+import { identify, isWebLink, makerBoxMessage, makerFromWebLink, type Candidate, type Identified } from "../identify";
 import { addPack, findPack, packSummary } from "../packs";
 import { PackCard, PackEditor } from "../components/Packs";
 import { assignLabel, describeTarget, findBarcode, isSpent, labelOf, newLabels, parseLabelText, parseScan, showCode } from "../labels";
@@ -244,7 +244,8 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     if ((held?.kind === "guess" && held.code === raw.trim()) || (held?.kind === "gtin" && held.gtin === raw.trim()) || ((held?.kind === "pack" || held?.kind === "packEdit") && held.code === raw.trim())) return;
     let scan = parseScan(raw);
     if (scan.kind === "unknown" && isWebLink(scan.text)) {
-      return say("That's a web link, not a filament code.", false);
+      const brand = makerFromWebLink(scan.text);
+      return say(brand ? makerBoxMessage(brand) : "That's a web link, not a filament code.", false);
     }
     // A pack's box: several spools under one code.
     const boxCode = scan.kind === "gtin" ? scan.gtin : scan.kind === "unknown" ? scan.text : "";

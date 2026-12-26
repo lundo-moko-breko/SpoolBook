@@ -3,7 +3,7 @@ import { api } from "../api";
 import Spool from "../components/Spool";
 import LabelPrinter from "../components/LabelPrinter";
 import { priceCheck } from "../ledger";
-import { identify, isWebLink, type Candidate, type Identified } from "../identify";
+import { identify, isWebLink, makerBoxMessage, makerFromWebLink, type Candidate, type Identified } from "../identify";
 import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } from "../labels";
 import { native } from "../native";
 import { addPack, findPack, newPackId, packCount, packSummary } from "../packs";
@@ -66,6 +66,8 @@ interface Pending {
   chip?: string;
   /** True when we arrived from an unknown barcode scan without label text. */
   unknownBarcode?: boolean;
+  /** Brand clue from a maker box QR web link (used only for this scan, never taught). */
+  makerBrand?: string;
 }
 
 /** A scan another tool already made, for Add spools to start with. Only for a minute, so an old one never comes back. */
@@ -160,6 +162,7 @@ export default function AddTool(props: { onClose: () => void }) {
   const [items, setItems] = useState<Item[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [keptCodes, setKeptCodes] = useState<string[]>([]);
+  const [brandLink, setBrandLink] = useState<string | null>(null);
   const [matchedPack, setMatchedPack] = useState<{ pack: StoredRecord<PackRecord>; code: string } | null>(null);
   const [packReagent, setPackReagent] = useState<ResolvedReagent | null>(null);
   const [packRows, setPackRows] = useState<DraftPackRow[]>([]);
@@ -204,6 +207,17 @@ export default function AddTool(props: { onClose: () => void }) {
       read = codes[0] ?? "the label";
     } else {
       if (isWebLink(s.text)) {
+        const brand = makerFromWebLink(s.text);
+        if (brand) {
+          setBrandLink(s.text.trim());
+          setPending({
+            id: { label: {}, productCodes: [], candidates: [] },
+            read: s.text.trim(),
+            codes: [],
+            makerBrand: brand,
+          });
+          return setStep("confirm");
+        }
         setMessage("That's a web link, not a filament code.");
         return setStep("scan");
       }
@@ -223,12 +237,14 @@ export default function AddTool(props: { onClose: () => void }) {
       const hitPack = findPack(w, c);
       if (hitPack) {
         setKeptCodes([]);
+        setBrandLink(null);
         setMatchedPack({ pack: hitPack, code: c });
         return setStep("pack-known");
       }
     }
 
-    let id = identify(w, combinedCodes, lines, hex);
+    let id = identify(w, brandLink ? [brandLink, ...combinedCodes] : combinedCodes, lines, hex);
+    if (brandLink) setBrandLink(null);
     // Also check if a parsed SKU matches a saved pack.
     if (id.label.sku) {
       const hitPack = findPack(w, id.label.sku);
@@ -1067,7 +1083,7 @@ function Confirm(props: {
 }) {
   const { ws, pending } = props;
   const c = pending.id.candidates;
-  const [searching, setSearching] = useState(!c.length && !pending.unknownBarcode);
+  const [searching, setSearching] = useState(!c.length && !pending.unknownBarcode && !pending.makerBrand);
   const lab = pending.id.label;
   const read = [lab.sku && `SKU ${lab.sku}`, lab.material, lab.color, pending.read && !lab.sku ? pending.read : ""].filter(Boolean);
   return (
@@ -1083,6 +1099,12 @@ function Confirm(props: {
           <span className={`btn small-btn ${i === 0 ? "primary" : ""}`}>{i === 0 ? "Yes" : "This one"}</span>
         </button>
       ))}
+      {!c.length && pending.makerBrand && (
+        <div className="flow-card column">
+          <b>{makerBoxMessage(pending.makerBrand)}</b>
+          <button className="btn primary big wide" onClick={props.onReadLabel}>Read the label</button>
+        </div>
+      )}
       {!c.length && pending.unknownBarcode && (
         <div className="flow-card column">
           <b>SpoolBook doesn't know this barcode yet</b>
@@ -1090,7 +1112,7 @@ function Confirm(props: {
           <button className="btn primary big wide" onClick={props.onReadLabel}>Read the label</button>
         </div>
       )}
-      {!c.length && !pending.unknownBarcode && (
+      {!c.length && !pending.unknownBarcode && !pending.makerBrand && (
         <div className="notice">SpoolBook doesn't know {pending.read} yet. Find it below and it'll be remembered.</div>
       )}
       <div className="flow-foot-row">

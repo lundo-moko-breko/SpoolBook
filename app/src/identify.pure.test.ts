@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findBarcode, gtinKey, identify, isAmazonCode, isPackSku, isWebLink, parseLabelText } from "./identify.pure.ts";
+import { findBarcode, gtinKey, identify, isAmazonCode, isPackSku, isWebLink, makerBoxMessage, makerFromWebLink, parseLabelText } from "./identify.pure.ts";
 import type { PackRecord, ResolvedReagent, StashFilament } from "./types.ts";
 
 function makeReagent(id: string, brand: string, name: string, material: string, colorNames: string | string[], gtins?: string[]): ResolvedReagent {
@@ -238,5 +238,48 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
     const stash = [{ record: { id: "anycubic-petg", reagent_id: "anycubic-petg", colors: [{ name: "Black", spools: 1 }, { name: "White", spools: 1 }] } }];
     assert.equal(findBarcode({ loaded: { reagents: [r] }, stash, reagentById: new Map([[r.id, r]]) }, "X00AB12CD3"), null);
     assert.equal(findBarcode({ loaded: { reagents: [r] }, stash, reagentById: new Map([[r.id, r]]) }, "AHPE01-103-2"), null);
+  });
+
+  it("recognizes Sunlu box QR hosts exactly and ignores lookalikes, nested links, and SpoolBook labels", () => {
+    const scheme = "https://";
+    const http = "http://";
+    const sunluShort = "3dsunlu.com";
+    const sunluWww = "www.sunlu.com";
+    const evil = "evil.example";
+
+    assert.equal(makerFromWebLink(`${scheme}${sunluShort}/`), "Sunlu");
+    assert.equal(makerFromWebLink(`${http}${sunluShort}/`), "Sunlu");
+    assert.equal(makerFromWebLink(`${scheme}${sunluWww}/`), "Sunlu");
+    assert.equal(makerFromWebLink(`${http}${sunluWww}/pages/filament-guide`), "Sunlu");
+    assert.equal(makerFromWebLink(`${scheme}${sunluShort.toUpperCase()}:443/`), "Sunlu");
+    assert.equal(makerBoxMessage("Sunlu"), "This looks like a Sunlu box. Read the label to find the exact filament");
+
+    // Lookalike / spoofed / nested links must not match.
+    assert.equal(makerFromWebLink(`${scheme}${sunluShort}.${evil}/`), null);
+    assert.equal(makerFromWebLink(`${scheme}${evil}/?next=${scheme}${sunluShort}/`), null);
+    assert.equal(makerFromWebLink(`${scheme}${sunluShort}@${evil}/`), null);
+    assert.equal(makerFromWebLink(`${scheme}sub.${sunluShort}/`), null);
+    assert.equal(makerFromWebLink(`${scheme}example.com/filament-guide`), null);
+
+    // SpoolBook label links remain label links, not maker box QR links.
+    assert.equal(makerFromWebLink(`${scheme}${sunluShort}/L/K7Q2MX`), null);
+    assert.equal(isWebLink(`${scheme}${sunluShort}/L/K7Q2MX`), false);
+  });
+
+  it("uses maker box QR brand as a clue for identify() without teaching the URL", () => {
+    const sunlu = makeReagent("sunlu-petg", "Sunlu", "PETG", "PETG", ["Black"]);
+    const other = makeReagent("other-petg", "OtherBrand", "PETG", "PETG", ["Black"]);
+    const boxQr = "https://" + "3dsunlu.com" + "/";
+    const res = identify(
+      { loaded: { reagents: [sunlu, other] }, stash: [], reagentById: new Map([[sunlu.id, sunlu], [other.id, other]]), labels: [] },
+      [boxQr],
+      ["PETG", "Color: Black"],
+    );
+    assert.ok(res.candidates.length >= 1);
+    assert.equal(res.candidates[0].r.id, "sunlu-petg");
+    assert.equal(res.candidates[0].color, "Black");
+    assert.ok(res.candidates[0].why.some((w) => w.includes("Sunlu")));
+    assert.equal(res.productCodes.length, 0);
+    assert.equal(res.serial, undefined);
   });
 });

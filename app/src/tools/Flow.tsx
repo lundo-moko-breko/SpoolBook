@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import CameraScanner, { beep, FORMAT_NAME, showBarcode } from "../components/CameraScanner";
 import { portal } from "../components/portal";
-import { isWebLink } from "../identify";
+import { isWebLink, makerFromWebLink } from "../identify";
 import { resolveScan } from "./resolve";
 import { useTrailSlot } from "./trail";
 import Spool from "../components/Spool";
@@ -175,7 +175,7 @@ export function ScanWindow(props: {
       if (d.kind === "label") caughtRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines }, "camera");
       else if (d.codes[0]) {
         const c = visionFormat(d.codes[0].format, d.codes[0].text);
-        if (isWebLink(c.text)) {
+        if (isWebLink(c.text) && !makerFromWebLink(c.text)) {
           setError("That's a web link, not a filament code.");
           return;
         }
