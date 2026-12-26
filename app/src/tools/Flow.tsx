@@ -57,11 +57,12 @@ export interface ScanSaid {
 }
 
 export function describeScan(ws: Workshop, s: Scanned): ScanSaid {
+  const codes = s.kind === "label" ? s.codes.filter((c) => !isWebLink(c.text)) : [];
   const read =
     s.kind === "chip"
       ? `NFC chip · ${s.uid}`
       : s.kind === "label"
-        ? `Label · ${s.codes.length ? s.codes.map((c) => showBarcode(c.text)).join(", ") : s.lines.slice(0, 3).join(", ") || "nothing read"}`
+        ? `Label · ${codes.length ? codes.map((c) => showBarcode(c.text)).join(", ") : s.lines.slice(0, 3).join(", ") || "nothing read"}`
         : `${FORMAT_NAME[s.format ?? ""] ?? "Code"} · ${showBarcode(s.text)}`;
   const f = resolveScan(ws, s);
   switch (f.kind) {
@@ -115,6 +116,8 @@ export function ScanWindow(props: {
   busy?: boolean;
   /** Preferred native scanner mode when opening the camera. */
   startMode?: "codes" | "label";
+  /** A maker's link read from this box just before: goes along with its label as a clue. */
+  boxLink?: string;
   /** Open the camera immediately on mount. */
   autoOpen?: boolean;
 }) {
@@ -172,7 +175,11 @@ export function ScanWindow(props: {
     if (!nat || mode !== "camera") return;
     const onScan = (e: Event) => {
       const d = (e as CustomEvent<NativeScanEvent>).detail;
-      if (d.kind === "label") caughtRef.current({ kind: "label", codes: d.codes.map((c) => visionFormat(c.format, c.text)), lines: d.lines }, "camera");
+      if (d.kind === "label") {
+        const codes = d.codes.map((c) => visionFormat(c.format, c.text));
+        if (props.boxLink) codes.push(visionFormat("qr", props.boxLink));
+        caughtRef.current({ kind: "label", codes, lines: d.lines }, "camera");
+      }
       else if (d.codes[0]) {
         const c = visionFormat(d.codes[0].format, d.codes[0].text);
         if (isWebLink(c.text) && !makerFromWebLink(c.text)) {
@@ -191,7 +198,7 @@ export function ScanWindow(props: {
       window.removeEventListener("spoolbook-scan", onScan);
       nat.stopScanning().catch(() => {});
     };
-  }, [nat, mode, startMode]);
+  }, [nat, mode, startMode, props.boxLink]);
 
   const readChip = async () => {
     if (!nat) return;

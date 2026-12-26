@@ -19,6 +19,7 @@ import MoveTool from "./MoveTool";
 import { destOf, resolveScan, type Found } from "./resolve";
 import { chainMs, placeSmart, spoolSmart, unknownSmart, type Act, type Smart } from "./smart";
 import CloseX from "../components/CloseX";
+import { native } from "../native";
 import { addFrom } from "./AddTool";
 
 type View =
@@ -53,6 +54,8 @@ export default function SmartTool(props: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const scans = useRef(0);
   const lastScan = useRef<Scanned | null>(null);
+  /** The maker's link just read from a box: the next scan starts on its label, with the maker as a clue. */
+  const [boxLink, setBoxLink] = useState<string | null>(null);
   const dev = useDeviceWorkflow();
   /** The last place or slot scanned, and when: the next spool may be going there. */
   const recent = useRef<{ dest: Dest; at: number } | null>(null);
@@ -77,6 +80,7 @@ export default function SmartTool(props: { onClose: () => void }) {
   const onScan = (s: Scanned) => {
     scans.current++;
     lastScan.current = s;
+    setBoxLink(null);
     setNote(null);
     setError(null);
     setMore(false);
@@ -155,6 +159,10 @@ export default function SmartTool(props: { onClose: () => void }) {
       case "web":
         if (!inDemo && view.kind === "none" && view.f.text) window.open(`https://www.google.com/search?q=${encodeURIComponent(view.f.text)}`, "_blank", "noopener");
         return;
+      case "read-label":
+        if (view.kind !== "none" || !view.f.text) return;
+        setBoxLink(view.f.text);
+        return setView({ kind: "scan" });
       case "link-spool": return setLink("spool");
       case "link-place": return setLink("place");
       case "link-chip": return setLink("chip");
@@ -296,6 +304,9 @@ export default function SmartTool(props: { onClose: () => void }) {
           key={`smart-${scans.current}`}
           prompt="Scan a spool, a shelf or box, a printer or slot, a chip or a barcode."
           onScan={onScan}
+          startMode={boxLink ? "label" : undefined}
+          autoOpen={!!boxLink && !!native()}
+          boxLink={boxLink ?? undefined}
           search={(q) => <SpoolSearch ws={ws} q={q} onPick={(s) => setView({ kind: "spool", id: s.record.id })} />}
           searchLabel="Search my spools"
         />

@@ -91,6 +91,7 @@ export function isWebLink(text: string): boolean {
 export const MAKER_WEB_HOSTS: Record<string, string> = {
   "3dsunlu.com": "Sunlu",
   "www.sunlu.com": "Sunlu",
+  "sunlu.com": "Sunlu",
 };
 
 /** Returns the maker brand when a scanned code is a known maker box web link (never a SpoolBook label). */

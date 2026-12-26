@@ -251,6 +251,7 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
     assert.equal(makerFromWebLink(`${http}${sunluShort}/`), "Sunlu");
     assert.equal(makerFromWebLink(`${scheme}${sunluWww}/`), "Sunlu");
     assert.equal(makerFromWebLink(`${http}${sunluWww}/pages/filament-guide`), "Sunlu");
+    assert.equal(makerFromWebLink(`${scheme}sunlu.com/`), "Sunlu");
     assert.equal(makerFromWebLink(`${scheme}${sunluShort.toUpperCase()}:443/`), "Sunlu");
     assert.equal(makerBoxMessage("Sunlu"), "This looks like a Sunlu box. Read the label to find the exact filament");
 

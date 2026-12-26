@@ -190,6 +190,8 @@ export default function AddTool(props: { onClose: () => void }) {
     let chip: string | undefined;
     let hex: string | undefined;
     let read = "";
+    // The maker's link on the box, read just before or together with the label.
+    let maker = brandLink;
     if (s.kind === "chip") {
       chip = s.uid;
       read = `chip ${s.uid}`;
@@ -203,6 +205,7 @@ export default function AddTool(props: { onClose: () => void }) {
       if (lines.length) read = `chip: ${lines[0]}`;
     } else if (s.kind === "label") {
       codes = s.codes.map((c) => c.text).filter((c) => !isWebLink(c));
+      maker = s.codes.find((c) => makerFromWebLink(c.text))?.text ?? maker;
       lines = s.lines;
       read = codes[0] ?? "the label";
     } else {
@@ -243,7 +246,7 @@ export default function AddTool(props: { onClose: () => void }) {
       }
     }
 
-    let id = identify(w, brandLink ? [brandLink, ...combinedCodes] : combinedCodes, lines, hex);
+    let id = identify(w, maker ? [maker, ...combinedCodes] : combinedCodes, lines, hex);
     if (brandLink) setBrandLink(null);
     // Also check if a parsed SKU matches a saved pack.
     if (id.label.sku) {
@@ -803,7 +806,7 @@ export default function AddTool(props: { onClose: () => void }) {
           nat={!!nat}
           onPick={accept}
           onReadLabel={() => { setMessage(null); setStep("read-label"); }}
-          onRescan={() => { setKeptCodes([]); setStep("scan"); }}
+          onRescan={() => { setKeptCodes([]); setBrandLink(null); setStep("scan"); }}
           onChip={async () => {
             try {
               const tag = await nat!.readTag();
