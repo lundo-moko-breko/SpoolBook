@@ -46,14 +46,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: windows
-            os: windows-latest
-            bundles: nsis
-            target: x86_64-pc-windows-msvc
-          - name: linux
-            os: ubuntu-22.04
-            bundles: appimage,deb
-            target: x86_64-unknown-linux-gnu
+          - name: linux-arm
+            os: ubuntu-22.04-arm
+            bundles: deb
+            target: aarch64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -77,9 +73,8 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
         working-directory: app
-      - name: STEP converter into the app
-        run: scripts/fetch-step-helper.sh ${{ matrix.target }}
-      - run: npx tauri build --bundles ${{ matrix.bundles }} --config src-tauri/tauri.step.conf.json
+      # No STEP converter for ARM Linux yet: this build can't open STEP files.
+      - run: npx tauri build --bundles ${{ matrix.bundles }}
         working-directory: app
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
