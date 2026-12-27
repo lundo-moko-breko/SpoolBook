@@ -7,6 +7,16 @@ import { identify, isWebLink, makerBoxMessage, makerFromWebLink, type Candidate,
 import { assignLabel, findBarcode, isSpent, newLabels, parseScan, showCode } from "../labels";
 import { native } from "../native";
 import { addPack, findPack, newPackId, packCount, packSummary } from "../packs";
+import {
+  applyAllSameColor,
+  canApplyAllSameColor,
+  canConfirmPack,
+  draftRowsFromLabel,
+  packCodesLabel,
+  packDraftTotal,
+  stepPackRowCount,
+  type DraftPackRow,
+} from "../packDraft.pure";
 import { chipLabel, tagClues, tagFacts } from "../runeSpool";
 import { checkSecondChip, chipLast4, findChipLabel, normalizeUid, type TagFacts } from "../twoSidedTags.pure";
 import { addFromBarcode, blankSticky, stickyExtra, stickySummary, type Sticky } from "../pages/Scan";
@@ -79,12 +89,13 @@ export const addFrom = (s: Scanned) => {
   handed = { s, at: Date.now() };
 };
 
-/** Editable row when confirming a newly read multi-roll box. */
-interface DraftPackRow {
-  color: string;
-  count: number;
-  hex?: string;
-  weight_g?: number;
+/** Look up a known hex swatch for a color on the selected filament. */
+function findPackColorHex(ws: Workshop, r: ResolvedReagent | null | undefined, name: string): string | undefined {
+  if (!r || !name.trim()) return undefined;
+  return (
+    r.reagent.colors?.find((c) => sameColor(c.name, name))?.hex ??
+    ws.stashById.get(r.id)?.record.colors.find((c) => sameColor(c.name, name))?.hex
+  );
 }
 
 /** One already-saved spool from a pack, waiting for its own label, chip, and place step. */
@@ -119,33 +130,13 @@ type Step =
   | "saving"
   | "saved";
 
-/** Build initial pack rows from a multi-roll label reading. */
-function draftRowsFromLabel(ws: Workshop, id: Identified, r?: ResolvedReagent): DraftPackRow[] {
-  const colors = id.label.colors?.length ? id.label.colors : id.label.color ? [id.label.color] : [];
-  const total = id.label.count && id.label.count > 1 ? id.label.count : Math.max(colors.length, 2);
-  const findHex = (name: string) =>
-    r?.reagent.colors?.find((c) => sameColor(c.name, name))?.hex ??
-    (r ? ws.stashById.get(r.id)?.record.colors.find((c) => sameColor(c.name, name))?.hex : undefined);
-  if (colors.length > 1) {
-    return colors.map((color, i) => ({
-      color,
-      count: i === 0 && total > colors.length ? total - (colors.length - 1) : 1,
-      hex: findHex(color),
-      weight_g: id.label.weight_g,
-    }));
-  }
-  const single = colors[0] ?? "Color 1";
-  return [{ color: single, count: total, hex: findHex(single), weight_g: id.label.weight_g }];
-}
-
-function summarizeDraft(rows: DraftPackRow[]): string {
-  const total = rows.reduce((n, row) => n + Math.max(0, row.count), 0);
-  const parts = rows
-    .filter((row) => row.count > 0 && row.color.trim())
-    .map((row) => (row.count > 1 ? `${row.count}× ${row.color.trim()}` : row.color.trim()));
-  const joined =
-    parts.length <= 2 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `This box has ${total} spool${total === 1 ? "" : "s"}: ${joined || "none"}. Right?`;
+/** Distinct catalog + stash colors for quick-picking on a pack row. */
+function packCatalogColors(ws: Workshop, r: ResolvedReagent | null): { name: string; hex?: string }[] {
+  if (!r) return [];
+  return [
+    ...(ws.stashById.get(r.id)?.record.colors.map((c) => ({ name: c.name, hex: c.hex })) ?? []),
+    ...(r.reagent.colors ?? []).map((c) => ({ name: c.name, hex: c.hex })),
+  ].filter((c, i, a) => a.findIndex((x) => sameColor(x.name, c.name)) === i);
 }
 
 /**
@@ -173,6 +164,8 @@ export default function AddTool(props: { onClose: () => void }) {
   const [packReagent, setPackReagent] = useState<ResolvedReagent | null>(null);
   const [packRows, setPackRows] = useState<DraftPackRow[]>([]);
   const [packEditing, setPackEditing] = useState(false);
+  const [packChangingFilament, setPackChangingFilament] = useState(false);
+  const [packFocusRow, setPackFocusRow] = useState<number | null>(null);
   const [packQueue, setPackQueue] = useState<PackQueueItem[]>([]);
   const [packIndex, setPackIndex] = useState(0);
   const [current, setCurrent] = useState<Item | null>(null);
@@ -297,8 +290,10 @@ export default function AddTool(props: { onClose: () => void }) {
       setKeptCodes(rememberCodes);
       setPending({ id, read, codes: rememberCodes, chips, chipFacts });
       setPackReagent(bestReagent);
-      setPackRows(draftRowsFromLabel(w, id, bestReagent ?? undefined));
+      setPackRows(draftRowsFromLabel(id.label, (name) => findPackColorHex(w, bestReagent, name)));
       setPackEditing(false);
+      setPackChangingFilament(false);
+      setPackFocusRow(null);
       return setStep("pack-confirm");
     }
 
@@ -388,11 +383,11 @@ export default function AddTool(props: { onClose: () => void }) {
       setMessage("Pick a filament for this box first.");
       return;
     }
-    const validRows = packRows.filter((row) => row.color.trim() && row.count > 0);
-    if (!validRows.length) {
-      setMessage("Add at least one color and count.");
+    if (!canConfirmPack(true, packRows)) {
+      setMessage("Name every color in this box first.");
       return;
     }
+    const validRows = packRows.filter((row) => row.color.trim() && row.count > 0);
     setBusy(true);
     setMessage(null);
     try {
@@ -732,85 +727,222 @@ export default function AddTool(props: { onClose: () => void }) {
 
   if (step === "pack-confirm" && pending) {
     const allCodes = cleanCodes([...keptCodes, ...pending.codes]);
+    const totalSpools = packDraftTotal(packRows);
+    const codesLine = packCodesLabel(allCodes);
+    const ready = canConfirmPack(!!packReagent, packRows);
+    const showAllSame = canApplyAllSameColor(packRows);
+    const catalogColors = packEditing && packReagent ? packCatalogColors(ws, packReagent) : [];
     return (
       <Flow
         title={title}
         step={`Multi-roll box${counter}`}
         onClose={close}
         footer={
-          <>
-            <button className="btn primary big wide" disabled={busy || !packReagent} onClick={confirmNewPack}>
+          <div className="pack-confirm-foot">
+            <button className="btn primary big wide pack-confirm-btn" disabled={busy || !ready} onClick={confirmNewPack}>
               {busy ? "Saving…" : "Yes, add these spools"}
             </button>
-            <div className="flow-foot-row">
-              <button className="btn big" disabled={busy} onClick={() => setPackEditing(!packEditing)}>
-                {packEditing ? "Done editing" : "Change colors or counts"}
-              </button>
-              <button className="btn big" disabled={busy} onClick={() => { setPending(null); setKeptCodes([]); setStep("scan"); }}>
-                Scan again
-              </button>
-            </div>
-          </>
+            <button
+              className="linkish small pack-rescan-btn"
+              disabled={busy}
+              onClick={() => {
+                setPending(null);
+                setKeptCodes([]);
+                setPackChangingFilament(false);
+                setPackFocusRow(null);
+                setStep("scan");
+              }}
+            >
+              Scan again
+            </button>
+          </div>
         }
       >
         {message && <div className="notice error">{message}</div>}
-        <div className="flow-card column">
-          <b>{summarizeDraft(packRows)}</b>
-          {packReagent ? (
-            <span className="small muted">{packReagent.reagent.brand} {packReagent.reagent.name}</span>
-          ) : (
-            <span className="small warn-text">Pick which filament this box is below.</span>
-          )}
-          {allCodes.length > 0 && (
-            <span className="small muted">Will save as a pack with code{allCodes.length === 1 ? "" : "s"}: {allCodes.join(", ")} (never tied to one single color).</span>
-          )}
-        </div>
-        {(packEditing || !packReagent) && (
-          <div className="flow-card column">
-            {packEditing && (
-              <div className="flow-fields">
-                {packRows.map((row, i) => (
-                  <div key={i} className="flow-row static" style={{ gap: 8 }}>
-                    <input
-                      value={row.color}
-                      onChange={(e) => setPackRows((rows) => rows.map((x, j) => (j === i ? { ...x, color: e.target.value } : x)))}
-                      placeholder="Color"
-                      aria-label={`Color ${i + 1}`}
-                      style={{ flex: 1 }}
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={row.count}
-                      onChange={(e) => setPackRows((rows) => rows.map((x, j) => (j === i ? { ...x, count: Math.max(1, Math.min(20, Number(e.target.value) || 1)) } : x)))}
-                      aria-label={`Count for ${row.color || i + 1}`}
-                      style={{ width: 64 }}
-                    />
-                    {packRows.length > 1 && (
-                      <button className="btn small-btn" onClick={() => setPackRows((rows) => rows.filter((_, j) => j !== i))} aria-label="Remove color">✕</button>
-                    )}
-                  </div>
-                ))}
-                <button className="btn small-btn" onClick={() => setPackRows((rows) => [...rows, { color: "", count: 1, weight_g: pending.id.label.weight_g }])}>
-                  + Add color
+        <div className="flow-card column pack-head-card">
+          <div className="pack-filament-row">
+            {packReagent ? (
+              <>
+                <b className="pack-filament-name">{packReagent.reagent.brand} {packReagent.reagent.name}</b>
+                <button
+                  className="btn small-btn pack-change-btn"
+                  disabled={busy}
+                  onClick={() => setPackChangingFilament((v) => !v)}
+                >
+                  {packChangingFilament ? "Done" : "Change filament"}
                 </button>
-              </div>
+              </>
+            ) : (
+              <span className="small warn-text">Pick which filament this box is below.</span>
             )}
+          </div>
+          {codesLine && <span className="small muted pack-codes">{codesLine}</span>}
+          {(!packReagent || packChangingFilament) && (
             <FilamentSearch
               ws={ws}
+              filamentOnly
               onPick={(r) => {
                 setPackReagent(r);
+                setPackChangingFilament(false);
                 setPackRows((rows) =>
                   rows.map((row) => ({
                     ...row,
-                    hex: row.hex ?? r.reagent.colors?.find((c) => sameColor(c.name, row.color))?.hex,
+                    hex: row.hex ?? findPackColorHex(ws, r, row.color),
                   })),
                 );
               }}
             />
+          )}
+        </div>
+        <div className="flow-card column pack-rows-card">
+          <div className="pack-list-head">
+            <b>{totalSpools} spool{totalSpools === 1 ? "" : "s"} in this box</b>
+            <button
+              className="btn small-btn pack-edit-btn"
+              disabled={busy}
+              onClick={() => {
+                setPackEditing((v) => !v);
+                setPackFocusRow(null);
+              }}
+            >
+              {packEditing ? "Done editing" : "Change colors or counts"}
+            </button>
           </div>
-        )}
+          <div className="pack-draft-list">
+            {packRows.map((row, i) => {
+              const name = row.color.trim();
+              const hasColor = name.length > 0;
+              const dotHex = row.hex ?? (hasColor ? findPackColorHex(ws, packReagent, name) : undefined);
+              const suggestions =
+                packEditing && packFocusRow === i && catalogColors.length > 0
+                  ? catalogColors
+                      .filter((c) => !name || c.name.toLowerCase().includes(name.toLowerCase()))
+                      .slice(0, 12)
+                  : [];
+              return (
+                <div key={i} className={`pack-draft-item${hasColor ? "" : " missing"}`}>
+                  <div className="pack-draft-row">
+                    <span
+                      className={`pack-dot${hasColor ? "" : " missing"}`}
+                      style={hasColor ? { background: dotHex ?? "var(--ink-3)" } : undefined}
+                      aria-hidden="true"
+                    />
+                    <div className="pack-row-main">
+                      {packEditing ? (
+                        <input
+                          className="pack-color-input"
+                          value={row.color}
+                          autoFocus={packFocusRow === i}
+                          onFocus={() => setPackFocusRow(i)}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setPackRows((rows) =>
+                              rows.map((x, j) =>
+                                j === i ? { ...x, color: val, hex: findPackColorHex(ws, packReagent, val) } : x,
+                              ),
+                            );
+                          }}
+                          placeholder="Color not read"
+                          aria-label={`Color ${i + 1}`}
+                        />
+                      ) : hasColor ? (
+                        <span className="pack-color-name">{name}</span>
+                      ) : (
+                        <button
+                          className="pack-missing-btn"
+                          disabled={busy}
+                          onClick={() => {
+                            setPackEditing(true);
+                            setPackFocusRow(i);
+                          }}
+                        >
+                          Color not read
+                        </button>
+                      )}
+                    </div>
+                    <div className="pack-stepper">
+                      <button
+                        className="btn pack-step-btn"
+                        disabled={busy || row.count <= 1}
+                        onClick={() => setPackRows((rows) => stepPackRowCount(rows, i, -1))}
+                        aria-label={`Fewer ${name || `color ${i + 1}`}`}
+                      >
+                        −
+                      </button>
+                      <span className="pack-count-val" aria-live="polite">{row.count}</span>
+                      <button
+                        className="btn pack-step-btn"
+                        disabled={busy || row.count >= 20}
+                        onClick={() => setPackRows((rows) => stepPackRowCount(rows, i, 1))}
+                        aria-label={`More ${name || `color ${i + 1}`}`}
+                      >
+                        +
+                      </button>
+                    </div>
+                    {packEditing && packRows.length > 1 && (
+                      <button
+                        className="btn pack-remove-btn"
+                        disabled={busy}
+                        onClick={() => {
+                          setPackRows((rows) => rows.filter((_, j) => j !== i));
+                          setPackFocusRow(null);
+                        }}
+                        aria-label={`Remove ${name || `color ${i + 1}`}`}
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+                  {suggestions.length > 0 && (
+                    <div className="pack-color-picks">
+                      {suggestions.map((c) => (
+                        <button
+                          key={c.name}
+                          className="chip"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setPackRows((rows) =>
+                              rows.map((x, j) => (j === i ? { ...x, color: c.name, hex: c.hex } : x)),
+                            );
+                            setPackFocusRow(null);
+                          }}
+                        >
+                          <span className="label-swatch" style={{ background: c.hex ?? "#ccc" }} />
+                          {c.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {showAllSame && (
+            <button
+              className="btn pack-same-btn"
+              disabled={busy}
+              onClick={() => {
+                setPackRows((rows) => applyAllSameColor(rows));
+                setPackFocusRow(null);
+              }}
+            >
+              All the same color
+            </button>
+          )}
+          {packEditing && (
+            <button
+              className="btn pack-add-btn"
+              disabled={busy}
+              onClick={() => {
+                const nextIdx = packRows.length;
+                setPackRows((rows) => [...rows, { color: "", count: 1, weight_g: pending.id.label.weight_g }]);
+                setPackFocusRow(nextIdx);
+              }}
+            >
+              + Add color
+            </button>
+          )}
+        </div>
       </Flow>
     );
   }
@@ -1347,9 +1479,13 @@ function Confirm(props: {
   );
 }
 
-/** Pick a filament and color from the catalog. */
-function FilamentSearch(props: { ws: Workshop; onPick: (r: ResolvedReagent, color: string, hex?: string, look?: Item["look"]) => void }) {
-  const { ws } = props;
+/** Pick a filament and color from the catalog (or just the filament when filamentOnly is set). */
+function FilamentSearch(props: {
+  ws: Workshop;
+  filamentOnly?: boolean;
+  onPick: (r: ResolvedReagent, color: string, hex?: string, look?: Item["look"]) => void;
+}) {
+  const { ws, filamentOnly } = props;
   const [q, setQ] = useState("");
   const [rid, setRid] = useState("");
   const [color, setColor] = useState("");
@@ -1360,7 +1496,7 @@ function FilamentSearch(props: { ws: Workshop; onPick: (r: ResolvedReagent, colo
   const found = words.length
     ? all.filter((r) => words.every((w) => `${r.reagent.brand} ${r.reagent.name} ${r.reagent.material}`.toLowerCase().includes(w))).slice(0, 30)
     : all.filter((r) => mine.has(r.id)).slice(0, 30);
-  const r = ws.reagentById.get(rid);
+  const r = filamentOnly ? undefined : ws.reagentById.get(rid);
   const colors = [
     ...(ws.stashById.get(rid)?.record.colors.map((c) => ({ name: c.name, hex: c.hex })) ?? []),
     ...(r?.reagent.colors ?? []).map((c) => ({ name: c.name, hex: c.hex })),
@@ -1392,7 +1528,11 @@ function FilamentSearch(props: { ws: Workshop; onPick: (r: ResolvedReagent, colo
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search filaments, e.g. anycubic pla" />
       <div className="flow-list">
         {found.map((x) => (
-          <button key={x.id} className="flow-row" onClick={() => setRid(x.id)}>
+          <button
+            key={x.id}
+            className="flow-row"
+            onClick={() => (filamentOnly ? props.onPick(x, "") : setRid(x.id))}
+          >
             <div className="flow-card-text"><b>{x.reagent.brand} {x.reagent.name}</b>{mine.has(x.id) && <span className="small muted">Yours</span>}</div>
           </button>
         ))}
