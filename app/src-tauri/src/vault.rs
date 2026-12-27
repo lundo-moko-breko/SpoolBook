@@ -238,13 +238,10 @@ fn store_check(state: &AppState, path: &str) -> CmdResult<StoreCheck> {
     }
     let folders: Vec<String> = artifacts(state)?
         .into_iter()
-        .map(|r| {
-            r.record
-                .get("folder")
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_string()
-        })
+        .filter_map(|r| serde_json::from_value::<Artifact>(r.record).ok())
+        // Linked models stay where they are, so they're never in the store.
+        .filter(|a| !a.is_linked() && !a.folder.is_empty())
+        .map(|a| a.folder)
         .collect();
     Ok(check_folders_with(&folders, |rel| join_model_folder(p, rel).is_dir()))
 }
@@ -1905,6 +1902,13 @@ mod tests {
         // Empty library -> total 0, matched true.
         let empty = store_check(&state, candidate.to_str().unwrap()).unwrap();
         assert_eq!(empty, StoreCheck { total: 0, matched: true });
+
+        // Only a linked model: it isn't in the store, so there's nothing to miss.
+        seed_artifact(&state, "l1", "linked/elsewhere");
+        let (mut linked, rec) = find(&state, "l1").unwrap();
+        linked.link = Some(Default::default());
+        keep(&state, &linked, Some(&rec)).unwrap();
+        assert_eq!(store_check(&state, candidate.to_str().unwrap()).unwrap(), StoreCheck { total: 0, matched: true });
 
         // Add two models; neither folder exists yet -> matched false.
         seed_artifact(&state, "m1", "personal/tools/cal-cube");
