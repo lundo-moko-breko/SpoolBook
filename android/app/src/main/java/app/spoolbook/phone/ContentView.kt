@@ -943,6 +943,7 @@ private fun PairView(
                     }
                 }
             }
+            PrivacyPolicyLink()
         }
     }
 }

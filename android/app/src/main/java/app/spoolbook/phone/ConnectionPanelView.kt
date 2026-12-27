@@ -632,7 +632,7 @@ fun ConnectionPanelView(
                 )
             }
 
-            // 6. Try the demo (last row, hidden when demo assets are not bundled)
+            // 6. Try the demo (hidden when demo assets are not bundled)
             if (onTryDemo != null) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 OutlinedButton(
@@ -650,6 +650,9 @@ fun ConnectionPanelView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            // 7. Privacy policy (last row; both stores want it inside the app)
+            PrivacyPolicyLink(modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 
@@ -913,3 +916,19 @@ private fun formatReport(
         step.fix?.let { appendLine("  Next: $it") }
     }
 }.trimEnd()
+
+/** Opens the privacy policy in the phone's browser. */
+@Composable
+internal fun PrivacyPolicyLink(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    TextButton(
+        onClick = {
+            runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ConnectionModel.PRIVACY_POLICY_URL)))
+            }
+        },
+        modifier = modifier,
+    ) {
+        Text("Privacy policy")
+    }
+}
