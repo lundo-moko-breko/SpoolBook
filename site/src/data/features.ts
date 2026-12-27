@@ -68,6 +68,11 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.4.0",
       },
       {
+        title: "Shopping list",
+        summary: "Keep a list of filament to buy, next to what you already have. SpoolBook suggests what to add when something runs low, and links to the store.",
+        since: "0.4.1",
+      },
+      {
         title: "Slicer presets",
         summary: "Write tuned filament presets into Orca-family slicers (OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next, Elegoo Slicer and others) and pull back presets you made there. Guided calibration walks through temperature, flow and pressure advance tests per printer and nozzle.",
         since: "0.3.0",
