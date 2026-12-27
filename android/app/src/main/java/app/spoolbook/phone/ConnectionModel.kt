@@ -98,6 +98,7 @@ class ProbeUpdateGuard {
 
 object ConnectionModel {
     val HELP_AWAY_FROM_HOME_URL: String = "https" + "://spoolbook.net/help/away-from-home-tailscale"
+    val PRIVACY_POLICY_URL: String = "https" + "://spoolbook.net/privacy/"
     const val ACTIONS_REVEAL_DELAY_MS = 4_000L
     const val FOREGROUND_PING_INTERVAL_MS = 15_000L
     const val RECONNECTING_MISS_THRESHOLD = 2

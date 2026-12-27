@@ -747,6 +747,9 @@ struct PairView: View {
                         }
                     }
                 }
+                if let url = URL(string: ConnectionModel.privacyPolicyURLString) {
+                    Link("Privacy policy", destination: url).font(.footnote)
+                }
             }
             .padding(24)
             .frame(maxWidth: 480)

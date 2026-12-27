@@ -129,6 +129,7 @@ final class ProbeUpdateGuard {
 
 enum ConnectionModel {
     static let helpAwayFromHomeURLString = "https" + "://spoolbook.net/help/away-from-home-tailscale"
+    static let privacyPolicyURLString = "https" + "://spoolbook.net/privacy/"
     static let actionsRevealDelaySeconds: TimeInterval = 4
     static let foregroundPingIntervalSeconds: TimeInterval = 15
     static let reconnectingMissThreshold = 2

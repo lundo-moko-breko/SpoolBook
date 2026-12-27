@@ -412,7 +412,7 @@ struct ConnectionPanelView: View {
                     }
                 }
 
-                // 6. Try the demo (last row, hidden when demo assets are not bundled)
+                // 6. Try the demo (hidden when demo assets are not bundled)
                 if let onTryDemo {
                     Section {
                         Button {
@@ -423,6 +423,15 @@ struct ConnectionPanelView: View {
                         }
                     } footer: {
                         Text("See SpoolBook with sample spools and a pretend printer. No server needed.")
+                    }
+                }
+
+                // 7. Privacy policy (last row; both stores want it inside the app)
+                if let url = URL(string: ConnectionModel.privacyPolicyURLString) {
+                    Section {
+                        Link(destination: url) {
+                            Label("Privacy policy", systemImage: "hand.raised")
+                        }
                     }
                 }
             }
