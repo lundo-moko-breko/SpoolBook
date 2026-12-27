@@ -7,6 +7,7 @@
 //! a line per linked sensor to `sensors/readings/<UTC day>.jsonl`. With no Hub
 //! running anywhere, the open desktop app checks instead.
 
+use spoolbook_secrets::Secret;
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
@@ -213,13 +214,12 @@ fn save_homebridge(state: &AppState, hb: &HomebridgeSettings) -> CmdResult<()> {
     Ok(())
 }
 
-fn keychain(library_id: &str) -> CmdResult<keyring::Entry> {
-    keyring::Entry::new(KEYCHAIN_SERVICE, &format!("homebridge-{library_id}"))
-        .map_err(|e| format!("Keychain: {e}"))
+fn keychain(library_id: &str) -> Secret {
+    Secret::new(KEYCHAIN_SERVICE, &format!("homebridge-{library_id}"))
 }
 
 fn stored_login(library_id: &str) -> Option<Login> {
-    let secret = keychain(library_id).ok()?.get_password().ok()?;
+    let secret = keychain(library_id).get().ok()?;
     serde_json::from_str(&secret).ok()
 }
 
@@ -275,13 +275,13 @@ pub async fn homebridge_connect(
     let sensors = tauri::async_runtime::spawn_blocking(move || homebridge_sensors(&u, l.as_ref()))
         .await
         .map_err(err)??;
-    let entry = keychain(&id)?;
+    let entry = keychain(&id);
     match &login {
         Some(l) => entry
-            .set_password(&serde_json::to_string(l).map_err(err)?)
+            .set(&serde_json::to_string(l).map_err(err)?)
             .map_err(|e| format!("Keychain: {e}"))?,
         None => {
-            let _ = entry.delete_credential();
+            let _ = entry.delete();
         }
     }
     save_homebridge(
@@ -302,9 +302,7 @@ pub async fn homebridge_connect(
 #[tauri::command]
 pub fn homebridge_disconnect(state: State<'_, AppState>) -> CmdResult<()> {
     let id = library_id(&state)?;
-    if let Ok(e) = keychain(&id) {
-        let _ = e.delete_credential();
-    }
+    let _ = keychain(&id).delete();
     let hb = state
         .library
         .read()

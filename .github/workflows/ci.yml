@@ -26,10 +26,17 @@ jobs:
       - name: Linux packages for BLE scanning
         run: |
           sudo apt-get update
-          sudo apt-get install -y libdbus-1-dev pkg-config
+          sudo apt-get install -y libdbus-1-dev pkg-config dbus gnome-keyring
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch
+      - run: cargo test -p spoolbook-core -p spoolbook-cli -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch -p spoolbook-secrets
+      - name: Secrets in a real Linux keyring, and without one
+        run: |
+          XDG_DATA_HOME="$(mktemp -d)" DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent \
+            cargo test -p spoolbook-secrets --test real_linux -- --ignored --exact without_a_keyring
+          XDG_DATA_HOME="$(mktemp -d)" dbus-run-session -- bash -c '
+            printf test | gnome-keyring-daemon --unlock --components=secrets
+            cargo test -p spoolbook-secrets --test real_linux -- --ignored --exact with_a_keyring'
       - run: cargo run -q -p spoolbook-cli -- check-lore lore
 
   helpers:
@@ -49,7 +56,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch
+      - run: cargo test -p spoolbook-hub -p spoolbook-vision -p spoolbook-sensors -p spoolbook-familiar -p spoolbook-slicers -p spoolbook-discovery -p spoolbook-scrying -p spoolbook-vault -p spoolbook-watch -p spoolbook-secrets
 
   ui:
     name: UI type check and build

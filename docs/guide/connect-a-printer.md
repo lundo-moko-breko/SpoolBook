@@ -29,7 +29,7 @@ To **start, pause, or stop prints** from SpoolBook, Bambu Lab requires both **LA
 7. Click **Test**. You should see the printer's model, current state, and slot count, plus a note to save so the access code is stored in your computer's keychain.
 8. Click **Save**.
 
-The access code stays in your computer's OS keychain and is never written into your library folder or sent to paired phones. When SpoolBook connects the first time, it pins the printer's TLS certificate; if the printer's certificate ever changes, click **Trust again** next to `Trusted certificate` and re-test.
+The access code stays in your computer's OS keychain and is never written into your library folder or sent to paired phones. On Linux that's your desktop's keyring; a Linux computer without one (a server, for example) keeps it in a file only your user account can read. When SpoolBook connects the first time, it pins the printer's TLS certificate; if the printer's certificate ever changes, click **Trust again** next to `Trusted certificate` and re-test.
 
 ## Anycubic LAN Mode
 

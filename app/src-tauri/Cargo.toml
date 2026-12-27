@@ -29,7 +29,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "serd
 gethostname = "1"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 ring = "0.17"
-keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] }
+spoolbook-secrets = { path = "../../crates/spoolbook-secrets" }
 ureq = "2"
 url = "2"
 tauri = { version = "2", features = [] }

@@ -6,6 +6,7 @@
 //! watched printer at once, and answers younger than a moment are shared, so
 //! a phone and the desktop watching together don't double the traffic.
 
+use spoolbook_secrets::Secret;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use tauri::Emitter;
@@ -583,12 +584,12 @@ pub fn test_now(kind: &str, host: &str) -> CmdResult<Live> {
 
 // ---- Bambu: access code in the keychain, serial and certificate on the route ----
 
-fn code_entry(printer_id: &str) -> CmdResult<keyring::Entry> {
-    keyring::Entry::new(crate::KEYCHAIN_SERVICE, &format!("bambu-{printer_id}")).map_err(|e| format!("Keychain: {e}"))
+fn code_entry(printer_id: &str) -> Secret {
+    Secret::new(crate::KEYCHAIN_SERVICE, &format!("bambu-{printer_id}"))
 }
 
 fn bambu_code(printer_id: &str) -> Option<String> {
-    code_entry(printer_id).ok()?.get_password().ok().filter(|c| !c.trim().is_empty())
+    code_entry(printer_id).get().ok().filter(|c| !c.trim().is_empty())
 }
 
 fn bambu_target(w: &Watched, host: &str) -> CmdResult<bambu::Target> {
@@ -624,9 +625,9 @@ pub async fn printer_bambu_test(id: Option<String>, host: String, serial: String
 /// Desktop only: phones never send or see it.
 #[tauri::command]
 pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
-    let e = code_entry(&id)?;
+    let e = code_entry(&id);
     if code.trim().is_empty() {
-        let _ = e.delete_credential();
+        let _ = e.delete();
         if let Some(c) = conns().lock().unwrap().get(&id) {
             let mut c = c.lock().unwrap();
             c.watch = None;
@@ -635,7 +636,7 @@ pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
         }
         return Ok(false);
     }
-    e.set_password(code.trim()).map_err(|e| format!("Couldn't save the access code in the keychain: {e}"))?;
+    e.set(code.trim()).map_err(|e| format!("Couldn't save the access code in the keychain: {e}"))?;
     if let Some(c) = conns().lock().unwrap().get(&id) {
         let mut c = c.lock().unwrap();
         c.watch = None;

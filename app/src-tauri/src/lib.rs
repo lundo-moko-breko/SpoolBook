@@ -123,6 +123,7 @@ mod updates {
     }
 }
 
+use spoolbook_secrets::{Error as SecretError, Secret};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
 
@@ -711,24 +712,29 @@ pub(crate) const KEYCHAIN_SERVICE: &str = "SpoolBook Hub";
 /// this computer's app folder; its private key lives in the OS keychain.
 fn load_ca(config_dir: &Path, library_id: &str, library_name: &str) -> CmdResult<spoolbook_hub::Ca> {
     let cert_path = config_dir.join(format!("hub-ca-{library_id}.crt"));
-    let entry = keyring::Entry::new(KEYCHAIN_SERVICE, &format!("ca-key-{library_id}")).map_err(|e| format!("Keychain: {e}"))?;
-    match entry.get_password() {
+    let entry = Secret::new(KEYCHAIN_SERVICE, &format!("ca-key-{library_id}"));
+    match entry.get() {
         Ok(key_pem) => {
             if let Ok(cert_pem) = std::fs::read_to_string(&cert_path) {
                 return Ok(spoolbook_hub::Ca { cert_pem, key_pem });
             }
         }
-        Err(keyring::Error::NoEntry) => {}
+        Err(SecretError::NoEntry) => {}
         // Never make a new CA because the keychain said no: phones that
         // trusted the old one would stop trusting the Hub.
         Err(e) => {
+            #[cfg(target_os = "linux")]
+            return Err(format!(
+                "Couldn't read the Hub's key from this computer's keyring ({e}). Unlock the keyring (signing out and in does it), then try again."
+            ));
+            #[cfg(not(target_os = "linux"))]
             return Err(format!(
                 "Couldn't read the Hub's key from the keychain ({e}). If macOS asked whether SpoolBook may use it, choose Always Allow, then try again."
             ))
         }
     }
     let ca = spoolbook_hub::Ca::generate(library_name)?;
-    entry.set_password(&ca.key_pem).map_err(|e| format!("Couldn't save the Hub's key in the keychain: {e}"))?;
+    entry.set(&ca.key_pem).map_err(|e| format!("Couldn't save the Hub's key in the keychain: {e}"))?;
     std::fs::create_dir_all(config_dir).map_err(err)?;
     std::fs::write(&cert_path, &ca.cert_pem).map_err(err)?;
     Ok(ca)
