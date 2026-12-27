@@ -15,6 +15,7 @@ SpoolBook keeps track of your 3D printing: every spool you own, where it is, wha
 - **Locations, containers and dry boxes.** Organize sites, rooms, shelves, portable dry boxes, filament dryers and powered feed units (AMS, ACE, CFS) with move history, dryer temperature limits and material storage humidity targets. SpoolBook nudges you when an open spool has been out of dry storage too long or a dryer runs hotter than a spool can handle.
 - **Bluetooth humidity sensors.** Passively read temperature and humidity from Bluetooth dry-box hygrometers (Govee, Xiaomi/PVVX, SwitchBot), link a sensor from its container with a quick breath test, print optional sensor QR labels, and keep stable sensor IDs across computers.
 - **Slicer presets.** Write tuned filament presets into Orca-family slicers (OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next, Elegoo Slicer and others), and pull back presets you made there. A guided calibration walks you through temperature, flow and pressure advance tests and keeps the results per printer and nozzle.
+- **Shopping list.** Keep a list of filament to buy, next to what you already have, with suggestions when something runs low and store links.
 - **Labels and NFC tags.** Print QR labels on common sticker sheets (Avery and A4) or label printers, with your own templates. Write OpenSpool or Anycubic ACE tags from the phone, or use a maker's own chip to identify a spool. Labels are optional: nothing needs one.
 
 **Printers and printing**
