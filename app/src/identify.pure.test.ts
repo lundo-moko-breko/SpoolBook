@@ -325,3 +325,13 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
     assert.equal(res.serial, undefined);
   });
 });
+
+it("a loose line under the color on a multi-roll label only counts when it reads like a color", () => {
+  const pack = ["PETG", "SKU: AHPE01-103-2", "1kg x 2", "Color: Black"];
+  for (const line of ["High Toughness", "Shenzhen Technology Co., Ltd", "Keep dry", "Eco friendly", "Recycle"]) {
+    assert.deepEqual(parseLabelText([...pack, line]).colors, ["Black"], line);
+  }
+  for (const line of ["White", "Silk Gold"]) {
+    assert.deepEqual(parseLabelText([...pack, line]).colors, ["Black", line], line);
+  }
+});

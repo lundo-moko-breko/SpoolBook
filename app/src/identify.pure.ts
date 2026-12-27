@@ -151,6 +151,9 @@ export interface LabelText {
 
 const NOT_COLOR_LINE = /\b(?:sku|item|model|p\/?n|s\/?n|serial|lot|batch|made|china|rohs|fcc|storage|caution|warning|humidity|net|weight|length|diameter|temp|nozzle|bed|print|printing|recommended|speed|brand|filament|spools?|rolls?|pack|box|colou?r|pla\+?|petg|abs|asa|tpu|pctg|pa6?|pa12|pc|pva|hips|kg|mm|cm|℃|°c|anycubic|sunlu|bambu|elegoo|esun|polymaker|inland|hatchbox|overture|creality|prusa)\b|\d+\s*m\b/i;
 
+/** Words that make a loose line under a label's color count as another color. */
+const COLOR_WORD = /\b(?:black|white|gr[ae]y|silver|gold|golden|red|blue|green|yellow|orange|purple|violet|pink|magenta|cyan|teal|turquoise|brown|beige|ivory|cream|bronze|copper|natural|clear|transparent|translucent|navy|olive|lime|mint|lavender|lilac|rose|burgundy|maroon|khaki|tan|sand|charcoal|marble|wood|rainbow|skin|coral|peach|aqua|indigo|amber|crimson|scarlet)\b/i;
+
 function splitColorList(raw: string): string[] {
   return raw
     .split(/\s*(?:,|\/|\+|&|\band\b)\s*/i)
@@ -229,7 +232,9 @@ export function parseLabelText(lines: string[]): LabelText {
       const canContinuePack = isPackLabel && collected.length < maxColors;
       if (!openList && !startsWithSep && !canContinuePack && collected.length > 0) break;
       const cleaned = isSecondColorField ? nextLine.replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim() : nextLine;
-      const parts = splitColorList(cleaned);
+      let parts = splitColorList(cleaned);
+      // Nothing on the label ties this line to the color, so it must read like one ("White", not "Keep dry").
+      if (!openList && !startsWithSep && !isSecondColorField && collected.length > 0) parts = parts.filter((c) => COLOR_WORD.test(c));
       if (!parts.length) break;
       collected.push(...parts);
       openList = /[,/+&]\s*$/.test(nextLine);
