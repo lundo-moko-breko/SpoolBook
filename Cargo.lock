@@ -1540,12 +1540,11 @@ dependencies = [
 
 [[package]]
 name = "field-offset"
-version = "0.3.6"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "38e2275cc4e4fc009b0669731a1e5ab7ebf11f469eaede2bab9309a5b4d6057f"
+checksum = "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
 dependencies = [
  "memoffset",
- "rustc_version",
 ]
 
 [[package]]
@@ -5201,7 +5200,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-app"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -5244,7 +5243,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-cli"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "serde_json",
  "spoolbook-core",
@@ -5254,7 +5253,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-core"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "hex",
  "rusqlite",
@@ -5267,7 +5266,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-discovery"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "if-addrs",
  "mdns-sd",
@@ -5279,7 +5278,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-familiar"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "base64 0.22.1",
  "gethostname",
@@ -5300,7 +5299,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-forward"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "chrono",
  "gethostname",
@@ -5314,7 +5313,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-hub"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "axum",
  "axum-server",
@@ -5340,7 +5339,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-scrying"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -5355,7 +5354,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-secrets"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "hex",
  "keyring",
@@ -5365,7 +5364,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-sensors"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "btleplug",
  "futures-util",
@@ -5377,7 +5376,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-slicers"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -5390,7 +5389,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vault"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "chrono",
  "hex",
@@ -5407,7 +5406,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vision"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "image",
  "objc2",
@@ -5420,7 +5419,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-watch"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "hex",
  "image",
