@@ -283,4 +283,55 @@ describe("identify.pure (offline & live shared barcode/label matching)", () => {
     assert.equal(res.productCodes.length, 0);
     assert.equal(res.serial, undefined);
   });
+
+  it("reads both colors on multi-roll labels for Black+White, Black/White, and colors on two lines", () => {
+    assert.deepEqual(
+      parseLabelText(["ANYCUBIC", "PETG", "1 kg x 2", "Color: Black+White"]).colors,
+      ["Black", "White"],
+    );
+    assert.deepEqual(
+      parseLabelText(["ANYCUBIC", "PETG", "1 kg x 2", "Color: Black/White"]).colors,
+      ["Black", "White"],
+    );
+    assert.deepEqual(
+      parseLabelText(["ANYCUBIC", "PETG", "1 kg x 2", "Color: Black", "White"]).colors,
+      ["Black", "White"],
+    );
+    assert.deepEqual(
+      parseLabelText(["ANYCUBIC", "PETG", "1 kg x 2", "Color", "Black", "White"]).colors,
+      ["Black", "White"],
+    );
+    assert.deepEqual(
+      parseLabelText(["ANYCUBIC", "PETG", "AHPE01-103-2", "Color: Black", "+ White"]).colors,
+      ["Black", "White"],
+    );
+    // When only one color is present on a multi-roll label, never grab non-color lines as a second color.
+    const singleOnPack = parseLabelText(["ANYCUBIC", "PETG", "1 kg x 2", "Color: Black", "Made in China"]);
+    assert.equal(singleOnPack.color, "Black");
+    assert.deepEqual(singleOnPack.colors, ["Black"]);
+    assert.equal(singleOnPack.count, 2);
+  });
+
+  it("recognizes a pack SKU scanned directly as a barcode without label lines", () => {
+    const r = makeReagent("anycubic-petg", "Anycubic", "PETG", "PETG", ["Black", "White"]);
+    const res = identify(
+      { loaded: { reagents: [r] }, stash: [], reagentById: new Map([[r.id, r]]), labels: [] },
+      ["AHPE01-103-2"],
+      [],
+    );
+    assert.equal(res.isPack, true);
+    assert.equal(res.label.sku, "AHPE01-103-2");
+    assert.ok(res.productCodes.includes("AHPE01-103-2"));
+    assert.equal(res.serial, undefined);
+  });
+});
+
+it("a loose line under the color on a multi-roll label only counts when it reads like a color", () => {
+  const pack = ["PETG", "SKU: AHPE01-103-2", "1kg x 2", "Color: Black"];
+  for (const line of ["High Toughness", "Shenzhen Technology Co., Ltd", "Keep dry", "Eco friendly", "Recycle"]) {
+    assert.deepEqual(parseLabelText([...pack, line]).colors, ["Black"], line);
+  }
+  for (const line of ["White", "Silk Gold"]) {
+    assert.deepEqual(parseLabelText([...pack, line]).colors, ["Black", line], line);
+  }
 });

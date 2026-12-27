@@ -17,6 +17,7 @@
 //!   sharing the same routing, dedup, quiet-hours, redaction, and rate-limit
 //!   pipeline.
 
+use spoolbook_secrets::Secret;
 use std::collections::{HashMap, VecDeque};
 use std::io::Cursor;
 use std::net::IpAddr;
@@ -498,34 +499,30 @@ pub fn validate_outbound_url(raw: &str) -> Result<ValidatedUrl, String> {
 
 // ---- Keychain Secrets (NEVER written to library JSON) ----------------------
 
-fn secret_entry(library_id: &str, dest_id: &str, key_name: &str) -> CmdResult<keyring::Entry> {
-    keyring::Entry::new(KEYCHAIN_SERVICE, &format!("notify-{library_id}-{dest_id}-{key_name}"))
-        .map_err(|e| format!("Keychain: {e}"))
+fn secret_entry(library_id: &str, dest_id: &str, key_name: &str) -> Secret {
+    Secret::new(KEYCHAIN_SERVICE, &format!("notify-{library_id}-{dest_id}-{key_name}"))
 }
 
 fn get_secret(library_id: &str, dest_id: &str, key_name: &str) -> Option<String> {
     secret_entry(library_id, dest_id, key_name)
-        .ok()?
-        .get_password()
+        .get()
         .ok()
         .filter(|s| !s.trim().is_empty())
 }
 
 fn set_secret(library_id: &str, dest_id: &str, key_name: &str, value: &str) -> CmdResult<()> {
-    let e = secret_entry(library_id, dest_id, key_name)?;
+    let e = secret_entry(library_id, dest_id, key_name);
     let v = value.trim();
     if v.is_empty() {
-        let _ = e.delete_credential();
+        let _ = e.delete();
         Ok(())
     } else {
-        e.set_password(v).map_err(|e| format!("Couldn't save secret in keychain: {e}"))
+        e.set(v).map_err(|e| format!("Couldn't save secret in keychain: {e}"))
     }
 }
 
 fn clear_secret(library_id: &str, dest_id: &str, key_name: &str) -> CmdResult<()> {
-    if let Ok(e) = secret_entry(library_id, dest_id, key_name) {
-        let _ = e.delete_credential();
-    }
+    let _ = secret_entry(library_id, dest_id, key_name).delete();
     Ok(())
 }
 
@@ -2436,8 +2433,16 @@ mod tests {
         let addr = listener.local_addr().unwrap();
         let handle = std::thread::spawn(move || {
             let (mut stream, _) = listener.accept().unwrap();
+            // The body can arrive after the headers. Closing with it unread resets
+            // the connection before the answer is seen.
+            let mut got = Vec::new();
             let mut buf = [0u8; 1024];
-            let _ = stream.read(&mut buf);
+            while !got.ends_with(b"{}") {
+                match stream.read(&mut buf) {
+                    Ok(n) if n > 0 => got.extend_from_slice(&buf[..n]),
+                    _ => break,
+                }
+            }
             let _ = stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: /elsewhere\r\nContent-Length: 0\r\n\r\n");
         });
 

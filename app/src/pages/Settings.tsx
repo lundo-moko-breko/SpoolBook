@@ -50,7 +50,7 @@ const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "b
 const TAB_KEY = "spoolbook.settingsTab";
 
 /** Settings in tabs. Each tab says whether it's for this computer or the whole library. */
-export default function SettingsPage(props: { tab?: string; onChanged: (s: Status) => Promise<void> }) {
+export default function SettingsPage(props: { tab?: string; onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void> }) {
   const ws = useWorkshop();
   // A phone or tablet only has its own settings: the rest is the computer's.
   const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" || t.id === "notifications" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");

@@ -149,7 +149,10 @@ export interface LabelText {
   temps?: [number, number];
 }
 
-const NOT_COLOR_LINE = /\b(?:sku|item|model|p\/?n|s\/?n|serial|lot|batch|made|net|weight|length|diameter|temp|nozzle|bed|print|speed|brand|filament|pla\+?|petg|abs|asa|tpu|pctg|pa6?|pa12|pc|pva|hips|kg|mm|cm|℃|°c|anycubic|sunlu|bambu|elegoo|esun|polymaker|inland|hatchbox|overture|creality|prusa)\b|\d+\s*m\b/i;
+const NOT_COLOR_LINE = /\b(?:sku|item|model|p\/?n|s\/?n|serial|lot|batch|made|china|rohs|fcc|storage|caution|warning|humidity|net|weight|length|diameter|temp|nozzle|bed|print|printing|recommended|speed|brand|filament|spools?|rolls?|pack|box|colou?r|pla\+?|petg|abs|asa|tpu|pctg|pa6?|pa12|pc|pva|hips|kg|mm|cm|℃|°c|anycubic|sunlu|bambu|elegoo|esun|polymaker|inland|hatchbox|overture|creality|prusa)\b|\d+\s*m\b/i;
+
+/** Words that make a loose line under a label's color count as another color. */
+const COLOR_WORD = /\b(?:black|white|gr[ae]y|silver|gold|golden|red|blue|green|yellow|orange|purple|violet|pink|magenta|cyan|teal|turquoise|brown|beige|ivory|cream|bronze|copper|natural|clear|transparent|translucent|navy|olive|lime|mint|lavender|lilac|rose|burgundy|maroon|khaki|tan|sand|charcoal|marble|wood|rainbow|skin|coral|peach|aqua|indigo|amber|crimson|scarlet)\b/i;
 
 function splitColorList(raw: string): string[] {
   return raw
@@ -184,38 +187,6 @@ export function parseLabelText(lines: string[]): LabelText {
   const sn = after(/\b(?:S\/?N|Serial(?:\s*No\.?)?)\b\s*(?:No\.?)?\s*[:：]?\s*(.*)$/i);
   if (sn) out.sn = sn.replace(/\s+/g, "").match(/[A-Z0-9-]{6,}/i)?.[0];
 
-  // Colors: single or multiple, on the same line or continuing across column lines.
-  const colorIdx = lines.findIndex((l) => /^\s*Colou?r\b\s*[:：]?/i.test(l));
-  if (colorIdx >= 0) {
-    const collected: string[] = [];
-    const first = lines[colorIdx].replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim();
-    let openList = false;
-    if (first) {
-      collected.push(...splitColorList(first));
-      openList = /[,/+&]\s*$/.test(first);
-    } else {
-      openList = true;
-    }
-    for (let j = colorIdx + 1; j < lines.length && j <= colorIdx + 4; j++) {
-      const nextLine = lines[j].trim();
-      if (!nextLine) continue;
-      if (!openList && collected.length > 0) break;
-      const parts = splitColorList(nextLine);
-      if (!parts.length) break;
-      collected.push(...parts);
-      openList = /[,/+&]\s*$/.test(nextLine);
-      if (!openList && collected.length >= 2) break;
-      if (!openList && collected.length === 1 && !/^\s*$/.test(first)) break;
-    }
-    const dedup = collected.filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
-    if (dedup.length === 1) {
-      out.color = dedup[0];
-      out.colors = dedup;
-    } else if (dedup.length > 1) {
-      out.colors = dedup;
-    }
-  }
-
   out.material = all.match(/\b(PLA\+?|PETG|ABS|ASA|TPU|PCTG|PA6?|PA12|PC|PVA|HIPS)\b/)?.[1];
 
   // Count and weight: "1 kg x 2", "2 x 1kg", "1kg*2", "2-Pack", "2 rolls", "2 spools".
@@ -236,6 +207,47 @@ export function parseLabelText(lines: string[]): LabelText {
     if (wordCount) {
       const n = Number(wordCount[1]);
       if (n >= 2 && n <= 20) out.count = n;
+    }
+  }
+
+  // Colors: single or multiple, on the same line or continuing across column lines.
+  const isPackLabel = (out.count ?? 1) > 1 || isPackSku(out.sku);
+  const colorIdx = lines.findIndex((l) => /^\s*Colou?r\b\s*[:：]?/i.test(l));
+  if (colorIdx >= 0) {
+    const collected: string[] = [];
+    const first = lines[colorIdx].replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim();
+    let openList = false;
+    if (first) {
+      collected.push(...splitColorList(first));
+      openList = /[,/+&]\s*$/.test(first);
+    } else {
+      openList = true;
+    }
+    const maxColors = out.count ?? 4;
+    for (let j = colorIdx + 1; j < lines.length && j <= colorIdx + 4; j++) {
+      const nextLine = lines[j].trim();
+      if (!nextLine) continue;
+      const startsWithSep = /^[,/+&]/.test(nextLine);
+      const isSecondColorField = /^\s*Colou?r\b\s*[:：]?/i.test(nextLine);
+      const canContinuePack = isPackLabel && collected.length < maxColors;
+      if (!openList && !startsWithSep && !canContinuePack && collected.length > 0) break;
+      const cleaned = isSecondColorField ? nextLine.replace(/^\s*Colou?r\b\s*[:：]?\s*/i, "").trim() : nextLine;
+      let parts = splitColorList(cleaned);
+      // Nothing on the label ties this line to the color, so it must read like one ("White", not "Keep dry").
+      if (!openList && !startsWithSep && !isSecondColorField && collected.length > 0) parts = parts.filter((c) => COLOR_WORD.test(c));
+      if (!parts.length) break;
+      collected.push(...parts);
+      openList = /[,/+&]\s*$/.test(nextLine);
+      if (!openList && !canContinuePack && collected.length >= 2) break;
+      if (!openList && !canContinuePack && collected.length === 1 && !/^\s*$/.test(first)) break;
+      if (!openList && isPackLabel && collected.length >= maxColors) break;
+    }
+    const dedup = collected.filter((c, i, a) => a.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i);
+    if (dedup.length === 1) {
+      out.color = dedup[0];
+      out.colors = dedup;
+    } else if (dedup.length > 1) {
+      out.colors = dedup;
     }
   }
 
@@ -334,6 +346,10 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
   };
 
   // 1. Codes that already mean a filament and color: catalog barcodes and taught codes.
+  if (!label.sku) {
+    const packCode = codes.find((c) => isPackSku(c));
+    if (packCode) label.sku = packCode.trim();
+  }
   const all = [...new Set([...codes, ...(label.sku ? [label.sku] : [])])];
   const productCodes: string[] = [];
   const webBrands = new Set<string>();
@@ -363,7 +379,7 @@ export function identify(ws: IdentifySource, codes: string[], lines: string[], h
       serial ??= code;
       continue;
     }
-    if (p.kind === "gtin" || code === label.sku || isAmazonCode(code)) productCodes.push(code);
+    if (p.kind === "gtin" || code === label.sku || isAmazonCode(code) || isPackSku(code)) productCodes.push(code);
     else if (!serial && code !== label.sn) serial = code;
   }
 

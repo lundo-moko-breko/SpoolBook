@@ -1359,12 +1359,15 @@ export interface SlotMap {
   material: string;
 }
 
+export type LiveNeeds = "needs_access_code" | "needs_address" | "needs_serial";
+
 export interface LiveEntry {
   id: string;
   nickname: string;
   kind: string;
   host?: string;
   live: Live;
+  needs?: LiveNeeds;
   at: string;
 }
 
@@ -1386,6 +1389,8 @@ export interface PrinterWatchInfo {
   timelapse_default: boolean;
   has_camera: boolean;
   has_light: boolean;
+  online?: boolean;
+  needs?: LiveNeeds;
 }
 
 export interface PlateWatch {
@@ -1663,15 +1668,21 @@ export interface VaultCategory {
   folder: string;
   subs: { name: string; folder: string }[];
 }
+export type VaultStoreReason = "not_set_here" | "not_reachable";
 export interface VaultStore {
   id: string;
   location: "library" | "elsewhere";
   path: string;
   default_path: string;
   ready: boolean;
+  reason?: VaultStoreReason | null;
   problem: string | null;
   categories: VaultCategory[];
   device: string;
+}
+export interface VaultStoreCheck {
+  total: number;
+  matched: boolean;
 }
 export interface VaultInspect {
   kind: "3mf" | "model" | "folder" | "zip";

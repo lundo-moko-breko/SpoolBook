@@ -34,6 +34,7 @@ import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useW
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 import { useLoreContext } from "../loreContext";
 import { capabilities, isActiveCompanion } from "../places.pure";
+import { detailCameraNote, offlineStatusNote, partitionWallNoCamera, printerNeedsMessage, timelapseUnavailableText, watchInfoSkipReason } from "../printerNeeds.pure";
 
 /** How often printers are read while a monitor view is on screen. */
 const EVERY_MS = 3000;
@@ -520,7 +521,7 @@ export function CompactCard(props: { entry: LiveEntry; onOpen: () => void }) {
       {(l.state === "complete" || l.state === "cancelled") && (l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting") && (
         <span className="plate-not-cleared small">Plate not cleared yet</span>
       )}
-      {l.state === "offline" && <span className="small muted">{l.problem}</span>}
+      {l.state === "offline" && <span className="small muted">{offlineStatusNote(e, inHub)}</span>}
       {endedLine(l) && <span className="live-file small muted">{endedLine(l)}</span>}
       {l.online && (
         <span className="live-mini-foot small">
@@ -734,7 +735,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         name,
       });
       const skipReason = wantSbTl && watchInfo
-        ? (!watchInfo.has_camera ? "This printer has no camera" : !watchInfo.watching_on ? "Camera watching is off" : !watchInfo.printer_watch_on ? "Camera watching is off for this printer" : undefined)
+        ? (watchInfoSkipReason(watchInfo, entry.nickname, inHub) ?? undefined)
         : undefined;
       setTlSkipped(skipReason ?? null);
       await recordStart(printer.id, name, plan, job.file.total_g, undefined, { id: printId, start: startIso, timelapse_skipped: skipReason }).catch(() => {});
@@ -1065,12 +1066,15 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                 : tl.interval_secs
                 ? `every ${tl.interval_secs} s`
                 : "interval";
-              const reasonText = tl.reason_detail || (
-                tl.reason === "no_camera" ? "no camera"
-                : tl.reason === "low_space" ? "low disk space"
-                : tl.reason === "camera_failed" ? "camera couldn't be read"
-                : tl.reason ?? "couldn't start"
-              );
+              const reasonText = entry.needs || !l.online
+                ? (timelapseUnavailableText(entry, tl.reason, tl.cannot_start_reason, inHub) ?? "couldn't start")
+                : (tl.reason_detail || (
+                    tl.reason === "no_camera" ? "no camera"
+                    : tl.reason === "low_space" ? "low disk space"
+                    : tl.reason === "camera_failed" ? "camera couldn't be read"
+                    : tl.reason ?? "couldn't start"
+                  ));
+              const cannotStartText = timelapseUnavailableText(entry, tl.reason, tl.cannot_start_reason, inHub);
               const frameLabel = `${tl.frame_count} ${tl.frame_count === 1 ? "frame" : "frames"}`;
               let statusText: string;
               if (tl.state === "recording") {
@@ -1111,8 +1115,13 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                   <div className="mon-tl-info">
                     <div><b>Timelapse:</b> {statusText}</div>
                     {!isRec && tlSkipped && <div className="muted">Timelapse skipped: {tlSkipped}</div>}
-                    {!isRec && !tlSkipped && !tl.can_start && tl.cannot_start_reason && (
-                      <div className="muted">{tl.cannot_start_reason}</div>
+                    {!isRec && !tlSkipped && !tl.can_start && cannotStartText && (
+                      <div className="muted">
+                        {cannotStartText}
+                        {entry.needs && !inHub && (
+                          <> <button type="button" className="linkish small" onClick={() => ws.go("my-printers", `${entry.id}:live`)}>Live status settings</button></>
+                        )}
+                      </div>
                     )}
                     {tlError && <div className="bad-text">{tlError}</div>}
                   </div>
@@ -1163,7 +1172,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         if (!l.online || !l.temps.length) return null;
         return box("Temperature chart", <TempChart trend={trend} />);
       case "watch":
-        return box("Camera watch", <WatchBoxBody printer={entry.id} nickname={entry.nickname} />, <WatchSummary printer={entry.id} />);
+        return box("Camera watch", <WatchBoxBody printer={entry.id} nickname={entry.nickname} liveEntry={entry} />, <WatchSummary printer={entry.id} liveEntry={entry} />);
       case "fans":
         if (!l.fans?.length) return null;
         return box(
@@ -1270,7 +1279,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
       <div className="live-screen">
         <div className="live-picture">
           {view === "off" ? (
-            <span className="live-picture-note">{l.camera ? "Camera off" : !l.online ? "Not connected" : entry.kind === "anycubic" ? "LAN Mode's camera isn't supported yet. With Rinkhals on the printer, SpoolBook shows its camera instead." : "No camera found on this printer"}</span>
+            <span className="live-picture-note">
+              {detailCameraNote(entry, inHub)}
+            </span>
           ) : inDemo && view === "camera" && l.camera ? (
             <DemoCameraCanvas printerId={entry.id} nickname={entry.nickname} live={l} />
           ) : shown ? (
@@ -1343,7 +1354,19 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           </div>
         )}
         <div className="muted small">{[l.model, entry.host].filter(Boolean).join(" · ")}</div>
-        {l.problem && <div className="notice small">{l.problem}</div>}
+        {(entry.needs || l.problem) && (
+          <div className="notice small">
+            {offlineStatusNote(entry, inHub)}
+            {entry.needs && !inHub && (
+              <>
+                {" "}
+                <button type="button" className="btn small-btn" onClick={() => ws.go("my-printers", `${entry.id}:live`)}>
+                  Live status settings
+                </button>
+              </>
+            )}
+          </div>
+        )}
         {endedLine(l) && <div className="small muted">{endedLine(l)}{l.ended?.file ? `: ${fileName(l.ended.file)}` : ""}</div>}
         {(l.state === "complete" || l.state === "cancelled") && (
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
@@ -1586,7 +1609,7 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cycle, pages]);
-  const noCam = (props.list ?? []).filter((e) => !e.live.camera);
+  const { needsSetup, offline, noCamera } = partitionWallNoCamera(props.list ?? []);
 
   const moveTo = (id: string, before: string) => {
     if (id === before) return;
@@ -1659,7 +1682,9 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
       {kiosk && <button className="btn small-btn wall-exit" onClick={() => goKiosk(false)} aria-label="Leave full screen">✕</button>}
       {props.error && <div className="notice error">{props.error}</div>}
       {props.list === null && !props.error && <div className="muted">Asking your printers…</div>}
-      {props.list !== null && tiles.length === 0 && <div className="empty"><p>None of your watched printers has a camera SpoolBook can show.</p></div>}
+      {props.list !== null && tiles.length === 0 && needsSetup.length === 0 && offline.length === 0 && (
+        <div className="empty"><p>None of your watched printers has a camera SpoolBook can show.</p></div>
+      )}
       <div className={`wall-grid ${spotlight ? "wall-spotlight" : ""}`} style={{ ["--wall-cols" as string]: String(big ? 1 : layout.cols || wallCols(shown.length)) }}>
         {shown.map((e) => tileFor(e, spotlight ? { onPick: () => sendBig(0, e.id), onPickRight: () => sendBig(1, e.id) } : {}))}
         {spotlight &&
@@ -1675,7 +1700,25 @@ function Wall(props: { list: LiveEntry[] | null; at: number; error: string | nul
           <button className="btn small-btn" onClick={() => turn(1)} aria-label="Next page">›</button>
         </div>
       )}
-      {!kiosk && !big && noCam.length > 0 && <div className="muted small">No camera: {noCam.map((e) => e.nickname).join(", ")}.</div>}
+      {!kiosk && !big && needsSetup.map((e) => (
+        <div key={e.id} className="muted small">
+          {printerNeedsMessage(e.nickname, e.needs!, inHub)}.
+          {!inHub && (
+            <>
+              {" "}
+              <button type="button" className="btn small-btn" onClick={() => ws.go("my-printers", `${e.id}:live`)}>
+                Live status settings
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+      {!kiosk && !big && offline.length > 0 && (
+        <div className="muted small">Not connected: {offline.map((e) => e.nickname).join(", ")}.</div>
+      )}
+      {!kiosk && !big && noCamera.length > 0 && (
+        <div className="muted small">No camera: {noCamera.map((e) => e.nickname).join(", ")}.</div>
+      )}
       {!kiosk && !big && tiles.length > 1 && (
         <div className="muted small">
           Drag a tile to move it. Double-click a tile to show just that one; click its name for the printer's own screen.
@@ -1761,7 +1804,7 @@ function WallTile(props: {
       ) : pic ? (
         <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && setStreamOk(false)} />
       ) : (
-        <span className="wall-note">{!l.online ? l.problem ?? "Can't reach it" : problem ?? "Starting the camera…"}</span>
+        <span className="wall-note">{!l.online ? (offlineStatusNote(e, inHub) ?? "Not connected") : problem ?? "Starting the camera…"}</span>
       )}
       <CameraOverlay entry={e} printer={props.printer} style={style} prefs={props.prefs} />
       {maint && <MaintenanceBadge />}

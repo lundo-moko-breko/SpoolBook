@@ -1,6 +1,6 @@
 import { portal } from "./portal";
 import SlicerSend, { WatchFolder } from "./SlicerSend";
-import { Fragment, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { api, inHub } from "../api";
 import type { CatalogPrinter, Companion, CompanionStatus, Live, NetFind, ScryingRoute, StorageUnit, StoredRecord } from "../types";
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
@@ -41,6 +41,8 @@ export default function PrinterForm(props: {
   existing?: StoredRecord<Companion>;
   /** Optional override for initial status (e.g. "active" when clicking Set up connection). */
   initialStatus?: CompanionStatus;
+  /** Scroll to Live status (and focus Bambu access code when present). */
+  focusLive?: boolean;
   onClose: () => void;
   onSaved: (id: string) => void;
 }) {
@@ -101,9 +103,16 @@ export default function PrinterForm(props: {
   const [bambuCode, setBambuCode] = useState("");
   const [bambuPin, setBambuPin] = useState(route?.pin ?? "");
   const [hasCode, setHasCode] = useState(false);
+  const liveSectionRef = useRef<HTMLDivElement>(null);
+  const bambuCodeRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (c?.id && route?.kind === "bambu" && !inHub) api.printerBambuHasCode(c.id).then(setHasCode).catch(() => {});
   }, [c?.id]);
+  useEffect(() => {
+    if (!props.focusLive) return;
+    liveSectionRef.current?.scrollIntoView({ block: "center" });
+    bambuCodeRef.current?.focus();
+  }, [props.focusLive]);
   const testLive = async () => {
     setLiveTest({ busy: true });
     try {
@@ -365,7 +374,7 @@ export default function PrinterForm(props: {
             <div className="form-grid">
               <label className="field">
                 Nickname
-                <input autoFocus value={nickname} placeholder={model?.model} onChange={(e) => setNickname(e.target.value)} />
+                <input autoFocus={!props.focusLive} value={nickname} placeholder={model?.model} onChange={(e) => setNickname(e.target.value)} />
               </label>
               <label className="field">
                 Model
@@ -683,7 +692,7 @@ export default function PrinterForm(props: {
               </div>
             ) : (
               <>
-                <div className="field">Live status</div>
+                <div className="field" ref={liveSectionRef}>Live status</div>
                 <div className="form-grid">
                   <label className="field">
                     Read it from the printer
@@ -714,7 +723,7 @@ export default function PrinterForm(props: {
                           <span className="from">Set this on the computer running the Hub. It stays in that computer's keychain and never goes to phones.</span>
                         ) : (
                           <>
-                            <input type="password" value={bambuCode} onChange={(e) => { setBambuCode(e.target.value); setLiveTest(null); }} placeholder={hasCode ? "Saved in the keychain (type to replace)" : "8 characters, on the printer's screen"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+                            <input ref={bambuCodeRef} type="password" value={bambuCode} onChange={(e) => { setBambuCode(e.target.value); setLiveTest(null); }} placeholder={hasCode ? "Saved in the keychain (type to replace)" : "8 characters, on the printer's screen"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
                             <span className="from">On the printer: Settings › Network (WLAN), "Access Code". Kept in this computer's keychain, never in your library. It changes when LAN mode is switched.</span>
                           </>
                         )}

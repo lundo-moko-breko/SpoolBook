@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LabelChip from "../components/LinkLabel";
 import JournalPanel from "../components/Journal";
 import { api, inHub } from "../api";
@@ -27,6 +27,8 @@ import { buildPrinterReport } from "../reports.pure";
 import { useLoreContext } from "../loreContext";
 import { capabilities, isOnOrder } from "../places.pure";
 import { printerLogSummary } from "../homeMonitor.pure";
+import AccessCodeLine from "../components/AccessCodeLine";
+import { ModelFolderHomeLine } from "../components/ModelFolderPrompt";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -117,7 +119,25 @@ export default function MyPrintersPage(props: { focus?: string }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<StoredRecord<Companion> | null>(null);
   const [activateOnEdit, setActivateOnEdit] = useState(false);
-  const [openId, setOpenId] = useState<string | undefined>(props.focus);
+  const [focusLiveOnEdit, setFocusLiveOnEdit] = useState(false);
+  const initialFocusId = props.focus?.endsWith(":live") ? props.focus.slice(0, -5) : props.focus;
+  const [openId, setOpenId] = useState<string | undefined>(initialFocusId);
+  // Each request once: the printers load again after a save, and that must not open the form again.
+  const handledFocus = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!props.focus || handledFocus.current === props.focus) return;
+    const wantsLive = props.focus.endsWith(":live");
+    const id = wantsLive ? props.focus.slice(0, -5) : props.focus;
+    const rec = ws.companions.find((c) => c.record.id === id);
+    if (wantsLive && !rec) return; // Still loading.
+    handledFocus.current = props.focus;
+    setOpenId(id);
+    if (wantsLive && rec) {
+      setActivateOnEdit(false);
+      setFocusLiveOnEdit(true);
+      setEditing(rec);
+    }
+  }, [props.focus, ws.companions]);
   const [labelsFor, setLabelsFor] = useState<string | null>(null);
   const [ticketFor, setTicketFor] = useState<string | null>(null);
   const net = useNetworkFinds();
@@ -194,6 +214,19 @@ export default function MyPrintersPage(props: { focus?: string }) {
             First choose where SpoolBook keeps your things.{" "}
             <button className="linkish" onClick={() => ws.go("library")}>Choose a library folder</button>
           </div>
+        )}
+        {!noLibrary && <ModelFolderHomeLine />}
+        {!noLibrary && (
+          <AccessCodeLine
+            refresh={editing}
+            onOpen={(id) => {
+              const rec = ws.companions.find((c) => c.record.id === id);
+              if (!rec) return;
+              setActivateOnEdit(false);
+              setFocusLiveOnEdit(true);
+              setEditing(rec);
+            }}
+          />
         )}
         {!noLibrary && ws.companions.length === 0 && (
           <div className="hero">
@@ -494,18 +527,21 @@ export default function MyPrintersPage(props: { focus?: string }) {
         <PrinterForm
           existing={editing ?? undefined}
           initialStatus={activateOnEdit ? "active" : undefined}
+          focusLive={focusLiveOnEdit}
           network={inHub ? undefined : net}
           startOnNetwork={addFromNetwork}
           onClose={() => {
             setAdding(false);
             setEditing(null);
             setActivateOnEdit(false);
+            setFocusLiveOnEdit(false);
             net.refresh();
           }}
           onSaved={(id) => {
             setAdding(false);
             setEditing(null);
             setActivateOnEdit(false);
+            setFocusLiveOnEdit(false);
             setOpenId(id);
             net.refresh();
           }}

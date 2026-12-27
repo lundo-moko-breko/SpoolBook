@@ -7688,3 +7688,220 @@ html.in-demo.monitor-fullscreen .main {
 .shop-err { font-size: 0.88rem; padding: 8px 12px; border-radius: 8px; color: var(--bad); background: var(--panel); border: 1px solid currentColor; }
 .shop-ticked .shop-row-title { text-decoration: line-through; color: var(--ink-3); }
 @media (max-width: 599px) { .shop-page { padding: 8px 12px 28px; } .shop-panel { padding: 12px; } }
+
+/* Model folder reminder (quiet Home line + Vault notice actions) */
+.model-folder-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--ink-2, var(--ink));
+}
+.model-folder-line-text {
+  min-width: 0;
+}
+.model-folder-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vault-store-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---- Add spools: multi-roll box confirm (small phones, 320–390 px) ---- */
+.pack-head-card,
+.pack-rows-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.pack-filament-row,
+.pack-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pack-filament-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pack-codes {
+  overflow-wrap: anywhere;
+}
+.pack-change-btn,
+.pack-edit-btn,
+.pack-same-btn,
+.pack-add-btn,
+.pack-confirm-btn {
+  white-space: normal;
+  text-align: center;
+  max-width: 100%;
+}
+.pack-draft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.pack-draft-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  min-width: 0;
+}
+.pack-draft-item.missing {
+  border-style: dashed;
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 7%, var(--bg));
+}
+.pack-draft-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.pack-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  flex: none;
+}
+.pack-dot.missing {
+  background: transparent;
+  border: 2px dashed var(--warn);
+}
+.pack-row-main {
+  flex: 1 1 104px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.pack-color-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.pack-missing-btn {
+  border: 1px dashed var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 36px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.pack-color-input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.pack-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+}
+.pack-step-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 10px;
+}
+.pack-count-val {
+  min-width: 24px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pack-remove-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 10px;
+  flex: none;
+}
+.pack-color-picks {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.pack-color-picks .chip {
+  flex: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pack-same-btn,
+.pack-add-btn {
+  min-height: 44px;
+  width: 100%;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.pack-same-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.pack-confirm-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.pack-rescan-btn {
+  padding: 4px 10px;
+  min-height: 30px;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-height: 520px) {
+  .flow-head { padding: 8px 14px 6px; }
+  .flow-step { font-size: 18px; }
+  .flow-body { padding: 4px 14px 12px; gap: 8px; }
+  .flow-foot { padding: 8px 14px 8px; gap: 4px; }
+  .pack-confirm-foot { gap: 4px; }
+}

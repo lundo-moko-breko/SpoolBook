@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use chrono::{DateTime, Utc};
 use serde_json::Value;
 use spoolbook_core::library::RecordKind;
+use spoolbook_secrets::Secret;
 use spoolbook_forward::{Category, DestStatus, Destination, LogEvent, Severity, TransportKind};
 use tauri::State;
 
@@ -285,16 +286,15 @@ pub(crate) fn forward_status(state: State<'_, AppState>) -> Vec<DestStatus> {
     state.forwarder.status()
 }
 
-fn identity_entry(reference: &str) -> CmdResult<keyring::Entry> {
-    keyring::Entry::new(crate::KEYCHAIN_SERVICE, &format!("forward-client-{reference}")).map_err(|e| format!("Keychain: {e}").into())
+fn identity_entry(reference: &str) -> Secret {
+    Secret::new(crate::KEYCHAIN_SERVICE, &format!("forward-client-{reference}"))
 }
 
 /// Lets the forwarder read TLS client identities from the keychain.
 pub(crate) fn install_identity_loader() {
     spoolbook_forward::set_identity_loader(Some(std::sync::Arc::new(|reference: &str| {
         identity_entry(reference)
-            .map_err(|e| e.to_string())?
-            .get_password()
+            .get()
             .map_err(|_| "The client certificate for this destination is missing from the keychain. Load it again in Settings.".to_string())
     })));
 }
@@ -308,17 +308,14 @@ pub(crate) fn forward_set_client_identity(id: String, pem: String) -> CmdResult<
         return Err("That destination id can't hold a certificate.".into());
     }
     spoolbook_forward::parse_identity(&pem).map_err(|e| e.to_string())?;
-    identity_entry(&id)?.set_password(&pem).map_err(|e| format!("Keychain: {e}"))?;
+    identity_entry(&id).set(&pem).map_err(|e| format!("Keychain: {e}"))?;
     Ok(id)
 }
 
 /// Removes a destination's TLS client identity from the keychain.
 #[tauri::command]
 pub(crate) fn forward_clear_client_identity(id: String) -> CmdResult<()> {
-    match identity_entry(&id)?.delete_credential() {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(e) => Err(format!("Keychain: {e}").into()),
-    }
+    identity_entry(&id).delete().map_err(|e| format!("Keychain: {e}").into())
 }
 
 #[tauri::command]

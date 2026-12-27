@@ -8,7 +8,7 @@ import { CURRENCIES } from "../ledger";
 import { formatLibraryFolderError } from "../homeMonitor.pure";
 
 /** Settings, Library: the library's name and folder, how you keep track, and where its data comes from. */
-export default function LibraryTab(props: { onChanged: (s: Status) => Promise<void> }) {
+export default function LibraryTab(props: { onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void> }) {
   const { onChanged } = props;
   const ws = useWorkshop();
   const { status, loaded } = ws;
@@ -41,7 +41,7 @@ export default function LibraryTab(props: { onChanged: (s: Status) => Promise<vo
     setBusy(true);
     try {
       const next = await api.setLibrary(path);
-      await onChanged(next);
+      await onChanged(next, { openedExisting: mode === "existing" });
       if (mode === "existing" && next.library) {
         const [printers, stash] = await Promise.all([
           api.listRecords("companion").then((r) => r.records.length).catch(() => 0),

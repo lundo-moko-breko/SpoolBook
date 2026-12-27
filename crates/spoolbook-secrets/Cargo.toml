@@ -1,0 +1,21 @@
+[package]
+name = "spoolbook-secrets"
+description = "Where SpoolBook keeps passwords and keys: the computer's own keychain, or a private file on a Linux computer without one"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Linux: the desktop keyring (GNOME Keyring, KWallet). "linux-native" alone would keep
+# secrets in memory only, gone after a restart.
+keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native-sync-persistent", "crypto-rust"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+sha2.workspace = true
+hex.workspace = true
+tempfile.workspace = true

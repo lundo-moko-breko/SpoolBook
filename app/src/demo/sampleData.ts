@@ -350,6 +350,7 @@ export function createDemoVaultStore(): VaultStore {
     path: "Maker Workshop/models",
     default_path: "Maker Workshop/models",
     ready: true,
+    reason: null,
     problem: null,
     device: "demo",
     categories: [

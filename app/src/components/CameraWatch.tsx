@@ -4,7 +4,9 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, inHub } from "../api";
-import type { EaseCurve, PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import type { EaseCurve, LiveEntry, PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import { useWorkshop } from "../workshop";
+import { cameraWatchStatusText } from "../printerNeeds.pure";
 import { portal } from "./portal";
 import CloseX from "./CloseX";
 
@@ -264,7 +266,7 @@ const STATE_WORDS: Record<string, string> = {
   alert: "Alert",
   paused: "Paused",
   no_camera: "No camera SpoolBook can read",
-  offline: "Not answering",
+  offline: "Not connected",
   error: "Camera problem",
   "": "Not seen yet",
 };
@@ -283,8 +285,9 @@ function Sparkline(props: { values: number[] }) {
   );
 }
 
-function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchStatus) => void }) {
-  const { p } = props;
+function PrinterRow(props: { p: WatchPrinter; liveEntry?: LiveEntry; on: boolean; onSaved: (s: WatchStatus) => void }) {
+  const { p, liveEntry } = props;
+  const ws = useWorkshop();
   const [taking, setTaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const save = async (a: { on?: boolean; sensitivity?: WatchSensitivity | null; pause_when_sure?: boolean; finished_wait_secs?: number | null; timelapse_default?: boolean; timelapse_every_secs?: number | null; timelapse_style?: "interval" | "steady" | null; timelapse_light?: "keep" | "whole_print" | "per_frame" | null; timelapse_finish_secs?: number | null }) => {
@@ -297,6 +300,8 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
   };
   const watched = p.watch.on !== false;
   const st = p.state;
+  const statusInfo = cameraWatchStatusText(st.state, liveEntry, inHub);
+  const stateLabel = liveEntry?.needs || (liveEntry && !liveEntry.live.online) ? statusInfo.text : (STATE_WORDS[st.state] ?? statusInfo.text);
   return (
     <div className="watch-printer">
       <div className="watch-printer-head">
@@ -304,10 +309,15 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
           <input type="checkbox" checked={watched} onChange={(e) => save({ on: e.target.checked })} /> <b>{p.nickname}</b>
         </label>
         {props.on && watched && (
-          <span className={`watch-state st-${st.state || "none"}`}>
-            {STATE_WORDS[st.state] ?? st.state}
-            {st.state === "watching" && st.level > 0.05 ? ` · ${st.level.toFixed(2)}` : ""}
+          <span className={`watch-state st-${liveEntry?.needs ? "offline" : st.state || "none"}`}>
+            {stateLabel}
+            {st.state === "watching" && !liveEntry?.needs && st.level > 0.05 ? ` · ${st.level.toFixed(2)}` : ""}
           </span>
+        )}
+        {props.on && watched && statusInfo.needsSetup && !inHub && (
+          <button type="button" className="btn small-btn" onClick={() => ws.go("my-printers", `${p.id}:live`)}>
+            Live status settings
+          </button>
         )}
         {props.on && watched && <Sparkline values={st.recent} />}
       </div>
@@ -433,7 +443,7 @@ function PrinterRow(props: { p: WatchPrinter; on: boolean; onSaved: (s: WatchSta
           </span>
         </div>
       )}
-      {st.message && props.on && <div className="small muted">{st.message}</div>}
+      {st.message && props.on && !statusInfo.needsSetup && <div className="small muted">{st.message}</div>}
       {error && <div className="small warn-text">{error}</div>}
       {taking && <PlatePictureDialog printer={p.id} nickname={p.nickname} plate={p.plate.name} onClose={(saved) => { setTaking(false); if (saved) api.watchStatus().then(props.onSaved).catch(() => {}); }} />}
     </div>
@@ -444,9 +454,11 @@ const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
 export default function CameraWatchSettings() {
   const s = useWatch();
+  const [liveList, setLiveList] = useState<LiveEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     load();
+    api.printersLive().then(setLiveList).catch(() => {});
   }, []);
   if (!s) return <div className="muted">Loading…</div>;
   const save = async (a: Parameters<typeof api.watchSettings>[0]) => {
@@ -591,7 +603,7 @@ export default function CameraWatchSettings() {
       <h2>Printers</h2>
       {s.printers.length === 0 && <div className="muted small">No printers with live status yet. Set it up in My printers › Edit › Live status.</div>}
       {s.printers.map((p) => (
-        <PrinterRow key={p.id} p={p} on={s.settings.on} onSaved={setWatch} />
+        <PrinterRow key={p.id} p={p} liveEntry={liveList.find((e) => e.id === p.id)} on={s.settings.on} onSaved={setWatch} />
       ))}
       <p className="small muted" style={{ marginTop: 12 }}>
         What it can't do yet: blobs around the nozzle that the camera can't see, a missing first layer, layer shifts, and clogs. Dark filament and dim light make it less sure. Alerts go to Notifications. "Not a problem" keeps that picture in the library (watching/false-alarms) to tune the watcher later; nothing is sent anywhere.
@@ -667,7 +679,8 @@ export function WatchAreaDialog(props: { printer: string; nickname: string; area
 }
 
 /** The monitor's Camera watch box: what the watcher saw on its last look, Check now, and the watch area. */
-export function WatchBoxBody(props: { printer: string; nickname: string }) {
+export function WatchBoxBody(props: { printer: string; nickname: string; liveEntry?: LiveEntry }) {
+  const ws = useWorkshop();
   const s = useWatch();
   const p = s?.printers.find((x) => x.id === props.printer);
   const [test, setTest] = useState<WatchTest | null>(null);
@@ -690,6 +703,8 @@ export function WatchBoxBody(props: { printer: string; nickname: string }) {
     );
   }
   const st = p.state;
+  const statusInfo = cameraWatchStatusText(st.state, props.liveEntry, inHub);
+  const stateLabel = props.liveEntry?.needs || (props.liveEntry && !props.liveEntry.live.online) ? statusInfo.text : (STATE_WORDS[st.state] ?? statusInfo.text);
   const sens = p.watch.sensitivity ?? s.settings.sensitivity;
   const alertAt = 0.78;
   const checkNow = async () => {
@@ -715,8 +730,13 @@ export function WatchBoxBody(props: { printer: string; nickname: string }) {
   return (
     <div className="watch-boxbody small">
       <div className="watch-boxline">
-        <span className={`watch-state st-${st.state || "none"}`}>{STATE_WORDS[st.state] ?? st.state}</span>
-        {st.state === "starting" && <span className="muted">picture {st.frames} of 30</span>}
+        <span className={`watch-state st-${props.liveEntry?.needs ? "offline" : st.state || "none"}`}>{stateLabel}</span>
+        {statusInfo.needsSetup && !inHub && (
+          <button type="button" className="btn small-btn" onClick={() => ws.go("my-printers", `${p.id}:live`)}>
+            Live status settings
+          </button>
+        )}
+        {st.state === "starting" && !props.liveEntry?.needs && <span className="muted">picture {st.frames} of 30</span>}
         <span className="muted">Last look {ago(st.checked_at)}</span>
       </div>
       {st.checked_at && (
@@ -729,7 +749,7 @@ export function WatchBoxBody(props: { printer: string; nickname: string }) {
           <Sparkline values={st.recent} />
         </div>
       )}
-      {st.message && <div className="warn-text">{st.message}</div>}
+      {st.message && !statusInfo.needsSetup && <div className="warn-text">{st.message}</div>}
       <div className="watch-boxline">
         <span className="muted">{p.watch.area ? "Watching an area of the picture." : "Watching the whole picture."}</span>
         <button className="linkish" onClick={() => setDrawing(true)}>{p.watch.area ? "Change the area" : "Set a watch area"}</button>
@@ -751,10 +771,12 @@ export function WatchBoxBody(props: { printer: string; nickname: string }) {
 }
 
 /** The collapsed box's one line. */
-export function WatchSummary(props: { printer: string }) {
+export function WatchSummary(props: { printer: string; liveEntry?: LiveEntry }) {
   const s = useWatch();
   const p = s?.printers.find((x) => x.id === props.printer);
   if (!s?.settings.on) return <span className="muted">Off</span>;
   if (!p || p.watch.on === false) return <span className="muted">Not watched</span>;
-  return <span className="muted">{STATE_WORDS[p.state.state] ?? p.state.state}</span>;
+  const statusInfo = cameraWatchStatusText(p.state.state, props.liveEntry, inHub);
+  const label = props.liveEntry?.needs || (props.liveEntry && !props.liveEntry.live.online) ? statusInfo.text : (STATE_WORDS[p.state.state] ?? statusInfo.text);
+  return <span className="muted">{label}</span>;
 }
