@@ -147,8 +147,8 @@ const SCENES = [
 // Google Play Graphic Asset Specifications:
 // - PNG without alpha, max aspect ratio 2.3:1.
 // - Phone 1080x1920 rendered at 411 px CSS width @ 2.627x scale so nav labels never truncate.
-// - 7" tablet 1200x1920, 10" tablet 1600x2560,
-//   foldable outer 1080x2160 and inner 1:1 (1920x1920) & 4:3 (1920x1440).
+// - 7" tablet 1260x2240, 10" tablet 1620x2880 (both 9:16),
+//   foldable outer 1080x1728 (10:16) and inner 1:1 (1920x1920) & 4:3 (1920x1440).
 const TARGETS = [
   // Apple App Store
   { store: "apple", name: "iphone-6.3", width: 1206, height: 2622, scale: 3, isMobile: true, maxAspect: 3.0 },
@@ -159,9 +159,9 @@ const TARGETS = [
 
   // Google Play
   { store: "google", name: "phone", width: 1080, height: 1920, scale: 2.627, appCssW: 411, isMobile: true, maxAspect: 2.3 },
-  { store: "google", name: "tablet-7", width: 1200, height: 1920, scale: 2, isMobile: false, maxAspect: 2.3 },
-  { store: "google", name: "tablet-10", width: 1600, height: 2560, scale: 2, isMobile: false, maxAspect: 2.3 },
-  { store: "google", name: "foldable-outer", width: 1080, height: 2160, scale: 2.627, appCssW: 411, isMobile: true, maxAspect: 2.3 },
+  { store: "google", name: "tablet-7", width: 1260, height: 2240, scale: 2, isMobile: false, maxAspect: 2.3 },
+  { store: "google", name: "tablet-10", width: 1620, height: 2880, scale: 2, isMobile: false, maxAspect: 2.3 },
+  { store: "google", name: "foldable-outer", width: 1080, height: 1728, scale: 2.627, appCssW: 411, isMobile: true, maxAspect: 2.3 },
   { store: "google", name: "foldable-inner-square", width: 1920, height: 1920, scale: 2, isMobile: false, maxAspect: 2.3 },
   { store: "google", name: "foldable-inner-4x3", width: 1920, height: 1440, scale: 2, isMobile: false, maxAspect: 2.3 },
 ];
