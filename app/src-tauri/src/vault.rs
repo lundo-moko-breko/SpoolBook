@@ -130,32 +130,61 @@ struct StoreInfo {
     /// The default inside the library.
     default_path: String,
     ready: bool,
+    /// Structured reason when `ready` is false: `"not_set_here"` or `"not_reachable"`.
+    reason: Option<String>,
     problem: Option<String>,
     categories: Vec<naming::Category>,
     device: String,
 }
 
-fn store_info(state: &AppState) -> CmdResult<StoreInfo> {
-    let (s, _) = store_settings_merged(state)?;
+fn store_info_from(state: &AppState, s: StoreSettings) -> StoreInfo {
     let default_path = library_path(state).map(|p| p.join("models").display().to_string()).unwrap_or_default();
-    let (path, problem) = match store_root(state) {
-        Ok((_, p)) => {
-            // The default folder inside the library is made the first time it's used.
-            let problem = (!p.is_dir() && s.location == "elsewhere").then(|| format!("The model store isn't reachable at {}. Is the drive or share connected?", p.display()));
-            (p.display().to_string(), problem)
+    let here = (!s.store_id.is_empty())
+        .then(|| state.settings.lock().unwrap().model_stores.get(&s.store_id).cloned())
+        .flatten()
+        .map(|p| p.trim().to_string())
+        .filter(|p| !p.is_empty());
+    let (path, problem, reason) = if s.location == "elsewhere" {
+        match here {
+            None => (
+                String::new(),
+                Some("Say where the model store is on this computer in Settings, Models.".into()),
+                Some("not_set_here".into()),
+            ),
+            Some(p) => {
+                if !Path::new(&p).is_dir() {
+                    let msg = format!("The model store isn't reachable at {p}. Is the drive or share connected?");
+                    (p, Some(msg), Some("not_reachable".into()))
+                } else {
+                    (p, None, None)
+                }
+            }
         }
-        Err(e) => (String::new(), Some(e)),
+    } else {
+        match here {
+            Some(p) => (p, None, None),
+            None => match library_path(state) {
+                Some(lib) => (lib.join("models").display().to_string(), None, None),
+                None => (String::new(), Some("Pick a library folder first.".into()), None),
+            },
+        }
     };
-    Ok(StoreInfo {
+    StoreInfo {
         ready: problem.is_none(),
         id: s.store_id,
         location: if s.location.is_empty() { "library".into() } else { s.location },
         path,
         default_path,
+        reason,
         problem,
         categories: s.categories.unwrap_or_else(naming::starter_categories),
         device: device(state),
-    })
+    }
+}
+
+fn store_info(state: &AppState) -> CmdResult<StoreInfo> {
+    let (s, _) = store_settings_merged(state)?;
+    Ok(store_info_from(state, s))
 }
 
 #[derive(Deserialize)]
@@ -165,6 +194,81 @@ struct StoreSet {
     path: Option<String>,
     #[serde(default)]
     categories: Option<Vec<naming::Category>>,
+}
+
+#[derive(Deserialize)]
+struct StoreSetPath {
+    path: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+struct StoreCheck {
+    total: usize,
+    matched: bool,
+}
+
+fn join_model_folder(root: &str, rel_folder: &str) -> PathBuf {
+    let mut p = PathBuf::from(root);
+    for seg in rel_folder.split(['/', '\\']).filter(|s| !s.is_empty() && *s != "." && *s != "..") {
+        p.push(seg);
+    }
+    p
+}
+
+fn check_folders_with<F: FnMut(&str) -> bool>(folders: &[String], mut has_dir: F) -> StoreCheck {
+    let total = folders.len();
+    if total == 0 {
+        return StoreCheck { total: 0, matched: true };
+    }
+    for folder in folders {
+        if !folder.is_empty() && has_dir(folder) {
+            return StoreCheck { total, matched: true };
+        }
+    }
+    StoreCheck { total, matched: false }
+}
+
+/// Checks whether a candidate model-store folder contains at least one of this
+/// library's expected model folders (by folder name only, stopping at the first
+/// match, without reading or modifying any files).
+fn store_check(state: &AppState, path: &str) -> CmdResult<StoreCheck> {
+    let p = path.trim();
+    if p.is_empty() || !Path::new(p).is_dir() {
+        return Err(format!("Folder not found: {p}"));
+    }
+    let folders: Vec<String> = artifacts(state)?
+        .into_iter()
+        .map(|r| {
+            r.record
+                .get("folder")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string()
+        })
+        .collect();
+    Ok(check_folders_with(&folders, |rel| join_model_folder(p, rel).is_dir()))
+}
+
+/// Sets only this computer's local path for a library whose models live
+/// elsewhere. Never writes `settings/models.json` or changes shared `location`,
+/// `categories`, or `store_id`.
+fn store_set_path(state: &AppState, a: StoreSetPath) -> CmdResult<StoreInfo> {
+    let (s, _) = store_settings(state)?;
+    if s.location != "elsewhere" || s.store_id.is_empty() {
+        return Err("This library doesn't keep its models in a separate folder.".into());
+    }
+    let p = a.path.trim();
+    if p.is_empty() || !Path::new(p).is_dir() {
+        return Err(format!("Folder not found: {p}"));
+    }
+    {
+        let mut st = state.settings.lock().unwrap();
+        st.model_stores.insert(s.store_id.clone(), p.to_string());
+        let copy = st.clone();
+        drop(st);
+        crate::save_settings(state, &copy)?;
+    }
+    Ok(store_info_from(state, s))
 }
 
 fn store_set(state: &AppState, a: StoreSet) -> CmdResult<StoreInfo> {
@@ -1469,6 +1573,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             let a: StoreSet = serde_json::from_value(args).map_err(parse)?;
             to(serde_json::to_value(store_set(state, a)?))
         }
+        "vault_store_set_path" => {
+            let a: StoreSetPath = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(store_set_path(state, a)?))
+        }
+        "vault_store_check" => {
+            let a: PathArgs = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(store_check(state, &a.path)?))
+        }
         c if c.starts_with("vault_watcher") => crate::watchers::dispatch(state, c, args),
         "vault_review_count" => Ok(json!(artifacts(state)?.iter().filter(|r| r.record.get("tags").and_then(Value::as_array).map(|t| t.iter().any(|x| x.as_str() == Some(vault::watch::REVIEW_TAG))).unwrap_or(false)).count())),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
@@ -1718,5 +1830,150 @@ mod tests {
             lib.as_ref().unwrap().list_records(RecordKind::Print).unwrap().0
         };
         assert_eq!(prints[0].record.get("file").and_then(Value::as_str), Some("plate.3mf"));
+    }
+
+    fn seed_elsewhere_store(state: &AppState, store_id: &str, categories: Option<Vec<naming::Category>>) {
+        let mut v = json!({
+            "id": SETTING_ID,
+            "store_id": store_id,
+            "location": "elsewhere",
+        });
+        if let Some(cats) = categories {
+            v["categories"] = serde_json::to_value(cats).unwrap();
+        }
+        save(state, RecordKind::Setting, v, None).unwrap();
+    }
+
+    fn seed_artifact(state: &AppState, id: &str, folder: &str) {
+        let art = Artifact {
+            id: id.into(),
+            title: id.into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "st-shared".into(),
+            folder: folder.into(),
+            created_at: "2026-12-26T00:00:00Z".into(),
+            ..Default::default()
+        };
+        keep(state, &art, None).unwrap();
+    }
+
+    #[test]
+    fn store_info_reports_not_set_here_and_not_reachable_reasons() {
+        let (dir, state, _lib_dir) = test_state();
+        seed_elsewhere_store(&state, "st-shared", None);
+
+        // Elsewhere store with no local mapping -> not_set_here.
+        let info = store_info(&state).unwrap();
+        assert!(!info.ready);
+        assert_eq!(info.reason.as_deref(), Some("not_set_here"));
+        assert!(info.path.is_empty());
+        assert!(info.problem.is_some());
+
+        // Elsewhere store mapped to a missing folder -> not_reachable (POSIX, Windows drive, UNC).
+        for missing in [
+            "/Volumes/DisconnectedDrive/Models",
+            r"Z:\Models",
+            r"\\server\share",
+        ] {
+            state.settings.lock().unwrap().model_stores.insert("st-shared".into(), missing.into());
+            let info = store_info(&state).unwrap();
+            assert!(!info.ready, "expected not_reachable for {missing}");
+            assert_eq!(info.reason.as_deref(), Some("not_reachable"), "for {missing}");
+            assert_eq!(info.path, missing);
+            assert!(info.problem.as_deref().unwrap_or_default().contains(missing));
+        }
+
+        // Elsewhere store mapped to an existing folder -> ready, reason None.
+        let existing = dir.path().join("models-disk");
+        std::fs::create_dir_all(&existing).unwrap();
+        state.settings.lock().unwrap().model_stores.insert("st-shared".into(), existing.display().to_string());
+        let info = store_info(&state).unwrap();
+        assert!(info.ready);
+        assert_eq!(info.reason, None);
+        assert_eq!(info.problem, None);
+        assert_eq!(info.path, existing.display().to_string());
+    }
+
+    #[test]
+    fn store_check_handles_empty_match_no_match_and_stops_at_first_match() {
+        let (dir, state, _lib_dir) = test_state();
+        seed_elsewhere_store(&state, "st-shared", None);
+        let candidate = dir.path().join("candidate");
+        std::fs::create_dir_all(&candidate).unwrap();
+
+        // Empty library -> total 0, matched true.
+        let empty = store_check(&state, candidate.to_str().unwrap()).unwrap();
+        assert_eq!(empty, StoreCheck { total: 0, matched: true });
+
+        // Add two models; neither folder exists yet -> matched false.
+        seed_artifact(&state, "m1", "personal/tools/cal-cube");
+        seed_artifact(&state, "m2", "personal/other/cable-clip");
+        let miss = store_check(&state, candidate.to_str().unwrap()).unwrap();
+        assert_eq!(miss, StoreCheck { total: 2, matched: false });
+
+        // Create only one expected folder (empty dir, no files) -> matched true, nothing created/changed.
+        let target = candidate.join("personal/other/cable-clip");
+        std::fs::create_dir_all(&target).unwrap();
+        let hit = store_check(&state, candidate.to_str().unwrap()).unwrap();
+        assert_eq!(hit, StoreCheck { total: 2, matched: true });
+        assert_eq!(std::fs::read_dir(&target).unwrap().count(), 0);
+
+        // Pure helper stops at the first match and never probes later folders.
+        let folders = vec![
+            "personal/a/one".to_string(),
+            "personal/b/two".to_string(),
+            "personal/c/three".to_string(),
+        ];
+        let mut checked = Vec::new();
+        let res = check_folders_with(&folders, |f| {
+            checked.push(f.to_string());
+            f == "personal/b/two"
+        });
+        assert_eq!(res, StoreCheck { total: 3, matched: true });
+        assert_eq!(checked, vec!["personal/a/one", "personal/b/two"]);
+    }
+
+    #[test]
+    fn join_model_folder_handles_posix_windows_drive_and_unc_paths() {
+        let mac = join_model_folder("/Volumes/NAS/Models", "personal/tools/cal-cube");
+        assert_eq!(mac, PathBuf::from("/Volumes/NAS/Models").join("personal").join("tools").join("cal-cube"));
+
+        let win = join_model_folder(r"Z:\Models", "personal/tools/cal-cube");
+        assert_eq!(win, PathBuf::from(r"Z:\Models").join("personal").join("tools").join("cal-cube"));
+
+        let unc = join_model_folder(r"\\server\share", "personal/tools/cal-cube");
+        assert_eq!(unc, PathBuf::from(r"\\server\share").join("personal").join("tools").join("cal-cube"));
+    }
+
+    #[test]
+    fn store_set_path_never_writes_shared_library_settings() {
+        let (dir, state, lib_dir) = test_state();
+        let custom_cats = vec![
+            naming::Category { name: "Workshop".into(), folder: "workshop".into(), subs: vec![] },
+            naming::Category { name: "Other".into(), folder: "other".into(), subs: vec![] },
+        ];
+        seed_elsewhere_store(&state, "st-shared", Some(custom_cats));
+
+        let models_json_path = lib_dir.join("settings").join("models.json");
+        let before_bytes = std::fs::read(&models_json_path).unwrap();
+
+        let local_models = dir.path().join("my-models");
+        std::fs::create_dir_all(&local_models).unwrap();
+
+        let info = store_set_path(&state, StoreSetPath { path: local_models.display().to_string() }).unwrap();
+        assert!(info.ready);
+        assert_eq!(info.reason, None);
+        assert_eq!(info.id, "st-shared");
+        assert_eq!(info.location, "elsewhere");
+        assert_eq!(info.path, local_models.display().to_string());
+
+        // Shared settings/models.json must be byte-for-byte identical (never rewritten).
+        let after_bytes = std::fs::read(&models_json_path).unwrap();
+        assert_eq!(before_bytes, after_bytes);
+
+        // Local settings.json has the per-computer path.
+        let saved_path = state.settings.lock().unwrap().model_stores.get("st-shared").cloned();
+        assert_eq!(saved_path, Some(local_models.display().to_string()));
     }
 }

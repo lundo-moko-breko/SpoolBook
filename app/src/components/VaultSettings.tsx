@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { needsInLibraryConfirm } from "../modelFolderReminder.pure";
 import type { VaultCategory, VaultStore } from "../types";
+import { useWorkshop } from "../workshop";
+import { notifyVaultStoreChanged, useModelFolderPicker, VAULT_STORE_CHANGED_EVENT } from "./ModelFolderPrompt";
 
 const slug = (s: string) =>
   s
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/\+/g, " plus ")
     .replace(/&/g, " and ")
@@ -15,23 +18,44 @@ const slug = (s: string) =>
 
 /** Settings › Models: where the model store is, and the categories its folders follow. */
 export default function VaultSettings() {
+  const ws = useWorkshop();
   const [store, setStore] = useState<VaultStore | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [confirmInLibrary, setConfirmInLibrary] = useState(false);
   const [newCat, setNewCat] = useState("");
   const [newSub, setNewSub] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    api.vaultStore().then(setStore).catch((e) => setError(String(e).replace(/^Error: /, "")));
+    const load = () => {
+      api.vaultStore().then(setStore).catch((e) => setError(String(e).replace(/^Error: /, "")));
+    };
+    load();
+    window.addEventListener(VAULT_STORE_CHANGED_EVENT, load);
+    return () => window.removeEventListener(VAULT_STORE_CHANGED_EVENT, load);
   }, []);
+
+  const pathPicker = useModelFolderPicker({
+    libraryId: ws.status?.library?.id,
+    title: "Where is the model store on this computer?",
+    onSaved: (saved) => {
+      setStore(saved);
+      setConfirmInLibrary(false);
+      setError(null);
+      setNote("Saved.");
+    },
+  });
+
   if (error && !store) return <div className="notice error">{error}</div>;
   if (!store) return <div className="muted">Loading…</div>;
 
   const set = async (location: "library" | "elsewhere", path?: string | null, categories?: VaultCategory[]) => {
     setError(null);
     setNote(null);
+    setConfirmInLibrary(false);
     try {
       setStore(await api.vaultStoreSet(location, path, categories));
+      notifyVaultStoreChanged();
       setNote("Saved.");
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
@@ -56,9 +80,27 @@ export default function VaultSettings() {
     setNewSub({ ...newSub, [c.folder]: "" });
   };
 
+  const onChooseInLibrary = () => {
+    if (needsInLibraryConfirm(store)) {
+      setConfirmInLibrary(true);
+      return;
+    }
+    void set("library");
+  };
+
+  const onChooseElsewhere = async () => {
+    if (store.location === "elsewhere") {
+      await pathPicker.pick();
+      return;
+    }
+    const p = await api.pickAnyFolder("Choose the model store's folder");
+    if (p) await set("elsewhere", p);
+  };
+
   return (
     <div className="vault-settings">
       {error && <div className="notice error">{error}</div>}
+      {pathPicker.error && !pathPicker.hasMismatch && <div className="notice error">{pathPicker.error}</div>}
       {note && <div className="notice">{note}</div>}
       <div className="card">
         <h3>Where models are kept</h3>
@@ -66,20 +108,38 @@ export default function VaultSettings() {
           Each model gets its own folder, with readable names, so you can browse the store in Finder or Explorer without SpoolBook. Models are big, so the store can live on its own drive or share, apart from the library.
         </p>
         <div className="seg">
-          <button className={store.location === "library" ? "on" : ""} onClick={() => set("library")}>In the library</button>
-          <button className={store.location === "elsewhere" ? "on" : ""} onClick={async () => { const p = await api.pickAnyFolder("Choose the model store's folder"); if (p) set("elsewhere", p); }}>Somewhere else…</button>
+          <button className={store.location === "library" ? "on" : ""} onClick={onChooseInLibrary}>In the library</button>
+          <button className={store.location === "elsewhere" ? "on" : ""} disabled={pathPicker.busy} onClick={() => void onChooseElsewhere()}>Somewhere else…</button>
         </div>
+        {confirmInLibrary && (
+          <div className="notice" role="alert" style={{ marginTop: 10 }}>
+            <div style={{ marginBottom: 8 }}>
+              This library currently keeps its models in a separate folder on your other computers. Switching to <b>In the library</b> changes it for <b>every</b> computer sharing this library.
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="btn small-btn primary" onClick={() => void set("library")}>
+                Switch for every computer
+              </button>
+              <button type="button" className="btn small-btn" onClick={() => setConfirmInLibrary(false)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
         <p className="small">
           {store.location === "library" ? <>A <b>models</b> folder in the library: {store.default_path}</> : store.path ? <>On this computer: <b>{store.path}</b></> : "Not set on this computer yet."}
         </p>
         {store.location === "elsewhere" && (
           <>
-            <button className="btn small-btn" onClick={async () => { const p = await api.pickAnyFolder("Where is the model store on this computer?"); if (p) set("elsewhere", p); }}>Change where it is on this computer…</button>
+            <button className="btn small-btn" disabled={pathPicker.busy} onClick={() => void pathPicker.pick()}>
+              {pathPicker.busy ? "Checking…" : "Change where it is on this computer…"}
+            </button>
             <p className="muted small">Each computer says where the store is on it (a drive letter on Windows, /Volumes/… on a Mac), so the same models open everywhere. Choosing another folder doesn't move any files.</p>
           </>
         )}
         {store.problem && <div className="notice">{store.problem}</div>}
       </div>
+      {pathPicker.mismatchModal}
       <div className="card">
         <h3>Categories</h3>
         <p className="muted small">Model folders follow these: personal/&lt;category&gt;/&lt;subcategory&gt;/&lt;model&gt;. Tags don't make folders, so use them freely.</p>

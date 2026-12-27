@@ -27,6 +27,7 @@ import { buildPrinterReport } from "../reports.pure";
 import { useLoreContext } from "../loreContext";
 import { capabilities, isOnOrder } from "../places.pure";
 import { printerLogSummary } from "../homeMonitor.pure";
+import { ModelFolderHomeLine } from "../components/ModelFolderPrompt";
 
 type PrinterView = "tiles" | "list" | "tree";
 const VIEW_KEY = "spoolbook.printersView";
@@ -195,6 +196,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
             <button className="linkish" onClick={() => ws.go("library")}>Choose a library folder</button>
           </div>
         )}
+        {!noLibrary && <ModelFolderHomeLine />}
         {!noLibrary && ws.companions.length === 0 && (
           <div className="hero">
             <div className="hero-title">Add your first printer</div>

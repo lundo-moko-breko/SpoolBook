@@ -1663,15 +1663,21 @@ export interface VaultCategory {
   folder: string;
   subs: { name: string; folder: string }[];
 }
+export type VaultStoreReason = "not_set_here" | "not_reachable";
 export interface VaultStore {
   id: string;
   location: "library" | "elsewhere";
   path: string;
   default_path: string;
   ready: boolean;
+  reason?: VaultStoreReason | null;
   problem: string | null;
   categories: VaultCategory[];
   device: string;
+}
+export interface VaultStoreCheck {
+  total: number;
+  matched: boolean;
 }
 export interface VaultInspect {
   kind: "3mf" | "model" | "folder" | "zip";

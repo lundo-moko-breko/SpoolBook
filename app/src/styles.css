@@ -7688,3 +7688,34 @@ html.in-demo.monitor-fullscreen .main {
 .shop-err { font-size: 0.88rem; padding: 8px 12px; border-radius: 8px; color: var(--bad); background: var(--panel); border: 1px solid currentColor; }
 .shop-ticked .shop-row-title { text-decoration: line-through; color: var(--ink-3); }
 @media (max-width: 599px) { .shop-page { padding: 8px 12px 28px; } .shop-panel { padding: 12px; } }
+
+/* Model folder reminder (quiet Home line + Vault notice actions) */
+.model-folder-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  font-size: 13px;
+  color: var(--ink-2, var(--ink));
+}
+.model-folder-line-text {
+  min-width: 0;
+}
+.model-folder-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vault-store-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}

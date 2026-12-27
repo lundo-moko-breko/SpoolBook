@@ -7,6 +7,8 @@ import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
 import DonatePrompt from "./components/DonatePrompt";
+import { currentModelFolderEnv, ModelFolderPromptModal, notifyVaultStoreChanged } from "./components/ModelFolderPrompt";
+import { shouldPromptAfterOpenLibrary } from "./modelFolderReminder.pure";
 import { DemoBar } from "./components/DemoBar";
 import { UpdateButton } from "./components/Updates";
 import WizardBell from "./components/WizardBell";
@@ -80,6 +82,10 @@ export default function App() {
   const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
   const [offlineCopyReady, setOfflineCopyReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [modelFolderPromptOpen, setModelFolderPromptOpen] = useState<boolean>(() => {
+    if (!isPreview || typeof location === "undefined") return false;
+    return new URLSearchParams(location.search).get("preview_model_folder") === "prompt";
+  });
   const loreSidebar = useLoreSidebar();
 
   const patchRecord = useCallback(<T extends { id: string }>(kind: RecordKind, item: StoredRecord<T>) => {
@@ -624,9 +630,20 @@ export default function App() {
           {(page === "settings" || page === "library") && (
             <SettingsPage
               tab={page === "library" ? "library" : focus}
-              onChanged={async (s) => {
+              onChanged={async (s, opts) => {
                 setStatus(s);
                 await reload();
+                notifyVaultStoreChanged();
+                if (opts?.openedExisting && s.library) {
+                  try {
+                    const store = await api.vaultStore();
+                    if (shouldPromptAfterOpenLibrary(currentModelFolderEnv(), store)) {
+                      setModelFolderPromptOpen(true);
+                    }
+                  } catch {
+                    /* Vault store status will still surface in Vault/Settings */
+                  }
+                }
               }}
             />
           )}
@@ -644,6 +661,11 @@ export default function App() {
         </main>
         <LoreSidebar open={loreSidebar.open} onClose={() => loreSidebar.setOpen(false)} />
         {!inDemo && !inHub && !wallLink && !bridgePrinter && <DonatePrompt page={page} />}
+        <ModelFolderPromptModal
+          open={modelFolderPromptOpen}
+          libraryId={status?.library?.id}
+          onDone={() => setModelFolderPromptOpen(false)}
+        />
         {/* Touch screens: the everyday pages one thumb away; everything else under More. */}
         <FieldNav />
         <nav className="tab-bar" aria-label="Main">

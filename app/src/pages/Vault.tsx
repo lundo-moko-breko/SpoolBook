@@ -27,6 +27,7 @@ import { useLoreContext } from "../loreContext";
 import VaultTree from "../components/VaultTree";
 import { VaultColumnsControl } from "../components/VaultColumns";
 import { VaultMoveConfirm, VaultMovePicker } from "../components/VaultMove";
+import { useModelFolderPicker, VAULT_STORE_CHANGED_EVENT } from "../components/ModelFolderPrompt";
 import { useModelDrag } from "../useModelDrag";
 import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
 import {
@@ -305,14 +306,23 @@ export default function VaultPage(props: { focus?: string | null }) {
       setError(String(e).replace(/^Error: /, ""));
     }
   }, []);
+  const modelFolderPicker = useModelFolderPicker({
+    libraryId: ws.status?.library?.id,
+    onSaved: (saved) => {
+      setStore(saved);
+      void load();
+    },
+  });
   useEffect(() => {
     load();
     // A slicer can keep a file in a model at any time: look again on coming back, and now and then.
     const t = window.setInterval(() => document.visibilityState === "visible" && load(), 15000);
     window.addEventListener("focus", load);
+    window.addEventListener(VAULT_STORE_CHANGED_EVENT, load);
     return () => {
       window.clearInterval(t);
       window.removeEventListener("focus", load);
+      window.removeEventListener(VAULT_STORE_CHANGED_EVENT, load);
     };
   }, [load]);
   useEffect(() => {
@@ -1053,10 +1063,27 @@ export default function VaultPage(props: { focus?: string | null }) {
             </div>
           )}
         {store && !store.ready && (
-          <div className="notice">
-            {store.problem}{" "}
-            {desktop && <button className="linkish" onClick={() => ws.go("settings", "models")}>Open Settings, Models</button>}
+          <div className="notice vault-store-notice">
+            <span>{store.problem}</span>
+            {desktop && store.reason === "not_set_here" && (
+              <button
+                type="button"
+                className="btn small-btn primary"
+                disabled={modelFolderPicker.busy}
+                onClick={() => void modelFolderPicker.pick()}
+              >
+                {modelFolderPicker.busy ? "Checking…" : "Choose folder…"}
+              </button>
+            )}
+            {desktop && (
+              <button type="button" className="linkish" onClick={() => ws.go("settings", "models")}>
+                Open Settings, Models
+              </button>
+            )}
           </div>
+        )}
+        {modelFolderPicker.error && !modelFolderPicker.hasMismatch && (
+          <div className="notice error">{modelFolderPicker.error}</div>
         )}
         {found.length > 0 && (
           <div className="notice">
@@ -1263,6 +1290,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         )}
       </div>
       {moveOverlays}
+      {modelFolderPicker.mismatchModal}
       {desktop && watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel

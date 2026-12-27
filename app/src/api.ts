@@ -1,6 +1,6 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -219,13 +219,15 @@ let previewWatchers: VaultWatcher[] = [
 ];
 
 // Browser preview: a store and a few models, so the Vault page can be worked on.
+const previewModelFolderMode = !remote && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_model_folder") : null;
 let previewStore: VaultStore = {
   id: "preview",
-  location: "library",
-  path: "~/SpoolBook/models",
+  location: previewModelFolderMode === "not_set_here" || previewModelFolderMode === "prompt" ? "elsewhere" : "library",
+  path: previewModelFolderMode === "not_set_here" || previewModelFolderMode === "prompt" ? "" : "~/SpoolBook/models",
   default_path: "~/SpoolBook/models",
-  ready: true,
-  problem: null,
+  ready: !(previewModelFolderMode === "not_set_here" || previewModelFolderMode === "prompt"),
+  reason: previewModelFolderMode === "not_set_here" || previewModelFolderMode === "prompt" ? "not_set_here" : null,
+  problem: previewModelFolderMode === "not_set_here" || previewModelFolderMode === "prompt" ? "This library keeps its models in a separate folder. Tell SpoolBook where that folder is on this computer." : null,
   device: "preview",
   categories: [
     { name: "Tools", folder: "tools", subs: [{ name: "3D printer tools", folder: "3d-printer-tools" }, { name: "Jigs", folder: "jigs" }] },
@@ -1106,8 +1108,24 @@ export const api = {
   },
   async vaultStoreSet(location: "library" | "elsewhere", path?: string | null, categories?: VaultCategory[]): Promise<VaultStore> {
     if (remote) return vcall("vault_store_set", { location, path: path ?? null, categories: categories ?? null });
-    previewStore = { ...previewStore, location, path: location === "library" ? previewStore.default_path : path ?? "", categories: categories ?? previewStore.categories };
+    const nextPath = location === "library" ? previewStore.default_path : path ?? "";
+    const ready = location === "library" || nextPath.trim().length > 0;
+    previewStore = { ...previewStore, location, path: nextPath, ready, reason: ready ? null : "not_set_here", problem: ready ? null : "This library keeps its models in a separate folder. Tell SpoolBook where that folder is on this computer.", categories: categories ?? previewStore.categories };
     return { ...previewStore };
+  },
+  /** Sets this computer's local path for an external model store without touching shared library settings. */
+  async vaultStoreSetPath(path: string): Promise<VaultStore> {
+    if (inTauri) return vcall("vault_store_set_path", { path });
+    if (inHub) throw new Error("Setting this computer's model folder can only be done on the computer running SpoolBook.");
+    const trimmed = path.trim();
+    previewStore = { ...previewStore, path: trimmed, ready: trimmed.length > 0, reason: trimmed.length > 0 ? null : "not_set_here", problem: trimmed.length > 0 ? null : "This library keeps its models in a separate folder. Tell SpoolBook where that folder is on this computer." };
+    return { ...previewStore };
+  },
+  /** Checks whether a candidate folder contains any of this library's model folders (folder names only). */
+  async vaultStoreCheck(path: string): Promise<VaultStoreCheck> {
+    if (inTauri) return vcall("vault_store_check", { path });
+    if (inHub) throw new Error("Checking a model folder can only be done on the computer running SpoolBook.");
+    return { total: previewArtifacts.length, matched: !/empty|wrong/i.test(path) };
   },
   async vaultList(): Promise<StoredRecord<Artifact>[]> {
     if (inDemo && demoBackend) return demoBackend.vaultList();
