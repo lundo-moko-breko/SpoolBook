@@ -24,7 +24,7 @@ import {
   type ReasonGroup,
   type Verdict,
 } from "../prints";
-import type { Artifact, MediaItem, StoredRecord, WatchAlert } from "../types";
+import type { Artifact, LiveEntry, MediaItem, StoredRecord, WatchAlert } from "../types";
 import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { isRun, regram } from "../printRuns";
 import { dayOf, showWhen } from "../time";
@@ -35,6 +35,7 @@ import ZoomView from "../components/ZoomView";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
 import { ThumbSizeSlider, useThumbSize } from "../components/ThumbSizeSlider";
 import { THUMB_SIZES, collectArtifactStems, printMatchesArtifact } from "../partB.pure";
+import { printLogNoPictureText, printLogTimelapseSkippedText } from "../printerNeeds.pure";
 
 const PERIODS = [
   ["7", "Last 7 days"],
@@ -44,22 +45,22 @@ const PERIODS = [
   ["", "All time"],
 ] as const;
 
-function noPictureText(m: MediaItem): string {
+function noPictureInfo(m: MediaItem, liveEntry?: LiveEntry): { text: string; needsSetup: boolean } {
   switch (m.reason) {
     case "setting_off":
-      return "No picture: finished pictures are off.";
+      return { text: "No picture: finished pictures are off.", needsSetup: false };
     case "no_camera":
-      return "No picture: this printer has no camera.";
+      return printLogNoPictureText("no_camera", liveEntry, inHub);
     case "camera_failed":
-      return "No picture: the camera didn't answer.";
+      return { text: "No picture: the camera didn't answer.", needsSetup: false };
     case "printer_offline":
-      return "No picture: the printer went offline.";
+      return { text: "No picture: the printer went offline.", needsSetup: false };
     case "new_print_started":
-      return "No picture: a new print started first.";
+      return { text: "No picture: a new print started first.", needsSetup: false };
     case "not_watching":
-      return "No picture: camera watch wasn't watching.";
+      return { text: "No picture: camera watch wasn't watching.", needsSetup: false };
     default:
-      return "No picture.";
+      return { text: "No picture.", needsSetup: false };
   }
 }
 
@@ -185,6 +186,13 @@ export default function PrintsPage(props: { focus?: string | null }) {
   const [editingReasons, setEditingReasons] = useState(false);
   const groups = reasonGroups(settings);
   const watched = ws.companions.filter((c) => c.record.scrying);
+  // Read once: it only words why a picture is missing.
+  const [liveList, setLiveList] = useState<LiveEntry[]>([]);
+  const anyWatched = watched.length > 0;
+  useEffect(() => {
+    if (anyWatched) api.printersLive().then(setLiveList).catch(() => {});
+  }, [anyWatched]);
+  const liveById = useMemo(() => new Map(liveList.map((e) => [e.id, e])), [liveList]);
 
   const refresh = async (fetch: boolean) => {
     setBusy(true);
@@ -466,7 +474,7 @@ export default function PrintsPage(props: { focus?: string | null }) {
                             </button>
                           ) : missingPic ? (
                             <span className="prints-no-pic small muted" title={missingPic.reason_detail ?? undefined}>
-                              {noPictureText(missingPic)}
+                              {noPictureInfo(missingPic, liveById.get(r.companion)).text}
                             </span>
                           ) : null}
                         </div>
@@ -502,6 +510,8 @@ export default function PrintsPage(props: { focus?: string | null }) {
                             groups={groups}
                             media={pics}
                             picUrl={picUrl}
+                            liveEntry={liveById.get(r.companion)}
+                            onOpenLiveSettings={!inHub ? () => ws.go("my-printers", `${r.companion}:live`) : undefined}
                             canDownload={canDownload}
                             canDelete={canDelete}
                             onZoom={(src, alt) => setZoom({ src, alt })}
@@ -596,6 +606,8 @@ function PrintDetail(props: {
   groups: ReasonGroup[];
   media: MediaItem[];
   picUrl: Record<string, string>;
+  liveEntry?: LiveEntry;
+  onOpenLiveSettings?: () => void;
   canDownload: boolean;
   canDelete: boolean;
   onZoom: (src: string, alt: string) => void;
@@ -749,15 +761,29 @@ function PrintDetail(props: {
           })}
         </div>
       )}
-      {missingPic && (
-        <div className="small muted">
-          {noPictureText(missingPic)}
-          {missingPic.reason_detail ? ` (${missingPic.reason_detail})` : ""}
-        </div>
-      )}
-      {r.timelapse_skipped && timelapses.length === 0 && (
-        <div className="small muted">Timelapse skipped: {r.timelapse_skipped}</div>
-      )}
+      {missingPic && (() => {
+        const info = noPictureInfo(missingPic, props.liveEntry);
+        return (
+          <div className="small muted">
+            {info.text}
+            {missingPic.reason_detail && !info.needsSetup ? ` (${missingPic.reason_detail})` : ""}
+            {info.needsSetup && props.onOpenLiveSettings && (
+              <> <button type="button" className="linkish small" onClick={props.onOpenLiveSettings}>Live status settings</button></>
+            )}
+          </div>
+        );
+      })()}
+      {r.timelapse_skipped && timelapses.length === 0 && (() => {
+        const skip = printLogTimelapseSkippedText(r.timelapse_skipped, props.liveEntry, inHub);
+        return (
+          <div className="small muted">
+            Timelapse skipped: {skip.text}
+            {skip.needsSetup && props.onOpenLiveSettings && (
+              <> <button type="button" className="linkish small" onClick={props.onOpenLiveSettings}>Live status settings</button></>
+            )}
+          </div>
+        );
+      })()}
       <div className="small muted">
         The printer says <b>{STATUS_LABEL[r.status]}</b>. Your verdict is yours alone: a print can finish perfectly and still be wrong.
       </div>

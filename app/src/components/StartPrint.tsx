@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { demoBackend } from "@demo-backend";
-import { api, inDemo } from "../api";
+import { api, inDemo, inHub } from "../api";
 import { careFor, DRYER_MAX, DRYER_MIN, enclosureTips, harmedBy, safeForAll } from "../drying";
 import { EnclosureTips } from "./MonitorParts";
 import { enclosureOf } from "../spools";
@@ -17,6 +17,7 @@ import { printerCode } from "../printerCode";
 import CloseX from "./CloseX";
 import { PlateCheckPanel } from "./CameraWatch";
 import { autoMapFilaments, timelapseCheckboxState } from "../slicerPrint";
+import { printerNeedsMessage } from "../printerNeeds.pure";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 const sameMaterial = (a?: string, b?: string) => {
@@ -129,7 +130,12 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
     };
   }, [entry.id]);
   const watchRunning = !!(watchInfo?.watching_on && watchInfo.printer_watch_on);
-  const tlBox = timelapseCheckboxState(l.camera, watchInfo, watchInfoErr);
+  const tlBox = timelapseCheckboxState(l.camera, watchInfo, watchInfoErr, {
+    online: l.online,
+    needs: entry.needs,
+    nickname: entry.nickname,
+    inHub,
+  });
   const isBedslinger = ws.catalog?.printers.find((cp) => cp.id === printer.catalog_id)?.bedslinger ?? false;
   const [timelapse, setTimelapse] = useState(!!saved.timelapse);
   const [spoolbookTimelapse, setSpoolbookTimelapse] = useState(saved.spoolbookTimelapse ?? false);
@@ -454,7 +460,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         )}
         {!inDemo && file && !queueing && !busyPrinter && l.online && l.camera && <PlateCheckPanel printer={entry.id} nickname={entry.nickname} />}
         {busyPrinter && <div className="notice small">{entry.nickname} is busy printing. Wait for it to finish.</div>}
-        {!l.online && <div className="notice small">{entry.nickname} isn't answering.</div>}
+        {!l.online && (
+          <div className="notice small">
+            {entry.needs ? printerNeedsMessage(entry.nickname, entry.needs, inHub) : `${entry.nickname} isn't answering.`}
+          </div>
+        )}
         {file && (
           <div className="start-map">
             <div className="section-title">Filaments</div>

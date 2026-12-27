@@ -89,9 +89,40 @@ describe("timelapseCheckboxState", () => {
   });
 
   it("disables checkbox with accurate hint when printer has no camera", () => {
-    const st = timelapseCheckboxState(false, { ...onInfo, has_camera: false }, false);
+    const st = timelapseCheckboxState(false, { ...onInfo, has_camera: false, online: true }, false);
     assert.equal(st.enabled, false);
     assert.equal(st.hint, "This printer has no camera");
+  });
+
+  it("reports missing access code instead of no camera on desktop and Hub", () => {
+    const desktop = timelapseCheckboxState(
+      false,
+      { ...onInfo, has_camera: false, online: false, needs: "needs_access_code" },
+      false,
+      { nickname: "Desk A1", inHub: false },
+    );
+    assert.equal(desktop.enabled, false);
+    assert.equal(desktop.hint, "Desk A1 needs its access code on this computer");
+
+    const hub = timelapseCheckboxState(
+      false,
+      { ...onInfo, has_camera: false, online: false, needs: "needs_access_code" },
+      false,
+      { nickname: "Desk A1", inHub: true },
+    );
+    assert.equal(hub.enabled, false);
+    assert.equal(hub.hint, "Desk A1 needs its access code on the Hub's computer");
+  });
+
+  it("reports Not connected instead of no camera when printer is offline", () => {
+    const st = timelapseCheckboxState(
+      false,
+      { ...onInfo, has_camera: false, online: false },
+      false,
+      { online: false, nickname: "Desk A1" },
+    );
+    assert.equal(st.enabled, false);
+    assert.equal(st.hint, "Not connected");
   });
 });
 

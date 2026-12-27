@@ -1,5 +1,6 @@
-import type { Companion, Live, LiveSlot, PlateWatch, PrinterWatchInfo, QueuedJob, SlicedFilament } from "./types.ts";
+import type { Companion, Live, LiveNeeds, LiveSlot, PlateWatch, PrinterWatchInfo, QueuedJob, SlicedFilament } from "./types.ts";
 import { fitOf } from "./printFit.ts";
+import { printerNeedsMessage } from "./printerNeeds.pure.ts";
 
 /** Material names compared loosely: "PLA+" and "PLA" match, "PETG" and "PLA" don't. */
 export function sameMaterial(a?: string, b?: string): boolean {
@@ -30,16 +31,33 @@ export interface TimelapseBoxState {
   hint?: string;
 }
 
+export interface TimelapseBoxOpts {
+  online?: boolean;
+  needs?: LiveNeeds;
+  nickname?: string;
+  inHub?: boolean;
+}
+
 /**
  * State of the SpoolBook timelapse checkbox in StartPrint (desktop, Hub, phone, or slicer page).
  * The checkbox is always selectable when the printer has a camera; `printer_watch_info` only
  * drives the hint next to it. SpoolBook decides whether to record when the print starts.
+ * Only says "This printer has no camera" when the printer is online and has no camera.
  */
 export function timelapseCheckboxState(
   hasCamera: boolean,
   info: PrinterWatchInfo | null,
   infoError: boolean,
+  opts?: TimelapseBoxOpts,
 ): TimelapseBoxState {
+  const needs = opts?.needs ?? info?.needs;
+  if (needs) {
+    return { enabled: false, hint: printerNeedsMessage(opts?.nickname ?? "This printer", needs, opts?.inHub) };
+  }
+  const online = opts?.online ?? info?.online;
+  if (online === false) {
+    return { enabled: false, hint: "Not connected" };
+  }
   if (!hasCamera || (info && !info.has_camera)) {
     return { enabled: false, hint: "This printer has no camera" };
   }

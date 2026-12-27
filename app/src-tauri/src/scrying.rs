@@ -134,7 +134,7 @@ struct Conn {
     camera_src: Option<Arc<dyn camera::Source>>,
     /// Relay key last used for this printer's camera, for [`camera_health_now`].
     camera_key: Option<String>,
-    last: Option<(Instant, Live, String)>,
+    last: Option<(Instant, Live, Option<LiveNeeds>, String)>,
     thumb: Option<(String, Option<String>)>,
 }
 
@@ -205,6 +205,15 @@ fn watched(state: &AppState) -> CmdResult<Vec<Watched>> {
         .collect())
 }
 
+/// Structured reason a watched printer cannot connect yet (never parsed from error text).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LiveNeeds {
+    NeedsAccessCode,
+    NeedsAddress,
+    NeedsSerial,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct LiveEntry {
     /// The printer record's id.
@@ -213,6 +222,8 @@ pub struct LiveEntry {
     pub kind: String,
     pub host: Option<String>,
     pub live: Live,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub needs: Option<LiveNeeds>,
     /// When the printer was read (UTC).
     pub at: String,
 }
@@ -225,6 +236,7 @@ fn read_one(w: &Watched) -> LiveEntry {
             kind: w.route.kind.clone(),
             host: None,
             live: Live::offline("No address yet. Add it in the printer's Live status settings, or link it in Find on my network."),
+            needs: Some(LiveNeeds::NeedsAddress),
             at: now_rfc3339(),
         };
     };
@@ -233,15 +245,23 @@ fn read_one(w: &Watched) -> LiveEntry {
     if c.host != host {
         *c = Conn { host: host.clone(), ..Default::default() };
     }
-    if let Some((t, live, at)) = &c.last {
+    if let Some((t, live, needs, at)) = &c.last {
         if t.elapsed() < FRESH {
-            return LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live: live.clone(), at: at.clone() };
+            return LiveEntry {
+                id: w.id.clone(),
+                nickname: w.nickname.clone(),
+                kind: w.route.kind.clone(),
+                host: Some(host),
+                live: live.clone(),
+                needs: *needs,
+                at: at.clone(),
+            };
         }
     }
-    let live = if w.route.kind == "bambu" {
-        match bambu_target(w, &host) {
-            Err(e) => Live::offline(e),
-            Ok(t) => bambu_watch(&mut c, t).live(Duration::ZERO),
+    let (mut live, needs) = if w.route.kind == "bambu" {
+        match bambu_target_with_needs(w, &host) {
+            Err((n, msg)) => (Live::offline(msg), Some(n)),
+            Ok(t) => (bambu_watch(&mut c, t).live(Duration::ZERO), None),
         }
     } else if w.route.kind == "anycubic" {
         let mut live = lan_watch(&mut c, &host).live(Duration::ZERO);
@@ -250,7 +270,7 @@ fn read_one(w: &Watched) -> LiveEntry {
         if live.online && !live.camera {
             live.camera = lan_camera_on(&mut c, &w.id, &host);
         }
-        live
+        (live, None)
     } else {
         let mut live = moonraker_watch(&mut c, &host).live();
         if live.online {
@@ -267,16 +287,15 @@ fn read_one(w: &Watched) -> LiveEntry {
                 }
             }
         }
-        live
+        (live, None)
     };
-    let mut live = live;
     if w.no_chamber {
         live.temps.retain(|t| t.name != "chamber");
     }
     let at = now_rfc3339();
     remember(&w.id, &live);
-    c.last = Some((Instant::now(), live.clone(), at.clone()));
-    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, at }
+    c.last = Some((Instant::now(), live.clone(), needs, at.clone()));
+    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at }
 }
 
 /// Folds LAN Mode's readings into a Moonraker reading of the same printer.
@@ -365,11 +384,15 @@ pub fn printer_trend(id: String) -> Vec<Sample> {
     trend_now(&id)
 }
 
-/// Every printer with a live route, read now (all at once).
+/// One printer's live entry read now, or None when it isn't watched.
+pub(crate) fn live_entry_one(state: &AppState, id: &str) -> Option<LiveEntry> {
+    let w = watched(state).ok()?.into_iter().find(|w| w.id == id)?;
+    Some(read_one(&w))
+}
+
 /// One printer read now, or None when it isn't watched.
 pub(crate) fn live_one(state: &AppState, id: &str) -> Option<Live> {
-    let w = watched(state).ok()?.into_iter().find(|w| w.id == id)?;
-    Some(read_one(&w).live)
+    live_entry_one(state, id).map(|e| e.live)
 }
 
 /// Read-only snapshot of what scrying last saw for each printer in this session,
@@ -380,7 +403,7 @@ pub(crate) fn cached_observations() -> Vec<(Option<String>, bool, Option<String>
     map.values()
         .filter_map(|c| {
             let c = c.lock().ok()?;
-            let (_, live, _) = c.last.as_ref()?;
+            let (_, live, _, _) = c.last.as_ref()?;
             let host = (!c.host.trim().is_empty()).then(|| c.host.clone());
             Some((host, live.online, live.problem.clone()))
         })
@@ -592,10 +615,20 @@ fn bambu_code(printer_id: &str) -> Option<String> {
     code_entry(printer_id).get().ok().filter(|c| !c.trim().is_empty())
 }
 
-fn bambu_target(w: &Watched, host: &str) -> CmdResult<bambu::Target> {
-    let serial = w.serial.clone().ok_or("No serial number yet. Add it in the printer's Live status settings.")?;
-    let code = bambu_code(&w.id).ok_or("No access code yet. Add it in the printer's Live status settings.")?;
+fn bambu_target_with_needs(w: &Watched, host: &str) -> Result<bambu::Target, (LiveNeeds, &'static str)> {
+    let serial = w.serial.clone().ok_or((
+        LiveNeeds::NeedsSerial,
+        "No serial number yet. Add it in the printer's Live status settings.",
+    ))?;
+    let code = bambu_code(&w.id).ok_or((
+        LiveNeeds::NeedsAccessCode,
+        "No access code yet. Add it in the printer's Live status settings.",
+    ))?;
     Ok(bambu::Target { host: host.to_string(), serial, code, pin: w.route.pin.clone() })
+}
+
+fn bambu_target(w: &Watched, host: &str) -> CmdResult<bambu::Target> {
+    bambu_target_with_needs(w, host).map_err(|(_, msg)| msg.to_string())
 }
 
 /// What a Bambu test found: the status, and the certificate to trust from now on.
@@ -633,6 +666,7 @@ pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
             c.watch = None;
             c.camera_src = None;
             c.camera_key = None;
+            c.last = None;
         }
         return Ok(false);
     }
@@ -642,6 +676,7 @@ pub fn printer_bambu_code(id: String, code: String) -> CmdResult<bool> {
         c.watch = None;
         c.camera_src = None;
         c.camera_key = None;
+        c.last = None;
     }
     Ok(true)
 }
@@ -708,7 +743,7 @@ pub(crate) fn has_switchable_light(state: &AppState, id: &str) -> bool {
     let c = conns().lock().unwrap().get(id).cloned();
     if let Some(c) = c {
         if let Ok(g) = c.try_lock() {
-            if let Some((_, live, _)) = &g.last {
+            if let Some((_, live, _, _)) = &g.last {
                 if live.light.is_some() {
                     return true;
                 }
@@ -1232,7 +1267,7 @@ pub struct JobMeta {
     pub print: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plate: Option<u32>,
-    /// "OrcaSlicer → Lil Panda", "Watch folder", "SpoolBook".
+    /// "OrcaSlicer → Desk A1", "Watch folder", "SpoolBook".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1757,7 +1792,7 @@ mod tests {
         let slow_handle = std::thread::spawn(move || {
             let _guard_released = {
                 let mut c = slow_conn.lock().unwrap();
-                c.last = Some((Instant::now(), spoolbook_scrying::Live::default(), String::new()));
+                c.last = Some((Instant::now(), spoolbook_scrying::Live::default(), None, String::new()));
                 slow_flag.clone()
             };
             slow_barrier.wait();
@@ -1847,5 +1882,74 @@ mod tests {
         let parsed: serde_json::Value = serde_json::from_slice(&raw).unwrap();
         assert_eq!(parsed.get("want_timelapse").and_then(serde_json::Value::as_bool), Some(true));
         assert_eq!(parsed.get("print_id").and_then(serde_json::Value::as_str), Some("prn-on"));
+    }
+
+    #[test]
+    fn live_now_reports_structured_needs_without_parsing_error_text() {
+        use serde_json::json;
+        use spoolbook_core::library::{Library, RecordKind};
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+
+        let printers = [
+            json!({
+                "id": "test-needs-address",
+                "nickname": "No IP",
+                "brand": "Bambu Lab",
+                "model": "A1",
+                "scrying": { "kind": "bambu" }
+            }),
+            json!({
+                "id": "test-needs-serial",
+                "nickname": "No Serial",
+                "brand": "Bambu Lab",
+                "model": "A1",
+                "scrying": { "kind": "bambu", "host": "10.255.255.1" }
+            }),
+            json!({
+                "id": "test-needs-code",
+                "nickname": "Desk A1",
+                "brand": "Bambu Lab",
+                "model": "A1",
+                "scrying": { "kind": "bambu", "host": "10.255.255.1", "serial": "01S00A000000099" }
+            }),
+            json!({
+                "id": "test-offline-moonraker-needs",
+                "nickname": "Kobra",
+                "brand": "Anycubic",
+                "model": "Kobra S1",
+                "scrying": { "kind": "moonraker", "host": "10.255.255.1:7125" }
+            }),
+        ];
+        for p in printers {
+            lib.save_record(RecordKind::Companion, p, None, None, "test-device").unwrap();
+        }
+
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let entries = super::live_now(&state).unwrap();
+        let by_id = |id: &str| entries.iter().find(|e| e.id == id).expect(id);
+
+        assert_eq!(by_id("test-needs-address").needs, Some(super::LiveNeeds::NeedsAddress));
+        assert_eq!(by_id("test-needs-serial").needs, Some(super::LiveNeeds::NeedsSerial));
+        assert_eq!(by_id("test-needs-code").needs, Some(super::LiveNeeds::NeedsAccessCode));
+        assert_eq!(by_id("test-offline-moonraker-needs").needs, None);
+
+        let v = serde_json::to_value(&entries).unwrap();
+        let arr = v.as_array().unwrap();
+        let json_by_id = |id: &str| arr.iter().find(|x| x.get("id").and_then(|s| s.as_str()) == Some(id)).expect(id);
+        assert_eq!(json_by_id("test-needs-address").get("needs"), Some(&json!("needs_address")));
+        assert_eq!(json_by_id("test-needs-serial").get("needs"), Some(&json!("needs_serial")));
+        assert_eq!(json_by_id("test-needs-code").get("needs"), Some(&json!("needs_access_code")));
+        assert_eq!(json_by_id("test-offline-moonraker-needs").get("needs"), None);
+
+        // Clean up background watchers.
+        let mut map = super::conns().lock().unwrap();
+        for id in ["test-needs-address", "test-needs-serial", "test-needs-code", "test-offline-moonraker-needs"] {
+            map.remove(id);
+        }
     }
 }

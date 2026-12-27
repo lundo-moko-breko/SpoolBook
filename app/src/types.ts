@@ -1359,12 +1359,15 @@ export interface SlotMap {
   material: string;
 }
 
+export type LiveNeeds = "needs_access_code" | "needs_address" | "needs_serial";
+
 export interface LiveEntry {
   id: string;
   nickname: string;
   kind: string;
   host?: string;
   live: Live;
+  needs?: LiveNeeds;
   at: string;
 }
 
@@ -1386,6 +1389,8 @@ export interface PrinterWatchInfo {
   timelapse_default: boolean;
   has_camera: boolean;
   has_light: boolean;
+  online?: boolean;
+  needs?: LiveNeeds;
 }
 
 export interface PlateWatch {

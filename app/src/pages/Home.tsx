@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import AccessCodeLine from "../components/AccessCodeLine";
 import Icon from "../components/Icon";
 import DesiccantCard from "../components/DesiccantCard";
 import { ModelFolderHomeLine } from "../components/ModelFolderPrompt";
@@ -165,6 +166,7 @@ export default function HomePage() {
     <div className="home-page">
       {name && <div className="home-lib">{name}</div>}
       <ModelFolderHomeLine />
+      <AccessCodeLine onOpen={(id) => go("my-printers", `${id}:live`)} />
       {showMonitor && (watched.length > 0 || reserveMonitor) ? (
         <MonitorBox list={watched.length > 0 ? list : null} placeholderCount={watched.length > 0 ? watched.length : lastCount} order={ids} error={error} onOpen={() => go("monitor")} onPrinter={(id) => go("monitor", id)} />
       ) : (

@@ -2256,6 +2256,10 @@ pub struct PrinterWatchInfo {
     pub timelapse_default: bool,
     pub has_camera: bool,
     pub has_light: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub online: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub needs: Option<crate::scrying::LiveNeeds>,
 }
 
 pub fn printer_watch_info_now(state: &AppState, id: &str) -> CmdResult<PrinterWatchInfo> {
@@ -2265,12 +2269,19 @@ pub fn printer_watch_info_now(state: &AppState, id: &str) -> CmdResult<PrinterWa
         .find(|r| r.record.get("id").and_then(Value::as_str) == Some(id))
         .map(|r| printer_watch(&r.record))
         .unwrap_or_default();
+    let entry = crate::scrying::live_entry_one(state, id);
+    let has_camera = match &entry {
+        Some(e) if e.live.online => e.live.camera,
+        _ => read_json::<PrinterState>(state, &state_path(id)).is_none_or(|st| st.state != "no_camera"),
+    };
     Ok(PrinterWatchInfo {
         watching_on: s.on,
         printer_watch_on: s.on && pw.on != Some(false),
         timelapse_default: pw.timelapse_default,
-        has_camera: printer_has_camera(state, id),
+        has_camera,
         has_light: crate::scrying::has_switchable_light(state, id),
+        online: entry.as_ref().map(|e| e.live.online),
+        needs: entry.as_ref().and_then(|e| e.needs),
     })
 }
 
@@ -2283,6 +2294,16 @@ pub fn printer_watch_info(app: tauri::AppHandle, id: String) -> CmdResult<Printe
 /// Returns a user-facing reason if SpoolBook cannot record a timelapse for `id` right now.
 pub(crate) fn timelapse_skip_reason(state: &AppState, id: &str) -> Option<&'static str> {
     let info = printer_watch_info_now(state, id).ok()?;
+    if let Some(needs) = info.needs {
+        return Some(match needs {
+            crate::scrying::LiveNeeds::NeedsAccessCode => "Needs its access code on this computer",
+            crate::scrying::LiveNeeds::NeedsAddress => "Needs its address in Live status settings",
+            crate::scrying::LiveNeeds::NeedsSerial => "Needs its serial number in Live status settings",
+        });
+    }
+    if info.online == Some(false) {
+        return Some("Not connected");
+    }
     if !info.has_camera {
         Some("This printer has no camera")
     } else if !info.watching_on {
@@ -2475,8 +2496,10 @@ fn clear_live_timelapse_snapshot(state: &AppState, id: &str) {
 }
 
 fn printer_has_camera(state: &AppState, id: &str) -> bool {
-    if let Some(live) = crate::scrying::live_one(state, id) {
-        return live.camera;
+    if let Some(entry) = crate::scrying::live_entry_one(state, id) {
+        if entry.live.online {
+            return entry.live.camera;
+        }
     }
     if let Some(st) = read_json::<PrinterState>(state, &state_path(id)) {
         if st.state == "no_camera" {
@@ -2497,6 +2520,19 @@ fn has_enough_timelapse_space(state: &AppState) -> bool {
 }
 
 fn start_eligibility(state: &AppState, id: &str) -> (bool, Option<String>) {
+    if let Some(entry) = crate::scrying::live_entry_one(state, id) {
+        if let Some(needs) = entry.needs {
+            let msg = match needs {
+                crate::scrying::LiveNeeds::NeedsAccessCode => "Needs its access code on this computer.",
+                crate::scrying::LiveNeeds::NeedsAddress => "Needs its address in Live status settings.",
+                crate::scrying::LiveNeeds::NeedsSerial => "Needs its serial number in Live status settings.",
+            };
+            return (false, Some(msg.into()));
+        }
+        if !entry.live.online {
+            return (false, Some("Not connected.".into()));
+        }
+    }
     if !printer_has_camera(state, id) {
         return (false, Some("This printer has no camera SpoolBook can read.".into()));
     }
@@ -5202,5 +5238,69 @@ mod tests {
         // Look 3 (120s later): pending is cleared -> no second picture.
         run_look(&mut tracker, t0 + 120, &closed, &mut captures);
         assert_eq!(captures, vec!["kobra-1"]);
+    }
+
+    #[test]
+    fn timelapse_hints_and_eligibility_distinguish_needs_code_and_offline_from_no_camera() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "watch-needs-code",
+                "nickname": "Desk A1",
+                "brand": "Bambu Lab",
+                "model": "A1",
+                "scrying": { "kind": "bambu", "host": "10.255.255.1", "serial": "01S00A000000088" }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+        lib.save_record(
+            RecordKind::Companion,
+            json!({
+                "id": "watch-offline-moon",
+                "nickname": "Kobra",
+                "brand": "Anycubic",
+                "model": "Kobra S1",
+                "scrying": { "kind": "moonraker", "host": "10.255.255.1:7125" }
+            }),
+            None,
+            None,
+            "test-device",
+        )
+        .unwrap();
+
+        let state = crate::AppState::for_test(lib, dir.path().to_path_buf());
+        let (mut settings, old) = load_settings(&state).unwrap();
+        settings.on = true;
+        save_settings(&state, &settings, old.as_ref()).unwrap();
+
+        // Bambu missing access code: must not report no_camera.
+        let info_code = printer_watch_info_now(&state, "watch-needs-code").unwrap();
+        assert_eq!(info_code.online, Some(false));
+        assert_eq!(info_code.needs, Some(crate::scrying::LiveNeeds::NeedsAccessCode));
+        assert!(info_code.has_camera);
+        assert_eq!(timelapse_skip_reason(&state, "watch-needs-code"), Some("Needs its access code on this computer"));
+        let (can_start, reason) = start_eligibility(&state, "watch-needs-code");
+        assert!(!can_start);
+        assert_eq!(reason.as_deref(), Some("Needs its access code on this computer."));
+
+        // Offline Moonraker: must report Not connected, not no_camera.
+        let info_off = printer_watch_info_now(&state, "watch-offline-moon").unwrap();
+        assert_eq!(info_off.online, Some(false));
+        assert_eq!(info_off.needs, None);
+        assert!(info_off.has_camera);
+        assert_eq!(timelapse_skip_reason(&state, "watch-offline-moon"), Some("Not connected"));
+        let (can_start_off, reason_off) = start_eligibility(&state, "watch-offline-moon");
+        assert!(!can_start_off);
+        assert_eq!(reason_off.as_deref(), Some("Not connected."));
     }
 }
