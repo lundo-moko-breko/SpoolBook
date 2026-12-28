@@ -12,6 +12,11 @@ export const TESTED: { maker: string; model: string; kind: "moonraker" | "bambu"
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+/** Some catalogs put the maker in the model's name: don't say it twice. */
+export function fullName(maker: string, model: string): string {
+  return model.toLowerCase().startsWith(maker.toLowerCase()) ? model : `${maker} ${model}`.trim();
+}
+
 /** "Bambu Lab" + "Bambu Lab A1 mini" and "bambulab" + "A1 mini" are the same printer. */
 export function printerKey(maker: string, model: string): string {
   const mk = plain(maker).replace(/lab$/, "");

@@ -99,6 +99,15 @@ fn answer(r: Result<ureq::Response, ureq::Error>) -> Result<Value, (u16, String)
     }
 }
 
+/// "Anycubic" + "Anycubic Kobra S1 Max" says the maker once.
+fn full_name(maker: &str, model: &str) -> String {
+    if model.to_lowercase().starts_with(&maker.to_lowercase()) {
+        model.to_string()
+    } else {
+        format!("{maker} {model}").trim().to_string()
+    }
+}
+
 fn words(s: &str, most: usize) -> String {
     s.chars().filter(|c| !c.is_control() || *c == '\n').take(most).collect()
 }
@@ -128,7 +137,7 @@ fn send_to(inbox: &str, path: &PathBuf, report: &Value) -> CmdResult<SentReport>
     if !valid_id(id) || key.is_empty() || key.len() > 200 {
         return Err(UNREACHABLE.into());
     }
-    let printer = words(format!("{} {}", report["maker"].as_str().unwrap_or(""), report["model"].as_str().unwrap_or("")).trim(), 120);
+    let printer = words(&full_name(report["maker"].as_str().unwrap_or(""), report["model"].as_str().unwrap_or("")), 120);
     let at = now_rfc3339();
     let s = Sent { id: id.into(), key: key.into(), at: at.clone(), printer, status: "received".into(), message: String::new(), version: String::new(), changed: at };
     let _one = LIST.lock().unwrap();
@@ -269,7 +278,7 @@ mod tests {
             ("500 Oops", "{}".into()),
             ("200 OK", "{}".into()),
         ]);
-        let s = send_to(&url, &path, &json!({ "maker": "Creality", "model": "K2 Plus" })).unwrap();
+        let s = send_to(&url, &path, &json!({ "maker": "Creality", "model": "Creality K2 Plus" })).unwrap();
         assert_eq!((s.printer.as_str(), s.status.as_str()), ("Creality K2 Plus", "received"));
         assert!(!serde_json::to_string(&s).unwrap().contains("kkk"), "the key stays here");
         refresh_from(&url, &path).unwrap();

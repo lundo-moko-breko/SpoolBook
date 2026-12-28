@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { HELP_LINK_TARGETS } from "../guides";
-import { readings, reportToSend, STATUS_WORDS, verdict, type CheckReport, type Mark, type SentReport } from "../tester.pure";
+import { fullName, readings, reportToSend, STATUS_WORDS, verdict, type CheckReport, type Mark, type SentReport } from "../tester.pure";
 import { showWhen } from "../time";
 import CloseX from "./CloseX";
 import HelpSheet from "./HelpSheet";
@@ -65,7 +65,7 @@ export default function PrinterCheck(props: {
     }
     setBusy("");
   };
-  const saveFile = () => api.saveFile(`SpoolBook report ${props.maker} ${props.model}.json`.replace(/[/\\:]/g, "-"), new TextEncoder().encode(text), { name: "Report", extensions: ["json"] }).catch(say);
+  const saveFile = () => api.saveFile(`SpoolBook report ${fullName(props.maker, props.model)}.json`.replace(/[/\\:]/g, "-"), new TextEncoder().encode(text), { name: "Report", extensions: ["json"] }).catch(say);
   const remove = async (id: string) => {
     setError("");
     try {
@@ -92,7 +92,7 @@ export default function PrinterCheck(props: {
         {!report && (
           <>
             <p>
-              See how far SpoolBook gets with your {props.maker} {props.model}. It only asks the printer questions: nothing moves, heats or changes, and nothing is sent to anyone.{" "}
+              See how far SpoolBook gets with your {fullName(props.maker, props.model)}. It only asks the printer questions: nothing moves, heats or changes, and nothing is sent to anyone.{" "}
               <button type="button" className="linkish" onClick={() => setHelp(true)}>How it works</button>
             </p>
             <label className="field">

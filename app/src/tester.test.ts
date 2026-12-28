@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hasNews, isTested, newsTitle, printerKey, readings, reportToSend, verdict, type CheckReport } from "./tester.pure.ts";
+import { fullName, hasNews, isTested, newsTitle, printerKey, readings, reportToSend, verdict, type CheckReport } from "./tester.pure.ts";
 
 const report = (x: Partial<CheckReport> = {}): CheckReport => ({
   format: 1, app: "0.5.0", os: "macos", maker: "Creality", model: "K2 Plus", family: "creality", supported: false,
@@ -41,4 +41,9 @@ test("readings and news", () => {
   const s = { id: "1", at: "", printer: "Creality K2 Plus", status: "try_this", message: "", version: "", changed: "" };
   assert.ok(hasNews(s) && !hasNews({ ...s, status: "looking" }) && !hasNews({ ...s, status: "gone" }));
   assert.equal(newsTitle(s), "Creality K2 Plus: there's a fix to try");
+});
+
+test("a maker already in the model's name isn't said twice", () => {
+  assert.equal(fullName("Anycubic", "Anycubic Kobra S1 Max"), "Anycubic Kobra S1 Max");
+  assert.equal(fullName("Creality", "K2 Plus"), "Creality K2 Plus");
 });

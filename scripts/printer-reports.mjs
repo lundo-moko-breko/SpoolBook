@@ -40,7 +40,7 @@ if (cmd === "list") {
   const list = await ask(`?status=${encodeURIComponent(args[0] ?? "received")}`);
   const groups = new Map();
   for (const r of list) {
-    const k = `${clean(r.maker)} ${clean(r.model)} · ${clean(r.family)}`;
+    const k = `${clean(r.model).toLowerCase().startsWith(clean(r.maker).toLowerCase()) ? "" : `${clean(r.maker)} `}${clean(r.model)} · ${clean(r.family)}`;
     groups.set(k, [...(groups.get(k) ?? []), r]);
   }
   for (const [k, rs] of [...groups].sort((a, b) => b[1].length - a[1].length)) {
