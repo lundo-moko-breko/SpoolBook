@@ -81,10 +81,11 @@ function QrBox(props: { value: string; size?: number }) {
   );
 }
 
-/** Settings › Notifications: full configuration on desktop, ntfy QR + setup on phone (inHub). */
-export default function NotificationSettings() {
+/** Device Settings › Notifications (`device`), Hub Settings › Notifications (`hub`), or legacy combined (`all`). */
+export default function NotificationSettings(props: { section?: "all" | "device" | "hub" } = {}) {
+  const section = props.section ?? "all";
   if (inHub) return <PhoneNotificationSettings />;
-  return <DesktopNotificationSettings />;
+  return <DesktopNotificationSettings section={section} />;
 }
 
 function PhoneNotificationSettings() {
@@ -162,7 +163,7 @@ function PhoneNotificationSettings() {
       ) : (
         <div className="card">
           <p className="small muted">
-            Phone push notifications are not turned on yet. Open <b>Settings › Notifications</b> in the SpoolBook desktop app on your Hub computer and enable an <b>ntfy</b> destination — the subscription QR code will appear right here.
+            Phone push notifications are not turned on yet. Open <b>Hub Settings › Notifications</b> in the SpoolBook desktop app on your Hub computer and enable an <b>ntfy</b> destination. The subscription QR code will appear right here.
           </p>
         </div>
       )}
@@ -184,7 +185,8 @@ function PhoneNotificationSettings() {
   );
 }
 
-function DesktopNotificationSettings() {
+function DesktopNotificationSettings(props: { section: "all" | "device" | "hub" }) {
+  const { section } = props;
   const ws = useWorkshop();
   const [view, setView] = useState<NotificationView | null>(null);
   const [draft, setDraft] = useState<NotificationSettingsData | null>(null);
@@ -386,6 +388,10 @@ function DesktopNotificationSettings() {
 
   const destViewById = new Map<string, DestinationView>(view.destinations.map((d) => [d.id, d]));
   const hasDesktop = draft.destinations.some((d) => d.kind === "desktop");
+  const showDevice = section === "all" || section === "device";
+  const showHub = section === "all" || section === "hub";
+  const visibleDestinations =
+    section === "device" ? draft.destinations.filter((d) => d.kind === "desktop") : draft.destinations;
 
   return (
     <div className="notify-settings">
@@ -394,11 +400,24 @@ function DesktopNotificationSettings() {
 
       <div className="card notify-owner-banner">
         <div>
-          <b>{view.is_sender_owner ? "This computer sends notifications" : "Another Hub computer sends notifications"}</b>
+          <b>
+            {section === "device"
+              ? "Notifications on this computer"
+              : view.is_sender_owner
+                ? "This computer sends notifications"
+                : "Another Hub computer sends notifications"}
+          </b>
           <div className="small muted">
-            {view.is_sender_owner
-              ? "Only one computer sends each alert, and every delivery is logged in Lore › Alerts › Deliveries."
-              : "The computer running the Hub owns background delivery so you don't get duplicates. Changes saved here sync through the library."}{" "}
+            {section === "device" ? (
+              <>
+                Native alerts on this computer. Shared events, quiet hours, webhooks, Pushover, and ntfy live in{" "}
+                <b>Hub Settings › Notifications</b>.
+              </>
+            ) : view.is_sender_owner ? (
+              "Only one computer sends each alert, and every delivery is logged in Lore › Alerts › Deliveries."
+            ) : (
+              "The computer running the Hub owns background delivery so you don't get duplicates. Changes saved here sync through the library."
+            )}{" "}
             <button type="button" className="linkish" onClick={() => openHelp(ws, HELP_LINK_TARGETS.phoneNotifications.slug)}>How to set this up</button>
           </div>
         </div>
@@ -407,6 +426,19 @@ function DesktopNotificationSettings() {
         </button>
       </div>
 
+      {showDevice && section === "device" && !hasDesktop && (
+        <div className="card">
+          <p className="small muted" style={{ marginTop: 0 }}>
+            Native alerts on this computer are not set up yet.
+          </p>
+          <button type="button" className="btn primary" onClick={() => void addDestination("desktop")}>
+            Turn on alerts on this computer
+          </button>
+        </div>
+      )}
+
+      {showHub && (
+        <>
       <h2>Privacy and schedule</h2>
       <div className="card notify-general-card">
         <label className="check">
@@ -484,6 +516,10 @@ function DesktopNotificationSettings() {
         </div>
       </div>
 
+        </>
+      )}
+
+      {showHub && (
       <div className="notify-section-head">
         <h2>Destinations</h2>
         <div className="notify-add-bar">
@@ -495,9 +531,10 @@ function DesktopNotificationSettings() {
           <button type="button" className="btn small" onClick={() => void addDestination("pushover")}>+ Pushover</button>
         </div>
       </div>
+      )}
 
       <div className="notify-dest-list">
-        {draft.destinations.map((dest) => {
+        {visibleDestinations.map((dest) => {
           const dv = destViewById.get(dest.id);
           const secrets = dv?.secrets ?? { ntfy_token: false, webhook_secret: false, pushover_user: false, pushover_token: false };
           const serverVal = dest.ntfy_server ?? DEFAULT_NTFY_SERVER;
@@ -729,6 +766,8 @@ function DesktopNotificationSettings() {
         })}
       </div>
 
+      {showHub && (
+        <>
       <h2>Outbound hosts</h2>
       <div className="card">
         {view.configured_hosts.length === 0 ? (
@@ -749,6 +788,8 @@ function DesktopNotificationSettings() {
           Secrets are stored only in this computer's OS keychain, never in the library folder. Each destination is rate-limited to 30 alerts per hour, and repeated alerts are deduplicated automatically.
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

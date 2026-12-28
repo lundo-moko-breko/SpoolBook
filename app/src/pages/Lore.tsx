@@ -35,7 +35,6 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "sources", label: "Sources" },
   { id: "filaments", label: "Filaments" },
   { id: "printers", label: "Printers" },
-  { id: "help", label: "Help" },
 ];
 
 /** Old top-level page ids that now open a tab inside Lore. */

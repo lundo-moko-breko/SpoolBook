@@ -8,7 +8,7 @@ export const HELP_LINK_TARGETS = {
   gettingStarted: { label: "Getting started", slug: "getting-started" },
   connectPrinter: { label: "Printers › Live status", slug: "connect-a-printer" },
   printFromOrcaslicer: { label: "Printers › Send from your slicer", slug: "print-from-orcaslicer" },
-  phoneNotifications: { label: "Settings › Notifications", slug: "phone-notifications" },
-  phoneAndHub: { label: "Settings › Devices › Phone & Hub", slug: "phone-and-hub" },
-  awayFromHomeTailscale: { label: "Settings › Devices › Tailscale", slug: "away-from-home-tailscale" },
+  phoneNotifications: { label: "Hub Settings › Notifications", slug: "phone-notifications" },
+  phoneAndHub: { label: "Hub Settings › Overview", slug: "phone-and-hub" },
+  awayFromHomeTailscale: { label: "Hub Settings › Paired devices", slug: "away-from-home-tailscale" },
 } as const satisfies Record<string, HelpTarget>;

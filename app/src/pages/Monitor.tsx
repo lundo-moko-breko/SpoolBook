@@ -1376,7 +1376,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="small muted">
               {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
                 ? "Plate not cleared yet."
-                : "Back to Idle on its own after the time set in Settings › Workflow."}
+                : "Back to Idle on its own after the time set in Hub Settings › What to track."}
             </span>
           </div>
         )}
@@ -1816,7 +1816,7 @@ function WallTile(props: {
       <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 42, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
         <SavePictureBtn printer={e.id} />
       </span>
-      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
+      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Device Settings › Look and layout.">
         {STYLE_LABEL[style]}
       </button>
     </div>
@@ -1828,7 +1828,7 @@ const ROUTE_LABEL: Record<string, string> = { moonraker: "Klipper", bambu: "Bamb
 /**
  * Status over a printer's camera: printer and status on top; file, progress,
  * layer and times, temperatures and filament slots below. What shows, and how,
- * is set per device in Settings › General (Camera overlay).
+ * is set per device in Device Settings › Camera view.
  */
 export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; style: OverlayStyle; prefs: OverlayPrefs }) {
   const ws = useWorkshop();
@@ -1917,7 +1917,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
 /**
  * Makes a link that opens All cameras full screen on another screen. Each link
  * is its own view-only device on the Hub: it can watch printers and cameras and
- * change nothing, and Settings › Devices removes it.
+ * change nothing, and Hub Settings › Overview removes it.
  */
 function WallLink(props: { hash: string; onClose: () => void }) {
   if (inDemo) return null;
@@ -1939,7 +1939,7 @@ function WallLink(props: { hash: string; onClose: () => void }) {
       <b>Link for another screen</b>
       {!link ? (
         <>
-          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Settings › Devices.</span>
+          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Hub Settings › Overview.</span>
           <label className="field">
             Name this screen
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} />

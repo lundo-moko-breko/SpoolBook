@@ -3,7 +3,7 @@
  * desktop computer to a SpoolBook Hub (0.5.0).
  *
  * Every user-facing string for the no-library chooser, Connect to a Hub panel,
- * Settings › Library mode display, Disconnect confirmation, and Hub-away banner
+ * Hub Settings › Library mode display, Disconnect confirmation, and Hub-away banner
  * lives here so components stay logic- and copy-free.
  */
 
@@ -110,7 +110,7 @@ export function validatePairingLink(raw: string): { ok: true; link: string } | {
       ok: false,
       error: {
         kind: "not_a_link",
-        message: "Paste the pairing link from Settings › Devices on the Hub's computer.",
+        message: "Paste the pairing link from Hub Settings › Overview on the Hub's computer.",
         canRetry: true,
       },
     };
@@ -119,7 +119,7 @@ export function validatePairingLink(raw: string): { ok: true; link: string } | {
     ok: false as const,
     error: {
       kind: "not_a_link" as const,
-      message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
+      message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Hub Settings › Overview on the Hub's computer.",
       canRetry: true,
     },
   };
@@ -188,13 +188,13 @@ export function classifyHubConnectError(raw: unknown): HubConnectError {
     case "not_a_link":
       return {
         kind: "not_a_link",
-        message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
+        message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Hub Settings › Overview on the Hub's computer.",
         canRetry: true,
       };
     case "expired_or_used":
       return {
         kind: "expired_or_used",
-        message: "This pairing link has expired or was already used. Create a fresh one in Settings › Devices on the Hub's computer.",
+        message: "This pairing link has expired or was already used. Create a fresh one in Hub Settings › Overview on the Hub's computer.",
         canRetry: true,
       };
     case "unreachable":
@@ -218,7 +218,7 @@ export function classifyHubConnectError(raw: unknown): HubConnectError {
     case "not_paired":
       return {
         kind: "not_paired",
-        message: "This computer is no longer paired with the Hub. Copy a new pairing link in Settings › Devices on the Hub's computer.",
+        message: "This computer is no longer paired with the Hub. Copy a new pairing link in Hub Settings › Overview on the Hub's computer.",
         canRetry: true,
       };
     case "hub_too_old":
@@ -255,7 +255,7 @@ export function defaultComputerName(hint?: string | null): string {
 /** Validates the computer name field before submitting Connect. */
 export function validateComputerName(name: string): string | null {
   const trimmed = name.trim();
-  if (!trimmed) return "Give this computer a name so you can recognize it in Settings › Devices.";
+  if (!trimmed) return "Give this computer a name so you can recognize it in Hub Settings › Overview.";
   if (trimmed.length > 60) return "Keep this computer's name under 60 characters.";
   return null;
 }
@@ -275,16 +275,16 @@ export function noLibraryChoicesCopy() {
     hubText:
       "Use the library on another computer running SpoolBook Hub over your network. No synced folder needed on this computer.",
     hubBtn: "Connect to a Hub…",
-    hubHint: "You'll paste a pairing link from Settings › Devices on the Hub's computer.",
+    hubHint: "You'll paste a pairing link from Hub Settings › Overview on the Hub's computer.",
     previewFolderNotice: "Folder picking works in the desktop app (npm run tauri dev).",
   };
 }
 
-/** Copy for the Connect to a Hub panel (both from no-library and Settings › Library). */
+/** Copy for the Connect to a Hub panel (both from no-library and Hub Settings › Library). */
 export function connectPanelCopy() {
   return {
     title: "Connect to a Hub",
-    whereToFind: "On the Hub's computer, open Settings › Devices and copy a pairing link.",
+    whereToFind: "On the Hub's computer, open Hub Settings › Overview and copy a pairing link.",
     linkLabel: "Pairing link",
     linkPlaceholder: "https://workshop.local:7130/pair#…",
     checkBtn: "Check link",
@@ -294,7 +294,7 @@ export function connectPanelCopy() {
     libraryLabel: "Library",
     addressLabel: "Address",
     computerNameLabel: "Name for this computer",
-    computerNameHint: "Shown under Settings › Devices on the Hub so you know which computer is connected.",
+    computerNameHint: "Shown under Hub Settings › Overview on the Hub so you know which computer is connected.",
     connectBtn: "Connect",
     connectingBtn: "Connecting…",
     cancelBtn: "Back",
@@ -302,7 +302,7 @@ export function connectPanelCopy() {
   };
 }
 
-/** Copy for Settings › Library mode banner and folder-to-Hub switch button. */
+/** Copy for Hub Settings › Library mode banner and folder-to-Hub switch button. */
 export function libraryModeCopy(link: HubLink | null | undefined, hasLocalFolder: boolean) {
   const mode: LibraryMode = link?.mode ?? (hasLocalFolder ? "folder" : "none");
   if (mode === "hub") {
@@ -328,7 +328,7 @@ export function libraryModeCopy(link: HubLink | null | undefined, hasLocalFolder
   };
 }
 
-/** Copy for the Settings › Library card when this computer is in Hub mode. */
+/** Copy for the Hub Settings › Library card when this computer is in Hub mode. */
 export function hubModeDetailsCopy(link: HubLink, formatWhen: (iso?: string) => string) {
   const libraryName = link.library_name?.trim() || "SpoolBook Hub";
   const hubName = link.hub_name?.trim() || null;
@@ -367,7 +367,7 @@ export function hubModeDetailsCopy(link: HubLink, formatWhen: (iso?: string) => 
   };
 }
 
-/** Copy for the Disconnect confirmation modal in Settings › Library. */
+/** Copy for the Disconnect confirmation modal in Hub Settings › Library. */
 export function disconnectConfirmCopy(link: HubLink) {
   const libraryName = link.library_name?.trim() || "this Hub";
   const returnLine = link.kept_folder
@@ -429,7 +429,7 @@ export function desktopHubFooterCopy(link: HubLink | null | undefined): { label:
   const online = link.state !== "offline" && link.state !== "not_paired";
   return {
     label: name,
-    title: online ? "Connected to a SpoolBook Hub. Manage in Settings › Library." : "Hub connection needs attention. Manage in Settings › Library.",
+    title: online ? "Connected to a SpoolBook Hub. Manage in Hub Settings › Library." : "Hub connection needs attention. Manage in Hub Settings › Library.",
     online,
   };
 }

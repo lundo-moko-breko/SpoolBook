@@ -17,14 +17,20 @@ import { CURRENCIES } from "../ledger";
 import { formatLibraryFolderError } from "../homeMonitor.pure";
 import { showWhen } from "../time";
 
-/** Settings, Library: the library's name and folder, Hub mode, how you keep track, and where its data comes from. */
+/** Library Settings, split into Hub Settings › Library, Device Settings › Hub connection, and credits/about helpers. */
 export default function LibraryTab(props: {
+  section?: "all" | "hub" | "connect" | "credits" | "device-id";
   onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void>;
   hubLink?: HubLink | null;
   onHubLinkChanged?: (link: HubLink) => Promise<void>;
   onOpenWizard?: () => void;
 }) {
   const { onChanged, hubLink, onHubLinkChanged, onOpenWizard } = props;
+  const section = props.section ?? "all";
+  const showConnect = section === "all" || section === "connect";
+  const showHub = section === "all" || section === "hub";
+  const showCredits = section === "all" || section === "credits";
+  const showDeviceId = section === "all" || section === "device-id";
   const ws = useWorkshop();
   const { status, loaded } = ws;
   const isPhone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
@@ -120,7 +126,7 @@ export default function LibraryTab(props: {
         {joined && <div className="notice">{joined}</div>}
         {status?.library_error && <div className="notice error">{status.library_error}</div>}
 
-        {desktopConnect && (
+        {showConnect && desktopConnect && (
           <div className="lib-mode-bar">
             <div className="lib-mode-main">
               <span className={`scope-badge ${modeInfo.mode === "hub" ? "library" : ""}`}>{modeInfo.badge}</span>
@@ -134,7 +140,7 @@ export default function LibraryTab(props: {
           </div>
         )}
 
-        {inDesktopHubMode && hubLink && hubDetails ? (
+        {showConnect && inDesktopHubMode && hubLink && hubDetails ? (
           <div className="hub-mode-card">
             <div className="hub-mode-head">
               <div>
@@ -204,7 +210,32 @@ export default function LibraryTab(props: {
               </div>
             )}
           </div>
-        ) : status?.library ? (
+        ) : showConnect && !inDesktopHubMode && desktopConnect && (
+          <div className="card" style={{ marginTop: 12 }}>
+            <div className="actions" style={{ marginTop: 0, marginBottom: 6 }}>
+              <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
+                {modeInfo.switchToHubBtn || "Connect to a Hub…"}
+              </button>
+            </div>
+            <div className="small muted">
+              {modeInfo.switchToHubHint || "Use a library hosted by SpoolBook Hub on another computer."}
+            </div>
+            {connectOpen && (
+              <div style={{ marginTop: 12 }}>
+                <HubConnectPanel
+                  defaultNameHint={status?.device_id}
+                  onConnected={async (next) => {
+                    setConnectOpen(false);
+                    await onHubLinkChanged?.(next);
+                  }}
+                  onCancel={() => setConnectOpen(false)}
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {showHub && !inDesktopHubMode && status?.library ? (
           <>
             <LibraryName onChanged={onChanged} />
             <div className="field" style={{ marginTop: 12 }}>
@@ -220,17 +251,17 @@ export default function LibraryTab(props: {
                 <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
                   {rescanning ? "Rescanning…" : "Rescan library"}
                 </button>
-                {desktopConnect && modeInfo.switchToHubBtn && (
+                {section === "all" && desktopConnect && modeInfo.switchToHubBtn && (
                   <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
                     {modeInfo.switchToHubBtn}
                   </button>
                 )}
               </div>
             )}
-            {desktopConnect && modeInfo.switchToHubHint && !connectOpen && (
+            {section === "all" && desktopConnect && modeInfo.switchToHubHint && !connectOpen && (
               <div className="small muted" style={{ marginTop: -10, marginBottom: 12 }}>{modeInfo.switchToHubHint}</div>
             )}
-            {desktopConnect && connectOpen && (
+            {section === "all" && desktopConnect && connectOpen && (
               <div style={{ marginBottom: 14 }}>
                 <HubConnectPanel
                   defaultNameHint={status?.device_id}
@@ -248,7 +279,7 @@ export default function LibraryTab(props: {
               </div>
             )}
           </>
-        ) : (
+        ) : showHub && !inDesktopHubMode ? (
           <>
             <p>
               SpoolBook keeps <strong>your</strong> reagents, printers and calibration in a folder you choose. Put it
@@ -264,7 +295,7 @@ export default function LibraryTab(props: {
                 <button className="btn" disabled={busy || isPreview} onClick={() => choose("new")}>Start a new library…</button>
                 <div className="small muted" style={{ marginTop: 4 }}>An empty folder.</div>
               </div>
-              {desktopConnect && (
+              {section === "all" && desktopConnect && (
                 <div>
                   <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
                     Connect to a Hub…
@@ -273,7 +304,7 @@ export default function LibraryTab(props: {
                 </div>
               )}
             </div>
-            {desktopConnect && connectOpen && (
+            {section === "all" && desktopConnect && connectOpen && (
               <div style={{ marginBottom: 14 }}>
                 <HubConnectPanel
                   defaultNameHint={status?.device_id}
@@ -287,66 +318,79 @@ export default function LibraryTab(props: {
             )}
             {isPreview && <div className="notice">Folder picking works in the desktop app (npm run tauri dev).</div>}
           </>
-        )}
+        ) : null}
         {error && <div className="notice error">{error}</div>}
 
-        {status?.library && <InventoryChoice />}
+        {showHub && status?.library && <InventoryChoice />}
 
-        <h2>Lore layers</h2>
-        <p className="muted small">Later layers win, field by field. Every value shows where it came from.</p>
-        <div className="layers-diagram">
-          <div style={{ borderColor: "var(--core)" }}>
-            <strong>{LAYER_LABEL.core}</strong> · {counts.core.toLocaleString()} filaments · OrcaSlicer's bundled profiles, shipped with SpoolBook
-          </div>
-          <div style={{ borderColor: "var(--catalog)" }}>
-            <strong>{LAYER_LABEL.catalog}</strong> · {counts.catalog.toLocaleString()} filaments · Colors, barcodes and lines from the open filament databases below
-          </div>
-          <div style={{ borderColor: "var(--community)" }}>
-            <strong>{LAYER_LABEL.community}</strong> · {counts.community.toLocaleString()} filaments · Shared starting points, like the Inland set, to be proved over time
-          </div>
-          <div style={{ borderColor: "var(--personal)" }}>
-            <strong>{LAYER_LABEL.personal}</strong> · {counts.personal.toLocaleString()} filaments · Ones you created and your variants, in your library folder
-          </div>
-        </div>
-
-        {loaded && loaded.issues.length > 0 && (
+        {showHub && (
           <>
-            <h2>Needs attention</h2>
-            {loaded.issues.map((i) => (
-              <div key={i.layer + i.path} className="notice">
-                <span className={`layer ${i.layer}`}>{LAYER_LABEL[i.layer]}</span> <span className="path">{i.path}</span>
-                <div className="small" style={{ marginTop: 4 }}>{i.message}</div>
+            <h2>Lore layers</h2>
+            <p className="muted small">Later layers win, field by field. Every value shows where it came from.</p>
+            <div className="layers-diagram">
+              <div style={{ borderColor: "var(--core)" }}>
+                <strong>{LAYER_LABEL.core}</strong> · {counts.core.toLocaleString()} filaments · OrcaSlicer's bundled profiles, shipped with SpoolBook
               </div>
-            ))}
+              <div style={{ borderColor: "var(--catalog)" }}>
+                <strong>{LAYER_LABEL.catalog}</strong> · {counts.catalog.toLocaleString()} filaments · Colors, barcodes and lines from the open filament databases below
+              </div>
+              <div style={{ borderColor: "var(--community)" }}>
+                <strong>{LAYER_LABEL.community}</strong> · {counts.community.toLocaleString()} filaments · Shared starting points, like the Inland set, to be proved over time
+              </div>
+              <div style={{ borderColor: "var(--personal)" }}>
+                <strong>{LAYER_LABEL.personal}</strong> · {counts.personal.toLocaleString()} filaments · Ones you created and your variants, in your library folder
+              </div>
+            </div>
+
+            {loaded && loaded.issues.length > 0 && (
+              <>
+                <h2>Needs attention</h2>
+                {loaded.issues.map((i) => (
+                  <div key={i.layer + i.path} className="notice">
+                    <span className={`layer ${i.layer}`}>{LAYER_LABEL[i.layer]}</span> <span className="path">{i.path}</span>
+                    <div className="small" style={{ marginTop: 4 }}>{i.message}</div>
+                  </div>
+                ))}
+              </>
+            )}
           </>
         )}
-        <h2>Open filament data</h2>
-        <p className="muted small">
-          SpoolBook's colors, barcodes and many filament lines come from these community projects, all MIT licensed. When something
-          is missing or wrong, fixing it there helps everyone who uses them.
-        </p>
-        <div className="credit-list">
-          {OPEN_DATA.map((d) => (
-            <div key={d.key}>
-              <strong>
-                {inDemo ? d.name : <a href={d.url} target="_blank" rel="noreferrer">{d.name}</a>}
-              </strong>{" "}
-              <span className="muted small">· {d.by}</span>
-              <div className="small">{d.gives}</div>
-              {!inDemo && (
-                <div className="small">
-                  <a href={d.contribute} target="_blank" rel="noreferrer">How to contribute</a> ·{" "}
-                  <a href={d.repo} target="_blank" rel="noreferrer">Source</a>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
 
-        <h2>This computer</h2>
-        <div className="small muted">
-          Device id <span className="path">{status?.device_id}</span> · Bundled Lore <span className="path">{status?.lore_dir}</span>
-        </div>
+        {showCredits && (
+          <>
+            <h2>Open filament data</h2>
+            <p className="muted small">
+              SpoolBook's colors, barcodes and many filament lines come from these community projects, all MIT licensed. When something
+              is missing or wrong, fixing it there helps everyone who uses them.
+            </p>
+            <div className="credit-list">
+              {OPEN_DATA.map((d) => (
+                <div key={d.key}>
+                  <strong>
+                    {inDemo ? d.name : <a href={d.url} target="_blank" rel="noreferrer">{d.name}</a>}
+                  </strong>{" "}
+                  <span className="muted small">· {d.by}</span>
+                  <div className="small">{d.gives}</div>
+                  {!inDemo && (
+                    <div className="small">
+                      <a href={d.contribute} target="_blank" rel="noreferrer">How to contribute</a> ·{" "}
+                      <a href={d.repo} target="_blank" rel="noreferrer">Source</a>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {showDeviceId && (
+          <>
+            <h2>This computer</h2>
+            <div className="small muted">
+              Device id <span className="path">{status?.device_id}</span> · Bundled Lore <span className="path">{status?.lore_dir}</span>
+            </div>
+          </>
+        )}
       </div>
 
       {disconnectOpen && hubLink && (
@@ -434,7 +478,7 @@ function InventoryChoice() {
             ))}
           </select>
         </label>
-        {!ws.colorsOnly && <span className="small muted">Fine-tune individual switches anytime in Settings › Workflow.</span>}
+        {!ws.colorsOnly && <span className="small muted">Fine-tune individual switches anytime in Hub Settings › What to track.</span>}
       </div>
       {error && <div className="notice error">{error}</div>}
     </>

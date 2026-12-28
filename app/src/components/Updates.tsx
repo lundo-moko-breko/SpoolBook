@@ -147,7 +147,7 @@ function UpdateDialog(props: { status: UpdateStatus; onStatus: (s: UpdateStatus)
   );
 }
 
-/** Settings › General › Updates. */
+/** Device Settings › Updates and About. */
 export function UpdateSettings() {
   if (inDemo) {
     return (

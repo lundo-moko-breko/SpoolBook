@@ -7,11 +7,11 @@ Only the computer running the Hub sends background notifications, so you do not 
 ## 1. Set up ntfy in SpoolBook
 
 1. Install the **ntfy** app on your iPhone or Android phone (see the [ntfy phone app guide](https://docs.ntfy.sh/subscribe/phone/)).
-2. On your Hub computer, open **Settings › Notifications**.
+2. On your Hub computer, open **Hub Settings › Notifications**.
 3. Under **Destinations**, click **+ ntfy**. SpoolBook creates a destination using `https://ntfy.sh` with a random topic name and opens its QR code.
 4. Scan the QR code with your **phone's camera**. It opens the ntfy app and subscribes to your topic.
    - If you prefer to type it by hand, open the ntfy app, tap **+**, and paste the topic name shown under the QR code.
-   - Once enabled on your Hub computer, you can also view the QR code and an **Open in ntfy** button from **Settings › Notifications** on your paired phone.
+   - Once enabled on your Hub computer, you can also view the QR code and an **Open in ntfy** button from **Hub Settings › Notifications** on your paired phone.
 5. Tick the checkbox next to the **ntfy** tag to enable the destination, then click **Save changes**.
 6. Click **Send test**. You should see a test notification arrive on your phone within a few seconds, and `Last sent OK` appear on the destination card.
 
@@ -58,7 +58,7 @@ Tapping a printer alert opens that printer in SpoolBook on your phone. On your h
 
 ## Pushover and webhooks
 
-SpoolBook also includes two other destinations under **Settings › Notifications › Destinations**:
+SpoolBook also includes two other destinations under **Hub Settings › Notifications › Destinations**:
 
 - **+ Pushover:** Paste your **User key** and **Application token** (both stored in your computer's OS keychain only), enable the destination, click **Save changes**, and click **Send test**.
 - **+ Webhook:** Enter your **Webhook URL** (`https://`, or `http://` on a private LAN). Optionally tick **Include short-lived Hub snapshot link** (sends a short-lived link rather than raw image bytes) and set an **HMAC signing secret** (sent in the `X-SpoolBook-Signature` header, stored in keychain only). Enable the destination, save, and click **Send test**.

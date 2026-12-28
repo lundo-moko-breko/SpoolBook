@@ -72,7 +72,7 @@ export default function PrinterSlicersCard(props: { rec: StoredRecord<Companion>
   return (
     <div className="card">
       <h3>Slicers</h3>
-      {!found.length && <div className="muted small">No slicers found on this computer. Point to them in Settings › Slicers.</div>}
+      {!found.length && <div className="muted small">No slicers found on this computer. Point to them in Device Settings › Slicers.</div>}
       {found.length > 0 && (
         <>
           <div className="muted small" style={{ marginBottom: 6 }}>

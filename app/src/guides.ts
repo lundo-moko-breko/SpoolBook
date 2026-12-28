@@ -46,7 +46,7 @@ export function findGuide(slug: string): GuideDoc | undefined {
   return GUIDES.find((g) => g.slug === clean);
 }
 
-/** Open Lore › Help directly to a guide (and optional heading anchor). */
+/** Open Device Settings › Help directly to a guide (and optional heading anchor). */
 export function openHelp(ws: Pick<Workshop, "go">, slug: string, heading?: string): void {
-  ws.go("lore", formatHelpFocus(slug, heading));
+  ws.go("settings", `help:${formatHelpFocus(slug, heading)}`);
 }

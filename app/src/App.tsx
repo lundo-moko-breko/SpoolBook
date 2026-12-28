@@ -36,6 +36,7 @@ import { HubAwayBanner } from "./components/HubConnect";
 import SetupWizard from "./components/SetupWizard";
 import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
 import { shouldShowSetupWizard } from "./setupWizard.pure";
+import { canShowHubSettings, getSettingsPage, resolveSettingsPageId } from "./settingsPages.pure";
 import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
 import ToolPage from "./tools/ToolPage";
@@ -392,12 +393,10 @@ export default function App() {
           setPage("lore");
           setFocus(f);
         } else if (p === "lore" && f?.startsWith("help:")) {
-          nextLoreTab = "help";
-          nextPage = "lore";
-          nextFocus = f.slice("help:".length);
-          setLoreTab("help");
-          setPage("lore");
-          setFocus(nextFocus);
+          nextPage = "settings";
+          nextFocus = f;
+          setPage("settings");
+          setFocus(f);
         } else if (p === "lore" && isLoreTab(f)) {
           nextLoreTab = f;
           nextPage = "lore";
@@ -691,13 +690,37 @@ export default function App() {
           </nav>
           <div className="nav-bottom">
             {onComputer && <UpdateButton />}
-            {navBtn("settings", "Settings", "rune")}
+            {(() => {
+              const activeSettingsId = page === "library" ? "hub-library" : page === "settings" ? resolveSettingsPageId(focus) : null;
+              const activeSettingsArea = activeSettingsId ? getSettingsPage(activeSettingsId).area : null;
+              const showHubBtn = canShowHubSettings({ inHub, inDemo, onComputer, isPhone: phone, hasLibrary: !!status?.library, isHubHost: !inHub && !inDemo && onComputer });
+              return (
+                <>
+                  <button
+                    className={`nav-btn ${activeSettingsArea === "device" ? "active" : ""}`}
+                    onClick={() => ws.go("settings", "look-and-layout")}
+                  >
+                    <Icon name="rune" />
+                    <span className="nav-label">Device Settings</span>
+                  </button>
+                  {showHubBtn && (
+                    <button
+                      className={`nav-btn ${activeSettingsArea === "hub" ? "active" : ""}`}
+                      onClick={() => ws.go("settings", inHub ? "what-to-track" : status?.library ? "hub-overview" : "hub-library")}
+                    >
+                      <Icon name="tower" />
+                      <span className="nav-label">Hub Settings</span>
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
           <div className="sidebar-foot">
             {inDemo ? (
               <span className="lib-none">Demo · nothing is saved</span>
             ) : desktopHubFoot ? (
-              <button className="lib-name" onClick={() => ws.go("library")} title={desktopHubFoot.title}>
+              <button className="lib-name" onClick={() => ws.go("settings", "hub-connection")} title={desktopHubFoot.title}>
                 <span className={desktopHubFoot.online ? "lib-ok" : hubLink?.state === "not_paired" ? "lib-bad" : "lib-warn"}>●</span> Hub: <b>{desktopHubFoot.label}</b>
               </button>
             ) : isPreview ? (
@@ -707,7 +730,7 @@ export default function App() {
                 <HubLink compact inSidebar /> Hub: <b>{status.library.name}</b>
               </span>
             ) : status?.library ? (
-              <button className="lib-name" onClick={() => ws.go("library")} title="Your library's name. Rename it in Settings, Library.">
+              <button className="lib-name" onClick={() => ws.go("settings", "hub-library")} title="Your library's name. Rename it in Hub Settings › Library.">
                 <span className="lib-ok">●</span> Library: <b>{status.library.name}</b>
               </button>
             ) : (

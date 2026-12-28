@@ -138,7 +138,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Notifications and phone push",
-        summary: "The wizard's staff lights up in the app, and Settings › Notifications sends native desktop alerts, phone push alerts via ntfy (with QR code setup and optional snapshots), Pushover or webhooks — with quiet hours, rate limits and delivery logs.",
+        summary: "The wizard's staff lights up in the app, and Hub Settings › Notifications sends native desktop alerts, phone push alerts via ntfy (with QR code setup and optional snapshots), Pushover or webhooks — with quiet hours, rate limits and delivery logs.",
         since: "0.4.0",
       },
       {
@@ -211,7 +211,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "OS permissions and signed updates",
-        summary: "Check local network, Bluetooth and OS permissions in Settings › This computer, and get notified when a signed SpoolBook update is ready on macOS, Windows or Linux.",
+        summary: "Check local network, Bluetooth and OS permissions in Device Settings › Permissions, and get notified when a signed SpoolBook update is ready on macOS, Windows or Linux.",
         since: "0.4.0",
       },
       {

@@ -62,7 +62,7 @@ test("filterHelpTopics matches case-insensitively across title, body, and tags",
 
   const phone = filterHelpTopics(HELP_TOPICS, "iphone hub");
   assert.deepEqual(phone.map((t) => t.id), ["phone-and-hub"]);
-  assert.match(phone[0].body, /Settings › Devices › "Pair a phone, tablet or Familiar"/);
+  assert.match(phone[0].body, /Hub Settings › Overview › "Pair a phone, tablet or Familiar"/);
 
   const perms = filterHelpTopics(HELP_TOPICS, "this computer keychain");
   assert.deepEqual(perms.map((t) => t.id), ["os-permissions"]);

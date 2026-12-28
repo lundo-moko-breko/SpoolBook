@@ -13,14 +13,10 @@ const WEIGH: { id: WeighMode; label: string; text: string }[] = [
   { id: "every", label: "Every change", text: "Also asked when a spool comes out of a printer or is put away." },
 ];
 
-/**
- * Settings › Workflow: what this library tracks (shared by every device) and
- * how this device behaves. Turning something off hides it; nothing is deleted.
- */
-export default function WorkflowSettings() {
+/** Hub Settings › What to track: shared library tracking options and level chooser. */
+export function HubTrackingSettings() {
   const ws = useWorkshop();
   const wf = ws.workflow;
-  const dev = useDeviceWorkflow();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +26,6 @@ export default function WorkflowSettings() {
     try {
       const s = ws.stashSettings;
       const record: StashSettings = { ...(s?.record ?? {}), id: "stash", workflow: { ...wf, ...patch } };
-      // The older switches now live here.
       delete record.weigh_steps;
       delete record.low_pct;
       const saved = await api.saveRecord("setting", record, s?.path, s?.version);
@@ -110,76 +105,92 @@ export default function WorkflowSettings() {
             </div>
           </>
         )}
-        {ws.colorsOnly && <div className="small">You keep just brands and colors (Settings › Library), so there are no spools to weigh, label or dry.</div>}
+        {ws.colorsOnly && <div className="small">You keep just brands and colors (Hub Settings › Library), so there are no spools to weigh, label or dry.</div>}
       </section>
+    </div>
+  );
+}
 
-      <section className="wf-section">
-        <h3>This {inHub ? "device" : "computer"} <span className="scope-badge computer">Only here</span></h3>
-        <div className="small muted">A phone, a laptop and a scan station in the garage can each work their own way.</div>
-        <label className="check wf-check">
-          <input type="checkbox" checked={dev.smart} onChange={(e) => saveDeviceWorkflow({ smart: e.target.checked })} />
-          <span>
-            <b>Suggest the next step after a scan</b>
-            <span className="small muted">Two big buttons for the likeliest actions, More options for the rest. Off: just show what was scanned.</span>
-          </span>
-        </label>
-        <label className="field wf-num">
-          A place scanned just before a spool counts as where it goes for
-          <select value={dev.chain_s} onChange={(e) => saveDeviceWorkflow({ chain_s: Number(e.target.value) })}>
-            <option value={0}>Off</option>
-            <option value={30}>30 seconds</option>
-            <option value={60}>1 minute</option>
-            <option value={180}>3 minutes</option>
-            <option value={600}>10 minutes</option>
-          </select>
-        </label>
-        <label className="field wf-num">
-          A printer shows Finished or Cancelled for
-          <select value={dev.finished_min} onChange={(e) => saveDeviceWorkflow({ finished_min: Number(e.target.value) })}>
-            <option value={10}>10 minutes</option>
-            <option value={30}>30 minutes</option>
-            <option value={60}>1 hour</option>
-            <option value={240}>4 hours</option>
-            <option value={0}>Until the next print</option>
-          </select>
-          <span className="small muted">Then it shows Idle, with when the last print ended.</span>
-        </label>
-        <label className="check wf-check">
-          <input type="checkbox" checked={dev.unfit_templates} onChange={(e) => saveDeviceWorkflow({ unfit_templates: e.target.checked })} />
-          <span>
-            <b>List label templates that don't fit the sheet</b>
-            <span className="small muted">Greyed out, with why, at the end of the template list.</span>
-          </span>
-        </label>
-        <label className="check wf-check">
-          <input type="checkbox" checked={dev.sound} onChange={(e) => saveDeviceWorkflow({ sound: e.target.checked })} />
-          <span>
-            <b>Beep when something is scanned</b>
-            <span className="small muted">Off mutes it. The phone still buzzes.</span>
-          </span>
-        </label>
-        <label className="check wf-check">
-          <input type="checkbox" checked={dev.trusted} onChange={(e) => saveDeviceWorkflow({ trusted: e.target.checked })} />
-          <span>
-            <b>Trusted scan</b>
-            <span className="small muted">Go straight on after a read. Off (the default): the camera freezes and shows what it read, with Next and Scan again.</span>
-          </span>
-        </label>
-        <label className="field wf-num">
-          On a phone, open on
-          <select value={dev.start} onChange={(e) => saveDeviceWorkflow({ start: e.target.value as "home" | "scan" })}>
-            <option value="home">Home</option>
-            <option value="scan">Scan</option>
-          </select>
-        </label>
-      </section>
+/** Device Settings › Scanning and labels: per-device scan behavior, label templates, and Finished timer. */
+export function DeviceScanningSettings() {
+  const dev = useDeviceWorkflow();
+  return (
+    <section className="wf-section">
+      <h3>This {inHub ? "device" : "computer"} <span className="scope-badge computer">Only here</span></h3>
+      <div className="small muted">A phone, a laptop and a scan station in the garage can each work their own way.</div>
+      <label className="check wf-check">
+        <input type="checkbox" checked={dev.smart} onChange={(e) => saveDeviceWorkflow({ smart: e.target.checked })} />
+        <span>
+          <b>Suggest the next step after a scan</b>
+          <span className="small muted">Two big buttons for the likeliest actions, More options for the rest. Off: just show what was scanned.</span>
+        </span>
+      </label>
+      <label className="field wf-num">
+        A place scanned just before a spool counts as where it goes for
+        <select value={dev.chain_s} onChange={(e) => saveDeviceWorkflow({ chain_s: Number(e.target.value) })}>
+          <option value={0}>Off</option>
+          <option value={30}>30 seconds</option>
+          <option value={60}>1 minute</option>
+          <option value={180}>3 minutes</option>
+          <option value={600}>10 minutes</option>
+        </select>
+      </label>
+      <label className="field wf-num">
+        A printer shows Finished or Cancelled for
+        <select value={dev.finished_min} onChange={(e) => saveDeviceWorkflow({ finished_min: Number(e.target.value) })}>
+          <option value={10}>10 minutes</option>
+          <option value={30}>30 minutes</option>
+          <option value={60}>1 hour</option>
+          <option value={240}>4 hours</option>
+          <option value={0}>Until the next print</option>
+        </select>
+        <span className="small muted">Then it shows Idle, with when the last print ended.</span>
+      </label>
+      <label className="check wf-check">
+        <input type="checkbox" checked={dev.unfit_templates} onChange={(e) => saveDeviceWorkflow({ unfit_templates: e.target.checked })} />
+        <span>
+          <b>List label templates that don't fit the sheet</b>
+          <span className="small muted">Greyed out, with why, at the end of the template list.</span>
+        </span>
+      </label>
+      <label className="check wf-check">
+        <input type="checkbox" checked={dev.sound} onChange={(e) => saveDeviceWorkflow({ sound: e.target.checked })} />
+        <span>
+          <b>Beep when something is scanned</b>
+          <span className="small muted">Off mutes it. The phone still buzzes.</span>
+        </span>
+      </label>
+      <label className="check wf-check">
+        <input type="checkbox" checked={dev.trusted} onChange={(e) => saveDeviceWorkflow({ trusted: e.target.checked })} />
+        <span>
+          <b>Trusted scan</b>
+          <span className="small muted">Go straight on after a read. Off (the default): the camera freezes and shows what it read, with Next and Scan again.</span>
+        </span>
+      </label>
+      <label className="field wf-num">
+        On a phone, open on
+        <select value={dev.start} onChange={(e) => saveDeviceWorkflow({ start: e.target.value as "home" | "scan" })}>
+          <option value="home">Home</option>
+          <option value="scan">Scan</option>
+        </select>
+      </label>
+    </section>
+  );
+}
+
+/** Legacy composite export. */
+export default function WorkflowSettings() {
+  return (
+    <div className="workflow">
+      <HubTrackingSettings />
+      <DeviceScanningSettings />
       <CameraOverlaySettings />
     </div>
   );
 }
 
-/** Settings › General: what the status overlay on printer cameras shows, on this device. */
-function CameraOverlaySettings() {
+/** Device Settings › Camera view: what the status overlay on printer cameras shows, on this device. */
+export function CameraOverlaySettings() {
   const o = useOverlayPrefs();
   const style = (key: "wall" | "camera", label: string) => (
     <label className="field wf-num">

@@ -681,7 +681,7 @@ export default function TimelapseExportDialog(props: {
             )}
             {videoPath && !phoneMayReplace && (
               <div className="notice small">
-                Phones and tablets can't replace a video here. To allow it, turn on "Allow paired phones and tablets to delete media" on the computer (Settings › Camera watch).
+                Phones and tablets can't replace a video here. To allow it, turn on "Allow paired phones and tablets to delete media" on the computer (Hub Settings › Watching prints).
               </div>
             )}
             {exportErr && <div className="notice error small">{exportErr}</div>}

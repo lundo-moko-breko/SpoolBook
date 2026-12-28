@@ -126,7 +126,7 @@ describe("shouldShowSetupWizard", () => {
     );
   });
 
-  it("respects dismissed ('I'll do this later') and forceOpen (Settings › Library)", () => {
+  it("respects dismissed ('I'll do this later') and forceOpen (Hub Settings › Library)", () => {
     assert.equal(
       shouldShowSetupWizard({ env: desktop, hasLibrary: false, hubLinkResolved: true, dismissed: true, forceOpen: false }),
       false,

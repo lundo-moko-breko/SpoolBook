@@ -1,11 +1,15 @@
-import WorkflowSettings from "../components/WorkflowSettings";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  CameraOverlaySettings,
+  DeviceScanningSettings,
+  HubTrackingSettings,
+} from "../components/WorkflowSettings";
 import VaultSettings from "../components/VaultSettings";
 import CameraWatchSettings from "../components/CameraWatch";
 import { useWorkshop } from "../workshop";
 import Icon from "../components/Icon";
 import { NAV } from "../nav";
 import { THEMES, useAppearance, useNavPrefs, type Mode } from "../theme";
-import { useEffect, useState } from "react";
 import HerePicker from "../components/HerePicker";
 import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
 import { api, bridgePrinter, inDemo, inHub, onComputer, wallLink } from "../api";
@@ -16,14 +20,28 @@ import { NetworkSettingsCard } from "../components/NetworkFinds";
 import HubSettings from "../components/HubSettings";
 import LogForwardingSettings from "../components/LogForwardingSettings";
 import NotificationSettings from "../components/NotificationSettings";
-import OsPermissions from "../components/OsPermissions";
+import OsPermissions, { KeepAwakeCard } from "../components/OsPermissions";
 import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
+import HelpTab from "../components/lore/Help";
 import LibraryTab from "./Library";
 import type { HubLink } from "../hubLink.pure";
 import type { DonateStatus, Status } from "../types";
 import { allZones, deviceZone, setTimeZone, showWhen, timeZone } from "../time";
 import { readShowMonitor, writeShowMonitor } from "../homeMonitor.pure";
+import {
+  canShowHubSettings,
+  extractHelpFocus,
+  filterSettingsPages,
+  getSettingsPage,
+  groupedSettingsPages,
+  resolveSettingsPage,
+  SETTINGS_AREAS,
+  visibleSettingsPages,
+  type SettingsArea,
+  type SettingsPageId,
+  type SettingsVisibilityCtx,
+} from "../settingsPages.pure";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "system", label: "Match my computer" },
@@ -31,26 +49,12 @@ const MODES: { id: Mode; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-export type SettingsTab = "general" | "computer" | "workflow" | "notifications" | "slicers" | "library" | "models" | "devices" | "connections" | "integrations" | "sensors" | "cameras";
+const PAGE_KEY = "spoolbook.settingsPage";
 
-const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "both"; blurb: string }[] = [
-  { id: "general", label: "General", scope: "computer", blurb: "How SpoolBook looks on this device, its time zone, and where it is." },
-  { id: "computer", label: "This computer", scope: "computer", blurb: "What this computer's system lets SpoolBook do, and how to fix it." },
-  { id: "workflow", label: "Workflow", scope: "both", blurb: "What this library keeps track of (weighing, labels, drying), and how this device behaves." },
-  { id: "notifications", label: "Notifications", scope: "both", blurb: "Push alerts to your phone (ntfy), webhooks, Pushover, and desktop notifications." },
-  { id: "slicers", label: "Slicers", scope: "computer", blurb: "Where the slicers are on this computer." },
-  { id: "library", label: "Library", scope: "library", blurb: "The library's name and folder, how you keep track, and where its filament data comes from." },
-  { id: "models", label: "Models", scope: "both", blurb: "Where the Vault keeps your models on this computer, and the categories their folders follow." },
-  { id: "devices", label: "Devices", scope: "library", blurb: "Sharing the library on your network, and the phones, tablets and Familiars paired with it." },
-  { id: "connections", label: "Connections", scope: "library", blurb: "Other systems SpoolBook reads from: smart-home bridges now, and later Spoolman, printers and other servers." },
-  { id: "integrations", label: "Integrations", scope: "computer", blurb: "Send alerts, tickets, maintenance, prints and Hub audit events to a syslog server or SIEM from this computer." },
-  { id: "sensors", label: "Sensors", scope: "library", blurb: "Every temperature and humidity sensor from every connection and Familiar, each linked to a location." },
-  { id: "cameras", label: "Camera watch", scope: "library", blurb: "Watching printer cameras for failed prints, and checking the plate is clear before a print." },
-];
-
-const TAB_KEY = "spoolbook.settingsTab";
-
-/** Settings in tabs. Each tab says whether it's for this computer or the whole library. */
+/**
+ * Split Device Settings and Hub Settings shell.
+ * Driven by `SETTINGS_PAGES` in `settingsPages.pure.ts`.
+ */
 export default function SettingsPage(props: {
   tab?: string;
   onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void>;
@@ -59,203 +63,512 @@ export default function SettingsPage(props: {
   onOpenWizard?: () => void;
 }) {
   const ws = useWorkshop();
-  // A phone or tablet only has its own settings: the rest is the computer's.
-  const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" || t.id === "notifications" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
+  const isPhone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
+  const hubRunningElsewhere = !!(
+    ws.hubRecord?.running &&
+    ws.status?.device_id &&
+    ws.hubRecord.host_device !== ws.status.device_id
+  );
+  const isHubHost = !inHub && !inDemo && onComputer && props.hubLink?.mode !== "hub" && !hubRunningElsewhere;
+  const hubUnreachable = !inHub && props.hubLink?.mode === "hub" && props.hubLink.state !== "online";
+
+  const ctx: SettingsVisibilityCtx = {
+    inHub,
+    inDemo,
+    onComputer,
+    isPhone,
+    hasLibrary: !!ws.status?.library,
+    isHubHost,
+    hubUnreachable,
+  };
+
+  const pages = useMemo(
+    () => visibleSettingsPages(ctx),
+    [inHub, inDemo, onComputer, isPhone, ctx.hasLibrary, isHubHost, hubUnreachable],
+  );
+
   const saved = (() => {
     try {
-      return localStorage.getItem(TAB_KEY) ?? "";
+      return localStorage.getItem(PAGE_KEY) ?? "";
     } catch {
       return "";
     }
   })();
-  const want = (props.tab || saved) as SettingsTab;
-  const [tab, setTabState] = useState<SettingsTab>(tabs.some((t) => t.id === want) ? want : "general");
+
+  const [pageId, setPageIdState] = useState<SettingsPageId>(() =>
+    resolveSettingsPage(props.tab, saved, pages),
+  );
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  const navListRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
-    if (props.tab && tabs.some((t) => t.id === props.tab)) setTabState(props.tab as SettingsTab);
-  }, [props.tab]);
-  const setTab = (t: SettingsTab) => {
-    setTabState(t);
+    if (props.tab) {
+      setPageIdState(resolveSettingsPage(props.tab, saved, pages));
+    } else if (!pages.some((p) => p.id === pageId)) {
+      setPageIdState(resolveSettingsPage(undefined, saved, pages));
+    }
+  }, [props.tab, pages]);
+
+  const setPageId = (next: SettingsPageId) => {
+    setPageIdState(next);
     try {
-      localStorage.setItem(TAB_KEY, t);
+      localStorage.setItem(PAGE_KEY, next);
     } catch {
       /* private mode */
     }
   };
-  const cur = TABS.find((t) => t.id === tab)!;
-  return (
-    <>
-      <div className="page-head">
-        <h1>Settings</h1>
-      </div>
-      {tabs.length > 1 && (
-        <div className="settings-tabs" role="tablist">
-          {tabs.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="lib-page reading">
-        <div className="tab-scope">
-          <span className={`scope-badge ${cur.scope}`}>{cur.scope === "computer" ? (inHub ? "This device" : "This computer") : cur.scope === "both" ? "Library and this device" : "Whole library"}</span>
-          <span className="small muted">{cur.blurb}{cur.scope === "library" ? " Saved in the library, so every computer that uses it agrees." : ""}</span>
-        </div>
-        {tab === "general" && <GeneralTab />}
-        {tab === "computer" && <OsPermissions />}
-        {tab === "workflow" && <WorkflowSettings />}
-        {tab === "notifications" && (inDemo ? <p className="muted small">Not in the demo.</p> : <NotificationSettings />)}
-        {tab === "slicers" && (inDemo ? <p className="muted small">Not in the demo.</p> : <SlicerSettings />)}
-        {tab === "library" && (
+
+  const cur = getSettingsPage(pageId);
+  const activeArea: SettingsArea = cur.area;
+  const helpFocus = extractHelpFocus(props.tab);
+  const showHubArea = canShowHubSettings(ctx) && pages.some((p) => p.area === "hub");
+
+  const searching = query.trim().length > 0;
+  const searchHits = useMemo(() => filterSettingsPages(pages, query), [pages, query]);
+  const groups = useMemo(
+    () =>
+      searching
+        ? groupedSettingsPages(searchHits)
+        : groupedSettingsPages(pages, activeArea),
+    [searching, searchHits, pages, activeArea],
+  );
+
+  const firstPageOfArea = (area: SettingsArea): SettingsPageId | undefined =>
+    pages.find((p) => p.area === area)?.id;
+
+  const handleNavKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && searching) {
+      e.preventDefault();
+      setQuery("");
+      searchRef.current?.focus();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const container = navListRef.current;
+    if (!container) return;
+    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>("button.settings-nav-item"));
+    if (!buttons.length) return;
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const nextIdx =
+      e.key === "ArrowDown"
+        ? (idx < 0 ? 0 : (idx + 1) % buttons.length)
+        : (idx <= 0 ? buttons.length - 1 : idx - 1);
+    e.preventDefault();
+    buttons[nextIdx].focus();
+  };
+
+  const areaInfo = SETTINGS_AREAS[activeArea];
+  const areaSub = areaInfo.subtitle({ inHub, isPhone });
+  const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
+  const readOnlyHub = activeArea === "hub" && hubUnreachable;
+
+  const renderContent = () => {
+    switch (pageId) {
+      case "look-and-layout":
+        return <LookAndLayoutPage />;
+      case "scanning-and-labels":
+        return (
+          <>
+            <h2>Where this device is</h2>
+            <HerePicker />
+            <div className="small muted" style={{ marginTop: 6, marginBottom: 18 }}>
+              Scans and new spools start at this location's default shelf, and on a phone the lists show what's there. Each device keeps its own.
+            </div>
+            <DeviceScanningSettings />
+          </>
+        );
+      case "camera-view":
+        return <CameraOverlaySettings />;
+      case "device-notifications":
+        return inDemo ? <p className="muted small">Not in the demo.</p> : <NotificationSettings section="device" />;
+      case "hub-connection":
+        return (
+          <>
+            <LibraryTab
+              section="connect"
+              onChanged={props.onChanged}
+              hubLink={props.hubLink}
+              onHubLinkChanged={props.onHubLinkChanged}
+              onOpenWizard={props.onOpenWizard}
+            />
+            {canOpenAddresses && (
+              <div className="card" style={{ marginTop: 12 }}>
+                <h3 style={{ marginTop: 0 }}>Hub addresses</h3>
+                <div className="small muted" style={{ marginBottom: 8 }}>
+                  Manage the addresses this phone uses to reach your Hub, check which ones answer now, and pick which one to try first.
+                </div>
+                <button type="button" className="btn" onClick={() => native()?.openAddresses?.().catch(() => {})}>
+                  Addresses…
+                </button>
+              </div>
+            )}
+            {!inDemo && !inHub && ws.status?.library && (
+              <div style={{ marginTop: 12 }}>
+                <VaultSettings mode="local" />
+              </div>
+            )}
+          </>
+        );
+      case "slicers":
+        return inDemo ? <p className="muted small">Not in the demo.</p> : <SlicerSettings />;
+      case "permissions":
+        return <OsPermissions includeKeepAwake={false} />;
+      case "help":
+        return (
+          <>
+            <HelpTab focus={helpFocus} />
+            <div style={{ marginTop: 24 }}>
+              <LibraryTab
+                section="credits"
+                onChanged={props.onChanged}
+                hubLink={props.hubLink}
+                onHubLinkChanged={props.onHubLinkChanged}
+              />
+            </div>
+          </>
+        );
+      case "updates-and-about":
+        return (
+          <>
+            {onComputer && <UpdateSettings />}
+            <h2>About</h2>
+            <div className="about-card">
+              <img
+                src="/art/filament-wizard.webp"
+                alt="A wizard reading a glowing spellbook, with filament spools floating around her"
+                onError={(e) => (e.currentTarget.style.display = "none")}
+              />
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div className="brand-name">SpoolBook</div>
+                <div className="brand-tag">Your filament spellbook</div>
+                <div className="small muted" style={{ marginTop: 8 }}>
+                  Keeps track of your printers, filaments and spools, in a library folder you own.
+                </div>
+                <div className="small muted" style={{ marginTop: 8 }}>
+                  Icon and artwork generated with ChatGPT for SpoolBook.
+                </div>
+              </div>
+            </div>
+            <div style={{ marginTop: 16 }}>
+              <LibraryTab
+                section="device-id"
+                onChanged={props.onChanged}
+                hubLink={props.hubLink}
+                onHubLinkChanged={props.onHubLinkChanged}
+              />
+            </div>
+            <SupportSpoolBook />
+          </>
+        );
+      case "hub-overview":
+        return (
+          <>
+            <HubSettings section="overview" />
+            {onComputer && (
+              <div style={{ marginTop: 16 }}>
+                <KeepAwakeCard />
+              </div>
+            )}
+          </>
+        );
+      case "paired-devices":
+        return (
+          <>
+            <HubSettings section="paired" />
+            {!inHub && ws.status?.library && (
+              <div style={{ marginTop: 16 }}>
+                <h2>Phone media permissions</h2>
+                <CameraWatchSettings section="phone-delete" />
+              </div>
+            )}
+          </>
+        );
+      case "familiars":
+        return (
+          <>
+            <div className="small muted" style={{ marginBottom: 8 }}>
+              A Familiar is a small helper on a computer near your printers. It pairs like a phone (give it the pairing link in Paired devices) and reports what it hears every few minutes, even with SpoolBook closed. On a Mac it reads Apple Home sensors.
+            </div>
+            <FamiliarList onSensors={() => setPageId("sensors")} />
+          </>
+        );
+      case "hub-library":
+        return (
           <LibraryTab
+            section="hub"
             onChanged={props.onChanged}
             hubLink={props.hubLink}
             onHubLinkChanged={props.onHubLinkChanged}
             onOpenWizard={props.onOpenWizard}
           />
-        )}
-        {tab === "models" && (inDemo ? <p className="muted small">Not in the demo.</p> : <VaultSettings />)}
-        {tab === "devices" && (inDemo ? <p className="muted small">Not in the demo.</p> : (
+        );
+      case "what-to-track":
+        return <HubTrackingSettings />;
+      case "vault":
+        return <VaultSettings mode="hub" />;
+      case "finding-printers":
+        return <NetworkSettingsCard />;
+      case "watching-prints":
+        return <CameraWatchSettings section="watching" />;
+      case "plates-and-pictures":
+        return <CameraWatchSettings section="plates" />;
+      case "plugins":
+        return (
           <>
-            <h2>Sharing</h2>
-            <HubSettings />
-            <h2>Familiars</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>
-              A Familiar is a small helper on a computer near your printers. It pairs like a phone (give it the pairing link above) and reports what it hears every few minutes, even with SpoolBook closed. On a Mac it reads Apple Home sensors.
-            </div>
-            <FamiliarList onSensors={() => setTab("sensors")} />
-          </>
-        ))}
-        {tab === "connections" && (inDemo ? <p className="muted small">Not in the demo.</p> : (
-          <>
-            {onComputer && (
-              <>
-                <h2>Printers on your network</h2>
-                <NetworkSettingsCard />
-              </>
-            )}
             <h2>Homebridge</h2>
-            <HomebridgeSettings onSensors={() => setTab("sensors")} />
-            <h2>Coming later</h2>
-            <div className="small muted">Spoolman, Home Assistant and MQTT, printers (Moonraker, Bambu and Anycubic on your network), and other SpoolBook servers. Each will be a connection here with its own test and options.</div>
+            <HomebridgeSettings onSensors={() => setPageId("sensors")} />
+            <h2>Log forwarding</h2>
+            <LogForwardingSettings />
           </>
-        ))}
-        {tab === "integrations" && (inDemo ? <p className="muted small">Not in the demo.</p> : <LogForwardingSettings />)}
-        {tab === "sensors" && (inDemo ? <p className="muted small">Not in the demo.</p> : <AllSensors />)}
-        {tab === "cameras" && (inDemo ? <p className="muted small">Not in the demo.</p> : <CameraWatchSettings />)}
+        );
+      case "sensors":
+        return <AllSensors />;
+      case "hub-notifications":
+        return <NotificationSettings section="hub" />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <>
+      <div className="page-head settings-head">
+        <div>
+          <h1>{areaInfo.label}</h1>
+          <div className="small muted">{areaSub}</div>
+        </div>
+        <div className="settings-search-wrap">
+          <input
+            ref={searchRef}
+            type="search"
+            className="search settings-search"
+            placeholder="Search Device and Hub Settings…"
+            aria-label="Search Device and Hub Settings"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                setQuery("");
+              } else if (e.key === "ArrowDown") {
+                const first = navListRef.current?.querySelector<HTMLButtonElement>("button.settings-nav-item");
+                if (first) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }
+            }}
+          />
+          {searching && (
+            <button type="button" className="linkish small" onClick={() => setQuery("")}>
+              Clear
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="settings-shell">
+        <aside className="settings-nav" aria-label="Settings sections" onKeyDown={handleNavKeyDown}>
+          {showHubArea && !searching && (
+            <div className="settings-area-switch" role="tablist" aria-label="Settings area">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeArea === "device"}
+                className={activeArea === "device" ? "on" : ""}
+                onClick={() => {
+                  const id = firstPageOfArea("device");
+                  if (id) setPageId(id);
+                }}
+              >
+                Device Settings
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeArea === "hub"}
+                className={activeArea === "hub" ? "on" : ""}
+                onClick={() => {
+                  const id = firstPageOfArea("hub");
+                  if (id) setPageId(id);
+                }}
+              >
+                Hub Settings
+              </button>
+            </div>
+          )}
+
+          <div ref={navListRef} className="settings-nav-groups">
+            {groups.length === 0 ? (
+              <div className="small muted" style={{ padding: "8px 10px" }}>
+                No settings match "{query.trim()}".
+              </div>
+            ) : (
+              groups.map(({ group, pages: items }) => (
+                <div key={group.id} className="settings-nav-group">
+                  <div className="settings-nav-group-label">
+                    {searching ? `${SETTINGS_AREAS[group.area].label} › ${group.label}` : group.label}
+                  </div>
+                  {items.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`settings-nav-item ${pageId === p.id ? "on" : ""}`}
+                      aria-current={pageId === p.id ? "page" : undefined}
+                      onClick={() => {
+                        setPageId(p.id);
+                        if (searching) setQuery("");
+                      }}
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              ))
+            )}
+          </div>
+        </aside>
+
+        <section className="settings-content reading">
+          <div className="tab-scope">
+            <span className={`scope-badge ${cur.area === "hub" ? "library" : "computer"}`}>
+              {SETTINGS_AREAS[cur.area].label}
+            </span>
+            <span className="small muted">
+              <b>{cur.name}</b> — {cur.description}
+            </span>
+          </div>
+
+          {readOnlyHub && (
+            <div className="notice" role="status" style={{ marginBottom: 14 }}>
+              The Hub can't be reached right now. These settings are read-only until it comes back. Device Settings still work.
+            </div>
+          )}
+
+          {readOnlyHub ? (
+            <fieldset disabled className="settings-readonly">
+              {renderContent()}
+            </fieldset>
+          ) : (
+            renderContent()
+          )}
+        </section>
       </div>
     </>
   );
 }
 
-/** This device's look, time zone, where it is, sidebar, and About. */
-function GeneralTab() {
+/** Device Settings › Look and layout. */
+function LookAndLayoutPage() {
   const ws = useWorkshop();
   const [look, setLook] = useAppearance();
   const nav = useNavPrefs();
   const theme = THEMES.find((t) => t.id === look.theme);
-  const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
   return (
     <>
-        {canOpenAddresses && (
+      <h2>Theme</h2>
+      <div className="theme-grid">
+        {THEMES.map((t) => (
+          <button
+            key={t.id}
+            className={`theme-card ${look.theme === t.id ? "on" : ""}`}
+            onClick={() => setLook({ ...look, theme: t.id })}
+            aria-pressed={look.theme === t.id}
+          >
+            <span className="theme-swatch" style={{ background: t.swatch[0] }}>
+              <span style={{ background: t.swatch[1] }} />
+              <span style={{ background: t.swatch[2] }} />
+            </span>
+            <b>{t.name}</b>
+            <span className="small muted">{t.blurb}</span>
+            {t.only && <span className="small muted">{t.only === "dark" ? "Always dark" : "Always light"}</span>}
+          </button>
+        ))}
+      </div>
+      <h2>Light or dark</h2>
+      <div className="seg">
+        {MODES.map((m) => (
+          <button
+            key={m.id}
+            className={(theme?.only ? theme.only === m.id : look.mode === m.id) ? "on" : ""}
+            disabled={!!theme?.only}
+            onClick={() => setLook({ ...look, mode: m.id })}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {theme?.only && (
+        <div className="small muted" style={{ marginTop: 6 }}>
+          {theme.name} is always {theme.only}. Your choice comes back with other themes.
+        </div>
+      )}
+      <div className="small muted" style={{ marginTop: 8 }}>
+        A fuller spellbook mode, with themed names, artwork and effects, and themes you can share or install, are on the plan.
+      </div>
+
+      <TimeZone />
+      <HomeMonitorToggle />
+
+      <h2>Sidebar</h2>
+      <div className="small muted" style={{ marginBottom: 8 }}>
+        Untick what you don't use, and move items up or down (kept on this device). Click a section's name in the sidebar to fold it away.
+      </div>
+      <div className="nav-prefs">
+        {NAV.map((sec) => (
+          <div key={sec.id}>
+            <div className="nav-prefs-title">{sec.title}</div>
+            {nav
+              .sorted(sec.items)
+              .filter((n) => !(ws.colorsOnly && n.spoolsOnly))
+              .map((n, i, list) => (
+                <div key={n.id} className="nav-pref-row">
+                  <label className="check nav-pref">
+                    <input type="checkbox" checked={!nav.hidden.has(n.id)} onChange={() => nav.toggleItem(n.id)} />
+                    <Icon name={n.icon} /> {ws.colorsOnly && n.colorsLabel ? n.colorsLabel : n.label}
+                  </label>
+                  <span className="nav-pref-move">
+                    <button
+                      className="btn small ghost"
+                      aria-label={`Move ${n.label} up`}
+                      title="Move up"
+                      disabled={i === 0}
+                      onClick={() => nav.move(sec.items, n.id, -1)}
+                    >
+                      ↑
+                    </button>
+                    <button
+                      className="btn small ghost"
+                      aria-label={`Move ${n.label} down`}
+                      title="Move down"
+                      disabled={i === list.length - 1}
+                      onClick={() => nav.move(sec.items, n.id, 1)}
+                    >
+                      ↓
+                    </button>
+                  </span>
+                </div>
+              ))}
+          </div>
+        ))}
+      </div>
+      <div className="small muted" style={{ marginTop: 6 }}>
+        Device Settings and Hub Settings always stay at the bottom.
+        {nav.customOrder && (
           <>
-            <h2>Hub addresses</h2>
-            <div className="small muted" style={{ marginBottom: 8 }}>
-              Manage the addresses this phone uses to reach your Hub, check which ones answer now, and pick which one to try first.
-            </div>
-            <button type="button" className="btn" onClick={() => native()?.openAddresses?.().catch(() => {})}>
-              Addresses…
+            {" "}
+            <button className="linkish small" onClick={nav.resetOrder}>
+              Reset to the default order
             </button>
           </>
         )}
-        <h2>Theme</h2>
-        <div className="theme-grid">
-          {THEMES.map((t) => (
-            <button key={t.id} className={`theme-card ${look.theme === t.id ? "on" : ""}`} onClick={() => setLook({ ...look, theme: t.id })} aria-pressed={look.theme === t.id}>
-              <span className="theme-swatch" style={{ background: t.swatch[0] }}>
-                <span style={{ background: t.swatch[1] }} />
-                <span style={{ background: t.swatch[2] }} />
-              </span>
-              <b>{t.name}</b>
-              <span className="small muted">{t.blurb}</span>
-              {t.only && <span className="small muted">{t.only === "dark" ? "Always dark" : "Always light"}</span>}
-            </button>
-          ))}
-        </div>
-        <h2>Light or dark</h2>
-        <div className="seg">
-          {MODES.map((m) => (
-            <button key={m.id} className={(theme?.only ? theme.only === m.id : look.mode === m.id) ? "on" : ""} disabled={!!theme?.only} onClick={() => setLook({ ...look, mode: m.id })}>
-              {m.label}
-            </button>
-          ))}
-        </div>
-        {theme?.only && <div className="small muted" style={{ marginTop: 6 }}>{theme.name} is always {theme.only}. Your choice comes back with other themes.</div>}
-        <div className="small muted" style={{ marginTop: 8 }}>A fuller spellbook mode, with themed names, artwork and effects, and themes you can share or install, are on the plan.</div>
-
-        <TimeZone />
-        <HomeMonitorToggle />
-        <h2>Where this device is</h2>
-        <HerePicker />
-        <div className="small muted" style={{ marginTop: 6 }}>Scans and new spools start at this location's default shelf, and on a phone the lists show what's there. Each device keeps its own.</div>
-
-        <h2>Sidebar</h2>
-        <div className="small muted" style={{ marginBottom: 8 }}>Untick what you don't use, and move items up or down (kept on this device). Click a section's name in the sidebar to fold it away.</div>
-        <div className="nav-prefs">
-          {NAV.map((sec) => (
-            <div key={sec.id}>
-              <div className="nav-prefs-title">{sec.title}</div>
-              {nav
-                .sorted(sec.items)
-                .filter((n) => !(ws.colorsOnly && n.spoolsOnly))
-                .map((n, i, list) => (
-                  <div key={n.id} className="nav-pref-row">
-                    <label className="check nav-pref">
-                      <input type="checkbox" checked={!nav.hidden.has(n.id)} onChange={() => nav.toggleItem(n.id)} />
-                      <Icon name={n.icon} /> {ws.colorsOnly && n.colorsLabel ? n.colorsLabel : n.label}
-                    </label>
-                    <span className="nav-pref-move">
-                      <button className="btn small ghost" aria-label={`Move ${n.label} up`} title="Move up" disabled={i === 0} onClick={() => nav.move(sec.items, n.id, -1)}>
-                        ↑
-                      </button>
-                      <button className="btn small ghost" aria-label={`Move ${n.label} down`} title="Move down" disabled={i === list.length - 1} onClick={() => nav.move(sec.items, n.id, 1)}>
-                        ↓
-                      </button>
-                    </span>
-                  </div>
-                ))}
-            </div>
-          ))}
-        </div>
-        <div className="small muted" style={{ marginTop: 6 }}>
-          Settings always stays at the bottom.
-          {nav.customOrder && (
-            <>
-              {" "}
-              <button className="linkish small" onClick={nav.resetOrder}>
-                Reset to the default order
-              </button>
-            </>
-          )}
-        </div>
-
-        {onComputer && <UpdateSettings />}
-        <h2>About</h2>
-        <div className="about-card">
-          <img src="/art/filament-wizard.webp" alt="A wizard reading a glowing spellbook, with filament spools floating around her" onError={(e) => (e.currentTarget.style.display = "none")} />
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <div className="brand-name">SpoolBook</div>
-            <div className="brand-tag">Your filament spellbook</div>
-            <div className="small muted" style={{ marginTop: 8 }}>Keeps track of your printers, filaments and spools, in a library folder you own.</div>
-            <div className="small muted" style={{ marginTop: 8 }}>Icon and artwork generated with ChatGPT for SpoolBook.</div>
-          </div>
-        </div>
-        <SupportSpoolBook />
+      </div>
     </>
   );
 }
 
-/** Desktop-only Support SpoolBook row in Settings › About. */
+/** Desktop-only Support SpoolBook row in Device Settings › Updates and About. */
 function SupportSpoolBook() {
   const isPhone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
   const [status, setStatus] = useState<DonateStatus | null>(null);

@@ -85,7 +85,7 @@ function previewInitialState(computerNameHint?: string | null): SetupWizardState
  *
  * One question per step, Back always works (except back to pairing once
  * connected to a Hub), nothing is written before the final step. Can be left
- * ("I'll do this later") and opened again from Settings › Library.
+ * ("I'll do this later") and opened again from Hub Settings › Library.
  */
 export default function SetupWizard(props: {
   computerNameHint?: string | null;

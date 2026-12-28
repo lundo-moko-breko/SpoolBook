@@ -88,7 +88,7 @@ function formatLabel(f: ForwardFormat): string {
   return "JSON lines";
 }
 
-/** Settings › Integrations › Log forwarding (desktop-only). */
+/** Hub Settings › Plug-ins › Log forwarding (desktop-only). */
 export default function LogForwardingSettings() {
   const [dests, setDests] = useState<ForwardDestination[]>([]);
   const [statuses, setStatuses] = useState<ForwardDestStatus[]>([]);
