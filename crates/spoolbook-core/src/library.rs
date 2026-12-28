@@ -66,6 +66,9 @@ impl Library {
                 })
             }
             None => {
+                if let Some(to) = store.read(crate::moving::MOVED_FILE)?.and_then(|b| crate::moving::moved_note(&b)) {
+                    return Err(Error::Invalid(to.says()));
+                }
                 if !store.list("")?.is_empty() {
                     return Err(Error::Invalid(
                         "This folder already has other files in it. Pick an empty folder for a new SpoolBook library, or one that already has a library.json.".into(),

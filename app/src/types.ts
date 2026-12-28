@@ -315,7 +315,8 @@ export interface Catalog {
 }
 
 export interface Status {
-  library: { path: string; name: string; id: string } | null;
+  /** `cloud`: the cloud drive its folder is in, such as "iCloud Drive". */
+  library: { path: string; name: string; id: string; cloud?: string } | null;
   library_error: string | null;
   lore_dir: string;
   device_id: string;
@@ -326,6 +327,41 @@ export interface LibraryLook {
   readable: boolean;
   empty: boolean;
   library: { id: string; name: string } | null;
+  /** The cloud drive the folder is in, such as "iCloud Drive" or "OneDrive". */
+  cloud?: string;
+  /** The library that was here was moved away: where to, and when. */
+  moved?: { to: string; at: string };
+}
+
+/** What moving the library would be, before anything is written. */
+export interface LibraryMoveCheck {
+  from: string;
+  to: string;
+  from_cloud?: string;
+  to_cloud?: string;
+  files: number;
+  bytes: number;
+  /** Free space in the new place, when the system tells. */
+  free?: number;
+  /** The Vault's folder when it isn't in the library: it stays where it is. */
+  vault_elsewhere?: string;
+  /** Why it can't be moved there now, in words. Moving is refused while this is set. */
+  problem?: string;
+}
+
+export interface LibraryMoveStatus {
+  /** It can only be stopped while `copying`. */
+  state: "none" | "copying" | "switching" | "finishing" | "done" | "failed" | "stopped";
+  files: number;
+  files_total: number;
+  bytes: number;
+  bytes_total: number;
+  /** The old folder, which stays as a backup. */
+  from: string;
+  to: string;
+  error?: string;
+  /** Done, but there's something to know or do. */
+  notes?: string[];
 }
 
 export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note" | "shopping_item";

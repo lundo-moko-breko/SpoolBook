@@ -2559,6 +2559,17 @@ pub(crate) fn live_timelapse_path(id: &str) -> String {
     format!("watching/timelapse/{}.json", safe_key(id))
 }
 
+/// Whether any printer's timelapse is being recorded. A note older than an
+/// hour is left over from a computer that went away.
+pub(crate) fn recording_now(state: &AppState) -> bool {
+    let lib = state.library.read().unwrap();
+    let Some(store) = lib.as_ref().map(|l| l.store()) else { return false };
+    store.list("watching/timelapse").unwrap_or_default().iter().filter_map(|e| serde_json::from_slice::<LiveTimelapseSnapshot>(&store.read(&e.path).ok()??).ok()).any(|s| {
+        let fresh = chrono::DateTime::parse_from_rfc3339(&s.updated_at).is_ok_and(|t| chrono::Utc::now().signed_duration_since(t).num_minutes() < 60);
+        fresh && (s.finishing || matches!(s.state.as_str(), "recording" | "waiting_first_layer"))
+    })
+}
+
 fn clear_live_timelapse_snapshot(state: &AppState, id: &str) {
     let path = live_timelapse_path(id);
     let lib = state.library.read().unwrap();
@@ -4822,6 +4833,7 @@ mod tests {
             hub_stage: Mutex::new(None),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
+            library_move: Default::default(),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir.path().join("data"), vec![])),
             #[cfg(desktop)]

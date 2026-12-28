@@ -3,7 +3,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -554,6 +554,40 @@ export const api = {
             lore_dir: "(preview)",
             device_id: "preview",
           }),
+
+  // ---- Moving the library to another folder (desktop only) ----
+  async libraryMoveCheck(to: string): Promise<LibraryMoveCheck> {
+    if (inTauri) return call("library_move_check", { to });
+    if (inHub || inDemo) throw new Error("The library is moved from the computer it's on.");
+    const problem = /full/i.test(to) ? "There isn't enough free space in that place." : /nonempty|busy/i.test(to) ? "That folder isn't empty (holiday.jpg). Pick an empty one." : undefined;
+    return { from: "/Users/sam/Library/Mobile Documents/com~apple~CloudDocs/SpoolBook", from_cloud: "iCloud Drive", to, to_cloud: /dropbox/i.test(to) ? "Dropbox" : undefined, files: 4210, bytes: 6.4e9, free: 412e9, problem };
+  },
+  /** Starts the move and returns at once; ask `libraryMoveStatus` how far it is. */
+  async libraryMoveStart(to: string): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_start", { to });
+    const c = await this.libraryMoveCheck(to);
+    if (c.problem) throw new Error(c.problem);
+    previewMove = { at: Date.now(), to, from: c.from };
+    return this.libraryMoveStatus();
+  },
+  async libraryMoveStatus(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_status");
+    const none: LibraryMoveStatus = { state: "none", files: 0, files_total: 0, bytes: 0, bytes_total: 0, from: "", to: "" };
+    if (!previewMove) return none;
+    // The pretend move takes ten seconds. "fail" in the folder's name makes it go wrong.
+    const { at, stopped, to, from } = previewMove;
+    const part = Math.min(1, ((stopped ?? Date.now()) - at) / 8000);
+    const s = { ...none, from, to, files: Math.round(4210 * part), files_total: 4210, bytes: Math.round(6.4e9 * part), bytes_total: 6.4e9 };
+    if (stopped) return { ...s, state: "stopped" };
+    if (part > 0.5 && /fail/i.test(to)) return { ...s, state: "failed", error: "The new place is full. Nothing changed." };
+    if (part < 1) return { ...s, state: "copying" };
+    return { ...s, state: Date.now() - at < 10000 ? "finishing" : "done" };
+  },
+  async libraryMoveStop(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_stop");
+    if (previewMove && (await this.libraryMoveStatus()).state === "copying") previewMove.stopped = Date.now();
+    return this.libraryMoveStatus();
+  },
 
   /** Read-only check of a folder before opening or creating a library there. */
   async libraryLook(path: string): Promise<LibraryLook> {
@@ -2608,6 +2642,8 @@ let previewHubPorts: HubPorts = {
 };
 
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
+/** A pretend move of the library, for the browser preview. */
+let previewMove: { at: number; to: string; from: string; stopped?: number } | null = null;
 let previewHubLink: HubLink = (() => {
   switch (previewHubLinkParam) {
     case "none":

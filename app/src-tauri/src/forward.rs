@@ -362,6 +362,7 @@ mod tests {
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),
+            library_move: Default::default(),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(Forwarder::open(&state_dir, dests)),
             #[cfg(desktop)]
