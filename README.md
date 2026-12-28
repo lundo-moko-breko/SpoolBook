@@ -50,13 +50,13 @@ Download the latest preview from [Releases](https://github.com/lundo-moko-breko/
 
 - **macOS:** Universal `.dmg` (Apple silicon and Intel), signed and notarized by Apple.
 - **Windows:** 64-bit `.exe` or `.msi` installer (not code-signed yet; if Windows SmartScreen warns about an unknown publisher, choose *More info* › *Run anyway*).
-- **Linux:** `.AppImage` (make executable and run), `.deb`, or the Debian/Ubuntu `apt` repository below.
+- **Linux** (64-bit Intel/AMD and ARM64): `.AppImage` (make executable and run), `.deb`, or the Debian/Ubuntu `apt` repository below.
 
 Back up your library folder before trying a new preview. You can also build from source (below).
 
 ### Debian and Ubuntu: install with apt
 
-On 64-bit Intel or AMD computers with Debian 12, Ubuntu 22.04 or newer (and distros based on them), add the SpoolBook repository once:
+On 64-bit Intel, AMD or ARM (`arm64`) computers with Debian 12, Ubuntu 22.04 or newer (and distros based on them), add the SpoolBook repository once:
 
 ```sh
 sudo wget -O /etc/apt/keyrings/spoolbook.asc https://spoolbook.net/linux/apt/spoolbook.asc
