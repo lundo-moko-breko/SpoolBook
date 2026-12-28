@@ -32,6 +32,11 @@ impl Host {
         Self { state, surface, assets }
     }
 
+    /// The shared state itself, for work on another thread.
+    pub(crate) fn shared(&self) -> Arc<AppState> {
+        self.state.clone()
+    }
+
     pub(crate) fn state(&self) -> &AppState {
         &self.state
     }

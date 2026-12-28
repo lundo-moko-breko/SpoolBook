@@ -1,0 +1,91 @@
+//! Joins a real Hub over HTTPS, and refuses one that isn't the right one.
+
+use std::sync::Arc;
+
+use serde_json::{json, Value};
+use spoolbook_hub::{Assets, Ca, Dispatch, Hub, Options};
+use spoolbook_link::{agent, call, check, join, parse_link, status, Code};
+
+async fn hub(dir: &std::path::Path, ca: &Ca) -> Hub {
+    let dispatch: Dispatch = Arc::new(|cmd, args| if cmd == "list_records" { Ok(json!({ "kind": args["kind"], "from": args["_device"]["kind"] })) } else { Err("No.".into()) });
+    let assets: Assets = Arc::new(|_| None);
+    Hub::start(Options { port: 0, data_dir: dir.into(), library_name: "Workshop".into(), library_id: "lib1".into(), address: Some("localhost".into()), other_addresses: Vec::new(), bridge_port: None }, ca, dispatch, assets).await.unwrap()
+}
+
+async fn off<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
+    tokio::task::spawn_blocking(f).await.unwrap()
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn joins_calls_and_is_removed() {
+    let data = tempfile::tempdir().unwrap();
+    let hub = hub(data.path(), &Ca::generate("Test").unwrap()).await;
+    let link = parse_link(&hub.new_pairing().url).unwrap();
+    assert!(!format!("{link:?}").contains(&link.secret), "the code must not be printable");
+
+    // Looking doesn't use the code up, and works past an address that's gone.
+    let mut l = link.clone();
+    l.alt.insert(0, l.origin.clone());
+    l.origin = "https://localhost:1".into();
+    let found = off(move || check(&l)).await.unwrap();
+    assert_eq!((found.library_name.as_str(), found.library_id.as_str()), ("Workshop", "lib1"));
+    assert!(hub.devices().is_empty());
+
+    let (l, f) = (link.clone(), found.clone());
+    let joined = off(move || join(&l, f, "Desk A1", "computer")).await.unwrap();
+    assert_eq!(hub.devices()[0].kind.as_deref(), Some("computer"));
+    let used = off(move || join(&link, found, "Desk A1", "computer")).await.err().unwrap();
+    assert_eq!(used.code, Code::ExpiredOrUsed);
+
+    let (token, ca) = (joined.token.clone(), joined.ca_pem.clone());
+    let mut urls = joined.urls.clone();
+    urls.insert(0, "https://localhost:1".into());
+    let (answer, urls) = off(move || {
+        let a = agent(&ca).unwrap();
+        let v = call(&a, &mut urls, &token, "list_records", &json!({ "kind": "printer" })).unwrap();
+        assert_eq!(status(&a, &mut urls, &token).unwrap()["paired"], true);
+        assert_eq!(call(&a, &mut urls, "wrong", "list_records", &json!({})).unwrap_err().code, Code::NotPaired);
+        assert_eq!(status(&a, &mut urls, "wrong").unwrap_err().code, Code::NotPaired);
+        assert_eq!(call(&a, &mut urls, &token, "../hub", &Value::Null).unwrap_err().code, Code::Other);
+        (v, urls)
+    })
+    .await;
+    assert_eq!(answer, json!({ "kind": "printer", "from": "computer" }));
+    assert_ne!(urls[0], "https://localhost:1", "the address that answered comes first");
+    hub.stop();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn refuses_another_hubs_certificate() {
+    let (d1, d2) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let ours = Ca::generate("Ours").unwrap();
+    let theirs = hub(d2.path(), &Ca::generate("Theirs").unwrap()).await;
+    let mine = hub(d1.path(), &ours).await;
+
+    // Our link, but another Hub answers at its address.
+    let mut l = parse_link(&mine.new_pairing().url).unwrap();
+    l.origin = parse_link(&theirs.new_pairing().url).unwrap().origin;
+    l.alt.clear();
+    let to = l.origin.clone();
+    assert_eq!(off(move || check(&l)).await.unwrap_err().code, Code::WrongCertificate);
+
+    // Already joined: the token isn't sent to it either.
+    let e = off(move || call(&agent(&ours.cert_pem).unwrap(), &mut vec![to], "token", "list_records", &json!({}))).await.unwrap_err();
+    assert_eq!(e.code, Code::WrongCertificate, "{e}");
+    mine.stop();
+    theirs.stop();
+}
+
+#[test]
+fn says_what_is_wrong_with_a_link() {
+    for bad in ["", "hello", "http://hub/pair#abc", "https://hub/other#abc", "https://hub/pair", "https://me@hub/pair#abc", "https://hub/x/pair#abc"] {
+        assert_eq!(parse_link(bad).unwrap_err().code, Code::NotALink, "{bad}");
+    }
+    let l = parse_link("https://hub:8443/pair#abc&alt=ok:1,bad/path,&ca=FF").unwrap();
+    assert_eq!((l.alt, l.ca.as_deref()), (vec!["https://ok:1".to_string()], Some("ff")));
+    let old = parse_link("https://hub:8443/pair#abc").unwrap();
+    assert_eq!(check(&old).unwrap_err().code, Code::HubTooOld);
+    let (gone, code) = (parse_link("https://localhost:1/pair#abc&ca=ff").unwrap(), Code::Unreachable);
+    assert_eq!(check(&gone).unwrap_err().code, code);
+    assert_eq!(serde_json::to_value(code).unwrap(), "unreachable");
+}

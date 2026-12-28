@@ -5223,6 +5223,7 @@ dependencies = [
  "spoolbook-discovery",
  "spoolbook-forward",
  "spoolbook-hub",
+ "spoolbook-link",
  "spoolbook-scrying",
  "spoolbook-secrets",
  "spoolbook-sensors",
@@ -5282,16 +5283,13 @@ dependencies = [
 name = "spoolbook-familiar"
 version = "0.4.2"
 dependencies = [
- "base64 0.22.1",
  "gethostname",
- "hex",
  "keyring",
- "rustls",
  "serde",
  "serde_json",
- "sha2 0.10.9",
  "spoolbook-discovery",
  "spoolbook-hub",
+ "spoolbook-link",
  "spoolbook-sensors",
  "tempfile",
  "time",
@@ -5337,6 +5335,22 @@ dependencies = [
  "tempfile",
  "time",
  "tokio",
+]
+
+[[package]]
+name = "spoolbook-link"
+version = "0.4.2"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "spoolbook-hub",
+ "tempfile",
+ "tokio",
+ "ureq",
 ]
 
 [[package]]

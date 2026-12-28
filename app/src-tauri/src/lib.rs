@@ -57,6 +57,7 @@ mod keep_awake {
     }
 }
 mod host;
+mod hub_link;
 #[cfg(desktop)]
 mod service;
 #[cfg(desktop)]
@@ -183,6 +184,9 @@ pub(crate) struct Settings {
     /// Checking for new versions of SpoolBook (this computer only, never synced).
     #[serde(default)]
     pub(crate) updates: updates::UpdateSettings,
+    /// The Hub this computer joined, when its library comes from one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) joined_hub: Option<hub_link::Saved>,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -325,6 +329,7 @@ fn status_now(state: &AppState) -> Status {
 /// Opens (or starts) the library in `path` and remembers it on this computer.
 #[tauri::command]
 fn set_library(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<Status> {
+    hub_link::refuse_if_joined(&state)?;
     let lib = open_library(&path, &state.index_dir)?;
     *state.library.write().unwrap() = Some(lib);
     let settings = {
@@ -896,6 +901,9 @@ fn hub_status(state: State<'_, Arc<AppState>>) -> HubStatus {
 async fn hub_set_enabled(host: State<'_, Host>, enabled: bool, take_over: Option<bool>) -> CmdResult<HubStatus> {
     {
         let state = host.state();
+        if enabled {
+            hub_link::refuse_if_joined(state)?;
+        }
         let settings = {
             let mut s = state.settings.lock().unwrap();
             s.hub_enabled = enabled;
@@ -1148,6 +1156,12 @@ pub fn run() {
             list_records,
             rescan_library,
             save_file,
+            hub_link::hub_link_status,
+            hub_link::hub_link_check,
+            hub_link::hub_link_connect,
+            hub_link::hub_link_disconnect,
+            hub_link::hub_link_folders,
+            hub_link::hub_link_call,
             hub_status,
             hub_set_enabled,
             hub_pair,

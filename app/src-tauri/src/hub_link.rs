@@ -1,0 +1,405 @@
+//! This computer joined to a Hub on another one: its library comes from
+//! there, and no folder is open here (spec, Hub mode).
+//!
+//! The pages only ever see [`HubLink`]. The token stays in the keychain and
+//! the pinned certificate in this computer's settings.
+
+use std::path::Path;
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use spoolbook_link::{self as link, Code, Error, Joined};
+use tauri::State;
+
+use crate::host::Host;
+use crate::{save_settings, AppState, Secret, SecretError, Settings, KEYCHAIN_SERVICE};
+
+type Reply<T> = Result<T, Error>;
+
+/// What this computer remembers about its Hub (never the token).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct Saved {
+    library_name: String,
+    library_id: String,
+    urls: Vec<String>,
+    /// The Hub's certificate authority, checked when joining.
+    ca_pem: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    last_seen: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    library_folder: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    vault_folder: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    cache_folder: Option<String>,
+    /// To go back to when disconnecting: the folder, and whether this
+    /// computer was a Hub itself.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    kept_folder: Option<String>,
+    #[serde(default)]
+    kept_hub: bool,
+}
+
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub(crate) struct HubLink {
+    mode: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    library_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    library_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    library_folder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    vault_folder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cache_folder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    address: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    state: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    last_seen: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    kept_folder: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct Preview {
+    library_name: String,
+    address: String,
+    already_connected: bool,
+}
+
+fn other(e: impl std::fmt::Display) -> Error {
+    Error::new(Code::Other, e.to_string())
+}
+
+fn not_joined() -> Error {
+    Error::new(Code::NotPaired, "This computer isn't connected to a Hub.")
+}
+
+fn token_entry(library_id: &str) -> Secret {
+    Secret::new(KEYCHAIN_SERVICE, &format!("joined-hub-{library_id}"))
+}
+
+fn token(library_id: &str) -> Reply<String> {
+    token_entry(library_id).get().map_err(|e| match e {
+        SecretError::NoEntry => Error::new(Code::NotPaired, "This computer's key for the Hub is gone. Disconnect, then connect again with a new link."),
+        e => other(format!("Couldn't read this computer's key for the Hub ({e}).")),
+    })
+}
+
+fn saved(state: &AppState) -> Option<Saved> {
+    state.settings.lock().unwrap().joined_hub.clone()
+}
+
+/// Whether this computer gets its library from a Hub elsewhere.
+pub(crate) fn joined(state: &AppState) -> bool {
+    state.settings.lock().unwrap().joined_hub.is_some()
+}
+
+/// One place at a time: said when a folder or this computer's own Hub is
+/// asked for while joined.
+pub(crate) fn refuse_if_joined(state: &AppState) -> Result<(), String> {
+    match joined(state) {
+        true => Err("This computer gets its library from a Hub. Disconnect from it first.".into()),
+        false => Ok(()),
+    }
+}
+
+/// Saves a change to the settings, and keeps it only if that worked.
+fn change(state: &AppState, f: impl FnOnce(&mut Settings)) -> Reply<()> {
+    let mut s = state.settings.lock().unwrap();
+    let mut new = s.clone();
+    f(&mut new);
+    save_settings(state, &new).map_err(other)?;
+    *s = new;
+    Ok(())
+}
+
+fn view(state: &AppState, now: Option<&'static str>) -> HubLink {
+    let s = state.settings.lock().unwrap().clone();
+    let Some(j) = s.joined_hub else {
+        return HubLink { mode: if s.library_path.is_some() { "folder" } else { "none" }, library_folder: s.library_path, ..Default::default() };
+    };
+    HubLink {
+        mode: "hub",
+        library_name: Some(j.library_name),
+        library_id: Some(j.library_id),
+        library_folder: j.library_folder,
+        vault_folder: j.vault_folder,
+        cache_folder: j.cache_folder,
+        address: j.urls.first().cloned(),
+        state: now,
+        last_seen: j.last_seen,
+        kept_folder: j.kept_folder,
+    }
+}
+
+/// Remembers the Hub, and closes the folder that was open. Nothing in the
+/// folder changes.
+fn switch_to(state: &AppState, j: &Joined) -> Reply<()> {
+    change(state, |s| {
+        s.joined_hub = Some(Saved {
+            library_name: j.library_name.clone(),
+            library_id: j.library_id.clone(),
+            urls: j.urls.clone(),
+            ca_pem: j.ca_pem.clone(),
+            last_seen: Some(crate::presets::now_iso()),
+            library_folder: None,
+            vault_folder: None,
+            cache_folder: None,
+            kept_folder: s.library_path.take(),
+            kept_hub: std::mem::take(&mut s.hub_enabled),
+        });
+    })?;
+    *state.library.write().unwrap() = None;
+    Ok(())
+}
+
+/// Back to the folder from before. Says which library's token to forget, and
+/// whether this computer was a Hub.
+fn switch_back(state: &AppState) -> Reply<Option<(String, bool)>> {
+    let Some(j) = saved(state) else { return Ok(None) };
+    change(state, |s| {
+        s.joined_hub = None;
+        s.library_path = j.kept_folder.clone();
+        s.hub_enabled = j.kept_hub;
+    })?;
+    Ok(Some((j.library_id, j.kept_hub)))
+}
+
+/// The token, read from the keychain once per run.
+static TOKEN: Mutex<Option<(String, String)>> = Mutex::new(None);
+
+fn kept_token(library_id: &str) -> Reply<String> {
+    let mut t = TOKEN.lock().unwrap();
+    if let Some((id, token)) = t.as_ref() {
+        if id == library_id {
+            return Ok(token.clone());
+        }
+    }
+    let token = token(library_id)?;
+    *t = Some((library_id.to_string(), token.clone()));
+    Ok(token)
+}
+
+/// Asks the Hub something, and remembers the address that answered.
+fn ask<T>(state: &AppState, timeout: Duration, f: impl FnOnce(&ureq::Agent, &mut Vec<String>, &str) -> Reply<T>) -> Reply<T> {
+    let j = saved(state).ok_or_else(not_joined)?;
+    let token = kept_token(&j.library_id)?;
+    let mut urls = j.urls.clone();
+    let answer = f(&link::agent_within(&j.ca_pem, timeout)?, &mut urls, &token)?;
+    let mut s = state.settings.lock().unwrap();
+    // Only if it is still the same Hub.
+    let moved = match s.joined_hub.as_mut().filter(|n| n.library_id == j.library_id) {
+        Some(n) => {
+            n.last_seen = Some(crate::presets::now_iso());
+            let moved = n.urls != urls;
+            n.urls = urls;
+            moved
+        }
+        None => false,
+    };
+    // The time alone isn't worth a write on every call.
+    if moved {
+        let _ = save_settings(state, &s);
+    }
+    Ok(answer)
+}
+
+/// Runs on a thread of its own: these wait for the network.
+async fn off<T: Send + 'static>(state: &Arc<AppState>, f: impl FnOnce(&AppState) -> Reply<T> + Send + 'static) -> Reply<T> {
+    let state = state.clone();
+    tauri::async_runtime::spawn_blocking(move || f(&state)).await.map_err(other)?
+}
+
+fn status_now(state: &AppState) -> HubLink {
+    if !joined(state) {
+        return view(state, None);
+    }
+    let now = match ask(state, Duration::from_secs(5), link::status) {
+        Ok(_) => "online",
+        Err(e) if e.code == Code::NotPaired => "not_paired",
+        Err(_) => "offline",
+    };
+    view(state, Some(now))
+}
+
+// ---- commands --------------------------------------------------------------
+
+#[tauri::command]
+pub(crate) async fn hub_link_status(state: State<'_, Arc<AppState>>) -> Reply<HubLink> {
+    off(&state, |s| Ok(status_now(s))).await
+}
+
+/// Reads the link and the Hub's name. Saves nothing, and doesn't send the code.
+#[tauri::command]
+pub(crate) async fn hub_link_check(state: State<'_, Arc<AppState>>, link: String) -> Reply<Preview> {
+    off(&state, move |s| {
+        let found = link::check(&link::parse_link(&link)?)?;
+        let already_connected = saved(s).is_some_and(|j| j.library_id == found.library_id);
+        Ok(Preview { library_name: found.library_name, address: found.address, already_connected })
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn hub_link_connect(host: State<'_, Host>, link: String, computer_name: String) -> Reply<HubLink> {
+    let state: Arc<AppState> = host.shared();
+    off(&state, move |s| {
+        if joined(s) {
+            return Err(Error::new(Code::AlreadyConnected, "This computer is already connected to a Hub. Disconnect from it first."));
+        }
+        let l = link::parse_link(&link)?;
+        let found = link::check(&l)?;
+        let own = s.hub.lock().unwrap().is_some() && s.library.read().unwrap().as_ref().is_some_and(|lib| lib.info.id == found.library_id);
+        if own {
+            return Err(other("That link is from this computer's own Hub. Use it on another computer."));
+        }
+        let name: String = computer_name.trim().chars().take(60).collect();
+        let j = link::join(&l, found, if name.is_empty() { "Computer" } else { &name }, "computer")?;
+        token_entry(&j.library_id).set(&j.token).map_err(|e| other(format!("Couldn't save this computer's key for the Hub: {e}")))?;
+        // Before the folder closes: it says in there who its Hub is.
+        let own = s.hub.lock().unwrap().take();
+        if let Some(h) = own {
+            h.stop();
+            crate::publish_hub_record(s);
+        }
+        switch_to(s, &j)?;
+        *TOKEN.lock().unwrap() = Some((j.library_id, j.token));
+        #[cfg(desktop)]
+        {
+            let _ = crate::keep_awake::sync_state(s);
+        }
+        s.ble.notify();
+        Ok(view(s, Some("online")))
+    })
+    .await
+}
+
+/// Back to the folder that was set before. Deletes nothing in it.
+#[tauri::command]
+pub(crate) async fn hub_link_disconnect(host: State<'_, Host>) -> Reply<HubLink> {
+    let state: Arc<AppState> = host.shared();
+    let was_hub = off(&state, |s| {
+        let Some((id, was_hub)) = switch_back(s)? else { return Ok(false) };
+        *TOKEN.lock().unwrap() = None;
+        let _ = token_entry(&id).delete();
+        // Opens the folder again.
+        crate::status_now(s);
+        s.ble.notify();
+        Ok(was_hub)
+    })
+    .await?;
+    if was_hub {
+        if let Err(e) = crate::start_hub(&host, false).await {
+            *state.hub_error.lock().unwrap() = Some(e);
+        }
+    }
+    Ok(view(&state, None))
+}
+
+#[derive(Debug, Default, Deserialize)]
+pub(crate) struct Folders {
+    library_folder: Option<String>,
+    vault_folder: Option<String>,
+    cache_folder: Option<String>,
+}
+
+/// Folders this computer can open itself, or where working copies go. Those
+/// left out stay as they are; an empty one is cleared.
+#[tauri::command]
+pub(crate) async fn hub_link_folders(state: State<'_, Arc<AppState>>, folders: Folders) -> Reply<HubLink> {
+    off(&state, move |s| {
+        set_folders(s, folders)?;
+        Ok(status_now(s))
+    })
+    .await
+}
+
+fn set_folders(state: &AppState, f: Folders) -> Reply<()> {
+    let j = saved(state).ok_or_else(not_joined)?;
+    for dir in [&f.library_folder, &f.vault_folder, &f.cache_folder].into_iter().flatten().filter(|d| !d.is_empty()) {
+        if !Path::new(dir).is_dir() {
+            return Err(other(format!("Folder not found: {dir}.")));
+        }
+    }
+    if let Some(dir) = f.library_folder.as_deref().filter(|d| !d.is_empty()) {
+        let id = std::fs::read(Path::new(dir).join("library.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()).and_then(|v| v["id"].as_str().map(String::from));
+        if id.as_deref() != Some(&j.library_id) {
+            return Err(other(format!("That folder isn't the Hub's library, {}.", j.library_name)));
+        }
+    }
+    change(state, |s| {
+        let Some(j) = s.joined_hub.as_mut() else { return };
+        for (to, new) in [(&mut j.library_folder, f.library_folder), (&mut j.vault_folder, f.vault_folder), (&mut j.cache_folder, f.cache_folder)] {
+            if let Some(dir) = new {
+                *to = Some(dir).filter(|d| !d.is_empty());
+            }
+        }
+    })
+}
+
+/// One call to the Hub: the only way pages reach it.
+#[tauri::command]
+pub(crate) async fn hub_link_call(state: State<'_, Arc<AppState>>, cmd: String, args: Option<Value>) -> Reply<Value> {
+    off(&state, move |s| {
+        let args = args.filter(|a| !a.is_null()).unwrap_or_else(|| serde_json::json!({}));
+        ask(s, Duration::from_secs(60), |a, urls, token| link::call(a, urls, token, &cmd, &args))
+    })
+    .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn joins_and_goes_back_to_the_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("Library");
+        std::fs::create_dir_all(&folder).unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        assert_eq!(view(&state, None).mode, "none");
+        change(&state, |s| {
+            s.library_path = Some(folder.display().to_string());
+            s.hub_enabled = true;
+        })
+        .unwrap();
+        crate::status_now(&state);
+        assert_eq!(view(&state, None).mode, "folder");
+        let own = state.library.read().unwrap().as_ref().unwrap().info.id.clone();
+
+        let j = Joined { token: "very-secret".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib1".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
+        switch_to(&state, &j).unwrap();
+        assert!(state.library.read().unwrap().is_none(), "the folder is closed");
+        assert!(refuse_if_joined(&state).is_err());
+        crate::status_now(&state);
+        assert!(state.library.read().unwrap().is_none(), "and stays closed");
+        let v = serde_json::to_value(view(&state, Some("online"))).unwrap();
+        assert_eq!((v["mode"].as_str(), v["library_name"].as_str(), v["kept_folder"].as_str()), (Some("hub"), Some("Workshop"), folder.to_str()));
+        assert!(!v.to_string().contains("PEM"), "the certificate stays here");
+        let on_disk = std::fs::read_to_string(&state.settings_path).unwrap();
+        assert!(!on_disk.contains("very-secret"), "the token is only in the keychain");
+
+        // Only the Hub's own library folder is taken.
+        let wrong = Folders { library_folder: Some(folder.display().to_string()), ..Default::default() };
+        assert!(set_folders(&state, wrong).unwrap_err().message.contains("Workshop"));
+        let right = dir.path().join("Shared");
+        std::fs::create_dir_all(&right).unwrap();
+        std::fs::write(right.join("library.json"), r#"{"id":"lib1"}"#).unwrap();
+        set_folders(&state, Folders { library_folder: Some(right.display().to_string()), ..Default::default() }).unwrap();
+        assert_eq!(view(&state, None).library_folder.as_deref(), right.to_str());
+        set_folders(&state, Folders { library_folder: Some(String::new()), ..Default::default() }).unwrap();
+        assert_eq!(view(&state, None).library_folder, None);
+
+        assert_eq!(switch_back(&state).unwrap(), Some(("lib1".into(), true)));
+        crate::status_now(&state);
+        assert_eq!(state.library.read().unwrap().as_ref().unwrap().info.id, own, "the same library is open again");
+        assert!(state.settings.lock().unwrap().hub_enabled);
+        assert_eq!(switch_back(&state).unwrap(), None);
+    }
+}

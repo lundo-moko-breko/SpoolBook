@@ -216,9 +216,10 @@ impl Announcer {
             let ip = ips.first()?.to_string();
             let txt: Vec<String> = props.iter().map(|(k, v)| format!("{k}={v}")).collect();
             // `dns-sd -P` registers the service and a host record for our
-            // .local name. The shell wrapper stops it if SpoolBook quits
-            // without stopping the Hub.
-            let script = r#"dns-sd -P "$@" >/dev/null 2>&1 & c=$!; trap 'kill $c 2>/dev/null' EXIT TERM INT; while kill -0 "$SB_PARENT" 2>/dev/null && kill -0 $c 2>/dev/null; do sleep 2; done"#;
+            // .local name, for as long as it runs. The shell wrapper stops it
+            // when our end of its input closes: when the Hub stops, and also
+            // when SpoolBook quits or crashes without stopping the Hub.
+            let script = r#"dns-sd -P "$@" >/dev/null 2>&1 & c=$!; cat >/dev/null; kill $c"#;
             let mut args = vec![name.to_string(), "_spoolbook._tcp".into(), "local".into(), port.to_string(), host.to_string(), ip];
             args.extend(txt);
             return std::process::Command::new("/bin/sh")
@@ -226,8 +227,7 @@ impl Announcer {
                 .arg(script)
                 .arg("sh")
                 .args(args)
-                .env("SB_PARENT", std::process::id().to_string())
-                .stdin(std::process::Stdio::null())
+                .stdin(std::process::Stdio::piped())
                 .stdout(std::process::Stdio::null())
                 .stderr(std::process::Stdio::null())
                 .spawn()
@@ -246,7 +246,8 @@ impl Announcer {
     fn stop(self) {
         match self {
             Announcer::System(mut c) => {
-                let _ = c.kill();
+                // Not `kill`: that would leave `dns-sd` announcing a Hub that's off.
+                drop(c.stdin.take());
                 let _ = c.wait();
             }
             Announcer::Own(d) => {
@@ -254,6 +255,18 @@ impl Announcer {
             }
         }
     }
+}
+
+#[cfg(all(test, target_os = "macos"))]
+#[test]
+fn stops_announcing_when_the_hub_stops() {
+    let name = format!("Test announcer {}", std::process::id());
+    let running = || std::process::Command::new("/usr/bin/pgrep").args(["-f", &format!("^dns-sd -P {name}")]).output().unwrap().status.success();
+    let wait_for = |want: bool| (0..50).any(|_| running() == want || { std::thread::sleep(std::time::Duration::from_millis(100)); false });
+    let a = Announcer::start(&name, "test-announcer.local", &["127.0.0.1".parse().unwrap()], 1, HashMap::new()).unwrap();
+    assert!(wait_for(true), "it announces");
+    a.stop();
+    assert!(wait_for(false), "and stops");
 }
 
 /// This computer's own `.local` name, which the system already answers for,
@@ -728,7 +741,7 @@ pub(crate) async fn hub_info(State(s): State<Arc<Shared>>, headers: HeaderMap) -
 struct PairBody {
     secret: String,
     name: String,
-    /// "familiar" when a helper pairs; left out by phones.
+    /// "familiar" when a helper pairs, "computer" when another computer joins; left out by phones.
     #[serde(default)]
     kind: Option<String>,
 }
@@ -762,8 +775,12 @@ async fn pair(State(s): State<Arc<Shared>>, Json(body): Json<PairBody>) -> Respo
         return fail(StatusCode::FORBIDDEN, "That pairing code has expired or was already used. Show a new one on the computer: Settings, Devices, Pair a phone, tablet or Familiar.");
     }
     let name = body.name.trim().chars().take(60).collect::<String>();
-    let kind = body.kind.as_deref().filter(|k| *k == "familiar");
-    let fallback = if kind.is_some() { "Familiar" } else { "Phone" };
+    let kind = body.kind.as_deref().filter(|k| matches!(*k, "familiar" | "computer"));
+    let fallback = match kind {
+        Some("familiar") => "Familiar",
+        Some(_) => "Computer",
+        None => "Phone",
+    };
     match s.devices.lock().unwrap().add(if name.is_empty() { fallback } else { &name }, kind) {
         Ok((device, token)) => {
             let mut fields = BTreeMap::new();
@@ -986,7 +1003,7 @@ pub(crate) async fn sliced_bytes(State(s): State<Arc<Shared>>, headers: HeaderMa
         s.emit_denied(StatusCode::UNAUTHORIZED, "sliced_bytes", None, "invalid_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
-    if !matches!(device.kind.as_deref(), None | Some("viewer")) {
+    if !matches!(device.kind.as_deref(), None | Some("viewer" | "computer")) {
         s.emit_denied(StatusCode::FORBIDDEN, "sliced_bytes", Some(&device), "device_kind_not_allowed");
         return fail(StatusCode::FORBIDDEN, "That can only be done on a paired phone or tablet.");
     }
@@ -1056,7 +1073,7 @@ pub(crate) async fn media_video_bytes(
         s.emit_denied(StatusCode::UNAUTHORIZED, "media_video_bytes", None, "invalid_token");
         return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
     };
-    if !matches!(device.kind.as_deref(), None | Some("viewer")) {
+    if !matches!(device.kind.as_deref(), None | Some("viewer" | "computer")) {
         s.emit_denied(StatusCode::FORBIDDEN, "media_video_bytes", Some(&device), "device_kind_not_allowed");
         return fail(StatusCode::FORBIDDEN, "That can only be done on a paired phone or tablet.");
     }
