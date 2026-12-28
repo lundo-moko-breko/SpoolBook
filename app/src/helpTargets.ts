@@ -9,6 +9,8 @@ export const HELP_LINK_TARGETS = {
   setupWizard: { label: "Setup wizard", slug: "setup-wizard" },
   settingsIn05: { label: "Where settings moved in 0.5.0", slug: "settings-in-0-5" },
   whereFilesLive: { label: "Where files live", slug: "where-files-live" },
+  cloudOrHub: { label: "Cloud folder or Hub", slug: "where-files-live", heading: "cloud-folder-or-hub" },
+  moveLibrary: { label: "Move your library", slug: "move-library" },
   myFilaments: { label: "My filaments", slug: "filaments-and-spools" },
   editSpools: { label: "Edit spools", slug: "filaments-and-spools", heading: "edit-spools" },
   scanStation: { label: "Scan station", slug: "filaments-and-spools", heading: "scan-station" },

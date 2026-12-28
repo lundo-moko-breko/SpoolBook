@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { api, inDemo, inHub, isPreview, type ReconcileStats } from "../api";
+import { useCallback, useEffect, useState } from "react";
+import { api, inDemo, inHub, isPreview, onComputer, type ReconcileStats } from "../api";
 import { DOCK_QUERY } from "../dock";
 import {
   canShowDesktopHubConnect,
@@ -7,8 +7,19 @@ import {
   libraryModeCopy,
   type HubLink,
 } from "../hubLink.pure";
+import {
+  canShowMoveLibrary,
+  cloudHubNoticeCopy,
+  normalizeCloudName,
+  readCloudHubNoticeDismissed,
+  shouldShowCloudHubNotice,
+  writeCloudHubNoticeDismissed,
+} from "../libraryPlace.pure";
 import { HubConnectPanel, HubDisconnectModal } from "../components/HubConnect";
 import { LevelMoverSection } from "../components/LevelChooser";
+import { MoveLibraryModal } from "../components/MoveLibraryModal";
+import PageHelpLink from "../components/PageHelpLink";
+import { HELP_LINK_TARGETS } from "../helpTargets";
 import type { StashSettings, Status } from "../types";
 import { LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
@@ -47,6 +58,11 @@ export default function LibraryTab(props: {
   const [disconnectOpen, setDisconnectOpen] = useState(false);
   const [disconnectBusy, setDisconnectBusy] = useState(false);
   const [disconnectError, setDisconnectError] = useState<string | null>(null);
+  const [hubOn, setHubOn] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [cloudNoticeDismissed, setCloudNoticeDismissed] = useState(() =>
+    readCloudHubNoticeDismissed(typeof localStorage !== "undefined" ? localStorage : null),
+  );
 
   const rescan = async () => {
     setError(null);
@@ -119,6 +135,49 @@ export default function LibraryTab(props: {
   const modeInfo = libraryModeCopy(hubLink, !!status?.library);
   const inDesktopHubMode = desktopConnect && hubLink?.mode === "hub";
   const hubDetails = inDesktopHubMode && hubLink ? hubModeDetailsCopy(hubLink, showWhen) : null;
+
+  const libraryCloud = normalizeCloudName(status?.library?.cloud);
+  const hasLibrary = !!status?.library;
+  const showMoveBtn = canShowMoveLibrary({
+    onComputer,
+    inHub,
+    inDemo,
+    joined: inDesktopHubMode,
+    hasLibrary,
+  });
+  useEffect(() => {
+    if (!showHub || inHub || inDemo || isPhone || inDesktopHubMode || !hasLibrary) {
+      setHubOn(false);
+      return;
+    }
+    let active = true;
+    api.hubStatus()
+      .then((s) => {
+        if (active) setHubOn(!!(s.enabled || s.running));
+      })
+      .catch(() => {
+        if (active) setHubOn(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showHub, inDesktopHubMode, isPhone, hasLibrary]);
+
+  const reloadAfterMove = useCallback(async () => {
+    const next = await api.status();
+    await onChanged(next);
+  }, [onChanged]);
+
+  const showCloudNotice = shouldShowCloudHubNotice({
+    hubOn,
+    cloud: libraryCloud,
+    joined: inDesktopHubMode,
+    inHub,
+    inDemo,
+    isPhone,
+    dismissed: cloudNoticeDismissed,
+  });
+  const cloudNotice = showCloudNotice && libraryCloud ? cloudHubNoticeCopy(libraryCloud) : null;
 
   return (
     <>
@@ -248,6 +307,11 @@ export default function LibraryTab(props: {
             ) : (
               <div className="actions" style={{ marginTop: 12 }}>
                 <button className="btn" disabled={busy} onClick={() => choose("existing")}>Switch folder…</button>
+                {showMoveBtn && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => setMoveOpen(true)}>
+                    Move library…
+                  </button>
+                )}
                 <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
                   {rescanning ? "Rescanning…" : "Rescan library"}
                 </button>
@@ -278,13 +342,47 @@ export default function LibraryTab(props: {
                 Scanned {rescanStats.listed.toLocaleString()} {rescanStats.listed === 1 ? "file" : "files"} · {rescanStats.reread.toLocaleString()} updated · {rescanStats.removed.toLocaleString()} removed · {rescanStats.problems.toLocaleString()} {rescanStats.problems === 1 ? "problem" : "problems"} · {rescanStats.ms} ms
               </div>
             )}
+            {cloudNotice && (
+              <div className="cloud-hub-notice" role="note">
+                <strong>{cloudNotice.heading}</strong>
+                <p className="small muted">{cloudNotice.body}</p>
+                <div className="actions">
+                  {showMoveBtn && (
+                    <button type="button" className="btn primary" onClick={() => setMoveOpen(true)}>
+                      {cloudNotice.moveBtn}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      writeCloudHubNoticeDismissed(typeof localStorage !== "undefined" ? localStorage : null, true);
+                      setCloudNoticeDismissed(true);
+                    }}
+                  >
+                    {cloudNotice.dismissBtn}
+                  </button>
+                  <PageHelpLink
+                    slug={HELP_LINK_TARGETS.cloudOrHub.slug}
+                    heading={HELP_LINK_TARGETS.cloudOrHub.heading}
+                    label="Cloud folder or Hub?"
+                  />
+                </div>
+              </div>
+            )}
           </>
         ) : showHub && !inDesktopHubMode ? (
           <>
             <p>
-              SpoolBook keeps <strong>your</strong> reagents, printers and calibration in a folder you choose. Put it
-              inside iCloud Drive, OneDrive or Google Drive and it syncs between your computers for free. Each record is
-              its own small file, so sync conflicts stay small and readable.
+              SpoolBook keeps <strong>your</strong> filaments, printers and calibration in a folder you choose. For one
+              or two computers without a Hub, a folder in iCloud Drive, OneDrive, Google Drive or Dropbox syncs on its
+              own. If you plan to turn on the Hub for phones or other computers, put the folder on this computer or on a
+              NAS instead.{" "}
+              <PageHelpLink
+                slug={HELP_LINK_TARGETS.cloudOrHub.slug}
+                heading={HELP_LINK_TARGETS.cloudOrHub.heading}
+                label="Cloud folder or Hub?"
+              />
             </p>
             <div className="actions" style={{ flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
               <div>
@@ -400,6 +498,13 @@ export default function LibraryTab(props: {
           error={disconnectError}
           onConfirm={disconnectHub}
           onCancel={() => setDisconnectOpen(false)}
+        />
+      )}
+      {moveOpen && (
+        <MoveLibraryModal
+          hubOn={hubOn}
+          onReloadLibrary={reloadAfterMove}
+          onClose={() => setMoveOpen(false)}
         />
       )}
     </>
