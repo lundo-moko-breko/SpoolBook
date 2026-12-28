@@ -4,6 +4,7 @@
  * into site/src/assets/screens/ at 2x scale in dark and light themes.
  *
  * Run manually from site/:  npm run screenshots
+ * Only some of them:        npm run screenshots -- transmogrify enchantment-lab
  */
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
@@ -114,6 +115,17 @@ async function cleanupOverlays(page) {
   }
 }
 
+/** Only the part of the page from the top of one element to the bottom of another, with a little room. */
+async function around(first, last, room = 8) {
+  await first.evaluate((el) => {
+    el.style.scrollMarginTop = "90px";
+    el.scrollIntoView({ block: "start" });
+  });
+  const a = await first.boundingBox();
+  const b = await last.boundingBox();
+  return { x: a.x - room, y: a.y - room, width: a.width + room * 2, height: b.y + b.height - a.y + room * 2 };
+}
+
 const DESKTOP_SHOTS = [
   {
     name: "filaments",
@@ -199,6 +211,45 @@ const DESKTOP_SHOTS = [
     },
   },
   {
+    name: "transmogrify",
+    size: { width: 1360, height: 1000 },
+    run: async (p) => {
+      await openNav(p, "Print setup");
+      await p.waitForTimeout(300);
+      await p.getByRole("tab", { name: "Print", exact: true }).or(p.getByRole("button", { name: "Print", exact: true })).first().click();
+      await p.waitForTimeout(500);
+      await p.getByRole("button", { name: /^S1 Max/ }).first().click();
+      await p.waitForTimeout(400);
+      await p.getByRole("button", { name: "Existing project (.3mf)…" }).click();
+      await p.locator(".print-transmog").waitFor();
+      // White and red PLA go to the gray and blue PETG that's loaded, black stays black.
+      const rows = p.locator(".transmog-map tbody select");
+      for (const [i, slot] of ["slot 4", "slot 2", "slot 3"].entries()) {
+        const label = await rows.nth(i).locator("option", { hasText: slot }).textContent();
+        await rows.nth(i).selectOption({ label: label.trim() });
+      }
+    },
+    clip: (p) => around(p.locator(".print-transmog"), p.locator(".print-transmog")),
+  },
+  {
+    name: "enchantment-lab",
+    size: { width: 1200, height: 1000 },
+    run: async (p) => {
+      await openNav(p, "Print setup");
+      await p.waitForTimeout(300);
+      await p.getByRole("tab", { name: "Enchantments" }).or(p.getByRole("button", { name: "Enchantments", exact: true })).first().click();
+      await p.getByRole("button", { name: "+ New recipe" }).click();
+      const lab = p.locator(".lab");
+      await lab.locator("select").first().selectOption("PETG");
+      for (const name of ["Easy support removal", "Good ironing", "Mouse ears"]) {
+        await lab.getByRole("button", { name: `+ ${name}`, exact: true }).click();
+      }
+      await lab.locator(".lab-add summary").click();
+      await lab.locator(".lab-sets summary").click();
+    },
+    clip: (p) => around(p.locator(".lab-step").first(), p.locator(".lab-sets")),
+  },
+  {
     name: "lore-print-log",
     run: async (p) => {
       await openNav(p, "Lore");
@@ -238,6 +289,11 @@ const PHONE_SHOTS = [
   },
 ];
 
+const only = process.argv.slice(2);
+const wanted = (shots) => (only.length ? shots.filter((s) => only.includes(s.name)) : shots);
+const desktopShots = wanted(DESKTOP_SHOTS);
+const phoneShots = wanted(PHONE_SHOTS);
+
 process.env.SPOOLBOOK_PREVIEW_DIR = demoDir;
 const server = await createServer({
   root: appDir,
@@ -261,7 +317,7 @@ try {
     await dPage.goto(url);
     await dPage.waitForSelector(".main", { timeout: 20000 });
     await dPage.waitForTimeout(700);
-    for (const shot of DESKTOP_SHOTS) {
+    for (const shot of desktopShots) {
       await cleanupOverlays(dPage);
       // A smaller window where a page would otherwise be mostly empty.
       await dPage.setViewportSize(shot.size ?? { width: 1440, height: 900 });
@@ -269,7 +325,7 @@ try {
       await polishPage(dPage);
       await dPage.waitForTimeout(250);
       const outPath = join(outDir, `${shot.name}-${theme}.webp`);
-      await sharp(await dPage.screenshot()).webp({ quality: 92 }).toFile(outPath);
+      await sharp(await dPage.screenshot(shot.clip ? { clip: await shot.clip(dPage) } : {})).webp({ quality: 92 }).toFile(outPath);
       console.log(`  saved ${shot.name}-${theme}.webp`);
     }
     await dCtx.close();
@@ -284,7 +340,7 @@ try {
     await pPage.goto(url);
     await pPage.waitForSelector(".main", { timeout: 20000 });
     await pPage.waitForTimeout(700);
-    for (const shot of PHONE_SHOTS) {
+    for (const shot of phoneShots) {
       await cleanupOverlays(pPage);
       await shot.run(pPage);
       await polishPage(pPage);
@@ -300,4 +356,4 @@ try {
   await server.close();
 }
 
-console.log(`Done: captured ${(DESKTOP_SHOTS.length + PHONE_SHOTS.length) * 2} screenshots in ${outDir}`);
+console.log(`Done: captured ${(desktopShots.length + phoneShots.length) * 2} screenshots in ${outDir}`);
