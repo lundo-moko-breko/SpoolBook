@@ -389,21 +389,32 @@ const PAGES = [
     }));
     if (spill) throw new Error("text runs past the right edge of a plate card");
   } },
-  { name: "lore-help", nav: "Lore", then: async (p) => {
-    await p.click(".lore-tabs button:has-text('Help')");
+  { name: "device-settings-help", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
     await p.waitForSelector(".help-guide-card");
   } },
-  { name: "lore-help-guide", nav: "Lore", then: async (p) => {
-    await p.click(".lore-tabs button:has-text('Help')");
+  { name: "device-settings-help-guide", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
     await p.waitForSelector(".help-guide-card");
     await p.click(".help-guide-card >> nth=0");
     await p.waitForSelector(".help-reader-body");
   } },
-  { name: "settings", nav: "Settings" },
-  { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
-  { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
-  { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
-  { name: "settings-sensors", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Sensors") },
+  { name: "device-settings", nav: "Device Settings" },
+  { name: "device-settings-scanning", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Scanning and labels')") },
+  { name: "device-settings-camera-view", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Camera view')") },
+  { name: "device-settings-notifications", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
+  { name: "device-settings-about", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Updates and About')") },
+  { name: "hub-settings", nav: "Hub Settings" },
+  { name: "hub-settings-paired", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Paired devices')") },
+  { name: "hub-settings-familiars", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Familiars')") },
+  { name: "hub-settings-library", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Library')") },
+  { name: "hub-settings-track", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('What to track')") },
+  { name: "hub-settings-vault", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Vault')") },
+  { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },
+  { name: "hub-settings-plates", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plates and pictures')") },
+  { name: "hub-settings-plugins", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plug-ins')") },
+  { name: "hub-settings-sensors", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Sensors')") },
+  { name: "hub-settings-notifications", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
   // Last: the page is loaded again as the phone app shows it, with its own connection button.
   { name: "native-button", nav: "Home", then: async (p) => {
     await p.addInitScript(() => { window.spoolbookNative = { connectionButton: true, connectionButtonRoom: (r) => { window.__room = r; } }; });
@@ -552,7 +563,8 @@ const DEMO_PAGES = [
   { name: "media", nav: "Media" },
   { name: "lore", nav: "Lore" },
   { name: "sites", nav: "Model sites" },
-  { name: "settings", nav: "Settings" },
+  { name: "device-settings", nav: "Device Settings" },
+  { name: "hub-settings", nav: "Hub Settings" },
 ];
 
 try {
