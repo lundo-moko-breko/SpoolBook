@@ -1513,6 +1513,8 @@ hex-key-holder/
 - The Library keeps only the index: titles, classification, tags, which file is which variant and printer, print history and cost. Paths are relative to a named model store, so each computer maps its own mount point.
 - Transmogrify writes `<name>_<printer code>.3mf`, next to the original or, inside the model store, in the model's folder. Today it writes "· transmogrified for <nickname>".
 
+**Starting an empty model (built, 2026-12-28).** Add model › **New empty model** needs only a name (category and notes are optional). It makes the model's folder in the store with its `.spoolbook/model.json` and nothing else; its record has `source.kind: "new"`. Projects, parts, pictures and documents are added later from the model's page, or put in the folder by hand and found with **Check files**. The first `.3mf` becomes `r1` on `main` and brings its pictures, notes and credits, as it would have when added directly. A model with no cover gets one from its first project, picture or part.
+
 **Bringing in existing model folders.** There are two ways:
 
 - **Ingest:** the files are copied into the store's layout (classified, renamed, subfolders sorted). This is previewed, and the original folder is left as it was until you remove it.

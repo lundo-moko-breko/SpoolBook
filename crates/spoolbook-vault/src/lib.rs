@@ -46,6 +46,8 @@ pub const THUMB_SIZE: u32 = 480;
 const MAX_FILES: usize = 20_000;
 /// Models bigger than this aren't rendered for a cover.
 const MAX_RENDER: u64 = 80 << 20;
+/// The source kind of a model started from just a name.
+const NEW: &str = "new";
 
 pub type Result<T> = std::result::Result<T, String>;
 
@@ -546,6 +548,86 @@ fn new_record(
     }
 }
 
+/// Starts a model from just a name: its folder in the store, with no files
+/// yet. Projects, parts and pictures are added later.
+pub fn create(
+    root: &Path,
+    store: &str,
+    plan: &Plan,
+    taken: &dyn Fn(&str) -> bool,
+) -> Result<Artifact> {
+    if plan.title.trim().is_empty() {
+        return Err("A model needs a name.".into());
+    }
+    if !root.is_dir() {
+        return Err(format!(
+            "The model store isn't reachable at {}. Is the drive or share connected?",
+            root.display()
+        ));
+    }
+    let (id, folder) = free_id(root, plan, taken);
+    let dest = root.join(&folder);
+    fs::create_dir_all(&dest).map_err(|e| format!("Couldn't make {}: {e}", dest.display()))?;
+    let a = new_record(&id, &folder, store, plan, NEW, "");
+    if let Err(e) = write_mirror(root, &a) {
+        // Only the folder made just now is removed: it didn't exist before.
+        let _ = fs::remove_dir_all(&dest);
+        prune_empty(root, dest.parent());
+        return Err(e);
+    }
+    Ok(a)
+}
+
+/// Gives a model without a cover its first one: `found` (a slicer's picture),
+/// else the best of its own pictures, else a drawing of its biggest part.
+/// Linked models are left alone, since their folder is yours.
+fn first_cover(root: &Path, a: &mut Artifact, found: Option<Vec<u8>>) -> Result<()> {
+    if a.cover.is_some() || a.is_linked() {
+        return Ok(());
+    }
+    let dir = root.join(&a.folder);
+    if found.is_none() {
+        let mut imgs: Vec<&FileEntry> = a.files.iter().filter(|f| f.role == "image").collect();
+        imgs.sort_by_key(|f| cover_rank(&f.path));
+        let own = imgs.iter().find_map(|f| {
+            let png = pictures::thumbnail(&fs::read(dir.join(&f.path)).ok()?, THUMB_SIZE)?;
+            Some((f.path.clone(), png))
+        });
+        if let Some((path, png)) = own {
+            write_thumb(root, a, &png)?;
+            a.cover = Some(path);
+            return Ok(());
+        }
+    }
+    let png = found.or_else(|| {
+        let paths: Vec<(PathBuf, u64)> = a
+            .files
+            .iter()
+            .filter(|f| matches!(f.role.as_str(), "model" | "base"))
+            .map(|f| (dir.join(&f.path), f.size))
+            .collect();
+        biggest_stl(paths.iter().map(|(p, n)| (p.to_str().unwrap_or(""), p.as_path(), *n)))
+            .or_else(|| paths.first().map(|(p, _)| p.as_path()))
+            .and_then(|p| pictures::render_file(p, THUMB_SIZE, MAX_RENDER))
+    });
+    let Some(png) = png else { return Ok(()) };
+    let rel = "images/cover.png".to_string();
+    // Never over a file that's already there.
+    let Ok(f) = write_new(&dir.join(&rel), &png) else {
+        return Ok(());
+    };
+    a.files.push(FileEntry {
+        path: rel.clone(),
+        size: f.size,
+        sha256: f.sha,
+        role: "image".into(),
+        ..Default::default()
+    });
+    write_thumb(root, a, &png)?;
+    a.cover = Some(rel);
+    Ok(())
+}
+
 /// Brings a model into the store (copied, or linked where it is) and returns
 /// its record. Nothing at `src` is changed. `taken` says whether an id is
 /// already in the Library.
@@ -908,6 +990,7 @@ pub fn add_revision(
             same.id, same.file
         ));
     }
+    let first = a.revisions.is_empty();
     let n = a.next_revision();
     let head = a.branches.get(&branch).cloned();
     let parent = head
@@ -977,8 +1060,39 @@ pub fn add_revision(
             if !info.objects.is_empty() {
                 a.objects = info.objects;
             }
-            // A slicer cover follows the newest base.
-            if a.cover.as_deref() == Some("images/cover.png") {
+            // The first project of a model started from a name brings what it
+            // would have brought in itself: its credits, notes and pictures.
+            if first && a.source.kind == NEW {
+                let s = &mut a.source;
+                if s.designer.is_none() && s.license.is_none() && s.url.is_none() {
+                    s.designer = clean_opt(&info.designer);
+                    s.license = clean_opt(&info.license);
+                    s.url = clean_opt(&info.url);
+                }
+                if a.description.is_empty() {
+                    a.description = info.description.unwrap_or_default();
+                }
+                for (name, bytes) in &info.pictures {
+                    let rel = format!("images/{}", safe_name(name));
+                    if let Ok(f) = write_new(&dir.join(&rel), bytes) {
+                        a.files.push(FileEntry {
+                            path: rel,
+                            size: f.size,
+                            sha256: f.sha,
+                            role: "image".into(),
+                            ..Default::default()
+                        });
+                    }
+                }
+            }
+            if a.cover.is_none() {
+                let png = info
+                    .thumbnail
+                    .as_deref()
+                    .and_then(|b| pictures::thumbnail(b, THUMB_SIZE));
+                first_cover(root, &mut a, png)?;
+            } else if a.cover.as_deref() == Some("images/cover.png") {
+                // A slicer cover follows the newest base.
                 if let Some(png) = info
                     .thumbnail
                     .as_deref()
@@ -1174,6 +1288,10 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         }
         files.push(entry);
     }
+    // A model with no cover gets one when its first pictures or parts arrive.
+    let arrived = files.iter().any(|f| {
+        matches!(f.role.as_str(), "image" | "model") && !a.files.iter().any(|o| o.path == f.path)
+    });
     a.files = files;
     // Parts keep what you set on them; new files join, gone ones leave.
     let old = std::mem::take(&mut a.parts);
@@ -1186,6 +1304,9 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         .is_some_and(|c| !a.files.iter().any(|f| &f.path == c))
     {
         a.cover = None;
+    }
+    if arrived {
+        first_cover(root, &mut a, None)?;
     }
     write_mirror(root, &a)?;
     Ok(a)

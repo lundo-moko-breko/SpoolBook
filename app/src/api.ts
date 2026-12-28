@@ -1146,6 +1146,14 @@ export const api = {
     previewArtifacts.push(a);
     return { path: `artifacts/${id}.json`, version: "v", record: a };
   },
+  /** A model started from just a name: its folder, with no files yet. */
+  async vaultNew(plan: VaultPlan): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_new", { ...plan });
+    const id = plan.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "model";
+    const a: Artifact = { id, title: plan.title, tags: plan.tags, ownership: "personal", category: plan.category, subcategory: plan.subcategory ?? undefined, genre: plan.genre?.trim() || undefined, universe: plan.universe?.trim() || undefined, scale: plan.scale?.trim() || undefined, kind: plan.kind?.trim() || undefined, store: "preview", folder: `personal/${plan.category}/${id}`, source: { kind: "new", original_name: "" }, files: [], created_at: new Date().toISOString() };
+    previewArtifacts.push(a);
+    return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
   async vaultRevision(id: string, path: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
     if (remote) return vcall("vault_revision", { id, path, branch, notes });
     throw new Error("Revisions need the desktop app.");

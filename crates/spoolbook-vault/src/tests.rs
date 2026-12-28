@@ -710,3 +710,64 @@ fn artifact_details_round_trip_and_backwards_compat() {
     assert_eq!(reloaded.scale.as_deref(), Some("28 mm"));
     assert_eq!(reloaded.kind.as_deref(), Some("Game piece"));
 }
+
+#[test]
+fn a_model_starts_from_just_a_name_and_fills_up_later() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("in"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+
+    assert!(create(&root, "store1", &plan("  "), &|_| false).is_err());
+    let a = create(&root, "store1", &plan("Lamp Shade"), &|_| false).unwrap();
+    let dir = root.join(&a.folder);
+    assert_eq!(a.folder, "personal/home-and-decor/organization/lamp-shade");
+    assert!(dir.join(MIRROR).is_file());
+    assert!(a.files.is_empty() && a.revisions.is_empty() && a.cover.is_none());
+    // The same name again gets its own folder.
+    let b = create(&root, "store1", &plan("Lamp Shade"), &|id| id == a.id).unwrap();
+    assert_eq!(b.id, "lamp-shade-2");
+
+    // It survives a rescan, a check of its files and a move while empty.
+    assert_eq!(find_models(&root).len(), 2);
+    assert!(refresh_files(&root, &a, "dev1").unwrap().files.is_empty());
+    let b = move_to(&root, &b, "personal", None, "Art", None).unwrap();
+    assert_eq!(b.folder, "personal/art/lamp-shade-2");
+    assert!(root.join(&b.folder).join(MIRROR).is_file());
+
+    // The first project is r1 on main and brings its pictures and credits.
+    let file = src.join("shade.3mf");
+    fs::write(&file, project("Shade", "")).unwrap();
+    let a = add_revision(&root, &a, &file, "main", None, "", "dev1").unwrap();
+    assert_eq!(a.branches.get("main").map(String::as_str), Some("r1"));
+    assert!(a.revisions[0].parents.is_empty());
+    assert!(dir.join("lamp-shade.3mf").is_file());
+    assert!(dir.join("images/photo one.png").is_file());
+    assert_eq!(a.cover.as_deref(), Some("images/cover.png"));
+    assert!(dir.join(THUMB).is_file());
+    assert_eq!(a.title, "Lamp Shade");
+    assert_eq!(a.source.designer.as_deref(), Some("Lundo"));
+    assert_eq!(
+        a.source.url.as_deref(),
+        Some("https://makerworld.com/en/models/12345")
+    );
+
+    // Parts first: the cover is drawn from the part, even after a document.
+    let guide = src.join("guide.pdf");
+    fs::write(&guide, b"%PDF").unwrap();
+    let b = add_files(&root, &b, "dev1", &[guide], "doc", "").unwrap();
+    assert!(b.cover.is_none());
+    let stl = src.join("arm.stl");
+    fs::write(&stl, "solid t\n facet normal 0 0 1\n outer loop\n vertex 0 0 0\n vertex 10 0 0\n vertex 0 10 5\n endloop\n endfacet\nendsolid t\n").unwrap();
+    let b = add_files(&root, &b, "dev1", &[stl], "part", "").unwrap();
+    assert_eq!(b.parts.len(), 1);
+    assert_eq!(b.cover.as_deref(), Some("images/cover.png"));
+    assert!(root.join(&b.folder).join("images/cover.png").is_file());
+
+    // Pictures put in the folder by hand: found by a check, and used.
+    let c = create(&root, "store1", &plan("Sketch"), &|_| false).unwrap();
+    fs::write(root.join(&c.folder).join("idea.png"), png(40)).unwrap();
+    let c = refresh_files(&root, &c, "dev1").unwrap();
+    assert_eq!(c.cover.as_deref(), Some("idea.png"));
+    assert!(root.join(&c.folder).join(THUMB).is_file());
+}
