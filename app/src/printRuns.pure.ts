@@ -33,7 +33,8 @@ function validIsoAtOrAfter(iso: string | undefined, startMs: number): string | u
  *    last 2 minutes (i.e. live close during an open session).
  * 3. Printer's `elapsed_s` added to `start` when present and > 0 (late close;
  *    marked `end_estimated: true` since `elapsed_s` omits heating and pauses on
- *    Moonraker).
+ *    Moonraker). Some printers (Rinkhals on the Kobra S1 Max) never stop that
+ *    clock, so when it says "just now", a sighting from 4 goes first.
  * 4. Late-close estimate (never `nowMs`):
  *    - watcher's `last_printing_at`
  *    - print record's `last_seen_printing`
@@ -67,7 +68,10 @@ export function resolveEndTime(
   // 3. Printer's reported elapsed time + start (late close; omits heating/pauses on Moonraker).
   const elapsed = e.live.elapsed_s;
   if (typeof elapsed === "number" && Number.isFinite(elapsed) && elapsed > 0 && Number.isFinite(startMs)) {
-    return { end: new Date(startMs + elapsed * 1000).toISOString(), end_estimated: true };
+    const endMs = startMs + elapsed * 1000;
+    const stillCounting = endMs >= nowMs - LIVE_OBSERVE_WINDOW_MS * 5;
+    const seen = stillCounting ? validIsoAtOrAfter(watchState?.last_printing_at, startMs) ?? validIsoAtOrAfter(r.last_seen_printing, startMs) : undefined;
+    return { end: seen ?? new Date(Math.min(endMs, nowMs)).toISOString(), end_estimated: true };
   }
 
   // 4. Late close: never use "now". Pick best sighting, else start, and mark estimated.

@@ -22,7 +22,7 @@ const EXACT: &[&str] = &[
 
 /// Parts of field names that are hidden.
 const PARTS: &[&str] = &[
-    "token", "password", "passwd", "secret", "accesscode", "checkcode", "apikey", "auth", "cookie", "ssid", "wifi", "email", "phone", "username", "nickname", "serial", "deviceid", "devid", "mainboardid", "machineid",
+    "token", "password", "passwd", "secret", "accesscode", "checkcode", "apikey", "auth", "cookie", "ssid", "wifi", "email", "phone", "username", "nickname", "printername", "serial", "deviceid", "devid", "mainboardid", "machineid",
     "uuid", "guid", "hostname", "macaddr", "ipaddr", "filename", "filepath", "gcodefile", "subtaskname", "projectid", "profileid", "taskid", "jobid", "taguid", "cloud", "account", "location", "timezone", "configfile",
 ];
 
@@ -33,6 +33,16 @@ fn plain(key: &str) -> String {
 fn private_key(key: &str) -> bool {
     let k = plain(key);
     EXACT.contains(&k.as_str()) || PARTS.iter().any(|p| k.contains(p))
+}
+
+/// The part of a field name to judge it by. An MQTT topic with a message under it
+/// goes by its last step: "anycubic/anycubicCloud/…/info" isn't an account. What
+/// the message holds is still looked through field by field.
+fn name_of<'a>(key: &'a str, v: &Value) -> &'a str {
+    match v {
+        Value::Object(_) => key.rsplit('/').next().unwrap_or(key),
+        _ => key,
+    }
 }
 
 fn version_key(key: &str) -> bool {
@@ -91,7 +101,7 @@ impl Hider {
                 let mut out = Map::new();
                 for (k, x) in m {
                     // A private field holding a group ("location": {…}) is hidden whole.
-                    let shown = if private_key(k) && !blank(x) { Value::String(HIDDEN.into()) } else { self.at(k, x) };
+                    let shown = if private_key(name_of(k, x)) && !blank(x) { Value::String(HIDDEN.into()) } else { self.at(k, x) };
                     // Two names can turn into the same hidden one: keep both.
                     let base = self.text(k);
                     let mut name = base.clone();
@@ -291,6 +301,23 @@ mod tests {
         let v = h().value(&json!({ "boxsInfo": "{\"sn\":\"X1\",\"type\":\"PLA\"}", "printer/01S00C123456789": 1 }));
         assert_eq!(v["boxsInfo"], "{\"sn\":\"(hidden)\",\"type\":\"PLA\"}");
         assert_eq!(v["printer/(hidden)"], 1);
+    }
+
+    #[test]
+    fn a_topic_doesnt_hide_its_whole_message() {
+        let v = h().value(&json!({
+            "anycubic/anycubicCloud/v1/web/printer/20029/<device>/info": { "type": "info", "data": { "ip": "192.168.1.50", "printerName": "Big Max", "state": "free", "project": { "filename": "gift.gcode" } } },
+            "x/cloud/note": "plain text",
+            "home/wifi": { "name": "Home net" },
+        }));
+        let m = &v["anycubic/anycubicCloud/v1/web/printer/20029/<device>/info"]["data"];
+        assert_eq!(m["state"], "free");
+        for k in ["ip", "printerName"] {
+            assert_eq!(m[k], HIDDEN, "{k}");
+        }
+        assert_eq!(m["project"]["filename"], HIDDEN);
+        assert_eq!(v["x/cloud/note"], HIDDEN);
+        assert_eq!(v["home/wifi"], HIDDEN);
     }
 
     #[test]

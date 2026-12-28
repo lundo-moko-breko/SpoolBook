@@ -37,6 +37,13 @@ describe("resolveEndTime", () => {
     assert.deepEqual(res, { end: "2026-12-22T11:00:00.000Z", end_estimated: true });
   });
 
+  it("doesn't trust a print clock that never stopped", () => {
+    const seen = new Date(Date.parse(start) + 1_800_000).toISOString();
+    const elapsed_s = (nowMs - Date.parse(start)) / 1000 - 200;
+    const res = resolveEndTime({ start }, live({ elapsed_s }), { state: "idle", at: seen, last_printing_at: seen }, nowMs);
+    assert.deepEqual(res, { end: seen, end_estimated: true });
+  });
+
   it("uses now (exact) when observed printing within the last 2 minutes, even if elapsed_s is present", () => {
     const liveNow = Date.parse("2026-12-22T11:15:00.000Z");
     const res = resolveEndTime(

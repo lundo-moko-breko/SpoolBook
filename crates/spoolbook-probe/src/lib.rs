@@ -174,7 +174,10 @@ fn check_ports(ask: &Ask, ip: IpAddr, own_port: Option<u16>, ports: &[(u16, &str
         let c = moonraker::Client::new(&host);
         match c.objects() {
             Ok(o) => {
-                sections.push(section("klipper-objects", "Klipper: what the printer has", Ok(json!(o.names))));
+                // Long lists are cut, so the many macros go last.
+                let mut names = o.names.clone();
+                names.sort_by_key(|n| n.starts_with("gcode_macro "));
+                sections.push(section("klipper-objects", "Klipper: what the printer has", Ok(json!(names))));
                 sections.push(section("klipper-status", "Klipper: temperatures, progress and slots", c.query(&o)));
             }
             Err(e) => sections.push(section("klipper-objects", "Klipper: what the printer has", Err(e))),
