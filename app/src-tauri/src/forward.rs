@@ -12,6 +12,7 @@ use serde_json::Value;
 use spoolbook_core::library::RecordKind;
 use spoolbook_secrets::Secret;
 use spoolbook_forward::{Category, DestStatus, Destination, LogEvent, Severity, TransportKind};
+use std::sync::Arc;
 use tauri::State;
 
 use crate::{save_settings, AppState, CmdResult};
@@ -272,17 +273,17 @@ pub(crate) fn forward_set_now(state: &AppState, destinations: Vec<Destination>) 
 }
 
 #[tauri::command]
-pub(crate) fn forward_get(state: State<'_, AppState>) -> Vec<Destination> {
+pub(crate) fn forward_get(state: State<'_, Arc<AppState>>) -> Vec<Destination> {
     state.settings.lock().unwrap().forward_destinations.clone()
 }
 
 #[tauri::command]
-pub(crate) fn forward_set(state: State<'_, AppState>, destinations: Vec<Destination>) -> CmdResult<Vec<Destination>> {
+pub(crate) fn forward_set(state: State<'_, Arc<AppState>>, destinations: Vec<Destination>) -> CmdResult<Vec<Destination>> {
     forward_set_now(&state, destinations)
 }
 
 #[tauri::command]
-pub(crate) fn forward_status(state: State<'_, AppState>) -> Vec<DestStatus> {
+pub(crate) fn forward_status(state: State<'_, Arc<AppState>>) -> Vec<DestStatus> {
     state.forwarder.status()
 }
 
@@ -319,7 +320,7 @@ pub(crate) fn forward_clear_client_identity(id: String) -> CmdResult<()> {
 }
 
 #[tauri::command]
-pub(crate) fn forward_test(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+pub(crate) fn forward_test(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<()> {
     state.forwarder.send_test(&id)
 }
 

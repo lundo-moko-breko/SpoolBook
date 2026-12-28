@@ -181,7 +181,7 @@ fn spec_values(v: &Value) -> Map<String, Value> {
 
 /// Every watched slicer's user presets, each matched to the library.
 #[tauri::command]
-pub fn presets_scan(state: State<'_, AppState>) -> CmdResult<Vec<SlicerPresets>> {
+pub fn presets_scan(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<SlicerPresets>> {
     let watched: Vec<String> = state
         .settings
         .lock()
@@ -290,7 +290,7 @@ fn unique_id(state: &AppState, kind: &str, name: &str) -> CmdResult<String> {
 /// the one it came from (or was cast from), with the change kept in its history.
 #[tauri::command]
 pub fn preset_pull(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     slicer: String,
     account: String,
     kind: String,
@@ -374,7 +374,7 @@ pub fn slicer_accounts(slicer: String) -> CmdResult<Vec<sl::Account>> {
 /// The presets a slicer has of one kind, to build on.
 #[tauri::command]
 pub fn slicer_bases(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     slicer: String,
     kind: String,
     account: Option<String>,
@@ -414,7 +414,7 @@ pub struct Standards {
 /// A slicer's built-in presets of one kind ("standards"), read where the
 /// slicer keeps them. Nothing is copied into the library.
 #[tauri::command]
-pub fn slicer_standards(state: State<'_, AppState>, slicer: String, kind: String) -> CmdResult<Standards> {
+pub fn slicer_standards(state: State<'_, Arc<AppState>>, slicer: String, kind: String) -> CmdResult<Standards> {
     standards_now(&state, slicer, kind)
 }
 
@@ -428,13 +428,13 @@ fn standards_now(state: &AppState, slicer: String, kind: String) -> CmdResult<St
 /// `name` does in `from_slicer`: same layer height and quality for a process,
 /// same brand and type for a filament.
 #[tauri::command]
-pub fn standard_pair(state: State<'_, AppState>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
+pub fn standard_pair(state: State<'_, Arc<AppState>>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
     pair_now(&state, from_slicer, kind, name, to_slicer, printer)
 }
 
 fn pair_now(state: &AppState, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
-    let from = index(&state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
-    Ok(index(&state, &to_slicer, None)?.pair(&from, &printer))
+    let from = index(state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
+    Ok(index(state, &to_slicer, None)?.pair(&from, &printer))
 }
 
 #[derive(Serialize)]
@@ -507,7 +507,7 @@ fn plan(
 /// What casting a spec into a slicer would do, before anything is written.
 #[tauri::command]
 pub fn preset_cast_plan(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     slicer: String,
     account: String,
@@ -529,7 +529,7 @@ pub struct CastDone {
 /// `replace` says so.
 #[tauri::command]
 pub fn preset_cast(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     slicer: String,
     account: String,
@@ -772,7 +772,7 @@ pub struct FilamentDetail {
 
 /// One filament's preset on one printer, in full, for the editor.
 #[tauri::command]
-pub fn filament_preset_detail(state: State<'_, AppState>, slicer: String, account: String, printer: String, filament: FilamentIn) -> CmdResult<FilamentDetail> {
+pub fn filament_preset_detail(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filament: FilamentIn) -> CmdResult<FilamentDetail> {
     let row = plan_filaments(&state, &slicer, &account, &printer, std::slice::from_ref(&filament))?.into_iter().next().ok_or("Nothing planned")?.row;
     let base_values = match &row.base {
         Some(b) => index(&state, &slicer, Some(&account))?.resolve("filament", b).unwrap_or_default(),
@@ -797,7 +797,7 @@ fn settings_without_meta(plan: &sl::CastPlan) -> Map<String, Value> {
 /// `printer` (a printer preset name in that slicer), what it's built on, and
 /// whether it's already there.
 #[tauri::command]
-pub fn filament_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<Vec<FilamentRow>> {
+pub fn filament_presets(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<Vec<FilamentRow>> {
     Ok(plan_filaments(&state, &slicer, &account, &printer, &filaments)?.into_iter().map(|p| p.row).collect())
 }
 
@@ -814,7 +814,7 @@ pub struct FilamentCastDone {
 /// changed in the slicer are left alone unless `overwrite`; ones SpoolBook
 /// didn't make always are.
 #[tauri::command]
-pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
+pub fn filament_presets_cast(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
@@ -964,14 +964,14 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
 /// Each recipe as an "SB ·" process preset on `printer` (a printer preset
 /// name in that slicer), built on that printer's default process.
 #[tauri::command]
-pub fn recipe_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<Vec<RecipeRow>> {
+pub fn recipe_presets(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<Vec<RecipeRow>> {
     Ok(plan_recipes(&state, &slicer, &account, &printer, &recipes)?.into_iter().map(|p| p.row).collect())
 }
 
 /// Casts each recipe that's new or out of date on `printer`. Presets changed
 /// in the slicer are left alone unless `overwrite`; ones SpoolBook didn't make always are.
 #[tauri::command]
-pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
+pub fn recipe_presets_cast(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
@@ -1057,13 +1057,13 @@ pub struct ConnectionRow {
 
 /// The printer presets the user made in a slicer for this printer, with a connection set up.
 #[tauri::command]
-pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
+pub fn slicer_connections(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
     connections_now(&state, slicer, account, printer)
 }
 
 fn connections_now(state: &AppState, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
     let cfg = cfg_for(&slicer)?;
-    let ix = index(&state, &slicer, Some(&account))?;
+    let ix = index(state, &slicer, Some(&account))?;
     Ok(sl::connections(&cfg)
         .into_iter()
         .filter(|c| c.account == account || account.is_empty())
@@ -1078,7 +1078,7 @@ fn connections_now(state: &AppState, slicer: String, account: String, printer: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
+pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
     open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open })
 }
 
@@ -1117,7 +1117,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
         None => None,
     };
-    let ix = index(&state, &slicer, Some(&account))?;
+    let ix = index(state, &slicer, Some(&account))?;
     // The printer as the user set it up in the slicer (its own preset with the connection
     // to the printer), when one is chosen; the slicer's own printer otherwise. Only the
     // preset's name goes in the project: the address and login stay in the slicer.
@@ -1127,7 +1127,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
     // Slots in the printer's order: filament N in the project is the printer's slot N.
     let filaments: Vec<FilamentIn> = slots.iter().filter_map(|s| s.filament.clone()).collect();
-    let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
+    let planned = plan_filaments(state, &slicer, &account, &printer, &filaments)?;
     let mut planned = planned.iter();
     let generic = |color: &str| -> Option<sl::project::Slot> {
         let (g, _) = ix.match_filament("Generic", "PLA", "PLA", &printer)?;
@@ -1208,7 +1208,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
         config.insert("curr_bed_type".into(), Value::String(b));
     }
-    let target = slicers::project_app(&state, &slicer);
+    let target = slicers::project_app(state, &slicer);
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {
             // Always a new file next to the original; the original is only read.
@@ -1221,14 +1221,14 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
             match std::fs::write(&next, &bytes) {
                 Ok(()) => next,
                 // A folder we can't write to (a download, a read-only share): SpoolBook's own.
-                Err(_) => write_project(&state, &format!("{} · transmogrified for {title}", std::path::Path::new(src).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()), bytes)?,
+                Err(_) => write_project(state, &format!("{} · transmogrified for {title}", std::path::Path::new(src).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()), bytes)?,
             }
         }
-        _ => write_project(&state, &title, sl::project::starter_3mf(&target, &title, &config))?,
+        _ => write_project(state, &title, sl::project::starter_3mf(&target, &title, &config))?,
     };
     // Saved only (to the Vault): no slicer is opened.
     if open.unwrap_or(true) {
-        slicers::launch(&state, &slicer, Some(&file))?;
+        slicers::launch(state, &slicer, Some(&file))?;
     }
     Ok(StarterDone { file: file.display().to_string(), skipped, warnings })
 }
@@ -1325,7 +1325,7 @@ fn project_file_name(title: &str) -> String {
 /// the slicer's own test model, each block set to its flow, with the printer,
 /// process and this filament's tuned preset, opened in the slicer.
 #[tauri::command]
-pub fn calibration_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, filament: FilamentIn, color: String, test: String) -> CmdResult<TestDone> {
+pub fn calibration_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, filament: FilamentIn, color: String, test: String) -> CmdResult<TestDone> {
     let (rel, title) = match test.as_str() {
         "flow1" => ("filament_flow/flowrate-test-pass1.3mf", "Flow rate pass 1"),
         "flow2" => ("filament_flow/flowrate-test-pass2.3mf", "Flow rate pass 2"),
@@ -1440,7 +1440,7 @@ pub struct AddedPreset {
 /// The presets SpoolBook added to each slicer on this computer, where they
 /// stand now, and the ones taken out.
 #[tauri::command]
-pub fn slicer_added(state: State<'_, AppState>) -> CmdResult<Vec<AddedPreset>> {
+pub fn slicer_added(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<AddedPreset>> {
     let log = read_log(&state);
     let mut out = Vec::new();
     let mut accounts: HashMap<String, Vec<sl::Account>> = HashMap::new();
@@ -1490,7 +1490,7 @@ pub struct InOutDone {
 /// first, then the preset and its .info go, kept in the library so Put back
 /// can return them. Presets changed in the slicer stay unless `changed_too`.
 #[tauri::command]
-pub fn slicer_take_out(state: State<'_, AppState>, items: Vec<AddedRef>, changed_too: bool) -> CmdResult<InOutDone> {
+pub fn slicer_take_out(state: State<'_, Arc<AppState>>, items: Vec<AddedRef>, changed_too: bool) -> CmdResult<InOutDone> {
     let mut log = read_log(&state);
     let mut outs = read_out(&state);
     let mut done = 0;
@@ -1546,7 +1546,7 @@ pub fn slicer_take_out(state: State<'_, AppState>, items: Vec<AddedRef>, changed
 
 /// Puts presets taken out back into their slicer, as they were.
 #[tauri::command]
-pub fn slicer_put_back(state: State<'_, AppState>, items: Vec<AddedRef>) -> CmdResult<InOutDone> {
+pub fn slicer_put_back(state: State<'_, Arc<AppState>>, items: Vec<AddedRef>) -> CmdResult<InOutDone> {
     let mut log = read_log(&state);
     let mut outs = read_out(&state);
     let mut done = 0;

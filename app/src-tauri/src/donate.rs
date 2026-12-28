@@ -6,6 +6,8 @@
 
 use serde::{Deserialize, Serialize};
 use spoolbook_core::library::now_rfc3339;
+use std::sync::Arc;
+
 use tauri::{AppHandle, State};
 
 use crate::{save_settings, AppState};
@@ -112,7 +114,7 @@ pub(crate) fn update_status(
 }
 
 #[tauri::command]
-pub fn donate_get(app: AppHandle, state: State<'_, AppState>) -> DonateStatus {
+pub fn donate_get(app: AppHandle, state: State<'_, Arc<AppState>>) -> DonateStatus {
     let version = app.package_info().version.to_string();
     get_status(&state, version, &today_key())
 }
@@ -120,7 +122,7 @@ pub fn donate_get(app: AppHandle, state: State<'_, AppState>) -> DonateStatus {
 #[tauri::command]
 pub fn donate_set(
     app: AppHandle,
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     last_prompt_version: Option<String>,
     donated: Option<bool>,
     donated_at: Option<String>,

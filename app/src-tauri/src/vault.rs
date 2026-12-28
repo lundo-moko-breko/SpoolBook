@@ -5,6 +5,7 @@
 //! Every command goes through `dispatch`, so phones reach the same ones
 //! through the Hub (reading only, apart from editing a model's details).
 
+use std::sync::Arc;
 use std::path::{Path, PathBuf};
 
 use base64::Engine;
@@ -984,7 +985,7 @@ pub async fn vault_project_view(
 ) -> CmdResult<vault::project::ProjectView> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+        let state = app.state::<Arc<AppState>>();
         let p = project_path(&state, &id, &path, work)?;
         vault::project::project_view(&p)
     })
@@ -1005,7 +1006,7 @@ pub async fn vault_project_mesh(
 ) -> CmdResult<Value> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+        let state = app.state::<Arc<AppState>>();
         let p = project_path(&state, &id, &path, work)?;
         let cap = budget
             .unwrap_or(vault::project::OBJECT_TRI_BUDGET)
@@ -1291,7 +1292,7 @@ pub async fn vault_sliced_piece(app: tauri::AppHandle, artifact: String, path: S
     use std::io::{Read, Seek};
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+        let state = app.state::<Arc<AppState>>();
         let p = sliced_path(&state, &SlicedFileArgs { artifact, path: path.clone(), work, id: None })?;
         let mut f = std::fs::File::open(&p).map_err(|e| format!("Couldn't open {path}: {e}"))?;
         let size = f.metadata().map_err(err)?.len();
@@ -1630,7 +1631,7 @@ pub async fn vault(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
     if !cmd.starts_with("vault_") {
         return Err(format!("Unknown command: {cmd}"));
     }
-    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<Arc<AppState>>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
 }
 
 #[cfg(test)]

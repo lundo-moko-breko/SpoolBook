@@ -10,6 +10,8 @@ use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_discovery::Find;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{err, AppState, CmdResult};
@@ -39,14 +41,14 @@ fn settings_of(lib: &Library) -> NetworkSettings {
 }
 
 #[tauri::command]
-pub fn network_settings(state: State<'_, AppState>) -> CmdResult<NetworkSettings> {
+pub fn network_settings(state: State<'_, Arc<AppState>>) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     Ok(settings_of(lib))
 }
 
 #[tauri::command]
-pub fn network_settings_save(state: State<'_, AppState>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
+pub fn network_settings_save(state: State<'_, Arc<AppState>>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
@@ -83,7 +85,7 @@ pub struct Seen {
 
 /// Looks for printers from this computer now, and keeps what it saw.
 #[tauri::command]
-pub async fn network_scan(state: State<'_, AppState>) -> CmdResult<Seen> {
+pub async fn network_scan(state: State<'_, Arc<AppState>>) -> CmdResult<Seen> {
     let (sweep, device) = {
         let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
@@ -131,7 +133,7 @@ pub fn key_of(f: &Find) -> String {
 
 /// Everything seen, by this computer and by Familiars, newest first per key.
 #[tauri::command]
-pub fn network_finds(state: State<'_, AppState>) -> CmdResult<Vec<NetFind>> {
+pub fn network_finds(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<NetFind>> {
     let mut all: Vec<Seen> = Vec::new();
     {
         let lib = state.library.read().unwrap();

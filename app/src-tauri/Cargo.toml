@@ -62,6 +62,9 @@ libc = "0.2"
 tauri-plugin-window-state = "2"
 # Downloads, checks and installs new versions (src/updates.rs).
 tauri-plugin-updater = "2.14"
+# Running without a window (src/service.rs): the app's folders, and being told to stop.
+dirs = "7"
+tokio = { version = "1", features = ["macros", "signal"] }
 
 [dev-dependencies]
 tempfile.workspace = true

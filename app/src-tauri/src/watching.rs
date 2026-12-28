@@ -29,6 +29,7 @@ use spoolbook_core::library::{now_rfc3339, to_pretty, RecordKind, StoredRecord};
 use spoolbook_core::store::Expect;
 use spoolbook_watch::{download, model, plate, rules, Area, CameraLevel, Detection, Detector, PrintScore, Sensitivity, Verdict, OBICO_MODEL};
 
+use crate::host::Host;
 use crate::{err, AppState, CmdResult};
 
 const SETTING_ID: &str = "camera-watch";
@@ -603,15 +604,14 @@ fn put_runner(state: &AppState, f: impl FnOnce(&mut Runner), force: bool) {
 
 /// Starts the background watcher. It does nothing until watching is turned on
 /// for this computer.
-pub fn start(app: tauri::AppHandle) {
-    use tauri::Manager;
+pub fn start(host: Host) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(2));
-        let state = app.state::<AppState>();
+        let state = host.state();
         if state.library.read().unwrap().is_none() {
             continue;
         }
-        tick(&app, &state);
+        tick(&host, state);
     });
 }
 
@@ -639,7 +639,7 @@ fn cached_printers(state: &AppState) -> Vec<StoredRecord> {
     l
 }
 
-fn tick(app: &tauri::AppHandle, state: &AppState) {
+fn tick(host: &Host, state: &AppState) {
     let Some((s, runs_on)) = current_settings(state) else { return };
     let device = crate::vault::device(state);
     if !s.on || runs_on.as_deref() != Some(device.as_str()) {
@@ -655,7 +655,7 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
     };
     let Some(det) = det else {
         if !busy {
-            prepare_model(app.clone(), state, &device, s.every_secs);
+            prepare_model(host.clone(), state, &device, s.every_secs);
         }
         return;
     };
@@ -678,14 +678,14 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
             continue;
         }
         mem().lock().unwrap().printers.entry(id.to_string()).or_default().due = Some(Instant::now());
-        check_one(app, state, &det, &s, rec);
+        check_one(host, state, &det, &s, rec);
     }
     let changed = mem().lock().unwrap().runner.watching != watching;
     put_runner(state, |r| r.watching = watching, changed || mem().lock().unwrap().runner_written.is_none_or(|t| t.elapsed() > BEAT));
 }
 
 /// Downloads (if needed) and loads the model, then times it, in the background.
-fn prepare_model(app: tauri::AppHandle, state: &AppState, device: &str, every: u32) {
+fn prepare_model(host: Host, state: &AppState, device: &str, every: u32) {
     mem().lock().unwrap().busy = true;
     let path = model_path(state);
     let name = this_computer();
@@ -693,8 +693,7 @@ fn prepare_model(app: tauri::AppHandle, state: &AppState, device: &str, every: u
         *r = Runner { device: device.to_string(), name: name.clone(), model: "loading".into(), ..Default::default() };
     }, true);
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = &*app.state::<AppState>();
+        let state = &*host.state();
         let ready = path.is_file() && download::verify(&OBICO_MODEL, &path);
         if !ready {
             put_runner(state, |r| {
@@ -758,7 +757,7 @@ fn new_alert_id() -> String {
 }
 
 /// One look at one printer.
-fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRecord) {
+fn check_one(host: &Host, state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRecord) {
     let id = rec.record.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
     let pw = printer_watch(&rec.record);
     let sens = pw.sensitivity.unwrap_or(s.sensitivity);
@@ -943,8 +942,8 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
         "keep"
     };
     let tl_finish_secs = pw.timelapse_finish_secs.unwrap_or(DEFAULT_TIMELAPSE_FINISH_SECS).clamp(10, 120);
-    step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
-    step_plate_watch(app, state, &id, &live, s.finished_picture, wait_secs);
+    step_timelapse(host, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
+    step_plate_watch(host, state, &id, &live, s.finished_picture, wait_secs);
     if live.online && !busy && live.camera && s.finished_picture {
         let now_s = now_unix_secs();
         let should = mem()
@@ -2041,7 +2040,7 @@ fn maybe_capture_late_finished(state: &AppState, id: &str, now_secs: i64) -> boo
 }
 
 fn step_plate_watch(
-    app: &tauri::AppHandle,
+    host: &Host,
     state: &AppState,
     id: &str,
     live: &spoolbook_scrying::Live,
@@ -2104,7 +2103,7 @@ fn step_plate_watch(
                         let completed = mem().lock().unwrap().printers.get(id).and_then(|p| p.timelapse.last_completed.clone());
                         if let Some((folder, sc_path)) = completed {
                             if crate::media::append_finished_frame_to_timelapse(state, &folder, &sc_path, &raw_bytes).is_ok() {
-                                spawn_timelapse_analysis(app.clone(), folder);
+                                spawn_timelapse_analysis(host.clone(), folder);
                             }
                         }
                     }
@@ -2288,7 +2287,7 @@ pub fn printer_watch_info_now(state: &AppState, id: &str) -> CmdResult<PrinterWa
 #[tauri::command]
 pub fn printer_watch_info(app: tauri::AppHandle, id: String) -> CmdResult<PrinterWatchInfo> {
     use tauri::Manager;
-    printer_watch_info_now(&app.state::<AppState>(), &id)
+    printer_watch_info_now(&app.state::<Arc<AppState>>(), &id)
 }
 
 /// Returns a user-facing reason if SpoolBook cannot record a timelapse for `id` right now.
@@ -2358,7 +2357,7 @@ pub async fn watch(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
     if !cmd.starts_with("watch_") {
         return Err(format!("Unknown command: {cmd}"));
     }
-    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<Arc<AppState>>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
 }
 
 
@@ -3478,16 +3477,15 @@ impl TimelapseTracker {
     }
 }
 
-fn spawn_timelapse_analysis(app: tauri::AppHandle, folder: String) {
+fn spawn_timelapse_analysis(host: Host, folder: String) {
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let _ = crate::media::media_timelapse_analyse_now(&app.state::<AppState>(), &folder);
+        let _ = crate::media::media_timelapse_analyse_now(host.state(), &folder);
     });
 }
 
 #[allow(clippy::too_many_arguments)]
 fn spawn_steady_burst(
-    app: tauri::AppHandle,
+    host: Host,
     id: String,
     folder: String,
     sidecar_path: String,
@@ -3501,17 +3499,16 @@ fn spawn_steady_burst(
     light_restore: Option<bool>,
 ) {
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = app.state::<AppState>();
+        let state = host.state();
 
         if light_on_start && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
             }
         }
         let mut pulsed = false;
         if pulse_light && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
                 pulsed = true;
                 std::thread::sleep(PER_FRAME_EXPOSURE_WAIT);
@@ -3524,13 +3521,13 @@ fn spawn_steady_burst(
 
         while candidates.len() < BURST_MAX_FRAMES && started.elapsed() < BURST_MAX_DURATION {
             let shot_started = Instant::now();
-            let live_now = crate::scrying::live_one(&state, &id);
+            let live_now = crate::scrying::live_one(state, &id);
             if let Some(ref l) = live_now {
                 if !l.online || l.state != "printing" {
                     break;
                 }
             }
-            if let Ok(url) = crate::scrying::camera_now(&state, &id) {
+            if let Ok(url) = crate::scrying::camera_now(state, &id) {
                 if let Ok((_, bytes)) = decode_data_url(&url) {
                     if let Ok(gray) = crate::timelapse::decode_gray(&bytes, crate::timelapse::BURST_WIDTH) {
                         let toolhead_y = live_now.and_then(|l| l.toolhead_pos).map(|p| p[1]);
@@ -3552,7 +3549,7 @@ fn spawn_steady_burst(
 
         if pulsed && !is_timelapse_light_overridden(&id) {
             if let Some(restore) = light_restore {
-                if crate::scrying::light_auto(&state, &id, restore).is_ok() {
+                if crate::scrying::light_auto(state, &id, restore).is_ok() {
                     note_auto_light_mem(&id, restore);
                 }
             }
@@ -3599,12 +3596,12 @@ fn spawn_steady_burst(
                 let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
             }
         }
-        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
+        let _ = write_json(state, &live_timelapse_path(&id), &snap);
     });
 }
 
 fn spawn_finish_burst(
-    app: tauri::AppHandle,
+    host: Host,
     id: String,
     folder: String,
     sidecar_path: String,
@@ -3613,11 +3610,10 @@ fn spawn_finish_burst(
     light_restore: Option<bool>,
 ) {
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = app.state::<AppState>();
+        let state = host.state();
 
         if keep_light_on && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
             }
         }
@@ -3629,8 +3625,8 @@ fn spawn_finish_burst(
             let loop_started = Instant::now();
             let now_s = now_unix_secs();
             let now_iso = now_rfc3339();
-            let live_opt = crate::scrying::live_one(&state, &id);
-            let req: Option<JobTimelapseRequest> = read_json(&state, &job_request_path(&id));
+            let live_opt = crate::scrying::live_one(state, &id);
+            let req: Option<JobTimelapseRequest> = read_json(state, &job_request_path(&id));
             let stop_req = req.as_ref().is_some_and(|r| r.stop_requested);
             if stop_req {
                 stopped = true;
@@ -3667,7 +3663,7 @@ fn spawn_finish_burst(
             }
 
             if live.camera {
-                if let Ok(jpeg) = crate::scrying::camera_now(&state, &id).and_then(|url| {
+                if let Ok(jpeg) = crate::scrying::camera_now(state, &id).and_then(|url| {
                     let (_, bytes) = decode_data_url(&url)?;
                     crate::media::encode_jpeg_max_1280(&bytes)
                 }) {
@@ -3695,7 +3691,7 @@ fn spawn_finish_burst(
                                 let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
                             }
                         }
-                        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
+                        let _ = write_json(state, &live_timelapse_path(&id), &snap);
                     }
                 }
             }
@@ -3717,7 +3713,7 @@ fn spawn_finish_burst(
             if !is_timelapse_light_overridden(&id) { light_restore } else { None }
         });
         if let Some(on) = restore {
-            let _ = crate::scrying::light_auto(&state, &id, on);
+            let _ = crate::scrying::light_auto(state, &id, on);
         }
 
         let has_frames = final_sidecar.frame_count > 0;
@@ -3728,13 +3724,13 @@ fn spawn_finish_burst(
                 let _ = crate::media::save_timelapse_sidecar_in(lib, &final_sidecar_path, &final_sidecar);
             }
         }
-        clear_live_timelapse_snapshot(&state, &id);
+        clear_live_timelapse_snapshot(state, &id);
         if !stopped {
-            clear_job_timelapse_request(&state, &id);
+            clear_job_timelapse_request(state, &id);
         }
         if has_frames {
             if let Some(f) = final_folder {
-                spawn_timelapse_analysis(app.clone(), f);
+                spawn_timelapse_analysis(host.clone(), f);
             }
         }
     });
@@ -3742,7 +3738,7 @@ fn spawn_finish_burst(
 
 #[allow(clippy::too_many_arguments)]
 fn step_timelapse(
-    app: &tauri::AppHandle,
+    host: &Host,
     state: &AppState,
     id: &str,
     live: &spoolbook_scrying::Live,
@@ -3832,7 +3828,7 @@ fn step_timelapse(
             light_restore,
         } => {
             spawn_steady_burst(
-                app.clone(),
+                host.clone(),
                 id.to_string(),
                 folder,
                 sidecar_path,
@@ -3924,7 +3920,7 @@ fn step_timelapse(
             light_restore,
         } => {
             spawn_finish_burst(
-                app.clone(),
+                host.clone(),
                 id.to_string(),
                 folder,
                 sidecar_path,
@@ -3947,7 +3943,7 @@ fn step_timelapse(
             }
             if has_frames {
                 if let Some(folder) = folder {
-                    spawn_timelapse_analysis(app.clone(), folder);
+                    spawn_timelapse_analysis(host.clone(), folder);
                 }
             }
         }

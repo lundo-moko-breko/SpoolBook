@@ -10,6 +10,8 @@ use serde::Serialize;
 use serde_json::Value;
 use spoolbook_core::library::RecordKind;
 use spoolbook_scrying::net::{is_private_host, MACOS_LAN_BLOCKED};
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{AppState, KEYCHAIN_SERVICE};
@@ -440,7 +442,7 @@ fn app_checks(state: &AppState) -> Vec<PermissionCheck> {
 /// Returns OS permission groups and checks for this computer.
 /// Desktop-only and strictly local (never exposed via Hub).
 #[tauri::command]
-pub fn os_permissions(state: State<'_, AppState>) -> Vec<PermissionGroup> {
+pub fn os_permissions(state: State<'_, Arc<AppState>>) -> Vec<PermissionGroup> {
     let mut groups = vec![PermissionGroup {
         id: "app".into(),
         label: "SpoolBook app".into(),

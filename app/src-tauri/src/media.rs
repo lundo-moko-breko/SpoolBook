@@ -19,6 +19,8 @@ use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_vault::Artifact;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{err, AppState, CmdResult};
@@ -1883,12 +1885,12 @@ pub(crate) fn media_video_where_now(state: &AppState, path: &str) -> CmdResult<V
 }
 
 #[tauri::command]
-pub fn media_for_print(state: State<'_, AppState>, print_id: String) -> CmdResult<Vec<MediaItem>> {
+pub fn media_for_print(state: State<'_, Arc<AppState>>, print_id: String) -> CmdResult<Vec<MediaItem>> {
     media_for_print_now(&state, &print_id)
 }
 
 #[tauri::command]
-pub fn media_for_model(state: State<'_, AppState>, model_id: String) -> CmdResult<Vec<MediaItem>> {
+pub fn media_for_model(state: State<'_, Arc<AppState>>, model_id: String) -> CmdResult<Vec<MediaItem>> {
     media_for_model_now(&state, &model_id)
 }
 
@@ -2120,28 +2122,28 @@ pub(crate) fn media_snapshot_now(state: &AppState, printer: &str) -> CmdResult<M
 #[tauri::command]
 pub async fn media_snapshot(app: tauri::AppHandle, printer: String) -> CmdResult<MediaItem> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || media_snapshot_now(&app.state::<AppState>(), &printer))
+    tauri::async_runtime::spawn_blocking(move || media_snapshot_now(&app.state::<Arc<AppState>>(), &printer))
         .await
         .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn media_list(state: State<'_, AppState>, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
+pub fn media_list(state: State<'_, Arc<AppState>>, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
     media_list_now(&state, &filter.unwrap_or_default())
 }
 
 #[tauri::command]
-pub fn media_picture(state: State<'_, AppState>, path: String) -> CmdResult<String> {
+pub fn media_picture(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<String> {
     media_picture_now(&state, &path)
 }
 
 #[tauri::command]
-pub fn media_timelapse(state: State<'_, AppState>, path: String) -> CmdResult<MediaTimelapse> {
+pub fn media_timelapse(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<MediaTimelapse> {
     media_timelapse_now(&state, &path)
 }
 
 #[tauri::command]
-pub fn media_video(state: State<'_, AppState>, path: String) -> CmdResult<MediaVideoInfo> {
+pub fn media_video(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<MediaVideoInfo> {
     media_video_now(&state, &path)
 }
 
@@ -2154,7 +2156,7 @@ pub async fn media_timelapse_analyse(
 ) -> CmdResult<MediaTimelapse> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        media_timelapse_analyse_now(&app.state::<AppState>(), &path)
+        media_timelapse_analyse_now(&app.state::<Arc<AppState>>(), &path)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -2164,7 +2166,7 @@ pub async fn media_timelapse_analyse(
 /// a timelapse to `.m4v` in the background. Returns the job id.
 #[tauri::command]
 pub fn media_timelapse_export(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     options: Option<crate::timelapse_export::ExportOptions>,
 ) -> CmdResult<String> {
@@ -2243,7 +2245,7 @@ pub fn media_export_cancel(
 /// Live timelapse status for a printer (read-only; Hub + Viewer allowed).
 #[tauri::command]
 pub fn media_timelapse_live(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     printer: String,
 ) -> CmdResult<crate::watching::LiveTimelapseStatus> {
     crate::watching::timelapse_live_status(&state, &printer)
@@ -2252,7 +2254,7 @@ pub fn media_timelapse_live(
 /// Start or stop timelapse recording for a printing printer (Hub allowed, Viewer denied).
 #[tauri::command]
 pub fn media_timelapse_control(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     printer: String,
     action: String,
 ) -> CmdResult<crate::watching::LiveTimelapseStatus> {
@@ -2261,7 +2263,7 @@ pub fn media_timelapse_control(
 
 /// Local-only Tauri command to reveal a saved media file (e.g. exported `.m4v`) in Finder/Explorer.
 #[tauri::command]
-pub fn media_reveal(state: State<'_, AppState>, path: String) -> CmdResult<()> {
+pub fn media_reveal(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<()> {
     validate_media_path(&path)?;
     let root = state
         .settings
@@ -2308,7 +2310,7 @@ pub(crate) fn media_download_where_now(state: &AppState, path: &str) -> CmdResul
 
 /// Desktop-only command to copy a media picture or clip to a user-chosen destination.
 #[tauri::command]
-pub fn media_save_copy(state: State<'_, AppState>, path: String, dest: String) -> CmdResult<()> {
+pub fn media_save_copy(state: State<'_, Arc<AppState>>, path: String, dest: String) -> CmdResult<()> {
     validate_media_path(&path)?;
     if dest.trim().is_empty() {
         return Err("Pick a destination first.".into());
@@ -2387,7 +2389,7 @@ pub(crate) fn media_timelapse_trim_now(
 /// Saves or resets the non-destructive trim range for a timelapse.
 #[tauri::command]
 pub fn media_timelapse_trim(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     start: Option<usize>,
     end: Option<usize>,
@@ -2397,7 +2399,7 @@ pub fn media_timelapse_trim(
 
 /// Moves a picture, clip, or timelapse into `.trash/media/` (30-day retention) and unlinks its print record.
 #[tauri::command]
-pub fn media_delete(state: State<'_, AppState>, path: String) -> CmdResult<Value> {
+pub fn media_delete(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<Value> {
     serde_json::to_value(crate::trash::delete_media_now(&state, &path, None)?).map_err(err)
 }
 

@@ -9,7 +9,6 @@
 use spoolbook_secrets::Secret;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
-use tauri::Emitter;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -17,6 +16,7 @@ use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
 use spoolbook_scrying::{anycubic, bambu, camera, moonraker, Job, Live, Route};
 
+use crate::host::Host;
 use crate::{AppState, CmdResult};
 
 /// Answers this fresh are shared between viewers.
@@ -709,31 +709,31 @@ pub struct IdArgs {
 #[tauri::command]
 pub async fn printers_live(app: tauri::AppHandle) -> CmdResult<Vec<LiveEntry>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || live_now(&app.state::<AppState>())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || live_now(&app.state::<Arc<AppState>>())).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_camera(app: tauri::AppHandle, id: String) -> CmdResult<String> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_camera_health(app: tauri::AppHandle, id: String) -> Option<camera::Health> {
     use tauri::Manager;
-    camera_health_now(&app.state::<AppState>(), &id)
+    camera_health_now(&app.state::<Arc<AppState>>(), &id)
 }
 
 #[tauri::command]
 pub async fn printer_thumbnail(app: tauri::AppHandle, id: String) -> CmdResult<Option<String>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || thumbnail_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || thumbnail_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u32>) -> CmdResult<Vec<Job>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<AppState>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<Arc<AppState>>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
 }
 
 /// Whether SpoolBook can switch this printer's chamber/case light.
@@ -912,19 +912,19 @@ pub struct DryBoxArgs {
 #[tauri::command]
 pub async fn printer_fan(app: tauri::AppHandle, args: FanArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<AppState>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<Arc<AppState>>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_dry(app: tauri::AppHandle, args: DryBoxArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<AppState>(), &args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<Arc<AppState>>(), &args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_job(app: tauri::AppHandle, id: String, action: String) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || job_now(&app.state::<AppState>(), &id, &action)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || job_now(&app.state::<Arc<AppState>>(), &id, &action)).await.map_err(|e| e.to_string())?
 }
 
 // ---- Printing a sliced file ----------------------------------------------------
@@ -1419,32 +1419,32 @@ pub struct JobArgsQ {
 #[tauri::command]
 pub async fn printer_queue(app: tauri::AppHandle, id: String) -> CmdResult<Vec<Queued>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_queue_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_start_now(&app.state::<Arc<AppState>>(), args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_queue_save(app: tauri::AppHandle, id: String, job: String, choices: Value) -> CmdResult<bool> {
     use tauri::Manager;
-    queue_save_now(&app.state::<AppState>(), &id, &job, choices)
+    queue_save_now(&app.state::<Arc<AppState>>(), &id, &job, choices)
 }
 
 #[tauri::command]
 pub fn printer_queue_remove(app: tauri::AppHandle, id: String, job: String) -> CmdResult<bool> {
     use tauri::Manager;
-    queue_remove_now(&app.state::<AppState>(), &id, &job)
+    queue_remove_now(&app.state::<Arc<AppState>>(), &id, &job)
 }
 
 /// Adds a file from this computer to a printer's queue (Start print › Queue it, on the computer).
 #[tauri::command]
 pub async fn printer_queue_add(app: tauri::AppHandle, id: String, path: String) -> CmdResult<String> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_add_file(&app.state::<AppState>(), &id, std::path::Path::new(&path), "SpoolBook")).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_add_file(&app.state::<Arc<AppState>>(), &id, std::path::Path::new(&path), "SpoolBook")).await.map_err(|e| e.to_string())?
 }
 
 // ---- watch folders: a sliced file dropped in a printer's folder joins its queue ----
@@ -1459,13 +1459,12 @@ fn is_sliced_name(name: &str) -> bool {
 /// Looks in every printer's watch folder every few seconds. A file whose size
 /// hasn't changed since the last look (it has finished copying) is added to
 /// the queue, then moved into the folder's "Added" folder so it's added once.
-pub fn start_watch_folders(app: tauri::AppHandle) {
-    use tauri::Manager;
+pub fn start_watch_folders(host: Host) {
     std::thread::spawn(move || {
         let mut sizes: HashMap<std::path::PathBuf, u64> = HashMap::new();
         loop {
             std::thread::sleep(Duration::from_secs(4));
-            let state = app.state::<AppState>();
+            let state = host.state();
             let folders = state.settings.lock().unwrap().watch_folders.clone();
             let mut seen = std::collections::HashSet::new();
             for (printer, folder) in folders {
@@ -1482,7 +1481,7 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
                     if before != Some(meta.len()) {
                         continue;
                     }
-                    if queue_add_file(&state, &printer, &p, "Watch folder").is_ok() {
+                    if queue_add_file(state, &printer, &p, "Watch folder").is_ok() {
                         let done = dir.join("Added");
                         let _ = std::fs::create_dir_all(&done);
                         let mut to = done.join(&name);
@@ -1491,7 +1490,7 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
                         }
                         let _ = std::fs::rename(&p, &to);
                         sizes.remove(&p);
-                        let _ = app.emit("queue-changed", &printer);
+                        host.emit("queue-changed", printer.as_str());
                     }
                 }
             }
@@ -1504,20 +1503,20 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
 #[tauri::command]
 pub async fn printer_lanes(app: tauri::AppHandle, id: String) -> CmdResult<Value> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || crate::lanes::lanes_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || crate::lanes::lanes_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_watch_folder(app: tauri::AppHandle, id: String) -> Option<String> {
     use tauri::Manager;
-    app.state::<AppState>().settings.lock().unwrap().watch_folders.get(&id).cloned()
+    app.state::<Arc<AppState>>().settings.lock().unwrap().watch_folders.get(&id).cloned()
 }
 
 /// Sets (or with none, stops) a printer's watch folder on this computer.
 #[tauri::command]
 pub fn printer_set_watch_folder(app: tauri::AppHandle, id: String, path: Option<String>) -> CmdResult<()> {
     use tauri::Manager;
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     queue_dir(&state, &id)?;
     let settings = {
         let mut s = state.settings.lock().unwrap();
@@ -1540,13 +1539,13 @@ pub fn printer_set_watch_folder(app: tauri::AppHandle, id: String, path: Option<
 #[tauri::command]
 pub async fn printer_print_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || print_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || print_start_now(&app.state::<Arc<AppState>>(), args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_light(app: tauri::AppHandle, id: String, on: bool) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || light_now(&app.state::<AppState>(), &id, on)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || light_now(&app.state::<Arc<AppState>>(), &id, on)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

@@ -31,8 +31,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, Library, RecordKind, StoredRecord};
 use spoolbook_core::store::Expect;
-use tauri::{AppHandle, Manager, State};
+use std::sync::Arc;
 
+use tauri::State;
+
+use crate::host::Host;
 use crate::{computer_name, err, AppState, CmdResult, KEYCHAIN_SERVICE};
 
 const SETTING_ID: &str = "notifications";
@@ -1275,23 +1278,22 @@ fn execute_pushover(
     }
 }
 
-fn app_handle_slot() -> &'static OnceLock<AppHandle> {
-    static HANDLE: OnceLock<AppHandle> = OnceLock::new();
-    &HANDLE
+fn host_slot() -> &'static OnceLock<Host> {
+    static HOST: OnceLock<Host> = OnceLock::new();
+    &HOST
 }
 
-fn execute_desktop_notification(app: Option<&AppHandle>, title: &str, body: &str) -> SendOutcome {
-    let Some(app) = app.or_else(|| app_handle_slot().get()) else {
+fn execute_desktop_notification(host: Option<&Host>, title: &str, body: &str) -> SendOutcome {
+    let Some(host) = host.or_else(|| host_slot().get()) else {
         return SendOutcome {
             ok: false,
             http_status: None,
             error: Some("Desktop notifications are unavailable right now.".into()),
         };
     };
-    use tauri_plugin_notification::NotificationExt;
-    match app.notification().builder().title(title).body(body).show() {
+    match host.notify(title, body) {
         Ok(()) => SendOutcome { ok: true, http_status: None, error: None },
-        Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e.to_string()) },
+        Err(e) => SendOutcome { ok: false, http_status: None, error: Some(e) },
     }
 }
 
@@ -1446,7 +1448,7 @@ pub fn emit(state: &AppState, payload: EventPayload) {
 }
 
 fn send_to_destination(
-    app: Option<&AppHandle>,
+    host: Option<&Host>,
     dest: &Destination,
     library_id: &str,
     hub_url: Option<&str>,
@@ -1456,7 +1458,7 @@ fn send_to_destination(
     picture_jpeg: Option<&[u8]>,
 ) -> SendOutcome {
     match dest.kind {
-        DestinationKind::Desktop => execute_desktop_notification(app, &msg.title, &msg.body),
+        DestinationKind::Desktop => execute_desktop_notification(host, &msg.title, &msg.body),
         DestinationKind::Ntfy => {
             let token = get_secret(library_id, &dest.id, "ntfy_token");
             match build_ntfy_request(dest, msg, event, token.as_deref(), picture_jpeg) {
@@ -1661,21 +1663,21 @@ struct PrinterTrack {
 /// Starts a lightweight background loop on the watcher owner that observes live
 /// printer transitions when at least one notification destination is enabled.
 /// Zero outbound network traffic when no destinations are enabled.
-pub fn start(app: AppHandle) {
-    let _ = app_handle_slot().set(app.clone());
+pub fn start(host: Host) {
+    let _ = host_slot().set(host.clone());
     std::thread::spawn(move || {
         let mut tracks: HashMap<String, PrinterTrack> = HashMap::new();
         loop {
             std::thread::sleep(Duration::from_secs(15));
-            let state = app.state::<AppState>();
-            if state.library.read().unwrap().is_none() || !is_sender_owner(&state) {
+            let state = host.state();
+            if state.library.read().unwrap().is_none() || !is_sender_owner(state) {
                 continue;
             }
-            let settings = load_settings(&state);
+            let settings = load_settings(state);
             if !settings.destinations.iter().any(|d| d.enabled) {
                 continue;
             }
-            let Ok(entries) = crate::scrying::live_now(&state) else { continue };
+            let Ok(entries) = crate::scrying::live_now(state) else { continue };
             let offline_threshold = Duration::from_secs(settings.offline_minutes.max(1) as u64 * 60);
             for entry in entries {
                 let p_ctx = PrinterContext {
@@ -1698,7 +1700,7 @@ pub fn start(app: AppHandle) {
                         if t.offline_since.is_some_and(|s| s.elapsed() >= offline_threshold) {
                             t.offline_notified = true;
                             emit(
-                                &state,
+                                state,
                                 EventPayload {
                                     event: NotifyEvent::PrinterOffline,
                                     target_id: entry.id.clone(),
@@ -1720,7 +1722,7 @@ pub fn start(app: AppHandle) {
 
                     if prev == "printing" && cur == "complete" {
                         let pic = if entry.live.camera {
-                            crate::scrying::camera_now(&state, &entry.id)
+                            crate::scrying::camera_now(state, &entry.id)
                                 .ok()
                                 .and_then(|u| u.split_once(',').and_then(|(_, b)| {
                                     use base64::Engine;
@@ -1730,7 +1732,7 @@ pub fn start(app: AppHandle) {
                             None
                         };
                         emit(
-                            &state,
+                            state,
                             EventPayload {
                                 event: NotifyEvent::PrintFinished,
                                 target_id: entry.id.clone(),
@@ -1745,7 +1747,7 @@ pub fn start(app: AppHandle) {
                         );
                     } else if matches!(prev.as_str(), "printing" | "paused") && matches!(cur, "cancelled" | "error") {
                         emit(
-                            &state,
+                            state,
                             EventPayload {
                                 event: NotifyEvent::PrintFailed,
                                 target_id: entry.id.clone(),
@@ -1760,7 +1762,7 @@ pub fn start(app: AppHandle) {
                         );
                     } else if prev == "printing" && cur == "paused" {
                         emit(
-                            &state,
+                            state,
                             EventPayload {
                                 event: NotifyEvent::PrinterPaused,
                                 target_id: entry.id.clone(),
@@ -1780,7 +1782,7 @@ pub fn start(app: AppHandle) {
                         let was_drying = t.drying.insert(f.unit.clone(), is_drying).unwrap_or(false);
                         if was_drying && !is_drying {
                             emit(
-                                &state,
+                                state,
                                 EventPayload {
                                     event: NotifyEvent::DryerFinished,
                                     target_id: format!("{}:{}", entry.id, f.unit),
@@ -1950,18 +1952,18 @@ pub fn phone_info_now(state: &AppState) -> PhoneNotifyInfo {
 }
 
 #[tauri::command]
-pub fn notifications_get(state: State<'_, AppState>) -> NotificationView {
+pub fn notifications_get(state: State<'_, Arc<AppState>>) -> NotificationView {
     view_now(&state)
 }
 
 #[tauri::command]
-pub fn notifications_save(state: State<'_, AppState>, settings: NotificationSettings) -> CmdResult<NotificationView> {
+pub fn notifications_save(state: State<'_, Arc<AppState>>, settings: NotificationSettings) -> CmdResult<NotificationView> {
     save_settings(&state, settings)?;
     Ok(view_now(&state))
 }
 
 #[tauri::command]
-pub fn notifications_set_secret(state: State<'_, AppState>, dest_id: String, key: String, value: String) -> CmdResult<NotificationView> {
+pub fn notifications_set_secret(state: State<'_, Arc<AppState>>, dest_id: String, key: String, value: String) -> CmdResult<NotificationView> {
     if !matches!(key.as_str(), "ntfy_token" | "webhook_secret" | "pushover_user" | "pushover_token") {
         return Err("Unknown secret key.".into());
     }
@@ -1974,7 +1976,7 @@ pub fn notifications_set_secret(state: State<'_, AppState>, dest_id: String, key
 }
 
 #[tauri::command]
-pub fn notifications_clear_secret(state: State<'_, AppState>, dest_id: String, key: String) -> CmdResult<NotificationView> {
+pub fn notifications_clear_secret(state: State<'_, Arc<AppState>>, dest_id: String, key: String) -> CmdResult<NotificationView> {
     if !matches!(key.as_str(), "ntfy_token" | "webhook_secret" | "pushover_user" | "pushover_token") {
         return Err("Unknown secret key.".into());
     }
@@ -1992,15 +1994,16 @@ pub fn notifications_generate_topic() -> String {
 }
 
 #[tauri::command]
-pub async fn notifications_test(app: AppHandle, dest_id: String) -> CmdResult<LastResult> {
+pub async fn notifications_test(host: State<'_, Host>, dest_id: String) -> CmdResult<LastResult> {
+    let host = host.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        test_destination_now(&app.state::<AppState>(), &dest_id, Some(&app))
+        test_destination_now(host.state(), &dest_id, Some(&host))
     })
     .await
     .map_err(err)?
 }
 
-pub fn test_destination_now(state: &AppState, dest_id: &str, app: Option<&AppHandle>) -> CmdResult<LastResult> {
+pub fn test_destination_now(state: &AppState, dest_id: &str, host: Option<&Host>) -> CmdResult<LastResult> {
     let mut settings = load_settings(state);
     let dest = settings
         .destinations
@@ -2018,7 +2021,7 @@ pub fn test_destination_now(state: &AppState, dest_id: &str, app: Option<&AppHan
         body: format!("Test from {} via {}.", computer_name(), dest.name),
         click_url: None,
     };
-    let outcome = send_to_destination(app, &dest, &lib_id, hub_url.as_deref(), &msg, NotifyEvent::PrintFinished, None, None);
+    let outcome = send_to_destination(host, &dest, &lib_id, hub_url.as_deref(), &msg, NotifyEvent::PrintFinished, None, None);
     let at = now_rfc3339();
     let res = LastResult {
         ok: outcome.ok,
@@ -2051,12 +2054,12 @@ pub fn test_destination_now(state: &AppState, dest_id: &str, app: Option<&AppHan
 }
 
 #[tauri::command]
-pub fn notifications_log(state: State<'_, AppState>, days: Option<u32>, limit: Option<usize>) -> CmdResult<Vec<DeliveryLogEntry>> {
+pub fn notifications_log(state: State<'_, Arc<AppState>>, days: Option<u32>, limit: Option<usize>) -> CmdResult<Vec<DeliveryLogEntry>> {
     read_log(&state, days.unwrap_or(14), limit.unwrap_or(100))
 }
 
 #[tauri::command]
-pub fn notifications_phone_info(state: State<'_, AppState>) -> PhoneNotifyInfo {
+pub fn notifications_phone_info(state: State<'_, Arc<AppState>>) -> PhoneNotifyInfo {
     phone_info_now(&state)
 }
 

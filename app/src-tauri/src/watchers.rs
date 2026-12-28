@@ -18,6 +18,7 @@ use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, RecordKind, StoredRecord};
 use spoolbook_vault::watch::{self, Candidate, Taken, Watcher};
 
+use crate::host::Host;
 use crate::{err, AppState, CmdResult};
 
 /// What this computer knows about the watchers it runs (not saved).
@@ -227,20 +228,19 @@ fn take_all(state: &AppState, id: &str, dir: &Path, ready: Vec<Candidate>, devic
 }
 
 /// Looks at every watcher this computer runs, each as often as it asks.
-pub fn start(app: tauri::AppHandle) {
-    use tauri::Manager;
+pub fn start(host: Host) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(5));
-        let state = app.state::<AppState>();
+        let state = host.state();
         if state.library.read().unwrap().is_none() {
             continue;
         }
-        let device = crate::vault::device(&state);
+        let device = crate::vault::device(state);
         let cached = live().lock().unwrap().list.as_ref().filter(|(at, _)| at.elapsed() < Duration::from_secs(60)).map(|(_, l)| l.clone());
         let list = match cached {
             Some(l) => l,
             None => {
-                let list: Vec<Watcher> = records(&state).unwrap_or_default().iter().filter_map(|r| parse(r).ok()).collect();
+                let list: Vec<Watcher> = records(state).unwrap_or_default().iter().filter_map(|r| parse(r).ok()).collect();
                 live().lock().unwrap().list = Some((Instant::now(), list.clone()));
                 list
             }
@@ -251,7 +251,7 @@ pub fn start(app: tauri::AppHandle) {
                 continue;
             }
             live().lock().unwrap().due.insert(w.id.clone(), Instant::now());
-            let st = match run(&state, &w.id, false) {
+            let st = match run(state, &w.id, false) {
                 Ok(r) => Status { state: "watching".into(), last_look: Some(now_rfc3339()), waiting: r.waiting, message: None },
                 Err(e) => Status { state: "error".into(), last_look: Some(now_rfc3339()), waiting: 0, message: Some(e) },
             };

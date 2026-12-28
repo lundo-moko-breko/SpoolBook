@@ -16,6 +16,8 @@ use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use spoolbook_core::library::now_rfc3339;
+use std::sync::Arc;
+
 use tauri::utils::config::BundleType;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_updater::{Error as UpdaterError, Update, UpdaterExt};
@@ -132,7 +134,7 @@ pub struct UpdateStatus {
 }
 
 fn status(app: &AppHandle) -> UpdateStatus {
-    let settings = app.state::<AppState>().settings.lock().unwrap().updates.clone();
+    let settings = app.state::<Arc<AppState>>().settings.lock().unwrap().updates.clone();
     let n = now().lock().unwrap();
     let available = n.found.as_ref().map(|(v, _)| v.clone());
     UpdateStatus {
@@ -151,7 +153,7 @@ fn status(app: &AppHandle) -> UpdateStatus {
 }
 
 fn change_settings(app: &AppHandle, f: impl FnOnce(&mut UpdateSettings)) -> Result<(), String> {
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     let mut s = state.settings.lock().unwrap();
     f(&mut s.updates);
     save_settings(&state, &s)
@@ -190,7 +192,7 @@ async fn look(app: &AppHandle) -> Result<Option<(NewVersion, Update)>, String> {
     let handle = app.clone();
     // Windows quits as soon as its installer starts, without the usual goodbye.
     let mut b = app.updater_builder().timeout(Duration::from_secs(30)).on_before_exit(move || {
-        let state = handle.state::<AppState>();
+        let state = handle.state::<Arc<AppState>>();
         crate::keep_awake::release(&state);
         crate::ble::stop(&state);
     });
@@ -259,7 +261,7 @@ pub(crate) fn start(app: AppHandle) {
         std::thread::sleep(FIRST_CHECK);
         let mut next = Instant::now();
         loop {
-            let auto = app.state::<AppState>().settings.lock().unwrap().updates.auto;
+            let auto = app.state::<Arc<AppState>>().settings.lock().unwrap().updates.auto;
             if auto && Instant::now() >= next {
                 let ok = tauri::async_runtime::block_on(check(&app, false));
                 next = Instant::now() + if ok { CHECK_EVERY } else { RETRY_AFTER };
@@ -284,7 +286,7 @@ fn busy_because(printers: &[(String, bool, String)], slicing: bool, video: bool)
 
 /// Reads the printers, so it can take a few seconds.
 fn busy(app: &AppHandle) -> Option<String> {
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     let printers: Vec<_> = crate::scrying::live_now(&state).unwrap_or_default().into_iter().map(|e| (e.nickname, e.live.online, e.live.state)).collect();
     busy_because(&printers, crate::slicing::current().is_some(), crate::timelapse_export::any_running())
 }
