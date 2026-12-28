@@ -13,6 +13,7 @@ import {
   planLevelMove,
   resolveLibraryWorkflow,
   suggestLevel,
+  workflowFromGuideAnswers,
 } from "./level.pure.ts";
 
 describe("LEVELS ordering and definitions", () => {
@@ -68,6 +69,21 @@ describe("suggestLevel", () => {
     });
     assert.equal(res.level, "tinkerer");
     assert.match(res.reason, /Tinkerer/);
+    assert.match(res.reason, /drying.*off/i);
+  });
+
+  it("overlays explicit guide answers onto the suggested level's workflow", () => {
+    const noWeighYesDry = { countSpools: true, weighSpools: "no" as const, dryFilament: true, severalPrinters: false };
+    const sug = suggestLevel(noWeighYesDry);
+    assert.equal(sug.level, "farm");
+    assert.match(sug.reason, /weighing off/i);
+    const wf = workflowFromGuideAnswers(sug.level, noWeighYesDry);
+    assert.equal(wf?.weigh, "off");
+    assert.equal(wf?.weigh_empty, false);
+    assert.equal(wf?.drying, true);
+    assert.equal(wf?.desiccant, true);
+    assert.equal(wf?.opened, true);
+    assert.equal(wf?.low_pct, 20);
   });
 });
 

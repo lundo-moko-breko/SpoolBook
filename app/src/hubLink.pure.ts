@@ -43,6 +43,7 @@ export type HubConnectErrorCode =
   | "already_connected"
   | "not_paired"
   | "hub_too_old"
+  | "wrong_library"
   | "other";
 
 export interface HubLinkErrorPayload {
@@ -72,6 +73,7 @@ const KNOWN_ERROR_CODES = new Set<string>([
   "already_connected",
   "not_paired",
   "hub_too_old",
+  "wrong_library",
   "other",
 ]);
 
@@ -225,6 +227,12 @@ export function classifyHubConnectError(raw: unknown): HubConnectError {
         message: "That Hub is running an older version of SpoolBook. Update SpoolBook on the Hub's computer first.",
         canRetry: true,
       };
+    case "wrong_library":
+      return {
+        kind: "wrong_library",
+        message: "That folder belongs to a different library than this Hub. Choose the Hub's library folder, or continue without direct folder access.",
+        canRetry: true,
+      };
     case "other": {
       const rawMsg = obj?.message ?? (typeof raw === "string" ? raw : "");
       const clean = stripPairingSecret(rawMsg.replace(/^Error:\s*/i, "")).trim();
@@ -330,7 +338,7 @@ export function hubModeDetailsCopy(link: HubLink, formatWhen: (iso?: string) => 
   let statusLabel: string;
   let statusTone: "ok" | "warn" | "error";
   if (link.state === "not_paired") {
-    statusLabel = "Not paired — pair this computer again";
+    statusLabel = "Not paired. Pair this computer again.";
     statusTone = "error";
   } else if (link.state === "offline") {
     statusLabel = seen ? `Offline · last seen ${seen}` : "Offline · can't reach the Hub";

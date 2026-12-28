@@ -3,12 +3,15 @@ import { api, isPreview } from "../api";
 import type { HubLink } from "../hubLink.pure";
 import {
   activeWizardSteps,
+  applyLibraryLook,
   applyWizardLevelSelection,
   buildJoinSummary,
   buildNewSystemSummary,
   createInitialWizardState,
-  folderDisplayName,
+  invalidateJoinCompletedFrom,
+  invalidateNewCompletedFrom,
   JOIN_STEP_LABELS,
+  libraryLookError,
   NEW_SYSTEM_STEP_LABELS,
   nextWizardStep,
   plannedNewSystemWriteSteps,
@@ -48,7 +51,8 @@ function previewInitialState(computerNameHint?: string | null): SetupWizardState
       ...base,
       path: "new",
       step: want,
-      libraryFolder: "/Users/alex/SpoolBook_Library",
+      libraryFolder: "~/SpoolBook_Library",
+      libraryLook: { readable: true, empty: true, library: null },
       vaultLocation: "library",
       vaultFolder: "",
       selectedLevel: "farm",
@@ -79,8 +83,9 @@ function previewInitialState(computerNameHint?: string | null): SetupWizardState
 /**
  * Full-window Setup Wizard (desktop computers only).
  *
- * One question per step, Back always works, nothing is written before the final
- * step. Can be left ("I'll do this later") and opened again from Settings › Library.
+ * One question per step, Back always works (except back to pairing once
+ * connected to a Hub), nothing is written before the final step. Can be left
+ * ("I'll do this later") and opened again from Settings › Library.
  */
 export default function SetupWizard(props: {
   computerNameHint?: string | null;
@@ -91,6 +96,8 @@ export default function SetupWizard(props: {
   const copy = useMemo(() => wizardCopy(), []);
   const [state, setState] = useState<SetupWizardState>(() => previewInitialState(props.computerNameHint));
   const [stepError, setStepError] = useState<string | null>(null);
+  const [lookingFolder, setLookingFolder] = useState(false);
+  const folderLookReqRef = useRef(0);
 
   // New-system write progress & partial-failure retry state
   const [newWriting, setNewWriting] = useState(false);
@@ -114,11 +121,23 @@ export default function SetupWizard(props: {
     headingRef.current?.focus();
   }, [state.step]);
 
+  const joinConnected = joinCompleted.includes("connect");
   const progress = wizardStepProgress(state);
-  const canGoBack = prevWizardStep(state) !== null && !newWriting && !joinWriting && !joinedLink;
+  const canGoBack =
+    prevWizardStep(state, { joinConnected }) !== null && !newWriting && !joinWriting && !joinedLink;
+
+  const invalidateNewFrom = (step: NewSystemWriteStep) => {
+    setNewCompleted((prev) => invalidateNewCompletedFrom(prev, step));
+    setNewFailed(null);
+  };
+
+  const invalidateJoinFrom = (step: JoinWriteStep) => {
+    setJoinCompleted((prev) => invalidateJoinCompletedFrom(prev, step));
+    setJoinFailed(null);
+  };
 
   const goBack = () => {
-    const prev = prevWizardStep(state);
+    const prev = prevWizardStep(state, { joinConnected });
     if (!prev) return;
     setStepError(null);
     setNewFailed(null);
@@ -152,22 +171,57 @@ export default function SetupWizard(props: {
     }));
   };
 
-  const pickLibraryFolder = async (kind: "new" | "existing") => {
+  const inspectLibraryFolder = async (path: string) => {
+    const reqId = ++folderLookReqRef.current;
+    setStepError(null);
+    invalidateNewFrom("library");
+
+    const trimmed = path.trim();
+    if (!trimmed) {
+      setLookingFolder(false);
+      setState((s) => ({
+        ...s,
+        libraryFolder: path,
+        libraryLook: null,
+        existingLibraryName: null,
+      }));
+      return;
+    }
+
+    setLookingFolder(true);
+    setState((s) => ({
+      ...s,
+      libraryFolder: path,
+      libraryLook: null,
+      existingLibraryName: null,
+    }));
+
+    try {
+      const look = await api.libraryLook(trimmed);
+      if (reqId !== folderLookReqRef.current) return;
+      setState((s) => applyLibraryLook(s, path, look));
+    } catch {
+      if (reqId !== folderLookReqRef.current) return;
+      setState((s) => applyLibraryLook(s, path, { readable: false, empty: false, library: null }));
+    } finally {
+      if (reqId === folderLookReqRef.current) {
+        setLookingFolder(false);
+      }
+    }
+  };
+
+  const pickLibraryFolder = async () => {
     setStepError(null);
     const picked = await api.pickFolder();
     if (!picked) return;
-    setState((s) => ({
-      ...s,
-      folderKind: kind,
-      libraryFolder: picked,
-      existingLibraryName: kind === "existing" ? folderDisplayName(picked) : null,
-    }));
+    await inspectLibraryFolder(picked);
   };
 
   const pickVaultFolder = async () => {
     setStepError(null);
     const picked = await api.pickAnyFolder("Choose a folder for your 3D models");
     if (!picked) return;
+    invalidateNewFrom("vault");
     setState((s) => ({ ...s, vaultLocation: "elsewhere", vaultFolder: picked }));
   };
 
@@ -181,6 +235,7 @@ export default function SetupWizard(props: {
           : "Choose a local working-copies folder";
     const picked = await api.pickAnyFolder(title);
     if (!picked) return;
+    invalidateJoinFrom("folders");
     setState((s) => {
       if (target === "library") return { ...s, joinLibraryDirect: true, joinLibraryFolder: picked };
       if (target === "vault") return { ...s, joinVaultDirect: true, joinVaultFolder: picked };
@@ -194,6 +249,7 @@ export default function SetupWizard(props: {
     const result = await runNewSystemSetup(
       state,
       {
+        libraryLook: (p) => api.libraryLook(p),
         setLibrary: (p) => api.setLibrary(p),
         vaultStoreSet: (loc, p) => api.vaultStoreSet(loc, p),
         saveStashSettings: (rec) => api.saveRecord("setting", rec),
@@ -249,9 +305,13 @@ export default function SetupWizard(props: {
   };
 
   const updateWorkflow = (patch: Partial<LibraryWorkflow>) => {
+    invalidateNewFrom("workflow");
     setState((s) => ({ ...s, workflow: { ...s.workflow, ...patch } }));
   };
 
+  const folderError = state.step === "new-folder" ? libraryLookError(state.libraryLook) : null;
+  const nextBlockedOnFolder =
+    state.step === "new-folder" && (lookingFolder || Boolean(folderError));
   const plannedNewSteps = useMemo(() => plannedNewSystemWriteSteps(state), [state]);
   const newSummary = useMemo(() => buildNewSystemSummary(state), [state]);
   const joinSummary = useMemo(() => buildJoinSummary(state), [state]);
@@ -331,52 +391,12 @@ export default function SetupWizard(props: {
               <h1 ref={headingRef} tabIndex={-1}>{copy.newFolder.heading}</h1>
               <p className="muted">{copy.newFolder.subtitle}</p>
 
-              <div className="setup-wizard-choices" role="radiogroup" aria-label={copy.newFolder.heading}>
-                <label className={`setup-wizard-radio ${state.folderKind === "new" ? "on" : ""}`}>
-                  <input
-                    type="radio"
-                    name="wizard-folder-kind"
-                    checked={state.folderKind === "new"}
-                    onChange={() =>
-                      setState((s) => ({
-                        ...s,
-                        folderKind: "new",
-                        existingLibraryName: null,
-                      }))
-                    }
-                  />
-                  <span>
-                    <strong>{copy.newFolder.newModeLabel}</strong>
-                    <span className="small muted">{copy.newFolder.newModeHint}</span>
-                  </span>
-                </label>
-
-                <label className={`setup-wizard-radio ${state.folderKind === "existing" ? "on" : ""}`}>
-                  <input
-                    type="radio"
-                    name="wizard-folder-kind"
-                    checked={state.folderKind === "existing"}
-                    onChange={() =>
-                      setState((s) => ({
-                        ...s,
-                        folderKind: "existing",
-                        existingLibraryName: s.libraryFolder.trim() ? folderDisplayName(s.libraryFolder) : null,
-                      }))
-                    }
-                  />
-                  <span>
-                    <strong>{copy.newFolder.existingModeLabel}</strong>
-                    <span className="small muted">{copy.newFolder.existingModeHint}</span>
-                  </span>
-                </label>
-              </div>
-
               <div className="setup-wizard-folder-pick">
                 <button
                   type="button"
-                  className="btn"
-                  disabled={isPreview}
-                  onClick={() => pickLibraryFolder(state.folderKind)}
+                  className="btn primary"
+                  disabled={isPreview || lookingFolder}
+                  onClick={pickLibraryFolder}
                 >
                   {state.libraryFolder ? copy.newFolder.changeBtn : copy.newFolder.pickBtn}
                 </button>
@@ -389,24 +409,36 @@ export default function SetupWizard(props: {
                   <input
                     type="text"
                     value={state.libraryFolder}
-                    placeholder="/Users/alex/SpoolBook_Library"
+                    placeholder="~/SpoolBook_Library"
                     onChange={(e) => {
-                      const val = e.target.value;
-                      setStepError(null);
-                      setState((s) => ({
-                        ...s,
-                        libraryFolder: val,
-                        existingLibraryName: s.folderKind === "existing" && val.trim() ? folderDisplayName(val) : null,
-                      }));
+                      void inspectLibraryFolder(e.target.value);
                     }}
                   />
                 </label>
               )}
 
-              {state.existingLibraryName && (
+              {lookingFolder && (
+                <p className="small muted" role="status" aria-live="polite" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {copy.newFolder.checkingText}
+                </p>
+              )}
+
+              {!lookingFolder && folderError && (
+                <div className="notice error" role="alert" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {folderError}
+                </div>
+              )}
+
+              {!lookingFolder && state.existingLibraryName && (
                 <div className="notice" role="status" style={{ marginTop: 12, marginBottom: 0 }}>
                   {copy.newFolder.existingFound(state.existingLibraryName)}
                 </div>
+              )}
+
+              {!lookingFolder && state.libraryLook?.readable && state.libraryLook.empty && !state.existingLibraryName && (
+                <p className="small muted" role="status" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {copy.newFolder.emptyFound}
+                </p>
               )}
 
               <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
@@ -429,6 +461,7 @@ export default function SetupWizard(props: {
                     checked={state.vaultLocation === "library"}
                     onChange={() => {
                       setStepError(null);
+                      invalidateNewFrom("vault");
                       setState((s) => ({ ...s, vaultLocation: "library" }));
                     }}
                   />
@@ -445,6 +478,7 @@ export default function SetupWizard(props: {
                     checked={state.vaultLocation === "elsewhere"}
                     onChange={() => {
                       setStepError(null);
+                      invalidateNewFrom("vault");
                       setState((s) => ({ ...s, vaultLocation: "elsewhere" }));
                     }}
                   />
@@ -469,9 +503,10 @@ export default function SetupWizard(props: {
                       <input
                         type="text"
                         value={state.vaultFolder}
-                        placeholder="/Volumes/StudioNAS/Models"
+                        placeholder="~/Shared/Models"
                         onChange={(e) => {
                           setStepError(null);
+                          invalidateNewFrom("vault");
                           setState((s) => ({ ...s, vaultFolder: e.target.value }));
                         }}
                       />
@@ -491,9 +526,15 @@ export default function SetupWizard(props: {
                 mode={state.levelPickMode}
                 onModeChange={(m) => setState((s) => ({ ...s, levelPickMode: m }))}
                 answers={state.guideAnswers}
-                onAnswersChange={(patch) => setState((s) => updateWizardGuideAnswers(s, patch))}
+                onAnswersChange={(patch) => {
+                  invalidateNewFrom("workflow");
+                  setState((s) => updateWizardGuideAnswers(s, patch));
+                }}
                 selectedLevel={state.selectedLevel}
-                onSelectLevel={(id) => setState((s) => applyWizardLevelSelection(s, id))}
+                onSelectLevel={(id) => {
+                  invalidateNewFrom("workflow");
+                  setState((s) => applyWizardLevelSelection(s, id));
+                }}
                 namePrefix="wizard-level"
               />
             </div>
@@ -511,7 +552,10 @@ export default function SetupWizard(props: {
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => setState((s) => applyWizardLevelSelection(s, "simple"))}
+                    onClick={() => {
+                      invalidateNewFrom("workflow");
+                      setState((s) => applyWizardLevelSelection(s, "simple"));
+                    }}
                   >
                     {copy.newFeatures.switchToSpoolsBtn}
                   </button>
@@ -632,7 +676,10 @@ export default function SetupWizard(props: {
                     <button
                       type="button"
                       className="linkish small"
-                      onClick={() => setState((s) => applyWizardLevelSelection(s, "colors"))}
+                      onClick={() => {
+                        invalidateNewFrom("workflow");
+                        setState((s) => applyWizardLevelSelection(s, "colors"));
+                      }}
                     >
                       {copy.newFeatures.switchToColorsBtn}
                     </button>
@@ -650,13 +697,21 @@ export default function SetupWizard(props: {
                 <input
                   type="checkbox"
                   checked={state.enableHub}
-                  onChange={(e) => setState((s) => ({ ...s, enableHub: e.target.checked }))}
+                  onChange={(e) => {
+                    invalidateNewFrom("hub");
+                    setState((s) => ({ ...s, enableHub: e.target.checked }));
+                  }}
                 />
                 <span>
                   <strong>{copy.newShare.toggleLabel}</strong>
                   <span className="small muted">{copy.newShare.toggleLine}</span>
                 </span>
               </label>
+              {state.existingLibraryName && !state.enableHub && (
+                <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {copy.newShare.existingOffHint}
+                </p>
+              )}
               <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
                 {copy.newShare.offNote}
               </p>
@@ -745,6 +800,7 @@ export default function SetupWizard(props: {
                     checked={!state.joinLibraryDirect}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinLibraryDirect: false }));
                     }}
                   />
@@ -761,6 +817,7 @@ export default function SetupWizard(props: {
                     checked={state.joinLibraryDirect}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinLibraryDirect: true }));
                     }}
                   />
@@ -785,9 +842,10 @@ export default function SetupWizard(props: {
                       <input
                         type="text"
                         value={state.joinLibraryFolder}
-                        placeholder="/Volumes/StudioNAS/SpoolBook_Library"
+                        placeholder="~/Shared/SpoolBook_Library"
                         onChange={(e) => {
                           setStepError(null);
+                          invalidateJoinFrom("folders");
                           setState((s) => ({ ...s, joinLibraryFolder: e.target.value }));
                         }}
                       />
@@ -812,6 +870,7 @@ export default function SetupWizard(props: {
                     checked={!state.joinVaultDirect}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinVaultDirect: false }));
                     }}
                   />
@@ -828,6 +887,7 @@ export default function SetupWizard(props: {
                     checked={state.joinVaultDirect}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinVaultDirect: true }));
                     }}
                   />
@@ -852,9 +912,10 @@ export default function SetupWizard(props: {
                       <input
                         type="text"
                         value={state.joinVaultFolder}
-                        placeholder="/Volumes/StudioNAS/Models"
+                        placeholder="~/Shared/Models"
                         onChange={(e) => {
                           setStepError(null);
+                          invalidateJoinFrom("folders");
                           setState((s) => ({ ...s, joinVaultFolder: e.target.value }));
                         }}
                       />
@@ -879,6 +940,7 @@ export default function SetupWizard(props: {
                     checked={state.joinCacheMode === "default"}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinCacheMode: "default" }));
                     }}
                   />
@@ -895,6 +957,7 @@ export default function SetupWizard(props: {
                     checked={state.joinCacheMode === "custom"}
                     onChange={() => {
                       setStepError(null);
+                      invalidateJoinFrom("folders");
                       setState((s) => ({ ...s, joinCacheMode: "custom" }));
                     }}
                   />
@@ -919,9 +982,10 @@ export default function SetupWizard(props: {
                       <input
                         type="text"
                         value={state.joinCacheFolder}
-                        placeholder="/Users/alex/SpoolBook_Cache"
+                        placeholder="~/SpoolBook_Cache"
                         onChange={(e) => {
                           setStepError(null);
+                          invalidateJoinFrom("folders");
                           setState((s) => ({ ...s, joinCacheFolder: e.target.value }));
                         }}
                       />
@@ -1045,6 +1109,7 @@ export default function SetupWizard(props: {
                         className="btn"
                         disabled={joinWriting}
                         onClick={() => {
+                          invalidateJoinFrom("folders");
                           const updated: SetupWizardState = {
                             ...state,
                             joinLibraryDirect: false,
@@ -1077,7 +1142,12 @@ export default function SetupWizard(props: {
                 {state.step !== "new-finish" &&
                   state.step !== "join-connect" &&
                   state.step !== "join-done" && (
-                    <button type="button" className="btn primary" onClick={goNext}>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      disabled={nextBlockedOnFolder}
+                      onClick={goNext}
+                    >
                       {copy.nextBtn}
                     </button>
                   )}

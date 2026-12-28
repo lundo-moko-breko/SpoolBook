@@ -4,10 +4,11 @@
  *
  * Rules:
  * - Never shown in the demo, on phones, or in a browser opened from a Hub.
- * - One question per step, Back always works, nothing is written before the
- *   final step.
+ * - One question per step, Back always works (except back to pairing once
+ *   already connected to a Hub), nothing is written before the final step.
  * - If a write step fails on finish, report which step failed, keep what
- *   already succeeded, and retry only the remaining steps on "Try again".
+ *   already succeeded (unless an earlier choice changed), and retry only the
+ *   remaining steps on "Try again".
  * - Leave room for a future Familiar hosting step ("familiar"), showing nothing.
  */
 
@@ -24,12 +25,14 @@ import {
 import {
   applyLevelToStash,
   DEFAULT_GUIDE_ANSWERS,
+  detectCurrentLevel,
   getLevel,
   suggestLevel,
+  workflowFromGuideAnswers,
   type GuideAnswers,
   type LevelId,
 } from "./level.pure.ts";
-import type { Inventory, StashSettings, Status } from "./types";
+import type { Inventory, LibraryLook, StashSettings, Status } from "./types";
 import type { LibraryWorkflow } from "./workflow";
 
 export type WizardPath = "choose" | "new" | "join";
@@ -64,9 +67,10 @@ export interface SetupWizardState {
   step: WizardStepId;
 
   // ---- New system ----
-  folderKind: "new" | "existing";
   libraryFolder: string;
-  /** Set when the chosen folder already holds a library (skips level & features steps). */
+  /** Result of `library_look` for `libraryFolder`, or null before checking. */
+  libraryLook: LibraryLook | null;
+  /** Set when `library_look` found an existing library (skips Vault, level & features steps). */
   existingLibraryName: string | null;
   vaultLocation: "library" | "elsewhere";
   vaultFolder: string;
@@ -95,8 +99,8 @@ export function createInitialWizardState(computerNameHint?: string | null): Setu
     path: "choose",
     step: "choose",
 
-    folderKind: "new",
     libraryFolder: "",
+    libraryLook: null,
     existingLibraryName: null,
     vaultLocation: "library",
     vaultFolder: "",
@@ -122,15 +126,26 @@ export function createInitialWizardState(computerNameHint?: string | null): Setu
 /**
  * Full-window wizard visibility gate: computers only, never in demo, on phones,
  * or in a browser opened from a Hub.
+ *
+ * Also stays closed when:
+ * - `hasLibraryError` is true (a saved library folder is temporarily away: show
+ *   today's error page instead of the wizard), or
+ * - `hubLinkResolved` is false or `hubLinkFailed` is true (never flash the
+ *   wizard before `hubLinkStatus` answers, or if checking it failed).
  */
 export function shouldShowSetupWizard(opts: {
   env: DesktopHubEnv;
   hasLibrary: boolean;
+  hasLibraryError?: boolean;
+  hubLinkResolved: boolean;
+  hubLinkFailed?: boolean;
   dismissed: boolean;
   forceOpen: boolean;
 }): boolean {
   if (!canShowDesktopHubConnect(opts.env)) return false;
   if (opts.forceOpen) return true;
+  if (opts.hasLibraryError) return false;
+  if (!opts.hubLinkResolved || opts.hubLinkFailed) return false;
   if (opts.hasLibrary) return false;
   return !opts.dismissed;
 }
@@ -143,16 +158,56 @@ export function folderDisplayName(path: string): string {
   return parts[parts.length - 1] || cleaned;
 }
 
+/**
+ * Applies the read-only `library_look` result for a picked folder.
+ * - Existing library found: records its real name and turns the Hub switch off
+ *   by default (the library may already have a Hub on another computer).
+ * - Fresh empty folder after an existing library: resets the Hub switch to on.
+ */
+export function applyLibraryLook(
+  state: SetupWizardState,
+  path: string,
+  look: LibraryLook,
+): SetupWizardState {
+  if (look.readable && look.library) {
+    return {
+      ...state,
+      libraryFolder: path,
+      libraryLook: look,
+      existingLibraryName: look.library.name,
+      enableHub: false,
+    };
+  }
+  const wasExisting = state.existingLibraryName !== null;
+  return {
+    ...state,
+    libraryFolder: path,
+    libraryLook: look,
+    existingLibraryName: null,
+    enableHub: wasExisting && look.readable && look.empty ? true : state.enableHub,
+  };
+}
+
+/** Returns a blocking message when a folder cannot be used for a library, or null if usable. */
+export function libraryLookError(look: LibraryLook | null): string | null {
+  if (!look) return null;
+  if (!look.readable) {
+    return "SpoolBook can't read that folder. Check its permissions or pick another folder.";
+  }
+  if (!look.library && !look.empty) {
+    return "This folder already has other files in it. Pick an empty one.";
+  }
+  return null;
+}
+
 /** Returns the ordered steps for the current path, omitting skipped conditional steps. */
 export function activeWizardSteps(state: SetupWizardState): WizardStepId[] {
   if (state.path === "choose") return ["choose"];
   if (state.path === "new") {
-    const steps: NewSystemStepId[] = ["new-folder", "new-vault"];
-    if (!state.existingLibraryName) {
-      steps.push("new-level", "new-features");
+    if (state.existingLibraryName) {
+      return ["new-folder", "new-share", "new-finish"];
     }
-    steps.push("new-share", "new-finish");
-    return steps;
+    return ["new-folder", "new-vault", "new-level", "new-features", "new-share", "new-finish"];
   }
   const steps: JoinSystemStepId[] = ["join-connect", "join-library", "join-vault"];
   if (!state.joinLibraryDirect || !state.joinVaultDirect) {
@@ -179,9 +234,20 @@ export function nextWizardStep(state: SetupWizardState): WizardStepId | null {
   return steps[idx + 1];
 }
 
-/** Moves backward one step; going back from the first step of a path returns to `"choose"`. */
-export function prevWizardStep(state: SetupWizardState): { path: WizardPath; step: WizardStepId } | null {
+/**
+ * Moves backward one step; going back from the first step of a path returns to `"choose"`.
+ * Once `joinConnected` is true (the pairing step already succeeded), Back can only
+ * reach the folder steps (`join-library`, `join-vault`, `join-cache`), never
+ * `join-connect` or `choose`.
+ */
+export function prevWizardStep(
+  state: SetupWizardState,
+  opts?: { joinConnected?: boolean },
+): { path: WizardPath; step: WizardStepId } | null {
   if (state.path === "choose" || state.step === "choose") return null;
+  if (state.path === "join" && opts?.joinConnected) {
+    if (state.step === "join-library" || state.step === "join-connect") return null;
+  }
   const steps = activeWizardSteps(state);
   const idx = steps.indexOf(state.step);
   if (idx <= 0) {
@@ -190,7 +256,7 @@ export function prevWizardStep(state: SetupWizardState): { path: WizardPath; ste
   return { path: state.path, step: steps[idx - 1] };
 }
 
-/** Applies a chosen level (from guided suggestion or manual pick) to the wizard's feature defaults. */
+/** Applies a chosen level (from manual pick) to the wizard's feature defaults. */
 export function applyWizardLevelSelection(state: SetupWizardState, levelId: LevelId): SetupWizardState {
   const def = getLevel(levelId);
   return {
@@ -201,11 +267,22 @@ export function applyWizardLevelSelection(state: SetupWizardState, levelId: Leve
   };
 }
 
-/** Updates one guided answer and immediately syncs the suggested level & feature defaults. */
+/**
+ * Updates one guided answer, picks the suggested level, and overlays the user's
+ * explicit answers so step 4 starts from what they actually said.
+ */
 export function updateWizardGuideAnswers(state: SetupWizardState, patch: Partial<GuideAnswers>): SetupWizardState {
   const guideAnswers: GuideAnswers = { ...state.guideAnswers, ...patch };
   const suggested = suggestLevel(guideAnswers);
-  return applyWizardLevelSelection({ ...state, guideAnswers }, suggested.level);
+  const def = getLevel(suggested.level);
+  const wf = workflowFromGuideAnswers(suggested.level, guideAnswers);
+  return {
+    ...state,
+    guideAnswers,
+    selectedLevel: suggested.level,
+    inventory: def.inventory,
+    workflow: wf ? { ...wf } : { ...state.workflow },
+  };
 }
 
 /** Validates whether the user can advance from the current step. Returns an error message or null. */
@@ -217,7 +294,10 @@ export function validateWizardStep(state: SetupWizardState): string | null {
       if (!state.libraryFolder.trim()) {
         return "Choose a folder for your SpoolBook library first.";
       }
-      return null;
+      if (!state.libraryLook) {
+        return "Wait for SpoolBook to check this folder, or choose it again.";
+      }
+      return libraryLookError(state.libraryLook);
     case "new-vault":
       if (state.vaultLocation === "elsewhere" && !state.vaultFolder.trim()) {
         return "Choose the folder where your models should live, or keep them in the library folder.";
@@ -277,14 +357,12 @@ export function wizardCopy() {
     newFolder: {
       heading: "Where should your library live?",
       subtitle: "Pick an empty folder to start fresh, or pick a folder that already holds a SpoolBook library.",
-      newModeLabel: "Start in a new folder",
-      newModeHint: "An empty folder on this computer, or inside iCloud Drive, OneDrive, or Google Drive.",
-      existingModeLabel: "Open a folder that already holds a library",
-      existingModeHint: "Your existing SpoolBook_Library folder. We'll keep its saved settings and skip choosing a level.",
       pickBtn: "Choose folder…",
       changeBtn: "Change folder…",
+      checkingText: "Checking folder…",
       existingFound: (name: string) =>
-        `This folder already holds “${name}”. We'll keep its existing settings and skip the level step.`,
+        `This folder already holds “${name}”. We'll keep its existing settings and skip the Vault and level steps.`,
+      emptyFound: "This folder is empty and ready for a new library.",
       nothingWrittenNote: "Nothing is written to disk until the final step.",
     },
     newVault: {
@@ -306,7 +384,7 @@ export function wizardCopy() {
     },
     newFeatures: {
       heading: "Fine-tune your features",
-      subtitle: "These start from your chosen option. Change any switch now or later in Settings › Workflow — nothing is hidden.",
+      subtitle: "These start from your chosen option. Change any switch now or later in Settings › Workflow. Nothing is hidden.",
       colorsOnlyNote: "You chose Just brands and colors, so spool weighing, labels, and drying are off. Switch to tracking individual spools below if you want them.",
       switchToSpoolsBtn: "Track individual spools instead",
       switchToColorsBtn: "Keep just brands and colors",
@@ -315,6 +393,7 @@ export function wizardCopy() {
       heading: "Share this library on your network?",
       toggleLabel: "Make this computer the Hub",
       toggleLine: "Other computers, phones, and Familiars on your network can connect to this library without syncing files.",
+      existingOffHint: "Left off by default for an existing library, in case another computer is already hosting the Hub.",
       offNote: "You can turn the Hub on or off anytime in Settings › Devices.",
     },
     newFinish: {
@@ -335,7 +414,7 @@ export function wizardCopy() {
     },
     joinLibrary: {
       heading: "Can this computer open the Library folder itself?",
-      subtitle: "Only choose Yes if this computer has direct file access to the exact same library folder (for example, on a mounted NAS share). The Hub's library_id must match.",
+      subtitle: "Only choose Yes if this computer has direct file access to the exact same library folder (for example, on a mounted NAS share). It must be the same library the Hub uses.",
       noLabel: "No (default)",
       noHint: "Read and write through the Hub over your network.",
       yesLabel: "Yes, choose the folder",
@@ -384,12 +463,27 @@ export interface WizardSummaryRow {
 }
 
 export function buildNewSystemSummary(state: SetupWizardState): WizardSummaryRow[] {
+  if (state.existingLibraryName) {
+    return [
+      {
+        label: "Existing library",
+        value: `${state.existingLibraryName} (${state.libraryFolder})`,
+      },
+      {
+        label: "Settings",
+        value: "Kept from the existing library",
+      },
+      {
+        label: "Hub",
+        value: state.enableHub ? "On (this computer will be the Hub)" : "Off (local to this computer only)",
+      },
+    ];
+  }
+
   const rows: WizardSummaryRow[] = [
     {
-      label: state.existingLibraryName ? "Existing library" : "Library folder",
-      value: state.existingLibraryName
-        ? `${state.existingLibraryName} (${state.libraryFolder})`
-        : state.libraryFolder || "Not chosen",
+      label: "Library folder",
+      value: state.libraryFolder || "Not chosen",
     },
     {
       label: "Vault models",
@@ -399,34 +493,38 @@ export function buildNewSystemSummary(state: SetupWizardState): WizardSummaryRow
           : "Inside the library folder",
     },
   ];
-  if (!state.existingLibraryName) {
-    const levelDef = getLevel(state.selectedLevel);
+
+  const detected = detectCurrentLevel(buildWizardStashSettings(state));
+  const selectedDef = getLevel(state.selectedLevel);
+  const trackValue =
+    state.inventory === "colors"
+      ? getLevel("colors").label
+      : detected.isCustom
+        ? `Your own mix, from ${selectedDef.label}`
+        : detected.label;
+
+  rows.push({
+    label: "How you keep track",
+    value: trackValue,
+  });
+
+  if (state.inventory === "spools") {
+    const enabled: string[] = [];
+    if (state.workflow.weigh !== "off") enabled.push(`Weighing (${state.workflow.weigh})`);
+    if (state.workflow.qr) enabled.push("QR labels");
+    if (state.workflow.nfc) enabled.push("NFC chips");
+    if (state.workflow.opened) enabled.push("Opened dates");
+    if (state.workflow.drying) enabled.push("Drying");
+    if (state.workflow.desiccant) enabled.push("Desiccant");
     rows.push({
-      label: "How you keep track",
-      value: state.inventory === "colors" ? getLevel("colors").label : levelDef.label,
-    });
-    if (state.inventory === "spools") {
-      const enabled: string[] = [];
-      if (state.workflow.weigh !== "off") enabled.push(`Weighing (${state.workflow.weigh})`);
-      if (state.workflow.qr) enabled.push("QR labels");
-      if (state.workflow.nfc) enabled.push("NFC chips");
-      if (state.workflow.opened) enabled.push("Opened dates");
-      if (state.workflow.drying) enabled.push("Drying");
-      if (state.workflow.desiccant) enabled.push("Desiccant");
-      rows.push({
-        label: "Features",
-        value: enabled.length ? enabled.join(", ") : "Spool counts and locations only",
-      });
-    }
-  } else {
-    rows.push({
-      label: "Settings",
-      value: "Kept from the existing library",
+      label: "Features",
+      value: enabled.length ? enabled.join(", ") : "Spool counts and locations only",
     });
   }
+
   rows.push({
     label: "Hub",
-    value: state.enableHub ? "On — this computer will be the Hub" : "Off — local to this computer only",
+    value: state.enableHub ? "On (this computer will be the Hub)" : "Off (local to this computer only)",
   });
   return rows;
 }
@@ -474,7 +572,31 @@ export function buildJoinSummary(state: SetupWizardState): WizardSummaryRow[] {
 
 export type NewSystemWriteStep = "library" | "vault" | "workflow" | "hub";
 
+export const NEW_SYSTEM_WRITE_ORDER: readonly NewSystemWriteStep[] = [
+  "library",
+  "vault",
+  "workflow",
+  "hub",
+];
+
+/**
+ * Drops `changedFrom` and every write step after it when the user goes back
+ * after a partial failure and changes an earlier choice.
+ */
+export function invalidateNewCompletedFrom(
+  completed: readonly NewSystemWriteStep[],
+  changedFrom: NewSystemWriteStep,
+): NewSystemWriteStep[] {
+  const cutoff = NEW_SYSTEM_WRITE_ORDER.indexOf(changedFrom);
+  if (cutoff < 0) return [...completed];
+  return completed.filter((step) => {
+    const idx = NEW_SYSTEM_WRITE_ORDER.indexOf(step);
+    return idx >= 0 && idx < cutoff;
+  });
+}
+
 export interface NewSystemWriteDeps {
+  libraryLook: (path: string) => Promise<LibraryLook>;
   setLibrary: (path: string) => Promise<Status>;
   vaultStoreSet: (location: "library" | "elsewhere", path?: string | null) => Promise<unknown>;
   saveStashSettings: (record: StashSettings) => Promise<unknown>;
@@ -499,10 +621,10 @@ export const NEW_SYSTEM_STEP_LABELS: Record<NewSystemWriteStep, string> = {
 
 export function plannedNewSystemWriteSteps(state: SetupWizardState): NewSystemWriteStep[] {
   const steps: NewSystemWriteStep[] = ["library"];
-  if (state.vaultLocation === "elsewhere" && state.vaultFolder.trim()) {
-    steps.push("vault");
-  }
   if (!state.existingLibraryName) {
+    if (state.vaultLocation === "elsewhere" && state.vaultFolder.trim()) {
+      steps.push("vault");
+    }
     steps.push("workflow");
   }
   if (state.enableHub) {
@@ -531,7 +653,9 @@ function cleanError(raw: unknown): string {
 
 /**
  * Runs the New System write steps in order, skipping any step already completed
- * on a previous attempt. Never mutates `alreadyCompleted`.
+ * on a previous attempt. Re-checks the library folder with `libraryLook` right
+ * before the first write so an existing library is never overwritten and an
+ * unreadable or non-empty folder is never touched. Never mutates `alreadyCompleted`.
  */
 export async function runNewSystemSetup(
   state: SetupWizardState,
@@ -540,18 +664,52 @@ export async function runNewSystemSetup(
 ): Promise<NewSystemWriteResult> {
   const completed: NewSystemWriteStep[] = [...alreadyCompleted];
   const done = new Set<NewSystemWriteStep>(completed);
-  const steps = plannedNewSystemWriteSteps(state);
+  let effectiveState = state;
   let status: Status | undefined;
+
+  if (!done.has("library")) {
+    let look: LibraryLook;
+    try {
+      look = await deps.libraryLook(state.libraryFolder.trim());
+    } catch (e) {
+      return {
+        ok: false,
+        completedSteps: completed,
+        failedStep: "library",
+        failedStepLabel: NEW_SYSTEM_STEP_LABELS.library,
+        error: cleanError(e),
+      };
+    }
+    const lookErr = libraryLookError(look);
+    if (lookErr) {
+      return {
+        ok: false,
+        completedSteps: completed,
+        failedStep: "library",
+        failedStepLabel: NEW_SYSTEM_STEP_LABELS.library,
+        error: lookErr,
+      };
+    }
+    if (look.readable && look.library) {
+      effectiveState = {
+        ...state,
+        libraryLook: look,
+        existingLibraryName: look.library.name,
+      };
+    }
+  }
+
+  const steps = plannedNewSystemWriteSteps(effectiveState);
 
   for (const step of steps) {
     if (done.has(step)) continue;
     try {
       if (step === "library") {
-        status = await deps.setLibrary(state.libraryFolder.trim());
+        status = await deps.setLibrary(effectiveState.libraryFolder.trim());
       } else if (step === "vault") {
-        await deps.vaultStoreSet("elsewhere", state.vaultFolder.trim());
+        await deps.vaultStoreSet("elsewhere", effectiveState.vaultFolder.trim());
       } else if (step === "workflow") {
-        await deps.saveStashSettings(buildWizardStashSettings(state));
+        await deps.saveStashSettings(buildWizardStashSettings(effectiveState));
       } else if (step === "hub") {
         await deps.hubSetEnabled(true);
       }
@@ -574,6 +732,21 @@ export async function runNewSystemSetup(
 
 export type JoinWriteStep = "connect" | "folders";
 
+export const JOIN_WRITE_ORDER: readonly JoinWriteStep[] = ["connect", "folders"];
+
+/** Drops `changedFrom` and every join write step after it when a choice changes. */
+export function invalidateJoinCompletedFrom(
+  completed: readonly JoinWriteStep[],
+  changedFrom: JoinWriteStep,
+): JoinWriteStep[] {
+  const cutoff = JOIN_WRITE_ORDER.indexOf(changedFrom);
+  if (cutoff < 0) return [...completed];
+  return completed.filter((step) => {
+    const idx = JOIN_WRITE_ORDER.indexOf(step);
+    return idx >= 0 && idx < cutoff;
+  });
+}
+
 export interface JoinWriteDeps {
   hubLinkConnect: (link: string, computerName: string) => Promise<HubLink>;
   hubLinkFolders: (folders: HubLinkFoldersInput) => Promise<HubLink>;
@@ -587,7 +760,7 @@ export interface JoinWriteResult {
   failedStepLabel?: string;
   error?: string;
   canRetry: boolean;
-  /** True when the chosen direct Library folder has a different `library_id` than the Hub. */
+  /** True when the chosen direct Library folder has code `wrong_library`. */
   isDifferentLibrary?: boolean;
 }
 
@@ -611,15 +784,7 @@ export function buildJoinFoldersPayload(state: SetupWizardState): HubLinkFolders
 }
 
 export function isDifferentLibraryError(raw: unknown): boolean {
-  const msg = cleanError(raw).toLowerCase();
-  return (
-    msg.includes("different library") ||
-    msg.includes("library_id") ||
-    msg.includes("library id") ||
-    msg.includes("doesn't match") ||
-    msg.includes("does not match") ||
-    msg.includes("mismatch")
-  );
+  return classifyHubConnectError(raw).kind === "wrong_library";
 }
 
 /**
@@ -660,16 +825,15 @@ export async function runJoinSystemSetup(
       completed.push("folders");
       done.add("folders");
     } catch (e) {
-      const diffLib = isDifferentLibraryError(e);
+      const classified = classifyHubConnectError(e);
+      const diffLib = classified.kind === "wrong_library";
       return {
         ok: false,
         link,
         completedSteps: completed,
         failedStep: "folders",
         failedStepLabel: JOIN_STEP_LABELS.folders,
-        error: diffLib
-          ? "That folder belongs to a different library than this Hub. Choose the Hub's library folder, or continue without direct folder access."
-          : cleanError(e),
+        error: diffLib ? classified.message : cleanError(e),
         canRetry: true,
         isDifferentLibrary: diffLib,
       };

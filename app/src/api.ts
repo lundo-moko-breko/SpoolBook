@@ -1,7 +1,7 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -515,6 +515,22 @@ export const api = {
             lore_dir: "(preview)",
             device_id: "preview",
           }),
+
+  /** Read-only check of a folder before opening or creating a library there. */
+  async libraryLook(path: string): Promise<LibraryLook> {
+    if (remote) return call("library_look", { path });
+    const cleaned = path.trim();
+    if (/unreadable|denied/i.test(cleaned)) {
+      return { readable: false, empty: false, library: null };
+    }
+    if (/existing|workshop/i.test(cleaned)) {
+      return { readable: true, empty: false, library: { id: "lib-existing", name: "Workshop Library" } };
+    }
+    if (/nonempty|other|busy/i.test(cleaned)) {
+      return { readable: true, empty: false, library: null };
+    }
+    return { readable: true, empty: true, library: null };
+  },
 
   async setLibrary(path: string): Promise<Status> {
     if (remote) return call("set_library", { path });
@@ -2429,7 +2445,7 @@ export const api = {
     if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
     if (inTauri) return call("hub_link_folders", { folders });
     if (folders.library_folder && /wrong|different/i.test(folders.library_folder)) {
-      throw { code: "other", message: "That folder belongs to a different library (library_id mismatch)." } satisfies HubLinkErrorPayload;
+      throw { code: "wrong_library", message: "That folder belongs to a different library." } satisfies HubLinkErrorPayload;
     }
     previewHubLink = {
       ...previewHubLink,

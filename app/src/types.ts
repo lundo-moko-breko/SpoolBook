@@ -321,6 +321,13 @@ export interface Status {
   device_id: string;
 }
 
+/** Read-only check of a candidate library folder before opening or creating it. */
+export interface LibraryLook {
+  readable: boolean;
+  empty: boolean;
+  library: { id: string; name: string } | null;
+}
+
 export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note" | "shopping_item";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */

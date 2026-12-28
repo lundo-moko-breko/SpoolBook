@@ -397,7 +397,7 @@ export function LevelMoverSection(props: {
                     >
                       {step.label}
                     </button>{" "}
-                    <span className="muted">— {step.detail}</span>
+                    <span className="muted">: {step.detail}</span>
                   </li>
                 ))}
               </ul>

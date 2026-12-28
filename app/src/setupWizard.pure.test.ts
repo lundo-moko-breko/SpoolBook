@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { hubModeDetailsCopy } from "./hubLink.pure.ts";
+import { LEVELS, moveUpSuggestion, NOTHING_DELETED_NOTE } from "./level.pure.ts";
 import {
   activeWizardSteps,
+  applyLibraryLook,
   applyWizardLevelSelection,
   buildJoinFoldersPayload,
   buildJoinSummary,
   buildNewSystemSummary,
   createInitialWizardState,
-  folderDisplayName,
+  invalidateJoinCompletedFrom,
+  invalidateNewCompletedFrom,
+  isDifferentLibraryError,
+  libraryLookError,
   nextWizardStep,
   plannedNewSystemWriteSteps,
   prevWizardStep,
@@ -16,18 +22,34 @@ import {
   shouldShowSetupWizard,
   updateWizardGuideAnswers,
   validateWizardStep,
+  wizardCopy,
   wizardStepProgress,
   type JoinWriteDeps,
   type NewSystemWriteDeps,
   type SetupWizardState,
 } from "./setupWizard.pure.ts";
+import type { LibraryLook } from "./types";
+
+const EMPTY_LOOK: LibraryLook = { readable: true, empty: true, library: null };
+const EXISTING_LOOK: LibraryLook = {
+  readable: true,
+  empty: false,
+  library: { id: "lib-workshop", name: "Workshop Library" },
+};
+const UNREADABLE_LOOK: LibraryLook = { readable: false, empty: false, library: null };
+const NONEMPTY_LOOK: LibraryLook = { readable: true, empty: false, library: null };
 
 describe("shouldShowSetupWizard", () => {
-  it("shows on desktop with no library when not dismissed", () => {
+  const desktop = { inHub: false, inDemo: false, isPhone: false };
+
+  it("shows on desktop with no library once hubLinkStatus has resolved", () => {
     assert.equal(
       shouldShowSetupWizard({
-        env: { inHub: false, inDemo: false, isPhone: false },
+        env: desktop,
         hasLibrary: false,
+        hasLibraryError: false,
+        hubLinkResolved: true,
+        hubLinkFailed: false,
         dismissed: false,
         forceOpen: false,
       }),
@@ -42,28 +64,133 @@ describe("shouldShowSetupWizard", () => {
       { inHub: false, inDemo: false, isPhone: true },
     ]) {
       assert.equal(
-        shouldShowSetupWizard({ env, hasLibrary: false, dismissed: false, forceOpen: true }),
+        shouldShowSetupWizard({
+          env,
+          hasLibrary: false,
+          hubLinkResolved: true,
+          dismissed: false,
+          forceOpen: true,
+        }),
         false,
       );
     }
   });
 
+  it("stays closed when status.library_error is set (library is only away)", () => {
+    assert.equal(
+      shouldShowSetupWizard({
+        env: desktop,
+        hasLibrary: false,
+        hasLibraryError: true,
+        hubLinkResolved: true,
+        dismissed: false,
+        forceOpen: false,
+      }),
+      false,
+    );
+    assert.equal(
+      shouldShowSetupWizard({
+        env: desktop,
+        hasLibrary: false,
+        hasLibraryError: true,
+        hubLinkResolved: true,
+        dismissed: false,
+        forceOpen: true,
+      }),
+      true,
+    );
+  });
+
+  it("stays closed while hubLinkStatus is loading or failed so a joined computer never flashes the wizard", () => {
+    assert.equal(
+      shouldShowSetupWizard({
+        env: desktop,
+        hasLibrary: false,
+        hubLinkResolved: false,
+        hubLinkFailed: false,
+        dismissed: false,
+        forceOpen: false,
+      }),
+      false,
+    );
+    assert.equal(
+      shouldShowSetupWizard({
+        env: desktop,
+        hasLibrary: false,
+        hubLinkResolved: false,
+        hubLinkFailed: true,
+        dismissed: false,
+        forceOpen: false,
+      }),
+      false,
+    );
+  });
+
   it("respects dismissed ('I'll do this later') and forceOpen (Settings › Library)", () => {
-    const desktop = { inHub: false, inDemo: false, isPhone: false };
-    assert.equal(shouldShowSetupWizard({ env: desktop, hasLibrary: false, dismissed: true, forceOpen: false }), false);
-    assert.equal(shouldShowSetupWizard({ env: desktop, hasLibrary: true, dismissed: false, forceOpen: false }), false);
-    assert.equal(shouldShowSetupWizard({ env: desktop, hasLibrary: true, dismissed: true, forceOpen: true }), true);
+    assert.equal(
+      shouldShowSetupWizard({ env: desktop, hasLibrary: false, hubLinkResolved: true, dismissed: true, forceOpen: false }),
+      false,
+    );
+    assert.equal(
+      shouldShowSetupWizard({ env: desktop, hasLibrary: true, hubLinkResolved: true, dismissed: false, forceOpen: false }),
+      false,
+    );
+    assert.equal(
+      shouldShowSetupWizard({ env: desktop, hasLibrary: true, hubLinkResolved: true, dismissed: true, forceOpen: true }),
+      true,
+    );
   });
 });
 
-describe("New system path & Back navigation", () => {
-  it("walks all 6 steps for a new folder and Back returns cleanly to choose", () => {
-    let s: SetupWizardState = {
-      ...createInitialWizardState("Bench Desk"),
-      path: "new",
-      step: "new-folder",
-      libraryFolder: "/Users/example/SpoolBook_Library",
-    };
+describe("library_look folder inspection & existing-library flow", () => {
+  it("uses the real library name, turns Hub off, and skips Vault, level, and features when a library is found", () => {
+    let s: SetupWizardState = { ...createInitialWizardState(), path: "new", step: "new-folder" };
+    assert.equal(s.enableHub, true);
+
+    s = applyLibraryLook(s, "/Volumes/Share/folder_on_disk", EXISTING_LOOK);
+    assert.equal(s.existingLibraryName, "Workshop Library");
+    assert.equal(s.enableHub, false);
+    assert.equal(validateWizardStep(s), null);
+    assert.deepEqual(activeWizardSteps(s), ["new-folder", "new-share", "new-finish"]);
+    assert.deepEqual(plannedNewSystemWriteSteps(s), ["library"]);
+
+    const summary = buildNewSystemSummary(s);
+    assert.ok(summary.some((r) => r.value.includes("Workshop Library")));
+    assert.equal(summary.some((r) => r.label === "Vault models"), false);
+
+    // Switching back to an empty folder restores Hub default to on and full 6 steps
+    s = applyLibraryLook(s, "/Users/example/FreshFolder", EMPTY_LOOK);
+    assert.equal(s.existingLibraryName, null);
+    assert.equal(s.enableHub, true);
+    assert.deepEqual(activeWizardSteps(s), ["new-folder", "new-vault", "new-level", "new-features", "new-share", "new-finish"]);
+  });
+
+  it("blocks unreadable and non-empty non-library folders on new-folder", () => {
+    const base: SetupWizardState = { ...createInitialWizardState(), path: "new", step: "new-folder" };
+
+    const unreadable = applyLibraryLook(base, "/Volumes/Locked", UNREADABLE_LOOK);
+    assert.match(libraryLookError(unreadable.libraryLook) ?? "", /can't read/i);
+    assert.ok(validateWizardStep(unreadable));
+
+    const nonEmpty = applyLibraryLook(base, "/Users/example/Documents", NONEMPTY_LOOK);
+    assert.equal(
+      libraryLookError(nonEmpty.libraryLook),
+      "This folder already has other files in it. Pick an empty one.",
+    );
+    assert.equal(
+      validateWizardStep(nonEmpty),
+      "This folder already has other files in it. Pick an empty one.",
+    );
+  });
+});
+
+describe("New system path, guide answer overlay & Back navigation", () => {
+  it("walks all 6 steps for a new empty folder and Back returns cleanly to choose", () => {
+    let s: SetupWizardState = applyLibraryLook(
+      { ...createInitialWizardState("Bench Desk"), path: "new", step: "new-folder" },
+      "/Users/example/SpoolBook_Library",
+      EMPTY_LOOK,
+    );
     const forward: string[] = [s.step];
     while (true) {
       const next = nextWizardStep(s);
@@ -84,35 +211,68 @@ describe("New system path & Back navigation", () => {
     assert.deepEqual(back, ["new-share", "new-features", "new-level", "new-vault", "new-folder", "choose"]);
   });
 
-  it("skips level and features steps when folder already holds a library", () => {
-    const s: SetupWizardState = {
-      ...createInitialWizardState(),
-      path: "new",
-      step: "new-folder",
-      folderKind: "existing",
-      libraryFolder: "/Volumes/Share/WorkshopLibrary",
-      existingLibraryName: folderDisplayName("/Volumes/Share/WorkshopLibrary"),
-    };
-    assert.equal(s.existingLibraryName, "WorkshopLibrary");
-    assert.deepEqual(activeWizardSteps(s), ["new-folder", "new-vault", "new-share", "new-finish"]);
-    assert.deepEqual(plannedNewSystemWriteSteps(s), ["library", "hub"]);
+  it("keeps explicit guide answers (no weighing + yes drying -> farm with weighing off) and labels summary honestly", () => {
+    let s = applyLibraryLook(
+      { ...createInitialWizardState(), path: "new", step: "new-level" },
+      "/Users/example/SpoolBook_Library",
+      EMPTY_LOOK,
+    );
+    s = updateWizardGuideAnswers(s, { countSpools: true, weighSpools: "no", dryFilament: true, severalPrinters: false });
+    assert.equal(s.selectedLevel, "farm");
+    assert.equal(s.workflow.weigh, "off");
+    assert.equal(s.workflow.weigh_empty, false);
+    assert.equal(s.workflow.drying, true);
+    assert.equal(s.workflow.desiccant, true);
+    assert.equal(s.workflow.opened, true);
+
     const summary = buildNewSystemSummary(s);
-    assert.ok(summary.some((r) => r.value.includes("WorkshopLibrary")));
-  });
+    const trackRow = summary.find((r) => r.label === "How you keep track");
+    assert.equal(trackRow?.value, "Your own mix, from Print farm");
 
-  it("syncs guided answers and manual level selection to feature switches", () => {
-    let s = createInitialWizardState();
-    s = updateWizardGuideAnswers(s, { countSpools: true, weighSpools: "every" });
-    assert.equal(s.selectedLevel, "tinkerer");
-    assert.equal(s.workflow.weigh, "every");
-
+    // Manual pick of colors still switches cleanly
     s = applyWizardLevelSelection(s, "colors");
     assert.equal(s.selectedLevel, "colors");
     assert.equal(s.inventory, "colors");
+    assert.equal(buildNewSystemSummary(s).find((r) => r.label === "How you keep track")?.value, "Just brands and colors");
   });
 });
 
-describe("Join path & Back navigation", () => {
+describe("Back after partial failure invalidation & Join Back lock", () => {
+  it("drops completed New System steps from the changed step onward", () => {
+    const done = ["library", "vault", "workflow"] as const;
+    assert.deepEqual(invalidateNewCompletedFrom(done, "library"), []);
+    assert.deepEqual(invalidateNewCompletedFrom(done, "vault"), ["library"]);
+    assert.deepEqual(invalidateNewCompletedFrom(done, "workflow"), ["library", "vault"]);
+    assert.deepEqual(invalidateNewCompletedFrom(done, "hub"), ["library", "vault", "workflow"]);
+  });
+
+  it("drops Join folders step when folder choices change and blocks Back past join-library once connected", () => {
+    assert.deepEqual(invalidateJoinCompletedFrom(["connect", "folders"], "folders"), ["connect"]);
+    assert.deepEqual(invalidateJoinCompletedFrom(["connect", "folders"], "connect"), []);
+
+    const base: SetupWizardState = {
+      ...createInitialWizardState("Shop Laptop"),
+      path: "join",
+      step: "join-done",
+      pairingLink: "https://workshop.local:7130/pair#abc123",
+      pairingPreview: { library_name: "Workshop Library", address: "https://workshop.local:7130", already_connected: false },
+    };
+
+    // Once connected, Back walks through folder steps and stops at join-library (never join-connect or choose)
+    let cur = base;
+    const back: string[] = [];
+    while (true) {
+      const prev = prevWizardStep(cur, { joinConnected: true });
+      if (!prev) break;
+      cur = { ...cur, path: prev.path, step: prev.step };
+      back.push(cur.step);
+    }
+    assert.deepEqual(back, ["join-cache", "join-vault", "join-library"]);
+    assert.equal(prevWizardStep({ ...base, step: "join-library" }, { joinConnected: true }), null);
+  });
+});
+
+describe("Join path & validation", () => {
   it("includes cache step when Library or Vault is not direct, and skips cache step when both are direct", () => {
     const base: SetupWizardState = {
       ...createInitialWizardState("Shop Laptop"),
@@ -136,7 +296,7 @@ describe("Join path & Back navigation", () => {
       vault_folder: "/Volumes/NAS/Vault",
     });
 
-    // Back from join-done walks all the way to choose
+    // Back before connecting walks all the way to choose
     let cur: SetupWizardState = { ...base, step: "join-done" };
     const back: string[] = [];
     while (true) {
@@ -152,7 +312,10 @@ describe("Join path & Back navigation", () => {
   it("validates required inputs per step", () => {
     const s = createInitialWizardState();
     assert.ok(validateWizardStep({ ...s, path: "new", step: "new-folder" }));
-    assert.equal(validateWizardStep({ ...s, path: "new", step: "new-folder", libraryFolder: "/tmp/lib" }), null);
+    assert.equal(
+      validateWizardStep(applyLibraryLook({ ...s, path: "new", step: "new-folder" }, "/tmp/lib", EMPTY_LOOK)),
+      null,
+    );
     assert.ok(validateWizardStep({ ...s, path: "new", step: "new-vault", vaultLocation: "elsewhere", vaultFolder: "" }));
     assert.ok(validateWizardStep({ ...s, path: "join", step: "join-connect" }));
     assert.ok(validateWizardStep({ ...s, path: "join", step: "join-library", joinLibraryDirect: true, joinLibraryFolder: "" }));
@@ -160,24 +323,89 @@ describe("Join path & Back navigation", () => {
   });
 });
 
-describe("runNewSystemSetup failure at every write step & retry", () => {
-  const fullState: SetupWizardState = {
-    ...createInitialWizardState(),
-    path: "new",
-    step: "new-finish",
-    libraryFolder: "/Users/example/SpoolBook_Library",
-    vaultLocation: "elsewhere",
-    vaultFolder: "/Volumes/FastDrive/Models",
-    enableHub: true,
+describe("runNewSystemSetup pre-write libraryLook, failure at every write step & retry", () => {
+  const fullState: SetupWizardState = applyLibraryLook(
+    {
+      ...createInitialWizardState(),
+      path: "new",
+      step: "new-finish",
+      vaultLocation: "elsewhere",
+      vaultFolder: "/Volumes/FastDrive/Models",
+      enableHub: true,
+    },
+    "/Users/example/SpoolBook_Library",
+    EMPTY_LOOK,
+  );
+
+  const okStatus = {
+    library: { path: fullState.libraryFolder, name: "SpoolBook_Library", id: "lib-1" },
+    library_error: null,
+    lore_dir: "/lore",
+    device_id: "dev-1",
   };
 
-  const okStatus = { library: { path: fullState.libraryFolder, name: "SpoolBook_Library", id: "lib-1" }, library_error: null, lore_dir: "/lore", device_id: "dev-1" };
+  it("re-checks with libraryLook right before writing: skips vault and stash writes if a library is found", async () => {
+    const calls: string[] = [];
+    const deps: NewSystemWriteDeps = {
+      async libraryLook() {
+        calls.push("look");
+        return EXISTING_LOOK;
+      },
+      async setLibrary() {
+        calls.push("library");
+        return okStatus;
+      },
+      async vaultStoreSet() {
+        calls.push("vault");
+      },
+      async saveStashSettings() {
+        calls.push("workflow");
+      },
+      async hubSetEnabled() {
+        calls.push("hub");
+      },
+    };
+    const res = await runNewSystemSetup(fullState, deps);
+    assert.equal(res.ok, true);
+    assert.deepEqual(calls, ["look", "library", "hub"]);
+    assert.equal(calls.includes("workflow"), false);
+    assert.equal(calls.includes("vault"), false);
+  });
+
+  it("blocks before setLibrary when pre-write libraryLook finds a non-empty or unreadable folder", async () => {
+    let setLibraryCalled = false;
+    const baseDeps = (look: LibraryLook): NewSystemWriteDeps => ({
+      async libraryLook() {
+        return look;
+      },
+      async setLibrary() {
+        setLibraryCalled = true;
+        return okStatus;
+      },
+      async vaultStoreSet() {},
+      async saveStashSettings() {},
+      async hubSetEnabled() {},
+    });
+
+    const nonEmptyRes = await runNewSystemSetup(fullState, baseDeps(NONEMPTY_LOOK));
+    assert.equal(nonEmptyRes.ok, false);
+    assert.equal(nonEmptyRes.failedStep, "library");
+    assert.equal(setLibraryCalled, false);
+
+    const unreadableRes = await runNewSystemSetup(fullState, baseDeps(UNREADABLE_LOOK));
+    assert.equal(unreadableRes.ok, false);
+    assert.equal(unreadableRes.failedStep, "library");
+    assert.equal(setLibraryCalled, false);
+  });
 
   for (const failAt of ["library", "vault", "workflow", "hub"] as const) {
     it(`reports failure at '${failAt}', keeps completed steps, and retries only remaining steps`, async () => {
       const calls: string[] = [];
       let failOnce = true;
       const deps: NewSystemWriteDeps = {
+        async libraryLook() {
+          return EMPTY_LOOK;
+        },
         async setLibrary(p) {
           calls.push(`library:${p}`);
           if (failAt === "library" && failOnce) {
@@ -218,7 +446,6 @@ describe("runNewSystemSetup failure at every write step & retry", () => {
       const retry = await runNewSystemSetup(fullState, deps, first.completedSteps);
       assert.equal(retry.ok, true);
       assert.deepEqual(retry.completedSteps, ["library", "vault", "workflow", "hub"]);
-      // Verify no completed step ran twice
       const uniqueSteps = calls.map((c) => c.split(":")[0]);
       const failCount = uniqueSteps.filter((x) => x === failAt).length;
       assert.equal(failCount, 2);
@@ -231,7 +458,7 @@ describe("runNewSystemSetup failure at every write step & retry", () => {
   }
 });
 
-describe("runJoinSystemSetup failure & library_id mismatch retry", () => {
+describe("runJoinSystemSetup failure & strict wrong_library code", () => {
   const joinState: SetupWizardState = {
     ...createInitialWizardState("Bench Laptop"),
     path: "join",
@@ -241,6 +468,15 @@ describe("runJoinSystemSetup failure & library_id mismatch retry", () => {
     joinLibraryDirect: true,
     joinLibraryFolder: "/Volumes/NAS/OtherLibrary",
   };
+
+  it("matches wrong_library strictly by code and never by searching message words", () => {
+    assert.equal(isDifferentLibraryError({ code: "wrong_library", message: "nope" }), true);
+    assert.equal(
+      isDifferentLibraryError({ code: "other", message: "Folder library_id mismatch: different library" }),
+      false,
+    );
+    assert.equal(isDifferentLibraryError("different library"), false);
+  });
 
   it("handles wrong_certificate with canRetry: false and never leaks secret", async () => {
     const deps: JoinWriteDeps = {
@@ -259,7 +495,7 @@ describe("runJoinSystemSetup failure & library_id mismatch retry", () => {
     assert.match(res.error ?? "", /certificate doesn't match/i);
   });
 
-  it("detects different library_id on folders step, keeps connect done, and retries folders only", async () => {
+  it("detects wrong_library on folders step, keeps connect done, and retries folders only", async () => {
     let connectCalls = 0;
     let folderCalls = 0;
     const deps: JoinWriteDeps = {
@@ -270,7 +506,7 @@ describe("runJoinSystemSetup failure & library_id mismatch retry", () => {
       async hubLinkFolders(f) {
         folderCalls++;
         if (f.library_folder?.includes("OtherLibrary")) {
-          throw { code: "other", message: "Folder library_id does not match the Hub's library." };
+          throw { code: "wrong_library", message: "Different library." };
         }
         return { mode: "hub", library_name: "Workshop Library", library_id: "hub-1", library_folder: f.library_folder, address: "https://workshop.local:7130", state: "online" };
       },
@@ -288,5 +524,38 @@ describe("runJoinSystemSetup failure & library_id mismatch retry", () => {
     assert.equal(retry.ok, true);
     assert.equal(connectCalls, 1);
     assert.equal(folderCalls, 2);
+  });
+});
+
+describe("Copy hygiene (no library_id, no em-dashes)", () => {
+  it("contains no 'library_id' and no em-dashes in user-facing wizard, level, and hub-link copy", () => {
+    const copy = wizardCopy();
+    const wizardStrings = JSON.stringify(copy);
+    assert.equal(wizardStrings.includes("library_id"), false);
+    assert.equal(wizardStrings.includes("—"), false);
+    assert.equal(copy.newFolder.existingFound("Workshop").includes("—"), false);
+
+    const newSum = JSON.stringify(buildNewSystemSummary(createInitialWizardState()));
+    assert.equal(newSum.includes("—"), false);
+
+    const existingSum = JSON.stringify(
+      buildNewSystemSummary(applyLibraryLook(createInitialWizardState(), "/tmp/lib", EXISTING_LOOK)),
+    );
+    assert.equal(existingSum.includes("—"), false);
+
+    assert.equal(JSON.stringify(LEVELS).includes("—"), false);
+    assert.equal(NOTHING_DELETED_NOTE.includes("—"), false);
+
+    const nudge = moveUpSuggestion(
+      { id: "stash", inventory: "colors" },
+      { colorCount: 12, spoolCount: 0, printerCount: 1, moistureSensitiveCount: 0 },
+    );
+    assert.equal(nudge?.text.includes("—"), false);
+
+    const notPairedDetails = hubModeDetailsCopy(
+      { mode: "hub", library_name: "Workshop", state: "not_paired" },
+      () => "",
+    );
+    assert.equal(notPairedDetails.statusLabel.includes("—"), false);
   });
 });

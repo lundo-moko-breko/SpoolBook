@@ -105,6 +105,13 @@ export default function App() {
     }
     return null;
   });
+  const [hubLinkState, setHubLinkState] = useState<"loading" | "ready" | "error">(() => {
+    if (inHub || inDemo || phone) return "ready";
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
+      return "ready";
+    }
+    return "loading";
+  });
   const [wizardDismissed, setWizardDismissed] = useState(false);
   const [wizardForceOpen, setWizardForceOpen] = useState<boolean>(() => {
     if (!isPreview || typeof location === "undefined") return false;
@@ -253,6 +260,7 @@ export default function App() {
     try {
       const link = await api.hubLinkStatus();
       setHubLink(link);
+      setHubLinkState("ready");
       return link;
     } catch {
       return null;
@@ -267,7 +275,15 @@ export default function App() {
   useEffect(() => {
     if (pairing || inHub || inDemo || phone) return;
     if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) return;
-    api.hubLinkStatus().then(setHubLink).catch(() => {});
+    api
+      .hubLinkStatus()
+      .then((link) => {
+        setHubLink(link);
+        setHubLinkState("ready");
+      })
+      .catch(() => {
+        setHubLinkState("error");
+      });
   }, [pairing]);
 
   // The Hub answers again (pull to refresh, the network came back, Reconnect):
@@ -556,6 +572,9 @@ export default function App() {
     shouldShowSetupWizard({
       env: { inHub, inDemo, isPhone: phone },
       hasLibrary: Boolean(status?.library || hubLink?.mode === "hub"),
+      hasLibraryError: Boolean(status?.library_error),
+      hubLinkResolved: hubLinkState === "ready",
+      hubLinkFailed: hubLinkState === "error",
       dismissed: wizardDismissed,
       forceOpen: wizardForceOpen,
     });

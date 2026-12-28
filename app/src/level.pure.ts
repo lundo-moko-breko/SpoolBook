@@ -43,7 +43,7 @@ export const LEVELS: readonly LevelDef[] = [
     id: "colors",
     label: "Just brands and colors",
     tagline: "Keep a list of what you own, no spool counting.",
-    description: "A clean list of the filament brands, materials, and colors you have on hand — no spool counts, weights, labels, or drying.",
+    description: "A clean list of the filament brands, materials, and colors you have on hand, with no spool counts, weights, labels, or drying.",
     inventory: "colors",
     tracks: [
       "Brands, materials, and colors you own",
@@ -55,7 +55,7 @@ export const LEVELS: readonly LevelDef[] = [
     id: "simple",
     label: "Simple",
     tagline: "Count spools, where they live, and QR labels.",
-    description: "Track individual spools, which shelf or printer slot they are in, and QR stickers — without weighing or drying prompts.",
+    description: "Track individual spools, which shelf or printer slot they are in, and QR stickers, without weighing or drying prompts.",
     inventory: "spools",
     workflow: {
       ...WORKFLOW_DEFAULTS,
@@ -207,6 +207,25 @@ export interface LevelSuggestion {
   reason: string;
 }
 
+/**
+ * Builds the starting workflow for a suggested level while keeping any
+ * explicit user answers from the guide (so answering "No weighing" or "No drying"
+ * is never overridden by the suggested preset).
+ */
+export function workflowFromGuideAnswers(levelId: LevelId, answers: GuideAnswers): LibraryWorkflow | undefined {
+  const def = getLevel(levelId);
+  if (!def.workflow) return undefined;
+  const weigh: WeighMode = answers.weighSpools === "every" ? "every" : answers.weighSpools === "ends" ? "ends" : "off";
+  return {
+    ...def.workflow,
+    weigh,
+    weigh_empty: weigh !== "off",
+    drying: answers.dryFilament,
+    desiccant: answers.dryFilament,
+    opened: answers.dryFilament,
+  };
+}
+
 export function suggestLevel(answers: GuideAnswers): LevelSuggestion {
   if (!answers.countSpools) {
     return {
@@ -217,31 +236,39 @@ export function suggestLevel(answers: GuideAnswers): LevelSuggestion {
   if (answers.weighSpools === "every") {
     return {
       level: "tinkerer",
-      reason: "Tinkerer turns everything on, including weighing at every change, drying reminders, desiccant, and NFC chips.",
+      reason: answers.dryFilament
+        ? "Tinkerer turns everything on, including weighing at every change, drying reminders, desiccant, and NFC chips."
+        : "Tinkerer starts with weighing at every change and NFC chips, keeping drying and desiccant reminders off to match your answers.",
     };
   }
   if (answers.weighSpools === "ends" && answers.severalPrinters) {
     return {
       level: "farm",
-      reason: "Print farm fits running several printers: it weighs spools at start and end, tracks drying and desiccant, and flags low spools at 20%.",
+      reason: answers.dryFilament
+        ? "Print farm fits running several printers: it weighs spools at start and end, tracks drying and desiccant, and flags low spools at 20%."
+        : "Print farm fits running several printers: it weighs spools at start and end and flags low spools at 20%, keeping drying reminders off to match your answers.",
     };
   }
   if (answers.severalPrinters) {
     return {
       level: "farm",
-      reason: "Print farm is built for several printers, adding start-and-end weighing, drying reminders, and an earlier 20% low-spool mark.",
+      reason: answers.dryFilament
+        ? "Print farm is built for several printers, with drying reminders and an earlier 20% low-spool mark, keeping weighing off to match your answers."
+        : "Print farm gives you an earlier 20% low-spool mark for several printers, keeping weighing and drying off to match your answers.",
     };
   }
   if (answers.weighSpools === "ends") {
     return {
       level: "farm",
-      reason: "Print farm weighs spools when opened and used up without prompting on every swap, and includes drying and desiccant tracking.",
+      reason: answers.dryFilament
+        ? "Print farm weighs spools when opened and used up without prompting on every swap, and includes drying and desiccant tracking."
+        : "Print farm weighs spools when opened and used up without prompting on every swap, keeping drying reminders off to match your answers.",
     };
   }
   if (answers.dryFilament) {
     return {
       level: "farm",
-      reason: "Print farm turns on drying, desiccant, and opened-date tracking without asking for a weight on every move.",
+      reason: "Print farm turns on drying, desiccant, and opened-date tracking, keeping weighing off to match your answers.",
     };
   }
   return {
@@ -357,7 +384,7 @@ export interface LevelMovePlan {
 }
 
 export const NOTHING_DELETED_NOTE =
-  "Nothing already saved is deleted. Turning a feature off only hides it — your spools, weights, labels, and history stay in the library.";
+  "Nothing already saved is deleted. Turning a feature off only hides it. Your spools, weights, labels, and history stay in the library.";
 
 export function planLevelMove(stash: StashSettings | null | undefined, targetId: LevelId): LevelMovePlan {
   const from = detectCurrentLevel(stash);
@@ -565,7 +592,7 @@ export function moveUpSuggestion(
   if (detected.id === "colors" && stats.colorCount >= 10) {
     return {
       target: "simple",
-      text: `You're tracking ${stats.colorCount} colors now — moving up to Simple lets you count individual spools and print QR labels.`,
+      text: `You're tracking ${stats.colorCount} colors now. Moving up to Simple lets you count individual spools and print QR labels.`,
       actionLabel: "See Simple…",
       dismissLabel: "Not now",
     };
@@ -575,7 +602,7 @@ export function moveUpSuggestion(
     if (stats.printerCount >= 2) {
       return {
         target: "farm",
-        text: `You have ${stats.printerCount} printers in this library — Print farm adds start-and-end weighing and drying reminders.`,
+        text: `You have ${stats.printerCount} printers in this library. Print farm adds start-and-end weighing and drying reminders.`,
         actionLabel: "See Print farm…",
         dismissLabel: "Not now",
       };
@@ -583,7 +610,7 @@ export function moveUpSuggestion(
     if (stats.moistureSensitiveCount >= 3) {
       return {
         target: "farm",
-        text: `You have ${stats.moistureSensitiveCount} moisture-sensitive filaments — Print farm adds drying and desiccant reminders.`,
+        text: `You have ${stats.moistureSensitiveCount} moisture-sensitive filaments. Print farm adds drying and desiccant reminders.`,
         actionLabel: "See Print farm…",
         dismissLabel: "Not now",
       };

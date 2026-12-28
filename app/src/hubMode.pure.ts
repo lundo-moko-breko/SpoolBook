@@ -30,6 +30,7 @@ export interface HubModeEntry {
 export const HUB_MODE_API: Record<string, HubModeEntry> = {
   // ---- Library & records ----
   status: { route: "hub", command: "get_status", reason: "In Hub ALLOWED; returns the active library's status." },
+  libraryLook: { route: "here", command: "library_look", reason: "Desktop-only local command; checks whether a chosen folder is readable, empty, or already holds a library." },
   setLibrary: { route: "hidden", command: "set_library", reason: "Local library folder path on a folder-mode computer; not applicable in Hub mode." },
   renameLibrary: { route: "hidden", command: "rename_library", reason: "Renaming the library stays on the Hub's computer." },
   rescanLibrary: { route: "hub", command: "rescan_library", reason: "In Hub ALLOWED; rescans records on the Hub." },

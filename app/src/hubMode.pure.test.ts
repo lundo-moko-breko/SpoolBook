@@ -54,9 +54,10 @@ test("every HUB_MODE_API row has a valid route and non-empty reason", () => {
   assert.ok(counts.hub > 0 && counts.here > 0 && counts.later > 0 && counts.hidden > 0);
 });
 
-test("desktop-only hub_link_* commands stay local ('here') and are never in Hub ALLOWED", () => {
+test("desktop-only hub_link_* and library_look commands stay local ('here') and are never in Hub ALLOWED", () => {
   const allowed = extractHubAllowed(readFileSync(hubRsPath, "utf8"));
   for (const [member, cmd] of [
+    ["libraryLook", "library_look"],
     ["hubLinkStatus", "hub_link_status"],
     ["hubLinkCheck", "hub_link_check"],
     ["hubLinkConnect", "hub_link_connect"],

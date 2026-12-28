@@ -116,6 +116,11 @@ describe("hubLink.pure", () => {
     assert.equal(tooOld.kind, "hub_too_old");
     assert.equal(tooOld.canRetry, true);
 
+    const wrongLib = classifyHubConnectError({ code: "wrong_library", message: "wrong folder" });
+    assert.equal(wrongLib.kind, "wrong_library");
+    assert.equal(wrongLib.canRetry, true);
+    assert.match(wrongLib.message, /different library/i);
+
     // JSON-stringified { code, message } is also accepted
     const jsonWrongCert = classifyHubConnectError(
       JSON.stringify({ code: "wrong_certificate", message: "connect failed" }),
