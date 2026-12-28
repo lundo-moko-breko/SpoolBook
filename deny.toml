@@ -6,7 +6,6 @@ yanked = "deny"
 unmaintained = "workspace"
 ignore = [
   { id = "RUSTSEC-2026-0543", reason = "chrono has no known hole, only no maintainer; replacing it is its own job" },
-  { id = "RUSTSEC-2026-0724", reason = "zbus 5 from tauri-plugin-notification has no fix; a local program could stop Linux notifications, nothing more. Remove once the plugin moves to zbus 6.9 or later" },
 ]
 
 [sources]
