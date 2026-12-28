@@ -61,6 +61,7 @@ test("desktop-only hub_link_* commands stay local ('here') and are never in Hub 
     ["hubLinkCheck", "hub_link_check"],
     ["hubLinkConnect", "hub_link_connect"],
     ["hubLinkDisconnect", "hub_link_disconnect"],
+    ["hubLinkFolders", "hub_link_folders"],
   ] as const) {
     assert.equal(hubModeFor(member)?.route, "here");
     assert.equal(allowed.has(cmd), false, `${cmd} must never be in Hub ALLOWED`);

@@ -516,7 +516,14 @@ export const api = {
             device_id: "preview",
           }),
 
-  setLibrary: (path: string): Promise<Status> => call("set_library", { path }),
+  async setLibrary(path: string): Promise<Status> {
+    if (remote) return call("set_library", { path });
+    const cleaned = path.trim();
+    const name = cleaned.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "Preview";
+    previewName = name;
+    previewHubLink = { mode: "folder", kept_folder: cleaned };
+    return api.status();
+  },
 
   /** Renames the library everywhere (its library.json); the folder keeps its name. */
   async renameLibrary(name: string): Promise<Status> {
@@ -1746,7 +1753,10 @@ export const api = {
 
   // ---- the Hub: run on the computer ----
   hubStatus: (): Promise<HubStatus> => call("hub_status"),
-  hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
+  async hubSetEnabled(enabled: boolean, takeOver = false): Promise<HubStatus> {
+    if (remote) return call("hub_set_enabled", { enabled, takeOver });
+    return { enabled, running: enabled, info: enabled ? { port: 7130, host: "workshop.local", urls: ["https://workshop.local:7130"] } : null, devices: [], error: null };
+  },
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
   hubSetOtherAddresses: (addresses: string[]): Promise<HubStatus> => call("hub_set_other_addresses", { addresses }),
@@ -2413,6 +2423,20 @@ export const api = {
     previewHubLink = previewHubLink.kept_folder
       ? { mode: "folder", kept_folder: previewHubLink.kept_folder }
       : { mode: "none" };
+    return { ...previewHubLink };
+  },
+  async hubLinkFolders(folders: { library_folder?: string; vault_folder?: string; cache_folder?: string }): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_folders", { folders });
+    if (folders.library_folder && /wrong|different/i.test(folders.library_folder)) {
+      throw { code: "other", message: "That folder belongs to a different library (library_id mismatch)." } satisfies HubLinkErrorPayload;
+    }
+    previewHubLink = {
+      ...previewHubLink,
+      ...(folders.library_folder !== undefined ? { library_folder: folders.library_folder || undefined } : {}),
+      ...(folders.vault_folder !== undefined ? { vault_folder: folders.vault_folder || undefined } : {}),
+      ...(folders.cache_folder !== undefined ? { cache_folder: folders.cache_folder || undefined } : {}),
+    };
     return { ...previewHubLink };
   },
 };

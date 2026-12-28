@@ -3,7 +3,8 @@ import { api, inHub } from "../api";
 import type { StashSettings } from "../types";
 import { useWorkshop } from "../workshop";
 import { OVERLAY_ITEMS, OVERLAY_PRESETS, saveOverlayPrefs, useOverlayPrefs, type OverlayStyle } from "../overlay";
-import { PRESETS, saveDeviceWorkflow, useDeviceWorkflow, type LibraryWorkflow, type WeighMode } from "../workflow";
+import { saveDeviceWorkflow, useDeviceWorkflow, type LibraryWorkflow, type WeighMode } from "../workflow";
+import { LevelMoverSection } from "./LevelChooser";
 
 const WEIGH: { id: WeighMode; label: string; text: string }[] = [
   { id: "off", label: "Off", text: "No weighing anywhere. Weigh buttons and steps are hidden." },
@@ -55,15 +56,8 @@ export default function WorkflowSettings() {
       {error && <div className="notice error">{error}</div>}
       <section className="wf-section">
         <h3>Start from</h3>
-        <div className="small muted">Sets everything below at once; change anything after.</div>
-        <div className="wf-presets">
-          {PRESETS.map((p) => (
-            <button key={p.id} className="btn" disabled={busy} onClick={() => save(p.set)} title={p.text}>
-              <b>{p.label}</b>
-              <span className="small muted">{p.text}</span>
-            </button>
-          ))}
-        </div>
+        <div className="small muted">Pick how much this library tracks, preview what turns on or off, and apply at once; change anything below after.</div>
+        <LevelMoverSection compact />
       </section>
 
       <section className="wf-section">

@@ -421,6 +421,8 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  /** Set to true when the user clicks "Not now" on the gentle level move-up suggestion. */
+  level_nudge_dismissed?: boolean;
   [k: string]: unknown;
 }
 

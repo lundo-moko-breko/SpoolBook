@@ -20,6 +20,7 @@ import OsPermissions from "../components/OsPermissions";
 import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
 import LibraryTab from "./Library";
+import type { HubLink } from "../hubLink.pure";
 import type { DonateStatus, Status } from "../types";
 import { allZones, deviceZone, setTimeZone, showWhen, timeZone } from "../time";
 import { readShowMonitor, writeShowMonitor } from "../homeMonitor.pure";
@@ -50,7 +51,13 @@ const TABS: { id: SettingsTab; label: string; scope: "computer" | "library" | "b
 const TAB_KEY = "spoolbook.settingsTab";
 
 /** Settings in tabs. Each tab says whether it's for this computer or the whole library. */
-export default function SettingsPage(props: { tab?: string; onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void> }) {
+export default function SettingsPage(props: {
+  tab?: string;
+  onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void>;
+  hubLink?: HubLink | null;
+  onHubLinkChanged?: (link: HubLink) => Promise<void>;
+  onOpenWizard?: () => void;
+}) {
   const ws = useWorkshop();
   // A phone or tablet only has its own settings: the rest is the computer's.
   const tabs = TABS.filter((t) => (inHub ? t.id === "general" || t.id === "workflow" || t.id === "notifications" : (t.id !== "computer" && t.id !== "slicers" && t.id !== "integrations") || onComputer)).filter((t) => t.scope !== "library" || !!ws.status?.library || t.id === "library");
@@ -99,7 +106,14 @@ export default function SettingsPage(props: { tab?: string; onChanged: (s: Statu
         {tab === "workflow" && <WorkflowSettings />}
         {tab === "notifications" && (inDemo ? <p className="muted small">Not in the demo.</p> : <NotificationSettings />)}
         {tab === "slicers" && (inDemo ? <p className="muted small">Not in the demo.</p> : <SlicerSettings />)}
-        {tab === "library" && <LibraryTab onChanged={props.onChanged} />}
+        {tab === "library" && (
+          <LibraryTab
+            onChanged={props.onChanged}
+            hubLink={props.hubLink}
+            onHubLinkChanged={props.onHubLinkChanged}
+            onOpenWizard={props.onOpenWizard}
+          />
+        )}
         {tab === "models" && (inDemo ? <p className="muted small">Not in the demo.</p> : <VaultSettings />)}
         {tab === "devices" && (inDemo ? <p className="muted small">Not in the demo.</p> : (
           <>

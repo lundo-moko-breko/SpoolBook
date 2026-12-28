@@ -285,6 +285,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   hubLinkCheck: { route: "here", command: "hub_link_check", reason: "Desktop-only local command; checks a pairing link from this computer." },
   hubLinkConnect: { route: "here", command: "hub_link_connect", reason: "Desktop-only local command; pairs this computer with a Hub." },
   hubLinkDisconnect: { route: "here", command: "hub_link_disconnect", reason: "Desktop-only local command; disconnects this computer from its Hub." },
+  hubLinkFolders: { route: "here", command: "hub_link_folders", reason: "Desktop-only local command; saves optional direct Library, Vault, or cache folder paths on this computer." },
 };
 
 export function hubModeFor(member: string): HubModeEntry | undefined {
