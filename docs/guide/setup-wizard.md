@@ -23,7 +23,7 @@ When you create a new library, the wizard walks through six short steps:
    - **Print farm** — Adds NFC chips, weighing when you open and finish a spool, drying, and desiccant.
    - **Tinkerer** — Tracks the same things as Print farm, and asks for a weight at every change.
 4. **Fine-tune your features** — Toggle individual features on or off to create **Your own mix**, or keep the preset you chose. You can change any of these later in **Hub Settings › What to track**.
-5. **Share this library on your network?** — Optionally turn on **Make this computer the Hub** so phones, tablets, and other computers on your local network can reach your library.
+5. **Share this library on your network?** — Optionally turn on **Make this computer the Hub** so phones, tablets, and other computers on your local network can reach your library. If the folder you picked is in a cloud drive, this step compares **Shared folder** and **Hub** instead, and lets you pick another folder. See [Cloud folder or Hub](where-files-live.md#cloud-folder-or-hub).
 6. **Check and finish** — Review your choices and finish creating the library.
 
 ## Opening an existing library

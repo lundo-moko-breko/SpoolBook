@@ -574,7 +574,7 @@ export const api = {
     if (inTauri) return call("library_move_check", { to });
     if (inHub || inDemo) throw new Error("The library is moved from the computer it's on.");
     const problem = /full/i.test(to) ? "There isn't enough free space in that place." : /nonempty|busy/i.test(to) ? "That folder isn't empty (holiday.jpg). Pick an empty one." : undefined;
-    return { from: "/Users/sam/Library/Mobile Documents/com~apple~CloudDocs/SpoolBook", from_cloud: "iCloud Drive", to, to_cloud: /dropbox/i.test(to) ? "Dropbox" : undefined, files: 4210, bytes: 6.4e9, free: 412e9, problem };
+    return { from: "~/Library/Mobile Documents/com~apple~CloudDocs/SpoolBook", from_cloud: "iCloud Drive", to, to_cloud: /dropbox/i.test(to) ? "Dropbox" : undefined, files: 4210, bytes: 6.4e9, free: 412e9, problem };
   },
   /** Starts the move and returns at once; ask `libraryMoveStatus` how far it is. */
   async libraryMoveStart(to: string): Promise<LibraryMoveStatus> {

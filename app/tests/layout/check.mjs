@@ -435,6 +435,22 @@ const PAGES = [
   { name: "hub-settings-paired", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Paired devices')") },
   { name: "hub-settings-familiars", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Familiars')") },
   { name: "hub-settings-library", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Library')") },
+  { name: "hub-settings-library-move-check", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Library')");
+    await p.click("button:has-text('Move library…')");
+    await p.waitForSelector(".move-lib-modal");
+    await p.fill(".move-lib-preview-form input", "~/SpoolBook_Library");
+    await p.click(".move-lib-preview-form button[type='submit']");
+    await p.waitForSelector(".move-lib-summary");
+  } },
+  { name: "hub-settings-library-move-problem", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Library')");
+    await p.click("button:has-text('Move library…')");
+    await p.waitForSelector(".move-lib-modal");
+    await p.fill(".move-lib-preview-form input", "/Volumes/SmallUSB/full");
+    await p.click(".move-lib-preview-form button[type='submit']");
+    await p.waitForSelector(".move-lib-modal .notice.error");
+  } },
   { name: "hub-settings-track", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('What to track')") },
   { name: "hub-settings-vault", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Vault')") },
   { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },

@@ -27,6 +27,7 @@ import {
   type SetupWizardState,
   type WizardStepId,
 } from "../setupWizard.pure";
+import { cloudChoiceCopy, normalizeCloudName } from "../libraryPlace.pure";
 import type { Status } from "../types";
 import type { LibraryWorkflow, WeighMode } from "../workflow";
 import { HubConnectPanel } from "./HubConnect";
@@ -47,12 +48,13 @@ function previewInitialState(computerNameHint?: string | null): SetupWizardState
   if (!want || want === "choose") return base;
 
   if (want.startsWith("new-")) {
+    const previewCloud = new URLSearchParams(location.search).get("preview_cloud") || undefined;
     return {
       ...base,
       path: "new",
       step: want,
-      libraryFolder: "~/SpoolBook_Library",
-      libraryLook: { readable: true, empty: true, library: null },
+      libraryFolder: previewCloud ? `~/${previewCloud}/SpoolBook` : "~/SpoolBook_Library",
+      libraryLook: { readable: true, empty: true, library: null, ...(previewCloud ? { cloud: previewCloud } : {}) },
       vaultLocation: "library",
       vaultFolder: "",
       selectedLevel: "farm",
@@ -690,33 +692,108 @@ export default function SetupWizard(props: {
           )}
 
           {/* ---- New system step 5: Share it? ---- */}
-          {state.step === "new-share" && (
-            <div className="setup-wizard-step">
-              <h1 ref={headingRef} tabIndex={-1}>{copy.newShare.heading}</h1>
-              <label className={`setup-wizard-radio ${state.enableHub ? "on" : ""}`} style={{ marginTop: 12 }}>
-                <input
-                  type="checkbox"
-                  checked={state.enableHub}
-                  onChange={(e) => {
-                    invalidateNewFrom("hub");
-                    setState((s) => ({ ...s, enableHub: e.target.checked }));
-                  }}
-                />
-                <span>
-                  <strong>{copy.newShare.toggleLabel}</strong>
-                  <span className="small muted">{copy.newShare.toggleLine}</span>
-                </span>
-              </label>
-              {state.existingLibraryName && !state.enableHub && (
-                <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
-                  {copy.newShare.existingOffHint}
-                </p>
-              )}
-              <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
-                {copy.newShare.offNote}
-              </p>
-            </div>
-          )}
+          {state.step === "new-share" && (() => {
+            const cloudName = normalizeCloudName(state.libraryLook?.cloud);
+            const cloudCopy = cloudName ? cloudChoiceCopy(cloudName) : null;
+            return (
+              <div className="setup-wizard-step">
+                <h1 ref={headingRef} tabIndex={-1}>{copy.newShare.heading}</h1>
+                {cloudCopy ? (
+                  <>
+                    <p className="muted">{cloudCopy.intro}</p>
+                    <div className="cloud-choice-grid" role="radiogroup" aria-label={copy.newShare.heading}>
+                      <label className={`setup-wizard-radio cloud-choice-card ${!state.enableHub ? "on" : ""}`}>
+                        <input
+                          type="radio"
+                          name="wizard-cloud-share"
+                          checked={!state.enableHub}
+                          onChange={() => {
+                            setStepError(null);
+                            invalidateNewFrom("hub");
+                            setState((s) => ({ ...s, enableHub: false }));
+                          }}
+                        />
+                        <span>
+                          <strong>{cloudCopy.sharedTitle}</strong>
+                          <span className="small muted">{cloudCopy.sharedBody}</span>
+                        </span>
+                      </label>
+                      <label className={`setup-wizard-radio cloud-choice-card ${state.enableHub ? "on" : ""}`}>
+                        <input
+                          type="radio"
+                          name="wizard-cloud-share"
+                          checked={state.enableHub}
+                          onChange={() => {
+                            setStepError(null);
+                            invalidateNewFrom("hub");
+                            setState((s) => ({ ...s, enableHub: true }));
+                          }}
+                        />
+                        <span>
+                          <strong>{cloudCopy.hubTitle}</strong>
+                          <span className="small muted">{cloudCopy.hubBody}</span>
+                        </span>
+                      </label>
+                    </div>
+                    {state.enableHub && (
+                      <div className="cloud-hub-callout" role="note">
+                        <p className="small">{cloudCopy.hubInCloudNote}</p>
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
+                              setStepError(null);
+                              setState((s) => ({ ...s, step: "new-folder" }));
+                            }}
+                          >
+                            {cloudCopy.pickAnotherBtn}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={goNext}
+                          >
+                            {cloudCopy.keepInCloudBtn}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    {state.existingLibraryName && !state.enableHub && (
+                      <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
+                        {copy.newShare.existingOffHint}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <label className={`setup-wizard-radio ${state.enableHub ? "on" : ""}`} style={{ marginTop: 12 }}>
+                      <input
+                        type="checkbox"
+                        checked={state.enableHub}
+                        onChange={(e) => {
+                          invalidateNewFrom("hub");
+                          setState((s) => ({ ...s, enableHub: e.target.checked }));
+                        }}
+                      />
+                      <span>
+                        <strong>{copy.newShare.toggleLabel}</strong>
+                        <span className="small muted">{copy.newShare.toggleLine}</span>
+                      </span>
+                    </label>
+                    {state.existingLibraryName && !state.enableHub && (
+                      <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
+                        {copy.newShare.existingOffHint}
+                      </p>
+                    )}
+                    <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
+                      {copy.newShare.offNote}
+                    </p>
+                  </>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Reserved future slot: "new-familiar" (hosting a Familiar) — intentionally empty. */}
 
