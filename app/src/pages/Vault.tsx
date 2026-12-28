@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { useBack } from "../phoneBack";
@@ -906,6 +907,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       {!isModelOpen && (
         <div className="page-head">
           <h1>Vault</h1>
+        <PageHelpLink slug="vault-and-models" />
           <button
             type="button"
             className={`btn vault-tree-toggle-desk${treeState.open ? " active" : ""}`}

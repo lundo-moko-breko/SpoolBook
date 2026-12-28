@@ -1,3 +1,9 @@
+---
+chapter: how-to
+order: 30
+title: How to set up phone notifications
+---
+
 # Phone notifications with ntfy
 
 SpoolBook can send push notifications to your phone when a print finishes, pauses, fails, or needs attention. The easiest way is **ntfy** — a free, open-source notification app with no account required. SpoolBook also supports **This computer** (native desktop alerts), **Pushover**, and **Webhook** destinations.

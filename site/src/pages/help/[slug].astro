@@ -1,7 +1,8 @@
 ---
 import Base from "../../layouts/Base.astro";
 import DonateBand from "../../components/DonateBand.astro";
-import { loadGuides, type GuideDoc } from "../../lib/guides";
+import HelpBookSidebar from "../../components/HelpBookSidebar.astro";
+import { chapterTitle, loadBookSequence, loadGuides, type GuideDoc } from "../../lib/guides";
 import { ISSUES_URL } from "../../links";
 
 export function getStaticPaths() {
@@ -16,6 +17,10 @@ interface Props {
 }
 
 const { guide } = Astro.props;
+const sequence = loadBookSequence();
+const idx = sequence.findIndex((p) => p.slug === guide.slug);
+const prev = idx > 0 ? sequence[idx - 1] : null;
+const next = idx >= 0 && idx < sequence.length - 1 ? sequence[idx + 1] : null;
 ---
 <Base
   title={`${guide.title} | Help | SpoolBook`}
@@ -24,14 +29,36 @@ const { guide } = Astro.props;
 >
   <section class="section">
     <div class="wrap">
-      <p style="margin-bottom: 18px;">
-        <a class="btn" href="/help">All help guides</a>
-      </p>
-      <h1>{guide.title}</h1>
-      <article class="prose" set:html={guide.html} />
-      <div class="help-article-foot">
-        <a class="btn" href="/help">All help guides</a>
-        <a class="btn" href={ISSUES_URL}>Report a problem</a>
+      <div class="site-help-book">
+        <aside class="site-help-sidebar">
+          <HelpBookSidebar currentSlug={guide.slug} />
+        </aside>
+
+        <div class="site-help-main">
+          <div class="help-book-kicker">{chapterTitle(guide.group)}</div>
+          <h1>{guide.title}</h1>
+          <article class="prose" set:html={guide.html} />
+
+          <nav class="help-book-pager" aria-label="Page navigation">
+            {prev ? (
+              <a class="help-pager-btn is-prev" href={prev.href}>
+                <span class="muted">Previous</span>
+                <strong>{prev.title}</strong>
+              </a>
+            ) : <span />}
+            {next ? (
+              <a class="help-pager-btn is-next" href={next.href}>
+                <span class="muted">Next</span>
+                <strong>{next.title}</strong>
+              </a>
+            ) : <span />}
+          </nav>
+
+          <div class="help-article-foot">
+            <a class="btn" href="/help">All help chapters</a>
+            <a class="btn" href={ISSUES_URL}>Report a problem</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>

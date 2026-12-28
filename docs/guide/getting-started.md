@@ -1,3 +1,8 @@
+---
+chapter: start-here
+order: 10
+---
+
 # Getting started with SpoolBook
 
 SpoolBook keeps track of your filament spools, printers, prints, and files on your own computer. Nothing is uploaded to a cloud account, and everything lives in plain files inside a library folder you choose.

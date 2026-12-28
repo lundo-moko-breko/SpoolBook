@@ -1,3 +1,9 @@
+---
+chapter: how-to
+order: 10
+title: How to connect a printer
+---
+
 # Connect a printer
 
 SpoolBook talks to printers directly over your local network — no cloud account required. When a printer is connected, **Printer monitor** shows live progress, temperatures, loaded slots, and (where supported) camera video, and you can start, pause, or stop prints after confirming.

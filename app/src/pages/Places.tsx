@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useState, type ReactNode } from "react";
 import { api } from "../api";
 import { canHold, moveBox } from "../boxes";
@@ -63,6 +64,7 @@ export default function PlacesPage(props: { focus?: string }) {
     <>
       <div className="page-head">
         <h1>Locations</h1>
+        <PageHelpLink slug="places-and-shopping" heading="locations" />
         <nav className="places-trail" aria-label="Where you are">
           <button className="linkish" onClick={() => setAt(null)}>All locations</button>
           {trail.map((p) => (

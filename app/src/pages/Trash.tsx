@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { showWhen } from "../time";
@@ -166,6 +167,7 @@ export default function TrashPage() {
       <div className="page-head">
         <div>
           <h1>Trash</h1>
+        <PageHelpLink slug="vault-and-models" heading="trash" />
           <p className="muted">Media items are removed after 30 days. Vault files stay until you delete them.</p>
         </div>
         <span style={{ flex: 1 }} />

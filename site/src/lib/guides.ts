@@ -8,25 +8,27 @@ export interface GuideHeading {
   level: number;
 }
 
+export type GuideGroupId =
+  | "start-here"
+  | "everyday-use"
+  | "how-to"
+  | "something-doesnt-work"
+  | "words-we-use"
+  | "credits";
+
 export interface GuideDoc {
   slug: string;
   title: string;
   description: string;
   group: GuideGroupId;
+  order: number;
   headings: GuideHeading[];
   html: string;
 }
 
-export type GuideGroupId =
-  | "start-here"
-  | "printers-and-slicers"
-  | "phone-and-alerts"
-  | "filament-and-labels";
-
 export interface GuideGroupMeta {
   id: GuideGroupId;
   title: string;
-  slugs: readonly string[];
 }
 
 export interface GuideGroup {
@@ -35,36 +37,50 @@ export interface GuideGroup {
   guides: GuideDoc[];
 }
 
+export interface BookNavItem {
+  slug: string;
+  title: string;
+  href: string;
+  group: GuideGroupId;
+}
+
 export const GUIDE_GROUPS: readonly GuideGroupMeta[] = [
-  {
-    id: "start-here",
-    title: "Start here",
-    slugs: ["getting-started"],
-  },
-  {
-    id: "printers-and-slicers",
-    title: "Printers and slicers",
-    slugs: ["connect-a-printer", "print-from-orcaslicer", "presets"],
-  },
-  {
-    id: "phone-and-alerts",
-    title: "Phone and alerts",
-    slugs: ["phone-and-hub", "phone-notifications", "away-from-home-tailscale"],
-  },
-  {
-    id: "filament-and-labels",
-    title: "Filament and labels",
-    slugs: ["labels-and-nfc", "ble-hygrometers"],
-  },
+  { id: "start-here", title: "Start here" },
+  { id: "everyday-use", title: "Everyday use" },
+  { id: "how-to", title: "How to" },
+  { id: "something-doesnt-work", title: "Something doesn't work" },
+  { id: "words-we-use", title: "Words we use" },
+  { id: "credits", title: "Credits" },
 ];
 
+const VALID_CHAPTERS = new Set<string>(GUIDE_GROUPS.map((g) => g.id));
 const GUIDE_DIR = resolve(process.cwd(), "..", "docs", "guide");
 
-const SLUG_TO_GROUP = new Map<string, { group: GuideGroupId; order: number }>();
-for (const g of GUIDE_GROUPS) {
-  g.slugs.forEach((slug, idx) => {
-    SLUG_TO_GROUP.set(slug, { group: g.id, order: idx });
-  });
+export function chapterTitle(id: GuideGroupId): string {
+  return GUIDE_GROUPS.find((g) => g.id === id)?.title ?? "Everyday use";
+}
+
+function parseFrontMatter(raw: string): { meta: Record<string, string>; content: string } {
+  const normalized = raw.replace(/\r\n?/g, "\n");
+  if (!normalized.startsWith("---\n")) {
+    return { meta: {}, content: normalized };
+  }
+  const endIdx = normalized.indexOf("\n---\n", 4);
+  const endEof = endIdx === -1 && normalized.endsWith("\n---") ? normalized.length - 4 : endIdx;
+  if (endEof === -1) return { meta: {}, content: normalized };
+  const block = normalized.slice(4, endEof);
+  const content = normalized.slice(endEof + 5);
+  const meta: Record<string, string> = {};
+  for (const line of block.split("\n")) {
+    const m = line.match(/^\s*([a-zA-Z0-9_-]+)\s*:\s*(.*)\s*$/);
+    if (!m) continue;
+    let val = m[2].trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    meta[m[1].toLowerCase()] = val;
+  }
+  return { meta, content };
 }
 
 export function slugifyHeading(raw: string): string {
@@ -81,25 +97,24 @@ export function slugifyHeading(raw: string): string {
 }
 
 function rewriteLinks(md: string): string {
-  // Rewrite sibling guide links like (phone-and-hub.md) -> (/help/phone-and-hub)
   return md.replace(/\]\(([a-z0-9-]+)\.md(#[^)]+)?\)/gi, (_m, slug: string, hash = "") => {
     return `](/help/${slug.toLowerCase()}${hash})`;
   });
 }
 
-function extractTitleAndSummary(md: string, fallbackSlug: string): {
-  title: string;
-  description: string;
-  body: string;
-} {
+function extractTitleAndSummary(
+  md: string,
+  fallbackSlug: string,
+  meta: Record<string, string>,
+): { title: string; description: string; body: string } {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
-  let title = fallbackSlug.replace(/-/g, " ");
+  let title = meta.title?.trim() || fallbackSlug.replace(/-/g, " ");
   let bodyStart = 0;
 
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^#\s+(.+)$/);
     if (m) {
-      title = m[1].trim();
+      if (!meta.title?.trim()) title = m[1].trim();
       bodyStart = i + 1;
       break;
     }
@@ -111,7 +126,7 @@ function extractTitleAndSummary(md: string, fallbackSlug: string): {
     .map((p) => p.replace(/\n/g, " ").trim())
     .filter((p) => p && !p.startsWith("#") && !p.startsWith("!") && !p.startsWith("-") && !p.startsWith("|"));
 
-  const rawDesc = (paragraphs[0] ?? `SpoolBook guide: ${title}.`)
+  const rawDesc = (meta.description?.trim() || paragraphs[0] || `SpoolBook guide: ${title}.`)
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*_`]/g, "")
     .trim();
@@ -140,6 +155,21 @@ function renderGuideMarkdown(md: string): { html: string; headings: GuideHeading
         const inner = this.parser.parseInline(tokens);
         return `<h${depth} id="${id}">${inner}</h${depth}>\n`;
       },
+      image({ href, text }) {
+        const cleanHref = (href ?? "").trim();
+        const fileName = cleanHref.split("/").pop() ?? "";
+        if (fileName.toLowerCase().endsWith(".svg") && /^[a-z0-9._-]+$/i.test(fileName)) {
+          const svgPath = join(GUIDE_DIR, fileName);
+          if (existsSync(svgPath)) {
+            const svg = readFileSync(svgPath, "utf8");
+            const safeAlt = (text ?? "").replace(/"/g, "&quot;");
+            return `<figure class="guide-svg" role="img" aria-label="${safeAlt}">${svg}</figure>`;
+          }
+        }
+        const safeHref = cleanHref.replace(/"/g, "&quot;");
+        const safeAlt = (text ?? "").replace(/"/g, "&quot;");
+        return `<img src="${safeHref}" alt="${safeAlt}" loading="lazy" />`;
+      },
     },
   });
 
@@ -163,14 +193,22 @@ export function loadGuides(): GuideDoc[] {
     try {
       const raw = readFileSync(full, "utf8");
       const slug = basename(file, ".md").toLowerCase();
-      const { title, description, body } = extractTitleAndSummary(raw, slug);
+      const { meta, content } = parseFrontMatter(raw);
+      const { title, description, body } = extractTitleAndSummary(content, slug, meta);
       const { html, headings } = renderGuideMarkdown(body);
-      const meta = SLUG_TO_GROUP.get(slug);
+      const chapterRaw = (meta.chapter || "").trim().toLowerCase();
+      const group: GuideGroupId = VALID_CHAPTERS.has(chapterRaw)
+        ? (chapterRaw as GuideGroupId)
+        : "everyday-use";
+      const parsedOrder = Number.parseInt(meta.order ?? "", 10);
+      const order = Number.isFinite(parsedOrder) ? parsedOrder : 999;
+
       docs.push({
         slug,
         title,
         description,
-        group: meta?.group ?? "filament-and-labels",
+        group,
+        order,
         headings,
         html,
       });
@@ -185,9 +223,7 @@ export function loadGuides(): GuideDoc[] {
     const ga = groupIndex(a.group);
     const gb = groupIndex(b.group);
     if (ga !== gb) return ga - gb;
-    const oa = SLUG_TO_GROUP.get(a.slug)?.order ?? 999;
-    const ob = SLUG_TO_GROUP.get(b.slug)?.order ?? 999;
-    if (oa !== ob) return oa - ob;
+    if (a.order !== b.order) return a.order - b.order;
     return a.title.localeCompare(b.title);
   });
 
@@ -201,4 +237,21 @@ export function loadGroupedGuides(): GuideGroup[] {
     title: g.title,
     guides: all.filter((doc) => doc.group === g.id),
   })).filter((g) => g.guides.length > 0);
+}
+
+/** Flat ordered list of every Help book page including Credits for Previous/Next links. */
+export function loadBookSequence(): BookNavItem[] {
+  const items: BookNavItem[] = loadGuides().map((g) => ({
+    slug: g.slug,
+    title: g.title,
+    href: `/help/${g.slug}`,
+    group: g.group,
+  }));
+  items.push({
+    slug: "credits",
+    title: "Credits and licenses",
+    href: "/help/credits",
+    group: "credits",
+  });
+  return items;
 }

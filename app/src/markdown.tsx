@@ -5,6 +5,25 @@ import { parseMarkdownBlocks, type InlineToken, type MarkdownBlock } from "./not
 import { MENTION_KIND_LABEL, resolveMention } from "./notes";
 import type { Workshop } from "./workshop";
 
+// Compile-time bundled SVG diagrams from docs/guide/*.svg so they render inline
+// and inherit SpoolBook theme CSS variables in both light and dark themes.
+const RAW_GUIDE_SVGS = import.meta.glob("../../docs/guide/*.svg", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+const BUNDLED_GUIDE_SVGS = new Map<string, string>(
+  Object.entries(RAW_GUIDE_SVGS).map(([path, svg]) => [path.split("/").pop() ?? path, svg]),
+);
+
+function lookupBundledSvg(src: string): string | undefined {
+  const clean = src.trim().replace(/^\.\//, "");
+  const name = clean.split("/").pop() ?? clean;
+  if (!name.toLowerCase().endsWith(".svg")) return undefined;
+  return BUNDLED_GUIDE_SVGS.get(name);
+}
+
 export interface MarkdownViewProps {
   source: string;
   ws: Workshop;
@@ -168,8 +187,22 @@ function renderInlines(tokens: InlineToken[], ctx: RenderCtx): ReactNode[] {
             {tok.label}
           </button>
         );
-      case "image":
-        return <img key={idx} className="md-img" src={tok.src} alt={tok.alt} loading="lazy" />;
+      case "image": {
+        const inlineSvg = lookupBundledSvg(tok.src);
+        if (inlineSvg) {
+          return (
+            <span
+              key={idx}
+              className="md-svg"
+              role="img"
+              aria-label={tok.alt}
+              dangerouslySetInnerHTML={{ __html: inlineSvg }}
+            />
+          );
+        }
+        const src = inDemo && tok.src.startsWith("/") ? `.${tok.src}` : tok.src;
+        return <img key={idx} className="md-img" src={src} alt={tok.alt} loading="lazy" />;
+      }
       case "mention":
         return (
           <MentionChip

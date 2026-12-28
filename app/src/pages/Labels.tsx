@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import { LabelPreview } from "../components/LabelPrinter";
@@ -91,6 +92,7 @@ export default function LabelsPage() {
     <>
       <div className="page-head">
         <h1>Labels</h1>
+        <PageHelpLink slug="labels-and-nfc" />
         <button className="btn" onClick={() => setTool("templates")} title="Choose what goes where on a label, and the template new sheets use">Templates…</button>
         <button className="btn" onClick={() => setTool("stocks")} title="Page size, labels across and down, margins and spacing">Page layouts…</button>
         <button className={`btn ${printers ? "on" : ""}`} onClick={() => setPrinters(!printers)} title="Your paper printers' own corrections, and a test page to check them">Printers…</button>

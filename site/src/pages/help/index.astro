@@ -8,14 +8,14 @@ const groups = loadGroupedGuides();
 ---
 <Base
   title="Help | SpoolBook"
-  description="Guides for setting up SpoolBook, connecting printers, printing from OrcaSlicer, phone notifications, Tailscale, labels, and presets."
+  description="Guides for setting up SpoolBook, connecting printers, printing from OrcaSlicer, phone notifications, Tailscale, labels, presets, troubleshooting, and credits."
   path="/help"
 >
   <section class="section">
     <div class="wrap">
       <h1>Help</h1>
       <p>
-        Step-by-step guides for setting up SpoolBook, connecting printers and slicers, pairing your phone, and getting alerts. The same guides are also built into SpoolBook under <strong>Lore › Help</strong>.
+        Step-by-step guides, troubleshooting, glossary, and credits for SpoolBook. The exact same chapters are built into SpoolBook offline under <strong>Device Settings › Help</strong>.
       </p>
 
       <div class="help-search-wrap">
@@ -24,7 +24,7 @@ const groups = loadGroupedGuides();
           type="search"
           id="help-search"
           class="help-search"
-          placeholder="Search guides and headings…"
+          placeholder="Search chapters, guides, and headings…"
           autocomplete="off"
         />
       </div>
@@ -36,6 +36,7 @@ const groups = loadGroupedGuides();
             <ul class="guide-list">
               {group.guides.map((guide) => {
                 const searchText = [
+                  group.title,
                   guide.title,
                   guide.description,
                   ...guide.headings.map((h) => h.text),
@@ -54,6 +55,18 @@ const groups = loadGroupedGuides();
             </ul>
           </div>
         ))}
+
+        <div class="guide-group" data-group="credits">
+          <h2 class="guide-group-title">Credits</h2>
+          <ul class="guide-list">
+            <li data-search="credits open source projects filament databases artwork third-party packages licenses rust npm">
+              <a class="guide-card" href="/help/credits">
+                <h3>Credits and licenses</h3>
+                <p>Open-source projects, filament databases, artwork, and full third-party package licenses.</p>
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <p id="help-empty" class="help-empty" hidden>

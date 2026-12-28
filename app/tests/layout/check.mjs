@@ -391,13 +391,29 @@ const PAGES = [
   } },
   { name: "device-settings-help", nav: "Device Settings", then: async (p) => {
     await p.click(".settings-nav-item:has-text('Help')");
-    await p.waitForSelector(".help-guide-card");
+    await p.waitForSelector(".help-book-article");
   } },
-  { name: "device-settings-help-guide", nav: "Device Settings", then: async (p) => {
+  { name: "device-settings-help-diagram", nav: "Device Settings", then: async (p) => {
     await p.click(".settings-nav-item:has-text('Help')");
-    await p.waitForSelector(".help-guide-card");
-    await p.click(".help-guide-card >> nth=0");
-    await p.waitForSelector(".help-reader-body");
+    await p.waitForSelector(".help-book");
+    const chaptersBtn = p.locator(".help-chapters-btn >> visible=true");
+    if (await chaptersBtn.count()) await chaptersBtn.click();
+    await p.click(".help-book-link:has-text('Where your files live')");
+    await p.waitForSelector(".help-book-article .md-svg svg");
+  } },
+  { name: "device-settings-help-credits", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book");
+    const chaptersBtn = p.locator(".help-chapters-btn >> visible=true");
+    if (await chaptersBtn.count()) await chaptersBtn.click();
+    await p.click(".help-book-link:has-text('Projects, artwork, and licenses')");
+    await p.waitForSelector(".credits-page");
+  } },
+  { name: "device-settings-help-search", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book-search");
+    await p.fill(".help-book-search", "Tailscale");
+    await p.waitForSelector(".help-result-card");
   } },
   { name: "device-settings", nav: "Device Settings" },
   { name: "device-settings-scanning", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Scanning and labels')") },

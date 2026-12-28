@@ -1,3 +1,8 @@
+---
+chapter: everyday-use
+order: 80
+---
+
 # Labels and NFC tags
 
 Labels are optional. You can track every spool without a single sticker. When you want them, QR labels make finding and moving spools a one-scan job.

@@ -1,14 +1,32 @@
 import type { HelpTarget } from "./guides.pure.ts";
 
 /**
- * Registry of every `openHelp(...)` target used from app UI screens.
+ * Registry of every `openHelp(...)` / `<PageHelpLink />` target used from app UI screens.
  * Tested by `help.test.ts` so a renamed guide or heading fails the test suite.
  */
 export const HELP_LINK_TARGETS = {
   gettingStarted: { label: "Getting started", slug: "getting-started" },
+  setupWizard: { label: "Setup wizard", slug: "setup-wizard" },
+  settingsIn05: { label: "Where settings moved in 0.5.0", slug: "settings-in-0-5" },
+  whereFilesLive: { label: "Where files live", slug: "where-files-live" },
+  myFilaments: { label: "My filaments", slug: "filaments-and-spools" },
+  editSpools: { label: "Edit spools", slug: "filaments-and-spools", heading: "edit-spools" },
+  scanStation: { label: "Scan station", slug: "filaments-and-spools", heading: "scan-station" },
+  myPrinters: { label: "My printers", slug: "printers-and-monitor", heading: "my-printers" },
+  printerMonitor: { label: "Printer monitor", slug: "printers-and-monitor", heading: "printer-monitor" },
+  presets: { label: "Print setup", slug: "presets" },
+  vault: { label: "Vault", slug: "vault-and-models" },
+  modelSites: { label: "Model sites", slug: "vault-and-models", heading: "model-sites" },
+  trash: { label: "Trash", slug: "vault-and-models", heading: "trash" },
+  mediaAndTimelapses: { label: "Media", slug: "media-and-timelapses" },
+  loreAndReports: { label: "Lore", slug: "lore-and-reports" },
+  locations: { label: "Locations", slug: "places-and-shopping", heading: "locations" },
+  shopping: { label: "Shopping", slug: "places-and-shopping", heading: "shopping-list" },
+  labelsAndNfc: { label: "Labels", slug: "labels-and-nfc" },
   connectPrinter: { label: "Printers › Live status", slug: "connect-a-printer" },
   printFromOrcaslicer: { label: "Printers › Send from your slicer", slug: "print-from-orcaslicer" },
   phoneNotifications: { label: "Hub Settings › Notifications", slug: "phone-notifications" },
   phoneAndHub: { label: "Hub Settings › Overview", slug: "phone-and-hub" },
   awayFromHomeTailscale: { label: "Hub Settings › Paired devices", slug: "away-from-home-tailscale" },
+  credits: { label: "Credits", slug: "credits" },
 } as const satisfies Record<string, HelpTarget>;

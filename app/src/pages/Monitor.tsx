@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import type { SpinDir } from "../feedInk.pure";
@@ -442,6 +443,7 @@ function MonitorPages(props: { focus?: string }) {
     <>
       <div className="page-head">
         <h1>Printer monitor</h1>
+        <PageHelpLink slug="printers-and-monitor" heading="printer-monitor" />
         <span className="muted small hide-phone">Live from your printers. Only reads; nothing here changes what a printer does.</span>
         <span style={{ flex: 1 }} />
         {!pageFull && <Updated at={at} />}

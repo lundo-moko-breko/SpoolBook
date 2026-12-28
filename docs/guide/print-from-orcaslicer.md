@@ -1,3 +1,9 @@
+---
+chapter: how-to
+order: 20
+title: How to print from OrcaSlicer
+---
+
 # Print from OrcaSlicer
 
 You can send sliced files straight from OrcaSlicer to SpoolBook. Instead of going straight to the printer, OrcaSlicer sends the job to SpoolBook's Hub, opens SpoolBook's **Start print** card in the slicer's **Device** tab so you can confirm slots and options, and then shows that printer's live monitor while it prints.

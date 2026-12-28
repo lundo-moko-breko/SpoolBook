@@ -392,7 +392,7 @@ export default function App() {
           setLoreTab(redir);
           setPage("lore");
           setFocus(f);
-        } else if (p === "lore" && f?.startsWith("help:")) {
+        } else if (p === "lore" && (f === "help" || f?.startsWith("help:"))) {
           nextPage = "settings";
           nextFocus = f;
           setPage("settings");

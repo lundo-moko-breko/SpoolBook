@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useState } from "react";
 import { api, inDemo, inHub } from "../api";
 import { isAllowedModelSiteUrl, MODEL_SITE_LABELS, webPageUrl } from "../modelSitePolicy";
@@ -28,6 +29,7 @@ export default function SitesPage() {
       <>
         <div className="page-head">
           <h1>Model sites</h1>
+        <PageHelpLink slug="vault-and-models" heading="model-sites" />
         </div>
         <div className="grid-wrap sites-wrap">
           <p className="muted">Not in the demo.</p>

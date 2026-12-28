@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useRef, useState } from "react";
 import LabelChip from "../components/LinkLabel";
 import JournalPanel from "../components/Journal";
@@ -191,6 +192,7 @@ export default function MyPrintersPage(props: { focus?: string }) {
     <>
       <div className={`page-head ${open ? "has-open" : ""}`}>
         <h1>My printers</h1>
+        <PageHelpLink slug="printers-and-monitor" heading="my-printers" />
         <AreaFilter value={area} onChange={setArea} />
         {brands.length > 1 && (
           <select className="area-filter" aria-label="Brand" value={brands.includes(brand) ? brand : ""} onChange={(e) => setBrand(e.target.value)}>

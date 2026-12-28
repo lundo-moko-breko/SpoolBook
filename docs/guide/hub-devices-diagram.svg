@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img" aria-labelledby="hub-title hub-desc">
+  <title id="hub-title">How the SpoolBook Hub connects your devices</title>
+  <desc id="hub-desc">Your Hub computer sits in the middle, talking directly to your printers on the local network and sharing your library with phones, tablets, other computers, and Familiars near your printers.</desc>
+  <rect x="2" y="2" width="636" height="336" rx="14" fill="var(--bg, #faf7f2)" stroke="var(--line, #d6cec2)" stroke-width="2"/>
+  <text x="320" y="34" text-anchor="middle" font-family="inherit" font-size="16" font-weight="700" fill="var(--ink, #231f1b)">How SpoolBook Hub connects your workshop</text>
+
+  <!-- Connector lines -->
+  <g stroke="var(--ink-2)" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <line x1="210" y1="110" x2="245" y2="145"/>
+    <line x1="210" y1="240" x2="245" y2="205"/>
+    <line x1="430" y1="110" x2="395" y2="145"/>
+    <line x1="430" y1="240" x2="395" y2="205"/>
+  </g>
+
+  <!-- Center Hub -->
+  <rect x="235" y="128" width="170" height="94" rx="12" fill="var(--panel, #ffffff)" stroke="var(--accent, #9e5a2b)" stroke-width="2.5"/>
+  <rect x="235" y="128" width="170" height="94" rx="12" fill="var(--accent, #9e5a2b)" fill-opacity="0.12"/>
+  <text x="320" y="160" text-anchor="middle" font-family="inherit" font-size="15" font-weight="700" fill="var(--ink, #231f1b)">Hub computer</text>
+  <text x="320" y="182" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Runs SpoolBook</text>
+  <text x="320" y="200" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Holds your library</text>
+
+  <!-- Top-left: Printers -->
+  <rect x="28" y="66" width="182" height="78" rx="10" fill="var(--panel, #ffffff)" stroke="var(--line, #c8bfb2)" stroke-width="1.8"/>
+  <text x="119" y="96" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--ink, #231f1b)">3D Printers</text>
+  <text x="119" y="116" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Live status, cameras,</text>
+  <text x="119" y="132" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">and prints over LAN</text>
+
+  <!-- Bottom-left: Familiars -->
+  <rect x="28" y="204" width="182" height="86" rx="10" fill="var(--panel, #ffffff)" stroke="var(--line, #c8bfb2)" stroke-width="1.8"/>
+  <text x="119" y="232" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--ink, #231f1b)">Familiars</text>
+  <text x="119" y="252" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Small helpers near</text>
+  <text x="119" y="268" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">printers for Bluetooth</text>
+  <text x="119" y="282" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">and Apple Home sensors</text>
+
+  <!-- Top-right: Phones & Tablets -->
+  <rect x="430" y="66" width="182" height="78" rx="10" fill="var(--panel, #ffffff)" stroke="var(--line, #c8bfb2)" stroke-width="1.8"/>
+  <text x="521" y="96" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--ink, #231f1b)">Phones and tablets</text>
+  <text x="521" y="116" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Paired with a QR code</text>
+  <text x="521" y="132" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Scan spools, check prints</text>
+
+  <!-- Bottom-right: Other computers -->
+  <rect x="430" y="204" width="182" height="86" rx="10" fill="var(--panel, #ffffff)" stroke="var(--line, #c8bfb2)" stroke-width="1.8"/>
+  <text x="521" y="232" text-anchor="middle" font-family="inherit" font-size="14" font-weight="700" fill="var(--ink, #231f1b)">Other computers</text>
+  <text x="521" y="252" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Share the same library</text>
+  <text x="521" y="268" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">folder or open the Hub</text>
+  <text x="521" y="282" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">in a browser</text>
+
+  <text x="320" y="320" text-anchor="middle" font-family="inherit" font-size="11.5" fill="var(--ink-2)">Phones never need direct printer access. Keep the Hub computer awake while printing.</text>
+</svg>

@@ -1,4 +1,11 @@
+---
+chapter: everyday-use
+order: 90
+---
+
 # Phone and the Hub
+
+![Diagram showing how SpoolBook Hub connects printers, Familiars, phones, tablets, and other computers](hub-devices-diagram.svg)
 
 The **Hub** lets your phone and tablet use your library. It runs inside the desktop app on one computer and serves SpoolBook to devices on your home network. Nothing is shared until you turn it on.
 

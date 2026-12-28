@@ -100,6 +100,15 @@ export default function SettingsPage(props: {
   })();
 
   const pageId: SettingsPageId = resolveSettingsPage(props.tab, saved, pages);
+  const lastSettingsPageRef = useRef<SettingsPageId>(
+    saved && saved !== "help" ? resolveSettingsPage(undefined, saved, pages) : "look-and-layout",
+  );
+  useEffect(() => {
+    if (pageId !== "help") {
+      lastSettingsPageRef.current = pageId;
+    }
+  }, [pageId]);
+
   const [query, setQuery] = useState("");
   const [hubPorts, setHubPorts] = useState<HubPorts | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -226,19 +235,7 @@ export default function SettingsPage(props: {
       case "permissions":
         return <OsPermissions includeKeepAwake={false} />;
       case "help":
-        return (
-          <>
-            <HelpTab focus={helpFocus} />
-            <div style={{ marginTop: 24 }}>
-              <LibraryTab
-                section="credits"
-                onChanged={props.onChanged}
-                hubLink={props.hubLink}
-                onHubLinkChanged={props.onHubLinkChanged}
-              />
-            </div>
-          </>
-        );
+        return <HelpTab focus={helpFocus} />;
       case "updates-and-about":
         return (
           <>
@@ -353,6 +350,20 @@ export default function SettingsPage(props: {
         return null;
     }
   };
+
+  if (pageId === "help") {
+    return (
+      <div className="help-page-shell">
+        <HelpTab
+          focus={helpFocus}
+          onBackToSettings={() => {
+            const back = lastSettingsPageRef.current;
+            setPageId(back === "help" ? "look-and-layout" : back);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <>

@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useState } from "react";
 import { attunedFor, useAttunements, type Attuned } from "../attune";
 import { api, inHub } from "../api";
@@ -163,6 +164,7 @@ export default function PresetsPage(props: { focus?: string }) {
     <>
       <div className="page-head">
         <h1>Print setup</h1>
+        <PageHelpLink slug="presets" />
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
       <div className="lib-page">

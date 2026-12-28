@@ -1,3 +1,8 @@
+---
+chapter: everyday-use
+order: 30
+---
+
 # Slicer presets
 
 SpoolBook can write filament presets into your slicers (**Cast**) and bring back presets you made there (**Pull**). It works with Orca-family slicers: OrcaSlicer, Bambu Studio, Creality Print, Anycubic Slicer Next, Elegoo Slicer, Snapmaker Orca and others. PrusaSlicer is planned.
@@ -29,7 +34,7 @@ The editor shows where every value came from, with a Reset for each.
 
 ## Pull
 
-**Bring in from a slicer** finds presets you made in a slicer and keeps them in your library, so they're on every computer.
+**Pull** on the **Slicers** tab finds presets you made in a slicer and keeps them in your library, so they're on every computer. Use **Bring changes back** when you update a preset in the slicer later.
 
 ## Calibrate
 

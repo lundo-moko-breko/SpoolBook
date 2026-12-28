@@ -1,4 +1,12 @@
+---
+chapter: how-to
+order: 40
+title: How to reach your Hub away from home with Tailscale
+---
+
 # Reach SpoolBook away from home with Tailscale
+
+![Diagram showing a phone away from home connecting through an encrypted Tailscale tunnel to the Hub computer at home and local printers](tailscale-diagram.svg)
 
 SpoolBook's Hub runs on your home network only. **SpoolBook does not have a built-in Tailscale feature yet.**
 
