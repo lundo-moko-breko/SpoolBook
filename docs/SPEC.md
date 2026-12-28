@@ -1720,7 +1720,10 @@ A connection becomes a plug-in (§6h): a file that says what to ask a printer an
 - **Test fixes** are signed like every plug-in, and offered only to people who sent a report for that printer and turned on "Try test fixes". SpoolBook asks before installing one.
 - **Going back** is one press, and a bad one can be withdrawn for everyone.
 - When testers say it's right, it goes to everyone with that printer, then into SpoolBook.
-- Plug-ins need two additions: asking a printer more than once on an open connection (WebSocket, MQTT), and handing back a printer's live state.
+- **Open connections:** the Hub holds the WebSocket or MQTT connection, only to an address the plug-in's file names or the person typed, and hands each message to the plug-in as an event. Each run has a time limit.
+- **Live state** is a new checked kind of data in `crates/spoolbook-data`, tied to a printer the person picked.
+- **Printer commands** are their own permission, apart from reading.
+- **Test versions** sit in a separate `testing` list inside the same signed list, with a plain version number higher than the released one.
 - Test fixes read only. One that starts, pauses or stops prints needs its own yes from the person, each time, and more than one tester.
 
 ## 7. Sanctum: the optional server

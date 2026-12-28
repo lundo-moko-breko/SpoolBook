@@ -6,6 +6,8 @@ It stores the report, its printer, and a hash of the sender's key. No names, acc
 
 ## Set it up (once)
 
+Done on December 28, 2026. The steps are here in case it ever has to be set up again. The maintainer's token is in the Mac's login keychain as "SpoolBook report inbox"; keep a copy in the password manager.
+
 On the maintainer's Mac, in this folder:
 
 ```sh
@@ -24,7 +26,7 @@ After a change: `npm test`, then `npx wrangler@4 deploy`.
 ## Read and answer
 
 ```sh
-export SPOOLBOOK_INBOX_TOKEN=…
+export SPOOLBOOK_INBOX_TOKEN="$(security find-generic-password -s 'SpoolBook report inbox' -w)"
 node scripts/printer-reports.mjs                 # what's new, grouped by printer
 node scripts/printer-reports.mjs get <id>
 node scripts/printer-reports.mjs answer <id> try_this "Slots should show now." 0.5.1

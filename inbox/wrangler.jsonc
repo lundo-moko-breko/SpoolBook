@@ -11,7 +11,7 @@
   "routes": [{ "pattern": "spoolbook.net/inbox/*", "zone_name": "spoolbook.net" }],
   "d1_databases": [
     // `wrangler d1 create spoolbook-inbox` prints the id. It isn't a secret.
-    { "binding": "DB", "database_name": "spoolbook-inbox", "database_id": "PUT-THE-ID-HERE", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "spoolbook-inbox", "database_id": "c7cf2c9e-da37-45da-b01d-95c5213b4999", "migrations_dir": "migrations" }
   ],
   // Counted by Cloudflare for a minute and forgotten; the inbox never stores an address.
   "ratelimits": [{ "name": "SLOW_DOWN", "namespace_id": "4021", "simple": { "limit": 20, "period": 60 } }],
