@@ -138,10 +138,30 @@ fn view(state: &AppState, now: Option<&'static str>) -> HubLink {
     }
 }
 
+/// A computer the Hub removed can pair again with the same Hub, and keeps its
+/// folders. Another Hub needs a disconnect first.
+fn can_pair_again(j: &Saved, library_id: &str, online: impl FnOnce() -> bool) -> Reply<()> {
+    if j.library_id != library_id {
+        return Err(other(format!("This computer is connected to another Hub, {}. Disconnect from it first.", j.library_name)));
+    }
+    match online() {
+        true => Err(Error::new(Code::AlreadyConnected, "This computer is already connected to this Hub.")),
+        false => Ok(()),
+    }
+}
+
 /// Remembers the Hub, and closes the folder that was open. Nothing in the
 /// folder changes.
 fn switch_to(state: &AppState, j: &Joined) -> Reply<()> {
     change(state, |s| {
+        // Pairing again: what this computer chose before stays.
+        if let Some(old) = s.joined_hub.as_mut().filter(|o| o.library_id == j.library_id) {
+            old.library_name = j.library_name.clone();
+            old.urls = j.urls.clone();
+            old.ca_pem = j.ca_pem.clone();
+            old.last_seen = Some(crate::presets::now_iso());
+            return;
+        }
         s.joined_hub = Some(Saved {
             library_name: j.library_name.clone(),
             library_id: j.library_id.clone(),
@@ -250,11 +270,11 @@ pub(crate) async fn hub_link_check(state: State<'_, Arc<AppState>>, link: String
 pub(crate) async fn hub_link_connect(host: State<'_, Host>, link: String, computer_name: String) -> Reply<HubLink> {
     let state: Arc<AppState> = host.shared();
     off(&state, move |s| {
-        if joined(s) {
-            return Err(Error::new(Code::AlreadyConnected, "This computer is already connected to a Hub. Disconnect from it first."));
-        }
         let l = link::parse_link(&link)?;
         let found = link::check(&l)?;
+        if let Some(j) = saved(s) {
+            can_pair_again(&j, &found.library_id, || status_now(s).state == Some("online"))?;
+        }
         let own = s.hub.lock().unwrap().is_some() && s.library.read().unwrap().as_ref().is_some_and(|lib| lib.info.id == found.library_id);
         if own {
             return Err(other("That link is from this computer's own Hub. Use it on another computer."));
@@ -395,6 +415,15 @@ mod tests {
         assert_eq!(view(&state, None).library_folder.as_deref(), right.to_str());
         set_folders(&state, Folders { library_folder: Some(String::new()), ..Default::default() }).unwrap();
         assert_eq!(view(&state, None).library_folder, None);
+
+        // Removed by the Hub, then paired again: still knows the way back.
+        let known = saved(&state).unwrap();
+        assert_eq!(can_pair_again(&known, "lib1", || true).unwrap_err().code, Code::AlreadyConnected);
+        assert_eq!(can_pair_again(&known, "lib2", || false).unwrap_err().code, Code::Other);
+        can_pair_again(&known, "lib1", || false).unwrap();
+        switch_to(&state, &Joined { urls: vec!["https://new.local:8443".into()], ..j }).unwrap();
+        let v = view(&state, None);
+        assert_eq!((v.address.as_deref(), v.kept_folder.as_deref()), (Some("https://new.local:8443"), folder.to_str()));
 
         assert_eq!(switch_back(&state).unwrap(), Some(("lib1".into(), true)));
         crate::status_now(&state);
