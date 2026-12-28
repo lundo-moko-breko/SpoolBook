@@ -2544,8 +2544,8 @@ export const api = {
 };
 
 let previewHubPorts: HubPorts = {
-  hub: { automatic: [7130, 7131], using: 7130, off: false },
-  bridge: { automatic: [7132, 7133], using: 7132, off: false },
+  hub: { automatic: [443, 8443, 9443, 10443], using: 443, off: false },
+  bridge: { automatic: [7130, 7131, 7132, 7133], using: 7130, off: false },
   old: [],
   old_answering: [],
 };

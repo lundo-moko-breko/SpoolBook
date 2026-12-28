@@ -71,6 +71,8 @@ export interface SettingsVisibilityCtx {
   isHubHost: boolean;
   /** True when the app is connected to a Hub that is currently unreachable. */
   hubUnreachable?: boolean;
+  /** True on a phone app that opens Hub addresses from Settings (not browser or own connection button). */
+  canOpenAddresses?: boolean;
 }
 
 export interface SettingsGroupDef {
@@ -182,7 +184,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Connect this device to a Hub, manage Hub addresses, and set this computer's model folder.",
     oldTabs: [],
     searchWords: ["hub", "connect", "pair", "address", "model folder", "vault path", "wizard", "disconnect"],
-    visible: (ctx) => !ctx.inDemo && (ctx.onComputer || ctx.inHub),
+    visible: (ctx) => !ctx.inDemo && (ctx.onComputer || (ctx.inHub && !!ctx.canOpenAddresses)),
   },
   {
     id: "slicers",
@@ -457,9 +459,20 @@ export function validBreadcrumbPrefixes(): string[] {
   return out;
 }
 
+const VALID_PAGE_NAMES_BY_AREA: Record<SettingsArea, string[]> = {
+  device: SETTINGS_PAGES.filter((p) => p.area === "device")
+    .map((p) => p.name)
+    .sort((a, b) => b.length - a.length),
+  hub: SETTINGS_PAGES.filter((p) => p.area === "hub")
+    .map((p) => p.name)
+    .sort((a, b) => b.length - a.length),
+};
+
 /**
- * Finds stale "Settings › ..." references in source text, ignoring OS
- * "System Settings › ..." and printer-screen strings ("On the printer: Settings › ...").
+ * Finds stale "Settings › ..." references and misdirected "Device Settings › X" /
+ * "Hub Settings › X" breadcrumbs whose page name does not match a real page in
+ * `SETTINGS_PAGES` for that area. Ignores OS "System Settings › ..." and
+ * printer-screen strings ("On the printer: Settings › ...").
  */
 export function findStaleSettingsBreadcrumbs(source: string): { line: number; text: string }[] {
   const hits: { line: number; text: string }[] = [];
@@ -467,11 +480,40 @@ export function findStaleSettingsBreadcrumbs(source: string): { line: number; te
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!line.includes("Settings ›")) continue;
-    if (/System Settings ›/i.test(line)) continue;
-    if (/Device Settings ›/i.test(line)) continue;
-    if (/Hub Settings ›/i.test(line)) continue;
-    if (/printer.*Settings ›|Settings ›\s*(Network|Device|LAN Only)/i.test(line)) continue;
-    hits.push({ line: i + 1, text: line.trim() });
+    let stale = false;
+
+    // 1. Verify every "Device Settings › X" or "Hub Settings › X" names a real page in that area.
+    const areaRe = /(Device|Hub) Settings ›\s*/g;
+    let m: RegExpExecArray | null;
+    while ((m = areaRe.exec(line)) !== null) {
+      const area = m[1].toLowerCase() as SettingsArea;
+      const rest = line.slice(m.index + m[0].length);
+      if (/^(\.\.\.|…|\$\{|<)/.test(rest)) continue;
+      const valid = VALID_PAGE_NAMES_BY_AREA[area].some((name) => {
+        if (!rest.startsWith(name)) return false;
+        const next = rest[name.length];
+        return next === undefined || !/[A-Za-z0-9]/.test(next);
+      });
+      if (!valid) {
+        stale = true;
+        break;
+      }
+    }
+
+    // 2. Flag bare "Settings › ..." (not System/Device/Hub Settings and not printer-screen strings).
+    if (!stale) {
+      const bareRe = /Settings ›/g;
+      let bm: RegExpExecArray | null;
+      while ((bm = bareRe.exec(line)) !== null) {
+        const before = line.slice(0, bm.index);
+        if (/(?:System|Device|Hub)\s+$/i.test(before)) continue;
+        if (/printer.*Settings ›|Settings ›\s*(Network|Device|LAN Only)/i.test(line)) continue;
+        stale = true;
+        break;
+      }
+    }
+
+    if (stale) hits.push({ line: i + 1, text: line.trim() });
   }
   return hits;
 }

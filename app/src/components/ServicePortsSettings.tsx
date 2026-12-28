@@ -210,7 +210,7 @@ export default function ServicePortsSettings({
               type="text"
               inputMode="numeric"
               aria-label="Hub port number"
-              placeholder="7130"
+              placeholder={String(ports?.hub.automatic[0] ?? 443)}
               value={hubInput}
               onChange={(e) => {
                 setHubInput(e.target.value);
@@ -269,7 +269,7 @@ export default function ServicePortsSettings({
               type="text"
               inputMode="numeric"
               aria-label="Slicer bridge port number"
-              placeholder="7132"
+              placeholder={String(ports?.bridge.automatic[0] ?? 7130)}
               value={bridgeInput}
               onChange={(e) => {
                 setBridgeInput(e.target.value);

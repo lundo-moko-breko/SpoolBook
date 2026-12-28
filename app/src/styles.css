@@ -8531,6 +8531,7 @@ html.in-demo.monitor-fullscreen .main {
 }
 
 .settings-nav {
+  min-width: 0;
   position: sticky;
   top: 16px;
   display: flex;
@@ -8544,14 +8545,14 @@ html.in-demo.monitor-fullscreen .main {
   gap: 4px;
   padding: 3px;
   border-radius: 10px;
-  background: var(--surface-2, rgba(127, 127, 127, 0.12));
-  border: 1px solid var(--border);
+  background: var(--panel-2, rgba(127, 127, 127, 0.12));
+  border: 1px solid var(--line);
 }
 
 .settings-area-switch button {
   border: 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--ink-2);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -8562,8 +8563,8 @@ html.in-demo.monitor-fullscreen .main {
 }
 
 .settings-area-switch button.on {
-  background: var(--surface);
-  color: var(--fg);
+  background: var(--panel);
+  color: var(--ink);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
@@ -8584,7 +8585,7 @@ html.in-demo.monitor-fullscreen .main {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--muted);
+  color: var(--ink-2);
   padding: 0 10px 4px;
 }
 
@@ -8594,7 +8595,7 @@ html.in-demo.monitor-fullscreen .main {
   text-align: left;
   border: 0;
   background: transparent;
-  color: var(--fg);
+  color: var(--ink);
   font: inherit;
   font-size: 14px;
   padding: 7px 10px;
@@ -8603,7 +8604,7 @@ html.in-demo.monitor-fullscreen .main {
 }
 
 .settings-nav-item:hover {
-  background: var(--surface-2, rgba(127, 127, 127, 0.1));
+  background: var(--panel-2, rgba(127, 127, 127, 0.1));
 }
 
 .settings-nav-item.on {
@@ -8649,7 +8650,7 @@ html.in-demo.monitor-fullscreen .main {
   }
 
   .settings-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     padding: 0 14px 32px;
   }
@@ -8657,7 +8658,7 @@ html.in-demo.monitor-fullscreen .main {
   .settings-nav {
     position: static;
     gap: 10px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
     padding-bottom: 12px;
   }
 
@@ -8685,6 +8686,6 @@ html.in-demo.monitor-fullscreen .main {
     width: auto;
     white-space: nowrap;
     padding: 6px 10px;
-    background: var(--surface-2, rgba(127, 127, 127, 0.08));
+    background: var(--panel-2, rgba(127, 127, 127, 0.08));
   }
 }

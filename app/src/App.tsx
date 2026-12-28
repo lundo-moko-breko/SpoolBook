@@ -691,7 +691,7 @@ export default function App() {
           <div className="nav-bottom">
             {onComputer && <UpdateButton />}
             {(() => {
-              const activeSettingsId = page === "library" ? "hub-library" : page === "settings" ? resolveSettingsPageId(focus) : null;
+              const activeSettingsId = page === "library" ? "hub-library" : page === "settings" ? (resolveSettingsPageId(focus) ?? "look-and-layout") : null;
               const activeSettingsArea = activeSettingsId ? getSettingsPage(activeSettingsId).area : null;
               const showHubBtn = canShowHubSettings({ inHub, inDemo, onComputer, isPhone: phone, hasLibrary: !!status?.library, isHubHost: !inHub && !inDemo && onComputer });
               return (
@@ -706,7 +706,7 @@ export default function App() {
                   {showHubBtn && (
                     <button
                       className={`nav-btn ${activeSettingsArea === "hub" ? "active" : ""}`}
-                      onClick={() => ws.go("settings", inHub ? "what-to-track" : status?.library ? "hub-overview" : "hub-library")}
+                      onClick={() => ws.go("settings", inHub ? "what-to-track" : inDemo ? "hub-library" : status?.library ? "hub-overview" : "hub-library")}
                     >
                       <Icon name="tower" />
                       <span className="nav-label">Hub Settings</span>
@@ -745,7 +745,7 @@ export default function App() {
               const next = await refreshHubLink();
               if (next?.state === "online") await start(false);
             }}
-            onPairAgain={() => ws.go("library")}
+            onPairAgain={() => ws.go("settings", "hub-connection")}
           />
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}

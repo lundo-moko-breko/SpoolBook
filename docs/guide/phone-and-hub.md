@@ -10,7 +10,7 @@ The **Hub** lets your phone and tablet use your library. It runs inside the desk
 
 ## Pair a phone
 
-1. In **Hub Settings › Overview**, choose **Pair a phone, tablet or Familiar**. A QR code appears.
+1. In **Hub Settings › Paired devices**, choose **Pair a phone, tablet or Familiar**. A QR code appears.
 2. Point the phone's camera at the code and open the link.
 3. The Hub uses its own certificate. The pairing page shows how to trust it once on your phone, so the browser stops warning and the camera can scan.
 4. Done. The phone shows up under **Paired devices**, where you can remove it later.

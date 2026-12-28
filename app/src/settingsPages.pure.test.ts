@@ -172,4 +172,46 @@ describe("settingsPages.pure", () => {
     }
     assert.deepEqual(stale, [], `Found stale Settings › strings:\n${stale.join("\n")}`);
   });
+
+  it("hides Hub connection on phones unless native Addresses is available", () => {
+    const phoneBrowser = visibleSettingsPages(PHONE_CTX).map((p) => p.id);
+    assert.equal(phoneBrowser.includes("hub-connection"), false);
+    const phoneWithAddresses = visibleSettingsPages({ ...PHONE_CTX, canOpenAddresses: true }).map((p) => p.id);
+    assert.equal(phoneWithAddresses.includes("hub-connection"), true);
+    const desktop = visibleSettingsPages(DESKTOP_HOST).map((p) => p.id);
+    assert.equal(desktop.includes("hub-connection"), true);
+  });
+
+  it("tracks area switching via tab prop and stays on chosen page when visible pages change", () => {
+    const noLibPages = visibleSettingsPages(NO_LIBRARY_CTX);
+    const fullPages = visibleSettingsPages(DESKTOP_HOST);
+    // Switching from Device Settings to Hub Settings and back via tab prop
+    const onHub = resolveSettingsPage("hub-overview", "look-and-layout", fullPages);
+    assert.equal(onHub, "hub-overview");
+    const backToDevice = resolveSettingsPage("look-and-layout", "hub-overview", fullPages);
+    assert.equal(backToDevice, "look-and-layout");
+    // When pages change (e.g. library finishes loading), staying on the active tab does not snap back
+    const pickedBeforeLoad = resolveSettingsPage("hub-library", "look-and-layout", noLibPages);
+    assert.equal(pickedBeforeLoad, "hub-library");
+    const afterLoad = resolveSettingsPage(pickedBeforeLoad, "look-and-layout", fullPages);
+    assert.equal(afterLoad, "hub-library");
+  });
+
+  it("catches bogus or cross-area Device/Hub Settings › breadcrumbs", () => {
+    const bad = [
+      'Open Device Settings › Nonexistent page.',
+      'See Hub Settings › Camera view for overlays.',
+      'See Device Settings › Overview to share.',
+      'Old bare Settings › General reference.',
+    ].join("\n");
+    assert.equal(findStaleSettingsBreadcrumbs(bad).length, 4);
+
+    const good = [
+      'Open Hub Settings › Paired devices › "Pair a phone, tablet or Familiar".',
+      'Default is in Device Settings › Camera view.',
+      'Open System Settings › Privacy & Security › Local Network.',
+      'On the printer: Settings › Network.',
+    ].join("\n");
+    assert.deepEqual(findStaleSettingsBreadcrumbs(good), []);
+  });
 });

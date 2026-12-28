@@ -73,6 +73,7 @@ export default function SettingsPage(props: {
   );
   const isHubHost = !inHub && !inDemo && onComputer && props.hubLink?.mode !== "hub" && !hubRunningElsewhere;
   const hubUnreachable = !inHub && props.hubLink?.mode === "hub" && props.hubLink.state !== "online";
+  const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
 
   const ctx: SettingsVisibilityCtx = {
     inHub,
@@ -82,11 +83,12 @@ export default function SettingsPage(props: {
     hasLibrary: !!ws.status?.library,
     isHubHost,
     hubUnreachable,
+    canOpenAddresses,
   };
 
   const pages = useMemo(
     () => visibleSettingsPages(ctx),
-    [inHub, inDemo, onComputer, isPhone, ctx.hasLibrary, isHubHost, hubUnreachable],
+    [inHub, inDemo, onComputer, isPhone, ctx.hasLibrary, isHubHost, hubUnreachable, canOpenAddresses],
   );
 
   const saved = (() => {
@@ -97,9 +99,7 @@ export default function SettingsPage(props: {
     }
   })();
 
-  const [pageId, setPageIdState] = useState<SettingsPageId>(() =>
-    resolveSettingsPage(props.tab, saved, pages),
-  );
+  const pageId: SettingsPageId = resolveSettingsPage(props.tab, saved, pages);
   const [query, setQuery] = useState("");
   const [hubPorts, setHubPorts] = useState<HubPorts | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
@@ -122,21 +122,13 @@ export default function SettingsPage(props: {
     };
   }, [isHubHost]);
 
-  useEffect(() => {
-    if (props.tab) {
-      setPageIdState(resolveSettingsPage(props.tab, saved, pages));
-    } else if (!pages.some((p) => p.id === pageId)) {
-      setPageIdState(resolveSettingsPage(undefined, saved, pages));
-    }
-  }, [props.tab, pages]);
-
   const setPageId = (next: SettingsPageId) => {
-    setPageIdState(next);
     try {
       localStorage.setItem(PAGE_KEY, next);
     } catch {
       /* private mode */
     }
+    ws.go("settings", next);
   };
 
   const cur = getSettingsPage(pageId);
@@ -180,7 +172,6 @@ export default function SettingsPage(props: {
 
   const areaInfo = SETTINGS_AREAS[activeArea];
   const areaSub = areaInfo.subtitle({ inHub, isPhone });
-  const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
   const readOnlyHub = activeArea === "hub" && hubUnreachable;
 
   const renderContent = () => {
@@ -294,7 +285,7 @@ export default function SettingsPage(props: {
               </div>
             )}
             <HubSettings section="overview" />
-            {onComputer && (
+            {isHubHost && (
               <div style={{ marginTop: 16 }}>
                 <KeepAwakeCard />
               </div>
@@ -467,9 +458,10 @@ export default function SettingsPage(props: {
             <span className={`scope-badge ${cur.area === "hub" ? "library" : "computer"}`}>
               {SETTINGS_AREAS[cur.area].label}
             </span>
-            <span className="small muted">
-              <b>{cur.name}</b> — {cur.description}
-            </span>
+            <div className="tab-scope-text">
+              <div className="small"><b>{cur.name}</b></div>
+              <div className="small muted">{cur.description}</div>
+            </div>
           </div>
 
           {readOnlyHub && (

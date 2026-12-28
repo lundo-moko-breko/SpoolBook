@@ -409,7 +409,7 @@ export function wizardCopy() {
     },
     joinConnect: {
       heading: "Connect to a Hub",
-      subtitle: "On the Hub's computer, open Hub Settings › Overview and copy a pairing link.",
+      subtitle: "On the Hub's computer, open Hub Settings › Paired devices and copy a pairing link.",
       nextBtn: "Next",
     },
     joinLibrary: {

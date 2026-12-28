@@ -1376,7 +1376,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="small muted">
               {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
                 ? "Plate not cleared yet."
-                : "Back to Idle on its own after the time set in Hub Settings › What to track."}
+                : "Back to Idle on its own after the time set in Device Settings › Scanning and labels."}
             </span>
           </div>
         )}
@@ -1816,7 +1816,7 @@ function WallTile(props: {
       <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 42, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
         <SavePictureBtn printer={e.id} />
       </span>
-      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Device Settings › Look and layout.">
+      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Device Settings › Camera view.">
         {STYLE_LABEL[style]}
       </button>
     </div>
@@ -1917,7 +1917,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
 /**
  * Makes a link that opens All cameras full screen on another screen. Each link
  * is its own view-only device on the Hub: it can watch printers and cameras and
- * change nothing, and Hub Settings › Overview removes it.
+ * change nothing, and Hub Settings › Paired devices removes it.
  */
 function WallLink(props: { hash: string; onClose: () => void }) {
   if (inDemo) return null;
@@ -1939,7 +1939,7 @@ function WallLink(props: { hash: string; onClose: () => void }) {
       <b>Link for another screen</b>
       {!link ? (
         <>
-          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Hub Settings › Overview.</span>
+          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Hub Settings › Paired devices.</span>
           <label className="field">
             Name this screen
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} />

@@ -50,7 +50,7 @@ You can send prints straight from OrcaSlicer, drop sliced files into a printer's
 
 1. Open **Hub Settings › Overview**.
 2. Tick **Share this library from this computer**. When it is running, you should see `Running at` followed by your computer's local address.
-3. Click **Pair a phone, tablet or Familiar…** to show a QR code.
+3. Open **Hub Settings › Paired devices** and click **Pair a phone, tablet or Familiar…** to show a QR code.
 4. Point your phone's camera at the QR code, open the link, accept the private-network certificate warning on the first visit, and tap **Pair this device**.
 5. Follow the prompt on the pairing page to trust the Hub's certificate so the browser warning goes away, and add the page to your phone's home screen.
 
@@ -76,7 +76,7 @@ If SpoolBook cannot find printers on your network or your phone cannot reach the
 
 ### Phone certificate warning
 
-Because the Hub runs on your own local network rather than a public website, it creates its own certificate authority. On the first visit, your phone's browser warns that the site is not private. Continue past the warning once, then install and trust the Hub's certificate from the pairing page (or **Hub Settings › Overview**). See [Use SpoolBook on your phone](phone-and-hub.md) for iPhone and Android steps.
+Because the Hub runs on your own local network rather than a public website, it creates its own certificate authority. On the first visit, your phone's browser warns that the site is not private. Continue past the warning once, then install and trust the Hub's certificate from the pairing page (or **Hub Settings › Paired devices**). See [Use SpoolBook on your phone](phone-and-hub.md) for iPhone and Android steps.
 
 ### Two computers on one library
 
