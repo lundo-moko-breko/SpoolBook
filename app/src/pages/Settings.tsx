@@ -75,7 +75,9 @@ export default function SettingsPage(props: {
   const hubUnreachable = !inHub && props.hubLink?.mode === "hub" && props.hubLink.state !== "online";
   const canOpenAddresses = inHub && !!native()?.openAddresses && !native()?.connectionButton;
 
+  const joined = !inHub && props.hubLink?.mode === "hub";
   const ctx: SettingsVisibilityCtx = {
+    joined,
     inHub,
     inDemo,
     onComputer,
@@ -88,7 +90,7 @@ export default function SettingsPage(props: {
 
   const pages = useMemo(
     () => visibleSettingsPages(ctx),
-    [inHub, inDemo, onComputer, isPhone, ctx.hasLibrary, isHubHost, hubUnreachable, canOpenAddresses],
+    [inHub, inDemo, onComputer, isPhone, ctx.hasLibrary, isHubHost, joined, hubUnreachable, canOpenAddresses],
   );
 
   const saved = (() => {

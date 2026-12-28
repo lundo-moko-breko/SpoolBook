@@ -215,3 +215,13 @@ describe("settingsPages.pure", () => {
     assert.deepEqual(findStaleSettingsBreadcrumbs(good), []);
   });
 });
+
+it("a computer that joined a Hub isn't offered what only the Hub's computer can set", () => {
+  const pages = visibleSettingsPages({ ...DESKTOP_HOST, isHubHost: false, joined: true });
+  const ids = pages.map((p) => p.id);
+  assert.equal(resolveSettingsPage("hub-overview", "look-and-layout", pages), "hub-library", "the Hub Settings button still opens Hub Settings");
+  for (const id of ["hub-overview", "paired-devices", "familiars", "finding-printers", "plugins", "sensors", "hub-notifications", "advanced-services"]) {
+    assert.ok(!ids.includes(id as never), id);
+  }
+  for (const id of ["hub-connection", "hub-library", "what-to-track", "watching-prints", "slicers"]) assert.ok(ids.includes(id as never), id);
+});

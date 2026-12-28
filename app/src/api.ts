@@ -2,8 +2,9 @@ import { demoBackend } from "@demo-backend";
 import type { CheckReport, SentReport } from "./tester.pure";
 import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -180,8 +181,47 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
     if (!res.ok) throw new Error(body.error ?? `The Hub said ${res.status}`);
     return body as T;
   }
+  return desktop<T>(cmd, args, cmd, args);
+}
+
+/** Whether this computer gets its library from a Hub. Asked once, then kept up to date by connecting and disconnecting. */
+let joined: Promise<boolean> | null = null;
+const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
+const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
+
+/** Something from the Hub this computer joined, with the errors a phone would get. */
+async function fromHub<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
   const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>(cmd, args);
+  try {
+    const v = await invoke<T>(cmd, args);
+    setLink({ state: "online", at: Date.now() });
+    return v;
+  } catch (e) {
+    const { code, message } = (e ?? {}) as Partial<HubLinkErrorPayload>;
+    if (code === "unreachable") {
+      setLink({ state: "offline", at: link.at, error: message });
+      throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this computer is on the same network.");
+    }
+    throw new Error(message ?? String(e));
+  }
+}
+
+/** One command from the app's window: to this computer, or to the Hub it joined. */
+async function desktop<T>(cmd: string, args: Record<string, unknown> | undefined, tauriCmd: string, tauriArgs: Record<string, unknown> | undefined): Promise<T> {
+  const route = hubRoute(cmd);
+  if (route !== "here" && (await isJoined())) {
+    if (route === "refused") throw new Error(NOT_WHILE_JOINED);
+    return fromHub<T>("hub_link_call", { cmd, args: args ?? {} });
+  }
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<T>(tauriCmd, tauriArgs);
+}
+
+/** Bytes from the Hub this computer joined, and how big the whole file is. */
+async function hubBytes(path: string, from?: number, to?: number): Promise<{ size: number; bytes: Uint8Array }> {
+  const b = await fromHub<ArrayBuffer>("hub_link_bytes", { path, from: from ?? null, to: to ?? null });
+  const v = new DataView(b);
+  return { size: v.getUint32(0, true) + v.getUint32(4, true) * 2 ** 32, bytes: new Uint8Array(b, 8) };
 }
 
 /** A made-up check, for the browser preview. */
@@ -203,15 +243,13 @@ const remote = inTauri || inHub;
 async function vcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (inHub) return call<T>(cmd, args);
   if (!inTauri) throw new Error("This needs the desktop app.");
-  const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>("vault", { cmd, args: args ?? {} });
+  return desktop<T>(cmd, args, "vault", { cmd, args: args ?? {} });
 }
 
 /** Camera watching: one Tauri command on the desktop, the command's own name on the Hub. */
 async function wcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (inHub) return call<T>(cmd, args);
-  const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>("watch", { cmd, args: args ?? {} });
+  return desktop<T>(cmd, args, "watch", { cmd, args: args ?? {} });
 }
 
 // Browser preview: watching on, one printer watching and one with an alert, so the pages can be worked on.
@@ -530,6 +568,40 @@ export const api = {
             lore_dir: "(preview)",
             device_id: "preview",
           }),
+
+  // ---- Moving the library to another folder (desktop only) ----
+  async libraryMoveCheck(to: string): Promise<LibraryMoveCheck> {
+    if (inTauri) return call("library_move_check", { to });
+    if (inHub || inDemo) throw new Error("The library is moved from the computer it's on.");
+    const problem = /full/i.test(to) ? "There isn't enough free space in that place." : /nonempty|busy/i.test(to) ? "That folder isn't empty (holiday.jpg). Pick an empty one." : undefined;
+    return { from: "/Users/sam/Library/Mobile Documents/com~apple~CloudDocs/SpoolBook", from_cloud: "iCloud Drive", to, to_cloud: /dropbox/i.test(to) ? "Dropbox" : undefined, files: 4210, bytes: 6.4e9, free: 412e9, problem };
+  },
+  /** Starts the move and returns at once; ask `libraryMoveStatus` how far it is. */
+  async libraryMoveStart(to: string): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_start", { to });
+    const c = await this.libraryMoveCheck(to);
+    if (c.problem) throw new Error(c.problem);
+    previewMove = { at: Date.now(), to, from: c.from };
+    return this.libraryMoveStatus();
+  },
+  async libraryMoveStatus(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_status");
+    const none: LibraryMoveStatus = { state: "none", files: 0, files_total: 0, bytes: 0, bytes_total: 0, from: "", to: "" };
+    if (!previewMove) return none;
+    // The pretend move takes ten seconds. "fail" in the folder's name makes it go wrong.
+    const { at, stopped, to, from } = previewMove;
+    const part = Math.min(1, ((stopped ?? Date.now()) - at) / 8000);
+    const s = { ...none, from, to, files: Math.round(4210 * part), files_total: 4210, bytes: Math.round(6.4e9 * part), bytes_total: 6.4e9 };
+    if (stopped) return { ...s, state: "stopped" };
+    if (part > 0.5 && /fail/i.test(to)) return { ...s, state: "failed", error: "The new place is full. Nothing changed." };
+    if (part < 1) return { ...s, state: "copying" };
+    return { ...s, state: Date.now() - at < 10000 ? "finishing" : "done" };
+  },
+  async libraryMoveStop(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_stop");
+    if (previewMove && (await this.libraryMoveStatus()).state === "copying") previewMove.stopped = Date.now();
+    return this.libraryMoveStatus();
+  },
 
   /** Read-only check of a folder before opening or creating a library there. */
   async libraryLook(path: string): Promise<LibraryLook> {
@@ -950,9 +1022,11 @@ export const api = {
   },
   /** A whole timelapse video. */
   async mediaVideoBlob(path: string, stamp: string): Promise<Blob> {
+    const query = `path=${encodeURIComponent(path)}&v=${encodeURIComponent(stamp)}`;
+    if (inTauri && (await isJoined())) return new Blob([(await hubBytes(`/api/media/video?${query}`)).bytes as BlobPart], { type: "video/mp4" });
     if (inTauri) return new Blob([await call<ArrayBuffer>("media_video_data", { path })], { type: "video/mp4" });
     if (!inHub) throw new Error("There are no real videos in the preview.");
-    const res = await fetch(`/api/media/video?path=${encodeURIComponent(path)}&v=${encodeURIComponent(stamp)}`, { headers: { Authorization: `Bearer ${hubToken() ?? ""}` } });
+    const res = await fetch(`/api/media/video?${query}`, { headers: { Authorization: `Bearer ${hubToken() ?? ""}` } });
     if (!res.ok) throw new Error(`The Hub said ${res.status}`);
     return new Blob([await res.arrayBuffer()], { type: "video/mp4" });
   },
@@ -973,7 +1047,7 @@ export const api = {
   },
   /** Requests a short-lived signed download URL for a media file from the Hub (owner & paired devices only). */
   async mediaDownloadToken(path: string): Promise<MediaDownloadToken> {
-    if (inHub) return call("media_download_token", { path });
+    if (inHub || (inTauri && (await isJoined()))) return call("media_download_token", { path });
     throw new Error("Signed download links are only used through the Hub.");
   },
   /**
@@ -991,7 +1065,8 @@ export const api = {
       const filters = ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined;
       const dest = await save({ defaultPath: fallbackName, filters });
       if (!dest) return false;
-      await this.mediaSaveCopy(path, dest);
+      if (await isJoined()) await fromHub<void>("hub_link_save", { path: (await this.mediaDownloadToken(path)).url, dest });
+      else await this.mediaSaveCopy(path, dest);
       return true;
     }
     if (inHub) {
@@ -1443,6 +1518,24 @@ export const api = {
       const blob = await res.blob();
       return { size: blob.size, read: async (o, n) => new Uint8Array(await blob.slice(o, o + n).arrayBuffer()) };
     }
+    if (await isJoined()) {
+      const url = `/api/sliced?${new URLSearchParams({ artifact, path, work: work ? "true" : "false" })}`;
+      const { size } = await hubBytes(url, 0, 0);
+      return {
+        size,
+        async read(offset, length) {
+          const out = new Uint8Array(length);
+          let got = 0;
+          while (got < length && offset + got < size) {
+            const { bytes } = await hubBytes(url, offset + got, offset + length - 1);
+            if (!bytes.length) break;
+            out.set(bytes.subarray(0, length - got), got);
+            got += bytes.length;
+          }
+          return got < length ? out.subarray(0, got) : out;
+        },
+      };
+    }
     const { invoke } = await import("@tauri-apps/api/core");
     const bytes = async (offset: number, len: number) => new Uint8Array(await invoke<ArrayBuffer>("vault_sliced_piece", { artifact, path, work, offset, len }));
     const sz = await bytes(0, 0);
@@ -1557,8 +1650,7 @@ export const api = {
   /** A .3mf project's plates, bed geometry, filaments, and object placements (desktop-only). */
   async vaultProjectView(id: string, path: string, work = false): Promise<ProjectView> {
     if (inTauri) {
-      const { invoke } = await import("@tauri-apps/api/core");
-      return invoke<ProjectView>("vault_project_view", { id, path, work });
+      return call("vault_project_view", { id, path, work });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
     return {
@@ -1582,8 +1674,7 @@ export const api = {
   /** One object's triangles in object space for the .3mf project viewer (desktop-only). */
   async vaultProjectMesh(id: string, path: string, work = false, objectId: string, budget?: number): Promise<ProjectMesh> {
     if (inTauri) {
-      const { invoke } = await import("@tauri-apps/api/core");
-      return invoke<ProjectMesh>("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
+      return call("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
     const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
@@ -2428,7 +2519,7 @@ export const api = {
   // ---- Connecting a desktop computer to a SpoolBook Hub (0.5.0, desktop-only) ----
   async hubLinkStatus(): Promise<HubLink> {
     if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
-    if (inTauri) return call("hub_link_status");
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_status"));
     return { ...previewHubLink };
   },
   async hubLinkCheck(link: string): Promise<HubLinkPreview> {
@@ -2468,7 +2559,7 @@ export const api = {
   },
   async hubLinkConnect(link: string, computerName: string): Promise<HubLink> {
     if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
-    if (inTauri) return call("hub_link_connect", { link, computerName });
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_connect", { link, computerName }));
     const checked = await api.hubLinkCheck(link);
     if (checked.already_connected) {
       throw { code: "already_connected", message: "This computer is already connected to this Hub." } satisfies HubLinkErrorPayload;
@@ -2487,7 +2578,7 @@ export const api = {
   },
   async hubLinkDisconnect(): Promise<HubLink> {
     if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
-    if (inTauri) return call("hub_link_disconnect");
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_disconnect"));
     previewHubLink = previewHubLink.kept_folder
       ? { mode: "folder", kept_folder: previewHubLink.kept_folder }
       : { mode: "none" };
@@ -2585,6 +2676,8 @@ let previewHubPorts: HubPorts = {
 };
 
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
+/** A pretend move of the library, for the browser preview. */
+let previewMove: { at: number; to: string; from: string; stopped?: number } | null = null;
 let previewHubLink: HubLink = (() => {
   switch (previewHubLinkParam) {
     case "none":

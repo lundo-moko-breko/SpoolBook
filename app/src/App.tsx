@@ -292,12 +292,17 @@ export default function App() {
   // if loading had failed, load everything again, which also clears the old error.
   const errorRef = useRef(error);
   errorRef.current = error;
+  const hubSeenRef = useRef("online");
   useEffect(() => {
-    if (!inHub || pairing) return;
+    if (inDemo || pairing) return;
     return onHubLink((l) => {
       if (l.state === "online" && errorRef.current) start(false);
+      // A computer that joined a Hub: say so when the Hub goes away or comes back.
+      const was = hubSeenRef.current;
+      hubSeenRef.current = l.state;
+      if (!inHub && was !== l.state) refreshHubLink();
     });
-  }, [start, pairing]);
+  }, [start, pairing, refreshHubLink]);
 
   // Changes made elsewhere (the phone through the Hub, another computer on the same library):
   // read the library again when this window comes back to the front, unless you're typing in a field.
@@ -312,8 +317,8 @@ export default function App() {
       reload();
     };
     const onFront = () => again(3000);
-    // The desktop reads its own library folder (cheap): check every 30 s for other computers'
-    // changes. Phones and browsers fetch over the network, so they refresh when brought back.
+    // The desktop reads its own library folder (cheap), or asks the Hub it joined over the home
+    // network: check every 30 s for other computers' changes. Phones and browsers fetch over the network, so they refresh when brought back.
     const desktop = "__TAURI_INTERNALS__" in window;
     const tick = desktop ? setInterval(() => again(30000), 5000) : undefined;
     // On the computer running the Hub, a save from the phone says so right away.

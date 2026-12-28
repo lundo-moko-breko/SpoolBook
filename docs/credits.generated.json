@@ -1,6 +1,6 @@
 {
   "lockHashes": {
-    "cargoLock": "53cf0e8f59301a85",
+    "cargoLock": "9d065b937d2f16d0",
     "stepCargoLock": "d93c5a9b79b4733a",
     "appPackageLock": "bddf428498696edd"
   },
@@ -10825,7 +10825,7 @@
     },
     {
       "name": "zbus",
-      "version": "5.19.0",
+      "version": "5.19.1",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10874,7 +10874,7 @@
     },
     {
       "name": "zbus_macros",
-      "version": "5.19.0",
+      "version": "5.19.1",
       "ecosystem": "rust",
       "scopes": [
         "app"

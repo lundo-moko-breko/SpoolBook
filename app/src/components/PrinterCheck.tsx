@@ -157,7 +157,7 @@ export default function PrinterCheck(props: {
           </>
         )}
         <div className="modal-foot">
-          <button className="btn" disabled={!!busy} onClick={props.onClose}>{sent ? "Done" : "Close"}</button>
+          <button className="btn" disabled={!!busy} onClick={props.onClose}>{sent ? "Done" : "Cancel"}</button>
           {report && !sent && (
             <>
               <button className="btn" onClick={saveFile}>Save as a file</button>

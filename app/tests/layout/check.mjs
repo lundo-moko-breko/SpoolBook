@@ -34,6 +34,7 @@ const PAGES = [
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
   { name: "printer-check", nav: "My printers", then: async (p) => {
+    await p.click(".pcard >> nth=1");
     await p.click("button:text-is('Edit') >> nth=0");
     await p.click("button:has-text('Check my printer')");
     await p.fill(".printer-check input", "192.168.1.50");
@@ -509,7 +510,7 @@ const runSize = async (size) => {
       }
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
-      if (await cancel.count()) await cancel.first().click();
+      if (await cancel.count()) await cancel.last().click();
       // Every dialog still open (one may sit on another).
       const x = page.locator(".overlay .modal-x");
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();

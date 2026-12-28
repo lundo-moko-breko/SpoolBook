@@ -350,6 +350,31 @@ pub fn call(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, cmd: &str, arg
     each(urls, |u| a.post(&format!("{u}/api/call/{cmd}")).set("Authorization", &format!("Bearer {token}")).send_json(args.clone()))?.into_json().map_err(other)
 }
 
+/// The files a joined computer may fetch: videos, sliced files and downloads
+/// the Hub just signed. Never another command, and never another server.
+fn is_file_path(path: &str) -> bool {
+    let plain = !path.contains("..") && !path.contains('#') && !path.chars().any(|c| c.is_control() || c == ' ' || c == '\\');
+    plain && ["/api/media/video?", "/api/media/download/", "/api/sliced?"].iter().any(|p| path.starts_with(p))
+}
+
+/// A file from the Hub, or the part of it from the first to the last byte
+/// given. Also says how big the whole file is.
+pub fn file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &str, part: Option<(u64, u64)>) -> Result<(u64, Box<dyn std::io::Read + Send + Sync>), Error> {
+    if !is_file_path(path) {
+        return Err(other("That isn't a file on the Hub."));
+    }
+    let r = each(urls, |u| {
+        let r = a.get(&format!("{u}{path}")).set("Authorization", &format!("Bearer {token}"));
+        match part {
+            Some((from, to)) => r.set("Range", &format!("bytes={from}-{to}")).call(),
+            None => r.call(),
+        }
+    })?;
+    let number = |s: Option<&str>| s.and_then(|s| s.parse::<u64>().ok());
+    let size = number(r.header("Content-Range").and_then(|v| v.rsplit('/').next())).or_else(|| number(r.header("Content-Length"))).unwrap_or(0);
+    Ok((size, r.into_reader()))
+}
+
 /// Whether the Hub answers and still knows this device. Learns new addresses.
 pub fn status(a: &ureq::Agent, urls: &mut Vec<String>, token: &str) -> Result<Value, Error> {
     let hub: Value = each(urls, |u| a.get(&format!("{u}/api/hub")).set("Authorization", &format!("Bearer {token}")).call())?.into_json().map_err(other)?;
