@@ -26,6 +26,8 @@ import SlicerSettings from "../components/SlicerSettings";
 import ServicePortsSettings from "../components/ServicePortsSettings";
 import { movedPortNotice, type HubPorts } from "../servicePorts.pure";
 import HelpTab from "../components/lore/Help";
+import PageHelpLink from "../components/PageHelpLink";
+import { HELP_LINK_TARGETS } from "../helpTargets";
 import LibraryTab from "./Library";
 import type { HubLink } from "../hubLink.pure";
 import type { DonateStatus, Status } from "../types";
@@ -207,6 +209,12 @@ export default function SettingsPage(props: {
       case "hub-connection":
         return (
           <>
+            <div style={{ marginBottom: 10 }}>
+              <PageHelpLink
+                slug={HELP_LINK_TARGETS.connectComputerToHub.slug}
+                label="How to connect another computer to your Hub"
+              />
+            </div>
             <LibraryTab
               section="connect"
               onChanged={props.onChanged}
@@ -340,7 +348,17 @@ export default function SettingsPage(props: {
       case "hub-notifications":
         return inDemo ? null : <NotificationSettings section="hub" />;
       case "advanced-services":
-        return inDemo ? null : <ServicePortsSettings onChanged={setHubPorts} />;
+        return inDemo ? null : (
+          <>
+            <div style={{ marginBottom: 10 }}>
+              <PageHelpLink
+                slug={HELP_LINK_TARGETS.changeHubPorts.slug}
+                label="How to change SpoolBook's ports"
+              />
+            </div>
+            <ServicePortsSettings onChanged={setHubPorts} />
+          </>
+        );
       default:
         return null;
     }

@@ -30,13 +30,14 @@ const SITE_OUT = join(ROOT, "site", "public", "help", "screens");
 
 const MAX_APP_BYTES = 600 * 1024;
 
-// Only pages that show something in the demo: it has no Print setup, and its
-// Labels and Locations are nearly empty.
+// Only pages that show something in the demo (it has no Print setup).
 // Exact sidebar labels from `app/src/nav.ts` (and bottom Settings links).
 export const HELP_SCREENSHOTS = [
   { name: "help-filaments", navLabel: "My filaments", width: 1100, height: 700, alt: "My filaments screen showing filament rows, color swatches, and spool counts" },
   { name: "help-monitor", navLabel: "Printer monitor", width: 1100, height: 700, alt: "Printer monitor screen showing three printers, one of them printing" },
   { name: "help-vault", navLabel: "Vault", width: 1100, height: 700, alt: "Vault screen showing models as pictures, with folders and tags" },
+  { name: "help-places", navLabel: "Locations", open: "Tree", width: 1100, height: 700, alt: "Locations screen in Tree view: a workshop room with a dry box, printers, and a shelf rack, and the spools in each" },
+  { name: "help-labels", navLabel: "Labels", open: "Workshop spool stickers", width: 1100, height: 700, alt: "Labels screen with a sheet of spool stickers open, its print settings, and a round QR label" },
 ];
 
 function referencedScreenshotNames() {
@@ -128,6 +129,11 @@ async function main() {
         }
         await navBtn.click();
         await page.waitForTimeout(400);
+        // What to open on the page, so the picture shows more than a list.
+        if (shot.open) {
+          await page.locator(".main button, main button").filter({ hasText: shot.open }).first().click();
+          await page.waitForTimeout(400);
+        }
         // Leave out the demo's own bar at the top.
         const top = Math.round((await page.locator(".sidebar").first().boundingBox())?.y ?? 0);
         const png = await page.screenshot({ type: "png", clip: { x: 0, y: top, width: 1100, height: 700 - top } });

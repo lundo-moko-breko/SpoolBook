@@ -39,6 +39,7 @@ import {
   createDemoArtifacts,
   createDemoCatalog,
   createDemoCompanions,
+  createDemoLabels,
   createDemoMaintenance,
   createDemoMedia,
   createDemoNotes,
@@ -138,6 +139,7 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
   seedKind("stash_filament", createDemoStash());
   seedKind("spool", createDemoSpools());
   seedKind("setting", createDemoSettings());
+  seedKind("label", createDemoLabels());
   seedKind("print", createDemoPrints());
   seedKind("notice", createDemoNotices());
   seedKind("maintenance", createDemoMaintenance());

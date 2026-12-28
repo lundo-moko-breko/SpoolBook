@@ -1,6 +1,6 @@
 ---
 chapter: how-to
-order: 60
+order: 150
 title: How to add plug-ins
 ---
 
