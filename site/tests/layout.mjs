@@ -67,6 +67,8 @@ const WIDTHS = [
 const PAGES = [
   { name: "home", path: "/" },
   { name: "features", path: "/features" },
+  { name: "transmogrify", path: "/transmogrify" },
+  { name: "enchantments", path: "/enchantments" },
   { name: "download", path: "/download" },
   { name: "help", path: "/help" },
   { name: "help-start", path: "/help/getting-started" },
@@ -105,7 +107,7 @@ try {
             problems.push(`${theme}/${vp.name}/home: GitHub CTA not fully visible above the fold`);
           }
         }
-        if (shotDir && (vp.width === 1440 || vp.width === 393) && ["home", "features", "download"].includes(pg.name)) {
+        if (shotDir && (vp.width === 1440 || vp.width === 393) && ["home", "features", "transmogrify", "enchantments", "download"].includes(pg.name)) {
           const kind = vp.width === 1440 ? "desktop" : "phone";
           // Scroll through once so pictures further down have loaded.
           await page.evaluate(async () => {

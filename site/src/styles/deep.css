@@ -1,0 +1,63 @@
+/* The in-depth feature pages (Transmogrify, Enchantments). */
+.deep p {
+  max-width: 68ch;
+}
+
+.deep .lead {
+  font-size: 1.15rem;
+}
+
+.deep .screen-frame {
+  margin-top: 22px;
+}
+
+.deep-steps {
+  max-width: 68ch;
+  padding-left: 1.35rem;
+  color: var(--ink-2);
+}
+
+.deep-steps li {
+  margin-bottom: 0.6rem;
+}
+
+.deep-list {
+  max-width: 68ch;
+  padding-left: 1.2rem;
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.deep-list li {
+  margin-bottom: 0.45rem;
+}
+
+.deep-table {
+  width: 100%;
+  max-width: 760px;
+  margin: 20px 0;
+  border-collapse: collapse;
+}
+
+.deep-table caption {
+  padding-bottom: 8px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.deep-table th,
+.deep-table td {
+  padding: 9px 12px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.deep code {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+}
