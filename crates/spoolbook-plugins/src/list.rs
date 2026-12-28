@@ -21,10 +21,17 @@ pub struct List {
     pub kind: String,
     /// Goes up with each list. An older one is never taken for new.
     pub serial: u64,
+    /// Ones made for a newer SpoolBook are left out, so the rest, and what is
+    /// withdrawn, still counts.
+    #[serde(deserialize_with = "readable")]
     pub plugins: Vec<Entry>,
     /// Ones that must not run any more.
     #[serde(default)]
     pub withdrawn: Vec<Withdrawn>,
+}
+
+fn readable<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
+    Ok(Vec::<serde_json::Value>::deserialize(d)?.into_iter().filter_map(|v| serde_json::from_value::<Entry>(v).ok()).filter(|e| e.manifest.api == 1).collect())
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -155,5 +162,18 @@ mod tests {
         // Something else signed with the same key.
         let update = br#"{"kind":"update","serial":99,"plugins":[]}"#;
         assert!(List::verify(update, &sign(update), &public, 0).is_err());
+    }
+
+    #[test]
+    fn one_for_a_newer_spoolbook_does_not_hide_the_rest() {
+        let entry = |more: &str| {
+            let mut m = serde_json::json!({ "api": 1, "id": "test-one", "name": "Test one", "version": "1.0.0", "summary": "Tests", "author": { "name": "Lundo" }, "license": "MIT" });
+            if !more.is_empty() {
+                m[more] = serde_json::json!(true);
+            }
+            serde_json::json!({ "manifest": m, "sha256": "", "size": 1 })
+        };
+        let l: List = serde_json::from_value(serde_json::json!({ "kind": KIND, "serial": 2, "plugins": [entry("streams"), entry("")], "testing": [], "withdrawn": [{ "id": "bad-one", "why": "x" }] })).unwrap();
+        assert_eq!((l.plugins.len(), l.withdrawn.len()), (1, 1));
     }
 }
