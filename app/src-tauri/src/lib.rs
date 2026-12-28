@@ -8,6 +8,7 @@ mod notifications;
 mod sensors;
 mod network;
 mod scrying;
+mod tester;
 mod lanes;
 mod handoff;
 mod presets;
@@ -1298,6 +1299,10 @@ pub fn run() {
             scrying::printer_bambu_test,
             scrying::printer_bambu_code,
             scrying::printer_bambu_has_code,
+            tester::tester_check,
+            tester::tester_send,
+            tester::tester_reports,
+            tester::tester_remove,
             network::network_settings_save,
             network::network_scan,
             network::network_finds,

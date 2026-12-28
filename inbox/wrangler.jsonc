@@ -1,0 +1,19 @@
+{
+  // The private inbox for printer reports: https://spoolbook.net/inbox
+  // A route runs before the website, so the website doesn't change. See README.md.
+  "name": "spoolbook-inbox",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Reports are private: no request logs.
+  "observability": { "enabled": false },
+  "routes": [{ "pattern": "spoolbook.net/inbox/*", "zone_name": "spoolbook.net" }],
+  "d1_databases": [
+    // `wrangler d1 create spoolbook-inbox` prints the id. It isn't a secret.
+    { "binding": "DB", "database_name": "spoolbook-inbox", "database_id": "PUT-THE-ID-HERE", "migrations_dir": "migrations" }
+  ],
+  // Counted by Cloudflare for a minute and forgotten; the inbox never stores an address.
+  "ratelimits": [{ "name": "SLOW_DOWN", "namespace_id": "4021", "simple": { "limit": 20, "period": 60 } }],
+  "triggers": { "crons": ["17 4 * * *"] }
+}

@@ -1682,6 +1682,45 @@ Builds on "Alerts" (§6e). One list of things that want your attention, the same
 
 - SMTP settings (server, port, TLS, user; password in the keychain), a test button, and a daily digest option for info-level notices.
 
+## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
+
+SpoolBook has been tried on a handful of printers and knows of hundreds. People with the others should be able to try theirs, send back what a fix needs, and hear when there's something new to test. All of it is opt in, and they see everything they share.
+
+**How it goes round**
+
+1. **Check.** Printers › Edit › Check my printer… asks the printer read-only questions, whatever its maker (`spoolbook-probe`).
+2. **Look.** The person sees what SpoolBook understood, marks it right or wrong, and reads the whole report. Private details are hidden before they see it, and each part can be left out.
+3. **Send.** Only on Send, to a private inbox on spoolbook.net (`inbox/`). No account; the app keeps a key for that one report.
+4. **Sort.** New reports are grouped by printer, connection and SpoolBook version, and compared with those already known.
+5. **Fix.** The answers in the report become a test, the connection is changed until it reads them, and the maintainer reviews it like any other change.
+6. **Tell.** The report gets an answer. The sender's SpoolBook asks for news every few hours and shows a notification. Then back to 1.
+
+A printer joins the tested list (`TESTED` in `app/src/tester.pure.ts`) once a tester says it reads right.
+
+### Step 1: check, report, inbox, answers (built)
+
+Steps 1 to 3 and 6 above, `scripts/printer-reports.mjs` to read and answer, and the guide "Try a printer nobody has tested". Rules:
+
+- The check never sends a command that moves, heats, starts, stops or takes control. It asks only the address typed, and only on the person's own network.
+- Hiding happens twice: by the field's name and by what the value looks like. When unsure, it hides.
+- Not offered to phones or through the Hub: it reaches into the computer's network.
+
+### Step 2: sorting by itself (planned)
+
+A daily job reads what's new, groups it, and writes up each group: which printer, what's wrong, which fix it needs. For a clear case it prepares the test and a draft pull request. It never merges, publishes or answers a tester by itself.
+
+What a report says comes from a stranger: the job reads it as data, runs with no access beyond the inbox and a draft pull request, and checks again for private details before anything from a report goes into the public code.
+
+### Step 3: small fixes without waiting for a release (planned, after plug-ins)
+
+A connection becomes a plug-in (§6h): a file that says what to ask a printer and how to read the answer, run apart from SpoolBook, limited to that printer's address. So one printer's fix can go out by itself.
+
+- **Test fixes** are signed like every plug-in, and offered only to people who sent a report for that printer and turned on "Try test fixes". SpoolBook asks before installing one.
+- **Going back** is one press, and a bad one can be withdrawn for everyone.
+- When testers say it's right, it goes to everyone with that printer, then into SpoolBook.
+- Plug-ins need two additions: asking a printer more than once on an open connection (WebSocket, MQTT), and handing back a printer's live state.
+- Test fixes read only. One that starts, pauses or stops prints needs its own yes from the person, each time, and more than one tester.
+
 ## 7. Sanctum: the optional server
 
 The **Sanctum** is a SpoolBook server you can self-host or use as a hosted service. SpoolBook stays **offline-first**: the desktop and phone apps keep a full local copy and work without it. The Sanctum adds what files alone can't do well.

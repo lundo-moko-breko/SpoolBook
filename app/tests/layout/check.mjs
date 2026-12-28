@@ -33,6 +33,16 @@ const PAGES = [
   { name: "shopping", nav: "Shopping" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "printer-check", nav: "My printers", then: async (p) => {
+    await p.click("button:text-is('Edit') >> nth=0");
+    await p.click("button:has-text('Check my printer')");
+    await p.fill(".printer-check input", "192.168.1.50");
+    await p.click("button:text-is('Check the printer')");
+    await p.click(".check-part summary >> nth=0");
+    await p.waitForTimeout(150);
+    const wide = await p.evaluate(() => { const m = document.querySelector(".printer-check"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the printer check is wider than its dialog");
+  } },
   { name: "camera-full", nav: "Printer monitor", then: async (p) => {
     await p.click(".live-mini >> nth=0");
     await p.click("button[aria-label='Full screen']");
