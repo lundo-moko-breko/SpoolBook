@@ -4,6 +4,8 @@
 //! The pages only ever see [`HubLink`]. The token stays in the keychain and
 //! the pinned certificate in this computer's settings.
 
+use std::fs::File;
+use std::io::{Read, Write};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -367,14 +369,106 @@ fn set_folders(state: &AppState, f: Folders) -> Reply<()> {
 pub(crate) async fn hub_link_call(state: State<'_, Arc<AppState>>, cmd: String, args: Option<Value>) -> Reply<Value> {
     off(&state, move |s| {
         let args = args.filter(|a| !a.is_null()).unwrap_or_else(|| serde_json::json!({}));
-        ask(s, Duration::from_secs(60), |a, urls, token| link::call(a, urls, token, &cmd, &args))
+        ask(s, call_time(&cmd), |a, urls, token| link::call(a, urls, token, &cmd, &args))
     })
     .await
+}
+
+/// How long to wait for an answer. The Hub's slicer can take minutes.
+fn call_time(cmd: &str) -> Duration {
+    let slow = matches!(cmd, "vault_make_project" | "vault_parts_project" | "vault_step_rebuild");
+    Duration::from_secs(if slow { 600 } else { 90 })
+}
+
+/// Whether this computer joined a Hub, without asking the Hub.
+#[tauri::command]
+pub(crate) fn hub_link_joined(state: State<'_, Arc<AppState>>) -> bool {
+    joined(&state)
+}
+
+/// A video or a sliced file from the Hub, or a part of it: eight bytes with
+/// the whole file's size, then the bytes.
+#[tauri::command]
+pub(crate) async fn hub_link_bytes(state: State<'_, Arc<AppState>>, path: String, from: Option<u64>, to: Option<u64>) -> Reply<tauri::ipc::Response> {
+    off(&state, move |s| {
+        ask(s, FILE_TIME, |a, urls, token| {
+            let (size, mut r) = link::file(a, urls, token, &path, from.zip(to))?;
+            let mut out = size.to_le_bytes().to_vec();
+            r.read_to_end(&mut out).map_err(cut_off)?;
+            Ok(tauri::ipc::Response::new(out))
+        })
+    })
+    .await
+}
+
+/// Saves a file from the Hub where the save dialog said.
+#[tauri::command]
+pub(crate) async fn hub_link_save(state: State<'_, Arc<AppState>>, path: String, dest: String) -> Reply<()> {
+    off(&state, move |s| {
+        ask(s, FILE_TIME, |a, urls, token| {
+            let (_, mut r) = link::file(a, urls, token, &path, None)?;
+            save_beside(Path::new(&dest), &mut r)
+        })
+    })
+    .await
+}
+
+const FILE_TIME: Duration = Duration::from_secs(1800);
+
+fn cut_off(e: impl std::fmt::Display) -> Error {
+    Error::new(Code::Unreachable, format!("The Hub stopped answering halfway ({e})."))
+}
+
+/// Written beside `dest` first, so half a download never replaces a file.
+fn save_beside(dest: &Path, r: &mut dyn Read) -> Reply<()> {
+    let cant = |e: std::io::Error| other(format!("Couldn't save {}: {e}", dest.display()));
+    let mut name = dest.file_name().ok_or_else(|| other("Choose where to save it."))?.to_os_string();
+    name.push(format!(".{}.part", std::process::id()));
+    let part = dest.with_file_name(name);
+    let copied = (|| {
+        let mut f = File::options().write(true).create_new(true).open(&part).map_err(cant)?;
+        let mut buf = vec![0u8; 256 * 1024];
+        loop {
+            match r.read(&mut buf).map_err(cut_off)? {
+                0 => break,
+                n => f.write_all(&buf[..n]).map_err(cant)?,
+            }
+        }
+        f.sync_all().map_err(cant)?;
+        drop(f);
+        std::fs::rename(&part, dest).map_err(cant)
+    })();
+    if copied.is_err() {
+        let _ = std::fs::remove_file(&part);
+    }
+    copied
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn half_a_download_never_replaces_a_file() {
+        struct Stops(bool);
+        impl Read for Stops {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if std::mem::replace(&mut self.0, true) {
+                    return Err(std::io::ErrorKind::ConnectionReset.into());
+                }
+                buf[..3].copy_from_slice(b"new");
+                Ok(3)
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("video.m4v");
+        std::fs::write(&dest, "old").unwrap();
+        assert_eq!(save_beside(&dest, &mut Stops(false)).unwrap_err().code, Code::Unreachable);
+        assert_eq!(std::fs::read(&dest).unwrap(), b"old");
+        save_beside(&dest, &mut &b"whole"[..]).unwrap();
+        assert_eq!(std::fs::read(&dest).unwrap(), b"whole");
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1, "nothing left behind");
+    }
 
     #[test]
     fn joins_and_goes_back_to_the_folder() {

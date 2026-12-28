@@ -69,6 +69,8 @@ export interface SettingsVisibilityCtx {
   hasLibrary: boolean;
   /** True when this computer is running the Hub (not a phone, demo, browser-from-Hub, or joined computer). */
   isHubHost: boolean;
+  /** True on a computer that gets its library from a Hub: what only the Hub's own computer can set is left out. */
+  joined?: boolean;
   /** True when the app is connected to a Hub that is currently unreachable. */
   hubUnreachable?: boolean;
   /** True on a phone app that opens Hub addresses from Settings (not browser or own connection button). */
@@ -238,7 +240,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Share this library on your network and keep this computer awake while it runs the Hub.",
     oldTabs: ["devices"],
     searchWords: ["share", "hub", "awake", "sleep", "power", "running", "server", "port", "moved"],
-    visible: (ctx) => !ctx.inDemo && !ctx.inHub,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && !ctx.inHub,
   },
   {
     id: "paired-devices",
@@ -248,7 +250,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Pair phones, tablets, and Familiars, manage Hub addresses, and media delete permissions.",
     oldTabs: [],
     searchWords: ["pair", "qr", "phone", "tablet", "addresses", "tailscale", "revoke", "remove", "delete media"],
-    visible: (ctx) => !ctx.inDemo && !ctx.inHub,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && !ctx.inHub,
   },
   {
     id: "familiars",
@@ -258,7 +260,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Small helpers on computers near your printers that report sensors and network finds.",
     oldTabs: [],
     searchWords: ["familiar", "helper", "apple home", "forget"],
-    visible: (ctx) => !ctx.inDemo && !ctx.inHub,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && !ctx.inHub,
   },
 
   // ---- Hub Settings: Library ----
@@ -334,7 +336,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Add plug-ins, choose what each may do, and set up Homebridge and log forwarding.",
     oldTabs: ["integrations"],
     searchWords: ["plugin", "add-on", "extension", "homebridge", "syslog", "siem", "log forwarding", "integrations", "audit"],
-    visible: (ctx) => !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
   },
   {
     id: "sensors",
@@ -344,7 +346,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Bluetooth listening, all temperature and humidity sensors, and changed sensor IDs.",
     oldTabs: ["sensors"],
     searchWords: ["bluetooth", "ble", "temperature", "humidity", "hygrometer", "relink", "changed id"],
-    visible: (ctx) => !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
   },
   {
     id: "hub-notifications",
@@ -354,7 +356,7 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     description: "Events, quiet hours, file names, offline time, ntfy, webhook, Pushover, and outbound hosts.",
     oldTabs: ["notifications"],
     searchWords: ["ntfy", "webhook", "pushover", "quiet hours", "offline", "file names", "outbound", "hosts", "alerts"],
-    visible: (ctx) => !ctx.inDemo && ctx.hasLibrary,
+    visible: (ctx) => !ctx.joined && !ctx.inDemo && ctx.hasLibrary,
   },
 
   // ---- Hub Settings: Administration ----
@@ -403,7 +405,10 @@ export function resolveSettingsPage(
     if (id && visiblePages.some((p) => p.id === id)) return id;
     return null;
   };
-  return tryPick(rawProp) ?? tryPick(saved) ?? visiblePages[0]?.id ?? "look-and-layout";
+  // A page this device doesn't have: stay in the area that was asked for.
+  const asked = PAGE_BY_ID.get(resolveSettingsPageId(rawProp) ?? "")?.area;
+  const near = asked && visiblePages.find((p) => p.area === asked)?.id;
+  return tryPick(rawProp) ?? near ?? tryPick(saved) ?? visiblePages[0]?.id ?? "look-and-layout";
 }
 
 /** Extracts the help slug/heading if focus was "help:<slug>". */
