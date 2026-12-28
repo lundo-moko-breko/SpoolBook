@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 
 import { HUB_MODE_API, hubModeCounts, hubModeFor } from "./hubMode.pure.ts";
 
+import { hubRoute } from "./hubRoutes.pure.ts";
+
 const here = dirname(fileURLToPath(import.meta.url));
 const apiPath = resolve(here, "api.ts");
 const hubRsPath = resolve(here, "../../crates/spoolbook-hub/src/lib.rs");
@@ -111,4 +113,20 @@ test("splits Hub-capable-later items from truly hidden items", () => {
   for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "vaultOpen", "setLibrary", "renameLibrary", "vaultPath"]) {
     assert.equal(hubModeFor(name)?.route, "hidden", `Expected ${name} to be 'hidden'`);
   }
+});
+
+test("the app sends every command where the table says", () => {
+  for (const [name, entry] of Object.entries(HUB_MODE_API)) {
+    if (!entry.command) continue;
+    const expect = entry.route === "hub" || entry.route === "here" ? entry.route : "refused";
+    assert.equal(hubRoute(entry.command), expect, `${name} (${entry.command})`);
+  }
+  assert.equal(hubRoute("something_new"), "refused");
+});
+
+test("no page reaches the app around the routing", () => {
+  const src = readFileSync(apiPath, "utf8");
+  // Past the routing itself, only commands about this computer, and the piece reader that asks first.
+  const direct = [...src.slice(src.indexOf("export const api = {")).matchAll(/invoke(?:<[^(]*>)?\("([a-z_]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(direct.filter((c) => hubRoute(c) !== "here"), ["vault_sliced_piece"]);
 });

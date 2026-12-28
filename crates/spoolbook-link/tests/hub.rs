@@ -1,10 +1,11 @@
 //! Joins a real Hub over HTTPS, and refuses one that isn't the right one.
 
+use std::io::Read;
 use std::sync::Arc;
 
 use serde_json::{json, Value};
 use spoolbook_hub::{Assets, Ca, Dispatch, Hub, Options};
-use spoolbook_link::{agent, call, check, join, parse_link, status, Code};
+use spoolbook_link::{agent, call, file, check, join, parse_link, status, Code};
 
 async fn hub(dir: &std::path::Path, ca: &Ca) -> Hub {
     let dispatch: Dispatch = Arc::new(|cmd, args| if cmd == "list_records" { Ok(json!({ "kind": args["kind"], "from": args["_device"]["kind"] })) } else { Err("No.".into()) });
@@ -74,6 +75,42 @@ async fn refuses_another_hubs_certificate() {
     assert_eq!(e.code, Code::WrongCertificate, "{e}");
     mine.stop();
     theirs.stop();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn fetches_files_but_only_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let sliced = dir.path().join("cube.gcode.3mf");
+    std::fs::write(&sliced, b"0123456789").unwrap();
+    let at = sliced.display().to_string();
+    let dispatch: Dispatch = Arc::new(move |cmd, args| match (cmd, args["path"].as_str()) {
+        ("vault_sliced_where", Some("cube.gcode.3mf")) => Ok(json!({ "path": at })),
+        _ => Err("No.".into()),
+    });
+    let ca = Ca::generate("Test").unwrap();
+    let assets: Assets = Arc::new(|_| None);
+    let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Workshop".into(), library_id: "lib1".into(), address: Some("localhost".into()), other_addresses: Vec::new(), bridge_port: None }, &ca, dispatch, assets).await.unwrap();
+    let l = parse_link(&hub.new_pairing().url).unwrap();
+    off(move || {
+        let mut j = join(&l, check(&l).unwrap(), "Desk A1", "computer").unwrap();
+        let a = agent(&j.ca_pem).unwrap();
+        let mut get = |token: &str, path: &str, part| {
+            file(&a, &mut j.urls, token, path, part).map(|(size, mut r)| {
+                let mut b = String::new();
+                r.read_to_string(&mut b).unwrap();
+                (size, b)
+            })
+        };
+        const SLICED: &str = "/api/sliced?artifact=cube&path=cube.gcode.3mf&work=false";
+        assert_eq!(get(&j.token, SLICED, None).unwrap(), (10, "0123456789".into()));
+        assert_eq!(get(&j.token, SLICED, Some((2, 4))).unwrap(), (10, "234".into()));
+        assert_eq!(get("wrong", SLICED, None).unwrap_err().code, Code::NotPaired);
+        for bad in ["/api/call/get_status", "/api/hub", "/api/sliced", "/api/media/download/../../hub", "@evil.example/api/sliced?", "/api/sliced?a b"] {
+            assert_eq!(get(&j.token, bad, None).unwrap_err().code, Code::Other, "{bad}");
+        }
+    })
+    .await;
+    hub.stop();
 }
 
 #[test]
