@@ -158,16 +158,20 @@ function renderGuideMarkdown(md: string): { html: string; headings: GuideHeading
       image({ href, text }) {
         const cleanHref = (href ?? "").trim();
         const fileName = cleanHref.split("/").pop() ?? "";
+        const safeAlt = (text ?? "").replace(/"/g, "&quot;");
         if (fileName.toLowerCase().endsWith(".svg") && /^[a-z0-9._-]+$/i.test(fileName)) {
           const svgPath = join(GUIDE_DIR, fileName);
           if (existsSync(svgPath)) {
             const svg = readFileSync(svgPath, "utf8");
-            const safeAlt = (text ?? "").replace(/"/g, "&quot;");
             return `<figure class="guide-svg" role="img" aria-label="${safeAlt}">${svg}</figure>`;
           }
         }
+        const screenMatch = cleanHref.match(/^\/help\/screens\/([a-z0-9-]+)\.webp$/i);
+        if (screenMatch) {
+          const base = screenMatch[1];
+          return `<figure class="guide-screen"><picture><source srcset="/help/screens/${base}-light.webp" media="(prefers-color-scheme: light)" /><img src="/help/screens/${base}-dark.webp" alt="${safeAlt}" loading="lazy" /></picture></figure>`;
+        }
         const safeHref = cleanHref.replace(/"/g, "&quot;");
-        const safeAlt = (text ?? "").replace(/"/g, "&quot;");
         return `<img src="${safeHref}" alt="${safeAlt}" loading="lazy" />`;
       },
     },

@@ -10,7 +10,7 @@ SpoolBook can write filament presets into your slicers (**Cast**) and bring back
 ## Set up
 
 1. Open **Device Settings › Slicers**. SpoolBook finds installed slicers on its own, and you can set a path by hand.
-2. On **Print setup › Slicers**, turn on **Cast to a slicer** for the slicers you want SpoolBook to write into.
+2. On **Print setup › Slicers** (or **Device Settings › Slicers**), turn on **Cast to slicer** for the slicers you want SpoolBook to write into.
 
 ## How a preset is built
 
@@ -26,7 +26,7 @@ The editor shows where every value came from, with a Reset for each.
 
 ## Cast
 
-**Cast to a slicer** writes new and out-of-date presets in one go, after making a backup. Presets SpoolBook writes are named like `SB · SUNLU PETG @A1 0.4`, so they're easy to spot in the slicer.
+**Cast what needs it** writes new and out-of-date presets in one go, after making a backup. Presets SpoolBook writes are named like `SB · SUNLU PETG @A1 0.4`, so they're easy to spot in the slicer.
 
 ## New project
 
@@ -36,6 +36,6 @@ The editor shows where every value came from, with a Reset for each.
 
 **Pull** on the **Slicers** tab finds presets you made in a slicer and keeps them in your library, so they're on every computer. Use **Bring changes back** when you update a preset in the slicer later.
 
-## Calibrate
+## Attune
 
-**Calibrate** walks you through OrcaSlicer's tests (temperature, flow rate, pressure advance, max flow rate, retraction) and saves the results as an **Attunement** for that printer, filament and nozzle. Using them in cast presets is coming next.
+**Attune…** on **Print setup › Filaments** walks you through calibration tests (temperature, flow ratio, pressure advance, max flow, retraction) and saves the results as an **Attunement** for that printer, filament, and nozzle. Attuned values go into that filament's presets by default when you Cast or Print.

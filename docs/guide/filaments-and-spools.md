@@ -7,6 +7,8 @@ order: 10
 
 SpoolBook separates a **filament** (brand, material, and color) from the individual **spools** you own. That way you can hold three spools of the same matte black PLA and still see the combined total or track each roll separately.
 
+![My filaments screen showing filament rows, color swatches, and spool counts](/help/screens/help-filaments.webp)
+
 ## Adding filaments and spools
 
 - Open **My filaments** in the sidebar to search the built-in catalog or add a custom filament.

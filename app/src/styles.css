@@ -4629,6 +4629,22 @@ html.dock .lore-sheet-handle {
   margin: 10px 0;
   border: 1px solid var(--line);
 }
+.md-screen {
+  display: block;
+  margin: 12px 0;
+}
+.md-screen .md-img {
+  margin: 0;
+}
+.md-img-dark {
+  display: none;
+}
+:root[data-scheme="dark"] .md-img-light {
+  display: none;
+}
+:root[data-scheme="dark"] .md-img-dark {
+  display: block;
+}
 .md-guide-link {
   padding: 0;
   display: inline;

@@ -17,4 +17,4 @@ order: 70
 ## Shopping list
 
 - SpoolBook highlights filaments that fall below your running-low threshold.
-- Open **Shopping** under **Tools** to review low and out-of-stock colors, add notes or store links, and check items off once your order arrives.
+- Open **Shopping** under **Tools** to check **What I have** (including scanning a box barcode or label), review **Suggested to buy** items below your minimums, add items to your **List**, and mark them **Bought** to add the new spools straight into your library (with optional QR labels).
