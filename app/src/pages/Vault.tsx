@@ -1338,6 +1338,7 @@ function placeOf(a: Artifact, cats: VaultCategory[]): string {
 function kindTags(a: Artifact): string[] {
   const out: string[] = [];
   const parts = a.parts?.length ?? 0;
+  if (a.files.length === 0 && !a.link) out.push("Empty");
   if (parts > 1) out.push(`${parts} parts`);
   if (a.plates && a.plates > 1) out.push(`${a.plates} plates`);
   const revs = a.revisions?.length ?? 0;
@@ -1460,6 +1461,8 @@ function DetailsFields(props: {
 function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
+  /** Starting from just a name, with no file. */
+  const [blank, setBlank] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [recent, setRecent] = useState<{ path: string; name: string; at: string }[]>([]);
@@ -1489,6 +1492,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
     setBusy("Looking at it…");
     setError(null);
     setLook(null);
+    setBlank(false);
     api
       .vaultInspect(path)
       .then((l) => {
@@ -1513,6 +1517,17 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
     if (p) setPath(p);
   };
   const where = ["personal", category, sub, slug(title) || "model"].filter(Boolean).join("/");
+  const create = async () => {
+    if (busy || !title.trim()) return;
+    setBusy("Making its folder…");
+    setError(null);
+    try {
+      props.onAdded(await api.vaultNew({ title: title.trim(), category, subcategory: sub || null, tags: [], description, link: false }));
+    } catch (e) {
+      setError(errText(e));
+      setBusy(null);
+    }
+  };
   const add = async () => {
     if (!path || !look) return;
     setBusy(link ? "Linking…" : "Copying into the model store…");
@@ -1530,15 +1545,16 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
     <div className="overlay center" onClick={busy ? undefined : props.onClose}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
         <CloseX />
-        <h2>Add a model to the Vault</h2>
-        {!look && (
+        <h2>{blank ? "New empty model" : "Add a model to the Vault"}</h2>
+        {!look && !blank && (
           <>
             <p className="muted">A .3mf project, an STL, STEP or OBJ, a whole folder (a kit with many parts, pictures and guides) or a .zip. The original stays where it is.</p>
             <div className="vault-pick">
               <button className="btn primary" disabled={!!busy} onClick={() => pick(false)}>Choose a file…</button>
               <button className="btn" disabled={!!busy} onClick={() => pick(true)}>Choose a folder…</button>
+              <button className="btn" disabled={!!busy} onClick={() => { setError(null); setBlank(true); }}>New empty model…</button>
             </div>
-            <p className="muted small">Or drop a file or folder on the SpoolBook window.</p>
+            <p className="muted small">Or drop a file or folder on the SpoolBook window. No files yet? A new empty model needs only a name, and you add to it later.</p>
             {recent.length > 0 && (
               <details className="vault-recent">
                 <summary>Projects SpoolBook made for your slicers ({recent.length})</summary>
@@ -1554,6 +1570,20 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
         )}
         {busy && <div className="muted">{busy}</div>}
         {error && <div className="notice error">{error}</div>}
+        {blank && (
+          <div className="form-grid">
+            <label className="field wide">
+              <span>Name</span>
+              <input value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && create()} autoFocus />
+            </label>
+            <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
+            <label className="field wide">
+              <span>Notes</span>
+              <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </label>
+            <div className="field wide"><span className="from">Makes the folder {props.store.path.replace(/\/$/, "")}/{where}/</span></div>
+          </div>
+        )}
         {look && (
           <div className="vault-add-body">
             <div className="vault-add-pic">
@@ -1608,7 +1638,9 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
         )}
         <div className="modal-foot">
           {look && <button className="btn" disabled={!!busy} onClick={() => { setLook(null); setPath(null); }}>Pick another</button>}
+          {blank && <button className="btn" disabled={!!busy} onClick={() => { setBlank(false); setError(null); }}>Back</button>}
           <button className="btn" disabled={!!busy} onClick={props.onClose}>Cancel</button>
+          {blank && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={create}>Create</button>}
           {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{link ? "Link it" : "Add to the Vault"}</button>}
         </div>
       </div>
@@ -1867,6 +1899,25 @@ function ArtifactView(props: {
             )}
           </div>
         )}
+        {a.files.length === 0 && !a.link && (
+          <div className="notice vault-empty">
+            <div>
+              <b>This model is empty.</b>{" "}
+              {desktop
+                ? "Add a .3mf project, parts or pictures here. Or put files in its folder yourself, then choose Check files."
+                : "Add files to it in SpoolBook on a computer."}
+            </div>
+            {desktop && (
+              <div className="vault-pick">
+                <button className="btn small-btn primary" onClick={() => setRevising(true)}>+ Add a project…</button>
+                <button className="btn small-btn" onClick={() => setAddingFiles("part")}>+ Add parts…</button>
+                <button className="btn small-btn" onClick={() => setAddingFiles("image")}>+ Add pictures…</button>
+                <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>
+                <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>
+              </div>
+            )}
+          </div>
+        )}
         <div className="vault-top">
           <div className="vault-gallery">
             <VaultImage id={a.id} path={pic ?? undefined} alt={a.title} className="vault-hero" stamp={a.updated_at} />
@@ -1892,8 +1943,8 @@ function ArtifactView(props: {
               {a.source.designer && (<><dt>Designer</dt><dd>{a.source.designer}</dd></>)}
               {a.source.license && (<><dt>License</dt><dd>{matchLicense(a.source.license)?.label ?? a.source.license}{matchLicense(a.source.license) && <span className="muted small"> · {matchLicense(a.source.license)!.note}</span>}</dd></>)}
               {a.source.url && (<><dt>From</dt><dd>{inDemo ? <span>{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</span> : <a href={a.source.url} target="_blank" rel="noreferrer">{a.source.url.replace(/^https?:\/\//, "").slice(0, 48)}</a>}</dd></>)}
-              <dt>Came in as</dt>
-              <dd>{a.source.original_name} <span className="muted small">({{ "3mf": "a project", model: "a model file", folder: "a folder", zip: "a zip" }[a.source.kind] ?? a.source.kind}, {showWhen(a.created_at)})</span></dd>
+              {a.source.kind === "new" ? (<><dt>Started</dt><dd>As an empty model <span className="muted small">({showWhen(a.created_at)})</span></dd></>) : (<><dt>Came in as</dt>
+              <dd>{a.source.original_name} <span className="muted small">({{ "3mf": "a project", model: "a model file", folder: "a folder", zip: "a zip" }[a.source.kind] ?? a.source.kind}, {showWhen(a.created_at)})</span></dd></>)}
               <dt>Folder</dt>
               <dd className="vault-path">{a.link ? `Linked · ${a.folder}` : a.folder}</dd>
               {a.plates ? (<><dt>Plates</dt><dd>{a.plates}</dd></>) : null}
@@ -2129,7 +2180,7 @@ function ArtifactView(props: {
       )}
       {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop && !fitting.thenSlice ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
-      {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote("Revision added. The one before it is kept."); }} />}
+      {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote((a.revisions?.length ?? 0) === 0 ? "Project added." : "Revision added. The one before it is kept."); }} />}
     </>
   );
 }
