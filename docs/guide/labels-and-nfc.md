@@ -5,6 +5,8 @@ order: 80
 
 # Labels and NFC tags
 
+![Labels screen with a sheet of spool stickers open, its print settings, and a round QR label](/help/screens/help-labels.webp)
+
 Labels are optional. You can track every spool without a single sticker. When you want them, QR labels make finding and moving spools a one-scan job.
 
 ## QR labels

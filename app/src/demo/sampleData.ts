@@ -5,6 +5,8 @@ import type {
   Artifact,
   Catalog,
   Companion,
+  LabelRecord,
+  LabelSettings,
   Loaded,
   Maintenance,
   MediaItem,
@@ -186,19 +188,21 @@ export function createDemoCatalog(): Catalog {
 
 export function createDemoPlaces(): Place[] {
   return [
-    { id: "site-studio", name: "Craft Studio", kind: "site", default: true },
-    { id: "room-bench", name: "Print Bench", kind: "room", in: "site-studio" },
-    { id: "shelf-wall", name: "Wall Shelf", kind: "shelf", in: "room-bench", storage: "open", default: true },
+    { id: "room-workshop", name: "Workshop Room", kind: "room" },
+    { id: "rack-main", name: "Shelf Rack", kind: "cabinet", in: "room-workshop", storage: "open" },
+    { id: "shelf-top", name: "Top Shelf", kind: "shelf", in: "rack-main", storage: "open", default: true },
+    { id: "shelf-bottom", name: "Bottom Shelf", kind: "shelf", in: "rack-main", storage: "open" },
     {
       id: "drybox-a",
       name: "Dry Box A",
       kind: "dry_box",
-      in: "room-bench",
+      in: "room-workshop",
       slots: 4,
       storage: "desiccant",
       humidity_pct: 18,
       desiccant: { has: true, changed: "2026-12-10T12:00:00Z", every_days: 30 },
     },
+    { id: "corner-printers", name: "Printer Corner", kind: "other", in: "room-workshop", storage: "open" },
   ];
 }
 
@@ -207,7 +211,7 @@ export function createDemoCompanions(): Companion[] {
     {
       id: "maple",
       nickname: "Maple",
-      in: "room-bench",
+      in: "corner-printers",
       catalog_id: "demo-maple-loom",
       brand: "MapleWorks",
       model: "Loom 256",
@@ -228,7 +232,7 @@ export function createDemoCompanions(): Companion[] {
     {
       id: "birch",
       nickname: "Birch",
-      in: "room-bench",
+      in: "corner-printers",
       catalog_id: "demo-birch-corexy",
       brand: "BirchCraft",
       model: "CoreXY Pro 250",
@@ -248,7 +252,7 @@ export function createDemoCompanions(): Companion[] {
     {
       id: "cedar",
       nickname: "Cedar",
-      in: "room-bench",
+      in: "corner-printers",
       catalog_id: "demo-cedar-mini",
       brand: "CedarLab",
       model: "Workshop Mini",
@@ -271,7 +275,7 @@ export function createDemoCompanions(): Companion[] {
 export function createDemoStash(): StashFilament[] {
   return [
     {
-      id: "stash-pinespool-matte",
+      id: "pinespool-pla-matte",
       reagent_id: "pinespool-pla-matte",
       price: 22,
       buy_again: "yes",
@@ -284,7 +288,7 @@ export function createDemoStash(): StashFilament[] {
       ],
     },
     {
-      id: "stash-pinespool-basic",
+      id: "pinespool-pla-basic",
       reagent_id: "pinespool-pla-basic",
       price: 19,
       buy_again: "yes",
@@ -294,7 +298,7 @@ export function createDemoStash(): StashFilament[] {
       ],
     },
     {
-      id: "stash-clearview-petg",
+      id: "clearview-petg",
       reagent_id: "clearview-petg",
       price: 24,
       buy_again: "yes",
@@ -305,14 +309,14 @@ export function createDemoStash(): StashFilament[] {
       ],
     },
     {
-      id: "stash-flexcore-tpu",
+      id: "flexcore-tpu-95a",
       reagent_id: "flexcore-tpu-95a",
       price: 28,
       buy_again: "yes",
       colors: [{ name: "Clear Natural", hex: "#D9E2EC", spools: 0 }],
     },
     {
-      id: "stash-silkline-pla",
+      id: "silkline-pla",
       reagent_id: "silkline-pla",
       price: 26,
       buy_again: "maybe",
@@ -323,23 +327,24 @@ export function createDemoStash(): StashFilament[] {
 
 export function createDemoSpools(): SpoolRecord[] {
   return [
-    // Loaded in Maple (AMS 1, slots 1..4)
+    // Loaded in Maple (AMS 1, slots 1..2)
     { id: "sp-forest-1", reagent_id: "pinespool-pla-matte", color: "Forest Green", hex: "#2E7D4F", weight_g: 1000, spool_weight_g: 210, remaining_g: 780, opened: "2026-12-02", location: { companion: "maple", feed: "ams", slot: 1 } },
     { id: "sp-white-2", reagent_id: "pinespool-pla-matte", color: "Warm White", hex: "#F4F1EA", weight_g: 1000, spool_weight_g: 210, remaining_g: 640, opened: "2026-11-28", location: { companion: "maple", feed: "ams", slot: 2 } },
-    { id: "sp-terracotta-3", reagent_id: "pinespool-pla-matte", color: "Terracotta", hex: "#C95B3C", weight_g: 1000, spool_weight_g: 210, remaining_g: 850, opened: "2026-12-08", location: { companion: "maple", feed: "ams", slot: 3 } },
-    { id: "sp-charcoal-4", reagent_id: "pinespool-pla-matte", color: "Matte Charcoal", hex: "#2C3036", weight_g: 1000, spool_weight_g: 210, remaining_g: 510, opened: "2026-11-19", location: { companion: "maple", feed: "ams", slot: 4 } },
-    // Loaded in Birch (ACE Feeder, slots 1..4)
+    // Top Shelf (Shelf Rack) — 3 spools
+    { id: "sp-terracotta-3", reagent_id: "pinespool-pla-matte", color: "Terracotta", hex: "#C95B3C", weight_g: 1000, spool_weight_g: 210, remaining_g: 850, opened: "2026-12-08", location: { place: "shelf-top" } },
+    { id: "sp-charcoal-4", reagent_id: "pinespool-pla-matte", color: "Matte Charcoal", hex: "#2C3036", weight_g: 1000, spool_weight_g: 210, remaining_g: 510, opened: "2026-11-19", location: { place: "shelf-top" } },
+    { id: "sp-orange-7", reagent_id: "pinespool-pla-basic", color: "Signal Orange", hex: "#E86A17", weight_g: 1000, spool_weight_g: 200, remaining_g: 430, opened: "2026-11-14", location: { place: "shelf-top" } },
+    // Loaded in Birch (ACE Feeder, slots 1..2)
     { id: "sp-sage-5", reagent_id: "clearview-petg", color: "Sage", hex: "#6B9080", weight_g: 1000, spool_weight_g: 220, remaining_g: 720, opened: "2026-12-05", dried: "2026-12-18", location: { companion: "birch", feed: "feeder", slot: 1 } },
     { id: "sp-cobalt-6", reagent_id: "clearview-petg", color: "Cobalt Blue", hex: "#2A62B6", weight_g: 1000, spool_weight_g: 220, remaining_g: 890, opened: "2026-12-12", dried: "2026-12-18", location: { companion: "birch", feed: "feeder", slot: 2 } },
-    { id: "sp-orange-7", reagent_id: "pinespool-pla-basic", color: "Signal Orange", hex: "#E86A17", weight_g: 1000, spool_weight_g: 200, remaining_g: 430, opened: "2026-11-14", location: { companion: "birch", feed: "feeder", slot: 3 } },
-    { id: "sp-tpu-8", reagent_id: "flexcore-tpu-95a", color: "Clear Natural", hex: "#D9E2EC", weight_g: 500, spool_weight_g: 180, remaining_g: 360, opened: "2026-12-01", dried: "2026-12-19", location: { companion: "birch", feed: "feeder", slot: 4 } },
     // Loaded in Cedar (holder, slot 1) — low spool
     { id: "sp-mustard-9", reagent_id: "pinespool-pla-basic", color: "Mustard Yellow", hex: "#D9A426", weight_g: 1000, spool_weight_g: 200, remaining_g: 120, opened: "2026-10-20", location: { companion: "cedar", feed: "holder", slot: 1 }, notes: "Running low — good for small clips." },
-    // Dry Box A — 2 spools (one low)
+    // Dry Box A — 2 spools (TPU + low PETG)
+    { id: "sp-tpu-8", reagent_id: "flexcore-tpu-95a", color: "Clear Natural", hex: "#D9E2EC", weight_g: 500, spool_weight_g: 180, remaining_g: 360, opened: "2026-12-01", dried: "2026-12-19", location: { place: "drybox-a" } },
     { id: "sp-slate-10", reagent_id: "clearview-petg", color: "Slate Blue", hex: "#4A6572", weight_g: 1000, spool_weight_g: 220, remaining_g: 95, opened: "2026-10-08", dried: "2026-12-10", location: { place: "drybox-a" }, notes: "Low PETG spool kept dry." },
-    { id: "sp-rose-11", reagent_id: "pinespool-pla-matte", color: "Dusty Rose", hex: "#C47A8A", weight_g: 1000, spool_weight_g: 210, remaining_g: 145, opened: "2026-11-02", location: { place: "drybox-a" } },
-    // Wall Shelf — 1 unopened/full spool
-    { id: "sp-copper-12", reagent_id: "silkline-pla", color: "Copper Silk", hex: "#B87333", weight_g: 1000, spool_weight_g: 210, remaining_g: 1000, added: "2026-12-15", location: { place: "shelf-wall" } },
+    // Bottom Shelf (Shelf Rack) — 2 spools
+    { id: "sp-rose-11", reagent_id: "pinespool-pla-matte", color: "Dusty Rose", hex: "#C47A8A", weight_g: 1000, spool_weight_g: 210, remaining_g: 145, opened: "2026-11-02", location: { place: "shelf-bottom" } },
+    { id: "sp-copper-12", reagent_id: "silkline-pla", color: "Copper Silk", hex: "#B87333", weight_g: 1000, spool_weight_g: 210, remaining_g: 1000, added: "2026-12-15", location: { place: "shelf-bottom" } },
   ];
 }
 
@@ -507,7 +512,7 @@ export function createDemoMedia(): MediaItem[] {
   ];
 }
 
-export function createDemoSettings(): StashSettings[] {
+export function createDemoSettings(): (StashSettings | LabelSettings)[] {
   return [
     {
       id: "stash",
@@ -515,6 +520,61 @@ export function createDemoSettings(): StashSettings[] {
       currency: "USD",
       low_pct: 15,
     },
+    {
+      id: "labels",
+      address: "maker-workshop.local",
+      layout: "avery-5224",
+      sheets: [
+        {
+          id: "s-demo-spools",
+          name: "Workshop spool stickers",
+          created: "2026-12-12T10:30:00Z",
+          codes: ["k7q2mx", "m4p8tn", "r9v3wk", "h6n5yb", "t2c7df", "w8j4zp", "x3b9qr", "p5g6vn"],
+          variants: [
+            {
+              id: "v-demo-spools-1",
+              layout: "avery-5224",
+              skip: 0,
+              printed: ["2026-12-12T10:35:00Z"],
+            },
+          ],
+        },
+        {
+          id: "s-demo-places",
+          name: "Shelves and dry box",
+          created: "2026-12-16T15:00:00Z",
+          codes: ["d4f8hk", "f6m2np", "g9r3st", "n8w5xy"],
+          variants: [
+            {
+              id: "v-demo-places-1",
+              layout: "avery-5366",
+              skip: 0,
+            },
+          ],
+        },
+      ],
+    },
+  ];
+}
+
+export function createDemoLabels(): LabelRecord[] {
+  const printedAt = "2026-12-12T10:35:00Z";
+  const addr = "maker-workshop.local";
+  return [
+    // Sheet 1: Workshop spool stickers (5 linked to spools, 3 blank)
+    { id: "k7q2mx", created: "2026-12-12", target: { kind: "spool", id: "sp-forest-1" }, printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "m4p8tn", created: "2026-12-12", target: { kind: "spool", id: "sp-white-2" }, printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "r9v3wk", created: "2026-12-12", target: { kind: "spool", id: "sp-terracotta-3" }, printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "h6n5yb", created: "2026-12-12", target: { kind: "spool", id: "sp-sage-5" }, printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "t2c7df", created: "2026-12-12", target: { kind: "spool", id: "sp-slate-10" }, printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "w8j4zp", created: "2026-12-12", printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "x3b9qr", created: "2026-12-12", printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    { id: "p5g6vn", created: "2026-12-12", printed: [{ at: printedAt, address: addr, layout: "avery-5224", sheet: "s-demo-spools" }] },
+    // Sheet 2: Shelves and dry box (4 linked to locations, not printed yet)
+    { id: "d4f8hk", created: "2026-12-16", target: { kind: "place", id: "shelf-top" } },
+    { id: "f6m2np", created: "2026-12-16", target: { kind: "place", id: "shelf-bottom" } },
+    { id: "g9r3st", created: "2026-12-16", target: { kind: "place", id: "drybox-a" } },
+    { id: "n8w5xy", created: "2026-12-16", target: { kind: "place", id: "corner-printers" } },
   ];
 }
 
