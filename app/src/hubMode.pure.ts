@@ -213,6 +213,9 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   hubWallLink: { route: "hidden", command: "hub_wall_link", reason: "Local Hub camera wall links only apply when hosting a Hub." },
   hubSlicerKey: { route: "hidden", command: "hub_slicer_key", reason: "Local Hub slicer bridge keys only apply when hosting a Hub." },
   hubSlicerUrls: { route: "hidden", command: "hub_slicer_urls", reason: "Local Hub slicer bridge URLs only apply when hosting a Hub." },
+  hubPorts: { route: "hidden", command: "hub_ports", reason: "Port settings only apply on the computer running the Hub." },
+  hubPortsCheck: { route: "hidden", command: "hub_ports_check", reason: "Port availability checks only apply on the computer running the Hub." },
+  hubPortsSet: { route: "hidden", command: "hub_ports_set", reason: "Changing Hub or slicer bridge ports only applies on the computer running the Hub." },
 
   // ---- Phone-browser Hub helpers ----
   pair: { route: "hidden", reason: "Browser/phone /api/pair helper; desktop uses hubLinkConnect instead." },

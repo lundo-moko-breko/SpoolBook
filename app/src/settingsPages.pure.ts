@@ -354,6 +354,18 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     searchWords: ["ntfy", "webhook", "pushover", "quiet hours", "offline", "file names", "outbound", "hosts", "alerts"],
     visible: (ctx) => !ctx.inDemo && ctx.hasLibrary,
   },
+
+  // ---- Hub Settings: Administration ----
+  {
+    id: "advanced-services",
+    area: "hub",
+    group: "administration",
+    name: "Advanced services",
+    description: "Hub and Slicer bridge ports, port checks, and previous ports.",
+    oldTabs: [],
+    searchWords: ["port", "ports", "bridge", "slicer bridge", "advanced", "restart", "old ports"],
+    visible: (ctx) => !ctx.inDemo && !ctx.inHub && ctx.onComputer && ctx.isHubHost,
+  },
 ];
 
 const PAGE_BY_ID = new Map<string, SettingsPageDef>(SETTINGS_PAGES.map((p) => [p.id, p]));

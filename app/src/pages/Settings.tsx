@@ -23,6 +23,8 @@ import NotificationSettings from "../components/NotificationSettings";
 import OsPermissions, { KeepAwakeCard } from "../components/OsPermissions";
 import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
+import ServicePortsSettings from "../components/ServicePortsSettings";
+import { movedPortNotice, type HubPorts } from "../servicePorts.pure";
 import HelpTab from "../components/lore/Help";
 import LibraryTab from "./Library";
 import type { HubLink } from "../hubLink.pure";
@@ -99,8 +101,26 @@ export default function SettingsPage(props: {
     resolveSettingsPage(props.tab, saved, pages),
   );
   const [query, setQuery] = useState("");
+  const [hubPorts, setHubPorts] = useState<HubPorts | null>(null);
   const searchRef = useRef<HTMLInputElement | null>(null);
   const navListRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isHubHost) {
+      setHubPorts(null);
+      return;
+    }
+    let alive = true;
+    api
+      .hubPorts()
+      .then((res) => {
+        if (alive) setHubPorts(res);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [isHubHost]);
 
   useEffect(() => {
     if (props.tab) {
@@ -261,9 +281,18 @@ export default function SettingsPage(props: {
             <SupportSpoolBook />
           </>
         );
-      case "hub-overview":
+      case "hub-overview": {
+        const portNotice = isHubHost && hubPorts ? movedPortNotice(hubPorts) : null;
         return (
           <>
+            {portNotice && (
+              <div className="small muted" role="status" style={{ marginBottom: 10 }}>
+                {portNotice}{" "}
+                <button type="button" className="linkish small" onClick={() => setPageId("advanced-services")}>
+                  Advanced services
+                </button>
+              </div>
+            )}
             <HubSettings section="overview" />
             {onComputer && (
               <div style={{ marginTop: 16 }}>
@@ -272,6 +301,7 @@ export default function SettingsPage(props: {
             )}
           </>
         );
+      }
       case "paired-devices":
         return (
           <>
@@ -326,6 +356,8 @@ export default function SettingsPage(props: {
         return <AllSensors />;
       case "hub-notifications":
         return <NotificationSettings section="hub" />;
+      case "advanced-services":
+        return <ServicePortsSettings onChanged={setHubPorts} />;
       default:
         return null;
     }

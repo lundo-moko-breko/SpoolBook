@@ -85,15 +85,24 @@ describe("settingsPages.pure", () => {
     assert.ok(pages.some((p) => p.area === "hub"));
   });
 
-  it("hides empty groups (Administration has no pages yet)", () => {
-    const groups = groupedSettingsPages(visibleSettingsPages(DESKTOP_HOST), "hub");
+  it("shows Administration only on the computer running the Hub", () => {
+    const hostGroups = groupedSettingsPages(visibleSettingsPages(DESKTOP_HOST), "hub");
     assert.equal(
-      groups.some((g) => g.group.id === "administration"),
+      hostGroups.some((g) => g.group.id === "administration"),
+      true,
+    );
+    const phoneGroups = groupedSettingsPages(visibleSettingsPages(PHONE_CTX), "hub");
+    assert.equal(
+      phoneGroups.some((g) => g.group.id === "administration"),
       false,
     );
+    const joinedGroups = groupedSettingsPages(
+      visibleSettingsPages({ ...DESKTOP_HOST, isHubHost: false }),
+      "hub",
+    );
     assert.equal(
-      groups.every((g) => g.pages.length > 0),
-      true,
+      joinedGroups.some((g) => g.group.id === "administration"),
+      false,
     );
   });
 
