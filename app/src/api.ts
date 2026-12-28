@@ -1,6 +1,6 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -504,7 +504,12 @@ export const api = {
       : remote
         ? call("get_status")
         : Promise.resolve({
-            library: { path: "(browser preview)", name: previewName, id: "preview" },
+            library:
+              previewHubLink.mode === "none"
+                ? null
+                : previewHubLink.mode === "hub"
+                  ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
+                  : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
             library_error: null,
             lore_dir: "(preview)",
             device_id: "preview",
@@ -2340,7 +2345,110 @@ export const api = {
     if (inTauri) return call("update_install", { version });
     throw new Error("The browser preview can't install a new version.");
   },
+
+  // ---- Connecting a desktop computer to a SpoolBook Hub (0.5.0, desktop-only) ----
+  async hubLinkStatus(): Promise<HubLink> {
+    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inTauri) return call("hub_link_status");
+    return { ...previewHubLink };
+  },
+  async hubLinkCheck(link: string): Promise<HubLinkPreview> {
+    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inTauri) return call("hub_link_check", { link });
+    const trimmed = link.trim();
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      throw new Error("Not a pairing link.");
+    }
+    const hash = parsed.hash.replace(/^#/, "").trim();
+    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !/\/pair\/?$/i.test(parsed.pathname) || !hash) {
+      throw new Error("Not a pairing link.");
+    }
+    const hostLower = parsed.hostname.toLowerCase();
+    const hashLower = hash.toLowerCase();
+    if (hostLower.includes("offline") || hostLower.includes("unreachable")) {
+      throw new Error("Connection refused: Hub unreachable.");
+    }
+    if (hashLower.includes("expired") || hashLower.includes("used")) {
+      throw new Error("Pairing link expired or already used.");
+    }
+    const already = hashLower.includes("already") || (previewHubLink.mode === "hub" && previewHubLink.address === parsed.origin);
+    return {
+      library_name: "Workshop Library",
+      address: parsed.origin,
+      already_connected: already,
+    };
+  },
+  async hubLinkConnect(link: string, computerName: string): Promise<HubLink> {
+    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inTauri) return call("hub_link_connect", { link, computerName });
+    const checked = await this.hubLinkCheck(link);
+    if (checked.already_connected) {
+      throw new Error("This computer is already connected to this Hub.");
+    }
+    previewHubLink = {
+      mode: "hub",
+      library_name: checked.library_name,
+      hub_name: "Bench Mini",
+      address: checked.address,
+      state: "online",
+      last_seen: new Date().toISOString(),
+      kept_folder: previewHubLink.kept_folder,
+    };
+    return { ...previewHubLink };
+  },
+  async hubLinkDisconnect(): Promise<HubLink> {
+    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inTauri) return call("hub_link_disconnect");
+    previewHubLink = previewHubLink.kept_folder
+      ? { mode: "folder", kept_folder: previewHubLink.kept_folder }
+      : { mode: "none" };
+    return { ...previewHubLink };
+  },
 };
+
+const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
+let previewHubLink: HubLink = (() => {
+  switch (previewHubLinkParam) {
+    case "none":
+    case "connect":
+      return { mode: "none" };
+    case "hub_online":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "online",
+        last_seen: new Date(Date.now() - 45_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_offline":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "offline",
+        last_seen: new Date(Date.now() - 18 * 60_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_not_paired":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "not_paired",
+        last_seen: new Date(Date.now() - 2 * 3600_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    default:
+      return { mode: "folder", kept_folder: "~/SpoolBook_Library" };
+  }
+})();
 
 let previewUpdate: UpdateStatus = {
   current: "0.4.0",

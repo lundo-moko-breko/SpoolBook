@@ -2553,3 +2553,6 @@ export interface UpdateStatus {
   total: number | null;
   error: string | null;
 }
+
+export type { HubLink, HubLinkPreview, LibraryMode } from "./hubLink.pure";
+
