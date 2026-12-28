@@ -36,6 +36,8 @@ pub struct Entry {
     /// Filaments in it.
     #[serde(default)]
     pub filaments: usize,
+    #[serde(default)]
+    pub enchantments: usize,
     /// README.md, so it can be read before installing.
     #[serde(default)]
     pub readme: String,
@@ -66,7 +68,8 @@ impl Entry {
             manifest: p.manifest.clone(),
             sha256: sha256(packed),
             size: packed.len() as u64,
-            filaments: p.files.keys().filter(|k| k.starts_with("reagents/")).count(),
+            filaments: p.count("reagents/"),
+            enchantments: p.count("enchantments/"),
             readme: p.files.get("README.md").map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default(),
             icon: icon(&p.files),
         }

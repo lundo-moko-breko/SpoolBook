@@ -53,6 +53,7 @@ pub(crate) fn start(host: Host, data_dir: PathBuf) {
         // They have nothing to read until the library is open.
         crate::status_now(host.state());
         m.start();
+        share(host.state());
         loop {
             // For newer versions, and ones that must not run any more. Without
             // plug-ins, nothing goes out.
@@ -75,6 +76,36 @@ fn public_key() -> String {
 /// Folders with filaments from plug-ins, and a stamp for them.
 pub(crate) fn filament_folders() -> (Vec<PathBuf>, String) {
     slot().get().map(|m| m.filament_folders()).unwrap_or_default()
+}
+
+/// Puts the enchantments of plug-ins in the library, where phones and the
+/// other computers find them too. Each computer keeps a record of its own.
+fn share(state: &AppState) {
+    if let Some(m) = slot().get() {
+        if let Err(e) = write_shared(state, m.enchantments().into_iter().map(|(from, e)| {
+            let mut v = json!(e);
+            v["from"] = json!(from);
+            v["group"] = json!("Shared by others");
+            v
+        }).collect()) {
+            eprintln!("plug-ins: couldn't share the enchantments: {e}");
+        }
+    }
+}
+
+fn write_shared(state: &AppState, recipes: Vec<Value>) -> CmdResult<()> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock().unwrap();
+    let device = state.settings.lock().unwrap().device_id.clone();
+    let id = format!("shared-enchantments-{device}");
+    let old = crate::list_now(state, RecordKind::Setting)?.records.into_iter().find(|r| r.record["id"].as_str() == Some(id.as_str()));
+    let was = old.as_ref().map(|r| r.record["recipes"].clone()).unwrap_or(json!([]));
+    if was == json!(recipes) {
+        return Ok(());
+    }
+    let (path, version) = old.map(|o| (o.path, o.version)).unzip();
+    crate::save_now(state, RecordKind::Setting, json!({ "id": id, "recipes": recipes }), path, version, None)?;
+    Ok(())
 }
 
 // ---- what happened -----------------------------------------------------------
@@ -236,6 +267,7 @@ impl World for Workshop {
     }
 
     fn changed(&self) {
+        share(self.0.state());
         self.0.emit("plugins-changed", Value::Null);
     }
 }
@@ -360,6 +392,19 @@ mod tests {
         assert!(event_of(RecordKind::Print, &p("completed", "2026-12-27T11:59:00Z"), now).is_none());
         assert!(event_of(RecordKind::Journal, &p("completed", "2026-12-28T11:59:00Z"), now).is_none());
         assert!(first_time(&what) && !first_time(&what));
+    }
+
+    #[test]
+    fn shared_enchantments_come_and_go() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = state(dir.path());
+        let count = || crate::list_now(&s, RecordKind::Setting).unwrap().records.iter().find(|r| r.record["id"] == "shared-enchantments-test-device").map(|r| r.record["recipes"].as_array().unwrap().len());
+        write_shared(&s, vec![]).unwrap();
+        assert_eq!(count(), None, "nothing is written when there is nothing to share");
+        write_shared(&s, vec![json!({ "id": "a-b" })]).unwrap();
+        assert_eq!(count(), Some(1));
+        write_shared(&s, vec![]).unwrap();
+        assert_eq!(count(), Some(0));
     }
 
     #[test]

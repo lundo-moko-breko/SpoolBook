@@ -16,7 +16,7 @@ body:
     id: files
     attributes:
       label: The plug-in
-      description: A link to its files, or drop them here in a .zip.
+      description: A link to its files, or drop them here in a .zip. Sharing Enchantments from SpoolBook fills this in for you.
     validations:
       required: true
   - type: textarea

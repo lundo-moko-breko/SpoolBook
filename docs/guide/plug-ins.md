@@ -6,7 +6,7 @@ title: How to add plug-ins
 
 # Add plug-ins
 
-A plug-in adds something to SpoolBook, like telling Home Assistant when a print ends, or a pack of filaments. Open **Hub Settings › Plug-ins** on the computer that runs SpoolBook.
+A plug-in adds something to SpoolBook, like telling Home Assistant when a print ends, or a pack of filaments or Enchantments. Open **Hub Settings › Plug-ins** on the computer that runs SpoolBook.
 
 ## Install one
 
@@ -27,6 +27,15 @@ A plug-in adds something to SpoolBook, like telling Home Assistant when a print 
 - **Remove…** asks whether to keep its settings for next time.
 
 **Homebridge** and **Log forwarding** come with SpoolBook, so they can't be removed.
+
+## Share your Enchantments
+
+1. Open **Print setup › Enchantments** and click **Share…**. It lists the ones you made, and SpoolBook's own that you changed.
+2. Tick the ones to share, name the set, and type the name people should see.
+3. **Save a file…** makes a plug-in file for a friend. They add it with **Install from a file…**.
+4. **Submit for everyone…** opens a public form on GitHub, filled in. You need a GitHub account. Once it's checked and published, everyone can find it under **Add plug-ins…**.
+
+Changes you made for your own printers aren't included. Enchantments you get from others are under **Shared by others** on the same tab. Changing one makes a copy of your own.
 
 ## If it doesn't work
 

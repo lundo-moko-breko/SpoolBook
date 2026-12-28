@@ -14,12 +14,12 @@ const webhook: PluginManifest = {
   ],
 };
 const weekly: PluginManifest = { id: "weekly-summary", name: "Weekly summary", version: "1.0.0", summary: "Puts a message on your Notifications page each week with what you printed.", author: { name: "Lundo" }, license: "MIT" };
-const pack: PluginManifest = { id: "sample-pack", name: "Sample filament pack", version: "2.1.0", summary: "Filaments from a maker that isn't in the catalog yet.", author: { name: "A SpoolBook user" }, license: "CC0-1.0" };
+const pack: PluginManifest = { id: "sample-pack", name: "Sample filament pack", version: "2.1.0", summary: "Filaments from a maker that isn't in the catalog yet, and Enchantments for them.", author: { name: "A SpoolBook user" }, license: "CC0-1.0" };
 
 const webhookWants = [want("read:prints", "read", "See your print log, file names included", "To know when a print ends and what to send.", 14), want("net-setting:address", "connect", "Connect to 192.168.1.20:8123", "This is where the message goes.", 14)];
-const offer = (manifest: PluginManifest, wants: PluginWant[], more: Partial<PluginOffer> = {}): PluginOffer => ({ manifest, icon: null, readme: `# ${manifest.name}\n\n${manifest.summary}\n\nTurn it on, fill in the settings, and it does the rest.`, source: "list", sha256: "0".repeat(64), wants, filaments: 0, installed: null, new_wants: [], withdrawn: null, ...more });
+const offer = (manifest: PluginManifest, wants: PluginWant[], more: Partial<PluginOffer> = {}): PluginOffer => ({ manifest, icon: null, readme: `# ${manifest.name}\n\n${manifest.summary}\n\nTurn it on, fill in the settings, and it does the rest.`, source: "list", sha256: "0".repeat(64), wants, filaments: 0, enchantments: 0, installed: null, new_wants: [], withdrawn: null, ...more });
 
-const offers = [offer(webhook, webhookWants), offer(weekly, [want("read:prints", "read", "See your print log, file names included", "To add up the week."), want("write:notices", "change", "Put messages on your Notifications page", "The summary goes there.")]), offer(pack, [], { filaments: 12 })];
+const offers = [offer(webhook, webhookWants), offer(weekly, [want("read:prints", "read", "See your print log, file names included", "To add up the week."), want("write:notices", "change", "Put messages on your Notifications page", "The summary goes there.")]), offer(pack, [], { filaments: 12, enchantments: 2 })];
 
 const view = (o: PluginOffer, more: Partial<PluginView> = {}): PluginView => ({ ...o, on: true, state: o.filaments ? "ready" : "running", problem: null, values: {}, log: [], update: null, ...more });
 

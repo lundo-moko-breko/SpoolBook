@@ -19,7 +19,7 @@ SpoolBook picks those changes up in its weekly catalog refresh. Please don't sub
 
 ## Plug-ins
 
-Made a plug-in, or a pack of filaments? [docs/PLUGINS.md](docs/PLUGINS.md) says how to make one, try it and submit it. A plug-in keeps its own open source license.
+Made a plug-in, or a pack of filaments or Enchantments? [docs/PLUGINS.md](docs/PLUGINS.md) says how to make one, try it and submit it. A plug-in keeps its own open source license.
 
 ## Code
 

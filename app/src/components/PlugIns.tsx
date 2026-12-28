@@ -4,7 +4,7 @@ import { pluginsApi as api } from "../plugins.api";
 import {
   changedValues,
   draftOf,
-  filamentWords,
+  addsWords,
   needsAsking,
   searchOffers,
   startAllowed,
@@ -180,7 +180,7 @@ function PluginBox(props: { p: PluginView; onList: (l: PluginView[]) => void; on
       <div className="small muted">
         Version {m.version} by <Link to={m.author.url}>{m.author.name}</Link> · {m.license}
         {m.homepage && <> · <Link to={m.homepage}>Website</Link></>}
-        {p.filaments > 0 && <> · {filamentWords(p.filaments)}</>}
+        {addsWords(p) && <> · {addsWords(p)}</>}
       </div>
       {p.source === "file" && <div className="small muted">Installed from a file. Nobody from SpoolBook has checked it, and it doesn't update by itself.</div>}
 
@@ -349,7 +349,7 @@ function AddPlugins(props: { onClose: () => void; onPick: (o: PluginOffer) => vo
             <span className="plugin-title">
               <b>{o.manifest.name}</b>
               <span className="small">{o.manifest.summary}</span>
-              <span className="small muted">By {o.manifest.author.name}{o.filaments > 0 && ` · ${filamentWords(o.filaments)}`}</span>
+              <span className="small muted">By {o.manifest.author.name}{addsWords(o) && ` · ${addsWords(o)}`}</span>
             </span>
             {o.installed ? <span className="small muted">Installed</span> : <button className="btn" onClick={() => props.onPick(o)}>Look…</button>}
           </div>
@@ -396,7 +396,7 @@ function Consent(props: { offer: PluginOffer; have?: PluginView; onClose: () => 
             <label className="plugin-want"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /> <span>I trust who made this</span></label>
           </div>
         )}
-        {o.filaments > 0 && <p>{filamentWords(o.filaments)} to the catalog. Your own filaments don't change.</p>}
+        {addsWords(o) && <p>{addsWords(o)}. {o.filaments > 0 && "Your own filaments don't change. "}{o.enchantments > 0 && "Find them on the Enchantments tab of Print setup."}</p>}
         {o.wants.length > 0 ? (
           <>
             <h3>It asks to</h3>

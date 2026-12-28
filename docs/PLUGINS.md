@@ -1,6 +1,8 @@
 # Making plug-ins
 
-A plug-in adds something to SpoolBook: a connection to another program, a sensor, a reminder, or a pack of filaments. It's a folder with a few files. You need a text editor and a little JavaScript, and no JavaScript at all for filaments.
+A plug-in adds something to SpoolBook: a connection to another program, a sensor, a reminder, or a pack of filaments or Enchantments. It's a folder with a few files. You need a text editor and a little JavaScript, and no JavaScript at all for filaments and Enchantments.
+
+**Only want to share your Enchantments?** SpoolBook makes the files for you: **Print setup › Enchantments › Share…**
 
 Copy one of these to start: [print-webhook](../plugins/print-webhook) or [weekly-summary](../plugins/weekly-summary).
 
@@ -9,11 +11,12 @@ Copy one of these to start: [print-webhook](../plugins/print-webhook) or [weekly
 | File | |
 | --- | --- |
 | `plugin.json` | What it is, its settings, and everything it may ask for |
-| `main.js` | The code. Left out in a pack of filaments |
+| `main.js` | The code. Left out in a pack of filaments or Enchantments |
 | `README.md` | What people read before they install it |
 | `LICENSE` | An open source license |
 | `icon.svg` or `icon.png` | Optional |
 | `reagents/<id>.json` | Optional: filaments |
+| `enchantments/<id>.json` | Optional: Enchantments |
 
 Nothing else can be in it. Together they can be 2 MB, and `main.js` 512 KB.
 
@@ -104,6 +107,27 @@ Prices, notes, clients, addresses and codes are never handed out.
 Put each filament in `reagents/<id>.json`, in the same form as [SpoolBook's own](../lore/core). Its `id` starts with your plug-in's id and a dash. It needs `brand`, `name`, `family`, and `sources` that say where the values come from. Use facts from the maker's data sheet; don't copy text or pictures. A pack adds filaments and can't change ones that are already there.
 
 If a filament belongs in every SpoolBook, an open filament database is a better home: see [CONTRIBUTING.md](../CONTRIBUTING.md#filament-data).
+
+## Enchantments
+
+An Enchantment is a goal and the few slicer settings that reach it. Put each in `enchantments/<id>.json`:
+
+```json
+{
+  "id": "smooth-minis-top",
+  "name": "Smooth mini tops",
+  "about": "Irons only the top, slowly, for small figures.",
+  "values": { "ironing_type": "top", "ironing_flow": "12%", "outer_wall_speed": "*0.7" },
+  "materials": { "PETG": { "ironing_flow": "8%" } }
+}
+```
+
+- The `id` starts with your plug-in's id and a dash.
+- A value is a number, a percentage, a choice in the slicer's own words, or `*0.7` for 70% of the printer's own value.
+- `materials` changes values for one material, and `slicers` for one slicer (`null` leaves a setting out there).
+- Only settings that shape a print can be shared: the ones SpoolBook has plain words for, listed in [enchantment.rs](../crates/spoolbook-plugins/src/enchantment.rs). Settings that hold G-code or start programs are refused.
+
+They show up under **Shared by others** for everyone who uses that library, phones included. Someone who changes one gets a copy of their own.
 
 ## Try it
 

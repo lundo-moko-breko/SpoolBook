@@ -3,10 +3,10 @@ import { api, inHub } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
-import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
+import { type LoadedRecipes, clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
-import type { SlicerConnection, Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { SlicerConnection, Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
@@ -165,7 +165,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   };
 
   // Recipes from the Enchantments tab.
-  const [recipeSettings, setRecipeSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
+  const [recipeSettings, setRecipeSettings] = useState<LoadedRecipes | undefined>();
   useEffect(() => {
     loadRecipeSettings().then(setRecipeSettings).catch(() => {});
   }, []);

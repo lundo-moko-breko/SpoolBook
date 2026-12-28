@@ -43,7 +43,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 /// Reads and checks one, its code included.
 fn open(dir: &Path) -> Result<Package, String> {
     let lines = |e: Vec<String>| e.iter().map(|l| format!("{}: {l}", dir.display())).collect::<Vec<_>>().join("\n");
-    let p = Package::from_dir(dir).map_err(lines)?;
+    let p = if dir.is_file() { Package::from_bytes(&std::fs::read(dir).map_err(|e| e.to_string())?) } else { Package::from_dir(dir) }.map_err(lines)?;
     p.check_code().map_err(|e| lines(vec![e]))?;
     p.pack().map_err(|e| lines(vec![e]))?;
     Ok(p)
@@ -106,9 +106,12 @@ fn describe(p: &Package, old: Option<&Package>) -> String {
     if m.wants().is_empty() {
         s.push_str("  Asks for no data and no connection\n");
     }
-    let filaments = p.files.keys().filter(|f| f.starts_with("reagents/")).count();
-    if filaments > 0 {
-        s.push_str(&format!("  Filaments: {filaments}\n"));
+    if p.count("reagents/") > 0 {
+        s.push_str(&format!("  Filaments: {}\n", p.count("reagents/")));
+    }
+    for e in p.enchantments() {
+        let values: Vec<String> = e.values.iter().map(|(k, v)| format!("{k} {v}")).collect();
+        s.push_str(&format!("  Enchantment: {} ({})\n", e.name, values.join(", ")));
     }
     if let Some(c) = p.code() {
         s.push_str(&format!("  Code: {} lines, {} KB\n", c.lines().count(), c.len().div_ceil(1024)));

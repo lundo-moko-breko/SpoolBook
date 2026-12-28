@@ -8,6 +8,7 @@ use std::path::Path;
 use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 
+use crate::enchantment::Enchantment;
 use crate::manifest::Manifest;
 
 pub const MANIFEST: &str = "plugin.json";
@@ -35,7 +36,7 @@ fn limit(path: &str) -> Option<usize> {
         "README.md" | "LICENSE" => Some(256 * 1024),
         "icon.svg" | "icon.png" => Some(128 * 1024),
         p => {
-            let name = p.strip_prefix("reagents/")?.strip_suffix(".json")?;
+            let name = p.strip_prefix("reagents/").or(p.strip_prefix("enchantments/"))?.strip_suffix(".json")?;
             spoolbook_data::is_key(name, 120).then_some(64 * 1024)
         }
     }
@@ -47,7 +48,7 @@ impl Package {
         let mut bad = Vec::new();
         for (path, bytes) in &files {
             match limit(path) {
-                None => bad.push(format!("{path}: a plug-in can only hold plugin.json, main.js, README.md, LICENSE, icon.svg or icon.png, and reagents/<id>.json")),
+                None => bad.push(format!("{path}: a plug-in can only hold plugin.json, main.js, README.md, LICENSE, icon.svg or icon.png, reagents/<id>.json and enchantments/<id>.json")),
                 Some(max) if bytes.len() > max => bad.push(format!("{path}: {} KB is more than the {} KB allowed", bytes.len() / 1024, max / 1024)),
                 _ => {}
             }
@@ -80,8 +81,8 @@ impl Package {
         if let Some(m) = &manifest {
             let filaments = files.keys().filter(|k| k.starts_with("reagents/")).count();
             if !files.contains_key(CODE) {
-                if filaments == 0 {
-                    bad.push("There is nothing in it: a plug-in needs main.js, filaments in reagents/, or both".into());
+                if filaments == 0 && !files.keys().any(|k| k.starts_with("enchantments/")) {
+                    bad.push("There is nothing in it: a plug-in needs main.js, filaments in reagents/, or enchantments in enchantments/".into());
                 }
                 if !(m.access.is_empty() && m.network.is_empty() && m.events.is_empty() && m.actions.is_empty() && m.settings.is_empty() && m.every_minutes.is_none()) {
                     bad.push("Without main.js it can't use access, network, events, actions, settings or every_minutes".into());
@@ -89,6 +90,11 @@ impl Package {
             }
             for (path, bytes) in files.iter().filter(|(k, _)| k.starts_with("reagents/")) {
                 if let Err(e) = filament(m, path, bytes) {
+                    bad.push(format!("{path}: {e}"));
+                }
+            }
+            for (path, bytes) in files.iter().filter(|(k, _)| k.starts_with("enchantments/")) {
+                if let Err(e) = Enchantment::parse(&m.id, path, bytes) {
                     bad.push(format!("{path}: {e}"));
                 }
             }
@@ -138,6 +144,15 @@ impl Package {
         self.code().map_or(Ok(()), |c| crate::engine::parses(&c).map_err(|e| format!("main.js can't be read as JavaScript: {e}")))
     }
 
+    /// How many filaments or enchantments it has.
+    pub fn count(&self, folder: &str) -> usize {
+        self.files.keys().filter(|k| k.starts_with(folder)).count()
+    }
+
+    pub fn enchantments(&self) -> Vec<Enchantment> {
+        self.files.iter().filter(|(k, _)| k.starts_with("enchantments/")).filter_map(|(k, b)| Enchantment::parse(&self.manifest.id, k, b).ok()).collect()
+    }
+
     pub fn code(&self) -> Option<String> {
         self.files.get(CODE).map(|b| String::from_utf8_lossy(b).into_owned())
     }
@@ -185,10 +200,10 @@ fn gather(dir: &Path, prefix: &str, out: &mut BTreeMap<String, Vec<u8>>) -> Resu
             return Err(format!("{path} is a link; put the file itself there"));
         }
         if kind.is_dir() {
-            if path != "reagents" {
-                return Err(format!("{path}/: the only folder a plug-in can have is reagents/"));
+            if !["reagents", "enchantments"].contains(&path.as_str()) {
+                return Err(format!("{path}/: the only folders a plug-in can have are reagents/ and enchantments/"));
             }
-            gather(&e.path(), "reagents/", out)?;
+            gather(&e.path(), &format!("{path}/"), out)?;
         } else {
             let f = std::fs::File::open(e.path()).map_err(|x| format!("{path}: {x}"))?;
             out.insert(path, read_up_to(f, MAX_TOTAL)?);
@@ -223,7 +238,7 @@ fn unpack(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
         let f = z.by_index(i).map_err(|e| format!("The file is damaged: {e}"))?;
         let name = f.name().map_err(|e| format!("The file is damaged: {e}"))?.to_string();
         // Names are only ever compared with the short list of allowed ones.
-        if f.is_dir() && name == "reagents/" {
+        if f.is_dir() && ["reagents/", "enchantments/"].contains(&name.as_str()) {
             continue;
         }
         // What it unpacks to is counted, not what the zip claims.

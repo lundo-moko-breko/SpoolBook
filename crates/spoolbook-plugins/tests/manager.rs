@@ -127,6 +127,27 @@ fn runs_with_nothing_but_what_it_is_given() {
 }
 
 #[test]
+fn enchantments_need_no_code_and_go_away_with_it() {
+    let b = bench();
+    let manifest = json!({ "api": 1, "id": "smooth-minis", "name": "Smooth minis", "version": "1.0.0", "summary": "Tops", "author": { "name": "Lundo" }, "license": "CC0-1.0" });
+    let files = |value: &str| {
+        BTreeMap::from([
+            ("plugin.json".to_string(), manifest.to_string().into_bytes()),
+            ("README.md".into(), b"# Tops".to_vec()),
+            ("LICENSE".into(), b"CC0".to_vec()),
+            ("enchantments/smooth-minis-top.json".into(), json!({ "id": "smooth-minis-top", "name": "Top", "about": "Irons it", "values": { value: "1" } }).to_string().into_bytes()),
+        ])
+    };
+    assert!(Package::check(files("post_process")).is_err());
+    let p = Package::check(files("wall_loops")).unwrap();
+    b.install(&p).unwrap();
+    assert_eq!(b.view().enchantments, 1);
+    assert_eq!(b.m.enchantments()[0].0, "Smooth minis");
+    b.m.turn("smooth-minis", false).unwrap();
+    assert!(b.m.enchantments().is_empty());
+}
+
+#[test]
 fn imports_do_not_work() {
     let b = bench();
     b.install(&package("1.0.0", json!({}), "import * as std from 'std';")).unwrap();

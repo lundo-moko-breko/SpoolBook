@@ -49,6 +49,7 @@ export interface PluginOffer {
   sha256: string;
   wants: PluginWant[];
   filaments: number;
+  enchantments: number;
   installed: string | null;
   new_wants: string[];
   withdrawn: string | null;
@@ -64,6 +65,7 @@ export interface PluginView {
   state: PluginState;
   problem: string | null;
   filaments: number;
+  enchantments: number;
   wants: PluginWant[];
   values: Record<string, unknown>;
   log: { at: string; text: string; problem: boolean }[];
@@ -82,9 +84,10 @@ export function stateWords(p: Pick<PluginView, "state" | "withdrawn">): string {
   return { off: "Off", needs_setup: "Needs setup", running: "Running", ready: "On", problem: "Problem" }[p.state];
 }
 
-/** The number of filaments a pack adds, in words. */
-export function filamentWords(n: number): string {
-  return n === 1 ? "Adds 1 filament" : `Adds ${n} filaments`;
+/** What a pack adds, in words; empty when it adds nothing. */
+export function addsWords(p: { filaments: number; enchantments: number }): string {
+  const some = [[p.filaments, "filament"], [p.enchantments, "Enchantment"]].filter(([n]) => n).map(([n, w]) => `${n} ${w}${n === 1 ? "" : "s"}`);
+  return some.length ? `Adds ${some.join(" and ")}` : "";
 }
 
 /** Everything a plug-in wants at first, except what the person already refused in the version they have. */

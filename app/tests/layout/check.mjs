@@ -445,6 +445,17 @@ const PAGES = [
     await p.waitForSelector(".plugin-consent");
     if (!(await p.locator(".plugin-consent button.primary").isDisabled())) throw new Error("a file nobody checked can be installed without saying so");
   } },
+  { name: "share-enchantments", nav: "Print setup", then: async (p) => {
+    await p.click("[role=tab]:has-text('Enchantments'), .tabs button:has-text('Enchantments')");
+    await p.click(".recipe-open:has-text('Good ironing')");
+    await p.click("button:has-text('Duplicate')");
+    await p.click("button.primary:has-text('Save')");
+    await p.click("button:has-text('Share…')");
+    await p.waitForSelector(".share-ench");
+    await p.click(".share-ench .plugin-want");
+    for (const i of await p.locator(".share-ench .field input").all()) await i.fill("Smooth minis");
+    await p.waitForSelector("a:has-text('Submit for everyone')");
+  } },
   { name: "hub-settings-sensors", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Sensors')") },
   { name: "hub-settings-notifications", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
   // Last: the page is loaded again as the phone app shows it, with its own connection button.

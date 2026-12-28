@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use spoolbook_data::{Incoming, Read, Write};
 
+use crate::enchantment::Enchantment;
 use crate::list::{self, Entry, List, Withdrawn};
 use crate::manifest::{version, Event, Kind, Manifest, Setting};
 use crate::net::{self, Place};
@@ -95,7 +96,7 @@ pub enum State {
     /// A required setting is empty.
     NeedsSetup,
     Running,
-    /// Filaments only: nothing to run.
+    /// Filaments or enchantments only: nothing to run.
     Ready,
     Problem,
 }
@@ -170,8 +171,9 @@ pub struct View {
     pub on: bool,
     pub state: State,
     pub problem: Option<String>,
-    /// Filaments it adds.
+    /// Filaments and enchantments it adds.
     pub filaments: usize,
+    pub enchantments: usize,
     pub wants: Vec<Want>,
     /// Values by key; a password only as `true` when one is saved.
     pub values: Map<String, Value>,
@@ -206,6 +208,7 @@ pub struct Offer {
     pub sha256: String,
     pub wants: Vec<Want>,
     pub filaments: usize,
+    pub enchantments: usize,
     /// The version here now.
     pub installed: Option<String>,
     /// Things it wants that the installed version didn't.
@@ -240,10 +243,6 @@ fn wants(m: &Manifest, allowed: Option<&BTreeSet<String>>, uses: Option<&BTreeMa
         want(n.key(), "connect", words, &n.why)
     });
     data.chain(net).collect()
-}
-
-fn filaments(files: &BTreeMap<String, Vec<u8>>) -> usize {
-    files.keys().filter(|k| k.starts_with("reagents/")).count()
 }
 
 fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -310,7 +309,7 @@ impl Manager {
         let dirs = inner
             .plugins
             .iter()
-            .filter(|(id, p)| inner.saved.plugins.get(*id).is_some_and(|s| s.on) && filaments(&p.package.files) > 0 && inner.withdrawn(&p.package.manifest).is_none())
+            .filter(|(id, p)| inner.saved.plugins.get(*id).is_some_and(|s| s.on) && p.package.count("reagents/") > 0 && inner.withdrawn(&p.package.manifest).is_none())
             .map(|(id, _)| {
                 let s = &inner.saved.plugins[id];
                 stamp.push_str(&format!("|plugin:{id}:{}:{}", s.version, s.installed_at));
@@ -318,6 +317,13 @@ impl Manager {
             })
             .collect();
         (dirs, stamp)
+    }
+
+    /// Enchantments from plug-ins that are on, each with its plug-in's name.
+    pub fn enchantments(&self) -> Vec<(String, Enchantment)> {
+        let inner = self.inner.lock().unwrap();
+        let on = |id: &String, p: &Plugin| inner.saved.plugins.get(id).is_some_and(|s| s.on) && inner.withdrawn(&p.package.manifest).is_none();
+        inner.plugins.iter().filter(|(id, p)| on(id, p)).flat_map(|(_, p)| p.package.enchantments().into_iter().map(|e| (p.package.manifest.name.clone(), e))).collect()
     }
 
     fn save(&self, saved: &Saved) -> Result<(), String> {
@@ -416,7 +422,7 @@ impl Manager {
                     .as_ref()
                     .and_then(|l| l.plugins.iter().find(|e| &e.manifest.id == id))
                     .filter(|e| s.source == Source::List && version(&e.manifest.version) > version(&s.version))
-                    .map(|e| inner.offer_entry(e));
+                    .map(|e| inner.offer(e, Source::List));
                 Some(View {
                     icon: list::icon(&p.package.files),
                     readme: p.package.files.get("README.md").map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default(),
@@ -424,7 +430,8 @@ impl Manager {
                     on: s.on,
                     state: live.state,
                     problem: live.problem.clone(),
-                    filaments: filaments(&p.package.files),
+                    filaments: p.package.count("reagents/"),
+                    enchantments: p.package.count("enchantments/"),
                     wants: wants(m, Some(&s.allowed), Some(&live.uses), Some(&s.settings)),
                     values,
                     log: live.log.iter().rev().cloned().collect(),
@@ -479,15 +486,16 @@ impl Manager {
     /// The plug-ins in the list.
     pub fn browse(&self) -> Vec<Offer> {
         let inner = self.inner.lock().unwrap();
-        inner.list.iter().flat_map(|l| &l.plugins).map(|e| inner.offer_entry(e)).collect()
+        inner.list.iter().flat_map(|l| &l.plugins).map(|e| inner.offer(e, Source::List)).collect()
     }
 
     /// Looks into a file before installing it.
     pub fn inspect(&self, path: &Path) -> Result<Offer, String> {
         let (p, digest) = Package::from_file(path).map_err(|e| e.join("\n"))?;
         let inner = self.inner.lock().unwrap();
-        let readme = p.files.get("README.md").map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default();
-        Ok(inner.offer(&p.manifest, Source::File, digest, readme, list::icon(&p.files), filaments(&p.files)))
+        // What the list would say about it, but from a file.
+        let e = Entry { sha256: digest, ..Entry::new(&p, &[]) };
+        Ok(inner.offer(&e, Source::File))
     }
 
     /// Installs or updates one from the list, with what the person allowed.
@@ -706,25 +714,22 @@ impl Inner {
         self.list.as_ref()?.withdrawn.iter().find(|w: &&Withdrawn| w.covers(m)).map(|w| w.why.clone())
     }
 
-    fn offer(&self, m: &Manifest, source: Source, digest: String, readme: String, icon: Option<String>, filaments: usize) -> Offer {
-        let here = self.saved.plugins.get(&m.id);
+    fn offer(&self, e: &Entry, source: Source) -> Offer {
+        let m = &e.manifest;
         let had: Option<Vec<String>> = self.plugins.get(&m.id).map(|p| p.package.manifest.wants());
         Offer {
-            icon,
-            readme,
+            icon: e.icon.clone(),
+            readme: e.readme.clone(),
             source,
-            sha256: digest,
+            sha256: e.sha256.clone(),
             wants: wants(m, None, None, None),
-            filaments,
-            installed: here.map(|s| s.version.clone()),
+            filaments: e.filaments,
+            enchantments: e.enchantments,
+            installed: self.saved.plugins.get(&m.id).map(|s| s.version.clone()),
             new_wants: had.map(|h| m.wants().into_iter().filter(|w| !h.contains(w)).collect()).unwrap_or_default(),
             withdrawn: self.withdrawn(m),
             manifest: m.clone(),
         }
-    }
-
-    fn offer_entry(&self, e: &Entry) -> Offer {
-        self.offer(&e.manifest, Source::List, e.sha256.clone(), e.readme.clone(), e.icon.clone(), e.filaments)
     }
 }
 
