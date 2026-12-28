@@ -59,6 +59,7 @@ mod keep_awake {
 mod host;
 mod hub_link;
 mod hub_ports;
+mod library_move;
 #[cfg(desktop)]
 mod service;
 #[cfg(desktop)]
@@ -111,6 +112,7 @@ mod plugins {
         Default::default()
     }
     pub(crate) fn on_record_saved(_: spoolbook_core::library::RecordKind, _: &serde_json::Value) {}
+    pub(crate) fn settle(_: &crate::AppState) {}
     #[tauri::command]
     pub(crate) fn plugins() -> Result<(), String> {
         Err("Plug-ins are managed on the Hub's computer.".into())
@@ -221,7 +223,7 @@ pub(crate) struct AppState {
     pub(crate) library: RwLock<Option<Library>>,
     lore_dir: PathBuf,
     pub(crate) settings_path: PathBuf,
-    index_dir: PathBuf,
+    pub(crate) index_dir: PathBuf,
     hub: Mutex<Option<spoolbook_hub::Hub>>,
     hub_error: Mutex<Option<String>>,
     /// What a starting Hub is waiting on, shown while it starts.
@@ -235,6 +237,8 @@ pub(crate) struct AppState {
     /// your reagent files it was built from. Rebuilding it reads thousands of
     /// Lore files, so a reload only does that when your filaments changed.
     reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
+    /// Moving the library to another folder.
+    pub(crate) library_move: library_move::Moving,
     /// Durable background syslog / SIEM log forwarder (desktop-only).
     pub(crate) forwarder: Arc<spoolbook_forward::Forwarder>,
     /// Keeps this computer awake while acting as the Hub (desktop-only).
@@ -259,6 +263,7 @@ impl AppState {
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),
+            library_move: Default::default(),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
             #[cfg(desktop)]
@@ -270,6 +275,9 @@ impl AppState {
 
 #[derive(Serialize)]
 struct LibraryStatus {
+    /// The cloud drive its folder is in, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cloud: Option<&'static str>,
     path: String,
     name: String,
     id: String,
@@ -294,6 +302,7 @@ fn status_of(state: &AppState, library_error: Option<String>) -> Status {
     let settings = state.settings.lock().unwrap();
     Status {
         library: lib.as_ref().map(|l| LibraryStatus {
+            cloud: settings.library_path.as_deref().and_then(|p| spoolbook_core::cloud::cloud_drive(Path::new(p))),
             path: settings.library_path.clone().unwrap_or_default(),
             name: l.info.name.clone(),
             id: l.info.id.clone(),
@@ -334,6 +343,14 @@ fn get_status(state: State<'_, Arc<AppState>>) -> Status {
 fn status_now(state: &AppState) -> Status {
     let path = state.settings.lock().unwrap().library_path.clone();
     let mut error = None;
+    // Another computer moved it away: nothing may be written to the old copy.
+    if path.as_deref().is_some_and(|p| spoolbook_core::moving::moved(Path::new(p)).is_some()) {
+        let mut lib = state.library.write().unwrap();
+        // Unless this computer just moved it, and has the new one open.
+        if state.settings.lock().unwrap().library_path == path {
+            *lib = None;
+        }
+    }
     if state.library.read().unwrap().is_none() {
         if let Some(path) = path {
             match open_library(&path, &state.index_dir) {
@@ -370,6 +387,12 @@ struct FolderLook {
     empty: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     library: Option<FoundLibrary>,
+    /// The cloud drive it is in, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cloud: Option<&'static str>,
+    /// Where the library that was here went, when it was moved.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    moved: Option<spoolbook_core::moving::MovedTo>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -381,6 +404,8 @@ struct FoundLibrary {
 fn look(dir: &Path) -> FolderLook {
     let Ok(entries) = std::fs::read_dir(dir) else { return FolderLook::default() };
     FolderLook {
+        cloud: spoolbook_core::cloud::cloud_drive(dir),
+        moved: spoolbook_core::moving::moved(dir),
         readable: true,
         empty: !entries.flatten().any(|e| !e.file_name().to_string_lossy().starts_with('.')),
         library: std::fs::read(dir.join("library.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()),
@@ -1112,6 +1137,7 @@ fn build_state(config_dir: PathBuf, data_dir: PathBuf, resources: Option<PathBuf
         sensor_poll: Mutex::new(None),
         sensor_error: Mutex::new(None),
         last_homebridge_sensors: Mutex::new(Vec::new()),
+        library_move: Default::default(),
         reagents_cache: Mutex::new(None),
         forwarder,
         #[cfg(desktop)]
@@ -1212,6 +1238,10 @@ pub fn run() {
             get_status,
             set_library,
             library_look,
+            library_move::library_move_check,
+            library_move::library_move_start,
+            library_move::library_move_status,
+            library_move::library_move_stop,
             rename_library,
             load_reagents_cmd,
             save_records,

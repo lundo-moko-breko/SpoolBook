@@ -178,6 +178,7 @@ fn switch_to(state: &AppState, j: &Joined) -> Reply<()> {
         });
     })?;
     *state.library.write().unwrap() = None;
+    crate::plugins::settle(state);
     Ok(())
 }
 
@@ -190,6 +191,7 @@ fn switch_back(state: &AppState) -> Reply<Option<(String, bool)>> {
         s.library_path = j.kept_folder.clone();
         s.hub_enabled = j.kept_hub;
     })?;
+    crate::plugins::settle(state);
     Ok(Some((j.library_id, j.kept_hub)))
 }
 

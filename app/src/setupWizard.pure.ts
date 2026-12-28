@@ -194,6 +194,9 @@ export function libraryLookError(look: LibraryLook | null): string | null {
   if (!look.readable) {
     return "SpoolBook can't read that folder. Check its permissions or pick another folder.";
   }
+  if (look.moved) {
+    return `The library that was here was moved to ${look.moved.to}. Pick that folder, or connect to its Hub.`;
+  }
   if (!look.library && !look.empty) {
     return "This folder already has other files in it. Pick an empty one.";
   }

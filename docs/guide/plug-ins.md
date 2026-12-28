@@ -45,6 +45,6 @@ Changes you made for your own printers aren't included. Enchantments you get fro
 
 ## Good to know
 
-- Plug-ins run on this computer only, apart from SpoolBook itself. You can't manage them from a phone yet.
+- Plug-ins run on this computer only, apart from SpoolBook itself. You can't manage them from a phone or a joined computer yet, and a computer's own plug-ins rest while it's connected to another Hub.
 - SpoolBook gets the list from GitHub when you open it, and once a day if you have a plug-in. Nothing about you is sent.
 - Want to make one, or share yours? Read [Making plug-ins](https://github.com/lundo-moko-breko/SpoolBook/blob/main/docs/PLUGINS.md).

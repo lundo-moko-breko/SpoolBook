@@ -52,12 +52,12 @@ pub(crate) fn start(host: Host, data_dir: PathBuf) {
     std::thread::spawn(move || {
         // They have nothing to read until the library is open.
         crate::status_now(host.state());
-        m.start();
+        settle(host.state());
         share(host.state());
         loop {
             // For newer versions, and ones that must not run any more. Without
             // plug-ins, nothing goes out.
-            if m.any() {
+            if m.any() && !crate::hub_link::joined(host.state()) {
                 if let Err(e) = m.update_list() {
                     eprintln!("plug-ins: {e}");
                 }
@@ -65,6 +65,17 @@ pub(crate) fn start(host: Host, data_dir: PathBuf) {
             std::thread::sleep(Duration::from_secs(24 * 60 * 60));
         }
     });
+}
+
+/// A computer that joined a Hub has no library of its own, so its plug-ins rest
+/// until it leaves.
+pub(crate) fn settle(state: &AppState) {
+    if let Some(m) = slot().get() {
+        match crate::hub_link::joined(state) {
+            true => m.stop(),
+            false => m.start(),
+        }
+    }
 }
 
 /// The key the updates are signed with; the list uses the same one.

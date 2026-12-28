@@ -30,6 +30,10 @@ export interface HubModeEntry {
 export const HUB_MODE_API: Record<string, HubModeEntry> = {
   // ---- Library & records ----
   status: { route: "hub", command: "get_status", reason: "In Hub ALLOWED; returns the active library's status." },
+  libraryMoveCheck: { route: "hidden", command: "library_move_check", reason: "The library is moved on the computer it's on" },
+  libraryMoveStart: { route: "hidden", command: "library_move_start", reason: "The library is moved on the computer it's on" },
+  libraryMoveStatus: { route: "hidden", command: "library_move_status", reason: "The library is moved on the computer it's on" },
+  libraryMoveStop: { route: "hidden", command: "library_move_stop", reason: "The library is moved on the computer it's on" },
   libraryLook: { route: "here", command: "library_look", reason: "Desktop-only local command; checks whether a chosen folder is readable, empty, or already holds a library." },
   setLibrary: { route: "hidden", command: "set_library", reason: "Local library folder path on a folder-mode computer; not applicable in Hub mode." },
   renameLibrary: { route: "hidden", command: "rename_library", reason: "Renaming the library stays on the Hub's computer." },
