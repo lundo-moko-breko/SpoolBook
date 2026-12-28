@@ -28,5 +28,7 @@ export const HELP_LINK_TARGETS = {
   phoneNotifications: { label: "Hub Settings › Notifications", slug: "phone-notifications" },
   phoneAndHub: { label: "Hub Settings › Overview", slug: "phone-and-hub" },
   awayFromHomeTailscale: { label: "Hub Settings › Paired devices", slug: "away-from-home-tailscale" },
+  connectComputerToHub: { label: "Device Settings › Hub connection", slug: "connect-computer-to-hub" },
+  changeHubPorts: { label: "Hub Settings › Advanced services", slug: "change-hub-ports" },
   credits: { label: "Credits", slug: "credits" },
 } as const satisfies Record<string, HelpTarget>;

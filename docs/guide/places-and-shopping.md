@@ -5,6 +5,8 @@ order: 70
 
 # Locations, storage, and shopping list
 
+![Locations screen in Tree view: a workshop room with a dry box, printers, and a shelf rack, and the spools in each](/help/screens/help-places.webp)
+
 **Locations** models the physical rooms, shelves, racks, and dry boxes in your workshop. **Shopping** tracks filaments that are running low or out of stock so restocking is easy.
 
 ## Locations
