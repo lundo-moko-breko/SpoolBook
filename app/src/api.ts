@@ -1,6 +1,7 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VideoQuality, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -504,13 +505,41 @@ export const api = {
       : remote
         ? call("get_status")
         : Promise.resolve({
-            library: { path: "(browser preview)", name: previewName, id: "preview" },
+            library:
+              previewHubLink.mode === "none"
+                ? null
+                : previewHubLink.mode === "hub"
+                  ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
+                  : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
             library_error: null,
             lore_dir: "(preview)",
             device_id: "preview",
           }),
 
-  setLibrary: (path: string): Promise<Status> => call("set_library", { path }),
+  /** Read-only check of a folder before opening or creating a library there. */
+  async libraryLook(path: string): Promise<LibraryLook> {
+    if (remote) return call("library_look", { path });
+    const cleaned = path.trim();
+    if (/unreadable|denied/i.test(cleaned)) {
+      return { readable: false, empty: false, library: null };
+    }
+    if (/existing|workshop/i.test(cleaned)) {
+      return { readable: true, empty: false, library: { id: "lib-existing", name: "Workshop Library" } };
+    }
+    if (/nonempty|other|busy/i.test(cleaned)) {
+      return { readable: true, empty: false, library: null };
+    }
+    return { readable: true, empty: true, library: null };
+  },
+
+  async setLibrary(path: string): Promise<Status> {
+    if (remote) return call("set_library", { path });
+    const cleaned = path.trim();
+    const name = cleaned.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "Preview";
+    previewName = name;
+    previewHubLink = { mode: "folder", kept_folder: cleaned };
+    return api.status();
+  },
 
   /** Renames the library everywhere (its library.json); the folder keeps its name. */
   async renameLibrary(name: string): Promise<Status> {
@@ -1757,7 +1786,10 @@ export const api = {
 
   // ---- the Hub: run on the computer ----
   hubStatus: (): Promise<HubStatus> => call("hub_status"),
-  hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
+  async hubSetEnabled(enabled: boolean, takeOver = false): Promise<HubStatus> {
+    if (remote) return call("hub_set_enabled", { enabled, takeOver });
+    return { enabled, running: enabled, info: enabled ? { port: 7130, host: "workshop.local", urls: ["https://workshop.local:7130"] } : null, devices: [], error: null };
+  },
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
   hubSetOtherAddresses: (addresses: string[]): Promise<HubStatus> => call("hub_set_other_addresses", { addresses }),
@@ -2357,7 +2389,131 @@ export const api = {
     if (inTauri) return call("update_install", { version });
     throw new Error("The browser preview can't install a new version.");
   },
+
+  // ---- Connecting a desktop computer to a SpoolBook Hub (0.5.0, desktop-only) ----
+  async hubLinkStatus(): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_status");
+    return { ...previewHubLink };
+  },
+  async hubLinkCheck(link: string): Promise<HubLinkPreview> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_check", { link });
+    const checked = validatePairingLink(link);
+    if (!checked.ok) {
+      throw { code: "not_a_link", message: checked.error.message } satisfies HubLinkErrorPayload;
+    }
+    const parsed = new URL(checked.link);
+    const hostLower = parsed.hostname.toLowerCase();
+    const codeLower = (parsed.hash.replace(/^#/, "").split("&")[0] ?? "").toLowerCase();
+    if (hostLower.includes("wrongcert") || codeLower.includes("wrongcert") || codeLower.includes("badcert")) {
+      throw { code: "wrong_certificate", message: "Hub certificate does not match pairing link." } satisfies HubLinkErrorPayload;
+    }
+    if (hostLower.includes("offline") || hostLower.includes("unreachable") || codeLower.includes("unreachable")) {
+      throw { code: "unreachable", message: "Hub unreachable." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("expired") || codeLower.includes("used")) {
+      throw { code: "expired_or_used", message: "Pairing link expired or already used." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("notpaired")) {
+      throw { code: "not_paired", message: "This computer is not paired." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("tooold") || codeLower.includes("oldhub")) {
+      throw { code: "hub_too_old", message: "Hub version is too old." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("other") || codeLower.includes("error")) {
+      throw { code: "other", message: "Unexpected Hub error." } satisfies HubLinkErrorPayload;
+    }
+    const already = codeLower.includes("already") || (previewHubLink.mode === "hub" && previewHubLink.address === parsed.origin);
+    return {
+      library_name: "Workshop Library",
+      address: parsed.origin,
+      already_connected: already,
+    };
+  },
+  async hubLinkConnect(link: string, computerName: string): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_connect", { link, computerName });
+    const checked = await api.hubLinkCheck(link);
+    if (checked.already_connected) {
+      throw { code: "already_connected", message: "This computer is already connected to this Hub." } satisfies HubLinkErrorPayload;
+    }
+    previewHubLink = {
+      mode: "hub",
+      library_name: checked.library_name,
+      library_id: "hub-preview",
+      hub_name: "Bench Mini",
+      address: checked.address,
+      state: "online",
+      last_seen: new Date().toISOString(),
+      kept_folder: previewHubLink.kept_folder,
+    };
+    return { ...previewHubLink };
+  },
+  async hubLinkDisconnect(): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_disconnect");
+    previewHubLink = previewHubLink.kept_folder
+      ? { mode: "folder", kept_folder: previewHubLink.kept_folder }
+      : { mode: "none" };
+    return { ...previewHubLink };
+  },
+  async hubLinkFolders(folders: { library_folder?: string; vault_folder?: string; cache_folder?: string }): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_folders", { folders });
+    if (folders.library_folder && /wrong|different/i.test(folders.library_folder)) {
+      throw { code: "wrong_library", message: "That folder belongs to a different library." } satisfies HubLinkErrorPayload;
+    }
+    previewHubLink = {
+      ...previewHubLink,
+      ...(folders.library_folder !== undefined ? { library_folder: folders.library_folder || undefined } : {}),
+      ...(folders.vault_folder !== undefined ? { vault_folder: folders.vault_folder || undefined } : {}),
+      ...(folders.cache_folder !== undefined ? { cache_folder: folders.cache_folder || undefined } : {}),
+    };
+    return { ...previewHubLink };
+  },
 };
+
+const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
+let previewHubLink: HubLink = (() => {
+  switch (previewHubLinkParam) {
+    case "none":
+    case "connect":
+      return { mode: "none" };
+    case "hub_online":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "online",
+        last_seen: new Date(Date.now() - 45_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_offline":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "offline",
+        last_seen: new Date(Date.now() - 18 * 60_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_not_paired":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "not_paired",
+        last_seen: new Date(Date.now() - 2 * 3600_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    default:
+      return { mode: "folder", kept_folder: "~/SpoolBook_Library" };
+  }
+})();
 
 let previewUpdate: UpdateStatus = {
   current: "0.4.0",

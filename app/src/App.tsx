@@ -32,6 +32,10 @@ import MyFilamentsPage from "./pages/MyFilaments";
 import LorePage, { isLoreTab, LORE_REDIRECTS, savedLoreTab, saveLoreTab, type LoreTab } from "./pages/Lore";
 import HomePage from "./pages/Home";
 import HubLink from "./components/HubLink";
+import { HubAwayBanner } from "./components/HubConnect";
+import SetupWizard from "./components/SetupWizard";
+import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
+import { shouldShowSetupWizard } from "./setupWizard.pure";
 import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
 import ToolPage from "./tools/ToolPage";
@@ -85,6 +89,33 @@ export default function App() {
   const [modelFolderPromptOpen, setModelFolderPromptOpen] = useState<boolean>(() => {
     if (!isPreview || typeof location === "undefined") return false;
     return new URLSearchParams(location.search).get("preview_model_folder") === "prompt";
+  });
+  const [hubLink, setHubLink] = useState<HubLinkState | null>(() => {
+    if (!isPreview || typeof location === "undefined") return null;
+    const mode = new URLSearchParams(location.search).get("preview_hub_link");
+    if (mode === "offline" || mode === "not_paired" || mode === "online") {
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Shop Mini",
+        address: "https://workshop.local:7130",
+        state: mode,
+        last_seen: "2026-12-28T10:15:00Z",
+      };
+    }
+    return null;
+  });
+  const [hubLinkState, setHubLinkState] = useState<"loading" | "ready" | "error">(() => {
+    if (inHub || inDemo || phone) return "ready";
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
+      return "ready";
+    }
+    return "loading";
+  });
+  const [wizardDismissed, setWizardDismissed] = useState(false);
+  const [wizardForceOpen, setWizardForceOpen] = useState<boolean>(() => {
+    if (!isPreview || typeof location === "undefined") return false;
+    return new URLSearchParams(location.search).has("preview_wizard");
   });
   const loreSidebar = useLoreSidebar();
 
@@ -221,10 +252,39 @@ export default function App() {
     }
   }, [reload]);
 
+  const refreshHubLink = useCallback(async (): Promise<HubLinkState | null> => {
+    if (inHub || inDemo || phone) return null;
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
+      return hubLink;
+    }
+    try {
+      const link = await api.hubLinkStatus();
+      setHubLink(link);
+      setHubLinkState("ready");
+      return link;
+    } catch {
+      return null;
+    }
+  }, [hubLink]);
+
   useEffect(() => {
     if (pairing) return;
     start(true);
   }, [start, pairing]);
+
+  useEffect(() => {
+    if (pairing || inHub || inDemo || phone) return;
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) return;
+    api
+      .hubLinkStatus()
+      .then((link) => {
+        setHubLink(link);
+        setHubLinkState("ready");
+      })
+      .catch(() => {
+        setHubLinkState("error");
+      });
+  }, [pairing]);
 
   // The Hub answers again (pull to refresh, the network came back, Reconnect):
   // if loading had failed, load everything again, which also clears the old error.
@@ -507,6 +567,47 @@ export default function App() {
       />
     );
 
+  const showSetupWizard =
+    (wizardForceOpen || status !== null) &&
+    shouldShowSetupWizard({
+      env: { inHub, inDemo, isPhone: phone },
+      hasLibrary: Boolean(status?.library || hubLink?.mode === "hub"),
+      hasLibraryError: Boolean(status?.library_error),
+      hubLinkResolved: hubLinkState === "ready",
+      hubLinkFailed: hubLinkState === "error",
+      dismissed: wizardDismissed,
+      forceOpen: wizardForceOpen,
+    });
+
+  if (showSetupWizard) {
+    return (
+      <WorkshopContext.Provider value={ws}>
+        <SetupWizard
+          onLater={() => {
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+          }}
+          onNewSystemDone={async (nextStatus) => {
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+            if (nextStatus) setStatus(nextStatus);
+            await start(false);
+            notifyVaultStoreChanged();
+          }}
+          onJoinDone={async (link) => {
+            setHubLink(link);
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+            await start(false);
+            notifyVaultStoreChanged();
+          }}
+        />
+      </WorkshopContext.Provider>
+    );
+  }
+
+  const desktopHubFoot = !inDemo && !inHub ? desktopHubFooterCopy(hubLink) : null;
+
   const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "notices" ? "Notifications" : page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
@@ -595,6 +696,10 @@ export default function App() {
           <div className="sidebar-foot">
             {inDemo ? (
               <span className="lib-none">Demo · nothing is saved</span>
+            ) : desktopHubFoot ? (
+              <button className="lib-name" onClick={() => ws.go("library")} title={desktopHubFoot.title}>
+                <span className={desktopHubFoot.online ? "lib-ok" : hubLink?.state === "not_paired" ? "lib-bad" : "lib-warn"}>●</span> Hub: <b>{desktopHubFoot.label}</b>
+              </button>
             ) : isPreview ? (
               <span className="lib-none">Browser preview: changes aren't saved</span>
             ) : inHub && status?.library ? (
@@ -611,6 +716,14 @@ export default function App() {
           </div>
         </aside>
         <main className="main">
+          <HubAwayBanner
+            link={hubLink}
+            onRetry={async () => {
+              const next = await refreshHubLink();
+              if (next?.state === "online") await start(false);
+            }}
+            onPairAgain={() => ws.go("library")}
+          />
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
@@ -630,6 +743,16 @@ export default function App() {
           {(page === "settings" || page === "library") && (
             <SettingsPage
               tab={page === "library" ? "library" : focus}
+              hubLink={hubLink}
+              onHubLinkChanged={async (link) => {
+                setHubLink(link);
+                await start(false);
+                notifyVaultStoreChanged();
+              }}
+              onOpenWizard={() => {
+                setWizardDismissed(false);
+                setWizardForceOpen(true);
+              }}
               onChanged={async (s, opts) => {
                 setStatus(s);
                 await reload();

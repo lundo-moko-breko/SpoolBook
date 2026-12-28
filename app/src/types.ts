@@ -321,6 +321,13 @@ export interface Status {
   device_id: string;
 }
 
+/** Read-only check of a candidate library folder before opening or creating it. */
+export interface LibraryLook {
+  readable: boolean;
+  empty: boolean;
+  library: { id: string; name: string } | null;
+}
+
 export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note" | "shopping_item";
 
 /** How you keep track of filament: every spool, or just which brands and colors you have. */
@@ -421,6 +428,8 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  /** Set to true when the user clicks "Not now" on the gentle level move-up suggestion. */
+  level_nudge_dismissed?: boolean;
   [k: string]: unknown;
 }
 
@@ -2563,3 +2572,6 @@ export interface UpdateStatus {
   total: number | null;
   error: string | null;
 }
+
+export type { HubLink, HubLinkPreview, LibraryMode } from "./hubLink.pure";
+

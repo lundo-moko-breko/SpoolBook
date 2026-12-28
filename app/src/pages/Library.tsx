@@ -1,21 +1,46 @@
 import { useState } from "react";
-import { api, inDemo, isPreview, type ReconcileStats } from "../api";
-import type { Inventory, StashSettings, Status } from "../types";
+import { api, inDemo, inHub, isPreview, type ReconcileStats } from "../api";
+import { DOCK_QUERY } from "../dock";
+import {
+  canShowDesktopHubConnect,
+  hubModeDetailsCopy,
+  libraryModeCopy,
+  type HubLink,
+} from "../hubLink.pure";
+import { HubConnectPanel, HubDisconnectModal } from "../components/HubConnect";
+import { LevelMoverSection } from "../components/LevelChooser";
+import type { StashSettings, Status } from "../types";
 import { LAYER_LABEL, OPEN_DATA } from "../util";
 import { useWorkshop } from "../workshop";
 import { labelAddress, saveLabelSettings } from "../labels";
 import { CURRENCIES } from "../ledger";
 import { formatLibraryFolderError } from "../homeMonitor.pure";
+import { showWhen } from "../time";
 
-/** Settings, Library: the library's name and folder, how you keep track, and where its data comes from. */
-export default function LibraryTab(props: { onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void> }) {
-  const { onChanged } = props;
+/** Settings, Library: the library's name and folder, Hub mode, how you keep track, and where its data comes from. */
+export default function LibraryTab(props: {
+  onChanged: (s: Status, opts?: { openedExisting?: boolean }) => Promise<void>;
+  hubLink?: HubLink | null;
+  onHubLinkChanged?: (link: HubLink) => Promise<void>;
+  onOpenWizard?: () => void;
+}) {
+  const { onChanged, hubLink, onHubLinkChanged, onOpenWizard } = props;
   const ws = useWorkshop();
   const { status, loaded } = ws;
+  const isPhone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matches;
+  const desktopConnect = canShowDesktopHubConnect({ inHub, inDemo, isPhone });
+
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [rescanning, setRescanning] = useState(false);
   const [rescanStats, setRescanStats] = useState<ReconcileStats | null>(null);
+  const [joined, setJoined] = useState<string | null>(null);
+
+  const [connectOpen, setConnectOpen] = useState(false);
+  const [checkingHub, setCheckingHub] = useState(false);
+  const [disconnectOpen, setDisconnectOpen] = useState(false);
+  const [disconnectBusy, setDisconnectBusy] = useState(false);
+  const [disconnectError, setDisconnectError] = useState<string | null>(null);
 
   const rescan = async () => {
     setError(null);
@@ -30,8 +55,6 @@ export default function LibraryTab(props: { onChanged: (s: Status, opts?: { open
       setRescanning(false);
     }
   };
-
-  const [joined, setJoined] = useState<string | null>(null);
 
   const choose = async (mode: "existing" | "new" = "existing") => {
     setError(null);
@@ -56,15 +79,132 @@ export default function LibraryTab(props: { onChanged: (s: Status, opts?: { open
     }
   };
 
+  const checkHubAgain = async () => {
+    setError(null);
+    setCheckingHub(true);
+    try {
+      const next = await api.hubLinkStatus();
+      await onHubLinkChanged?.(next);
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setCheckingHub(false);
+    }
+  };
+
+  const disconnectHub = async () => {
+    setDisconnectBusy(true);
+    setDisconnectError(null);
+    try {
+      const next = await api.hubLinkDisconnect();
+      setDisconnectOpen(false);
+      setConnectOpen(false);
+      await onHubLinkChanged?.(next);
+    } catch (e) {
+      setDisconnectError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setDisconnectBusy(false);
+    }
+  };
+
   const counts = { core: 0, catalog: 0, community: 0, guild: 0, personal: 0 };
   for (const r of loaded?.reagents ?? []) for (const l of new Set(r.hits.map((h) => h.layer))) counts[l]++;
+
+  const modeInfo = libraryModeCopy(hubLink, !!status?.library);
+  const inDesktopHubMode = desktopConnect && hubLink?.mode === "hub";
+  const hubDetails = inDesktopHubMode && hubLink ? hubModeDetailsCopy(hubLink, showWhen) : null;
 
   return (
     <>
       <div>
         {joined && <div className="notice">{joined}</div>}
         {status?.library_error && <div className="notice error">{status.library_error}</div>}
-        {status?.library ? (
+
+        {desktopConnect && (
+          <div className="lib-mode-bar">
+            <div className="lib-mode-main">
+              <span className={`scope-badge ${modeInfo.mode === "hub" ? "library" : ""}`}>{modeInfo.badge}</span>
+              <span className="small muted">{modeInfo.summary}</span>
+            </div>
+            {onOpenWizard && (
+              <button type="button" className="btn small" onClick={onOpenWizard}>
+                Open setup wizard…
+              </button>
+            )}
+          </div>
+        )}
+
+        {inDesktopHubMode && hubLink && hubDetails ? (
+          <div className="hub-mode-card">
+            <div className="hub-mode-head">
+              <div>
+                <div className="small muted">{hubDetails.libraryLabel}</div>
+                <strong style={{ fontSize: 16 }}>{hubDetails.libraryName}</strong>
+              </div>
+              <span className={`hub-state-pill is-${hubDetails.statusTone}`}>{hubDetails.statusLabel}</span>
+            </div>
+
+            <div className="hub-mode-meta">
+              {hubDetails.hubName && (
+                <div className="hub-meta-row">
+                  <span className="small muted">{hubDetails.hubNameLabel}</span>
+                  <span>{hubDetails.hubName}</span>
+                </div>
+              )}
+              <div className="hub-meta-row">
+                <span className="small muted">{hubDetails.addressLabel}</span>
+                <span className="path">{hubDetails.address}</span>
+              </div>
+              {hubLink.library_folder && (
+                <div className="hub-meta-row">
+                  <span className="small muted">Direct library folder</span>
+                  <span className="path">{hubLink.library_folder}</span>
+                </div>
+              )}
+              {hubLink.vault_folder && (
+                <div className="hub-meta-row">
+                  <span className="small muted">Direct Vault folder</span>
+                  <span className="path">{hubLink.vault_folder}</span>
+                </div>
+              )}
+              {hubLink.cache_folder && (
+                <div className="hub-meta-row">
+                  <span className="small muted">Working copies</span>
+                  <span className="path">{hubLink.cache_folder}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="actions" style={{ marginTop: 12, marginBottom: 6 }}>
+              {hubLink.state === "not_paired" ? (
+                <button type="button" className="btn primary" onClick={() => setConnectOpen((v) => !v)}>
+                  {hubDetails.pairAgainBtn}
+                </button>
+              ) : (
+                <button type="button" className="btn" disabled={checkingHub} onClick={checkHubAgain}>
+                  {checkingHub ? hubDetails.retryingBtn : hubDetails.retryBtn}
+                </button>
+              )}
+              <button type="button" className="btn danger" onClick={() => { setDisconnectError(null); setDisconnectOpen(true); }}>
+                {hubDetails.disconnectBtn}
+              </button>
+            </div>
+            <div className="small muted">{hubDetails.keptFolderHint}</div>
+
+            {connectOpen && (
+              <div style={{ marginTop: 12 }}>
+                <HubConnectPanel
+                  defaultNameHint={status?.device_id}
+                  onConnected={async (next) => {
+                    setConnectOpen(false);
+                    await onHubLinkChanged?.(next);
+                  }}
+                  onCancel={() => setConnectOpen(false)}
+                />
+              </div>
+            )}
+          </div>
+        ) : status?.library ? (
           <>
             <LibraryName onChanged={onChanged} />
             <div className="field" style={{ marginTop: 12 }}>
@@ -80,6 +220,26 @@ export default function LibraryTab(props: { onChanged: (s: Status, opts?: { open
                 <button className="btn" disabled={busy || rescanning || isPreview} onClick={rescan}>
                   {rescanning ? "Rescanning…" : "Rescan library"}
                 </button>
+                {desktopConnect && modeInfo.switchToHubBtn && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
+                    {modeInfo.switchToHubBtn}
+                  </button>
+                )}
+              </div>
+            )}
+            {desktopConnect && modeInfo.switchToHubHint && !connectOpen && (
+              <div className="small muted" style={{ marginTop: -10, marginBottom: 12 }}>{modeInfo.switchToHubHint}</div>
+            )}
+            {desktopConnect && connectOpen && (
+              <div style={{ marginBottom: 14 }}>
+                <HubConnectPanel
+                  defaultNameHint={status?.device_id}
+                  onConnected={async (next) => {
+                    setConnectOpen(false);
+                    await onHubLinkChanged?.(next);
+                  }}
+                  onCancel={() => setConnectOpen(false)}
+                />
               </div>
             )}
             {rescanStats && (
@@ -104,7 +264,27 @@ export default function LibraryTab(props: { onChanged: (s: Status, opts?: { open
                 <button className="btn" disabled={busy || isPreview} onClick={() => choose("new")}>Start a new library…</button>
                 <div className="small muted" style={{ marginTop: 4 }}>An empty folder.</div>
               </div>
+              {desktopConnect && (
+                <div>
+                  <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
+                    Connect to a Hub…
+                  </button>
+                  <div className="small muted" style={{ marginTop: 4 }}>Use a library hosted by SpoolBook Hub on another computer.</div>
+                </div>
+              )}
             </div>
+            {desktopConnect && connectOpen && (
+              <div style={{ marginBottom: 14 }}>
+                <HubConnectPanel
+                  defaultNameHint={status?.device_id}
+                  onConnected={async (next) => {
+                    setConnectOpen(false);
+                    await onHubLinkChanged?.(next);
+                  }}
+                  onCancel={() => setConnectOpen(false)}
+                />
+              </div>
+            )}
             {isPreview && <div className="notice">Folder picking works in the desktop app (npm run tauri dev).</div>}
           </>
         )}
@@ -168,11 +348,20 @@ export default function LibraryTab(props: { onChanged: (s: Status, opts?: { open
           Device id <span className="path">{status?.device_id}</span> · Bundled Lore <span className="path">{status?.lore_dir}</span>
         </div>
       </div>
+
+      {disconnectOpen && hubLink && (
+        <HubDisconnectModal
+          link={hubLink}
+          busy={disconnectBusy}
+          error={disconnectError}
+          onConfirm={disconnectHub}
+          onCancel={() => setDisconnectOpen(false)}
+        />
+      )}
     </>
   );
 }
 
-/** Every spool, or just which brands and colors you have. Saved in the library so every computer agrees. */
 /** The library's own name, kept in its library.json, so it's the same on every computer. */
 function LibraryName(props: { onChanged: (s: Status) => Promise<void> }) {
   const ws = useWorkshop();
@@ -212,12 +401,11 @@ function LibraryName(props: { onChanged: (s: Status) => Promise<void> }) {
   );
 }
 
+/** How you keep track: level chooser/mover + gentle one-line move-up nudge + currency. */
 function InventoryChoice() {
   const ws = useWorkshop();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const current: Inventory = ws.colorsOnly ? "colors" : "spools";
-  const choose = (inventory: Inventory) => inventory !== current && saveStash({ inventory });
   const saveStash = async (patch: Partial<StashSettings>) => {
     setBusy(true);
     setError(null);
@@ -232,25 +420,11 @@ function InventoryChoice() {
       setBusy(false);
     }
   };
-  const opts: { id: Inventory; title: string; text: string }[] = [
-    { id: "spools", title: "Every spool", text: "Count your spools, weigh them, and keep track of where each one is: on a shelf, in a dry box or loaded in a printer. Open-air notes tell you when one has been out too long." },
-    { id: "colors", title: "Just brands and colors", text: "A list of the filaments and colors you have, with no counting. Each color is simply something you have. Switching back later keeps any spools you already tracked." },
-  ];
   return (
     <>
       <h2>How you keep track</h2>
-      <div className="inventory-choice">
-        {opts.map((o) => (
-          <label key={o.id} className={`choice ${current === o.id ? "on" : ""}`}>
-            <input type="radio" name="inventory" checked={current === o.id} disabled={busy} onChange={() => choose(o.id)} />
-            <span>
-              <strong>{o.title}</strong>
-              <span className="small muted" style={{ display: "block" }}>{o.text}</span>
-            </span>
-          </label>
-        ))}
-      </div>
-      <div className="small muted">Saved in your library, so it's the same on every computer that uses it.</div>
+      <LevelMoverSection showNudge />
+      <div className="small muted" style={{ marginTop: 8 }}>Saved in your library, so it's the same on every computer that uses it.</div>
       <div className="track-opts">
         <label className="field" style={{ margin: 0 }}>
           Currency for prices
@@ -260,7 +434,7 @@ function InventoryChoice() {
             ))}
           </select>
         </label>
-        {!ws.colorsOnly && <span className="small muted">Weighing, labels, drying and the rest: Settings › Workflow.</span>}
+        {!ws.colorsOnly && <span className="small muted">Fine-tune individual switches anytime in Settings › Workflow.</span>}
       </div>
       {error && <div className="notice error">{error}</div>}
     </>
