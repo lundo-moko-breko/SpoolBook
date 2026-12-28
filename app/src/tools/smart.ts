@@ -35,11 +35,11 @@ export interface Smart {
   acts: Act[];
 }
 
-/** Defaults; Settings › Library can change the cutoff. */
+/** Defaults; Hub Settings › Library can change the cutoff. */
 export const LOW_PCT = 15;
 /** How long a scanned place stays "where it goes" for the next spool. */
 export const CHAIN_MS = 60_000;
-/** This device's chain window (Settings › Workflow), in ms; 0 = off. */
+/** This device's chain window (Device Settings › Scanning and labels), in ms; 0 = off. */
 export const chainMs = (s: number | undefined) => (s === undefined ? CHAIN_MS : Math.max(0, s) * 1000);
 
 const daysAgo = (d: string) => Math.max(0, Math.floor((Date.now() - new Date(d.length <= 10 ? `${d}T00:00:00` : d).getTime()) / 86400000));

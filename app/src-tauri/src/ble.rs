@@ -894,7 +894,7 @@ fn ble_sensor_add_now(
         let lib = state.library.read().unwrap();
         let lib = lib
             .as_ref()
-            .ok_or("Choose a library folder first (Settings, Library).")?;
+            .ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let mut list = added_sensors(lib);
         let out = if let Some(existing) = list.iter_mut().find(|s| s.id == canonical_id) {
             existing.name = rec.name.clone();
@@ -964,7 +964,7 @@ fn ble_sensor_link_radio_now(
         let lib = state.library.read().unwrap();
         let lib = lib
             .as_ref()
-            .ok_or("Choose a library folder first (Settings, Library).")?;
+            .ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let mut list = added_sensors(lib);
         // Remove this radio_id from any other sensor on this computer so it maps uniquely.
         for s in &mut list {
@@ -1022,7 +1022,7 @@ fn ble_sensor_update_now(
     let lib = state.library.read().unwrap();
     let lib = lib
         .as_ref()
-        .ok_or("Choose a library folder first (Settings, Library).")?;
+        .ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let mut list = added_sensors(lib);
     let rec = list
         .iter_mut()
@@ -1054,7 +1054,7 @@ fn ble_sensor_forget_now(state: &AppState, id: String) -> CmdResult<()> {
     let lib = state.library.read().unwrap();
     let lib = lib
         .as_ref()
-        .ok_or("Choose a library folder first (Settings, Library).")?;
+        .ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let mut list = added_sensors(lib);
     let before = list.len();
     list.retain(|s| s.id != id);

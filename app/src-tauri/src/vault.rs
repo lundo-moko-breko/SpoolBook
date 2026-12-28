@@ -1146,7 +1146,7 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
         let program = crate::slicing::CLI_SLICERS[..1]
             .iter()
             .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)))
-            .ok_or("Auto-orient uses OrcaSlicer, which isn't on this computer (or set where it is in Settings › Slicers).")?;
+            .ok_or("Auto-orient uses OrcaSlicer, which isn't on this computer (or set where it is in Device Settings › Slicers).")?;
         let tmp = std::env::temp_dir().join("spoolbook-orient").join(new_id());
         std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
         // STL/OBJ go in as SpoolBook's own project (it keeps how many of each);
@@ -1514,7 +1514,7 @@ fn slice_start(state: &AppState, a: SliceArgs) -> CmdResult<String> {
     let (slicer, program) = ids
         .iter()
         .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)).map(|p| (id.to_string(), p)))
-        .ok_or("No slicer that can slice on its own is on this computer. Install OrcaSlicer, or set where it is in Settings › Slicers.")?;
+        .ok_or("No slicer that can slice on its own is on this computer. Install OrcaSlicer, or set where it is in Device Settings › Slicers.")?;
     // The revision it was sliced from, so a newer one marks it out of date.
     let from_rev = if a.work { vault::work::list(&root, &art).into_iter().find(|w| w.file == a.path).and_then(|w| w.rev) } else { art.revisions.iter().find(|r| r.file == a.path).map(|r| r.id.clone()) };
     let source = if a.work { format!("{}/{}", vault::work::WORK, a.path) } else { a.path.clone() };

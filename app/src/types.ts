@@ -843,7 +843,7 @@ export interface SensorReading {
   rh?: number;
 }
 
-/** A slicer on this computer (Settings, Slicers). */
+/** A slicer on this computer (Device Settings › Slicers). */
 export interface SlicerInfo {
   id: string;
   name: string;
@@ -2093,7 +2093,7 @@ export interface PlateCheckResult {
   check?: PlateCheck;
 }
 
-/** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
+/** Kinds of notices: one row each in Hub Settings › Notifications later (spec §6g). */
 export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "sensor_relinked" | "other";
 
 /**
@@ -2346,7 +2346,7 @@ export interface ForwardDestStatus {
   last_error: string | null;
 }
 
-// ---- OS permissions and checks (Settings › This computer, desktop-only) -----
+// ---- OS permissions and checks (Device Settings › Permissions, desktop-only) -----
 
 export type PermissionState = "ok" | "blocked" | "unknown" | "not_needed";
 
@@ -2381,7 +2381,7 @@ export interface KeepAwake {
   note?: string | null;
 }
 
-// ---- Passive Bluetooth sensors (Settings › Sensors, desktop-only) -----------
+// ---- Passive Bluetooth sensors (Hub Settings › Sensors, desktop-only) -----------
 
 export interface BleSettings {
   listening: boolean;
@@ -2429,7 +2429,7 @@ export interface BleHeardResponse {
   added: BleSensorRecord[];
 }
 
-/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Settings › Sensors). */
+/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Hub Settings › Sensors). */
 export interface RelinkPrompt {
   old_id: string;
   old_name: string;

@@ -43,14 +43,14 @@ fn settings_of(lib: &Library) -> NetworkSettings {
 #[tauri::command]
 pub fn network_settings(state: State<'_, Arc<AppState>>) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
     Ok(settings_of(lib))
 }
 
 #[tauri::command]
 pub fn network_settings_save(state: State<'_, Arc<AppState>>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let (record, path, version) = match settings_record(lib) {
         Some((r, p, v)) => (r, Some(p), Some(v)),
@@ -88,7 +88,7 @@ pub struct Seen {
 pub async fn network_scan(state: State<'_, Arc<AppState>>) -> CmdResult<Seen> {
     let (sweep, device) = {
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let s = settings_of(lib);
         if !s.enabled {
             return Err("Turn on “Find printers on my network” first.".into());
@@ -137,7 +137,7 @@ pub fn network_finds(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<NetFind>>
     let mut all: Vec<Seen> = Vec::new();
     {
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         for e in lib.store().list(SEEN_DIR).map_err(err)? {
             if let Some(b) = lib.store().read(&e.path).map_err(err)? {
                 if let Ok(s) = serde_json::from_slice::<Seen>(&b) {

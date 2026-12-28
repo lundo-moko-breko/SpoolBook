@@ -860,7 +860,7 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
             return Ok(());
         }
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         // One Hub per library.
         let me = state.settings.lock().unwrap().device_id.clone();
         if let Some(h) = hub_record(lib) {
@@ -981,7 +981,7 @@ fn hub_wall_link(state: State<'_, Arc<AppState>>, name: String) -> CmdResult<Str
     let link = {
         let hub = state.hub.lock().unwrap();
         let name = name.trim();
-        hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices).")?.add_viewer(if name.is_empty() { "Wall screen" } else { name })?
+        hub.as_ref().ok_or("Turn the Hub on first (Hub Settings › Overview).")?.add_viewer(if name.is_empty() { "Wall screen" } else { name })?
     };
     publish_hub_record(&state);
     Ok(link)
@@ -999,7 +999,7 @@ struct SlicerKey {
 fn hub_slicer_key(state: State<'_, Arc<AppState>>, id: String, name: Option<String>) -> CmdResult<SlicerKey> {
     let out = {
         let hub = state.hub.lock().unwrap();
-        let hub = hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices). Slicers send through it.")?;
+        let hub = hub.as_ref().ok_or("Turn the Hub on first (Hub Settings › Overview). Slicers send through it.")?;
         let label = name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(String::from).unwrap_or_else(|| format!("Slicer → {id}"));
         let (key, urls) = hub.add_slicer(&id, &label)?;
         SlicerKey { key, urls }

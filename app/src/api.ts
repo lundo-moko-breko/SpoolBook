@@ -1,6 +1,7 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
 import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
@@ -2472,6 +2473,81 @@ export const api = {
     };
     return { ...previewHubLink };
   },
+
+  // ---- Hub host ports (desktop Hub host only) ----
+  async hubPorts(): Promise<HubPorts> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports");
+    return {
+      hub: { ...previewHubPorts.hub, automatic: [...previewHubPorts.hub.automatic] },
+      bridge: { ...previewHubPorts.bridge, automatic: [...previewHubPorts.bridge.automatic] },
+      old: [...previewHubPorts.old],
+      old_answering: [...previewHubPorts.old_answering],
+    };
+  },
+  async hubPortsCheck(port: number): Promise<PortCheckResult> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports_check", { port });
+    if (port === 80 || port === 443) {
+      return { free: false, trouble: "not_allowed", message: `Port ${port} requires system privileges.` };
+    }
+    if (port === 3000) {
+      return { free: false, trouble: "in_use", message: "Port 3000 is being used by Other App.", suggest: 3001 };
+    }
+    return { free: true };
+  },
+  async hubPortsSet(change: HubPortsChange): Promise<HubPorts> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports_set", { change });
+    const next: HubPorts = {
+      hub: { ...previewHubPorts.hub, automatic: [...previewHubPorts.hub.automatic] },
+      bridge: { ...previewHubPorts.bridge, automatic: [...previewHubPorts.bridge.automatic] },
+      old: [...previewHubPorts.old],
+      old_answering: [...previewHubPorts.old_answering],
+    };
+    if (change.hub !== undefined) {
+      const prev = next.hub.using;
+      if (change.hub === "auto") {
+        next.hub.chosen = undefined;
+        next.hub.using = next.hub.automatic[0];
+      } else {
+        next.hub.chosen = change.hub;
+        next.hub.using = change.hub;
+      }
+      if (prev != null && next.hub.using !== prev && !next.old.includes(prev)) {
+        next.old = [prev, ...next.old].slice(0, 3);
+        next.old_answering = [prev, ...next.old_answering].slice(0, 3);
+      }
+    }
+    if (change.bridge !== undefined) {
+      if (change.bridge === "off") {
+        next.bridge.off = true;
+        next.bridge.chosen = undefined;
+        next.bridge.using = undefined;
+      } else if (change.bridge === "auto") {
+        next.bridge.off = false;
+        next.bridge.chosen = undefined;
+        next.bridge.using = next.bridge.automatic[0];
+      } else {
+        next.bridge.off = false;
+        next.bridge.chosen = change.bridge;
+        next.bridge.using = change.bridge;
+      }
+    }
+    if (change.forget_old) {
+      next.old = [];
+      next.old_answering = [];
+    }
+    previewHubPorts = next;
+    return api.hubPorts();
+  },
+};
+
+let previewHubPorts: HubPorts = {
+  hub: { automatic: [443, 8443, 9443, 10443], using: 443, off: false },
+  bridge: { automatic: [7130, 7131, 7132, 7133], using: 7130, off: false },
+  old: [],
+  old_answering: [],
 };
 
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;

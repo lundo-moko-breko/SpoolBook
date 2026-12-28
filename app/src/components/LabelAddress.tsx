@@ -9,7 +9,7 @@ const hostOf = (url: string) => url.replace(/^https?:\/\//, "").replace(/[:/].*$
 const isIp = (h: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(h) || h.includes(":");
 
 /**
- * Settings, Devices, Sharing: the address phones use for this library. It goes
+ * Hub Settings › Overview: the address phones use for this library. It goes
  * in printed label QR codes and the pairing QR, so a change offers to reprint
  * the labels that still point at an old address (same codes, nothing to relink).
  */

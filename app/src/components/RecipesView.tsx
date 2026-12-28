@@ -192,7 +192,7 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
           </button>
         )}
       </div>
-      {!props.slicers.length && <div className="small muted" style={{ marginBottom: 10 }}>Turn on Cast to slicer for a slicer (Settings, Slicers) to cast.</div>}
+      {!props.slicers.length && <div className="small muted" style={{ marginBottom: 10 }}>Turn on Cast to slicer for a slicer (Device Settings › Slicers) to cast.</div>}
       {targets && (
         <div className="small muted" style={{ marginBottom: 10 }}>
           {targets.length ? `Casts to ${targets.map((t) => `${t.printer} in ${t.slicerName}`).join(", ")}.` : "None of your printers has a printer preset in a slicer with Cast turned on."}

@@ -2231,7 +2231,7 @@ pub(crate) fn media_timelapse_export_now(
         }
         if tl.video.is_some() {
             crate::trash::check_media_delete_allowed(state, device)
-                .map_err(|_| "Phones and tablets can't replace a video here. Allow it on the computer: Settings › Camera watch › Allow paired phones and tablets to delete media.")?;
+                .map_err(|_| "Phones and tablets can't replace a video here. Allow it on the computer: Hub Settings › Paired devices › Allow paired phones and tablets to delete media.")?;
         }
         (tl.frames, tl.meta, tl.trim)
     };

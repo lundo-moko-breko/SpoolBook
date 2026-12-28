@@ -5,7 +5,7 @@ You can send sliced files straight from OrcaSlicer to SpoolBook. Instead of goin
 Before you start:
 
 - Connect the printer in SpoolBook first ([Connect a printer](connect-a-printer.md)). The **Send from your slicer** box only appears on printers with a live connection (**Bambu Lab**, **Anycubic LAN Mode**, or **Klipper (Moonraker)**).
-- Turn on the Hub in **Settings › Devices** (**Share this library from this computer**). Slicers send through the Hub's local slicer bridge.
+- Turn on the Hub in **Hub Settings › Overview** (**Share this library from this computer**). Slicers send through the Hub's local slicer bridge.
 
 ## 1. Make a slicer key in SpoolBook
 
@@ -105,7 +105,7 @@ If your printer is not in the table above:
 
 ## Troubleshooting
 
-- **Test fails in OrcaSlicer:** Confirm the Hub is running in **Settings › Devices**, **Host type** is set to **OctoPrint**, and **Host** starts with `http://` (the local slicer bridge uses plain HTTP, not HTTPS).
+- **Test fails in OrcaSlicer:** Confirm the Hub is running in **Hub Settings › Overview**, **Host type** is set to **OctoPrint**, and **Host** starts with `http://` (the local slicer bridge uses plain HTTP, not HTTPS).
 - **Wrong address when slicing from another computer:** Change **The slicer runs on** in **Send from your slicer** from **This computer** (`127.0.0.1`) to your Hub computer's LAN address, then copy the new **Host** and **Device UI**.
 - **401 / Unauthorized after regenerating a key:** Making a new slicer key immediately invalidates the previous one. Paste the new **API key** and **Device UI** into OrcaSlicer and press **OK**.
 - **Port 7130 or firewall blocked:** The slicer bridge listens on port `7130` by default and automatically tries `7131`, `7132`, and `7133` if `7130` is busy (if all four are taken, the Hub runs without the slicer bridge). Always copy the exact **Host** shown in SpoolBook, and allow SpoolBook through your computer's firewall if OrcaSlicer runs on a different machine.

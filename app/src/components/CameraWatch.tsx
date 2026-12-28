@@ -252,7 +252,7 @@ export function PlateCheckPanel(props: { printer: string; nickname: string }) {
   );
 }
 
-// ---- Settings › Camera watch ----
+// ---- Hub Settings › Watching prints ----
 
 const SENS: { id: WatchSensitivity; label: string }[] = [
   { id: "low", label: "Fewer alerts" },
@@ -453,7 +453,11 @@ function PrinterRow(props: { p: WatchPrinter; liveEntry?: LiveEntry; on: boolean
 
 const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
-export default function CameraWatchSettings() {
+export default function CameraWatchSettings(props: { section?: "all" | "watching" | "plates" | "phone-delete" } = {}) {
+  const section = props.section ?? "all";
+  const showWatching = section === "all" || section === "watching";
+  const showPlates = section === "all" || section === "plates";
+  const showPhoneDelete = section === "all" || section === "phone-delete";
   const s = useWatch();
   const [liveList, setLiveList] = useState<LiveEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -470,6 +474,24 @@ export default function CameraWatchSettings() {
       setError(errText(e));
     }
   };
+  if (section === "phone-delete") {
+    if (inHub) return null;
+    return (
+      <div className="camera-watch">
+        {error && <div className="notice error">{error}</div>}
+        <div className="card">
+          <label className="check small">
+            <input
+              type="checkbox"
+              checked={s.settings.phone_media_delete ?? false}
+              onChange={(e) => save({ phone_media_delete: e.target.checked })}
+            />{" "}
+            Allow paired phones and tablets to delete media (moves items to Trash for 30 days)
+          </label>
+        </div>
+      </div>
+    );
+  }
   const r = s.runner;
   const where = s.runs_here ? "this computer" : s.settings.runs_on_name ?? (s.hub ? s.hub.name : null);
   const fresh = r && Date.now() - Date.parse(r.at) < 3 * 60_000;
@@ -477,6 +499,8 @@ export default function CameraWatchSettings() {
     <div className="camera-watch">
       {error && <div className="notice error">{error}</div>}
       <div className="card">
+        {showWatching && (
+          <>
         <label className="check">
           <input type="checkbox" checked={s.settings.on} onChange={(e) => save({ on: e.target.checked })} /> <b>Watch printer cameras for failed prints</b>
         </label>
@@ -493,7 +517,7 @@ export default function CameraWatchSettings() {
               {s.settings.runs_on && s.hub && s.settings.runs_on !== s.hub.device && (
                 <> <button className="linkish" onClick={() => save({ here: false })}>Move it to the Hub ({s.hub.name})</button></>
               )}
-              {!where && <span className="muted"> Turn on the Hub (Settings › Devices), or watch from this computer.</span>}
+              {!where && <span className="muted"> Turn on the Hub (Hub Settings › Overview), or watch from this computer.</span>}
             </div>
             {r && (
               <div className="small watch-model">
@@ -532,6 +556,10 @@ export default function CameraWatchSettings() {
             </div>
           </>
         )}
+        </>
+        )}
+        {showPlates && (
+        <>
         <label className="check small" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={s.settings.plate_check} onChange={(e) => save({ plate_check: e.target.checked })} /> Check the plate is clear before each print started from SpoolBook (compares with an empty-plate picture of each plate; warns, never stops the print)
         </label>
@@ -612,7 +640,9 @@ export default function CameraWatchSettings() {
             s
           </label>
         </div>
-        {!inHub && (
+        </>
+        )}
+        {showPhoneDelete && !inHub && (
           <label className="check small" style={{ marginTop: 10 }}>
             <input
               type="checkbox"
@@ -716,7 +746,7 @@ export function WatchBoxBody(props: { printer: string; nickname: string; liveEnt
     return () => clearInterval(t);
   }, []);
   if (!s) return <div className="small muted">Loading…</div>;
-  if (!s.settings.on) return <div className="small muted">Camera watch is off. Turn it on in Settings › Camera watch.</div>;
+  if (!s.settings.on) return <div className="small muted">Camera watch is off. Turn it on in Hub Settings › Watching prints.</div>;
   if (!p) return <div className="small muted">This printer has no live status, so it isn't watched.</div>;
   if (p.watch.on === false) {
     return (

@@ -20,7 +20,7 @@ import { useWorkshop } from "../workshop";
 
 /**
  * Guided 4-question chooser or side-by-side 4-option picker.
- * Shared between SetupWizard step 3 and Settings › Library / Workflow.
+ * Shared between SetupWizard step 3 and Hub Settings › Library and What to track.
  */
 export function LevelGuidePanel(props: {
   mode: "guided" | "manual";
@@ -146,17 +146,17 @@ export function LevelGuidePanel(props: {
 }
 
 /**
- * Settings › Library › How you keep track and Settings › Workflow › Start from:
+ * Hub Settings › Library › How you keep track and Hub Settings › What to track › Start from:
  * - Shows which option this library is currently on (or "Your own mix" with nearest + diffs)
- * - Optional one-line gentle move-up nudge (Settings › Library only, never a pop-up)
+ * - Optional one-line gentle move-up nudge (Hub Settings › Library only, never a pop-up)
  * - Lets the user explore options (guided or side by side), previews what turns on,
  *   what turns off, that nothing is deleted, and clickable first steps to do,
  *   then applies it all with one button.
  */
 export function LevelMoverSection(props: {
-  /** Only true on Settings › Library › How you keep track. */
+  /** Only true on Hub Settings › Library › How you keep track. */
   showNudge?: boolean;
-  /** Compact heading when embedded inside Settings › Workflow. */
+  /** Compact heading when embedded inside Hub Settings › What to track. */
   compact?: boolean;
 }) {
   const ws = useWorkshop();

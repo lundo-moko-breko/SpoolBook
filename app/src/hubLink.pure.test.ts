@@ -160,11 +160,11 @@ describe("hubLink.pure", () => {
     assert.equal(choices.hubTitle, "Connect to a Hub");
 
     const panel = connectPanelCopy();
-    assert.equal(panel.whereToFind.includes("Settings › Devices"), true);
+    assert.equal(panel.whereToFind.includes("Hub Settings › Paired devices"), true);
     assert.equal(panel.connectBtn, "Connect");
   });
 
-  it("describes each library mode in Settings › Library", () => {
+  it("describes each library mode in Device Settings › Hub connection", () => {
     const folder = libraryModeCopy({ mode: "folder" }, true);
     assert.equal(folder.mode, "folder");
     assert.equal(folder.switchToHubBtn, "Connect to a Hub instead");

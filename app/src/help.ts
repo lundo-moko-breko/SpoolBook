@@ -103,7 +103,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "phone-and-hub",
     title: "Using SpoolBook on your phone",
     body:
-      "Your phone connects to the Hub running inside SpoolBook on your computer (Mac, Windows, or Linux) rather than talking to printers directly. Pair your phone from Settings › Devices › \"Pair a phone, tablet or Familiar\" so it shares the same library.\n\n" +
+      "Your phone connects to the Hub running inside SpoolBook on your computer (Mac, Windows, or Linux) rather than talking to printers directly. Pair your phone from Hub Settings › Paired devices › \"Pair a phone, tablet or Familiar\" so it shares the same library.\n\n" +
       "The computer running the Hub needs to stay on and be able to reach your printers for live status, cameras, and updates to come through.",
     tags: ["phone", "mobile", "iphone", "android", "hub", "pair", "pairing", "sync", "devices", "familiar"],
   },
@@ -111,7 +111,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "syslog-siem",
     title: "Sending logs to a syslog or SIEM server",
     body:
-      "SpoolBook can forward alerts, tickets, maintenance events, prints, and Hub audit logs to a syslog server or SIEM. Open Settings › Integrations on the computer running SpoolBook to set the destination host, port, and transport.\n\n" +
+      "SpoolBook can forward alerts, tickets, maintenance events, prints, and Hub audit logs to a syslog server or SIEM. Open Hub Settings › Plug-ins on the computer running SpoolBook to set the destination host, port, and transport.\n\n" +
       "Log forwarding is configured per computer and stays off until you turn it on there.",
     tags: ["syslog", "siem", "logs", "forwarding", "audit", "integrations", "settings"],
   },
@@ -119,7 +119,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "os-permissions",
     title: "Checking this computer's permissions and system settings",
     body:
-      "Open Settings › This computer on the Mac, Windows, or Linux machine running SpoolBook to see what the operating system lets SpoolBook do—including Local Network access, Keychain entries, Notifications, Camera, Open at login, firewall ports, and installed background helpers.\n\n" +
+      "Open Device Settings › Permissions on the Mac, Windows, or Linux machine running SpoolBook to see what the operating system lets SpoolBook do, including Local Network access, Keychain entries, Notifications, Camera, Open at login, firewall ports, and installed background helpers.\n\n" +
       "Each check shows whether it is working or needs attention, explains how to fix it, and gives an Open settings button where the system provides a direct link. This tab is only shown on the computer itself, not on a paired phone.",
     tags: ["this computer", "permissions", "os", "system settings", "local network", "keychain", "notifications", "camera", "firewall", "familiar", "login"],
   },
@@ -127,7 +127,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "keep-awake",
     title: "Keeping this computer awake while it's the Hub",
     body:
-      "Turn on Keep this computer awake while it's the Hub in Settings › This computer to prevent system sleep while this computer is sharing your library. Your display can still sleep normally.\n\n" +
+      "Turn on Keep this computer awake while it's the Hub in Hub Settings › Overview to prevent system sleep while this computer is sharing your library. Your display can still sleep normally.\n\n" +
       "Keep awake is off by default, stored per computer, and only activates while the Hub is running. Turning the Hub off or quitting SpoolBook releases it immediately. On a laptop, closing the lid can still put the computer to sleep (on macOS, unless plugged in with an external display).",
     tags: ["keep awake", "sleep", "power", "hub", "this computer", "lid", "laptop", "pmset", "systemd-inhibit"],
   },

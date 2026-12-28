@@ -1,5 +1,5 @@
 /**
- * Pure helpers for library levels (0.5.0 setup wizard + Settings › Library & Workflow).
+ * Pure helpers for library levels (0.5.0 setup wizard + Hub Settings › Library and What to track).
  *
  * No new `level` setting and no hiding of settings: the four levels are simply
  * today's library options, ordered from least to most:
@@ -578,7 +578,7 @@ export function isMoistureSensitiveFamily(family?: string | null): boolean {
 }
 
 /**
- * Returns a gentle one-line suggestion to move up a level on Settings › Library ›
+ * Returns a gentle one-line suggestion to move up a level on Hub Settings › Library ›
  * How you keep track (never a pop-up). Returns `null` once dismissed in
  * `settings/stash.json` (`level_nudge_dismissed: true`) or when no nudge applies.
  */

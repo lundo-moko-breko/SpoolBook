@@ -117,7 +117,7 @@ export function formatModelFolderMismatch(total: number): string {
 }
 
 /**
- * In Settings › Models, switching to "In the library" on a computer whose
+ * In Hub Settings › Vault, switching to "In the library" on a computer whose
  * external folder isn't set yet would change the shared setting for every
  * computer: ask first.
  */

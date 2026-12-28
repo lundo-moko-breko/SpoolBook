@@ -849,7 +849,7 @@ export function SliceDialog(props: { a: Artifact; path: string; work: boolean; s
             <p className="muted">
               The slicer slices a copy with the settings already in this project: its printer, process and filaments. Nothing in your slicer changes, and the project stays as it is. The sliced file goes in this model's sliced files, under Ready to print.
             </p>
-            {slicers && slicers.length === 0 && <div className="notice">No slicer here can slice on its own. Install OrcaSlicer, or set where it is in Settings › Slicers.</div>}
+            {slicers && slicers.length === 0 && <div className="notice">No slicer here can slice on its own. Install OrcaSlicer, or set where it is in Device Settings › Slicers.</div>}
             {slicers && slicers.length > 1 && (
               <label className="field">
                 <span>Slice with</span>

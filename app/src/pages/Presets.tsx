@@ -265,7 +265,7 @@ function SlicersView(props: { slicers: SlicerInfo[]; scan: SlicerPresets[] | nul
       <div className="seg" style={{ marginBottom: 12 }}>
         {KINDS.map((k) => <button key={k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{k === "all" ? "All" : KIND_LABEL[k]}</button>)}
       </div>
-      {!orca.length && <div className="small muted">No Orca-family slicer found on this computer. Point to one in Settings, Slicers.</div>}
+      {!orca.length && <div className="small muted">No Orca-family slicer found on this computer. Point to one in Device Settings › Slicers.</div>}
       {orca.map((sl) => {
         const s = props.scan?.find((x) => x.slicer === sl.id);
         const rows = (s?.found ?? []).filter((f) => (kind === "all" || f.kind === kind) && matchesAll(props.search, f.name, f.inherits, KIND_LABEL[f.kind], STATUS[f.status].label));

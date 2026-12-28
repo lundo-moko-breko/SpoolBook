@@ -1077,7 +1077,7 @@ export default function VaultPage(props: { focus?: string | null }) {
             )}
             {desktop && (
               <button type="button" className="linkish" onClick={() => ws.go("settings", "models")}>
-                Open Settings, Models
+                Open Hub Settings › Vault
               </button>
             )}
           </div>

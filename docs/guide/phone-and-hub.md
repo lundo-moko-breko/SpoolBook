@@ -4,13 +4,13 @@ The **Hub** lets your phone and tablet use your library. It runs inside the desk
 
 ## Turn on the Hub
 
-1. On the computer that should share the library, open **Settings › Devices**.
+1. On the computer that should share the library, open **Hub Settings › Overview**.
 2. Turn on **Share this library from this computer**.
 3. Under **Address**, choose how phones reach this computer: its `.local` name (automatic), its name on your network's DNS, or an IP address. Labels use this address too, so pick one that won't change.
 
 ## Pair a phone
 
-1. In **Settings › Devices**, choose **Pair a phone, tablet or Familiar**. A QR code appears.
+1. In **Hub Settings › Paired devices**, choose **Pair a phone, tablet or Familiar**. A QR code appears.
 2. Point the phone's camera at the code and open the link.
 3. The Hub uses its own certificate. The pairing page shows how to trust it once on your phone, so the browser stops warning and the camera can scan.
 4. Done. The phone shows up under **Paired devices**, where you can remove it later.

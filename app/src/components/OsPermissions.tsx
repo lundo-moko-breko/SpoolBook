@@ -52,32 +52,24 @@ function keepAwakePillLabel(ka: KeepAwake): string {
   return "Off";
 }
 
-export default function OsPermissions() {
-  const [groups, setGroups] = useState<PermissionGroup[]>([]);
+/** Standalone Keep this computer awake card (shown under Hub Settings › Overview on the Hub's computer). */
+export function KeepAwakeCard() {
   const [keepAwake, setKeepAwake] = useState<KeepAwake | null>(null);
-  const [loading, setLoading] = useState(true);
   const [savingAwake, setSavingAwake] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
-  const [openingId, setOpeningId] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [data, ka] = await Promise.all([api.osPermissions(), api.keepAwakeGet()]);
-      setGroups(data);
-      setKeepAwake(ka);
-    } catch (e) {
-      setError(String(e).replace(/^\w*Error:\s*/, ""));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    let alive = true;
+    api
+      .keepAwakeGet()
+      .then((ka) => {
+        if (alive) setKeepAwake(ka);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const toggleKeepAwake = async (next: boolean) => {
     setOpenError(null);
@@ -92,6 +84,87 @@ export default function OsPermissions() {
     }
   };
 
+  if (!keepAwake) return null;
+  const kaPillState = keepAwakePillState(keepAwake);
+
+  return (
+    <section className="card os-perm-group" aria-label="Power">
+      {openError && <div className="notice error" style={{ marginBottom: 8 }}>{openError}</div>}
+      <div className="os-perm-group-head">
+        <div className="os-perm-group-title">
+          <h2>Power</h2>
+          <span className="tag">Hub computer</span>
+        </div>
+        <span className={`os-perm-status ${keepAwake.active ? "running" : ""}`}>
+          {keepAwake.active ? "Awake while Hub runs" : "System default"}
+        </span>
+      </div>
+
+      <div className="os-perm-list">
+        <div className={`os-perm-row state-${kaPillState}`}>
+          <div className="os-perm-row-main">
+            <div className="os-perm-row-head">
+              <span className={`os-perm-dot state-${kaPillState}`} aria-hidden="true" />
+              <span className="os-perm-label">
+                Keep this computer awake while it&apos;s the Hub
+              </span>
+              <span className={`os-perm-state state-${kaPillState}`}>
+                {keepAwakePillLabel(keepAwake)}
+              </span>
+            </div>
+            <p className="os-perm-detail">{keepAwakeStateText(keepAwake)}</p>
+            <p className="os-perm-fix small">
+              The display can still sleep; only system sleep is prevented.
+              {keepAwake.note ? ` ${keepAwake.note}` : ""}
+            </p>
+          </div>
+
+          <div className="os-perm-row-action">
+            <label className="os-perm-switch">
+              <input
+                type="checkbox"
+                checked={keepAwake.enabled}
+                disabled={savingAwake}
+                onChange={(e) => void toggleKeepAwake(e.target.checked)}
+                aria-label="Keep this computer awake while it's the Hub"
+              />
+              <span className="os-perm-switch-track" aria-hidden="true" />
+              <span className="os-perm-switch-text">
+                {savingAwake ? "Saving…" : keepAwake.enabled ? "On" : "Off"}
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function OsPermissions(props: { includeKeepAwake?: boolean } = {}) {
+  const includeKeepAwake = props.includeKeepAwake ?? true;
+  const [groups, setGroups] = useState<PermissionGroup[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await api.osPermissions();
+      setGroups(data);
+    } catch (e) {
+      setError(String(e).replace(/^\w*Error:\s*/, ""));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
   const openSettings = async (check: PermissionCheck) => {
     setOpenError(null);
     setOpeningId(check.id);
@@ -104,8 +177,6 @@ export default function OsPermissions() {
     }
   };
 
-  const kaPillState = keepAwake ? keepAwakePillState(keepAwake) : "not_needed";
-
   return (
     <div className="os-perm">
       <div className="os-perm-bar">
@@ -117,59 +188,7 @@ export default function OsPermissions() {
       {error && <div className="notice error">{error}</div>}
       {openError && <div className="notice error">{openError}</div>}
 
-      {keepAwake && (
-        <section className="card os-perm-group" aria-label="Power">
-          <div className="os-perm-group-head">
-            <div className="os-perm-group-title">
-              <h2>Power</h2>
-              <span className="tag">This computer</span>
-            </div>
-            <span className={`os-perm-status ${keepAwake.active ? "running" : ""}`}>
-              {keepAwake.active ? "Awake while Hub runs" : "System default"}
-            </span>
-          </div>
-
-          <div className="os-perm-list">
-            <div className={`os-perm-row state-${kaPillState}`}>
-              <div className="os-perm-row-main">
-                <div className="os-perm-row-head">
-                  <span
-                    className={`os-perm-dot state-${kaPillState}`}
-                    aria-hidden="true"
-                  />
-                  <span className="os-perm-label">
-                    Keep this computer awake while it&apos;s the Hub
-                  </span>
-                  <span className={`os-perm-state state-${kaPillState}`}>
-                    {keepAwakePillLabel(keepAwake)}
-                  </span>
-                </div>
-                <p className="os-perm-detail">{keepAwakeStateText(keepAwake)}</p>
-                <p className="os-perm-fix small">
-                  The display can still sleep; only system sleep is prevented.
-                  {keepAwake.note ? ` ${keepAwake.note}` : ""}
-                </p>
-              </div>
-
-              <div className="os-perm-row-action">
-                <label className="os-perm-switch">
-                  <input
-                    type="checkbox"
-                    checked={keepAwake.enabled}
-                    disabled={savingAwake}
-                    onChange={(e) => void toggleKeepAwake(e.target.checked)}
-                    aria-label="Keep this computer awake while it's the Hub"
-                  />
-                  <span className="os-perm-switch-track" aria-hidden="true" />
-                  <span className="os-perm-switch-text">
-                    {savingAwake ? "Saving…" : keepAwake.enabled ? "On" : "Off"}
-                  </span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {includeKeepAwake && <KeepAwakeCard />}
 
       {!loading && !error && groups.length === 0 && (
         <div className="notice">No permission checks are available for this computer.</div>

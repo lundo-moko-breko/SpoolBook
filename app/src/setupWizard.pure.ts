@@ -346,7 +346,7 @@ export function wizardCopy() {
     nextBtn: "Next",
     choose: {
       heading: "How do you want to set up this computer?",
-      subtitle: "You can change any of this later in Settings › Library.",
+      subtitle: "You can change any of this later in Hub Settings › Library.",
       newTitle: "New system",
       newText: "Start a new library on this computer, or open a library folder you already have.",
       newBtn: "Set up a new system",
@@ -384,7 +384,7 @@ export function wizardCopy() {
     },
     newFeatures: {
       heading: "Fine-tune your features",
-      subtitle: "These start from your chosen option. Change any switch now or later in Settings › Workflow. Nothing is hidden.",
+      subtitle: "These start from your chosen option. Change any switch now or later in Hub Settings › What to track. Nothing is hidden.",
       colorsOnlyNote: "You chose Just brands and colors, so spool weighing, labels, and drying are off. Switch to tracking individual spools below if you want them.",
       switchToSpoolsBtn: "Track individual spools instead",
       switchToColorsBtn: "Keep just brands and colors",
@@ -394,7 +394,7 @@ export function wizardCopy() {
       toggleLabel: "Make this computer the Hub",
       toggleLine: "Other computers, phones, and Familiars on your network can connect to this library without syncing files.",
       existingOffHint: "Left off by default for an existing library, in case another computer is already hosting the Hub.",
-      offNote: "You can turn the Hub on or off anytime in Settings › Devices.",
+      offNote: "You can turn the Hub on or off anytime in Hub Settings › Overview.",
     },
     newFinish: {
       heading: "Check and finish",
@@ -409,7 +409,7 @@ export function wizardCopy() {
     },
     joinConnect: {
       heading: "Connect to a Hub",
-      subtitle: "On the Hub's computer, open Settings › Devices and copy a pairing link.",
+      subtitle: "On the Hub's computer, open Hub Settings › Paired devices and copy a pairing link.",
       nextBtn: "Next",
     },
     joinLibrary: {
@@ -610,6 +610,8 @@ export interface NewSystemWriteResult {
   failedStep?: NewSystemWriteStep;
   failedStepLabel?: string;
   error?: string;
+  /** Folder that this wizard run itself created, so retrying doesn't treat it as an existing library. */
+  createdLibraryFolder?: string | null;
 }
 
 export const NEW_SYSTEM_STEP_LABELS: Record<NewSystemWriteStep, string> = {
@@ -661,16 +663,19 @@ export async function runNewSystemSetup(
   state: SetupWizardState,
   deps: NewSystemWriteDeps,
   alreadyCompleted: readonly NewSystemWriteStep[] = [],
+  createdLibraryFolder?: string | null,
 ): Promise<NewSystemWriteResult> {
   const completed: NewSystemWriteStep[] = [...alreadyCompleted];
   const done = new Set<NewSystemWriteStep>(completed);
   let effectiveState = state;
   let status: Status | undefined;
+  let createdFolder: string | null = createdLibraryFolder ?? null;
+  const folder = state.libraryFolder.trim();
 
-  if (!done.has("library")) {
+  if (!done.has("library") && !(createdFolder && createdFolder === folder)) {
     let look: LibraryLook;
     try {
-      look = await deps.libraryLook(state.libraryFolder.trim());
+      look = await deps.libraryLook(folder);
     } catch (e) {
       return {
         ok: false,
@@ -678,6 +683,7 @@ export async function runNewSystemSetup(
         failedStep: "library",
         failedStepLabel: NEW_SYSTEM_STEP_LABELS.library,
         error: cleanError(e),
+        createdLibraryFolder: createdFolder,
       };
     }
     const lookErr = libraryLookError(look);
@@ -688,6 +694,7 @@ export async function runNewSystemSetup(
         failedStep: "library",
         failedStepLabel: NEW_SYSTEM_STEP_LABELS.library,
         error: lookErr,
+        createdLibraryFolder: createdFolder,
       };
     }
     if (look.readable && look.library) {
@@ -705,7 +712,8 @@ export async function runNewSystemSetup(
     if (done.has(step)) continue;
     try {
       if (step === "library") {
-        status = await deps.setLibrary(effectiveState.libraryFolder.trim());
+        status = await deps.setLibrary(folder);
+        if (!effectiveState.existingLibraryName) createdFolder = folder;
       } else if (step === "vault") {
         await deps.vaultStoreSet("elsewhere", effectiveState.vaultFolder.trim());
       } else if (step === "workflow") {
@@ -723,11 +731,12 @@ export async function runNewSystemSetup(
         failedStep: step,
         failedStepLabel: NEW_SYSTEM_STEP_LABELS[step],
         error: cleanError(e),
+        createdLibraryFolder: createdFolder,
       };
     }
   }
 
-  return { ok: true, status, completedSteps: completed };
+  return { ok: true, status, completedSteps: completed, createdLibraryFolder: createdFolder };
 }
 
 export type JoinWriteStep = "connect" | "folders";

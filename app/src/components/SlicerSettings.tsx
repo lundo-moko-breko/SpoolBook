@@ -4,7 +4,7 @@ import type { SlicerInfo } from "../types";
 
 const FAMILY: Record<string, string> = { orca: "Orca-family presets (JSON)", prusa: "PrusaSlicer presets (INI)", cura: "Cura profiles" };
 
-/** Settings, Slicers: where each slicer is on this computer. Found on its own; fix it by hand if it's somewhere else. */
+/** Device Settings › Slicers: where each slicer is on this computer. Found on its own; fix it by hand if it's somewhere else. */
 export default function SlicerSettings() {
   const [list, setList] = useState<SlicerInfo[] | null>(null);
   const [error, setError] = useState<string | null>(null);

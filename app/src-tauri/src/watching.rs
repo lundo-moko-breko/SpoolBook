@@ -1457,7 +1457,7 @@ fn test_now(state: &AppState, a: IdArgs) -> CmdResult<Value> {
         None => {
             let (s, _) = load_settings(state)?;
             if !s.on {
-                return Err("Turn on Camera watch first (Settings › Camera watch).".into());
+                return Err("Turn on Camera watch first (Hub Settings › Watching prints).".into());
             }
             let r = TestResult { printer: a.id.clone(), status: "asked".into(), at: now_rfc3339(), by: Some(this_computer()), ..Default::default() };
             write_json(state, &test_path(&a.id), &r)?;

@@ -88,7 +88,7 @@ export function networkOfFind(f: NetFind) {
   return networkOf(f);
 }
 
-/** Settings › Connections: the opt-in switch. */
+/** Hub Settings › Finding printers: the opt-in switch. */
 export function NetworkSettingsCard() {
   const [s, setS] = useState<NetworkSettings | null>(null);
   const [error, setError] = useState("");

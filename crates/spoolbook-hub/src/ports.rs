@@ -157,11 +157,11 @@ pub(crate) async fn hub(port: u16, chosen: bool) -> Result<TcpListener, String> 
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     if chosen {
-        return Err(format!("{} Choose another port, or go back to the automatic one, in the advanced service settings.", first.explain(port)));
+        return Err(format!("{} Choose another port, or go back to the automatic one, in Hub Settings › Advanced services.", first.explain(port)));
     }
     HUB_FALLBACKS.into_iter().filter(|p| *p != port).find_map(|p| listen(p).ok()).ok_or_else(|| {
         let tried = HUB_FALLBACKS.map(|p| p.to_string()).join(", ");
-        format!("{} So are the ports SpoolBook tries next ({tried}). Choose a free one in the advanced service settings.", first.explain(port))
+        format!("{} So are the ports SpoolBook tries next ({tried}). Choose a free one in Hub Settings › Advanced services.", first.explain(port))
     })
 }
 
