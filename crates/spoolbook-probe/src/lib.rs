@@ -132,8 +132,9 @@ fn check_ports(ask: &Ask, ip: IpAddr, own_port: Option<u16>, ports: &[(u16, &str
         list.push((p, "The port you typed"));
     }
     let started = Instant::now();
-    let tried: Vec<(u16, &str, std::io::Result<TcpStream>)> = std::thread::scope(|s| {
-        let js: Vec<_> = list.iter().map(|&(p, n)| s.spawn(move || (p, n, TcpStream::connect_timeout(&SocketAddr::new(ip, p), Duration::from_millis(1500))))).collect();
+    // Each is closed right away: a Bambu A1 lets nobody else in while a silent one stays open.
+    let tried: Vec<(u16, &str, std::io::Result<()>)> = std::thread::scope(|s| {
+        let js: Vec<_> = list.iter().map(|&(p, n)| s.spawn(move || (p, n, TcpStream::connect_timeout(&SocketAddr::new(ip, p), Duration::from_millis(1500)).map(drop)))).collect();
         js.into_iter().map(|j| j.join().unwrap()).collect()
     });
     let open: Vec<u16> = tried.iter().filter(|(_, _, r)| r.is_ok()).map(|(p, ..)| *p).collect();
@@ -471,6 +472,24 @@ mod tests {
         for l in log.lock().unwrap().iter() {
             assert!(l.starts_with("GET ") || l.starts_with("POST /printer/objects/query "), "{l}");
         }
+    }
+
+    /// A Bambu A1 serves nobody else while a connection that says nothing is open.
+    #[test]
+    fn looking_for_open_ports_doesnt_keep_the_printer_busy() {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            for mut s in l.incoming().flatten() {
+                let mut b = [0u8; 2048];
+                if s.read(&mut b).is_ok_and(|n| n > 0) {
+                    let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 17\r\nConnection: close\r\n\r\n{{\"hello\":\"there\"}}");
+                }
+            }
+        });
+        let ask = Ask { host: format!("127.0.0.1:{port}"), ..Default::default() };
+        let r = check_ports(&ask, "127.0.0.1".parse().unwrap(), Some(port), &[]).unwrap();
+        assert!(serde_json::to_string(&r).unwrap().contains("there"));
     }
 
     #[test]

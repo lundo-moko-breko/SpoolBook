@@ -101,7 +101,7 @@ impl Hider {
                 let mut out = Map::new();
                 for (k, x) in m {
                     // A private field holding a group ("location": {…}) is hidden whole.
-                    let shown = if private_key(name_of(k, x)) && !blank(x) { Value::String(HIDDEN.into()) } else { self.at(k, x) };
+                    let shown = if private_key(name_of(k, x)) && !blank(x) && !(k == "id" && counts(x)) { Value::String(HIDDEN.into()) } else { self.at(k, x) };
                     // Two names can turn into the same hidden one: keep both.
                     let base = self.text(k);
                     let mut name = base.clone();
@@ -163,6 +163,11 @@ impl Hider {
         }
         out
     }
+}
+
+/// "id": 0 is the first feeder box or fan, not anyone's number.
+fn counts(v: &Value) -> bool {
+    v.as_u64().is_some_and(|n| n < 100)
 }
 
 fn blank(v: &Value) -> bool {
@@ -308,6 +313,7 @@ mod tests {
         let v = h().value(&json!({
             "anycubic/anycubicCloud/v1/web/printer/20029/<device>/info": { "type": "info", "data": { "ip": "192.168.1.50", "printerName": "Big Max", "state": "free", "project": { "filename": "gift.gcode" } } },
             "x/cloud/note": "plain text",
+            "boxes": [{ "id": 1 }, { "id": 4711 }, { "id": "7" }],
             "home/wifi": { "name": "Home net" },
         }));
         let m = &v["anycubic/anycubicCloud/v1/web/printer/20029/<device>/info"]["data"];
@@ -316,6 +322,7 @@ mod tests {
             assert_eq!(m[k], HIDDEN, "{k}");
         }
         assert_eq!(m["project"]["filename"], HIDDEN);
+        assert_eq!(v["boxes"], json!([{ "id": 1 }, { "id": HIDDEN }, { "id": HIDDEN }]));
         assert_eq!(v["x/cloud/note"], HIDDEN);
         assert_eq!(v["home/wifi"], HIDDEN);
     }
