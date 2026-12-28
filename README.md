@@ -29,7 +29,7 @@ SpoolBook keeps track of your 3D printing: every spool you own, where it is, wha
 - **Lore and notifications.** Takes the grams off the right spools after a print and keeps **Lore** together: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes, CSV/PDF reports and built-in offline Help. Get alerts from the glowing wizard's staff in the app, native desktop notifications, phone push via **ntfy** (QR code setup), Pushover or webhooks — with quiet hours and delivery logs.
 
 **Models (the Vault)**
-- **A plain-folder model store** in a folder you choose (your computer, a NAS), one folder per model with readable file names, so you can browse it without SpoolBook. Add `.3mf`, STL, STEP, OBJ, folders and zips, or link folders that stay where they are.
+- **A plain-folder model store** in a folder you choose (your computer, a NAS), one folder per model with readable file names, so you can browse it without SpoolBook. Add `.3mf`, STL, STEP, OBJ, folders and zips, start an empty model from just a name, or link folders that stay where they are.
 - **Folder tree, categories and list columns.** Browse your store's folder tree beside the grid or an open model, drag models between folders with undo, filter by category/genre/scale, and resize, choose and save custom list columns.
 - **STEP files built in.** Import `.step` and `.stp` CAD files with the bundled OpenCascade converter (no separate install needed) with automatic mesh rebuilds when a file changes.
 - **Revisions, variants and `.3mf` project viewer.** Track revisions and variants, open working copies in a slicer, inspect parts in the 3D viewer and preview multi-plate `.3mf` projects with real bed dimensions and filament colors.

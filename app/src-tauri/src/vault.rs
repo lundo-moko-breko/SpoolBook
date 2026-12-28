@@ -456,6 +456,14 @@ fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
     keep(state, &art, None)
 }
 
+/// A model started from just a name: its folder in the store, with no files yet.
+fn new_now(state: &AppState, plan: Plan) -> CmdResult<StoredRecord> {
+    let (store, root, _) = ready_store(state)?;
+    let ids: std::collections::HashSet<String> = artifacts(state)?.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
+    let art = vault::create(&root, &store, &plan, &|id| ids.contains(id))?;
+    keep(state, &art, None)
+}
+
 /// A model downloaded on a phone, in the iPhone app's Model sites sheet: the Hub
 /// saved the upload and hands it here. It goes into the Vault marked for Incoming
 /// review, with the page it came from kept as its source so the designer gets
@@ -1583,6 +1591,7 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_review_count" => Ok(json!(artifacts(state)?.iter().filter(|r| r.record.get("tags").and_then(Value::as_array).map(|t| t.iter().any(|x| x.as_str() == Some(vault::watch::REVIEW_TAG))).unwrap_or(false)).count())),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
         "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_new" => to(serde_json::to_value(new_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_revision" => to(serde_json::to_value(revision_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_update" => to(serde_json::to_value(update_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_image" => to(serde_json::to_value(image_now(state, serde_json::from_value(args).map_err(parse)?)?)),

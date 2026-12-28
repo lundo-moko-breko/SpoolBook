@@ -136,7 +136,8 @@ pub struct Link {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Source {
-    /// `3mf`, `model` (one STL/STEP/OBJ), `folder` or `zip`.
+    /// `3mf`, `model` (one STL/STEP/OBJ), `folder`, `zip`, or `new` (started
+    /// from just a name, with no original file).
     #[serde(default)]
     pub kind: String,
     #[serde(default)]
