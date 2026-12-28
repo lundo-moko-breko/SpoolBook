@@ -12,6 +12,10 @@ export type LibraryMode = "none" | "folder" | "hub";
 export interface HubLink {
   mode: LibraryMode;
   library_name?: string; // the Hub's library
+  library_id?: string; // the Hub's library id (when known)
+  library_folder?: string; // optional direct path to the library folder on this computer
+  vault_folder?: string; // optional direct path to the Vault folder on this computer
+  cache_folder?: string; // optional local working-copy cache folder
   hub_name?: string; // the computer it runs on, when known
   address?: string; // the one that answered last
   state?: "online" | "offline" | "not_paired";
@@ -31,16 +35,26 @@ export interface DesktopHubEnv {
   isPhone: boolean;
 }
 
-export type HubConnectErrorKind =
+export type HubConnectErrorCode =
   | "not_a_link"
   | "expired_or_used"
   | "unreachable"
+  | "wrong_certificate"
   | "already_connected"
-  | "unknown";
+  | "not_paired"
+  | "hub_too_old"
+  | "other";
+
+export interface HubLinkErrorPayload {
+  code: HubConnectErrorCode;
+  message: string;
+}
 
 export interface HubConnectError {
-  kind: HubConnectErrorKind;
+  kind: HubConnectErrorCode;
   message: string;
+  /** False when the user must not retry the same link (e.g. wrong_certificate). */
+  canRetry: boolean;
 }
 
 export interface HubAwayBannerState {
@@ -49,6 +63,17 @@ export interface HubAwayBannerState {
   actionLabel: string;
   busyLabel: string;
 }
+
+const KNOWN_ERROR_CODES = new Set<string>([
+  "not_a_link",
+  "expired_or_used",
+  "unreachable",
+  "wrong_certificate",
+  "already_connected",
+  "not_paired",
+  "hub_too_old",
+  "other",
+]);
 
 /**
  * Connecting a computer to a Hub is desktop-only: never shown in a browser
@@ -68,7 +93,13 @@ export function stripPairingSecret(text: string): string {
 
 /**
  * Checks whether pasted input looks like a SpoolBook Hub pairing link before
- * sending it to the backend. Never returns or echoes the `#...` secret.
+ * sending it to the backend. Matches `parse_link` in `spoolbook-familiar`:
+ * - `https://` only with a non-empty host
+ * - path ending in `/pair` or `/pair/`
+ * - fragment `#<code>` (optionally followed by `&alt=...&ca=...`) where `<code>`
+ *   is non-empty ASCII letters and digits.
+ *
+ * Never returns or echoes the `#...` secret in error messages.
  */
 export function validatePairingLink(raw: string): { ok: true; link: string } | { ok: false; error: HubConnectError } {
   const trimmed = raw.trim();
@@ -78,109 +109,132 @@ export function validatePairingLink(raw: string): { ok: true; link: string } | {
       error: {
         kind: "not_a_link",
         message: "Paste the pairing link from Settings › Devices on the Hub's computer.",
+        canRetry: true,
       },
     };
   }
+  const notALink = {
+    ok: false as const,
+    error: {
+      kind: "not_a_link" as const,
+      message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
+      canRetry: true,
+    },
+  };
   let parsed: URL;
   try {
     parsed = new URL(trimmed);
   } catch {
-    return {
-      ok: false,
-      error: {
-        kind: "not_a_link",
-        message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
-      },
-    };
+    return notALink;
   }
-  const schemeOk = parsed.protocol === "http:" || parsed.protocol === "https:";
-  const pathOk = /\/pair\/?$/i.test(parsed.pathname);
-  const hashSecret = parsed.hash.replace(/^#/, "").trim();
-  if (!schemeOk || !parsed.hostname || !pathOk || !hashSecret) {
-    return {
-      ok: false,
-      error: {
-        kind: "not_a_link",
-        message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
-      },
-    };
+  if (parsed.protocol !== "https:" || !parsed.hostname) {
+    return notALink;
+  }
+  if (!/\/pair\/?$/i.test(parsed.pathname)) {
+    return notALink;
+  }
+  const fragment = parsed.hash.replace(/^#/, "");
+  if (!fragment || /\s/.test(fragment)) {
+    return notALink;
+  }
+  const code = fragment.split("&")[0] ?? "";
+  if (!code || !/^[A-Za-z0-9]+$/.test(code)) {
+    return notALink;
   }
   return { ok: true, link: trimmed };
 }
 
+function extractErrorObject(raw: unknown): { code?: string; message?: string } | null {
+  if (raw && typeof raw === "object") {
+    const obj = raw as { code?: unknown; message?: unknown };
+    return {
+      code: typeof obj.code === "string" ? obj.code : undefined,
+      message: typeof obj.message === "string" ? obj.message : undefined,
+    };
+  }
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        const parsed = JSON.parse(trimmed) as { code?: unknown; message?: unknown };
+        if (parsed && typeof parsed === "object") {
+          return {
+            code: typeof parsed.code === "string" ? parsed.code : undefined,
+            message: typeof parsed.message === "string" ? parsed.message : undefined,
+          };
+        }
+      } catch {
+        // Not valid JSON; treat as opaque fallback text.
+      }
+    }
+  }
+  return null;
+}
+
 /**
- * Turns a backend or preview error into one of the four clear user-facing
- * errors, stripping any pairing secret that might appear in the raw message.
+ * Turns a `{ code, message }` rejection from `hub_link_*` into a user-facing
+ * error. Chooses words strictly by `code` (never by searching `message`) so a
+ * security warning like `wrong_certificate` can never be misread as a network
+ * error. Anything without a known `code` becomes `other`.
  */
 export function classifyHubConnectError(raw: unknown): HubConnectError {
-  const clean = stripPairingSecret(String(raw ?? "").replace(/^Error:\s*/i, "")).trim();
-  const lower = clean.toLowerCase();
+  const obj = extractErrorObject(raw);
+  const code: HubConnectErrorCode =
+    obj?.code && KNOWN_ERROR_CODES.has(obj.code) ? (obj.code as HubConnectErrorCode) : "other";
 
-  if (
-    lower.includes("already connected") ||
-    lower.includes("already paired to this hub") ||
-    lower.includes("same hub")
-  ) {
-    return {
-      kind: "already_connected",
-      message: "This computer is already connected to this Hub.",
-    };
+  switch (code) {
+    case "not_a_link":
+      return {
+        kind: "not_a_link",
+        message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
+        canRetry: true,
+      };
+    case "expired_or_used":
+      return {
+        kind: "expired_or_used",
+        message: "This pairing link has expired or was already used. Create a fresh one in Settings › Devices on the Hub's computer.",
+        canRetry: true,
+      };
+    case "unreachable":
+      return {
+        kind: "unreachable",
+        message: "Can't reach that Hub right now. Check that the Hub's computer is on and both computers are on the same network.",
+        canRetry: true,
+      };
+    case "wrong_certificate":
+      return {
+        kind: "wrong_certificate",
+        message: "This Hub's certificate doesn't match the pairing link. Don't connect. Copy a new link on the Hub's computer.",
+        canRetry: false,
+      };
+    case "already_connected":
+      return {
+        kind: "already_connected",
+        message: "This computer is already connected to this Hub.",
+        canRetry: true,
+      };
+    case "not_paired":
+      return {
+        kind: "not_paired",
+        message: "This computer is no longer paired with the Hub. Copy a new pairing link in Settings › Devices on the Hub's computer.",
+        canRetry: true,
+      };
+    case "hub_too_old":
+      return {
+        kind: "hub_too_old",
+        message: "That Hub is running an older version of SpoolBook. Update SpoolBook on the Hub's computer first.",
+        canRetry: true,
+      };
+    case "other": {
+      const rawMsg = obj?.message ?? (typeof raw === "string" ? raw : "");
+      const clean = stripPairingSecret(rawMsg.replace(/^Error:\s*/i, "")).trim();
+      return {
+        kind: "other",
+        message: clean || "Couldn't connect to that Hub right now.",
+        canRetry: true,
+      };
+    }
   }
-
-  if (
-    lower.includes("not a pairing link") ||
-    lower.includes("invalid link") ||
-    lower.includes("invalid url") ||
-    lower.includes("missing secret") ||
-    lower.includes("bad pairing")
-  ) {
-    return {
-      kind: "not_a_link",
-      message: "That doesn't look like a SpoolBook pairing link. Copy the full link from Settings › Devices on the Hub's computer.",
-    };
-  }
-
-  if (
-    lower.includes("expired") ||
-    lower.includes("already used") ||
-    /\bused\b/.test(lower) ||
-    lower.includes("401") ||
-    lower.includes("403") ||
-    lower.includes("410") ||
-    lower.includes("revoked") ||
-    lower.includes("invalid code") ||
-    lower.includes("not valid")
-  ) {
-    return {
-      kind: "expired_or_used",
-      message: "This pairing link has expired or was already used. Create a fresh one in Settings › Devices on the Hub's computer.",
-    };
-  }
-
-  if (
-    lower.includes("reach") ||
-    lower.includes("unreachable") ||
-    lower.includes("timeout") ||
-    lower.includes("timed out") ||
-    lower.includes("refused") ||
-    lower.includes("econnrefused") ||
-    lower.includes("network") ||
-    lower.includes("dns") ||
-    lower.includes("offline") ||
-    lower.includes("no answer") ||
-    lower.includes("connect") ||
-    lower.includes("failed to fetch")
-  ) {
-    return {
-      kind: "unreachable",
-      message: "Can't reach that Hub right now. Check that the Hub's computer is on and both computers are on the same network.",
-    };
-  }
-
-  return {
-    kind: "unknown",
-    message: clean || "Couldn't connect to that Hub right now.",
-  };
 }
 
 /** Suggests a clean default name for this computer when connecting to a Hub. */

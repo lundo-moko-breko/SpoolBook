@@ -1,5 +1,6 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
+import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
@@ -2348,33 +2349,39 @@ export const api = {
 
   // ---- Connecting a desktop computer to a SpoolBook Hub (0.5.0, desktop-only) ----
   async hubLinkStatus(): Promise<HubLink> {
-    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
     if (inTauri) return call("hub_link_status");
     return { ...previewHubLink };
   },
   async hubLinkCheck(link: string): Promise<HubLinkPreview> {
-    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
     if (inTauri) return call("hub_link_check", { link });
-    const trimmed = link.trim();
-    let parsed: URL;
-    try {
-      parsed = new URL(trimmed);
-    } catch {
-      throw new Error("Not a pairing link.");
+    const checked = validatePairingLink(link);
+    if (!checked.ok) {
+      throw { code: "not_a_link", message: checked.error.message } satisfies HubLinkErrorPayload;
     }
-    const hash = parsed.hash.replace(/^#/, "").trim();
-    if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !/\/pair\/?$/i.test(parsed.pathname) || !hash) {
-      throw new Error("Not a pairing link.");
-    }
+    const parsed = new URL(checked.link);
     const hostLower = parsed.hostname.toLowerCase();
-    const hashLower = hash.toLowerCase();
-    if (hostLower.includes("offline") || hostLower.includes("unreachable")) {
-      throw new Error("Connection refused: Hub unreachable.");
+    const codeLower = (parsed.hash.replace(/^#/, "").split("&")[0] ?? "").toLowerCase();
+    if (hostLower.includes("wrongcert") || codeLower.includes("wrongcert") || codeLower.includes("badcert")) {
+      throw { code: "wrong_certificate", message: "Hub certificate does not match pairing link." } satisfies HubLinkErrorPayload;
     }
-    if (hashLower.includes("expired") || hashLower.includes("used")) {
-      throw new Error("Pairing link expired or already used.");
+    if (hostLower.includes("offline") || hostLower.includes("unreachable") || codeLower.includes("unreachable")) {
+      throw { code: "unreachable", message: "Hub unreachable." } satisfies HubLinkErrorPayload;
     }
-    const already = hashLower.includes("already") || (previewHubLink.mode === "hub" && previewHubLink.address === parsed.origin);
+    if (codeLower.includes("expired") || codeLower.includes("used")) {
+      throw { code: "expired_or_used", message: "Pairing link expired or already used." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("notpaired")) {
+      throw { code: "not_paired", message: "This computer is not paired." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("tooold") || codeLower.includes("oldhub")) {
+      throw { code: "hub_too_old", message: "Hub version is too old." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("other") || codeLower.includes("error")) {
+      throw { code: "other", message: "Unexpected Hub error." } satisfies HubLinkErrorPayload;
+    }
+    const already = codeLower.includes("already") || (previewHubLink.mode === "hub" && previewHubLink.address === parsed.origin);
     return {
       library_name: "Workshop Library",
       address: parsed.origin,
@@ -2382,15 +2389,16 @@ export const api = {
     };
   },
   async hubLinkConnect(link: string, computerName: string): Promise<HubLink> {
-    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
     if (inTauri) return call("hub_link_connect", { link, computerName });
-    const checked = await this.hubLinkCheck(link);
+    const checked = await api.hubLinkCheck(link);
     if (checked.already_connected) {
-      throw new Error("This computer is already connected to this Hub.");
+      throw { code: "already_connected", message: "This computer is already connected to this Hub." } satisfies HubLinkErrorPayload;
     }
     previewHubLink = {
       mode: "hub",
       library_name: checked.library_name,
+      library_id: "hub-preview",
       hub_name: "Bench Mini",
       address: checked.address,
       state: "online",
@@ -2400,7 +2408,7 @@ export const api = {
     return { ...previewHubLink };
   },
   async hubLinkDisconnect(): Promise<HubLink> {
-    if (inDemo || inHub) throw new Error("Connecting to a Hub is only available in the desktop app.");
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
     if (inTauri) return call("hub_link_disconnect");
     previewHubLink = previewHubLink.kept_folder
       ? { mode: "folder", kept_folder: previewHubLink.kept_folder }

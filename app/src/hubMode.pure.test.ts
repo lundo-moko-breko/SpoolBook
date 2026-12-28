@@ -45,13 +45,13 @@ test("HUB_MODE_API has a row for every member on `api` in app/src/api.ts", () =>
 test("every HUB_MODE_API row has a valid route and non-empty reason", () => {
   for (const [name, entry] of Object.entries(HUB_MODE_API)) {
     assert.ok(
-      entry.route === "hub" || entry.route === "here" || entry.route === "hidden",
+      entry.route === "hub" || entry.route === "here" || entry.route === "later" || entry.route === "hidden",
       `Invalid route for ${name}: ${entry.route}`,
     );
     assert.ok(entry.reason.trim().length > 0, `Empty reason for ${name}`);
   }
   const counts = hubModeCounts();
-  assert.ok(counts.hub > 0 && counts.here > 0 && counts.hidden > 0);
+  assert.ok(counts.hub > 0 && counts.here > 0 && counts.later > 0 && counts.hidden > 0);
 });
 
 test("desktop-only hub_link_* commands stay local ('here') and are never in Hub ALLOWED", () => {
@@ -78,5 +78,36 @@ test("every 'hub' entry with a command matches Hub ALLOWED or a Hub HTTP route",
         `HUB_MODE_API.${name} is marked "hub" with command "${entry.command}", which is not in Hub ALLOWED`,
       );
     }
+  }
+});
+
+test("splits Hub-capable-later items from truly hidden items", () => {
+  for (const name of [
+    "vaultAdd",
+    "vaultRevision",
+    "vaultRemove",
+    "vaultRestore",
+    "printerPrintStart",
+    "queueAdd",
+    "cameraHealth",
+    "plateWatch",
+    "vaultProjectView",
+    "vaultProjectMesh",
+    "trashList",
+    "mediaTimelapseExport",
+    "sensorList",
+    "bleSettings",
+    "familiarList",
+    "networkScan",
+    "notificationsGet",
+    "forwardGet",
+    "homebridgeStatus",
+    "printerTest",
+    "printerBambuCode",
+  ]) {
+    assert.equal(hubModeFor(name)?.route, "later", `Expected ${name} to be 'later'`);
+  }
+  for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "vaultOpen", "setLibrary", "renameLibrary", "vaultPath"]) {
+    assert.equal(hubModeFor(name)?.route, "hidden", `Expected ${name} to be 'hidden'`);
   }
 });
