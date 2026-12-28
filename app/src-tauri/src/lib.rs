@@ -58,6 +58,7 @@ mod keep_awake {
 }
 mod host;
 mod hub_link;
+mod hub_ports;
 #[cfg(desktop)]
 mod service;
 #[cfg(desktop)]
@@ -151,6 +152,9 @@ pub(crate) struct Settings {
     hub_enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hub_port: Option<u16>,
+    /// Ports the Hub had before, which paired devices may still use.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hub_old_ports: Vec<u16>,
     /// Extra host names or IP addresses the Hub also answers on (this computer only, never synced).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     hub_other_addresses: Vec<String>,
@@ -850,7 +854,7 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
     if host::elsewhere() {
         return Err("SpoolBook is already running in the background on this computer, and shares the library from there.".into());
     }
-    let (opts, ca) = {
+    let (opts, ca, rules) = {
         let state = host.state();
         if state.hub.lock().unwrap().is_some() {
             return Ok(());
@@ -873,15 +877,15 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
         let ca = load_ca(&config_dir, &lib.info.id, &lib.info.name);
         *state.hub_stage.lock().unwrap() = None;
         let ca = ca?;
-        let (port, bridge_port, other_addresses) = {
+        let (port, bridge_port, other_addresses, rules) = {
             let s = state.settings.lock().unwrap();
-            let port = s.hub_port.unwrap_or(443);
+            let port = s.hub_port.unwrap_or(spoolbook_hub::ports::HUB_PORT);
             let bridge_port = match s.bridge_port {
                 Some(0) => None,
                 Some(p) => Some(p),
                 None => Some(spoolbook_hub::BRIDGE_PORT),
             };
-            (port, bridge_port, s.hub_other_addresses.clone())
+            (port, bridge_port, s.hub_other_addresses.clone(), hub_ports::rules(&s))
         };
         // The address on labels (Library and sync, Sharing), if one was chosen.
         let address = lib
@@ -889,7 +893,7 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
             .ok()
             .and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/labels.json"))
             .and_then(|r| r.record.get("address").and_then(Value::as_str).map(String::from));
-        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, other_addresses, bridge_port }, ca)
+        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, other_addresses, bridge_port }, ca, rules)
     };
     let h = host.clone();
     let dispatch: spoolbook_hub::Dispatch = Arc::new(move |cmd: &str, args: Value| {
@@ -900,7 +904,7 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
         }
         out
     });
-    let hub = spoolbook_hub::Hub::start(opts, &ca, dispatch, host.assets()).await?;
+    let hub = spoolbook_hub::Hub::start_on(opts, rules, &ca, dispatch, host.assets()).await?;
     let c = host.clone();
     hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(c.state(), id)));
     let fwd = host.state().forwarder.clone();
@@ -1203,6 +1207,9 @@ pub fn run() {
             hub_slicer_urls,
             hub_revoke,
             hub_set_other_addresses,
+            hub_ports::hub_ports,
+            hub_ports::hub_ports_check,
+            hub_ports::hub_ports_set,
             read_label,
             sensors::homebridge_status,
             sensors::homebridge_connect,

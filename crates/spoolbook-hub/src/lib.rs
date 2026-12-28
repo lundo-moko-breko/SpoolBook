@@ -11,11 +11,12 @@
 //! `Assets` function that returns the built web app's files.
 
 mod bridge;
+pub mod ports;
 mod certs;
 mod devices;
 
 use std::collections::{BTreeMap, HashMap};
-use std::net::{IpAddr, SocketAddr, TcpListener};
+use std::net::{IpAddr, TcpListener};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -88,7 +89,7 @@ struct DownloadEntry {
 }
 
 pub struct Options {
-    /// Preferred port; 8443 is tried next if it's taken or not allowed.
+    /// Preferred port. What happens when it's taken: [`ports::Rules`].
     pub port: u16,
     /// Where the paired-device list is kept (this computer's app folder).
     pub data_dir: PathBuf,
@@ -120,6 +121,9 @@ pub struct HubInfo {
     /// The slicer bridge's port, when it's listening.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bridge_port: Option<u16>,
+    /// Earlier ports it still answers on.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub also_ports: Vec<u16>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -399,6 +403,10 @@ pub fn validate_other_address(raw: &str) -> Result<String, String> {
 impl Hub {
     /// Starts serving. Must be called inside a Tokio runtime.
     pub async fn start(opts: Options, ca: &Ca, dispatch: Dispatch, assets: Assets) -> Result<Hub, String> {
+        Self::start_on(opts, ports::Rules::default(), ca, dispatch, assets).await
+    }
+
+    pub async fn start_on(opts: Options, rules: ports::Rules, ca: &Ca, dispatch: Dispatch, assets: Assets) -> Result<Hub, String> {
         let _ = rustls::crypto::ring::default_provider().install_default();
         let slug = host_slug(&opts.library_name);
         let host = format!("{slug}.local");
@@ -442,23 +450,7 @@ impl Hub {
             .await
             .map_err(|e| format!("Couldn't set up HTTPS: {e}"))?;
 
-        let mut tried = Vec::new();
-        let mut listener = None;
-        for port in [opts.port, 8443] {
-            if tried.contains(&port) {
-                continue;
-            }
-            tried.push(port);
-            match TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], port))) {
-                Ok(l) => {
-                    listener = Some(l);
-                    break;
-                }
-                Err(_) => continue,
-            }
-        }
-        let listener = listener.ok_or_else(|| format!("Port {} and 8443 are both in use. Is another Hub running?", opts.port))?;
-        listener.set_nonblocking(true).map_err(|e| e.to_string())?;
+        let listener = ports::hub(opts.port, rules.hub_chosen).await?;
         let port = listener.local_addr().map_err(|e| e.to_string())?.port();
 
         let shared = Arc::new(Shared {
@@ -481,27 +473,24 @@ impl Hub {
         });
         let app = router(shared.clone());
         let handle = axum_server::Handle::new();
-        let server = axum_server::from_tcp_rustls(listener, config).handle(handle.clone()).serve(app.into_make_service());
-        tokio::spawn(async move {
-            let _ = server.await;
-        });
+        // The ports from before, for devices that only know those.
+        let also: Vec<(u16, TcpListener)> = rules.also.iter().filter(|p| **p != port && **p != 0).filter_map(|p| Some((*p, ports::listen(*p).ok()?))).collect();
+        let also_ports = also.iter().map(|(p, _)| *p).collect();
+        for l in std::iter::once(listener).chain(also.into_iter().map(|(_, l)| l)) {
+            let server = axum_server::from_tcp_rustls(l, config.clone()).handle(handle.clone()).serve(app.clone().into_make_service());
+            tokio::spawn(async move {
+                let _ = server.await;
+            });
+        }
         // The slicer bridge, on plain HTTP (slicers can't be told to trust our certificate).
         // If its ports are all taken, the Hub runs without it.
         let mut bridge_port = None;
-        if let Some(first) = opts.bridge_port {
-            for p in first..first.saturating_add(4) {
-                if let Ok(l) = TcpListener::bind(SocketAddr::from(([0, 0, 0, 0], p))) {
-                    let Ok(bound) = l.local_addr() else { continue };
-                    if l.set_nonblocking(true).is_ok() {
-                        let plain = axum_server::from_tcp(l).handle(handle.clone()).serve(bridge::router(shared.clone()).into_make_service());
-                        tokio::spawn(async move {
-                            let _ = plain.await;
-                        });
-                        bridge_port = Some(bound.port());
-                        break;
-                    }
-                }
-            }
+        if let Some(l) = opts.bridge_port.and_then(|first| ports::bridge(first, rules.bridge_chosen)) {
+            bridge_port = l.local_addr().ok().map(|a| a.port());
+            let plain = axum_server::from_tcp(l).handle(handle.clone()).serve(bridge::router(shared.clone()).into_make_service());
+            tokio::spawn(async move {
+                let _ = plain.await;
+            });
         }
 
         let suffix = if port == 443 { String::new() } else { format!(":{port}") };
@@ -548,7 +537,7 @@ impl Hub {
         let props: HashMap<String, String> = [("id".to_string(), opts.library_id.clone()), ("name".to_string(), opts.library_name.clone())].into();
         let announce = Announcer::start(&opts.library_name, &host, &ips, port, props);
 
-        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port } })
+        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port, also_ports } })
     }
 
     pub fn stop(self) {
@@ -630,7 +619,7 @@ impl Hub {
     /// Replaces that printer's earlier key.
     pub fn add_slicer(&self, printer: &str, name: &str) -> Result<(String, Vec<String>), String> {
         let id = bridge::safe_id(printer).ok_or("That isn't a printer id.")?;
-        self.info.bridge_port.ok_or(format!("The slicer bridge isn't listening: ports {} to {} are in use.", BRIDGE_PORT, BRIDGE_PORT + 3))?;
+        self.info.bridge_port.ok_or("The slicer bridge isn't listening: it is off, or its port is in use. See the advanced service settings.")?;
         let (device, token) = self.shared.devices.lock().unwrap().add_slicer(name, &id)?;
         let mut fields = BTreeMap::new();
         fields.insert("device".to_string(), device.name.clone());

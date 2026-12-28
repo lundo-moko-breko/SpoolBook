@@ -89,3 +89,24 @@ fn says_what_is_wrong_with_a_link() {
     assert_eq!(check(&gone).unwrap_err().code, code);
     assert_eq!(serde_json::to_value(code).unwrap(), "unreachable");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn still_answers_on_its_earlier_port() {
+    let dir = tempfile::tempdir().unwrap();
+    let ca = Ca::generate("Test").unwrap();
+    let free = || std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let (now, before) = (free(), free());
+    let dispatch: Dispatch = Arc::new(|_, _| Ok(Value::Null));
+    let assets: Assets = Arc::new(|_| None);
+    let opts = Options { port: now, data_dir: dir.path().into(), library_name: "Workshop".into(), library_id: "lib1".into(), address: Some("localhost".into()), other_addresses: Vec::new(), bridge_port: None };
+    let rules = spoolbook_hub::ports::Rules { hub_chosen: true, bridge_chosen: false, also: vec![before] };
+    let hub = Hub::start_on(opts, rules, &ca, dispatch, assets).await.unwrap();
+    assert_eq!((hub.info.port, hub.info.also_ports.clone()), (now, vec![before]));
+    // A device that only knows the old port gets there, and learns the new one.
+    let mut l = parse_link(&hub.new_pairing().url).unwrap();
+    l.origin = format!("https://localhost:{before}");
+    l.alt.clear();
+    let joined = off(move || join(&l, check(&l).unwrap(), "Desk A1", "computer")).await.unwrap();
+    assert!(joined.urls.iter().any(|u| u.ends_with(&format!(":{now}"))), "it learned the new port");
+    hub.stop();
+}
