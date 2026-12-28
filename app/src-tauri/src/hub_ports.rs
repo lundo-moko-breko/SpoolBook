@@ -77,17 +77,27 @@ pub(crate) struct PortCheck {
     trouble: Option<Trouble>,
     #[serde(skip_serializing_if = "Option::is_none")]
     message: Option<String>,
+    /// A free port close by, when this one can't be used.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suggest: Option<u16>,
 }
 
 fn check(state: &AppState, port: u16) -> PortCheck {
+    let ports = now(state);
     let trouble = if port == 0 {
         Some(Trouble::Other)
-    } else if now(state).ours(port) {
+    } else if ports.ours(port) {
         None
     } else {
         ports::check(port).err()
     };
-    PortCheck { free: trouble.is_none(), trouble, message: trouble.map(|t| t.say(port)) }
+    let skip: Vec<u16> = [ports.hub.chosen, ports.hub.using, ports.bridge.chosen, ports.bridge.using].into_iter().flatten().collect();
+    PortCheck {
+        free: trouble.is_none(),
+        trouble,
+        message: trouble.map(|t| t.explain(port)),
+        suggest: trouble.and_then(|_| ports::suggest(port, &skip)),
+    }
 }
 
 /// "auto", "off" (the bridge only), or a port.
@@ -218,5 +228,6 @@ mod tests {
         let other = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let c = check(&state, other.local_addr().unwrap().port());
         assert_eq!((c.free, c.trouble), (false, Some(Trouble::InUse)));
+        assert!(c.suggest.is_none_or(|p| check(&state, p).free));
     }
 }

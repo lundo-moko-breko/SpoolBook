@@ -40,6 +40,85 @@ impl Trouble {
             Trouble::Other => format!("Port {port} can't be used on this computer."),
         }
     }
+
+    /// Like `say`, with the other program's name when the system tells it.
+    pub fn explain(self, port: u16) -> String {
+        match (self, if self == Trouble::InUse { who(port) } else { None }) {
+            (_, Some(name)) => format!("Port {port} is being used by {name}."),
+            _ => self.say(port),
+        }
+    }
+}
+
+/// A free port close to `port` that isn't in `skip`: 443 gives 8443 or one after it.
+pub fn suggest(port: u16, skip: &[u16]) -> Option<u16> {
+    let first = if port < 1024 { port + 8000 } else { port.checked_add(1)? };
+    (first..=first.saturating_add(30)).find(|p| !skip.contains(p) && check(*p).is_ok())
+}
+
+/// The program that listens on `port`. The system may not say, as for programs
+/// of another user, and then there is no name.
+pub fn who(port: u16) -> Option<String> {
+    #[cfg(target_os = "macos")]
+    return mac_name(&run("/usr/sbin/lsof", &["-nP", "+c", "0", &format!("-iTCP:{port}"), "-sTCP:LISTEN", "-Fc"])?);
+    #[cfg(target_os = "linux")]
+    return linux_name(&run("ss", &["-H", "-ltnp", &format!("sport = :{port}")])?);
+    #[cfg(windows)]
+    {
+        let pid = windows_pid(&run("netstat", &["-ano", "-p", "TCP"])?, port)?;
+        return windows_name(&run("tasklist", &["/FI", &format!("PID eq {pid}"), "/FO", "CSV", "/NH"])?);
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = port;
+        None
+    }
+}
+
+#[cfg(any(target_os = "macos", target_os = "linux", windows))]
+fn run(program: &str, args: &[&str]) -> Option<String> {
+    let mut c = std::process::Command::new(program);
+    c.args(args).stdin(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        c.creation_flags(0x0800_0000); // no console window
+    }
+    c.output().ok().map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+fn clean(name: &str) -> Option<String> {
+    let name: String = name.replace("\\x20", " ").chars().filter(|c| !c.is_control()).take(60).collect();
+    Some(name.trim().to_string()).filter(|n| !n.is_empty())
+}
+
+/// `lsof -Fc` writes the name on a line that starts with "c".
+#[cfg(any(target_os = "macos", test))]
+fn mac_name(out: &str) -> Option<String> {
+    clean(out.lines().find_map(|l| l.strip_prefix('c'))?)
+}
+
+/// `ss -p` ends a line with `users:(("name",pid=1,fd=2))`.
+#[cfg(any(target_os = "linux", test))]
+fn linux_name(out: &str) -> Option<String> {
+    clean(out.split_once("users:((\"")?.1.split_once('"')?.0)
+}
+
+/// `netstat -ano` in any language: a listener has no other end (port 0).
+#[cfg(any(windows, test))]
+fn windows_pid(out: &str, port: u16) -> Option<u32> {
+    out.lines().find_map(|l| {
+        let c: Vec<&str> = l.split_whitespace().collect();
+        let (here, there, pid) = (c.get(1)?, c.get(2)?, c.last()?);
+        (here.ends_with(&format!(":{port}")) && there.ends_with(":0")).then(|| pid.parse().ok())?
+    })
+}
+
+/// `"name.exe","1234",...`; a sentence without quotes when it is gone.
+#[cfg(any(windows, test))]
+fn windows_name(out: &str) -> Option<String> {
+    let name = out.trim().strip_prefix('"')?.split_once('"')?.0;
+    clean(name.strip_suffix(".exe").unwrap_or(name))
 }
 
 /// Listens on `port` (0: any free one), on every address of this computer.
@@ -78,11 +157,11 @@ pub(crate) async fn hub(port: u16, chosen: bool) -> Result<TcpListener, String> 
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     if chosen {
-        return Err(format!("{} Choose another port, or go back to the automatic one, in the advanced service settings.", first.say(port)));
+        return Err(format!("{} Choose another port, or go back to the automatic one, in the advanced service settings.", first.explain(port)));
     }
     HUB_FALLBACKS.into_iter().filter(|p| *p != port).find_map(|p| listen(p).ok()).ok_or_else(|| {
         let tried = HUB_FALLBACKS.map(|p| p.to_string()).join(", ");
-        format!("{} So are the ports SpoolBook tries next ({tried}). Choose a free one in the advanced service settings.", first.say(port))
+        format!("{} So are the ports SpoolBook tries next ({tried}). Choose a free one in the advanced service settings.", first.explain(port))
     })
 }
 
@@ -106,5 +185,32 @@ mod tests {
         drop(other);
         assert_eq!(check(taken), Ok(()));
         assert_eq!(hub(taken, true).await.unwrap().local_addr().unwrap().port(), taken);
+    }
+
+    #[test]
+    fn names_the_other_program() {
+        assert_eq!(mac_name("p412\ncOther\\x20App\nf7\n").as_deref(), Some("Other App"));
+        assert_eq!(mac_name(""), None);
+        let ss = "LISTEN 0 511 0.0.0.0:8443 0.0.0.0:* users:((\"nginx\",pid=9,fd=6),(\"nginx\",pid=8,fd=6))";
+        assert_eq!(linux_name(ss).as_deref(), Some("nginx"));
+        assert_eq!(linux_name("LISTEN 0 511 0.0.0.0:8443 0.0.0.0:*"), None);
+        let netstat = "\n  Proto  Local Address  Foreign Address  State  PID\n  TCP  0.0.0.0:18443  0.0.0.0:0  ABH\u{d6}REN  7\n  TCP  10.0.0.2:8443  10.0.0.3:5000  HERGESTELLT  5\n  TCP  0.0.0.0:8443  0.0.0.0:0  ABH\u{d6}REN  1234\n";
+        assert_eq!((windows_pid(netstat, 8443), windows_pid(netstat, 80)), (Some(1234), None));
+        assert_eq!(windows_name("\"httpd.exe\",\"1234\",\"Services\",\"0\",\"9 K\"\r\n").as_deref(), Some("httpd"));
+        assert_eq!(windows_name("INFO: No tasks are running"), None);
+    }
+
+    #[test]
+    fn suggests_a_free_port_nearby() {
+        let other = TcpListener::bind("127.0.0.1:0").unwrap();
+        let taken = other.local_addr().unwrap().port();
+        if let Some(p) = suggest(taken - 1, &[]) {
+            assert!(p != taken && check(p).is_ok());
+            assert_ne!(suggest(taken - 1, &[p]), Some(p));
+        }
+        assert!(suggest(443, &[]).is_none_or(|p| (8443..=8473).contains(&p)));
+        assert_eq!(suggest(u16::MAX, &[]), None);
+        #[cfg(any(target_os = "macos", windows))]
+        assert!(who(taken).is_some() && Trouble::InUse.explain(taken) != Trouble::InUse.say(taken));
     }
 }
