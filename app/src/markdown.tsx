@@ -200,6 +200,17 @@ function renderInlines(tokens: InlineToken[], ctx: RenderCtx): ReactNode[] {
             />
           );
         }
+        const screenMatch = tok.src.trim().match(/^\/help\/screens\/([a-z0-9-]+)\.webp$/i);
+        if (screenMatch) {
+          const base = screenMatch[1];
+          const prefix = inDemo ? "./help/screens/" : "/help/screens/";
+          return (
+            <span key={idx} className="md-screen">
+              <img className="md-img md-img-light" src={`${prefix}${base}-light.webp`} alt={tok.alt} loading="lazy" />
+              <img className="md-img md-img-dark" src={`${prefix}${base}-dark.webp`} alt={tok.alt} loading="lazy" />
+            </span>
+          );
+        }
         const src = inDemo && tok.src.startsWith("/") ? `.${tok.src}` : tok.src;
         return <img key={idx} className="md-img" src={src} alt={tok.alt} loading="lazy" />;
       }

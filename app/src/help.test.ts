@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -362,3 +362,78 @@ test("bold UI labels in docs/guide/*.md match strings in app/src (outside docume
   }
   assert.deepEqual(missing, [], `Unknown bold UI labels in docs/guide:\n${missing.join("\n")}`);
 });
+
+const APP_SCREENS_DIR = resolve(here, "..", "public", "help", "screens");
+const SITE_SCREENS_DIR = resolve(here, "..", "..", "site", "public", "help", "screens");
+const SCREENSHOT_SCRIPT = resolve(here, "..", "..", "site", "scripts", "help-screenshots.mjs");
+const MAX_APP_SCREENSHOT_BYTES = 600 * 1024;
+
+function collectGuideScreenshotRefs(): { file: string; alt: string; src: string; name: string }[] {
+  const refs: { file: string; alt: string; src: string; name: string }[] = [];
+  for (const file of readdirSync(GUIDE_DIR).filter((f) => f.endsWith(".md"))) {
+    const raw = readFileSync(join(GUIDE_DIR, file), "utf8");
+    for (const m of raw.matchAll(/!\[([^\]]*)\]\((\/help\/screens\/[^)\s]+)\)/gi)) {
+      const alt = m[1].trim();
+      const src = m[2].trim();
+      const nameMatch = src.match(/^\/help\/screens\/([a-z0-9-]+)\.webp$/i);
+      refs.push({ file, alt, src, name: nameMatch ? nameMatch[1].toLowerCase() : "" });
+    }
+  }
+  return refs;
+}
+
+test("help guide screenshots stay within 8 spots, have alt text, and match site/scripts/help-screenshots.mjs", () => {
+  const refs = collectGuideScreenshotRefs();
+  assert.ok(refs.length >= 1 && refs.length <= 8, `Expected 1..8 help screenshots across docs/guide, found ${refs.length}`);
+
+  const scriptSrc = readFileSync(SCREENSHOT_SCRIPT, "utf8");
+  const scriptNames = new Set(
+    [...scriptSrc.matchAll(/name:\s*["']([a-z0-9-]+)["']/gi)].map((m) => m[1].toLowerCase()),
+  );
+
+  for (const ref of refs) {
+    assert.ok(
+      ref.name.length > 0,
+      `docs/guide/${ref.file} must use canonical /help/screens/<name>.webp (got ${ref.src}) so both light and dark themes render`,
+    );
+    assert.ok(
+      ref.alt.length >= 10,
+      `docs/guide/${ref.file} screenshot ${ref.src} needs descriptive alt text`,
+    );
+    assert.ok(
+      scriptNames.has(ref.name),
+      `docs/guide/${ref.file} references "${ref.name}" which is not defined in site/scripts/help-screenshots.mjs`,
+    );
+  }
+});
+
+test(
+  "every referenced help screenshot exists in light and dark themes and stays under 600 KB",
+  {
+    skip: !existsSync(APP_SCREENS_DIR)
+      ? "Skipped until site/scripts/help-screenshots.mjs generates app/public/help/screens/"
+      : false,
+  },
+  () => {
+    const refs = collectGuideScreenshotRefs();
+    const uniqueNames = [...new Set(refs.map((r) => r.name))];
+    const missing: string[] = [];
+    for (const name of uniqueNames) {
+      for (const mode of ["light", "dark"] as const) {
+        const filename = `${name}-${mode}.webp`;
+        if (!existsSync(join(APP_SCREENS_DIR, filename))) missing.push(`app/public/help/screens/${filename}`);
+        if (!existsSync(join(SITE_SCREENS_DIR, filename))) missing.push(`site/public/help/screens/${filename}`);
+      }
+    }
+    assert.deepEqual(missing, [], `Missing generated help screenshots:\n${missing.join("\n")}`);
+
+    let totalBytes = 0;
+    for (const f of readdirSync(APP_SCREENS_DIR).filter((x) => x.endsWith(".webp"))) {
+      totalBytes += statSync(join(APP_SCREENS_DIR, f)).size;
+    }
+    assert.ok(
+      totalBytes <= MAX_APP_SCREENSHOT_BYTES,
+      `app/public/help/screens total size is ${totalBytes} bytes (max ${MAX_APP_SCREENSHOT_BYTES})`,
+    );
+  },
+);

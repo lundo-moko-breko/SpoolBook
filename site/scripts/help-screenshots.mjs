@@ -28,15 +28,15 @@ const GUIDE_DIR = join(ROOT, "docs", "guide");
 const APP_OUT = join(ROOT, "app", "public", "help", "screens");
 const SITE_OUT = join(ROOT, "site", "public", "help", "screens");
 
+const MAX_APP_BYTES = 600 * 1024;
+
+// Only pages that show something in the demo: it has no Print setup, and its
+// Labels and Locations are nearly empty.
 // Exact sidebar labels from `app/src/nav.ts` (and bottom Settings links).
 export const HELP_SCREENSHOTS = [
-  { name: "help-filaments", navLabel: "My filaments", width: 1200, height: 760, alt: "My filaments list showing spools and colors" },
-  { name: "help-monitor", navLabel: "Printer monitor", width: 1200, height: 760, alt: "Printer monitor showing live printer status and cameras" },
-  { name: "help-vault", navLabel: "Vault", width: 1200, height: 760, alt: "Vault showing organized 3D models and categories" },
-  { name: "help-presets", navLabel: "Print setup", width: 1200, height: 760, alt: "Print setup workbench for filament and process profiles" },
-  { name: "help-places", navLabel: "Locations", width: 1200, height: 760, alt: "Locations view showing shelves, dry boxes, and hygrometer readings" },
-  { name: "help-labels", navLabel: "Labels", width: 1200, height: 760, alt: "Labels view for printable QR sheets and NFC tags" },
-  { name: "help-settings", navLabel: "Device Settings", width: 1200, height: 760, alt: "Device Settings and Help book navigation" },
+  { name: "help-filaments", navLabel: "My filaments", width: 1100, height: 700, alt: "My filaments screen showing filament rows, color swatches, and spool counts" },
+  { name: "help-monitor", navLabel: "Printer monitor", width: 1100, height: 700, alt: "Printer monitor screen showing three printers, one of them printing" },
+  { name: "help-vault", navLabel: "Vault", width: 1100, height: 700, alt: "Vault screen showing models as pictures, with folders and tags" },
 ];
 
 function referencedScreenshotNames() {
@@ -44,7 +44,7 @@ function referencedScreenshotNames() {
   const refs = new Set();
   for (const file of readdirSync(GUIDE_DIR).filter((f) => f.endsWith(".md"))) {
     const raw = readFileSync(join(GUIDE_DIR, file), "utf8");
-    for (const m of raw.matchAll(/\/help\/screens\/([a-z0-9-]+)-(?:light|dark)\.webp/gi)) {
+    for (const m of raw.matchAll(/\/help\/screens\/([a-z0-9-]+?)(?:-(?:light|dark))?\.webp/gi)) {
       refs.add(m[1].toLowerCase());
     }
   }
@@ -108,13 +108,14 @@ async function main() {
 
   const { server, url } = await startStaticServer(DEMO_DIR);
   const browser = await chromium.launch();
+  let totalBytes = 0;
 
   try {
     for (const mode of ["light", "dark"]) {
       const context = await browser.newContext({
-        viewport: { width: 1200, height: 760 },
+        viewport: { width: 1100, height: 700 },
         colorScheme: mode,
-        deviceScaleFactor: 1.5,
+        deviceScaleFactor: 1.25,
       });
       const page = await context.newPage();
       await page.goto(url, { waitUntil: "networkidle" });
@@ -127,8 +128,11 @@ async function main() {
         }
         await navBtn.click();
         await page.waitForTimeout(400);
-        const png = await page.screenshot({ type: "png" });
-        const webp = await sharp(png).webp({ quality: 82 }).toBuffer();
+        // Leave out the demo's own bar at the top.
+        const top = Math.round((await page.locator(".sidebar").first().boundingBox())?.y ?? 0);
+        const png = await page.screenshot({ type: "png", clip: { x: 0, y: top, width: 1100, height: 700 - top } });
+        const webp = await sharp(png).webp({ quality: 75 }).toBuffer();
+        totalBytes += webp.length;
         const filename = `${shot.name}-${mode}.webp`;
         await writeFile(join(APP_OUT, filename), webp);
         await writeFile(join(SITE_OUT, filename), webp);
@@ -139,6 +143,12 @@ async function main() {
   } finally {
     await browser.close();
     server.close();
+  }
+
+  console.log(`Total app screenshot size: ${(totalBytes / 1024).toFixed(1)} KB (limit ${(MAX_APP_BYTES / 1024).toFixed(0)} KB)`);
+  if (totalBytes > MAX_APP_BYTES) {
+    console.error(`Help screenshots exceed the 600 KB app budget (${totalBytes} bytes). Lower quality or reduce shots.`);
+    process.exit(1);
   }
 }
 

@@ -11,10 +11,10 @@ order: 50
 
 - **Finished-print pictures:** Captured automatically when a monitored print finishes (configure in **Hub Settings › Plates and pictures**).
 - **Manual snapshots:** Taken from **Printer monitor** while watching a print.
-- **Timelapses:** Built from periodic camera frames during a print, with frame rate, quality, and speed configured in **Hub Settings › Plates and pictures**.
+- **Timelapses:** Captured either one frame per layer (**Steady (one per layer)**) or **Every N seconds** (configured per printer in **Hub Settings › Plates and pictures**). By default, SpoolBook builds an H.264 `.m4v` video automatically when a timelapse finishes using your **Quality**, **Speed** (15, 24, or 30 fps), **Length**, **Ease speed**, **Curve**, and **Hold at the end** settings, while keeping the original frames so you can trim, align, deflicker, and re-export anytime with **Make video…** or **Change video…**.
 
 ## Viewing and managing media
 
-- Filter by printer, print job, or media type.
-- Click any picture or video to view it full-size, download it, or jump to its matching entry in **Lore › Print log**.
+- Filter by printer, model or file name, print result (**Finished**, **Cancelled**, **Failed**), media type (**Finished**, **Snapshot**, **Timelapse**), date range, **Favourites only**, or **Group by model**.
+- Click any picture or timelapse to view or play it full-size, **Download** it, **Delete** it (moves to **Trash** for 30 days), open its Vault model (**Open model**), or jump to its **Open print record** entry in **Lore › Print log**.
 - Control whether paired phones are allowed to delete media in **Hub Settings › Paired devices**.

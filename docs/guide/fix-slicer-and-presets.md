@@ -20,5 +20,5 @@ OrcaSlicer cannot find your printer when sending a job, SpoolBook does not see y
 
 1. Open **Device Settings › Slicers** and verify the path to your slicer and its user data folder. Set the path manually if SpoolBook did not detect it.
 2. Make sure the Hub is running in **Hub Settings › Overview** before sending prints from OrcaSlicer (see [How to print from OrcaSlicer](print-from-orcaslicer.md)).
-3. After casting presets from **Presets**, quit and reopen your slicer so it reloads its preset list.
+3. After casting presets from **Print setup**, quit and reopen your slicer so it reloads its preset list.
 4. For the one-time "Customized Preset" notice, tick **Also add these presets** when opening from SpoolBook, or choose **Don't show again** in the slicer.
