@@ -36,7 +36,7 @@ test("only the parts left on are sent, with the person's answers", () => {
 
 test("readings and news", () => {
   assert.deepEqual(readings({ online: false }), []);
-  const r = readings({ online: true, state: "printing", progress: 0.5, temps: [{ name: "bed", actual: 59.7 }], slots: [{ index: 0, status: "loaded", material: "PLA" }, { index: 1, status: "empty" }], camera: true });
+  const r = readings({ online: true, state: "printing", progress: 0.5, temps: [{ name: "bed", actual: 59.7 }, { name: "chamber", actual: 5 }], slots: [{ index: 0, status: "loaded", material: "PLA" }, { index: 1, status: "empty" }], camera: true });
   assert.deepEqual(r.map((x) => x.value), ["printing, 50%", "bed 60°", "2 slots: PLA", "Found"]);
   const s = { id: "1", at: "", printer: "Creality K2 Plus", status: "try_this", message: "", version: "", changed: "" };
   assert.ok(hasNews(s) && !hasNews({ ...s, status: "looking" }) && !hasNews({ ...s, status: "gone" }));

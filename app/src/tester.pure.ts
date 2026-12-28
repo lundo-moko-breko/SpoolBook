@@ -82,7 +82,8 @@ export function verdict(r: CheckReport): string {
 /** What SpoolBook read, for the person to check against the printer. */
 export function readings(live: Partial<Live> | undefined): { id: string; label: string; value: string }[] {
   if (!live?.online) return [];
-  const temps = (live.temps ?? []).map((t) => `${t.name} ${Math.round(t.actual)}°`).join(", ");
+  // A Bambu A1 has no chamber sensor and says 5°.
+  const temps = (live.temps ?? []).filter((t) => !(t.name === "chamber" && t.actual === 5 && !t.target)).map((t) => `${t.name} ${Math.round(t.actual)}°`).join(", ");
   const loaded = (live.slots ?? []).filter((s) => s.status === "loaded");
   const slots = live.slots?.length
     ? `${live.slots.length} slots${loaded.length ? `: ${loaded.map((s) => s.material ?? "loaded").join(", ")}` : ", none loaded"}`
