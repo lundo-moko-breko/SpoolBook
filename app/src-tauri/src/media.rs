@@ -167,6 +167,9 @@ pub struct MediaTimelapse {
     pub encoder_available: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encoder_note: Option<String>,
+    /// The job making its video right now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export_job: Option<String>,
 }
 
 /// Read-only video metadata returned by `media_video` (safe for Hub & phones).
@@ -1719,6 +1722,7 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         trim,
         encoder_available,
         encoder_note,
+        export_job: crate::timelapse_export::running_job(folder),
     })
 }
 
@@ -1826,6 +1830,7 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
         trim: None,
         encoder_available,
         encoder_note,
+        export_job: crate::timelapse_export::running_job(folder),
     })
 }
 
@@ -2162,13 +2167,48 @@ pub async fn media_timelapse_analyse(
     .map_err(|e| e.to_string())?
 }
 
-/// Local-only Tauri command (not exposed through Hub dispatch) to start exporting
-/// a timelapse to `.m4v` in the background. Returns the job id.
+/// The bytes of a timelapse video, for the desktop app's own player.
+/// Phones and tablets stream it from the Hub instead.
 #[tauri::command]
-pub fn media_timelapse_export(
+pub async fn media_video_data(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<tauri::ipc::Response> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        validate_media_video_path(&path)?;
+        let lib = state.library.read().unwrap();
+        let lib = lib.as_ref().ok_or("No library is open.")?;
+        let bytes = lib.store().read(&path).map_err(err)?.ok_or("That video isn't there any more.")?;
+        Ok(tauri::ipc::Response::new(bytes))
+    })
+    .await
+    .map_err(err)?
+}
+
+/// How many videos may be waiting before a phone is told to come back later.
+const MAX_WAITING_VIDEOS: usize = 4;
+
+/// Starts making a timelapse's `.m4v` in the background. Returns the job id.
+#[tauri::command]
+pub async fn media_timelapse_export(
     state: State<'_, Arc<AppState>>,
     path: String,
     options: Option<crate::timelapse_export::ExportOptions>,
+) -> CmdResult<String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || media_timelapse_export_now(&state, &path, options, None))
+        .await
+        .map_err(err)?
+}
+
+/// Without `options`, makes it the way Settings say, and joins a job already
+/// running for the same timelapse. With them, replaces that job.
+///
+/// A phone (`device`) may always make a missing video. Replacing one needs the
+/// same permission as deleting it, and a phone can't queue up endless work.
+pub(crate) fn media_timelapse_export_now(
+    state: &AppState,
+    path: &str,
+    options: Option<crate::timelapse_export::ExportOptions>,
+    device: Option<&Value>,
 ) -> CmdResult<String> {
     let folder = path.trim_end_matches('/').trim_end_matches(".json").to_string();
     validate_timelapse_folder(&folder)?;
@@ -2186,18 +2226,29 @@ pub fn media_timelapse_export(
         let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("No library is open.")?;
         let tl = media_timelapse_in(lib, &folder)?;
+        if crate::watching::is_timelapse_recording_in(lib, &folder) {
+            return Err("This timelapse is still recording. Its video can be made when the print ends.".into());
+        }
+        if tl.video.is_some() {
+            crate::trash::check_media_delete_allowed(state, device)
+                .map_err(|_| "Phones and tablets can't replace a video here. Allow it on the computer: Settings › Camera watch › Allow paired phones and tablets to delete media.")?;
+        }
         (tl.frames, tl.meta, tl.trim)
     };
-    let ws = crate::watching::load_settings(&state).map(|(s, _)| s).unwrap_or_default();
-    let mut opts = match options {
-        Some(o) => o,
-        None => crate::timelapse_export::ExportOptions {
-            hold_secs: ws.timelapse_hold_secs,
-            ease_secs: Some(ws.timelapse_ease_secs),
-            ease_curve: Some(ws.timelapse_ease_curve.clone()),
-            ..Default::default()
-        },
-    };
+    let running = crate::timelapse_export::running_job(&folder);
+    if let (Some(job), None) = (&running, &options) {
+        return Ok(job.clone());
+    }
+    // Checked before anything is stopped, so a refusal changes nothing.
+    let others = crate::timelapse_export::running_count().saturating_sub(usize::from(running.is_some()));
+    if device.is_some() && others >= MAX_WAITING_VIDEOS {
+        return Err("The Hub is already making several videos. Try again when they're done.".into());
+    }
+    if let Some(job) = running {
+        let _ = crate::timelapse_export::export_cancel(&job);
+    }
+    let ws = crate::watching::load_settings(state).map(|(s, _)| s).unwrap_or_default();
+    let mut opts = options.unwrap_or_else(|| ws.video_options());
     if opts.ease_secs.is_none() {
         opts.ease_secs = Some(ws.timelapse_ease_secs);
     }
@@ -2226,7 +2277,7 @@ pub fn media_timelapse_export(
     })
 }
 
-/// Local-only Tauri command to poll export progress.
+/// Export progress.
 #[tauri::command]
 pub fn media_export_status(
     job: String,
@@ -2234,7 +2285,7 @@ pub fn media_export_status(
     crate::timelapse_export::export_status(&job)
 }
 
-/// Local-only Tauri command to cancel an in-flight export.
+/// Cancels an export.
 #[tauri::command]
 pub fn media_export_cancel(
     job: String,
@@ -2471,6 +2522,30 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_timelapse_trim_now(state, &a.path, a.start, a.end)?).map_err(err)
+        }
+        "media_timelapse_export" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+                #[serde(default)]
+                options: Option<crate::timelapse_export::ExportOptions>,
+            }
+            let device = args.get("_device").cloned();
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_export_now(state, &a.path, a.options, device.as_ref())?).map_err(err)
+        }
+        "media_export_status" | "media_export_cancel" => {
+            #[derive(Deserialize)]
+            struct Args {
+                job: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            let st = if cmd == "media_export_cancel" {
+                crate::timelapse_export::export_cancel(&a.job)?
+            } else {
+                crate::timelapse_export::export_status(&a.job)?
+            };
+            serde_json::to_value(st).map_err(err)
         }
         "media_timelapse_live" => {
             #[derive(Deserialize)]

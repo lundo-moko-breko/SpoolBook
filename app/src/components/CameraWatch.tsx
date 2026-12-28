@@ -4,7 +4,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, inHub } from "../api";
-import type { EaseCurve, LiveEntry, PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import type { EaseCurve, LiveEntry, PlateCheckResult, VideoQuality, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import { QUALITY_OPTIONS } from "../timelapseTiming";
 import { useWorkshop } from "../workshop";
 import { cameraWatchStatusText } from "../printerNeeds.pure";
 import { portal } from "./portal";
@@ -538,7 +539,29 @@ export default function CameraWatchSettings() {
           <input type="checkbox" checked={s.settings.finished_picture ?? true} onChange={(e) => save({ finished_picture: e.target.checked })} /> Save a finished-print picture to the library when a print ends (shown in Lore › Print log)
         </label>
         <div className="watch-opts small" style={{ marginTop: 12 }}>
-          <span className="muted" style={{ flexBasis: "100%" }}>Timelapse finish ease defaults</span>
+          <span className="muted" style={{ flexBasis: "100%" }}>Timelapse videos</span>
+          <label className="check" style={{ flexBasis: "100%" }}>
+            <input type="checkbox" checked={s.settings.timelapse_video ?? true} onChange={(e) => save({ timelapse_video: e.target.checked })} /> Make a video when a timelapse finishes (its pictures are kept, so it can be made again)
+          </label>
+          <label title="Standard is easy on a phone's connection. High is best for sharing.">
+            Quality{" "}
+            <select value={s.settings.timelapse_quality ?? "standard"} onChange={(e) => save({ timelapse_quality: e.target.value as VideoQuality })}>
+              {QUALITY_OPTIONS.map((q) => <option key={q.id} value={q.id}>{q.label}</option>)}
+            </select>
+          </label>
+          <label title="Pictures shown each second. More is smoother and shorter.">
+            Speed{" "}
+            <select value={s.settings.timelapse_fps ?? 24} onChange={(e) => save({ timelapse_fps: Number(e.target.value) as 15 | 24 | 30 })}>
+              {[15, 24, 30].map((x) => <option key={x} value={x}>{x} fps</option>)}
+            </select>
+          </label>
+          <label title="Fit every video into the same time, or use each picture once.">
+            Length{" "}
+            <select value={s.settings.timelapse_length_secs ?? 0} onChange={(e) => save({ timelapse_length_secs: Number(e.target.value) })}>
+              <option value={0}>Every picture once</option>
+              {[15, 30, 60, 120].map((x) => <option key={x} value={x}>{x} s</option>)}
+            </select>
+          </label>
           <label title="How long the end of a timelapse takes to slow down into real time (1–8 s).">
             Ease speed{" "}
             <input

@@ -1,6 +1,6 @@
 import { demoBackend } from "@demo-backend";
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VideoQuality, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -9,7 +9,7 @@ import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor,
 // and the same commands go over HTTPS with this device's pairing token.
 // In the standalone demo build (`npm run build:demo`), `__SPOOLBOOK_DEMO__` is
 // true and all calls stay in memory with zero network traffic.
-const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const inDemo = typeof __SPOOLBOOK_DEMO__ !== "undefined" && __SPOOLBOOK_DEMO__;
 // A built app outside the desktop window can only have come from a Hub (unless
 // it is the standalone demo build); the browser preview is always the dev server.
@@ -725,7 +725,7 @@ export const api = {
     return previewWatch;
   },
   /** Turns watching on or off, sets how often and how sure, or moves it to this computer (here) or back to the Hub's. */
-  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; phone_media_delete?: boolean; timelapse_ease_secs?: number; timelapse_ease_curve?: EaseCurve; timelapse_hold_secs?: number; here?: boolean }): Promise<WatchStatus> {
+  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; phone_media_delete?: boolean; timelapse_ease_secs?: number; timelapse_ease_curve?: EaseCurve; timelapse_hold_secs?: number; timelapse_video?: boolean; timelapse_quality?: VideoQuality; timelapse_fps?: 15 | 24 | 30; timelapse_length_secs?: number; here?: boolean }): Promise<WatchStatus> {
     if (remote) return wcall("watch_settings", a);
     previewWatch = { ...previewWatch, settings: { ...previewWatch.settings, ...a } };
     return previewWatch;
@@ -858,22 +858,20 @@ export const api = {
       encoder_available: true,
     };
   },
-  /** Starts a background `.m4v` video export for a timelapse (local desktop only). */
-  async mediaTimelapseExport(path: string, options: ExportOptions): Promise<string> {
-    if (inTauri) return call("media_timelapse_export", { path, options });
-    if (inHub) throw new Error("Exporting a timelapse video can only be done on the computer running SpoolBook.");
+  /** Starts making a timelapse's `.m4v`, the way Settings say when `options` is left out. */
+  async mediaTimelapseExport(path: string, options?: ExportOptions): Promise<string> {
+    if (remote) return call("media_timelapse_export", { path, options });
     const id = `preview-exp-${Date.now()}`;
-    const end = options.trim_end ?? 17;
-    const selected = Math.max(1, end - options.trim_start + 1);
-    const bodyFrames = options.target_secs ? Math.max(1, Math.round(options.target_secs * options.fps)) : selected;
-    const total = bodyFrames + options.hold_secs * options.fps;
+    const end = options?.trim_end ?? 17;
+    const selected = Math.max(1, end - (options?.trim_start ?? 0) + 1);
+    const bodyFrames = options?.target_secs ? Math.max(1, Math.round(options.target_secs * options.fps)) : selected;
+    const total = bodyFrames + (options ? options.hold_secs * options.fps : 36);
     previewExportJobs.set(id, { path, startedAt: Date.now(), total, cancelled: false });
     return id;
   },
-  /** Polls the status of a background timelapse export job (local desktop only). */
+  /** How far a timelapse video job is. */
   async mediaExportStatus(job: string): Promise<ExportJobStatus> {
-    if (inTauri) return call("media_export_status", { job });
-    if (inHub) throw new Error("Export status is only available on the computer running SpoolBook.");
+    if (remote) return call("media_export_status", { job });
     const entry = previewExportJobs.get(job);
     if (!entry) throw new Error("Export job not found.");
     if (entry.cancelled) {
@@ -894,14 +892,25 @@ export const api = {
     }
     return { job, state: "running", frame, total: entry.total };
   },
-  /** Cancels a running timelapse export job (local desktop only). */
+  /** Cancels a timelapse video job. */
   async mediaExportCancel(job: string): Promise<ExportJobStatus> {
-    if (inTauri) return call("media_export_cancel", { job });
-    if (inHub) throw new Error("Export cancel is only available on the computer running SpoolBook.");
+    if (remote) return call("media_export_cancel", { job });
     const entry = previewExportJobs.get(job);
     if (!entry) throw new Error("Export job not found.");
     entry.cancelled = true;
     return { job, state: "cancelled", frame: 0, total: entry.total };
+  },
+  /** The Hub's address for a timelapse video. `stamp` changes when the video is made again, so an old copy isn't played. */
+  mediaVideoStream(path: string, stamp: string): string {
+    return `/api/media/video?path=${encodeURIComponent(path)}&t=${encodeURIComponent(hubToken() ?? "")}&v=${encodeURIComponent(stamp)}`;
+  },
+  /** A whole timelapse video. */
+  async mediaVideoBlob(path: string, stamp: string): Promise<Blob> {
+    if (inTauri) return new Blob([await call<ArrayBuffer>("media_video_data", { path })], { type: "video/mp4" });
+    if (!inHub) throw new Error("There are no real videos in the preview.");
+    const res = await fetch(`/api/media/video?path=${encodeURIComponent(path)}&v=${encodeURIComponent(stamp)}`, { headers: { Authorization: `Bearer ${hubToken() ?? ""}` } });
+    if (!res.ok) throw new Error(`The Hub said ${res.status}`);
+    return new Blob([await res.arrayBuffer()], { type: "video/mp4" });
   },
   /** Metadata for an exported timelapse `.m4v` video. */
   async mediaVideo(path: string): Promise<MediaVideoInfo> {

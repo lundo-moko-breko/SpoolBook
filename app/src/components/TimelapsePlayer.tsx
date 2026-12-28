@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, bridgePrinter, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inHub, inTauri, wallLink } from "../api";
 import { DEFAULT_EASE_CURVE, DEFAULT_EASE_SECS, frameDelayMs, splitFinishIndex } from "../timelapseTiming";
-import type { MediaItem, TimelapseFrameMeta, TimelapseTrim } from "../types";
+import type { ExportJobStatus, MediaItem, TimelapseExportMeta, TimelapseFrameMeta, TimelapseTrim } from "../types";
 import { useWatch } from "./CameraWatch";
 import { portal } from "./portal";
-import TimelapseExportDialog from "./TimelapseExportDialog";
+import TimelapseExportDialog, { formatBytes } from "./TimelapseExportDialog";
+import TimelapseVideo from "./TimelapseVideo";
 
 const SPEEDS = [5, 10, 15, 30, 60] as const;
 type Speed = (typeof SPEEDS)[number];
@@ -58,6 +59,15 @@ export default function TimelapsePlayer(props: {
   const [styleUsed, setStyleUsed] = useState<string | null>(null);
   const [videoPath, setVideoPath] = useState<string | null>(item.video ?? null);
   const [videoSize, setVideoSize] = useState<number | null>(item.video_size ?? null);
+  const [made, setMade] = useState<TimelapseExportMeta | null>(null);
+  const [videoRound, setVideoRound] = useState(0);
+  const [videoErr, setVideoErr] = useState<string | null>(null);
+  const [view, setView] = useState<"video" | "pictures">(item.video ? "video" : "pictures");
+  const [making, setMaking] = useState<ExportJobStatus | null>(null);
+  // Someone who started using the pictures isn't switched away from them.
+  const touchedRef = useRef(false);
+  const askedRef = useRef(false);
+  const canMake = !wallLink && !bridgePrinter && !!item.path && item.status !== "recording";
   const [encoderAvailable, setEncoderAvailable] = useState<boolean>(true);
   const [encoderNote, setEncoderNote] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -124,6 +134,12 @@ export default function TimelapsePlayer(props: {
     setTrimEnd(0);
     setTrimNote(null);
     setConfirmDelete(false);
+    setMade(null);
+    setVideoErr(null);
+    setMaking(null);
+    setView(item.video ? "video" : "pictures");
+    touchedRef.current = false;
+    askedRef.current = false;
     if (!item.path) {
       setLoadingList(false);
       setError("No timelapse file is linked to this print.");
@@ -138,6 +154,9 @@ export default function TimelapsePlayer(props: {
         setMeta(res.meta ?? []);
         setStyleUsed(res.style_used ?? null);
         setVideoPath(res.video ?? item.video ?? null);
+        setMade(res.export ?? null);
+        if (res.video) setView("video");
+        if (res.export_job) setMaking({ job: res.export_job, state: "running", frame: 0, total: 0 });
         setVideoSize(res.video_size ?? item.video_size ?? null);
         setEncoderAvailable(res.encoder_available ?? true);
         setEncoderNote(res.encoder_note ?? null);
@@ -163,6 +182,51 @@ export default function TimelapsePlayer(props: {
       dead = true;
     };
   }, [item.path, item.reason_detail]);
+
+  const videoReady = useCallback((path: string, size: number) => {
+    setVideoPath(path);
+    setVideoSize(size);
+    setVideoRound((n) => n + 1);
+    setVideoErr(null);
+    if (!touchedRef.current) {
+      setPlaying(false);
+      setView("video");
+    }
+    props.onVideoExported?.(path, size);
+    // How it was made, so changing it starts from there.
+    if (item.path) api.mediaTimelapse(item.path).then((res) => setMade(res.export ?? null)).catch(() => {});
+  }, [item.path, props.onVideoExported]);
+
+  // An older timelapse without a video gets one the first time it's opened.
+  const makeItself = (inHub || inTauri) && canMake && !loadingList && !videoPath && frames.length > 1 && encoderAvailable && !making && watch?.settings.timelapse_video === true;
+  useEffect(() => {
+    if (!makeItself || askedRef.current) return;
+    askedRef.current = true;
+    api
+      .mediaTimelapseExport(item.path!)
+      .then((job) => setMaking({ job, state: "running", frame: 0, total: 0 }))
+      .catch(() => {/* still recording, or the Hub is busy: the pictures play */});
+  }, [makeItself, item.path]);
+
+  const makingJob = making?.state === "running" ? making.job : null;
+  useEffect(() => {
+    if (!makingJob) return;
+    let dead = false;
+    const t = window.setInterval(() => {
+      api
+        .mediaExportStatus(makingJob)
+        .then((st) => {
+          if (dead) return;
+          setMaking(st);
+          if (st.state === "done" && st.video_path) videoReady(st.video_path, st.size_bytes ?? 0);
+        })
+        .catch(() => {});
+    }, 1000);
+    return () => {
+      dead = true;
+      window.clearInterval(t);
+    };
+  }, [makingJob, videoReady]);
 
   const metaByFile = useMemo(() => {
     const m = new Map<string, TimelapseFrameMeta>();
@@ -231,7 +295,7 @@ export default function TimelapsePlayer(props: {
 
   // Load current frame and progressively preload a small window ahead.
   useEffect(() => {
-    if (!frames.length) return;
+    if (!frames.length || view === "video") return;
     let dead = false;
     const path = frames[index];
     const cached = cacheRef.current.get(path);
@@ -255,7 +319,7 @@ export default function TimelapsePlayer(props: {
     return () => {
       dead = true;
     };
-  }, [frames, index, loop, loadFrame, playStart, playEnd]);
+  }, [frames, index, loop, loadFrame, playStart, playEnd, view]);
 
   // Advance frames while playing within [playStart, playEnd], easing smoothly into real time over finish frames.
   useEffect(() => {
@@ -307,6 +371,8 @@ export default function TimelapsePlayer(props: {
       if (exportOpen) return;
       if (e.key === "Escape" && !document.fullscreenElement) {
         props.onClose();
+      } else if (view === "video") {
+        return;
       } else if (e.key === " " && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement)) {
         e.preventDefault();
         if (frames.length > 1) {
@@ -325,7 +391,7 @@ export default function TimelapsePlayer(props: {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [props.onClose, frames.length, step, exportOpen, index, playStart, playEnd]);
+  }, [props.onClose, frames.length, step, exportOpen, index, playStart, playEnd, view]);
 
   const saveTrim = async () => {
     if (!item.path || trimSaving) return;
@@ -336,7 +402,7 @@ export default function TimelapsePlayer(props: {
       const fullRange = trimStart === 0 && trimEnd === maxIdx;
       const res = await api.mediaTimelapseTrim(item.path, fullRange ? null : trimStart, fullRange ? null : trimEnd);
       setSavedTrim(res.trim ?? null);
-      setTrimNote(fullRange ? "Trim cleared (using all frames)." : `Trim saved (frames ${trimStart + 1}–${trimEnd + 1}). Original frames are kept.`);
+      setTrimNote(fullRange ? "Trim cleared (using all frames)." : `Trim saved (frames ${trimStart + 1}–${trimEnd + 1}). Original frames are kept.${videoPath ? " Use Change video… to make the video again with it." : ""}`);
     } catch (e) {
       setAnalyseErr(String(e).replace(/^Error:\s*/, ""));
     } finally {
@@ -417,7 +483,7 @@ export default function TimelapsePlayer(props: {
                 props.subtitle,
                 styleLabel,
                 total ? `${total} frame${total === 1 ? "" : "s"}` : "",
-                trimmedCount ? `${timelapseDuration(trimmedCount, fps)} at ${fps} fps` : "",
+                view === "video" ? formatBytes(videoSize) : trimmedCount ? `${timelapseDuration(trimmedCount, fps)} at ${fps} fps` : "",
                 savedTrim ? `trimmed ${savedTrim.start + 1}–${savedTrim.end + 1}` : "",
               ]
                 .filter(Boolean)
@@ -428,7 +494,18 @@ export default function TimelapsePlayer(props: {
         </div>
 
         <div className="tl-stage">
-          {loadingList ? (
+          {view === "video" && videoPath ? (
+            <TimelapseVideo
+              path={videoPath}
+              stamp={`${videoSize ?? 0}-${videoRound}`}
+              poster={item.last_frame}
+              label={props.title || "Timelapse"}
+              onFail={(why) => {
+                setVideoErr(why);
+                setView("pictures");
+              }}
+            />
+          ) : loadingList ? (
             <div className="muted small">Loading timelapse…</div>
           ) : error ? (
             <div className="notice small">{error}</div>
@@ -441,8 +518,18 @@ export default function TimelapsePlayer(props: {
           )}
         </div>
 
-        {frames.length > 0 && (
+        {(frames.length > 0 || videoPath) && (
           <div className="tl-controls">
+            {videoErr && view === "pictures" && (
+              <div className="small muted">The video didn't play, so these are its pictures. {videoErr}</div>
+            )}
+            {making?.state === "running" && (
+              <div className="small muted" role="status">
+                Making the video{making.total > 0 && making.frame > 0 ? `: ${Math.min(99, Math.round((making.frame / making.total) * 100))}%` : "…"}
+              </div>
+            )}
+            {making?.state === "failed" && <div className="small warn-text">The video couldn't be made: {making.error}</div>}
+            {view === "pictures" && (<>
             <div className="tl-scrub-row">
               <input
                 type="range"
@@ -452,6 +539,7 @@ export default function TimelapsePlayer(props: {
                 max={playEnd}
                 value={Math.min(Math.max(index, playStart), playEnd)}
                 onChange={(e) => {
+                  touchedRef.current = true;
                   setPlaying(false);
                   setIndex(Number(e.target.value));
                 }}
@@ -532,7 +620,29 @@ export default function TimelapsePlayer(props: {
               </div>
             )}
 
+            </>)}
             <div className="tl-btn-row">
+              {videoPath && (
+                <div className="tl-seg" role="group" aria-label="Show the video or its pictures">
+                  {(["video", "pictures"] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={`btn small-btn${view === v ? " primary" : ""}`}
+                      aria-pressed={view === v}
+                      onClick={() => {
+                        touchedRef.current = v === "pictures";
+                        setVideoErr(null);
+                        setPlaying(false);
+                        setView(v);
+                      }}
+                    >
+                      {v === "video" ? "Video" : "Pictures"}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {view === "pictures" && (
               <div className="tl-transport">
                 <button type="button" className="btn small-btn" onClick={() => step(-1)} aria-label="Previous frame" title="Previous frame (←)">
                   ‹
@@ -542,6 +652,7 @@ export default function TimelapsePlayer(props: {
                   className="btn primary small-btn tl-play"
                   disabled={frames.length <= 1 || playEnd <= playStart}
                   onClick={() => {
+                    touchedRef.current = true;
                     if (!playing && (index < playStart || index >= playEnd)) setIndex(playStart);
                     setPlaying((p) => !p);
                   }}
@@ -552,8 +663,10 @@ export default function TimelapsePlayer(props: {
                   ›
                 </button>
               </div>
+              )}
 
               <div className="tl-opts">
+                {view === "pictures" && (<>
                 <label className="small muted tl-speed">
                   Speed{" "}
                   <select
@@ -613,18 +726,19 @@ export default function TimelapsePlayer(props: {
                     {analysing ? "Analysing…" : hasAlign || hasGain ? "Re-analyse" : "Analyse"}
                   </button>
                 )}
-                {!inHub && (
+                </>)}
+                {canMake && frames.length > 0 && (
                   <button
                     type="button"
                     className="btn small-btn"
-                    disabled={!encoderAvailable}
-                    title={!encoderAvailable ? (encoderNote || "Install ffmpeg to export timelapse videos on Linux.") : "Export this timelapse as an H.264 .m4v video"}
+                    disabled={!encoderAvailable || making?.state === "running"}
+                    title={!encoderAvailable ? (encoderNote ?? undefined) : "Choose the quality, speed, length and trim, and make the video again"}
                     onClick={() => {
                       setPlaying(false);
                       setExportOpen(true);
                     }}
                   >
-                    {videoPath ? "Re-export…" : "Export video…"}
+                    {videoPath ? "Change video…" : "Make video…"}
                   </button>
                 )}
                 {!inHub && videoPath && (
@@ -658,9 +772,11 @@ export default function TimelapsePlayer(props: {
                     Delete
                   </button>
                 )}
-                <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
-                  {isFullscreen ? "Exit full screen" : "Full screen"}
-                </button>
+                {view === "pictures" && (
+                  <button type="button" className="btn small-btn" onClick={toggleFullscreen}>
+                    {isFullscreen ? "Exit full screen" : "Full screen"}
+                  </button>
+                )}
               </div>
             </div>
             {confirmDelete && (
@@ -676,7 +792,7 @@ export default function TimelapsePlayer(props: {
                 </button>
               </div>
             )}
-            {!inHub && !encoderAvailable && encoderNote && (
+            {canMake && !videoPath && !encoderAvailable && encoderNote && (
               <div className="small muted">{encoderNote}</div>
             )}
             {analyseErr && <div className="small warn-text">{analyseErr}</div>}
@@ -696,6 +812,7 @@ export default function TimelapsePlayer(props: {
           initialFrames={frames}
           initialMeta={meta}
           initialTrim={savedTrim ?? (playStart > 0 || playEnd < maxIdx ? { start: playStart, end: playEnd } : null)}
+          initialExport={made}
           initialVideo={videoPath}
           initialVideoSize={videoSize}
           initialEncoderAvailable={encoderAvailable}
@@ -703,9 +820,8 @@ export default function TimelapsePlayer(props: {
           initialAlign={alignOn}
           initialDeflicker={deflickerOn}
           onVideoExported={(vp, sz) => {
-            setVideoPath(vp);
-            setVideoSize(sz);
-            props.onVideoExported?.(vp, sz);
+            touchedRef.current = false;
+            videoReady(vp, sz);
           }}
           onClose={() => setExportOpen(false)}
         />

@@ -287,7 +287,7 @@ const PAGES = [
   } },
   { name: "media-timelapse-export", nav: "Media", then: async (p) => {
     await p.waitForSelector(".media-card-tl");
-    await p.click(".media-card-tl button:has-text('Export video') >> nth=0");
+    await p.click(".media-card-tl button:has-text('Make video') >> nth=0");
     await p.waitForSelector(".tl-export-modal");
     // The window scrolls its own overflow, so the general check can't see a cut-off button.
     const cut = await p.evaluate(() => {

@@ -78,6 +78,18 @@ pub struct WatchSettings {
     /// Default hold duration at the end of a timelapse export (seconds, 0..=5).
     #[serde(default = "default_hold_secs")]
     pub timelapse_hold_secs: f64,
+    /// Make a video when a timelapse finishes, and when an older one is opened.
+    #[serde(default = "yes")]
+    pub timelapse_video: bool,
+    /// `"small"`, `"standard"` or `"high"`.
+    #[serde(default = "default_video_quality")]
+    pub timelapse_quality: String,
+    /// 15, 24 or 30.
+    #[serde(default = "default_video_fps")]
+    pub timelapse_fps: u32,
+    /// Fit the video into this many seconds. 0: every picture is used once.
+    #[serde(default)]
+    pub timelapse_length_secs: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -101,6 +113,12 @@ fn default_ease_curve() -> String {
 fn default_hold_secs() -> f64 {
     1.5
 }
+fn default_video_quality() -> String {
+    "standard".into()
+}
+fn default_video_fps() -> u32 {
+    24
+}
 impl Default for WatchSettings {
     fn default() -> Self {
         WatchSettings {
@@ -116,8 +134,26 @@ impl Default for WatchSettings {
             timelapse_ease_secs: default_ease_secs(),
             timelapse_ease_curve: default_ease_curve(),
             timelapse_hold_secs: default_hold_secs(),
+            timelapse_video: true,
+            timelapse_quality: default_video_quality(),
+            timelapse_fps: default_video_fps(),
+            timelapse_length_secs: 0,
             updated_at: None,
             updated_by: None,
+        }
+    }
+}
+impl WatchSettings {
+    /// How a timelapse video is made unless someone asks for something else.
+    pub(crate) fn video_options(&self) -> crate::timelapse_export::ExportOptions {
+        crate::timelapse_export::ExportOptions {
+            fps: self.timelapse_fps,
+            hold_secs: self.timelapse_hold_secs,
+            target_secs: (self.timelapse_length_secs > 0).then_some(self.timelapse_length_secs as f64),
+            ease_secs: Some(self.timelapse_ease_secs),
+            ease_curve: Some(self.timelapse_ease_curve.clone()),
+            quality: self.timelapse_quality.clone(),
+            ..Default::default()
         }
     }
 }
@@ -1086,6 +1122,20 @@ struct SettingsArgs {
     finished_picture: Option<bool>,
     #[serde(default)]
     phone_media_delete: Option<bool>,
+    #[serde(default)]
+    timelapse_ease_secs: Option<f64>,
+    #[serde(default)]
+    timelapse_ease_curve: Option<String>,
+    #[serde(default)]
+    timelapse_hold_secs: Option<f64>,
+    #[serde(default)]
+    timelapse_video: Option<bool>,
+    #[serde(default)]
+    timelapse_quality: Option<String>,
+    #[serde(default)]
+    timelapse_fps: Option<u32>,
+    #[serde(default)]
+    timelapse_length_secs: Option<u32>,
     /// Watch from this computer instead of the Hub's.
     #[serde(default)]
     here: Option<bool>,
@@ -1241,6 +1291,29 @@ fn settings_save(state: &AppState, a: SettingsArgs, device: Option<&Value>) -> C
     if let Some(x) = a.finished_picture {
         s.finished_picture = x;
     }
+    if let Some(x) = a.timelapse_ease_secs {
+        s.timelapse_ease_secs = x.clamp(1.0, 8.0);
+    }
+    if let Some(x) = a.timelapse_ease_curve {
+        s.timelapse_ease_curve = x;
+    }
+    if let Some(x) = a.timelapse_hold_secs {
+        s.timelapse_hold_secs = x.clamp(0.0, 5.0);
+    }
+    if let Some(x) = a.timelapse_video {
+        s.timelapse_video = x;
+    }
+    if let Some(x) = a.timelapse_quality {
+        s.timelapse_quality = x;
+    }
+    if let Some(x) = a.timelapse_fps {
+        s.timelapse_fps = x;
+    }
+    if let Some(x) = a.timelapse_length_secs {
+        s.timelapse_length_secs = x;
+    }
+    // The same rules a video is checked against, so a saved choice always works.
+    crate::timelapse_export::validate_options_with_flags(&s.video_options(), &[false])?;
     if device.is_none() {
         if let Some(x) = a.phone_media_delete {
             s.phone_media_delete = x;
@@ -2103,7 +2176,7 @@ fn step_plate_watch(
                         let completed = mem().lock().unwrap().printers.get(id).and_then(|p| p.timelapse.last_completed.clone());
                         if let Some((folder, sc_path)) = completed {
                             if crate::media::append_finished_frame_to_timelapse(state, &folder, &sc_path, &raw_bytes).is_ok() {
-                                spawn_timelapse_analysis(host.clone(), folder);
+                                finish_timelapse(host.clone(), folder, Duration::ZERO);
                             }
                         }
                     }
@@ -3477,10 +3550,45 @@ impl TimelapseTracker {
     }
 }
 
-fn spawn_timelapse_analysis(host: Host, folder: String) {
+/// Lines up a finished timelapse's pictures, then makes its video. The finished
+/// picture joins the timelapse a little after the print ends and comes through
+/// here again, so the video waits `video_after` and only the latest call makes it.
+fn finish_timelapse(host: Host, folder: String, video_after: Duration) {
+    static LATEST: OnceLock<Mutex<HashMap<String, u64>>> = OnceLock::new();
+    let latest = || LATEST.get_or_init(Default::default).lock().unwrap();
+    let turn = {
+        let mut l = latest();
+        let n = l.entry(folder.clone()).or_default();
+        *n += 1;
+        *n
+    };
     std::thread::spawn(move || {
-        let _ = crate::media::media_timelapse_analyse_now(host.state(), &folder);
+        let state = host.state();
+        let _ = crate::media::media_timelapse_analyse_now(state, &folder);
+        std::thread::sleep(video_after);
+        {
+            let mut l = latest();
+            if l.get(&folder) != Some(&turn) {
+                return;
+            }
+            l.remove(&folder);
+        }
+        if load_settings(state).is_ok_and(|(s, _)| s.timelapse_video) {
+            if let Err(e) = crate::media::media_timelapse_export_now(state, &folder, None, None) {
+                eprintln!("No video for {folder}: {e}");
+            }
+        }
     });
+}
+
+/// How long a finished printer may still add its finished picture.
+fn finished_picture_due(state: &AppState, id: &str) -> Duration {
+    let wait = printers(state)
+        .iter()
+        .find(|r| r.record.get("id").and_then(Value::as_str) == Some(id))
+        .map(|r| printer_watch(&r.record).finished_wait_secs.unwrap_or_else(|| default_finished_wait_secs(&r.record)))
+        .unwrap_or(30);
+    Duration::from_secs(wait as u64 + 30)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -3730,7 +3838,7 @@ fn spawn_finish_burst(
         }
         if has_frames {
             if let Some(f) = final_folder {
-                spawn_timelapse_analysis(host.clone(), f);
+                finish_timelapse(host.clone(), f, finished_picture_due(state, &id));
             }
         }
     });
@@ -3943,7 +4051,7 @@ fn step_timelapse(
             }
             if has_frames {
                 if let Some(folder) = folder {
-                    spawn_timelapse_analysis(host.clone(), folder);
+                    finish_timelapse(host.clone(), folder, finished_picture_due(state, id));
                 }
             }
         }
@@ -5298,5 +5406,44 @@ mod tests {
         let (can_start_off, reason_off) = start_eligibility(&state, "watch-offline-moon");
         assert!(!can_start_off);
         assert_eq!(reason_off.as_deref(), Some("Not connected."));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_finished_timelapse_gets_one_video_after_its_last_picture() {
+        if !crate::timelapse_export::encoder_availability().0 {
+            eprintln!("skipped: no ffmpeg here");
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let root = dir.path().join("library");
+        std::fs::create_dir_all(&root).unwrap();
+        *state.library.write().unwrap() = Some(crate::open_library(root.to_str().unwrap(), &dir.path().join("index")).unwrap());
+        state.settings.lock().unwrap().library_path = Some(root.to_string_lossy().into());
+        let base = "media/kobra/2026/20261228-110000-timelapse";
+        std::fs::create_dir_all(root.join(base)).unwrap();
+        for i in 1..=6u32 {
+            let img = spoolbook_watch::image::RgbImage::from_pixel(160, 120, spoolbook_watch::image::Rgb([(i * 30) as u8, 90, 40]));
+            img.save(root.join(format!("{base}/{i:04}.jpg"))).unwrap();
+        }
+        let sc = json!({ "schema": 1, "kind": "timelapse", "companion": "kobra", "job": null, "file": null, "status": "complete", "started_at": "2026-12-28T11:00:00Z", "print_id": null, "folder": base, "frame_count": 6 });
+        std::fs::write(root.join(format!("{base}.json")), sc.to_string()).unwrap();
+        let host = Host::new(Arc::new(state), Arc::new(crate::host::NoWindow), Arc::new(|_: &str| None));
+
+        // The print ended; then its finished picture arrived while the first call was still waiting.
+        finish_timelapse(host.clone(), base.into(), Duration::from_millis(1500));
+        std::thread::sleep(Duration::from_millis(100));
+        finish_timelapse(host.clone(), base.into(), Duration::ZERO);
+        let made = || crate::media::media_timelapse_now(host.state(), base).unwrap().export;
+        let t = Instant::now();
+        while made().is_none() {
+            assert!(t.elapsed() < Duration::from_secs(20), "no video was made");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let video = root.join(format!("{base}.m4v"));
+        let first = std::fs::metadata(&video).unwrap().modified().unwrap();
+        std::thread::sleep(Duration::from_millis(2000));
+        assert_eq!(std::fs::metadata(&video).unwrap().modified().unwrap(), first, "it was made twice");
     }
 }
