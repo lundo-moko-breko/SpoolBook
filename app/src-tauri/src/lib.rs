@@ -1260,6 +1260,7 @@ pub fn run() {
             media::media_export_status,
             media::media_export_cancel,
             media::media_video,
+            media::media_video_data,
             media::media_save_copy,
             media::media_delete,
             media::media_reveal,
@@ -1358,6 +1359,85 @@ mod tests {
         let state = AppState::for_test(lib, dir.path().to_path_buf());
         state.settings.lock().unwrap().library_path = Some(dir.path().display().to_string());
         (dir, state)
+    }
+
+    #[test]
+    fn timelapse_video_settings_are_saved_and_checked() {
+        let (_dir, state) = test_app();
+        let s = || watching::load_settings(&state).unwrap().0;
+        assert!(s().timelapse_video, "on unless turned off");
+        dispatch(
+            &state,
+            "watch_settings",
+            json!({ "timelapse_video": false, "timelapse_quality": "small", "timelapse_fps": 30, "timelapse_length_secs": 60, "timelapse_ease_secs": 5.0, "timelapse_ease_curve": "sharp", "timelapse_hold_secs": 0.5 }),
+        )
+        .unwrap();
+        let now = s();
+        assert!(!now.timelapse_video);
+        let o = now.video_options();
+        assert_eq!((o.quality.as_str(), o.fps, o.target_secs), ("small", 30, Some(60.0)));
+        assert_eq!((o.ease_secs, o.ease_curve.as_deref(), o.hold_secs), (Some(5.0), Some("sharp"), 0.5));
+        for bad in [json!({ "timelapse_quality": "huge" }), json!({ "timelapse_fps": 240 }), json!({ "timelapse_length_secs": 100_000 }), json!({ "timelapse_ease_curve": "x" })] {
+            assert!(dispatch(&state, "watch_settings", bad.clone()).is_err(), "{bad}");
+        }
+        assert_eq!(s().timelapse_quality, "small", "a refused choice changes nothing");
+    }
+
+    /// Needs an ffmpeg that makes H.264, as a Linux Hub does.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn makes_a_timelapse_video_and_keeps_the_pictures() {
+        if !timelapse_export::encoder_availability().0 {
+            eprintln!("skipped: no ffmpeg here");
+            return;
+        }
+        let (_dir, state) = test_app();
+        let phone = json!({ "id": "p1", "name": "iPhone", "kind": null });
+        let base = "media/kobra/2026/20261228-100000-timelapse";
+        let root = PathBuf::from(state.settings.lock().unwrap().library_path.clone().unwrap());
+        std::fs::create_dir_all(root.join(base)).unwrap();
+        for i in 1..=20u32 {
+            let img = spoolbook_watch::image::RgbImage::from_fn(321, 241, |x, y| spoolbook_watch::image::Rgb([(x + i * 8) as u8, y as u8, (i * 9) as u8]));
+            img.save(root.join(format!("{base}/{i:04}.jpg"))).unwrap();
+        }
+        std::fs::write(
+            root.join(format!("{base}.json")),
+            json!({ "schema": 1, "kind": "timelapse", "companion": "kobra", "job": null, "file": "x.3mf", "status": "complete", "started_at": "2026-12-28T10:00:00Z", "print_id": null, "folder": base, "frame_count": 20 }).to_string(),
+        )
+        .unwrap();
+        let wait = |job: Value| loop {
+            let st = dispatch(&state, "media_export_status", json!({ "job": job })).unwrap();
+            if st["state"] != "running" {
+                return st;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+
+        // A phone can have the missing video made, the way Settings say.
+        let job = dispatch(&state, "media_timelapse_export", json!({ "path": base, "_device": phone })).unwrap();
+        let st = wait(job);
+        assert_eq!(st["state"], "done", "{st}");
+        let tl = dispatch(&state, "media_timelapse", json!({ "path": base })).unwrap();
+        assert_eq!(tl["video"], format!("{base}.m4v"));
+        assert_eq!(tl["export"]["quality"], "standard");
+        assert_eq!(tl["frames"].as_array().unwrap().len(), 20, "the pictures stay");
+        let video = std::fs::read(root.join(format!("{base}.m4v"))).unwrap();
+        assert_eq!(&video[4..8], b"ftyp");
+
+        // Replacing it needs the same permission as deleting it.
+        let again = json!({ "path": base, "_device": phone, "options": { "fps": 30, "quality": "small" } });
+        assert!(dispatch(&state, "media_timelapse_export", again.clone()).unwrap_err().contains("can't replace"));
+        assert_eq!(std::fs::read(root.join(format!("{base}.m4v"))).unwrap(), video);
+        dispatch(&state, "watch_settings", json!({ "phone_media_delete": true })).unwrap();
+        let st = wait(dispatch(&state, "media_timelapse_export", again).unwrap());
+        assert_eq!(st["state"], "done", "{st}");
+        let tl = dispatch(&state, "media_timelapse", json!({ "path": base })).unwrap();
+        assert_eq!((&tl["export"]["quality"], &tl["export"]["fps"]), (&json!("small"), &json!(30)));
+
+        // Only a timelapse of this library, and only allowed choices.
+        for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
+            assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
+        }
     }
 
     #[test]

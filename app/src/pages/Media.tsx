@@ -351,7 +351,7 @@ export default function MediaPage(props: { focus?: string }) {
                     className="btn small-btn"
                     onClick={() => setExportItem(item)}
                   >
-                    {item.video ? "Re-export…" : "Export video…"}
+                    {item.video ? "Change video…" : "Make video…"}
                   </button>
                 )}
                 {!inHub && item.video && (

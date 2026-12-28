@@ -1870,6 +1870,7 @@ export interface WatchRunner {
 }
 
 export type EaseCurve = "gentle" | "normal" | "sharp";
+export type VideoQuality = "small" | "standard" | "high";
 
 export interface WatchStatus {
   settings: {
@@ -1884,6 +1885,11 @@ export interface WatchStatus {
     timelapse_ease_secs?: number;
     timelapse_ease_curve?: EaseCurve;
     timelapse_hold_secs?: number;
+    timelapse_video?: boolean;
+    timelapse_quality?: VideoQuality;
+    timelapse_fps?: 15 | 24 | 30;
+    /** 0: every picture is used once. */
+    timelapse_length_secs?: number;
   };
   runner: WatchRunner | null;
   model: { id: string; size: number; credit: string; license: string };
@@ -1948,6 +1954,7 @@ export interface TimelapseExportMeta {
   ease_end?: boolean;
   ease_secs?: number;
   ease_curve?: EaseCurve;
+  quality?: VideoQuality;
   dropped_dead_frames?: number;
   width: number;
   height: number;
@@ -1966,6 +1973,7 @@ export interface ExportOptions {
   ease_end?: boolean;
   ease_secs?: number;
   ease_curve?: EaseCurve;
+  quality?: VideoQuality;
 }
 
 export interface ExportJobStatus {
@@ -2023,6 +2031,8 @@ export interface MediaTimelapse {
   export?: TimelapseExportMeta | null;
   encoder_available?: boolean;
   encoder_note?: string | null;
+  /** The job making its video right now. */
+  export_job?: string | null;
 }
 
 export interface LiveTimelapseStatus {

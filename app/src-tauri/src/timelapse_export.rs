@@ -28,9 +28,11 @@ pub const DEFAULT_EASE_SECS: f64 = 3.0;
 pub const ALLOWED_EASE_CURVES: [&str; 3] = ["gentle", "normal", "sharp"];
 /// Mean BT.601 luma difference (0..255) below which consecutive finish-burst frames are considered static.
 const DEAD_FRAME_DIFF_THRESH: f32 = 1.8;
-/// Maximum output video width in pixels.
-pub const MAX_VIDEO_WIDTH: u32 = 1920;
-/// Reference bitrate (~8 Mbit/s) at 1920x1080.
+/// Longest video that can be asked for (seconds).
+pub const MAX_TARGET_SECS: f64 = 600.0;
+/// Allowed video qualities, smallest file first.
+pub const ALLOWED_QUALITIES: [&str; 3] = ["small", "standard", "high"];
+/// Reference bitrate (~8 Mbit/s) at 1920x1080, for high quality.
 const BITRATE_1080P: f64 = 8_000_000.0;
 const PIXELS_1080P: f64 = (1920 * 1080) as f64;
 
@@ -48,6 +50,15 @@ fn default_ease_secs() -> f64 {
 
 fn default_ease_curve() -> String {
     "normal".into()
+}
+
+fn default_quality() -> String {
+    "standard".into()
+}
+
+/// Videos made before there was a choice used what is now "high".
+fn quality_before_choice() -> String {
+    "high".into()
 }
 
 fn default_true() -> bool {
@@ -82,6 +93,9 @@ pub struct ExportOptions {
     /// Finish ease curve preset (`"gentle"`, `"normal"`, or `"sharp"`; default `"normal"`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ease_curve: Option<String>,
+    /// `"small"`, `"standard"` (easy on a phone's connection) or `"high"`.
+    #[serde(default = "default_quality")]
+    pub quality: String,
 }
 
 impl Default for ExportOptions {
@@ -97,6 +111,7 @@ impl Default for ExportOptions {
             ease_end: None,
             ease_secs: None,
             ease_curve: None,
+            quality: default_quality(),
         }
     }
 }
@@ -123,6 +138,7 @@ pub struct ValidatedExport {
     pub ease_end: bool,
     pub ease_secs: f64,
     pub ease_curve: String,
+    pub quality: String,
     pub selected_frames: usize,
     /// Per-frame finish-phase flags for the trimmed slice `0..selected_frames`.
     pub selected_is_finish: Vec<bool>,
@@ -151,6 +167,8 @@ pub struct TimelapseExportMeta {
     pub ease_secs: f64,
     #[serde(default = "default_ease_curve")]
     pub ease_curve: String,
+    #[serde(default = "quality_before_choice")]
+    pub quality: String,
     #[serde(default, skip_serializing_if = "is_zero_usize")]
     pub dropped_dead_frames: usize,
     pub width: u32,
@@ -475,9 +493,12 @@ pub fn validate_options_with_flags(
     if !ALLOWED_EASE_CURVES.contains(&ease_curve.as_str()) {
         return Err(format!("Ease curve must be gentle, normal, or sharp (got {ease_curve})."));
     }
+    if !ALLOWED_QUALITIES.contains(&opts.quality.as_str()) {
+        return Err(format!("Quality must be small, standard, or high (got {}).", opts.quality));
+    }
     if let Some(target_s) = opts.target_secs {
-        if !target_s.is_finite() || !(1.0..=3600.0).contains(&target_s) {
-            return Err("Target length must be between 1 and 3600 seconds.".into());
+        if !target_s.is_finite() || !(1.0..=MAX_TARGET_SECS).contains(&target_s) {
+            return Err(format!("Length must be between 1 and {MAX_TARGET_SECS} seconds."));
         }
     }
     let trim_end = opts.trim_end.unwrap_or(frame_count - 1);
@@ -517,6 +538,7 @@ pub fn validate_options_with_flags(
         ease_end,
         ease_secs,
         ease_curve,
+        quality: opts.quality.clone(),
         selected_frames,
         selected_is_finish: selected_flags,
         frame_indices,
@@ -526,15 +548,24 @@ pub fn validate_options_with_flags(
     })
 }
 
+/// The widest picture and the share of the reference bitrate for a quality.
+fn quality_limits(quality: &str) -> (u32, f64) {
+    match quality {
+        "small" => (854, 0.5),
+        "standard" => (1280, 0.5),
+        _ => (1920, 1.0),
+    }
+}
+
 /// Computes the output video dimensions from source frame dimensions:
-/// - at most [`MAX_VIDEO_WIDTH`] (1920) wide, preserving aspect ratio;
+/// - at most `max_w` wide, preserving aspect ratio;
 /// - both width and height rounded down to even numbers (`>= 2`).
-pub fn output_dimensions(src_w: u32, src_h: u32) -> (u32, u32) {
+pub fn output_dimensions(src_w: u32, src_h: u32, max_w: u32) -> (u32, u32) {
     let sw = src_w.max(2);
     let sh = src_h.max(2);
-    let (w, h) = if sw > MAX_VIDEO_WIDTH {
-        let scaled_h = ((sh as f64) * (MAX_VIDEO_WIDTH as f64 / sw as f64)).round() as u32;
-        (MAX_VIDEO_WIDTH, scaled_h)
+    let (w, h) = if sw > max_w {
+        let scaled_h = ((sh as f64) * (max_w as f64 / sw as f64)).round() as u32;
+        (max_w, scaled_h)
     } else {
         (sw, sh)
     };
@@ -543,26 +574,36 @@ pub fn output_dimensions(src_w: u32, src_h: u32) -> (u32, u32) {
     (even_w, even_h)
 }
 
-/// Computes target H.264 bitrate (~8 Mbit/s at 1080p, scaled linearly by pixel count).
-pub fn target_bitrate(w: u32, h: u32) -> u32 {
+/// Computes target H.264 bitrate (`share` of ~8 Mbit/s at 1080p, scaled linearly by pixel count).
+pub fn target_bitrate(w: u32, h: u32, share: f64) -> u32 {
     let pixels = (w as f64) * (h as f64);
-    let scaled = (BITRATE_1080P * (pixels / PIXELS_1080P)).round() as u32;
+    let scaled = (BITRATE_1080P * share * (pixels / PIXELS_1080P)).round() as u32;
     scaled.clamp(500_000, 12_000_000)
 }
 
 /// Builds the argument list for `ffmpeg` on Linux (passed directly to `Command::args`, never a shell).
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-pub fn ffmpeg_args(input_pattern: &str, fps: u32, bitrate: u32, output_path: &str) -> Vec<String> {
+///
+/// Frames arrive as raw BGRA on standard input, so nothing is written to the temp folder:
+/// that is often memory on a small server.
+pub fn ffmpeg_args(encoder: &str, w: u32, h: u32, fps: u32, bitrate: u32, output_path: &str) -> Vec<String> {
     vec![
+        "-hide_banner".into(),
+        "-loglevel".into(),
+        "error".into(),
         "-y".into(),
         "-f".into(),
-        "image2".into(),
+        "rawvideo".into(),
+        "-pix_fmt".into(),
+        "bgra".into(),
+        "-video_size".into(),
+        format!("{w}x{h}"),
         "-framerate".into(),
         fps.to_string(),
         "-i".into(),
-        input_pattern.into(),
+        "pipe:0".into(),
         "-c:v".into(),
-        "libx264".into(),
+        encoder.into(),
         "-b:v".into(),
         bitrate.to_string(),
         "-pix_fmt".into(),
@@ -583,13 +624,9 @@ pub fn encoder_availability() -> (bool, Option<String>) {
     }
     #[cfg(target_os = "linux")]
     {
-        if find_ffmpeg().is_some() {
-            (true, None)
-        } else {
-            (
-                false,
-                Some("Install ffmpeg to export timelapse videos on Linux.".into()),
-            )
+        match find_encoder() {
+            Ok(_) => (true, None),
+            Err(note) => (false, Some(note)),
         }
     }
     #[cfg(not(any(target_os = "macos", windows, target_os = "linux")))]
@@ -608,6 +645,37 @@ pub(crate) fn find_ffmpeg() -> Option<PathBuf> {
         }
     }
     None
+}
+
+/// H.264 encoders ffmpeg may have, best first. Fedora's ffmpeg has only OpenH264;
+/// the last one is the hardware encoder on some ARM boards.
+#[cfg(target_os = "linux")]
+const FFMPEG_ENCODERS: [&str; 3] = ["libx264", "libopenh264", "h264_v4l2m2m"];
+
+/// The first of [`FFMPEG_ENCODERS`] in what `ffmpeg -encoders` printed.
+#[cfg(target_os = "linux")]
+fn pick_encoder(listing: &str) -> Option<&'static str> {
+    let has = |name: &str| listing.lines().any(|l| l.split_whitespace().nth(1) == Some(name));
+    FFMPEG_ENCODERS.into_iter().find(|e| has(e))
+}
+
+/// ffmpeg and the encoder to use with it. Remembered once found; asked again
+/// until then, so installing ffmpeg doesn't need a restart.
+#[cfg(target_os = "linux")]
+fn find_encoder() -> Result<(PathBuf, &'static str), String> {
+    static FOUND: OnceLock<(PathBuf, &'static str)> = OnceLock::new();
+    if let Some(f) = FOUND.get() {
+        return Ok(f.clone());
+    }
+    let ffmpeg = find_ffmpeg().ok_or("Install ffmpeg on this computer to make timelapse videos.")?;
+    let out = std::process::Command::new(&ffmpeg)
+        .args(["-hide_banner", "-encoders"])
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| format!("Could not start ffmpeg: {e}"))?;
+    let encoder = pick_encoder(&String::from_utf8_lossy(&out.stdout))
+        .ok_or("The ffmpeg on this computer can't make H.264 videos. Install the full ffmpeg package.")?;
+    Ok(FOUND.get_or_init(|| (ffmpeg, encoder)).clone())
 }
 
 /// Per-frame correction parameters (alignment shift & deflicker gain).
@@ -631,7 +699,6 @@ fn compute_crop_scale(max_dx: f32, max_dy: f32) -> f32 {
 
 /// Renders a decoded RGB frame into a tightly-packed BGRA8 buffer of `(out_w, out_h)`,
 /// applying optional translation alignment + center crop and deflicker gain.
-#[cfg_attr(target_os = "linux", allow(dead_code))]
 fn render_frame_bgra(
     src: &RgbImage,
     out_w: u32,
@@ -820,18 +887,6 @@ impl<'a> RenderedFrameCache<'a> {
     }
 }
 
-/// Converts a BGRA8 buffer into an [`RgbImage`] of `(out_w, out_h)` (used by the Linux `ffmpeg` path).
-#[cfg(target_os = "linux")]
-fn bgra_to_rgb(bgra: &[u8], out_w: u32, out_h: u32) -> RgbImage {
-    let mut rgb = vec![0u8; (out_w as usize) * (out_h as usize) * 3];
-    for i in 0..(out_w as usize * out_h as usize) {
-        rgb[i * 3] = bgra[i * 4 + 2];
-        rgb[i * 3 + 1] = bgra[i * 4 + 1];
-        rgb[i * 3 + 2] = bgra[i * 4];
-    }
-    RgbImage::from_raw(out_w, out_h, rgb).expect("rgb dimensions match")
-}
-
 // ---------------------------------------------------------------------------
 // Background job tracking
 // ---------------------------------------------------------------------------
@@ -844,6 +899,8 @@ struct JobEntry {
 }
 
 static JOBS: OnceLock<Mutex<HashMap<String, JobEntry>>> = OnceLock::new();
+/// One video at a time: several printers can finish together, and a small Hub has other work.
+static ENCODING: Mutex<()> = Mutex::new(());
 static NEXT_JOB_ID: AtomicU64 = AtomicU64::new(1);
 
 fn jobs_map() -> &'static Mutex<HashMap<String, JobEntry>> {
@@ -867,7 +924,21 @@ pub fn export_status(job_id: &str) -> CmdResult<ExportJobStatus> {
 /// Whether a video is being made right now.
 #[cfg(desktop)]
 pub(crate) fn any_running() -> bool {
-    jobs_map().lock().unwrap().values().any(|e| e.status.state == "running")
+    running_count() > 0
+}
+
+/// Videos being made or waiting their turn.
+pub(crate) fn running_count() -> usize {
+    jobs_map().lock().unwrap().values().filter(|e| e.status.state == "running").count()
+}
+
+/// The job making this timelapse's video right now, if there is one.
+pub(crate) fn running_job(base_folder: &str) -> Option<String> {
+    let sidecar = format!("{base_folder}.json");
+    let map = jobs_map().lock().unwrap();
+    map.values()
+        .find(|e| e.status.state == "running" && e.sidecar_rel == sidecar)
+        .map(|e| e.status.job.clone())
 }
 
 pub fn export_cancel(job_id: &str) -> CmdResult<ExportJobStatus> {
@@ -1034,6 +1105,7 @@ fn update_sidecar_export(
         ease_end: input.plan.ease_end,
         ease_secs: input.plan.ease_secs,
         ease_curve: input.plan.ease_curve.clone(),
+        quality: input.plan.quality.clone(),
         dropped_dead_frames,
         width,
         height,
@@ -1105,6 +1177,7 @@ fn run_export(
     if raw_slice.is_empty() {
         return Err(ExportRunError::Failed("No frames selected.".into()));
     }
+    let _turn = ENCODING.lock().unwrap_or_else(|e| e.into_inner());
     if cancel.load(Ordering::SeqCst) {
         return Err(ExportRunError::Cancelled);
     }
@@ -1147,8 +1220,9 @@ fn run_export(
         .map_err(|e| ExportRunError::Failed(format!("Could not read first frame: {e}")))?
         .to_rgb8();
     let (src_w, src_h) = (first_img.width(), first_img.height());
-    let (out_w, out_h) = output_dimensions(src_w, src_h);
-    let bitrate = target_bitrate(out_w, out_h);
+    let (max_w, share) = quality_limits(&input.plan.quality);
+    let (out_w, out_h) = output_dimensions(src_w, src_h, max_w);
+    let bitrate = target_bitrate(out_w, out_h, share);
 
     let (corrs, max_dx, max_dy) = build_corrections(
         slice,
@@ -1711,105 +1785,62 @@ fn encode_platform(
     cancel: &AtomicBool,
     on_progress: impl Fn(usize),
 ) -> Result<(), ExportRunError> {
-    let ffmpeg = find_ffmpeg().ok_or_else(|| {
-        ExportRunError::Failed("Install ffmpeg to export timelapse videos on Linux.".into())
-    })?;
+    use std::io::{Read, Write};
+    use std::process::{Command, Stdio};
 
-    let tmp_dir = std::env::temp_dir().join(format!(
-        "spoolbook-tl-export-{}-{}",
-        std::process::id(),
-        NEXT_JOB_ID.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::create_dir_all(&tmp_dir)
-        .map_err(|e| ExportRunError::Failed(format!("Could not create temp dir: {e}")))?;
-
-    struct DirGuard(PathBuf);
-    impl Drop for DirGuard {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
-    }
-    let _guard = DirGuard(tmp_dir.clone());
-
-    let mut cache = RenderedFrameCache::new(slice, &first_img, corrs, crop_scale, out_w, out_h);
-    let mut frame_index: usize = 0;
-    let mut last_jpeg: Option<Vec<u8>> = None;
-
-    for (idx, &spec) in specs.iter().enumerate() {
-        if cancel.load(Ordering::SeqCst) {
-            return Err(ExportRunError::Cancelled);
-        }
-        let bgra = cache.render_spec(spec)?;
-        let rgb = bgra_to_rgb(&bgra, out_w, out_h);
-        let mut buf = Vec::new();
-        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, 92)
-            .encode_image(&rgb)
-            .map_err(|e| ExportRunError::Failed(format!("Could not encode temp frame: {e}")))?;
-        frame_index += 1;
-        let out_frame = tmp_dir.join(format!("{frame_index:04}.jpg"));
-        std::fs::write(&out_frame, &buf)
-            .map_err(|e| ExportRunError::Failed(format!("Could not write temp frame: {e}")))?;
-        on_progress(frame_index / 2);
-        if idx + 1 == specs.len() {
-            last_jpeg = Some(buf);
-        }
-    }
-
-    if let Some(buf) = last_jpeg {
-        for _ in 0..hold_frames {
-            if cancel.load(Ordering::SeqCst) {
-                return Err(ExportRunError::Cancelled);
-            }
-            frame_index += 1;
-            let out_frame = tmp_dir.join(format!("{frame_index:04}.jpg"));
-            std::fs::write(&out_frame, &buf)
-                .map_err(|e| ExportRunError::Failed(format!("Could not write hold frame: {e}")))?;
-            on_progress(frame_index / 2);
-        }
-    }
-
-    let pattern = tmp_dir.join("%04d.jpg");
-    let args = ffmpeg_args(
-        pattern.to_string_lossy().as_ref(),
-        fps,
-        bitrate,
-        output.to_string_lossy().as_ref(),
-    );
-
-    let mut child = std::process::Command::new(&ffmpeg)
-        .args(&args)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::piped())
+    let (ffmpeg, encoder) = find_encoder().map_err(ExportRunError::Failed)?;
+    let mut child = Command::new(&ffmpeg)
+        .args(ffmpeg_args(encoder, out_w, out_h, fps, bitrate, output.to_string_lossy().as_ref()))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| ExportRunError::Failed(format!("Could not start ffmpeg: {e}")))?;
+    let mut stdin = child.stdin.take().expect("stdin is piped");
+    let mut stderr = child.stderr.take().expect("stderr is piped");
+    // Read on its own thread, so a talkative ffmpeg can't fill the pipe and stop.
+    let said = std::thread::spawn(move || {
+        let mut text = String::new();
+        let _ = stderr.read_to_string(&mut text);
+        text
+    });
 
-    loop {
-        if cancel.load(Ordering::SeqCst) {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(ExportRunError::Cancelled);
-        }
-        match child.try_wait() {
-            Ok(Some(status)) => {
-                if status.success() {
-                    on_progress(frame_index);
+    let mut feed = || -> Result<(), ExportRunError> {
+        let mut cache = RenderedFrameCache::new(slice, &first_img, corrs, crop_scale, out_w, out_h);
+        let mut done = 0;
+        let last = specs.len().saturating_sub(1);
+        for (idx, &spec) in specs.iter().enumerate() {
+            let bgra = cache.render_spec(spec)?;
+            let times = if idx == last { 1 + hold_frames } else { 1 };
+            for _ in 0..times {
+                if cancel.load(Ordering::SeqCst) {
+                    return Err(ExportRunError::Cancelled);
+                }
+                // ffmpeg stopped early: its own words, read below, say why.
+                if stdin.write_all(&bgra).is_err() {
                     return Ok(());
                 }
-                let mut err_text = String::new();
-                if let Some(mut stderr) = child.stderr.take() {
-                    use std::io::Read;
-                    let _ = stderr.read_to_string(&mut err_text);
-                }
-                let last_line = err_text.lines().last().unwrap_or("ffmpeg exited with an error");
-                return Err(ExportRunError::Failed(format!("ffmpeg failed: {last_line}")));
-            }
-            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(50)),
-            Err(e) => {
-                let _ = child.kill();
-                return Err(ExportRunError::Failed(format!("ffmpeg wait error: {e}")));
+                done += 1;
+                on_progress(done);
             }
         }
+        Ok(())
+    };
+    let fed = feed();
+    if fed.is_err() {
+        let _ = child.kill();
+    }
+    drop(stdin);
+    let status = child.wait();
+    let said = said.join().unwrap_or_default();
+    fed?;
+    match status {
+        Ok(st) if st.success() => Ok(()),
+        Ok(_) => Err(ExportRunError::Failed(format!(
+            "ffmpeg failed: {}",
+            said.lines().last().unwrap_or("it stopped with an error")
+        ))),
+        Err(e) => Err(ExportRunError::Failed(format!("ffmpeg wait error: {e}"))),
     }
 }
 
@@ -1865,6 +1896,7 @@ mod tests {
             ease_end: None,
             ease_secs: Some(5.0),
             ease_curve: Some("gentle".into()),
+            quality: "small".into(),
         };
         let plan2 = validate_options(&trimmed, 100).unwrap();
         assert_eq!(plan2.selected_frames, 10);
@@ -1883,6 +1915,7 @@ mod tests {
             ease_end: None,
             ease_secs: None,
             ease_curve: None,
+            quality: "high".into(),
         };
         let plan3 = validate_options(&zero_hold, 10).unwrap();
         assert_eq!(plan3.selected_frames, 1);
@@ -1916,32 +1949,33 @@ mod tests {
 
     #[test]
     fn even_dimensions_and_bitrate_scaling() {
-        assert_eq!(output_dimensions(1280, 720), (1280, 720));
-        assert_eq!(output_dimensions(1279, 721), (1278, 720));
-        assert_eq!(output_dimensions(1920, 1080), (1920, 1080));
-        assert_eq!(output_dimensions(3840, 2160), (1920, 1080));
-        assert_eq!(output_dimensions(2561, 1441), (1920, 1080));
-        assert_eq!(output_dimensions(1, 1), (2, 2));
+        assert_eq!(output_dimensions(1280, 720, 1920), (1280, 720));
+        assert_eq!(output_dimensions(1279, 721, 1920), (1278, 720));
+        assert_eq!(output_dimensions(1920, 1080, 1920), (1920, 1080));
+        assert_eq!(output_dimensions(3840, 2160, 1920), (1920, 1080));
+        assert_eq!(output_dimensions(2561, 1441, 1920), (1920, 1080));
+        assert_eq!(output_dimensions(1, 1, 1920), (2, 2));
 
-        let (w, h) = output_dimensions(1921, 1081);
+        let (w, h) = output_dimensions(1921, 1081, 1920);
         assert!(w <= 1920 && w % 2 == 0 && h % 2 == 0);
 
-        assert_eq!(target_bitrate(1920, 1080), 8_000_000);
-        let b720 = target_bitrate(1280, 720);
+        assert_eq!(target_bitrate(1920, 1080, 1.0), 8_000_000);
+        let b720 = target_bitrate(1280, 720, 1.0);
         // (1280*720)/(1920*1080) = 4/9 -> ~3.555 Mbit/s
         assert!((b720 as i64 - 3_555_556).abs() < 1000, "got {b720}");
     }
 
     #[test]
     fn ffmpeg_argument_list_is_direct_and_shell_free() {
-        let args = ffmpeg_args("/tmp/frames/%04d.jpg", 24, 3_555_556, "/tmp/out.m4v");
+        let args = ffmpeg_args("libx264", 1280, 720, 24, 3_555_556, "/tmp/out.m4v");
         assert!(args.iter().all(|a| !a.contains("sh -c") && !a.contains(';')));
         let expected_pairs = [
-            ("-f", "image2"),
+            ("-f", "rawvideo"),
+            ("-video_size", "1280x720"),
             ("-framerate", "24"),
-            ("-i", "/tmp/frames/%04d.jpg"),
+            ("-i", "pipe:0"),
             ("-c:v", "libx264"),
-            ("-pix_fmt", "yuv420p"),
+            ("-pix_fmt", "bgra"),
             ("-movflags", "+faststart"),
         ];
         for (flag, val) in expected_pairs {
@@ -1995,7 +2029,7 @@ mod tests {
             320,
             240,
             24,
-            target_bitrate(320, 240),
+            target_bitrate(320, 240, 1.0),
             0,
             &cancel,
             |_| {},
@@ -2009,6 +2043,28 @@ mod tests {
         let bytes = std::fs::read(&out_m4v).unwrap();
         assert!(bytes.len() > 256, "m4v too small: {}", bytes.len());
         assert_eq!(&bytes[4..8], b"ftyp", "expected MP4/M4V ftyp box at bytes 4..8");
+    }
+
+    #[test]
+    fn quality_makes_smaller_videos() {
+        let size = |q: &str| {
+            let (max_w, share) = quality_limits(q);
+            let (w, h) = output_dimensions(1280, 900, max_w);
+            (w, target_bitrate(w, h, share))
+        };
+        assert_eq!(size("high").0, 1280);
+        assert_eq!(size("standard"), (1280, size("high").1 / 2));
+        assert!(size("small").0 == 854 && size("small").1 < size("standard").1);
+        assert!(validate_options(&ExportOptions { quality: "huge".into(), ..Default::default() }, 10).is_err());
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn picks_an_encoder_ffmpeg_has() {
+        let line = |n: &str| format!(" V....D {n}   some words about h264\n");
+        assert_eq!(pick_encoder(&(line("h264_v4l2m2m") + &line("libx264"))), Some("libx264"));
+        assert_eq!(pick_encoder(&(line("h264_v4l2m2m") + &line("libopenh264"))), Some("libopenh264"));
+        assert_eq!(pick_encoder(&line("mpeg4")), None);
     }
 
     #[test]

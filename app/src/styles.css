@@ -5408,6 +5408,12 @@ html.dock .lore-sheet-handle {
   display: block;
   transform-origin: center center;
 }
+.tl-stage video.tl-video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  background: #000;
+}
 .tl-modal:fullscreen .tl-frame-clip,
 .tl-modal:fullscreen .tl-stage img {
   max-height: calc(100vh - 180px);

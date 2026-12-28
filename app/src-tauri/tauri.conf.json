@@ -51,7 +51,8 @@
     ],
     "linux": {
       "deb": {
-        "provides": ["spoolbook"]
+        "provides": ["spoolbook"],
+        "recommends": ["ffmpeg"]
       }
     },
     "macOS": {
