@@ -429,6 +429,22 @@ const PAGES = [
   { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },
   { name: "hub-settings-plates", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plates and pictures')") },
   { name: "hub-settings-plugins", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plug-ins')") },
+  { name: "hub-settings-plugins-open", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plug-ins')");
+    await p.click(".plugin-open:has-text('Print webhook')");
+    await p.waitForSelector(".plugin-wants");
+  } },
+  { name: "hub-settings-plugins-add", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plug-ins')");
+    await p.click("button:has-text('Add plug-ins')");
+    await p.waitForSelector(".plugin-offer");
+  } },
+  { name: "hub-settings-plugins-consent", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plug-ins')");
+    await p.click("button:has-text('Install from a file')");
+    await p.waitForSelector(".plugin-consent");
+    if (!(await p.locator(".plugin-consent button.primary").isDisabled())) throw new Error("a file nobody checked can be installed without saying so");
+  } },
   { name: "hub-settings-sensors", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Sensors')") },
   { name: "hub-settings-notifications", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
   // Last: the page is loaded again as the phone app shows it, with its own connection button.

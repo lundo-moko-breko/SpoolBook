@@ -1,0 +1,37 @@
+name: Submit a plug-in
+description: For makers who don't use Git. Otherwise, open a pull request.
+labels: [plug-in]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        How to make and pack a plug-in: [docs/PLUGINS.md](https://github.com/lundo-moko-breko/SpoolBook/blob/main/docs/PLUGINS.md). Everything here is public: leave out passwords, keys and private addresses.
+  - type: textarea
+    id: what
+    attributes:
+      label: What does it do?
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: The plug-in
+      description: A link to its files, or drop them here in a .zip.
+    validations:
+      required: true
+  - type: textarea
+    id: try
+    attributes:
+      label: How can we try it?
+      description: What to set up, what to press, and what should happen.
+    validations:
+      required: true
+  - type: checkboxes
+    id: sure
+    attributes:
+      label: Before you send it
+      options:
+        - label: I made it, or its license lets me share it, and it has an open source license.
+          required: true
+        - label: I tried it in SpoolBook with "Install from a file".
+          required: true

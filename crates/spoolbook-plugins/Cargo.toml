@@ -1,0 +1,30 @@
+[package]
+name = "spoolbook-plugins"
+description = "SpoolBook plug-ins: the package format, the list of checked ones, and running them shut in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "spoolbook-plugin-host"
+path = "src/bin/host.rs"
+
+[dependencies]
+spoolbook-data = { path = "../spoolbook-data" }
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+hex.workspace = true
+minisign-verify = "0.3"
+# QuickJS, without its "loader": a plug-in can't import anything.
+rquickjs = { version = "0.15", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ureq = "2"
+url = "2"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+minisign = "0.10"
+tempfile.workspace = true

@@ -331,9 +331,9 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     area: "hub",
     group: "connections",
     name: "Plug-ins",
-    description: "Homebridge and syslog or SIEM log forwarding.",
+    description: "Add plug-ins, choose what each may do, and set up Homebridge and log forwarding.",
     oldTabs: ["integrations"],
-    searchWords: ["homebridge", "syslog", "siem", "log forwarding", "integrations", "audit"],
+    searchWords: ["plugin", "add-on", "extension", "homebridge", "syslog", "siem", "log forwarding", "integrations", "audit"],
     visible: (ctx) => !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
   },
   {

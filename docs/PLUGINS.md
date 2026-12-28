@@ -1,0 +1,148 @@
+# Making plug-ins
+
+A plug-in adds something to SpoolBook: a connection to another program, a sensor, a reminder, or a pack of filaments. It's a folder with a few files. You need a text editor and a little JavaScript, and no JavaScript at all for filaments.
+
+Copy one of these to start: [print-webhook](../plugins/print-webhook) or [weekly-summary](../plugins/weekly-summary).
+
+## The files
+
+| File | |
+| --- | --- |
+| `plugin.json` | What it is, its settings, and everything it may ask for |
+| `main.js` | The code. Left out in a pack of filaments |
+| `README.md` | What people read before they install it |
+| `LICENSE` | An open source license |
+| `icon.svg` or `icon.png` | Optional |
+| `reagents/<id>.json` | Optional: filaments |
+
+Nothing else can be in it. Together they can be 2 MB, and `main.js` 512 KB.
+
+## plugin.json
+
+```json
+{
+  "api": 1,
+  "id": "print-webhook",
+  "name": "Print webhook",
+  "version": "1.0.0",
+  "summary": "Tells another program when a print ends.",
+  "author": { "name": "Lundo", "url": "https://example.com" },
+  "license": "MIT",
+  "access": [{ "read": "prints", "why": "To know when a print ends." }],
+  "network": [{ "setting": "address", "why": "This is where the message goes." }],
+  "events": ["print.ended"],
+  "every_minutes": 60,
+  "actions": [{ "id": "test", "label": "Send a test" }],
+  "settings": [{ "key": "address", "label": "Address", "type": "url", "required": true }]
+}
+```
+
+- `id`: lowercase letters, digits and dashes. It never changes.
+- `access`: the data it reads or changes, below. `why` is shown to people before they install it.
+- `network`: where it may connect. `"host": "api.example.com"` is a fixed website, over HTTPS. `"setting": "address"` is the address a person types in that `url` setting, which can be on their own network.
+- `events`: `print.ended` (needs to read `prints`) and `spool.changed` (needs to read `spools`).
+- `every_minutes`: 1 to 1440, for `onTimer`.
+- `actions`: up to 5 buttons.
+- `settings`: SpoolBook draws the form. `type` is `text`, `password`, `number`, `switch`, `choice` or `url`. Also `help`, `placeholder`, `default`, `required`, `min` and `max` for numbers, and `choices` (`[{ "value": "a", "label": "A" }]`). Passwords are kept in the computer's keychain.
+
+## main.js
+
+Export the functions you need. SpoolBook calls them one at a time:
+
+| | |
+| --- | --- |
+| `onStart()` | It was installed or turned on, its settings changed, or SpoolBook started |
+| `onTimer()` | Every `every_minutes` |
+| `onEvent(name, data)` | Something in `events` happened |
+| `onAction(id)` | A button was pressed. The text you return is shown |
+
+Everything else is in `spoolbook`:
+
+```js
+spoolbook.settings.address            // what the person filled in
+spoolbook.read("prints", { since: "2026-12-01T00:00:00Z" })
+spoolbook.write("notices", { key: "low", title: "Black PETG is low" })
+spoolbook.fetch(url, { method: "POST", headers: {}, body: "" })   // { status, headers, body }
+spoolbook.memory.set({ last: 5 })     // kept until next time, 256 KB
+spoolbook.memory.get()                // null the first time
+spoolbook.log("Sent")                 // shows in its box; console.log does the same
+```
+
+These answer directly, so there's nothing to `await`. They throw an `Error` when something isn't allowed or doesn't work. An error you don't catch shows in the plug-in's box, so throw one with words that help.
+
+It's plain modern JavaScript. There are no imports, packages, files, timers or `window`, and times are in UTC. A job has 2 minutes, and 15 seconds between two calls to `spoolbook`. Use 64 MB of memory at most, and 120 calls of each kind a minute. `fetch` doesn't follow redirects and takes answers up to 4 MB.
+
+Don't count on which computer it runs on. Today that's the Hub's; later, people will be able to choose another one. Keep what must last in `memory`.
+
+## The data
+
+The same shapes will be used for SpoolBook's API. Fields that aren't known are left out. New fields can appear.
+
+**Read** (`"access": [{ "read": "spools", … }]`), always a list:
+
+| | Fields |
+| --- | --- |
+| `spools` | `id` `filament` `color` `hex` `weight_g` `spool_weight_g` `remaining_g` `added` `opened` `dried` `used_up` `location` (`printer` `feed` `slot` or `place`) |
+| `filaments` | Those you own: `id` `brand` `name` `family` `material` `diameter` `density` `nozzle_temp` `bed_temp` `chamber_temp` `drying` |
+| `printers` | `id` `name` `brand` `model`, and now: `online` `state` `progress` `layer` `layers` `elapsed_s` `remaining_s` `temps` |
+| `prints` | The newest 500, or those after `{ since }`: `id` `printer` `file` `status` `verdict` `start` `end` `used_g` |
+| `sensors` | Readings of the last `{ days }` (1 to 31): `sensor` `at` `temperature_c` `humidity_pct` |
+| `places` | `id` `name` `kind` `slots` `storage` `humidity_pct` |
+
+Prices, notes, clients, addresses and codes are never handed out.
+
+**Write** (`"access": [{ "write": "notices", … }]`):
+
+| | |
+| --- | --- |
+| `spools.weight` | `{ spool, remaining_g }`: filament left, without the spool itself |
+| `sensors.readings` | `[{ sensor, name, temperature_c, humidity_pct }]`: your own sensors. People link them to a place under Sensors |
+| `notices` | `{ key, title, text, level }`: a message. `level` is `info` or `warning`. The same `key` replaces the last one |
+
+## Filaments
+
+Put each filament in `reagents/<id>.json`, in the same form as [SpoolBook's own](../lore/core). Its `id` starts with your plug-in's id and a dash. It needs `brand`, `name`, `family`, and `sources` that say where the values come from. Use facts from the maker's data sheet; don't copy text or pictures. A pack adds filaments and can't change ones that are already there.
+
+If a filament belongs in every SpoolBook, an open filament database is a better home: see [CONTRIBUTING.md](../CONTRIBUTING.md#filament-data).
+
+## Try it
+
+With [Rust](https://rustup.rs) and this repository:
+
+```sh
+cargo run -p spoolbook-cli -- plugin check my-plugin   # says everything that's wrong
+cargo run -p spoolbook-cli -- plugin pack my-plugin    # makes my-plugin-1.0.0.sbplugin
+```
+
+Without them, zip the files themselves (not their folder) and change `.zip` to `.sbplugin`.
+
+Then in SpoolBook: **Hub Settings › Plug-ins › Install from a file**.
+
+## Submit it
+
+1. Add your folder to `plugins/`, named after its `id`.
+2. Open a pull request with [this checklist](https://github.com/lundo-moko-breko/SpoolBook/compare?expand=1&template=plug-in.md).
+3. A check on GitHub reads it and says what to fix. It never runs your code.
+4. The maintainer reads the code, tries it and merges it.
+5. It shows up in everyone's **Add plug-ins** when the next list is published.
+
+For an update, raise `version` and do the same. Not used to Git? [Use the form](https://github.com/lundo-moko-breko/SpoolBook/issues/new?template=plug-in.yml).
+
+It won't be accepted if its code can't be read, if it asks for more than it needs, if it sends data somewhere people wouldn't expect, or if it gets around a maker's locks or signed tags.
+
+## How it is kept safe
+
+- **It runs apart.** Each plug-in's code has a program of its own, without files, network, passwords or your library. A plug-in that hangs or uses too much is stopped, and SpoolBook carries on.
+- **SpoolBook is the only way out.** The code can only ask, and SpoolBook answers what `plugin.json` names and you allowed. Each line can be switched off, and its box shows when it was last used.
+- **Data is checked both ways.** Only the fields above go out. What comes in must fit exactly, or nothing is saved.
+- **Connections are made by SpoolBook,** only to the places listed. A website's name that leads into your home network is refused.
+- **The list is signed** with the same key as SpoolBook's updates, on the maintainer's Mac. Neither a pull request nor someone who gets into the GitHub account can add to it. SpoolBook checks each download against it.
+- **A bad one can be called back.** SpoolBook gets the list once a day when you have plug-ins, and turns off a withdrawn one with the reason.
+
+What this can't do: a plug-in you allow to read your prints *and* connect to a website can send those prints there. That's why it asks first, why each submission is read by a person, and why a file from elsewhere comes with a warning.
+
+## For the maintainer
+
+- Read all of `main.js` and `plugin.json`. The check's summary on the pull request shows what it asks for, what's new, and code that looks hidden. Look twice at a pull request that touches anything outside `plugins/<id>/`.
+- After merging, on the Mac with the update key: `DRY_RUN=1 scripts/publish-plugins.sh` to look, then `scripts/publish-plugins.sh`.
+- To call one back: add it to `plugins/withdrawn.json`, merge, publish. If it's bad, take its folder away too.

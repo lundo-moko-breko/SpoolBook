@@ -103,6 +103,21 @@ mod donate {
 }
 
 #[cfg(desktop)]
+mod plugins;
+#[cfg(not(desktop))]
+mod plugins {
+    //! Plug-ins run on the Hub's computer, never on a phone.
+    pub(crate) fn filament_folders() -> (Vec<std::path::PathBuf>, String) {
+        Default::default()
+    }
+    pub(crate) fn on_record_saved(_: spoolbook_core::library::RecordKind, _: &serde_json::Value) {}
+    #[tauri::command]
+    pub(crate) fn plugins() -> Result<(), String> {
+        Err("Plug-ins are managed on the Hub's computer.".into())
+    }
+}
+
+#[cfg(desktop)]
 mod updates;
 #[cfg(not(desktop))]
 mod updates {
@@ -427,15 +442,16 @@ fn reagents_reply(state: &AppState, known: Option<String>) -> CmdResult<Reagents
 /// (here or on another computer sharing the library).
 pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)> {
     let lib = state.library.read().unwrap();
+    let (packs, packs_stamp) = plugins::filament_folders();
     let stamp = match lib.as_ref() {
         Some(lib) => {
             let mut s = lib.info.id.clone();
             for e in lib.store().list("reagents").map_err(err)? {
                 s.push_str(&format!("|{}:{}:{}", e.path, e.size, e.modified.unwrap_or(0)));
             }
-            version_of(s.as_bytes())
+            version_of((s + &packs_stamp).as_bytes())
         }
-        None => "none".to_string(),
+        None => format!("none{packs_stamp}"),
     };
     if let Some((s, l)) = state.reagents_cache.lock().unwrap().as_ref() {
         if *s == stamp {
@@ -448,6 +464,8 @@ pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)>
         Source { layer: Layer::Catalog, store: &bundled, dir: "catalog".into() },
         Source { layer: Layer::Community, store: &bundled, dir: "community".into() },
     ];
+    let packs: Vec<FolderStore> = packs.iter().map(FolderStore::new).collect();
+    sources.extend(packs.iter().map(|p| Source { layer: Layer::Community, store: p, dir: "reagents".into() }));
     if let Some(lib) = lib.as_ref() {
         sources.push(Source { layer: Layer::Personal, store: lib.store(), dir: "reagents".into() });
     }
@@ -540,6 +558,7 @@ fn save_now(
         }
     }
     forward::on_record_saved(state, kind, &saved.record);
+    plugins::on_record_saved(kind, &saved.record);
     Ok(Saved { path: saved.path, version: saved.version, record: saved.record })
 }
 
@@ -1120,6 +1139,10 @@ fn start_background(host: &Host, hub_on: bool) {
     watchers::start(host.clone());
     watching::start(host.clone());
     notifications::start(host.clone());
+    #[cfg(desktop)]
+    if let Some(data_dir) = host.state().index_dir.parent() {
+        plugins::start(host.clone(), data_dir.to_path_buf());
+    }
     let h = host.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -1146,6 +1169,11 @@ fn start_background(host: &Host, hub_on: bool) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Started again by itself, to run one plug-in's code and nothing else.
+    #[cfg(desktop)]
+    if spoolbook_plugins::engine::run_if_asked() {
+        return;
+    }
     let context = tauri::generate_context!();
     #[cfg(desktop)]
     if service::asked() {
@@ -1247,6 +1275,7 @@ pub fn run() {
             vault::vault_project_view,
             vault::vault_project_mesh,
             watching::watch,
+            plugins::plugins,
             media::media_for_print,
             media::media_for_model,
             media::media_list,

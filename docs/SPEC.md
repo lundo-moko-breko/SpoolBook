@@ -1682,6 +1682,23 @@ Builds on "Alerts" (§6e). One list of things that want your attention, the same
 
 - SMTP settings (server, port, TLS, user; password in the keychain), a test button, and a daily digest option for info-level notices.
 
+## 6h. Plug-ins and the data interface (Lundo, 2026-12-28)
+
+The maker's guide is [PLUGINS.md](PLUGINS.md). Built in the first step:
+
+- **Page:** Hub Settings › Plug-ins. One collapsible box per plug-in: on/off, state, settings, what it may do (each line can be switched off), what it did lately, update, remove (keep or delete its settings). Homebridge and Log forwarding are boxes too, built in and not removable.
+- **Package:** a `.sbplugin` file (a zip) with `plugin.json`, `main.js`, `README.md`, `LICENSE`, an icon and `reagents/`. Nothing else is accepted. What is read in review is what runs: there is no compiled code. A filament pack has no code at all.
+- **Running:** each plug-in's JavaScript runs in a program of its own with no files, network, keychain or library. Its only way out is a message to SpoolBook, which answers what `plugin.json` names and the person allowed. Limits on memory, time, size and number of requests.
+- **One data interface** (`crates/spoolbook-data`), for plug-ins now and the API later: named topics to read (spools, filaments, printers, prints, sensors, places) with a fixed list of fields each, and named narrow changes (a spool's weight, sensor readings, a message) that are checked strictly before anything is saved. The API should add sign-in and its own permissions on top of this, not a second set of shapes.
+- **Checked list:** plug-ins are submitted as pull requests to `plugins/`, checked by a workflow that never runs them, reviewed and merged by the maintainer, then signed on the maintainer's Mac with the update key. The app takes only a signed list that isn't older than the last one, and only packages whose checksum is in it. A withdrawn plug-in is turned off everywhere. A file from elsewhere installs only after a clear warning.
+- **Off by default:** without a plug-in installed, nothing runs, and GitHub is contacted only when Add plug-ins is opened.
+
+Next:
+
+- **Choosing the computer (Lundo, 2026-12-28; plan).** Each plug-in's box gets "Runs on": the Hub or a Familiar. The plug-in's program starts there, its messages go to the Hub over the Familiar's paired connection, and the Hub still checks and answers all of them, so what it may do and what gets saved is decided in one place. The format needs no change: a plug-in never learns or chooses which computer it is on. Its web requests are then made from that computer, so it can reach what only that computer reaches; the Familiar applies the same address rules. One computer runs a plug-in at a time, with a lease like the other shared jobs (§6c).
+- **Moving without losing anything (plan).** The Hub keeps the settings, what was allowed, and the plug-in's memory, so changing "Runs on" moves only the program. For a second Hub (planned separately), these are copied between the two paired Hubs, passwords over that encrypted connection from keychain to keychain. They are never put in the library folder: anyone who can write there could otherwise install code. A signed package is fetched again; one from a file is sent along with its checksum.
+- Managing plug-ins from a paired phone or computer; themes as plug-ins; Spoolman and Tailscale as built-in boxes with an off switch.
+
 ## 7. Sanctum: the optional server
 
 The **Sanctum** is a SpoolBook server you can self-host or use as a hosted service. SpoolBook stays **offline-first**: the desktop and phone apps keep a full local copy and work without it. The Sanctum adds what files alone can't do well.
