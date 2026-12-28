@@ -348,9 +348,8 @@ fn set_folders(state: &AppState, f: Folders) -> Reply<()> {
         }
     }
     if let Some(dir) = f.library_folder.as_deref().filter(|d| !d.is_empty()) {
-        let id = std::fs::read(Path::new(dir).join("library.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()).and_then(|v| v["id"].as_str().map(String::from));
-        if id.as_deref() != Some(&j.library_id) {
-            return Err(other(format!("That folder isn't the Hub's library, {}.", j.library_name)));
+        if crate::look(Path::new(dir)).library.map(|l| l.id).as_deref() != Some(&j.library_id) {
+            return Err(Error::new(Code::WrongLibrary, format!("That folder isn't the Hub's library, {}.", j.library_name)));
         }
     }
     change(state, |s| {
@@ -392,6 +391,13 @@ mod tests {
         crate::status_now(&state);
         assert_eq!(view(&state, None).mode, "folder");
         let own = state.library.read().unwrap().as_ref().unwrap().info.id.clone();
+        assert_eq!(crate::look(&folder).library.unwrap().id, own);
+        let fresh = dir.path().join("Fresh");
+        std::fs::create_dir_all(&fresh).unwrap();
+        std::fs::write(fresh.join(".DS_Store"), "").unwrap();
+        let seen = crate::look(&fresh);
+        assert!(seen.readable && seen.empty && seen.library.is_none());
+        assert!(!crate::look(&dir.path().join("gone")).readable);
 
         let j = Joined { token: "very-secret".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib1".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
         switch_to(&state, &j).unwrap();
@@ -407,10 +413,10 @@ mod tests {
 
         // Only the Hub's own library folder is taken.
         let wrong = Folders { library_folder: Some(folder.display().to_string()), ..Default::default() };
-        assert!(set_folders(&state, wrong).unwrap_err().message.contains("Workshop"));
+        assert_eq!(set_folders(&state, wrong).unwrap_err().code, Code::WrongLibrary);
         let right = dir.path().join("Shared");
         std::fs::create_dir_all(&right).unwrap();
-        std::fs::write(right.join("library.json"), r#"{"id":"lib1"}"#).unwrap();
+        std::fs::write(right.join("library.json"), r#"{"id":"lib1","name":"Workshop"}"#).unwrap();
         set_folders(&state, Folders { library_folder: Some(right.display().to_string()), ..Default::default() }).unwrap();
         assert_eq!(view(&state, None).library_folder.as_deref(), right.to_str());
         set_folders(&state, Folders { library_folder: Some(String::new()), ..Default::default() }).unwrap();

@@ -25,6 +25,8 @@ pub enum Code {
     AlreadyConnected,
     NotPaired,
     HubTooOld,
+    /// A folder that holds a different library than the Hub's, or none.
+    WrongLibrary,
     Other,
 }
 

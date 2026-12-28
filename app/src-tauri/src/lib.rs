@@ -342,6 +342,38 @@ fn set_library(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<Statu
     Ok(status_of(&state, None))
 }
 
+/// What a folder holds, before anything is opened or written there.
+#[derive(Debug, Default, Serialize)]
+struct FolderLook {
+    /// The folder can be read. A drive that isn't connected can't be.
+    readable: bool,
+    /// Nothing in it, apart from hidden files.
+    empty: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    library: Option<FoundLibrary>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct FoundLibrary {
+    id: String,
+    name: String,
+}
+
+fn look(dir: &Path) -> FolderLook {
+    let Ok(entries) = std::fs::read_dir(dir) else { return FolderLook::default() };
+    FolderLook {
+        readable: true,
+        empty: !entries.flatten().any(|e| !e.file_name().to_string_lossy().starts_with('.')),
+        library: std::fs::read(dir.join("library.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()),
+    }
+}
+
+/// Looks into a folder for the setup wizard. Reads only.
+#[tauri::command]
+async fn library_look(path: String) -> CmdResult<FolderLook> {
+    tauri::async_runtime::spawn_blocking(move || look(Path::new(&path))).await.map_err(err)
+}
+
 /// Renames the open library (its `library.json`, not the folder).
 #[tauri::command]
 fn rename_library(state: State<'_, Arc<AppState>>, name: String) -> CmdResult<Status> {
@@ -1147,6 +1179,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_status,
             set_library,
+            library_look,
             rename_library,
             load_reagents_cmd,
             save_records,
