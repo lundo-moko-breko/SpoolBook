@@ -1425,7 +1425,7 @@ export interface QueuedJob {
   /** The slicer asked to print right away ("Upload and print"). */
   print: boolean;
   plate?: number;
-  /** "Slicer → Lil Panda", "Watch folder", "SpoolBook". */
+  /** "Slicer → Desk A1", "Watch folder", "SpoolBook". */
   from?: string;
   at?: string;
   choices?: QueueChoices;

@@ -2105,7 +2105,7 @@ mod tests {
             target_id: "p1".into(),
             printer: Some(PrinterContext {
                 id: "p1".into(),
-                nickname: "Lil Panda".into(),
+                nickname: "Desk A1".into(),
                 model: Some("Bambu Lab A1".into()),
             }),
             file: Some("/Users/lundo/Prints/benchy_plate_1.gcode.3mf".into()),
@@ -2116,7 +2116,7 @@ mod tests {
             is_recovery: false,
         };
         let msg = format_message(&payload, true);
-        assert_eq!(msg.title, "Lil Panda: print failed");
+        assert_eq!(msg.title, "Desk A1: print failed");
         assert!(msg.body.contains("benchy_plate_1.gcode.3mf"));
         assert!(msg.body.contains("42%"));
         assert!(msg.body.contains("Bambu Lab A1"));
@@ -2281,14 +2281,14 @@ mod tests {
         assert!(!pub_dest.sends_pictures());
 
         let msg = FormattedMessage {
-            title: "Lil Panda: camera alert".into(),
+            title: "Desk A1: camera alert".into(),
             body: "Possible failure".into(),
             click_url: Some(make_url(SCHEME_SPOOLBOOK, "printer/p1")),
         };
         let fake_jpg = [0xffu8, 0xd8, 0xff, 0xd9];
         let spec_pub = build_ntfy_request(&pub_dest, &msg, NotifyEvent::CameraAlert, Some("tk_123"), Some(&fake_jpg)).unwrap();
         assert_eq!(spec_pub.method, "POST");
-        assert!(spec_pub.headers.iter().any(|(k, v)| k == "Title" && v == "Lil Panda: camera alert"));
+        assert!(spec_pub.headers.iter().any(|(k, v)| k == "Title" && v == "Desk A1: camera alert"));
         assert!(spec_pub.headers.iter().any(|(k, v)| k == "Priority" && v == "5"));
         assert!(spec_pub.headers.iter().any(|(k, v)| k == "Tags" && v == "camera"));
         assert!(spec_pub.headers.iter().any(|(k, v)| k == "Click" && v == &make_url(SCHEME_SPOOLBOOK, "printer/p1")));

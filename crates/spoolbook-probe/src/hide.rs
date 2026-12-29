@@ -257,7 +257,7 @@ mod tests {
     use serde_json::json;
 
     fn h() -> Hider {
-        Hider::new(["192.168.1.50".into(), "Big Max".into(), "".into()])
+        Hider::new(["192.168.1.50".into(), "Big One".into(), "".into()])
     }
 
     #[test]
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn private_values_are_hidden_wherever_they_are() {
         let t = |s: &str| h().text(s);
-        assert_eq!(t("Lost big max at http://192.168.1.50:7125/x"), "Lost (hidden) at http://(hidden):7125/x");
+        assert_eq!(t("Lost big one at http://192.168.1.50:7125/x"), "Lost (hidden) at http://(hidden):7125/x");
         assert_eq!(t("from 10.0.4.7:80, ok"), "from (hidden), ok");
         assert_eq!(t("a4:cf:12:9b:01:ff"), HIDDEN);
         assert_eq!(t("K1-A4CF129B01FF"), "(hidden)");
@@ -311,7 +311,7 @@ mod tests {
     #[test]
     fn a_topic_doesnt_hide_its_whole_message() {
         let v = h().value(&json!({
-            "anycubic/anycubicCloud/v1/web/printer/20029/<device>/info": { "type": "info", "data": { "ip": "192.168.1.50", "printerName": "Big Max", "state": "free", "project": { "filename": "gift.gcode" } } },
+            "anycubic/anycubicCloud/v1/web/printer/20029/<device>/info": { "type": "info", "data": { "ip": "192.168.1.50", "printerName": "Big One", "state": "free", "project": { "filename": "gift.gcode" } } },
             "x/cloud/note": "plain text",
             "boxes": [{ "id": 1 }, { "id": 4711 }, { "id": "7" }, { "id": "x7" }],
             "home/wifi": { "name": "Home net" },
