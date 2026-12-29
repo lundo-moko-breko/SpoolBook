@@ -285,6 +285,10 @@ export function HubDisconnectModal(props: {
   onCancel: () => void;
 }) {
   const copy = disconnectConfirmCopy(props.link);
+  const [unsent, setUnsent] = useState(0);
+  useEffect(() => {
+    api.vaultUnsent().then((l) => setUnsent(l.length)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -310,6 +314,11 @@ export function HubDisconnectModal(props: {
         </button>
         <h2>{copy.title}</h2>
         <p className="small">{copy.body}</p>
+        {unsent > 0 && (
+          <div className="notice" role="note">
+            <b>{unsent === 1 ? "A changed working copy is" : `${unsent} changed working copies are`} only on this computer.</b> To put {unsent === 1 ? "it" : "them"} on the Hub, stay connected and choose <b>Keep as new revision</b> in the <b>Vault</b> first. If you disconnect, {unsent === 1 ? "it shows" : "they show"} again when this computer joins the same Hub.
+          </div>
+        )}
         {props.error && (
           <div className="notice error" role="alert" style={{ marginTop: 10 }}>
             {props.error}

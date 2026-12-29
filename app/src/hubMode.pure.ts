@@ -198,6 +198,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   vaultTrashRestore: { route: "hub", command: "vault_trash_restore", reason: "In Hub ALLOWED; restores a deleted Vault file on the Hub." },
   vaultWorkDiscard: { route: "here", command: "hub_copy_discard", reason: "Throws away a working copy on this computer; those on the Hub stay for the Hub's computer." },
   vaultWorkOpen: { route: "here", command: "hub_copy_again", reason: "Opens or shows a working copy on this computer; one on the Hub is fetched first." },
+  vaultUnsent: { route: "here", command: "hub_copy_unsent", reason: "Lists changed working copies that are only on this computer." },
   vaultPath: { route: "hidden", command: "vault_path", reason: "Resolves a local filesystem path on the Hub's disk." },
   vaultMesh: { route: "hub", command: "vault_mesh", reason: "In Hub ALLOWED; streams a 3D mesh from the Hub for preview." },
   vaultProjectView: { route: "hub", command: "vault_project_view", reason: "The Hub answers this for joined computers only (COMPUTER_ALLOWED)." },

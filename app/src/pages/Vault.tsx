@@ -13,7 +13,7 @@ import { isProject3mf } from "../projectView";
 import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
 import { fileSource } from "../gcodeView/zip";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, WorkCopies } from "../components/VaultWork";
+import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, UnsentCopies, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { printerCode } from "../printerCode";
 import { showWhen } from "../time";
@@ -1058,6 +1058,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         ) : (
         <div className="grid-wrap vault-wrap vault-main">
           {error && <div className="notice error">{error}</div>}
+          {desktop && <UnsentCopies titleOf={(id) => list.find((r) => r.record.id === id)?.record.title} onOpen={setOpenId} />}
           {moveError && (
             <div className="notice error vault-move-error">
               <span>{moveError}</span>

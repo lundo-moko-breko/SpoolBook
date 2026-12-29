@@ -1392,6 +1392,7 @@ pub fn run() {
             hub_link::hub_copy_again,
             hub_link::hub_copy_list,
             hub_link::hub_copy_path,
+            hub_link::hub_copy_unsent,
             hub_link::hub_copy_discard,
             hub_status,
             hub_set_enabled,

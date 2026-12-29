@@ -34,7 +34,7 @@ const HUB = new Set([
 /** About this computer itself: its slicers, permissions, updates and its connection to the Hub. */
 const HERE = new Set([
   "calibration_project", "donate_get", "donate_set", "filament_preset_detail", "filament_presets",
-  "filament_presets_cast", "hub_copy_again", "hub_copy_discard", "hub_copy_list", "hub_copy_open", "hub_copy_path", "hub_link_check", "hub_link_connect", "hub_link_disconnect", "hub_link_folders",
+  "filament_presets_cast", "hub_copy_again", "hub_copy_discard", "hub_copy_list", "hub_copy_open", "hub_copy_path", "hub_copy_unsent", "hub_link_check", "hub_link_connect", "hub_link_disconnect", "hub_link_folders",
   "hub_link_joined", "hub_link_status", "keep_awake_get", "keep_awake_set", "library_look", "os_open_settings",
   "os_permissions", "portal_go", "portal_open", "portal_sites", "preset_cast", "preset_cast_plan", "preset_pull",
   "presets_scan", "project_read", "recipe_presets", "recipe_presets_cast", "save_file", "slicer_accounts",

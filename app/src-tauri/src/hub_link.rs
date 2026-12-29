@@ -556,6 +556,31 @@ pub(crate) async fn hub_copy_list(state: State<'_, Arc<AppState>>, id: String) -
     off(&state, move |s| copies_of(s, &id).map(|(root, a)| spoolbook_vault::work::list(&root, &a))).await
 }
 
+#[derive(Debug, PartialEq, Serialize)]
+pub(crate) struct Unsent {
+    /// The model's id.
+    id: String,
+    file: String,
+}
+
+/// Copies saved in a slicer on this computer that the Hub doesn't have, in any model.
+fn unsent(state: &AppState) -> Reply<Vec<Unsent>> {
+    let (root, _) = copies_of(state, "any")?;
+    let mut ids: Vec<String> = std::fs::read_dir(&root).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+    ids.sort();
+    let mut out = Vec::new();
+    for id in ids {
+        let Ok((root, a)) = copies_of(state, &id) else { continue };
+        out.extend(spoolbook_vault::work::list(&root, &a).into_iter().filter(|w| w.changed && w.kind == "project").map(|w| Unsent { id: id.clone(), file: w.file }));
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+pub(crate) async fn hub_copy_unsent(state: State<'_, Arc<AppState>>) -> Reply<Vec<Unsent>> {
+    off(&state, unsent).await
+}
+
 /// Where a copy is on this computer, to send it to the Hub as a new revision.
 #[tauri::command]
 pub(crate) async fn hub_copy_path(state: State<'_, Arc<AppState>>, id: String, file: String) -> Reply<String> {
@@ -653,6 +678,8 @@ mod tests {
         assert!(list()[0].changed);
         assert_eq!(copy_here(&state, "bin", "bin.3mf", false, |_| panic!("fetched over a saved copy")).unwrap(), p);
         assert_eq!(std::fs::read(&p).unwrap(), b"mine");
+        copy_here(&state, "lamp", "lamp.3mf", false, put("untouched")).unwrap();
+        assert_eq!(unsent(&state).unwrap(), [Unsent { id: "bin".into(), file: "bin.3mf".into() }]);
         // Same name from elsewhere in the model, and from the Hub's working copies.
         assert_ne!(copy_here(&state, "bin", "parts/bin.3mf", false, put("part")).unwrap(), p);
         copy_here(&state, "bin", "bin.3mf", true, put("work")).unwrap();

@@ -90,6 +90,11 @@ export function WorkCopies(props: {
     <div className="card vault-work">
       <h3>Working copies</h3>
       <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision{props.joined ? ": SpoolBook sends it to the Hub" : " or overwrite the one it came from"}.</p>
+      {work.some((w) => w.here && w.changed && w.kind === "project") && (
+        <div className="notice" role="note">
+          <b>Your changes are only on this computer.</b> The Hub and your other computers don't have them until you choose <b>Keep as new revision</b>.
+        </div>
+      )}
       <table className="vault-table">
         <tbody>
           {work.map((w) => {
@@ -139,6 +144,29 @@ export function WorkCopies(props: {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** On a computer connected to a Hub: which models have changes that only this computer has. */
+export function UnsentCopies(props: { titleOf: (id: string) => string | undefined; onOpen: (id: string) => void }) {
+  const [list, setList] = useState<{ id: string; file: string }[]>([]);
+  useEffect(() => {
+    const load = () => api.vaultUnsent().then(setList).catch(() => {});
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, []);
+  if (!list.length) return null;
+  const ids = [...new Set(list.map((w) => w.id))];
+  return (
+    <div className="notice" role="note">
+      <b>{list.length === 1 ? "A changed working copy is" : `${list.length} changed working copies are`} only on this computer.</b>{" "}
+      Open the model and keep {list.length === 1 ? "it" : "them"} as a new revision to put {list.length === 1 ? "it" : "them"} on the Hub:{" "}
+      {ids.map((id, i) => {
+        const title = props.titleOf(id);
+        return <span key={id}>{i > 0 && ", "}{title ? <button type="button" className="linkish" onClick={() => props.onOpen(id)}>{title}</button> : `${id} (no longer in the Vault)`}</span>;
+      })}
     </div>
   );
 }

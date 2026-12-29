@@ -1702,6 +1702,11 @@ export const api = {
     if (inTauri && slicer && (await isJoined())) return fromHub("hub_copy_open", { id, path: file, work: true, slicer });
     if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
   },
+  /** On a computer connected to a Hub: changed copies that only this computer has. */
+  async vaultUnsent(): Promise<{ id: string; file: string }[]> {
+    if (!(await onJoinedComputer())) return [];
+    return inTauri ? fromHub("hub_copy_unsent", {}) : [{ id: "swing-bin", file: "swing-bin.3mf" }];
+  },
   /** A file's full path on this computer (kept, or a working copy). */
   async vaultPath(id: string, path: string, work = false): Promise<string> {
     if (remote) return vcall("vault_path", { id, path, work });
