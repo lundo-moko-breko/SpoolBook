@@ -426,7 +426,7 @@ mod tests {
     fn waits_for_prints_and_jobs() {
         let p = |n: &str, online: bool, s: &str| (n.to_string(), online, s.to_string());
         assert_eq!(busy_because(&[p("A", true, "ready"), p("B", true, "complete"), p("C", false, "printing")], false, false), None);
-        assert!(busy_because(&[p("Big Max", true, "printing")], false, false).unwrap().starts_with("Big Max is in the middle"));
+        assert!(busy_because(&[p("Big One", true, "printing")], false, false).unwrap().starts_with("Big One is in the middle"));
         assert!(busy_because(&[p("A", true, "printing"), p("B", true, "paused"), p("C", true, "printing")], true, false).unwrap().starts_with("A, B and C are in the middle"));
         assert!(busy_because(&[], true, false).unwrap().contains("sliced"));
         assert!(busy_because(&[], false, true).unwrap().contains("video"));

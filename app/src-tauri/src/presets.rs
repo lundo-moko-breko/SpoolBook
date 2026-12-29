@@ -1029,7 +1029,7 @@ pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
 }
 
 /// A file name next to the original that doesn't exist yet:
-/// "Dragon · transmogrified for Big Max.3mf", then "… 2.3mf"…
+/// "Dragon · transmogrified for Big One.3mf", then "… 2.3mf"…
 fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
     let dir = source.parent().map(PathBuf::from).unwrap_or_default();
     let stem = source.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Project".into());

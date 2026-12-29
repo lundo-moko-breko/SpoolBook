@@ -328,6 +328,33 @@ fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     Ok(lib)
 }
 
+/// Opens a library that was chosen before. Never starts a new one: a network drive that
+/// isn't connected can leave an empty folder in its place.
+fn reopen_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
+    let p = Path::new(path);
+    if p.is_dir() && !p.join("library.json").is_file() && spoolbook_core::moving::moved(p).is_none() {
+        return Err(format!("There is no library in {path} right now. If it is on a network or cloud drive, check that the drive is connected."));
+    }
+    open_library(path, index_dir)
+}
+
+/// Waits until the library can be opened: at sign-in a network drive is often connected
+/// later than SpoolBook starts. False: the Hub was turned off or started meanwhile.
+fn wait_for_library(state: &AppState, pause: impl Fn()) -> bool {
+    loop {
+        let Some(e) = status_now(state).library_error else { return true };
+        *state.hub_error.lock().unwrap() = Some(format!("{e} The Hub starts by itself when the library is there."));
+        pause();
+        let wanted = {
+            let s = state.settings.lock().unwrap();
+            s.hub_enabled && s.joined_hub.is_none()
+        };
+        if !wanted || state.hub.lock().unwrap().is_some() {
+            return false;
+        }
+    }
+}
+
 pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<()> {
     if let Some(dir) = state.settings_path.parent() {
         std::fs::create_dir_all(dir).map_err(err)?;
@@ -353,7 +380,7 @@ fn status_now(state: &AppState) -> Status {
     }
     if state.library.read().unwrap().is_none() {
         if let Some(path) = path {
-            match open_library(&path, &state.index_dir) {
+            match reopen_library(&path, &state.index_dir) {
                 Ok(lib) => *state.library.write().unwrap() = Some(lib),
                 Err(e) => error = Some(e),
             }
@@ -545,6 +572,45 @@ fn save_record(
     res
 }
 
+/// The library's shared settings another device may change: how filament is
+/// tracked, prints, labels, Lore, recipes and presets. Everything else under
+/// `settings/` (the Hub, notifications, printer search, sensors, the model
+/// store) belongs to the Hub's own computer, also what is added later.
+const DEVICE_SETTINGS: &[&str] = &["camera-watch", "labels", "lore", "preset-pairs", "presets", "prints", "recipes", "stash", "vault-columns"];
+
+const OWNERS_SETTING: &str = "Change this on the computer that runs the Hub.";
+
+/// Whether a path is in the settings folder; disks may not tell capitals apart.
+fn in_settings(path: &str) -> bool {
+    path.trim_start_matches('/').split('/').next().is_some_and(|p| p.eq_ignore_ascii_case("settings"))
+}
+
+/// Puts the address the library has now into label settings from another device.
+fn keep_label_address(state: &AppState, record: &mut Value) -> CmdResult<()> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
+    let now = lib.list_records(RecordKind::Setting).map_err(err)?.0.into_iter().find(|r| r.path == "settings/labels.json").and_then(|r| r.record.get("address").cloned());
+    if let Some(obj) = record.as_object_mut() {
+        match now {
+            Some(a) => obj.insert("address".into(), a),
+            None => obj.remove("address"),
+        };
+    }
+    Ok(())
+}
+
+/// Refuses a phone's or joined computer's save of a setting that isn't theirs
+/// to change, whatever kind or path it comes with.
+fn device_may_save(kind: RecordKind, record: &Value, path: Option<&str>) -> CmdResult<()> {
+    let setting = kind == RecordKind::Setting;
+    if !setting && !path.is_some_and(in_settings) {
+        return Ok(());
+    }
+    let id = record.get("id").and_then(Value::as_str).unwrap_or("");
+    let own = setting && DEVICE_SETTINGS.contains(&id) && path.is_none_or(|p| p == format!("settings/{id}.json"));
+    if own { Ok(()) } else { Err(OWNERS_SETTING.into()) }
+}
+
 fn save_now(
     state: &AppState,
     kind: RecordKind,
@@ -565,6 +631,13 @@ fn save_now(
             .unwrap_or(false);
         if let Some(obj) = record.as_object_mut() {
             obj.insert("phone_media_delete".into(), Value::Bool(cur));
+        }
+    }
+    if device.is_some() {
+        device_may_save(kind, &record, path.as_deref())?;
+        // The Hub answers on the labels' address, so only its computer sets that.
+        if kind == RecordKind::Setting && record.get("id").and_then(Value::as_str) == Some("labels") {
+            keep_label_address(state, &mut record)?;
         }
     }
     if kind == RecordKind::Print {
@@ -637,6 +710,9 @@ fn delete_record(state: State<'_, Arc<AppState>>, path: String, version: String)
 fn delete_now(state: &AppState, path: String, version: String, device: Option<&Value>) -> CmdResult<()> {
     if device.is_some() && path.trim_start_matches('/') == "settings/camera-watch.json" {
         return Err("Only the computer that keeps the library can delete camera watch settings.".into());
+    }
+    if device.is_some() && in_settings(&path) {
+        return Err(OWNERS_SETTING.into());
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
@@ -1187,13 +1263,17 @@ fn start_background(host: &Host, hub_on: bool) {
     if hub_on {
         // Start the Hub once the library is open, without holding up the window.
         let h = host.clone();
-        tauri::async_runtime::spawn(async move {
-            status_now(h.state());
-            if let Err(e) = start_hub(&h, false).await {
+        std::thread::spawn(move || {
+            if !wait_for_library(h.state(), || std::thread::sleep(std::time::Duration::from_secs(10))) {
+                return;
+            }
+            h.state().ble.notify();
+            let started = tauri::async_runtime::block_on(start_hub(&h, false));
+            if let Err(e) = &started {
                 // Settings shows it; a service has only its log.
                 eprintln!("The Hub didn't start: {e}");
-                *h.state().hub_error.lock().unwrap() = Some(e);
             }
+            *h.state().hub_error.lock().unwrap() = started.err();
         });
     }
 }
@@ -1550,6 +1630,84 @@ mod tests {
         // Only a timelapse of this library, and only allowed choices.
         for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
             assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_hub_waits_for_a_library_on_a_drive_that_is_not_there_yet() {
+        let (dir, state) = test_app();
+        let share = dir.path().join("share");
+        std::fs::create_dir_all(&share).unwrap();
+        let path = share.to_string_lossy().into_owned();
+        let id = open_library(&path, &state.index_dir).unwrap().info.id;
+        let away = dir.path().join("away");
+        std::fs::rename(&share, &away).unwrap();
+        let start = || {
+            *state.library.write().unwrap() = None;
+            let mut s = state.settings.lock().unwrap();
+            s.library_path = Some(path.clone());
+            s.hub_enabled = true;
+        };
+        start();
+        let turn = std::cell::Cell::new(0);
+        let there = wait_for_library(&state, || {
+            turn.set(turn.get() + 1);
+            assert!(state.hub_error.lock().unwrap().as_deref().unwrap().contains("starts by itself"));
+            match turn.get() {
+                // The drive's place is there first, still empty: no new library in it.
+                1 => std::fs::create_dir(&share).unwrap(),
+                2 => {
+                    assert_eq!(std::fs::read_dir(&share).unwrap().count(), 0);
+                    std::fs::remove_dir(&share).unwrap();
+                    std::fs::rename(&away, &share).unwrap();
+                }
+                n => panic!("still waiting after {n} turns"),
+            }
+        });
+        assert!(there);
+        assert_eq!(state.library.read().unwrap().as_ref().unwrap().info.id, id);
+
+        // Turned off while waiting.
+        std::fs::rename(&share, &away).unwrap();
+        start();
+        assert!(!wait_for_library(&state, || state.settings.lock().unwrap().hub_enabled = false));
+    }
+
+    #[test]
+    fn devices_change_only_the_settings_that_are_theirs() {
+        let (_dir, state) = test_app();
+        for (id, extra) in [("hub", json!({ "host_name": "Desk A1" })), ("notifications", json!({})), ("labels", json!({ "address": "workshop.local" })), ("stash", json!({ "inventory": "spools" }))] {
+            let mut r = extra;
+            r["id"] = json!(id);
+            dispatch(&state, "save_record", json!({ "kind": "setting", "record": r })).unwrap();
+        }
+        let get = |id: &str| {
+            let all = dispatch(&state, "list_records", json!({ "kind": "setting" })).unwrap();
+            all["records"].as_array().unwrap().iter().find(|r| r["record"]["id"] == id).cloned().unwrap()
+        };
+        for kind in [Value::Null, json!("computer")] {
+            let dev = json!({ "id": "p1", "name": "Desk B2", "kind": kind });
+            let save = |k: &str, record: Value, path: Option<&str>, version: Value| dispatch(&state, "save_record", json!({ "_device": dev, "kind": k, "record": record, "path": path, "version": version }));
+            for id in ["hub", "Hub", "notifications", "network", "sensors", "models", "familiar-x", "new-one", ""] {
+                assert!(save("setting", json!({ "id": id }), None, Value::Null).unwrap_err().contains("runs the Hub"), "{id}");
+            }
+            // Another id, kind or spelling doesn't get around it.
+            let v = get("hub")["version"].clone();
+            for (k, id, path) in [("setting", "stash", "settings/hub.json"), ("label", "abcdef", "settings/hub.json"), ("setting", "hub", "Settings/hub.json"), ("place", "stash", "SETTINGS/stash.json")] {
+                assert!(save(k, json!({ "id": id, "name": "x" }), Some(path), v.clone()).is_err(), "{k} {id} {path}");
+            }
+            let many = dispatch(&state, "save_records", json!({ "_device": dev, "items": [{ "kind": "setting", "record": { "id": "hub" } }] })).unwrap();
+            assert!(many[0]["error"].as_str().unwrap().contains("runs the Hub"));
+            assert!(dispatch(&state, "delete_record", json!({ "_device": dev, "path": "settings/hub.json", "version": v })).unwrap_err().contains("runs the Hub"));
+            assert_eq!(get("hub")["record"]["host_name"], "Desk A1");
+
+            // What is theirs still works, without the labels' address.
+            let s = get("stash");
+            save("setting", json!({ "id": "stash", "inventory": "colors" }), s["path"].as_str(), s["version"].clone()).unwrap();
+            assert_eq!(get("stash")["record"]["inventory"], "colors");
+            let l = get("labels");
+            save("setting", json!({ "id": "labels", "address": "elsewhere.local", "layout": "a" }), l["path"].as_str(), l["version"].clone()).unwrap();
+            assert_eq!((&get("labels")["record"]["address"], &get("labels")["record"]["layout"]), (&json!("workshop.local"), &json!("a")));
         }
     }
 

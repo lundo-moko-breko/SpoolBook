@@ -1013,8 +1013,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             )}
             {busy && (
               <div className="live-stats">
-                {l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
-                {l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
+                {l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>{st.kind === "prep" ? "to print, once it starts" : `left, about ${finishesAt(l.remaining_s)}`}</span></div>}
+                {st.kind !== "prep" && l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
                 {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
               </div>
             )}

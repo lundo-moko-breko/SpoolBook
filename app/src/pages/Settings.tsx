@@ -13,7 +13,7 @@ import { NAV } from "../nav";
 import { THEMES, useAppearance, useNavPrefs, type Mode } from "../theme";
 import HerePicker from "../components/HerePicker";
 import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
-import { api, bridgePrinter, inDemo, inHub, onComputer, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, inTauri, onComputer, wallLink } from "../api";
 import { native } from "../native";
 import { DOCK_QUERY } from "../dock";
 import { canShowDonateUi, DONATE_URL } from "../donate";
@@ -27,6 +27,7 @@ import { canShowBackgroundHubCard } from "../backgroundHub.pure";
 import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
 import ServicePortsSettings from "../components/ServicePortsSettings";
+import { HubCertCard } from "../components/HubCertCard";
 import { movedPortNotice, type HubPorts } from "../servicePorts.pure";
 import HelpTab from "../components/lore/Help";
 import PageHelpLink from "../components/PageHelpLink";
@@ -381,6 +382,7 @@ export default function SettingsPage(props: {
               />
             </div>
             <ServicePortsSettings onChanged={setHubPorts} />
+            <HubCertCard hubOn={!inTauri || !!ws.hubRecord?.running} />
           </>
         );
       default:

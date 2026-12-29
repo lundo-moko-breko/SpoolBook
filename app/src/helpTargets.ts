@@ -34,5 +34,7 @@ export const HELP_LINK_TARGETS = {
   awayFromHomeTailscale: { label: "Hub Settings › Paired devices", slug: "away-from-home-tailscale" },
   connectComputerToHub: { label: "Device Settings › Hub connection", slug: "connect-computer-to-hub" },
   changeHubPorts: { label: "Hub Settings › Advanced services", slug: "change-hub-ports" },
+  useOwnCertificate: { label: "Hub Settings › Advanced services", slug: "use-own-certificate" },
+  reverseProxy: { label: "Hub Settings › Advanced services", slug: "reverse-proxy" },
   credits: { label: "Credits", slug: "credits" },
 } as const satisfies Record<string, HelpTarget>;
