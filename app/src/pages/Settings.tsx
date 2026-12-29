@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   CameraOverlaySettings,
   DeviceScanningSettings,
@@ -143,6 +143,10 @@ export default function SettingsPage(props: {
     }
     ws.go("settings", next);
   };
+
+  useLayoutEffect(() => {
+    document.querySelector(".main")?.scrollTo({ top: 0 });
+  }, [pageId]);
 
   const cur = getSettingsPage(pageId);
   const activeArea: SettingsArea = cur.area;

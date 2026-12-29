@@ -100,7 +100,8 @@ a { color: var(--accent); }
 .sidebar-foot .lib-ok { color: var(--good); }
 .sidebar-foot .lib-none { color: var(--warn); }
 
-.main { min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+/* Pages with a scrolling part of their own fit in here; the others scroll as a whole. */
+.main { min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden auto; }
 .page-head {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
