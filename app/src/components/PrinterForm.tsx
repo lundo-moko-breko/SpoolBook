@@ -796,7 +796,7 @@ export default function PrinterForm(props: {
                         <option value="ask">Ask me (show the sheet)</option>
                         <option value="auto">Start right away if everything matches</option>
                       </select>
-                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot.</span>
+                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot. A print that waits in the queue shows the sheet first.</span>
                     </label>
                     <WatchFolder id={c.id} />
                   </>

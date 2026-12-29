@@ -48,6 +48,8 @@ In the same **Edit** window, right below **Send from your slicer**, you can choo
 
 Using **Upload** (Send without printing) always opens the **Start print** card.
 
+If the printer is busy, choose the slots and options on the card and click **Queue it**. When the print is done, **Plate cleared, start next** starts the queued file with those choices. If you close the card without choosing, the file waits as **not set up**, and the queue's button shows the card before anything starts.
+
 ## 4. Filament Sync from SpoolBook (OrcaSlicer 2.5 and later)
 
 OrcaSlicer 2.5 and later ([OrcaSlicer 2.5.0 release notes](https://www.orcaslicer.com/wiki/releases/release_2_5_0)) support pulling loaded spools, colors, and presets straight into OrcaSlicer's **Prepare** tab via the Moonraker printer agent.
