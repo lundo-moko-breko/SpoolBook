@@ -395,7 +395,7 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
       <div className="modal start-print" onClick={(e) => e.stopPropagation()}>
         <CloseX />
         <h2>Start print</h2>
-        {props.autoReason && <div className="notice small" role="status">{props.autoReason}</div>}
+        {props.autoReason && !queueing && <div className="notice small" role="status">{props.autoReason}</div>}
         {pending && <p className="small muted" style={{ marginTop: -6 }}>Sent{pending.from ? ` from ${pending.from.replace(/ → .*$/, "")}` : ""}{pending.at ? ` at ${new Date(pending.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. It waits in the queue until you start it.</p>}
         {queueing && file && <p className="small muted">{entry.nickname} is printing. Choose the slots and options now; the file waits in its queue, and starts when you press "Plate cleared, start next".</p>}
         <div className="start-printer">
@@ -459,7 +459,6 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           </div>
         )}
         {!inDemo && file && !queueing && !busyPrinter && l.online && l.camera && <PlateCheckPanel printer={entry.id} nickname={entry.nickname} />}
-        {busyPrinter && <div className="notice small">{entry.nickname} is busy printing. Wait for it to finish.</div>}
         {!l.online && (
           <div className="notice small">
             {entry.needs ? printerNeedsMessage(entry.nickname, entry.needs, inHub) : `${entry.nickname} isn't answering.`}

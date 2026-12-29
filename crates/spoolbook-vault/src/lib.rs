@@ -16,6 +16,7 @@
 //! indexing it where it is (Link), revisions, moving a model when its
 //! classification changes, and finding models in a store again.
 
+pub mod drafts;
 pub mod files;
 pub mod sheet;
 pub mod mesh;
@@ -1366,7 +1367,12 @@ pub fn part_thumb(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<
         return Ok(Some(b));
     }
     let p = file_path(a, root, device, rel)?;
-    let Some(png) = pictures::render_file(&p, 240, MAX_RENDER) else {
+    let png = if naming::role_of(rel) == "image" {
+        fs::read(&p).ok().and_then(|b| pictures::thumbnail(&b, 240))
+    } else {
+        pictures::render_file(&p, 240, MAX_RENDER)
+    };
+    let Some(png) = png else {
         return Ok(None);
     };
     if let Some(d) = cache.parent() {

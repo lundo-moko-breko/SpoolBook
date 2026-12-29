@@ -179,9 +179,39 @@ const PAGES = [
     if (await mob.isVisible()) {
       await mob.click();
     } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
-      await p.locator(".vault-tree-toggle-desk").click();
+      await p.locator(".vault-rail-tab >> nth=0").click();
     }
     await p.waitForSelector(".vault-tree-panel");
+  } },
+  { name: "vault-tools", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    // Put away and back again, where the panel is not a drawer.
+    const hide = p.locator(".vault-side-hide");
+    if (await hide.isVisible()) {
+      await hide.click();
+      await p.click(".vault-rail-tab:has-text('Tools')");
+    } else await p.click(".vault-tab:has-text('Tools')");
+    await p.waitForSelector(".vault-tools");
+    const wide = await p.evaluate(() => { const m = document.querySelector(".vault-tree-panel"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the Tools tab is wider than its panel");
+  } },
+  { name: "vault-folders-tab", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tab:has-text('Folders')");
+    await p.waitForSelector(".vault-tree");
+  } },
+  { name: "vault-edited", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('Recently edited')");
+    await p.waitForSelector(".vault-tree-crumb:has-text('Recently edited')");
+    // Only the changed sample model: the others were added and never edited.
+    const titles = await p.locator(".vault-card .vault-title").allTextContents();
+    if (titles.join() !== "Swing Bin") throw new Error(`Recently edited shows: ${titles.join(", ") || "nothing"}`);
+    if (await mob.isVisible()) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('All models')");
   } },
   { name: "vault-model", nav: "Vault", then: async (p) => {
     const close = p.locator(".vault-tree-close");
@@ -233,7 +263,7 @@ const PAGES = [
     if (await mob.isVisible()) {
       await mob.click();
     } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
-      await p.locator(".vault-tree-toggle-desk").click();
+      await p.locator(".vault-rail-tab >> nth=0").click();
     }
     await p.waitForSelector(".vault-tree-panel");
   } },
@@ -254,7 +284,7 @@ const PAGES = [
       }
     } else {
       if (!(await p.locator(".vault-tree-panel").isVisible())) {
-        await p.locator(".vault-tree-toggle-desk").click();
+        await p.locator(".vault-rail-tab >> nth=0").click();
       }
       await p.waitForSelector(".vault-tree-panel");
     }

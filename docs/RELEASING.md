@@ -25,7 +25,8 @@ Apple signing key never leaves it. Nothing secret goes in this repository.
 
    The **Release** workflow (`.github/workflows/release.yml`) checks that the
    tag matches the version, builds the Windows installer (`-setup.exe` and
-   `.msi`) and the Linux `.AppImage` and `.deb`, and posts them as a pre-release
+   `.msi`) and the Linux `.AppImage` and `.deb` for both Intel/AMD (`x86_64`/`amd64`)
+   and ARM64 (`aarch64`/`arm64`), and posts them as a pre-release
    named after the tag. It can also be run by hand from the Actions tab for an
    existing tag. It then updates the apt repository (see below).
 3. **Add the Mac build** from the Mac, once the release exists:
@@ -63,11 +64,15 @@ go through TestFlight.
 
 ## Linux: the apt repository
 
-Debian and Ubuntu users can install and update with apt (the commands are in the
-README). There is no server to run:
+Debian and Ubuntu users on 64-bit Intel/AMD (`amd64`) and ARM (`arm64`) can
+install and update with apt (the commands are in the README). There is no server
+to run:
 
-- The packages are the `.deb` files already on each GitHub release.
-- The signed index is on a GitHub release named `apt`.
+- The packages are the `.deb` files (`*_amd64.deb` and `*_arm64.deb`) already on
+  each GitHub release.
+- The signed flat index is on a GitHub release named `apt` and lists both
+  architectures in `Packages` / `InRelease`. Older releases without an `arm64`
+  `.deb` are indexed for `amd64` only.
 - `https://spoolbook.net/linux/…` redirects to both (`site/public/_redirects`).
   People's computers keep that address, so it must keep working even if the
   files move somewhere else.
@@ -193,7 +198,8 @@ an MSIX install.
 
 SpoolBook ships a separate program, `spoolbook-step` (`crates/spoolbook-step`,
 OpenCascade), inside the app. The **STEP helper** workflow builds it for every
-platform when its source changes (first build about 30 minutes, then cached) and
+platform (Apple silicon, Intel Mac, Windows x64, Linux x86_64 and Linux ARM64)
+when its source changes (first build about 30 minutes, then cached) and
 the Release workflow builds it before the installers. `scripts/release-mac.sh`
 downloads the universal Mac build with `scripts/fetch-step-helper.sh` and Tauri
 signs it with the app. Builds made with plain `tauri build` (no

@@ -1,4 +1,4 @@
-/** A model file just downloaded in a model site's window, waiting for Add model. */
+/** A model file just downloaded in a model site's window (or made in Print setup), waiting for Add model. */
 export interface SiteDownload {
   site: string;
   site_name: string;
@@ -7,6 +7,8 @@ export interface SiteDownload {
   /** The page it came from: the model's page, kept as its source. */
   page: string;
   ok: boolean;
+  /** Anything to know about the file before it is added. */
+  note?: string;
 }
 
 let pending: SiteDownload | null = null;

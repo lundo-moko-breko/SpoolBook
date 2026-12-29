@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -188,7 +188,7 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 let joined: Promise<boolean> | null = null;
 const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
 /** Whether this window shows a Hub on another computer. */
-export const onJoinedComputer = async () => inTauri && (await isJoined());
+export const onJoinedComputer = async () => (inTauri ? await isJoined() : !inHub && !inDemo && previewHubLink.mode === "hub");
 const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
 
 /** Something from the Hub this computer joined, with the errors a phone would get. */
@@ -295,7 +295,7 @@ let previewStore: VaultStore = {
 };
 const previewFile = (path: string, role: string, size = 900_000): VaultFile => ({ path, role, size, sha256: "0".repeat(64) });
 let previewArtifacts: Artifact[] = [
-  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front. 🧩\nPrints without supports on any textured PEI bed. ✨\n\nRecommended settings:\n- 0.20 mm layer height, 3 walls, 15% gyroid infill\n- PLA or PETG both work great for the hinge pins\n- Keep seam aligned to the back corner for a clean front face\n\nAssembly guide and remix files (https://models.example.test/en/models/12345-stackable-swing-bin-organizer-with-reinforced-hinges-and-modular-labels?ref=spoolbook_preview_long_query_param_0123456789abcdef).\n\nChange log:\n- r2: Thicker hinge pins for smoother swing action 🖨️\n- r3: Added 150 mm tall variant for larger hardware and spools\n- Tip: Lightly chamfer the bottom edge if printing with a brim.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
+  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front. 🧩\nPrints without supports on any textured PEI bed. ✨\n\nRecommended settings:\n- 0.20 mm layer height, 3 walls, 15% gyroid infill\n- PLA or PETG both work great for the hinge pins\n- Keep seam aligned to the back corner for a clean front face\n\nAssembly guide and remix files (https://models.example.test/en/models/12345-stackable-swing-bin-organizer-with-reinforced-hinges-and-modular-labels?ref=spoolbook_preview_long_query_param_0123456789abcdef).\n\nChange log:\n- r2: Thicker hinge pins for smoother swing action 🖨️\n- r3: Added 150 mm tall variant for larger hardware and spools\n- Tip: Lightly chamfer the bottom edge if printing with a brim.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", updated_at: "2026-12-13T02:10:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Archive/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
@@ -352,6 +352,9 @@ async function seedMem() {
 export const isPreview = !remote;
 /** On the computer (the desktop app, or the browser preview), not a phone or demo. */
 export const onComputer = !inHub && !inDemo;
+const previewDrafts: VaultDraft[] = [
+  { device: "d2", computer: "Workshop Laptop", file: "swing-bin.3mf", from: "swing-bin.3mf", size: 3_600_000, at: "2026-12-12T18:42:00Z", mine: false },
+];
 let previewHb: HomebridgeStatus["settings"] = null;
 const PREVIEW_SENSORS: SensorNow[] = [
   { id: "homebridge:0E:AA:7", name: "Garage Sensor", maker: "Meross", model: "MS100", temperature_c: 18.4, humidity_pct: 41, battery_low: false },
@@ -561,12 +564,12 @@ export const api = {
         ? call("get_status")
         : Promise.resolve({
             library:
-              previewHubLink.mode === "none"
+              previewHubLink.mode === "none" || previewLibraryAway
                 ? null
                 : previewHubLink.mode === "hub"
                   ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
                   : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
-            library_error: null,
+            library_error: previewLibraryAway ? "Folder not found: ~/NAS/SpoolBook_Library. If it is on a network or cloud drive, check that the drive is connected." : null,
             lore_dir: "(preview)",
             device_id: "preview",
           }),
@@ -1376,6 +1379,10 @@ export const api = {
   },
   /** Opens a model's file (or its folder) in its own app, in Finder/Explorer, or in a slicer (desktop). */
   async vaultOpen(id: string, how: "open" | "reveal" | "slicer", path?: string, slicer?: string): Promise<void> {
+    if (how === "slicer" && path && slicer && (await onJoinedComputer())) {
+      if (inTauri) await fromHub("hub_copy_open", { id, path, work: false, slicer });
+      return;
+    }
     if (remote) return vcall("vault_open", { id, how, path: path ?? null, slicer: slicer ?? null });
   },
   async vaultRefresh(id: string): Promise<StoredRecord<Artifact>> {
@@ -1488,10 +1495,23 @@ export const api = {
   /** Working copies in the model's work folder: opened in a slicer, or new projects. */
   async vaultWork(id: string): Promise<VaultWork[]> {
     if (inDemo) return [];
+    if (inTauri && (await isJoined())) {
+      // The copies on this computer still show while the Hub is away.
+      const [mine, hubs] = await Promise.all([fromHub<VaultWork[]>("hub_copy_list", { id }), vcall<VaultWork[]>("vault_work", { id }).catch(() => [])]);
+      return [...mine.map((w) => ({ ...w, here: true })), ...hubs];
+    }
     if (remote) return vcall("vault_work", { id });
+    if (id === "swing-bin" && previewHubLink.mode === "hub") return [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: null, changed: true, size: 3_500_000, note: "", kind: "project", here: true, backed_up: true }, { file: "swing-bin_AC-KobraS1M.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "Set up for Big One", kind: "project" }];
     return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
   },
-  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string, here = false): Promise<StoredRecord<Artifact>> {
+    if (inTauri && here) {
+      const path = await fromHub<string>("hub_copy_path", { id, file });
+      const kept = await vcall<StoredRecord<Artifact>>("vault_revision", { id, path, branch, notes });
+      // It's in the Vault now, so a copy that can't be removed doesn't make this fail.
+      await fromHub("hub_copy_discard", { id, file }).catch(() => {});
+      return kept;
+    }
     return vcall("vault_work_keep", { id, file, branch, notes });
   },
   /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
@@ -1674,12 +1694,36 @@ export const api = {
   async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_trash_restore", { id, path: file });
   },
-  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+  async vaultWorkDiscard(id: string, file: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_discard", { id, file });
     if (remote) return vcall("vault_work_discard", { id, file });
   },
   /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
-  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+  async vaultWorkOpen(id: string, file: string, slicer?: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_again", { id, file, slicer: slicer ?? null });
+    // A copy on the Hub, from a computer connected to it: get it, then open it here.
+    if (inTauri && slicer && (await isJoined())) return fromHub("hub_copy_open", { id, path: file, work: true, slicer });
     if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
+  },
+  /** On a computer connected to a Hub: changed copies here that aren't a revision yet. */
+  async vaultUnsent(): Promise<{ id: string; file: string; backed_up: boolean }[]> {
+    if (!(await onJoinedComputer())) return [];
+    return inTauri ? fromHub("hub_copy_unsent", {}) : [{ id: "swing-bin", file: "swing-bin.3mf", backed_up: true }];
+  },
+  /** Backups on the Hub of a model's working copies on the computers connected to it. */
+  async vaultDrafts(id: string): Promise<VaultDraft[]> {
+    if (inTauri) return vcall("vault_drafts", { id });
+    if (inHub || inDemo || id !== "swing-bin") return [];
+    const here = (await onJoinedComputer()) ? [{ ...previewDrafts[0], device: "d1", computer: "This computer", mine: true }] : [];
+    return [...here, ...previewDrafts];
+  },
+  /** Makes such a backup the newest revision. The copy on that computer stays. */
+  async vaultDraftKeep(id: string, device: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_draft_keep", { id, device, file, branch, notes });
+  },
+  /** Throws such a backup away: only on the Hub's computer. */
+  async vaultDraftDiscard(id: string, device: string, file: string): Promise<void> {
+    return vcall("vault_draft_discard", { id, device, file });
   },
   /** A file's full path on this computer (kept, or a working copy). */
   async vaultPath(id: string, path: string, work = false): Promise<string> {
@@ -2767,6 +2811,8 @@ let previewHubCert: HubCert = (() => {
   }
 })();
 
+/** `?preview_library_away`: the library folder can't be reached. */
+const previewLibraryAway = !remote && !inDemo && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_library_away");
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
 /** A pretend move of the library, for the browser preview. */
 // Browser preview: ?preview_background=off | running | keychain | restart | stopped | unsupported

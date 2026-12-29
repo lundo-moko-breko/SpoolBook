@@ -88,6 +88,7 @@ async fn fetches_files_but_only_files() {
     let at = sliced.display().to_string();
     let dispatch: Dispatch = Arc::new(move |cmd, args| match (cmd, args["path"].as_str()) {
         ("vault_sliced_where", Some("cube.gcode.3mf")) => Ok(json!({ "path": at })),
+        ("vault_path", Some("Grün & blau..3mf")) => Ok(json!(at)),
         _ => Err("No.".into()),
     });
     let ca = Ca::generate("Test").unwrap();
@@ -108,6 +109,8 @@ async fn fetches_files_but_only_files() {
         assert_eq!(get(&j.token, SLICED, None).unwrap(), (10, "0123456789".into()));
         assert_eq!(get(&j.token, SLICED, Some((2, 4))).unwrap(), (10, "234".into()));
         assert_eq!(get("wrong", SLICED, None).unwrap_err().code, Code::NotPaired);
+        assert_eq!(get(&j.token, "/api/vault/file?artifact=cube&path=Gr%C3%BCn%20%26%20blau%2E%2E3mf&work=false", None).unwrap(), (10, "0123456789".into()));
+        assert_eq!(get(&j.token, "/api/vault/file?artifact=cube&path=other%2E3mf&work=false", None).unwrap_err().message, "No.");
         for bad in ["/api/call/get_status", "/api/hub", "/api/sliced", "/api/media/download/../../hub", "@evil.example/api/sliced?", "/api/sliced?a b"] {
             assert_eq!(get(&j.token, bad, None).unwrap_err().code, Code::Other, "{bad}");
         }

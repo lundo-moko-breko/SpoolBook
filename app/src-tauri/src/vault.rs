@@ -327,7 +327,8 @@ pub(crate) fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
 }
 
 fn find(state: &AppState, id: &str) -> CmdResult<(Artifact, StoredRecord)> {
-    let rec = artifacts(state)?.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).ok_or_else(|| format!("No model {id} in the Vault."))?;
+    let lib = state.library.read().unwrap();
+    let rec = lib.as_ref().ok_or("Pick a library folder first.")?.find_record(RecordKind::Artifact, id).map_err(err)?.ok_or_else(|| format!("No model {id} in the Vault."))?;
     let a: Artifact = serde_json::from_value(rec.record.clone()).map_err(|e| format!("{}: {e}", rec.path))?;
     Ok((a, rec))
 }
@@ -932,6 +933,85 @@ fn work_discard(state: &AppState, a: WorkArgs) -> CmdResult<()> {
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;
     vault::work::discard(&root, &art, &a.file)
+}
+
+// Working copies open on other computers: the last backup of each.
+
+#[derive(Deserialize)]
+struct Caller {
+    id: String,
+    #[serde(default)]
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct DraftArgs {
+    id: String,
+    #[serde(default)]
+    file: String,
+    /// The file a joined computer sent.
+    #[serde(default)]
+    path: String,
+    #[serde(default)]
+    from: String,
+    /// Whose backup, by the computer's id.
+    #[serde(default)]
+    device: String,
+    #[serde(default)]
+    branch: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+    /// Said by the Hub, never by the caller.
+    #[serde(default, rename = "_device")]
+    caller: Option<Caller>,
+}
+
+const DRAFT_FROM_JOINED: &str = "Only a computer connected to the Hub sends backups.";
+
+fn draft_list(state: &AppState, a: DraftArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let me = a.caller.map(|c| c.id);
+    let all = vault::drafts::list(&root, &art).into_iter().map(|d| {
+        let mine = me.as_deref() == Some(d.device.as_str());
+        json!({ "device": d.device, "computer": d.computer, "file": d.file, "from": d.from, "size": d.size, "at": d.at, "mine": mine })
+    });
+    Ok(Value::Array(all.collect()))
+}
+
+fn draft_save(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    let c = a.caller.ok_or(DRAFT_FROM_JOINED)?;
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::save(&root, &art, Path::new(&a.path), &c.id, &c.name, &a.file, &a.from)?;
+    // Saved often, so what was sent doesn't wait here for hours.
+    let _ = std::fs::remove_file(&a.path);
+    Ok(())
+}
+
+/// A computer takes back its own backup: the copy there was kept or thrown away.
+fn draft_drop(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    let c = a.caller.ok_or(DRAFT_FROM_JOINED)?;
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::discard(&root, &art, &c.id, &a.file)
+}
+
+fn draft_keep(state: &AppState, a: DraftArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::drafts::keep(&root, &art, &a.device, &a.file, a.branch.as_deref().unwrap_or("main"), a.notes.as_deref().unwrap_or(""), &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+/// Throws away any computer's backup: only from the Hub's own window.
+fn draft_discard(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    if a.caller.is_some() {
+        return Err("Another computer's backup is thrown away on the Hub's computer.".into());
+    }
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::discard(&root, &art, &a.device, &a.file)
 }
 
 fn work_open(state: &AppState, a: WorkArgs) -> CmdResult<()> {
@@ -1630,6 +1710,11 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_trash" => to(serde_json::to_value(trash_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
         "vault_trash_restore" => to(serde_json::to_value(trash_restore(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_drafts" => draft_list(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_draft_save" => draft_save(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_draft_drop" => draft_drop(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_draft_keep" => to(serde_json::to_value(draft_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_draft_discard" => draft_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_mesh" => mesh_now(state, serde_json::from_value(args).map_err(parse)?),

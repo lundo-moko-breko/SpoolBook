@@ -19,7 +19,7 @@ Each pairing link works once and expires after 10 minutes.
 ## 2. Start connecting on the second computer
 
 - During first-time setup in **Set up SpoolBook**, choose **Join an existing system**.
-- If SpoolBook is already set up on this computer, open **Device Settings › Hub connection** and click **Connect to a Hub instead** (or **Connect to a Hub…** if no library is open yet). You can also reopen the guided flow with **Open setup wizard…**.
+- If SpoolBook is already set up on this computer, open **Device Settings › Hub connection** and click **Connect to a Hub instead** (or **Connect to a Hub…** if no library is open yet). You can also reopen the guided flow with **Open setup wizard…**. (**Hub Settings** are about a Hub on this computer. The note at the top of **Overview** and **Library** there takes you to the right page.)
 
 This option is only for the desktop app on another computer — not phones, the demo, or a browser tab opened from the Hub.
 
@@ -54,6 +54,26 @@ Nothing is saved until you click **Connect** on the **Ready to connect** screen,
 
 Open **Device Settings › Hub connection**, click **Disconnect**, and confirm in the dialog. Disconnecting returns this computer to the local library folder it used before (and restarts its own Hub if it was hosting one before), or to the library chooser if it had none. Nothing is deleted on the Hub or on this computer.
 
+## Open a Vault model in a slicer
+
+On a joined computer, a model opens in the slicer on that computer:
+
+1. Open the model in the **Vault** and click **Open in** followed by your slicer's name, for example OrcaSlicer. SpoolBook gets the file from the Hub, so a big one takes a moment.
+2. Change it and save in the slicer as usual. The copy shows up under **Working copies**, marked **On this computer**.
+3. To keep your changes, choose **Keep as new revision**. SpoolBook sends the file to the Hub, and every computer sees it. The revision before it stays.
+
+Until you keep it, your copy isn't a revision, and SpoolBook reminds you at the top of the **Vault**, on the model, and before you disconnect from the Hub.
+
+### Backups of your working copies
+
+Each time you save in the slicer, SpoolBook sends a backup of the copy to the Hub a few seconds later. The copy is then marked **Backed up**. If the Hub is away, the backup goes there once it's back. SpoolBook has to be open on that computer.
+
+The Hub keeps only the last backup of each copy. It goes away when you keep the copy as a new revision or throw it away.
+
+The Hub's computer and the other joined computers show it on the model, under **Open on other computers**, with the name of the computer it's open on. If that computer has a problem, click **Keep as new revision…** next to the backup on any of them. The copy on the first computer stays as it is, but changes saved there after the last backup aren't in the new revision. On the Hub's computer you can also throw a backup away.
+
+A copy you saved is never replaced: opening the same model again opens your copy until you keep it or throw it away. If the button isn't there, choose where the slicer is in **Device Settings › Slicers**.
+
 ## What a joined computer can't do yet
 
 A joined computer shows your spools, filaments, printers, locations, labels, models, and pictures from the Hub, and what you change is saved there. **Device Settings** stay about this computer.
@@ -62,7 +82,7 @@ You can also add models and files to the **Vault**, start a print, or add one to
 
 These still have to be done on the Hub's computer:
 
-- Removing models from the **Vault**, linking a folder without copying it, and opening a model in a slicer.
+- Removing models from the **Vault**, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
 - Everything in **Trash**.
 - Setting up printer connections. (**Find on my network** works: the Hub looks for printers, and you link or add them here. Turning it on and hiding a printer is done on the Hub's computer.)
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.

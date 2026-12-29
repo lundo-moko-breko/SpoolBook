@@ -335,6 +335,52 @@ fn chosen_parts_become_a_project() {
 }
 
 #[test]
+fn backups_from_other_computers_can_become_a_revision() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("store");
+    fs::create_dir_all(&root).unwrap();
+    let file = tmp.path().join("Swing_Bin.3mf");
+    fs::write(&file, project("Swing Bin", "")).unwrap();
+    let a = ingest(&file, &root, "s", &plan("Swing Bin"), &|_| false, "d").unwrap();
+    let files = a.files.len();
+
+    let sent = tmp.path().join("sent.3mf");
+    for text in [" one", " two"] {
+        fs::write(&sent, project("Swing Bin", text)).unwrap();
+        drafts::save(&root, &a, &sent, "dev-1", "Laptop", "swing-bin.3mf", "swing-bin.3mf").unwrap();
+    }
+    fs::write(&sent, project("Swing Bin", " other")).unwrap();
+    drafts::save(&root, &a, &sent, "dev-2", "Desk Mini", "swing-bin.3mf", "swing-bin.3mf").unwrap();
+    let all = drafts::list(&root, &a);
+    assert_eq!(all.len(), 2, "the newest of each computer");
+    assert!(all.iter().any(|d| d.computer == "Laptop") && all.iter().any(|d| d.computer == "Desk Mini"));
+    // Not a file of the model, and not one of this computer's working copies.
+    assert_eq!(refresh_files(&root, &a, "d").unwrap().files.len(), files);
+    assert!(work::list(&root, &a).is_empty());
+
+    // Paired again under a new id: one backup, not two.
+    drafts::save(&root, &a, &sent, "dev-3", "Desk Mini", "swing-bin.3mf", "swing-bin.3mf").unwrap();
+    assert_eq!(drafts::list(&root, &a).iter().map(|d| d.device.as_str()).filter(|d| *d != "dev-1").collect::<Vec<_>>(), ["dev-3"]);
+
+    for (device, name) in [("..", "x.3mf"), ("dev-1", "../x.3mf"), ("dev-1", "x.gcode.3mf"), ("dev-1", "x.command"), ("a/b", "x.3mf"), ("dev-1", ".3mf")] {
+        assert!(drafts::save(&root, &a, &sent, device, "Laptop", name, "").is_err(), "{device} {name}");
+        assert!(drafts::discard(&root, &a, device, name).is_err(), "{device} {name}");
+    }
+    // Sending stopped halfway: the backup before stays.
+    assert!(drafts::save(&root, &a, &tmp.path().join("gone.3mf"), "dev-1", "Laptop", "swing-bin.3mf", "").is_err());
+    assert_eq!(drafts::list(&root, &a).len(), 2);
+
+    let a2 = drafts::keep(&root, &a, "dev-1", "swing-bin.3mf", "main", "From the laptop", "d").unwrap();
+    assert_eq!((a2.branches["main"].as_str(), a2.revisions[1].parents.clone()), ("r2", vec!["r1".to_string()]));
+    let kept = fs::read(root.join(&a2.folder).join("swing-bin.3mf")).unwrap();
+    assert_eq!(kept, project("Swing Bin", " two"));
+    assert!(drafts::keep(&root, &a2, "dev-1", "swing-bin.3mf", "main", "", "d").is_err(), "gone now");
+    drafts::discard(&root, &a2, "dev-3", "swing-bin.3mf").unwrap();
+    drafts::discard(&root, &a2, "dev-3", "swing-bin.3mf").unwrap();
+    assert!(!root.join(&a2.folder).join(drafts::DRAFTS).exists());
+}
+
+#[test]
 fn overwriting_a_revision_keeps_the_old_file_in_the_trash() {
     let tmp = tempfile::tempdir().unwrap();
     let (src, root) = (tmp.path().join("in"), tmp.path().join("store"));
@@ -770,4 +816,47 @@ fn a_model_starts_from_just_a_name_and_fills_up_later() {
     let c = refresh_files(&root, &c, "dev1").unwrap();
     assert_eq!(c.cover.as_deref(), Some("idea.png"));
     assert!(root.join(&c.folder).join(THUMB).is_file());
+}
+
+#[test]
+fn a_working_copy_saved_again_shows_as_changed() {
+    let tmp = tempfile::tempdir().unwrap();
+    let a = Artifact { id: "m".into(), folder: "personal/other/m".into(), ..Default::default() };
+    let d = work::dir(tmp.path(), &a);
+    fs::create_dir_all(&d).unwrap();
+    let f = d.join("m.3mf");
+    fs::write(&f, b"one").unwrap();
+    let at = |secs: u64| {
+        let t = std::time::SystemTime::now() - std::time::Duration::from_secs(secs);
+        fs::File::options().write(true).open(&f).unwrap().set_modified(t).unwrap();
+    };
+    at(60);
+    let (_, sha) = sha_file(&f).unwrap();
+    fs::write(d.join("work.json"), format!(r#"{{"m.3mf":{{"from":"m.3mf","sha256":"{sha}"}}}}"#)).unwrap();
+    assert!(!work::list(tmp.path(), &a)[0].changed);
+    assert!(!work::list(tmp.path(), &a)[0].changed);
+    // Same size, saved later.
+    fs::write(&f, b"two").unwrap();
+    at(30);
+    assert!(work::list(tmp.path(), &a)[0].changed);
+}
+
+#[test]
+fn a_picture_gets_a_small_one_made_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut big = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(1200, 600).write_to(&mut big, image::ImageFormat::Png).unwrap();
+    let a = Artifact {
+        id: "m".into(),
+        folder: "personal/other/m".into(),
+        files: vec![FileEntry { path: "images/a.png".into(), role: "image".into(), sha256: "ab".repeat(32), ..Default::default() }],
+        ..Default::default()
+    };
+    let p = tmp.path().join(&a.folder).join("images/a.png");
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(&p, big.into_inner()).unwrap();
+    let small = part_thumb(tmp.path(), &a, "d", "images/a.png").unwrap().unwrap();
+    assert_eq!(image::load_from_memory(&small).unwrap().width(), 240);
+    fs::remove_file(&p).unwrap();
+    assert_eq!(part_thumb(tmp.path(), &a, "d", "images/a.png").unwrap().unwrap(), small);
 }
