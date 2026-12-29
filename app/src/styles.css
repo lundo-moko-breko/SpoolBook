@@ -9191,10 +9191,10 @@ html.in-demo.monitor-fullscreen .main {
   margin-left: 0;
 }
 .hub-cert-warn {
-  color: var(--warn, #b45309);
+  color: var(--warn);
 }
 .hub-cert-bad {
-  color: var(--bad, #b91c1c);
+  color: var(--bad);
 }
 .hub-cert-meta {
   margin: 8px 0 0;
@@ -9210,7 +9210,7 @@ html.in-demo.monitor-fullscreen .main {
 }
 .hub-cert-row dt {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .hub-cert-row dd {
   margin: 0;
@@ -9219,7 +9219,7 @@ html.in-demo.monitor-fullscreen .main {
 .hub-cert-subhead {
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--ink-2);
   margin: 10px 0 4px;
 }
 .hub-cert-addr-list {

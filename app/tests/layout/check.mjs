@@ -628,8 +628,12 @@ const runComputer = async () => {
       if (wide) problems.push(`computer / ${at}: something spills out of the card`);
       if (shots) await card.screenshot({ path: join(shots, `computer-cert-${label}.png`) });
     };
-    await checkCertCard("set", "preview_cert=set");
-    await checkCertCard("broken", "preview_cert=broken");
+    await checkCertCard("set", "preview_cert=set", async (card) => {
+      await card.locator(".hub-cert-addr-item").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("broken", "preview_cert=broken", async (card) => {
+      await card.locator(".notice.error").first().waitFor({ state: "visible" });
+    });
     await checkCertCard("add-form", "", async (card) => {
       await card.locator("button:has-text('Add a certificate')").click();
       await card.locator(".hub-cert-form").waitFor({ state: "visible" });
