@@ -166,6 +166,7 @@ pub(crate) enum Obj {
     Mesh {
         verts: Vec<[f32; 3]>,
         tris: Vec<[u32; 3]>,
+        tri_paint: Vec<(usize, String)>,
         name: Option<String>,
         pid: Option<String>,
         pindex: Option<u32>,
@@ -203,6 +204,7 @@ pub(crate) fn parse_model(
                 }
             }
             let mut tris = Vec::new();
+            let mut tri_paint: Vec<(usize, String)> = Vec::new();
             let mut tri_mat: Option<(String, u32)> = None;
             for v in body.split("<triangle ").skip(1) {
                 let t = format!(" {}", &v[..v.find("/>").unwrap_or(v.len())]);
@@ -214,6 +216,12 @@ pub(crate) fn parse_model(
                                 tri_mat = Some((tp.to_string(), p1));
                             }
                         }
+                        if let Some(paint) = attr(&t, "paint_color")
+                            .or_else(|| attr(&t, "slic3rpe:mmu_segmentation"))
+                            .filter(|s| !s.trim().is_empty())
+                        {
+                            tri_paint.push((tris.len(), paint.to_string()));
+                        }
                         tris.push([a, b, c]);
                     }
                 }
@@ -223,6 +231,7 @@ pub(crate) fn parse_model(
                 Obj::Mesh {
                     verts,
                     tris,
+                    tri_paint,
                     name,
                     pid,
                     pindex,
@@ -293,6 +302,20 @@ pub(crate) fn thin_tris(mut tris: Vec<Tri>, cap: usize) -> (Vec<Tri>, bool) {
     let step = tris.len().div_ceil(cap);
     tris = tris.into_iter().step_by(step).collect();
     (tris, true)
+}
+
+pub(crate) fn thin_tris_with_colors(
+    mut tris: Vec<Tri>,
+    mut colors: Option<Vec<u8>>,
+    cap: usize,
+) -> (Vec<Tri>, Option<Vec<u8>>, bool) {
+    if cap == 0 || tris.len() <= cap {
+        return (tris, colors, false);
+    }
+    let step = tris.len().div_ceil(cap);
+    tris = tris.into_iter().step_by(step).collect();
+    colors = colors.map(|c| c.into_iter().step_by(step).collect());
+    (tris, colors, true)
 }
 
 fn emit(

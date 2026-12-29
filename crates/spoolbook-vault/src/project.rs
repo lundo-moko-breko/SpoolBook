@@ -10,8 +10,8 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::mesh::{
-    apply, attr, parse_model, read_zip_entries_filtered, safe_zip_entry_name, then, thin_tris, Obj,
-    Tri, Xf,
+    apply, attr, parse_model, read_zip_entries_filtered, safe_zip_entry_name, then, thin_tris,
+    thin_tris_with_colors, Obj, Tri, Xf,
 };
 
 /// Default per-object triangle budget for the project viewer.
@@ -54,6 +54,9 @@ pub struct ViewObject {
     pub filament: Option<u32>,
     pub transform: [f32; 12],
     pub triangles: u32,
+    /// Distinct non-zero painted color slot numbers used on this object's faces.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub painted_colors: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -62,6 +65,16 @@ pub struct ViewFilament {
     pub color: String,
     pub kind: Option<String>,
     pub name: Option<String>,
+    /// One filament number for a normal slot, or two or more for a mixed slot.
+    pub filaments: Vec<u32>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ProjectMesh {
+    pub tris: Vec<Tri>,
+    /// Per-triangle painted color slot (`0` = part's own filament).
+    /// `None` when nothing in this object is painted.
+    pub colors: Option<Vec<u8>>,
 }
 
 fn want_project_entry(name: &str) -> bool {
@@ -144,6 +157,7 @@ fn parse_basematerials(
                 color,
                 kind: None,
                 name,
+                filaments: vec![f_index],
             });
             map.insert((file.to_string(), mat_id.to_string(), idx as u32), f_index);
         }
@@ -218,20 +232,47 @@ fn parse_project_settings(text: &str) -> ProjectSettings {
     let colors = str_vec("filament_colour");
     let types = str_vec("filament_type");
     let names = str_vec("filament_settings_id");
-    let count = colors.len().max(types.len()).max(names.len());
+    let is_mixed = str_vec("filament_is_mixed");
+    let mixed_components = str_vec("filament_mixed_components");
+    let count = colors
+        .len()
+        .max(types.len())
+        .max(names.len())
+        .max(is_mixed.len())
+        .max(mixed_components.len());
     let mut filaments = Vec::with_capacity(count);
     for i in 0..count {
+        let index = (i + 1) as u32;
         let color = colors
             .get(i)
             .and_then(|c| normalize_hex_color(c))
             .unwrap_or_else(|| DEFAULT_FILAMENT_COLOR.to_string());
         let kind = types.get(i).filter(|s| !s.is_empty()).cloned();
         let name = names.get(i).filter(|s| !s.is_empty()).cloned();
+        let mix = is_mixed
+            .get(i)
+            .map(|s| s == "1" || s.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let comps: Vec<u32> = if mix {
+            mixed_components
+                .get(i)
+                .map(|s| {
+                    s.split([',', ';'])
+                        .filter_map(|p| p.trim().parse::<u32>().ok())
+                        .filter(|&n| n > 0)
+                        .collect()
+                })
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let filaments_list = if comps.is_empty() { vec![index] } else { comps };
         filaments.push(ViewFilament {
-            index: (i + 1) as u32,
+            index,
             color,
             kind,
             name,
+            filaments: filaments_list,
         });
     }
 
@@ -347,6 +388,7 @@ struct LeafMesh {
     part_id: Option<String>,
     transform: Xf,
     raw_tris: usize,
+    painted_colors: Vec<u8>,
     mesh_name: Option<String>,
     basemat_key: Option<(String, String, u32)>,
 }
@@ -366,6 +408,7 @@ fn collect_leaves(
     match objs.get(key) {
         Some(Obj::Mesh {
             tris,
+            tri_paint,
             name,
             pid,
             pindex,
@@ -389,13 +432,26 @@ fn collect_leaves(
                     .as_ref()
                     .map(|(p, idx)| (key.0.clone(), p.clone(), *idx)),
             };
+            let (post_split_tris, painted_colors) = if tri_paint.is_empty() {
+                (tris.len(), Vec::new())
+            } else {
+                let mut extra = 0usize;
+                let mut used = Vec::new();
+                for (_, p) in tri_paint {
+                    let n = spoolbook_slicers::paint::inspect_paint(p, &mut used);
+                    extra = extra.saturating_add(n.saturating_sub(1));
+                }
+                used.sort_unstable();
+                (tris.len().saturating_add(extra), used)
+            };
             out.push(LeafMesh {
                 id,
                 model_file: key.0.clone(),
                 mesh_id: key.1.clone(),
                 part_id,
                 transform: *m,
-                raw_tris: tris.len(),
+                raw_tris: post_split_tris,
+                painted_colors,
                 mesh_name: name.clone(),
                 basemat_key,
             });
@@ -507,6 +563,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                     part_id: l.part_id.clone(),
                     transform: l.transform,
                     raw_tris: l.raw_tris,
+                    painted_colors: l.painted_colors.clone(),
                     mesh_name: l.mesh_name.clone(),
                     basemat_key: l.basemat_key.clone(),
                 });
@@ -563,6 +620,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
             color: DEFAULT_FILAMENT_COLOR.to_string(),
             kind: None,
             name: Some("Default".into()),
+            filaments: vec![1],
         }]
     };
 
@@ -631,6 +689,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                 filament,
                 transform: xf,
                 triangles: after_tris as u32,
+                painted_colors: leaf.painted_colors,
             });
         }
     }
@@ -645,9 +704,10 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
     })
 }
 
-/// Returns one object's triangles in object space, thinned to `budget`.
+/// Returns one object's triangles in object space (splitting painted faces),
+/// thinned to `budget` while preserving each triangle's painted color.
 /// `object_id` has the form `"<model path>#<object id>[/<part id>]"`.
-pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Vec<Tri>, String> {
+pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<ProjectMesh, String> {
     let Some((raw_model_path, id_part)) = object_id.split_once('#') else {
         return Err("Invalid object id.".into());
     };
@@ -673,18 +733,46 @@ pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Vec<T
         .find(|((f, id), _)| f.eq_ignore_ascii_case(&clean_model_path) && id == mesh_id)
         .map(|(_, obj)| obj);
 
-    let Some(Obj::Mesh { verts, tris, .. }) = found else {
+    let Some(Obj::Mesh { verts, tris, tri_paint, .. }) = found else {
         return Err(format!("Object {object_id} not found in .3mf."));
     };
 
-    let raw: Vec<Tri> = tris
-        .iter()
-        .map(|t| [verts[t[0] as usize], verts[t[1] as usize], verts[t[2] as usize]])
-        .collect();
-    if raw.is_empty() {
+    if tris.is_empty() {
         return Err(format!("Object {object_id} has no triangles."));
     }
     let eff_budget = if budget == 0 { OBJECT_TRI_BUDGET } else { budget };
-    let (thinned_tris, _) = thin_tris(raw, eff_budget);
-    Ok(thinned_tris)
+    if tri_paint.is_empty() {
+        let raw: Vec<Tri> = tris
+            .iter()
+            .map(|t| [verts[t[0] as usize], verts[t[1] as usize], verts[t[2] as usize]])
+            .collect();
+        let (thinned_tris, _) = thin_tris(raw, eff_budget);
+        return Ok(ProjectMesh {
+            tris: thinned_tris,
+            colors: None,
+        });
+    }
+
+    let mut out_tris = Vec::with_capacity(tris.len());
+    let mut out_colors = Vec::with_capacity(tris.len());
+    let mut pi = 0usize;
+    for (idx, t) in tris.iter().enumerate() {
+        let v = [verts[t[0] as usize], verts[t[1] as usize], verts[t[2] as usize]];
+        if let Some((tidx, paint)) = tri_paint.get(pi) {
+            if *tidx == idx {
+                pi += 1;
+                spoolbook_slicers::paint::split_triangle(v, paint, &mut out_tris, &mut out_colors);
+                continue;
+            }
+        }
+        out_tris.push(v);
+        out_colors.push(0);
+    }
+    let any_painted = out_colors.iter().any(|&c| c != 0);
+    let (thinned_tris, thinned_colors, _) =
+        thin_tris_with_colors(out_tris, any_painted.then_some(out_colors), eff_budget);
+    Ok(ProjectMesh {
+        tris: thinned_tris,
+        colors: thinned_colors,
+    })
 }

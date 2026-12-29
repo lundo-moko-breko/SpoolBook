@@ -1012,7 +1012,7 @@ pub(crate) fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
 /// Other nibbles split the triangle and their children follow. State 0 is
 /// the object's own filament.
 pub fn paint_states(s: &str) -> Vec<usize> {
-    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let nib: Vec<u8> = s.bytes().rev().filter_map(crate::paint::hex_nibble).collect();
     let mut out = Vec::new();
     let mut i = 0;
     while i < nib.len() {
@@ -1021,24 +1021,15 @@ pub fn paint_states(s: &str) -> Vec<usize> {
         if code & 0b11 != 0 {
             continue;
         }
-        let mut state = (code >> 2) as usize;
-        if state == 3 {
-            if let Some(&n) = nib.get(i) {
+        let Some(state) = crate::paint::decode_leaf_state(code, || {
+            let v = nib.get(i).copied();
+            if v.is_some() {
                 i += 1;
-                if n == 0xF {
-                    if let Some(&n2) = nib.get(i) {
-                        i += 1;
-                        state = n2 as usize + 18;
-                    } else {
-                        break;
-                    }
-                } else {
-                    state = n as usize + 3;
-                }
-            } else {
-                break;
             }
-        }
+            v
+        }) else {
+            break;
+        };
         if state > 0 && !out.contains(&state) {
             out.push(state);
         }
@@ -1250,7 +1241,7 @@ fn renumbered(remap: &[usize], n: usize) -> usize {
 /// [`paint_states`]; splits are kept, leaves re-encoded up to Orca's 32-slot
 /// limit).
 pub fn remap_paint(s: &str, remap: &[usize]) -> String {
-    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let nib: Vec<u8> = s.bytes().rev().filter_map(crate::paint::hex_nibble).collect();
     let mut out: Vec<u8> = Vec::with_capacity(nib.len() + 4);
     let mut i = 0;
     while i < nib.len() {
@@ -1260,44 +1251,19 @@ pub fn remap_paint(s: &str, remap: &[usize]) -> String {
             out.push(code);
             continue;
         }
-        let mut state = (code >> 2) as usize;
-        if state == 3 {
-            match nib.get(i) {
-                Some(&0xF) => {
-                    i += 1;
-                    match nib.get(i) {
-                        Some(&n2) => {
-                            state = n2 as usize + 18;
-                            i += 1;
-                        }
-                        None => {
-                            out.push(code);
-                            out.push(0xF);
-                            continue;
-                        }
-                    }
-                }
-                Some(&n) => {
-                    state = n as usize + 3;
-                    i += 1;
-                }
-                None => {
-                    out.push(code);
-                    continue;
-                }
+        let start = i;
+        let Some(state) = crate::paint::decode_leaf_state(code, || {
+            let v = nib.get(i).copied();
+            if v.is_some() {
+                i += 1;
             }
-        }
-        let new = renumbered(remap, state).min(32);
-        if new < 3 {
-            out.push((new as u8) << 2);
-        } else if new <= 17 {
-            out.push(0b1100);
-            out.push((new - 3) as u8);
-        } else {
-            out.push(0b1100);
-            out.push(0xF);
-            out.push((new - 18) as u8);
-        }
+            v
+        }) else {
+            out.push(code);
+            out.extend_from_slice(&nib[start..i]);
+            continue;
+        };
+        crate::paint::encode_leaf_state(renumbered(remap, state), &mut out);
     }
     out.iter().rev().map(|d| char::from_digit(*d as u32, 16).unwrap_or('0').to_ascii_uppercase()).collect()
 }
