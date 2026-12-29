@@ -38,6 +38,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   backgroundHubInstall: { route: "hidden", command: "background_hub_install", reason: "The background Hub is set up on the Hub's computer" },
   backgroundHubRestart: { route: "hidden", command: "background_hub_restart", reason: "The background Hub is set up on the Hub's computer" },
   backgroundHubRemove: { route: "hidden", command: "background_hub_remove", reason: "The background Hub is set up on the Hub's computer" },
+  backgroundHubQuit: { route: "hidden", command: "background_hub_quit", reason: "The background Hub is set up on the Hub's computer" },
   libraryLook: { route: "here", command: "library_look", reason: "Desktop-only local command; checks whether a chosen folder is readable, empty, or already holds a library." },
   setLibrary: { route: "hidden", command: "set_library", reason: "Local library folder path on a folder-mode computer; not applicable in Hub mode." },
   renameLibrary: { route: "hidden", command: "rename_library", reason: "Renaming the library stays on the Hub's computer." },

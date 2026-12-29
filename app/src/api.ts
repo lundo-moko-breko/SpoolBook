@@ -619,6 +619,10 @@ export const api = {
     return this.backgroundHubInstall();
   },
   /** Stops it and no longer starts it at sign-in. The library and paired devices stay. */
+  /** Ends SpoolBook and its Hub until it is opened again or the next sign-in. */
+  async backgroundHubQuit(): Promise<void> {
+    if (inTauri) return call("background_hub_quit");
+  },
   async backgroundHubRemove(): Promise<BackgroundHub> {
     if (inTauri) return call("background_hub_remove");
     return (previewBackgroundHub = { supported: true, installed: false, running: false });

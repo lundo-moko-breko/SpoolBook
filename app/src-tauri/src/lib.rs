@@ -1197,13 +1197,18 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             #[cfg(desktop)]
             let hidden = background::asked(&config_dir);
+            // Another SpoolBook on this computer (the service) may have the background work.
+            let mine = host::claim(&config_dir);
+            // Or it is this app without its window, which can open it again.
+            #[cfg(all(desktop, not(target_os = "macos")))]
+            if !mine && !hidden && background::hand_over(&config_dir) {
+                std::process::exit(0);
+            }
             #[cfg(desktop)]
             if !hidden {
                 links::build_main_window(app.handle())?;
                 window_state::ensure_main_on_screen(app.handle(), &config_dir);
             }
-            // Another SpoolBook on this computer (the service) may have the background work.
-            let mine = host::claim(&config_dir);
             let (state, hub_on) = build_state(config_dir, data_dir, app.path().resource_dir().ok());
             #[cfg(desktop)]
             if hidden {
@@ -1241,6 +1246,8 @@ pub fn run() {
             background::background_hub_restart,
             #[cfg(desktop)]
             background::background_hub_remove,
+            #[cfg(desktop)]
+            background::background_hub_quit,
             library_move::library_move_check,
             library_move::library_move_start,
             library_move::library_move_status,
@@ -1413,7 +1420,7 @@ pub fn run() {
                 // The last window closed.
                 if background::stays(&handle.state::<Arc<AppState>>()) {
                     api.prevent_exit();
-                    background::hide(handle);
+                    background::closed(handle);
                 }
             }
             #[cfg(target_os = "macos")]

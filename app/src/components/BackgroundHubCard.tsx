@@ -161,6 +161,17 @@ export function BackgroundHubCard(props: { hubOn?: boolean }) {
               {view.showRemove && (
                 <button
                   type="button"
+                  className="btn"
+                  disabled={busy !== null}
+                  title="Until you open SpoolBook again or sign in to this computer"
+                  onClick={() => void api.backgroundHubQuit().catch((e) => setActionError(cleanBackgroundHubError(e)))}
+                >
+                  Quit and Stop the Hub
+                </button>
+              )}
+              {view.showRemove && (
+                <button
+                  type="button"
                   className="btn danger"
                   disabled={busy !== null}
                   onClick={() => {
