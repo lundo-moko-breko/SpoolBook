@@ -8,6 +8,7 @@ export interface VaultTreeProps {
   totalCount: number;
   reviewCount: number;
   recentCount: number;
+  editedCount: number;
   expanded: Set<string>;
   selected: string | null;
   activeModelId?: string | null;
@@ -48,6 +49,7 @@ export default function VaultTree(props: VaultTreeProps) {
     totalCount,
     reviewCount,
     recentCount,
+    editedCount,
     expanded,
     selected,
     activeModelId = null,
@@ -291,6 +293,14 @@ export default function VaultTree(props: VaultTreeProps) {
           >
             <span className="vault-tree-label">Recently added</span>
             <span className="vault-tree-count">{recentCount}</span>
+          </button>
+          <button
+            type="button"
+            className={`vault-tree-shortcut${!selected && shortcut === "edited" ? " active" : ""}`}
+            onClick={() => pickShortcut("edited")}
+          >
+            <span className="vault-tree-label">Recently edited</span>
+            <span className="vault-tree-count">{editedCount}</span>
           </button>
         </div>
 

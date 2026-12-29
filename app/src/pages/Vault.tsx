@@ -91,6 +91,7 @@ import {
   modelsUnder,
   RECENT_LIMIT,
   recentlyAddedIds,
+  recentlyEditedIds,
   sameLocation,
   serializeVaultTreeState,
   treeTrail,
@@ -483,6 +484,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       : treeState.shortcut;
   const branchIds = useMemo(() => (activeBranch ? modelsUnder(treeNodes, activeBranch) : null), [treeNodes, activeBranch]);
   const recentIds = useMemo(() => (activeShortcut === "recent" ? recentlyAddedIds(models, RECENT_LIMIT) : null), [models, activeShortcut]);
+  const editedIds = useMemo(() => recentlyEditedIds(models, RECENT_LIMIT), [models]);
   const breadcrumb = useMemo(() => (activeBranch ? treeTrail(treeNodes, activeBranch) : []), [treeNodes, activeBranch]);
 
   const toggleExpand = useCallback((key: string) => {
@@ -521,6 +523,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       if (branchIds && !branchIds.has(a.id)) return false;
       if (activeShortcut === "review" && !(a.tags ?? []).includes(REVIEW_TAG)) return false;
       if (recentIds && !recentIds.has(a.id)) return false;
+      if (activeShortcut === "edited" && !editedIds.includes(a.id)) return false;
       if (cat && a.category !== cat) return false;
       if (tag && !(a.tags ?? []).includes(tag)) return false;
       if (genre && a.genre !== genre) return false;
@@ -533,8 +536,12 @@ export default function VaultPage(props: { focus?: string | null }) {
     if (activeShortcut === "recent") {
       return [...filtered].sort((a, b) => (b.record.created_at ?? "").localeCompare(a.record.created_at ?? ""));
     }
+    if (activeShortcut === "edited") {
+      const rank = new Map(editedIds.map((id, i) => [id, i]));
+      return [...filtered].sort((a, b) => (rank.get(a.record.id) ?? 0) - (rank.get(b.record.id) ?? 0));
+    }
     return filtered;
-  }, [list, q, cat, tag, genre, scale, kind, universe, branchIds, activeShortcut, recentIds]);
+  }, [list, q, cat, tag, genre, scale, kind, universe, branchIds, activeShortcut, recentIds, editedIds]);
   const visibleCols = useMemo(() => getVisibleColumnsInOrder(colPrefs), [colPrefs]);
   const needsPrintStats = useMemo(
     () => viewMode === "list" && hasPrintBasedColumn(visibleCols.map((c) => c.key)),
@@ -991,6 +998,7 @@ export default function VaultPage(props: { focus?: string | null }) {
           totalCount={list.length}
           reviewCount={toReview}
           recentCount={Math.min(RECENT_LIMIT, list.length)}
+          editedCount={editedIds.length}
           expanded={expandedSet}
           selected={activeBranch}
           activeModelId={openId}
@@ -1178,7 +1186,7 @@ export default function VaultPage(props: { focus?: string | null }) {
               </span>
             ) : (
               <span className="vault-tree-crumb-cur">
-                {activeShortcut === "review" ? "Incoming review" : "Recently added"}
+                {activeShortcut === "review" ? "Incoming review" : activeShortcut === "edited" ? "Recently edited" : "Recently added"}
               </span>
             )}
             <button

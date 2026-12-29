@@ -19,7 +19,7 @@ export interface BranchFields {
   subcategory?: string;
 }
 
-export type VaultTreeShortcut = "all" | "review" | "recent";
+export type VaultTreeShortcut = "all" | "review" | "recent" | "edited";
 
 export interface VaultTreeState {
   open: boolean;
@@ -234,6 +234,27 @@ export function recentlyAddedIds(models: Artifact[], limit = RECENT_LIMIT): Set<
   return new Set(sorted.slice(0, limit).map((m) => m.id));
 }
 
+/** Saves this soon after a model was added are part of adding it, not an edit. */
+const ADDING_MS = 60_000;
+
+/** When a model was last changed after it was added, or null if it never was. */
+export function editedAt(m: Artifact): number | null {
+  const updated = Date.parse(m.updated_at ?? "");
+  if (Number.isNaN(updated)) return null;
+  const created = Date.parse(m.created_at ?? "");
+  return !Number.isNaN(created) && updated - created < ADDING_MS ? null : updated;
+}
+
+/** The `limit` models changed last, newest change first. Models only added, never changed, are left out. */
+export function recentlyEditedIds(models: Artifact[], limit = RECENT_LIMIT): string[] {
+  return models
+    .map((m) => ({ m, at: editedAt(m) }))
+    .filter((x): x is { m: Artifact; at: number } => x.at !== null)
+    .sort((a, b) => b.at - a.at || (a.m.title ?? "").localeCompare(b.m.title ?? ""))
+    .slice(0, limit)
+    .map((x) => x.m.id);
+}
+
 export function defaultVaultTreeState(): VaultTreeState {
   return { open: true, expanded: [], selected: null, shortcut: "all" };
 }
@@ -250,7 +271,7 @@ export function loadVaultTreeState(raw: string | null): VaultTreeState {
       : [];
     const selected = typeof parsed.selected === "string" && parsed.selected ? parsed.selected : null;
     const shortcut: VaultTreeShortcut =
-      parsed.shortcut === "review" || parsed.shortcut === "recent" || parsed.shortcut === "all"
+      parsed.shortcut === "review" || parsed.shortcut === "recent" || parsed.shortcut === "edited" || parsed.shortcut === "all"
         ? parsed.shortcut
         : "all";
     return { open, expanded, selected, shortcut };
