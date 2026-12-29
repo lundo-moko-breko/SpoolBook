@@ -20,7 +20,7 @@ A plug-in adds something to SpoolBook, like telling Home Assistant when a print 
 ## What's in the box
 
 - **On** turns it off and on. Its settings stay.
-- **Settings** are its own. Passwords are kept in this computer's keychain.
+- **Settings** are its own. A plug-in with many can put them on tabs; **Save** saves all of them. Passwords are kept in this computer's keychain.
 - **What it may do** lists all it can see, change and connect to, and when it last did. Untick a line to stop it.
 - **Lately** shows what it did and what went wrong.
 - **Update** appears when there's a newer version. SpoolBook asks you first if that one wants something new.

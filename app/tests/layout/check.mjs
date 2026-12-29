@@ -511,6 +511,19 @@ const PAGES = [
     await p.click(".plugin-open:has-text('Print webhook')");
     await p.waitForSelector(".plugin-wants");
   } },
+  { name: "hub-settings-plugins-tabs", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plug-ins')");
+    await p.click(".plugin-open:has-text('Bench scale')");
+    if (!(await p.textContent(".plugin-tabs .on")).includes("Needed")) throw new Error("the form doesn't open on the tab that needs something");
+    await p.fill(".plugin-form input", "http://192.168.1.30");
+    await p.click(".plugin-tabs button:has-text('Spools')");
+    await p.waitForSelector(".plugin-form :text('Round to 5 g')");
+    // What was typed on the other tab is still there, and Save is for all tabs.
+    if (!(await p.textContent(".plugin-tabs button:has-text('Scale')")).includes("Not saved")) throw new Error("a tab with changes doesn't say so");
+    if (await p.locator(".plugin-form button.primary").isDisabled()) throw new Error("changes on another tab can't be saved");
+    await p.click(".plugin-tabs button:has-text('Messages')");
+    if ((await p.locator(".plugin-group").count()) !== 2) throw new Error("the settings aren't in their groups");
+  } },
   { name: "hub-settings-plugins-add", nav: "Hub Settings", then: async (p) => {
     await p.click(".settings-nav-item:has-text('Plug-ins')");
     await p.click("button:has-text('Add plug-ins')");

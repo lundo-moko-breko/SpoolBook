@@ -8,6 +8,10 @@ export interface PluginSetting {
   label: string;
   type: "text" | "password" | "number" | "switch" | "choice" | "url";
   help?: string;
+  /** The tab it's on. All settings have one, or none has. */
+  tab?: string;
+  /** Settings with the same one stand together under this heading. */
+  group?: string;
   placeholder?: string;
   default?: unknown;
   required?: boolean;
@@ -132,4 +136,21 @@ export function changedValues(p: Pick<PluginView, "manifest" | "values">, d: Dra
     out[s.key] = s.type === "number" && typeof v === "string" && v.trim() !== "" ? Number(v) : v;
   }
   return out;
+}
+
+/** The settings by tab, in the order the maker wrote them. One without a name when there are no tabs. */
+export const settingTabs = (settings: PluginSetting[]) => sorted(settings, (s) => s.tab ?? "");
+
+/** One tab's settings by group, those without one first. */
+export const settingGroups = (settings: PluginSetting[]) => sorted(settings, (s) => s.group ?? "").sort((a, b) => Number(!!a.name) - Number(!!b.name));
+
+function sorted(settings: PluginSetting[], by: (s: PluginSetting) => string): { name: string; settings: PluginSetting[] }[] {
+  const all = new Map<string, PluginSetting[]>();
+  for (const s of settings) all.set(by(s), [...(all.get(by(s)) ?? []), s]);
+  return [...all].map(([name, list]) => ({ name, settings: list }));
+}
+
+/** Needed settings that are still empty: the plug-in doesn't run without them. */
+export function missingSettings(p: Pick<PluginView, "manifest" | "values">): PluginSetting[] {
+  return (p.manifest.settings ?? []).filter((s) => s.required && (p.values[s.key] == null || p.values[s.key] === ""));
 }

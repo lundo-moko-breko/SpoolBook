@@ -13,6 +13,18 @@ const webhook: PluginManifest = {
     { key: "when", label: "Send for", type: "choice", choices: [{ value: "all", label: "Every print" }, { value: "failed", label: "Failed prints only" }], default: "all" },
   ],
 };
+const scale: PluginManifest = {
+  id: "bench-scale", name: "Bench scale", version: "1.0.0", summary: "Weighs a spool on a scale connected to your network.", author: { name: "A SpoolBook user" }, license: "MIT",
+  settings: [
+    { key: "address", tab: "Scale", label: "Address", type: "url", required: true, placeholder: "http://192.168.1.30", help: "Where the scale is." },
+    { key: "unit", tab: "Scale", label: "The scale shows", type: "choice", choices: [{ value: "g", label: "Grams" }, { value: "oz", label: "Ounces" }], default: "g" },
+    { key: "empty", tab: "Spools", label: "Empty spool, in grams", type: "number", min: 0, max: 1000, default: 200, help: "Used when a spool has no weight of its own." },
+    { key: "round", tab: "Spools", label: "Round to 5 g", type: "switch" },
+    { key: "message", tab: "Messages", group: "Low spools", label: "Tell me when a spool is low", type: "switch" },
+    { key: "low", tab: "Messages", group: "Low spools", label: "Low is under, in grams", type: "number", min: 0, max: 1000, default: 100 },
+    { key: "lost", tab: "Messages", group: "The scale itself", label: "Tell me when it can't be reached", type: "switch" },
+  ],
+};
 const weekly: PluginManifest = { id: "weekly-summary", name: "Weekly summary", version: "1.0.0", summary: "Puts a message on your Notifications page each week with what you printed.", author: { name: "Lundo" }, license: "MIT" };
 const pack: PluginManifest = { id: "sample-pack", name: "Sample filament pack", version: "2.1.0", summary: "Filaments from a maker that isn't in the catalog yet, and Enchantments for them.", author: { name: "A SpoolBook user" }, license: "CC0-1.0" };
 
@@ -27,6 +39,7 @@ const log = (min: number, text: string, problem = false) => ({ at: new Date(Date
 let installed: PluginView[] = [
   view(offers[0], { values: { address: "http://192.168.1.20:8123/api/webhook/print", token: true, when: "all" }, log: [log(12, "Sent: Benchy.gcode completed"), log(190, "couldn't reach 192.168.1.20:8123: Connection refused", true), log(1500, "Installed version 1.0.0")], update: { ...offers[0], manifest: { ...webhook, version: "1.1.0" }, installed: "1.0.0", wants: [...webhookWants, want("read:spools", "read", "See your spools: color, weight left, dates and where they are", "To say how much filament is left.")], new_wants: ["read:spools"] } }),
   view(offers[2], { source: "file", on: false, state: "off" }),
+  view(offer(scale, [want("write:spools.weight", "change", "Change how much filament is left on a spool", "This is what it weighs.")]), { state: "needs_setup", problem: "Fill in “Address” first.", values: { unit: "g", empty: 200, low: 100 } }),
 ];
 
 export function sample(cmd: string, args: Record<string, unknown> = {}): unknown {

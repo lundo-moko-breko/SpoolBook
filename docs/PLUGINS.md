@@ -47,7 +47,10 @@ Nothing else can be in it. Together they can be 2 MB, and `main.js` 512 KB.
 - `events`: `print.ended` (needs to read `prints`) and `spool.changed` (needs to read `spools`).
 - `every_minutes`: 1 to 1440, for `onTimer`.
 - `actions`: up to 5 buttons.
-- `settings`: SpoolBook draws the form. `type` is `text`, `password`, `number`, `switch`, `choice` or `url`. Also `help`, `placeholder`, `default`, `required`, `min` and `max` for numbers, and `choices` (`[{ "value": "a", "label": "A" }]`). Passwords are kept in the computer's keychain. After installing from a file over a plug-in that's there, they have to be typed again.
+- `settings`: SpoolBook draws the form. `type` is `text`, `password`, `number`, `switch`, `choice` or `url`. Also `help`, `placeholder`, `default`, `required`, `min` and `max` for numbers, and `choices` (`[{ "value": "a", "label": "A" }]`). Two more keep a long form tidy, and both can be left out:
+  - `group`: settings with the same one, like `"group": "Low spools"`, stand together under that heading. Those without come first.
+  - `tab`: `"tab": "Messages"` puts a setting on that tab. Up to 6 tabs, in the order you write them. If one setting has a tab, all need one. A group stays inside its tab.
+- Passwords are kept in the computer's keychain. After installing from a file over a plug-in that's there, they have to be typed again.
 
 ## main.js
 

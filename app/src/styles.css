@@ -9193,6 +9193,9 @@ html.in-demo.monitor-fullscreen .main {
 .plugin-body > .small { margin-top: 8px; }
 .plugin-body h3, .plugin-consent h3 { margin: 16px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-3); }
 .plugin-form .field { max-width: 460px; margin-bottom: 10px; }
+.plugin-group { min-width: 0; max-width: 484px; margin: 0 0 12px; padding: 8px 12px 2px; border: 1px solid var(--line); border-radius: 8px; }
+.plugin-group legend { padding: 0 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.plugin-tabs { padding: 0; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
 .plugin-clear { align-self: flex-start; }
 .plugin-want { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; cursor: pointer; }
 .plugin-want > span { min-width: 0; overflow-wrap: anywhere; }

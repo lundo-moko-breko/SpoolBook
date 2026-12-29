@@ -158,6 +158,12 @@ pub struct Setting {
     pub kind: Kind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub help: Option<String>,
+    /// The tab of the form it is on. All settings have one, or none has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tab: Option<String>,
+    /// Settings with the same one stand together under this heading.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub placeholder: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -292,6 +298,12 @@ impl Manifest {
             if let Some(h) = &s.help {
                 text("a setting's \"help\"", h, 300);
             }
+            if let Some(t) = &s.tab {
+                text("a setting's \"tab\"", t, 24);
+            }
+            if let Some(g) = &s.group {
+                text("a setting's \"group\"", g, 40);
+            }
             if let Some(h) = &s.placeholder {
                 text("a setting's \"placeholder\"", h, 100);
             }
@@ -353,6 +365,13 @@ impl Manifest {
         }
         if self.settings.len() > 30 {
             bad("30 \"settings\" at most".into());
+        }
+        let tabs: HashSet<&str> = self.settings.iter().filter_map(|s| s.tab.as_deref()).collect();
+        if tabs.len() > 6 {
+            bad("6 different \"tab\" names at most".into());
+        }
+        if !tabs.is_empty() && self.settings.iter().any(|s| s.tab.is_none()) {
+            bad("when one setting has a \"tab\", all of them need one".into());
         }
         for s in &self.settings {
             let fits = !s.key.is_empty() && s.key.len() <= 40 && s.key.starts_with(|c: char| c.is_ascii_lowercase()) && s.key.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');

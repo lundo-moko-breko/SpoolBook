@@ -433,6 +433,32 @@ fn two_packs_can_not_have_the_same_filament() {
 }
 
 #[test]
+fn settings_can_be_on_tabs_and_in_groups() {
+    let with = |tabs: &[Option<&str>]| {
+        let settings: Vec<Value> = tabs
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let mut s = json!({ "key": format!("k{i}"), "label": "L", "type": "text" });
+                if let Some(t) = t {
+                    s["tab"] = json!(t);
+                    s["group"] = json!(format!("{t} group"));
+                }
+                s
+            })
+            .collect();
+        let m = json!({ "api": 1, "id": "tabbed", "name": "Tabbed", "version": "1.0.0", "summary": "s", "author": { "name": "x" }, "license": "MIT", "settings": settings });
+        Manifest::parse(m.to_string().as_bytes())
+    };
+    assert!(with(&[None, None]).is_ok());
+    assert_eq!(with(&[Some("One"), Some("Two"), Some("One")]).unwrap().settings[1].tab.as_deref(), Some("Two"));
+    assert_eq!(with(&[Some("One")]).unwrap().settings[0].group.as_deref(), Some("One group"));
+    assert!(with(&[Some("One"), None]).unwrap_err()[0].contains("all of them"));
+    assert!(with(&[Some("a"), Some("b"), Some("c"), Some("d"), Some("e"), Some("f"), Some("g")]).is_err());
+    assert!(with(&[Some("")]).is_err() && with(&[Some("a tab name that goes on for far too long")]).is_err());
+}
+
+#[test]
 fn names_can_not_pretend_to_be_ours() {
     for (name, author) in [("SpoolBook Sync", "x"), ("Spool Book", "x"), ("Sync", "The Spool-Book team")] {
         let m = json!({ "api": 1, "id": "sync-it", "name": name, "version": "1.0.0", "summary": "s", "author": { "name": author }, "license": "MIT" });

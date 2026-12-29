@@ -5,8 +5,11 @@ import {
   changedValues,
   draftOf,
   addsWords,
+  missingSettings,
   needsAsking,
   searchOffers,
+  settingGroups,
+  settingTabs,
   startAllowed,
   stateWords,
   WANT_GROUPS,
@@ -279,6 +282,11 @@ function SettingsForm(props: { p: PluginView; busy: boolean; onSave: (v: Record<
     }
   }, [saved, p]);
   const changed = changedValues(p, draft);
+  const tabs = settingTabs(p.manifest.settings ?? []);
+  const missing = new Set(missingSettings(p).map((s) => s.key));
+  // Starts where something still has to be filled in.
+  const [picked, setPicked] = useState(() => tabs.find((t) => t.settings.some((s) => missing.has(s.key)))?.name);
+  const tab = tabs.find((t) => t.name === picked) ?? tabs[0];
   const dirty = Object.keys(changed).length > 0;
   const save = async (v: Record<string, unknown>) => {
     // A new password over an old one looks the same from here.
@@ -287,9 +295,32 @@ function SettingsForm(props: { p: PluginView; busy: boolean; onSave: (v: Record<
   return (
     <form className="plugin-form" onSubmit={(e) => { e.preventDefault(); save(changed); }}>
       <h3>Settings</h3>
-      {p.manifest.settings!.map((s) => (
-        <Setting key={s.key} s={s} value={draft[s.key]} saved={p.values[s.key] === true} onChange={(v) => setDraft({ ...draft, [s.key]: v })} onClear={() => save({ [s.key]: "" })} />
-      ))}
+      {tabs.length > 1 && (
+        <div className="lore-tabs plugin-tabs" role="tablist" aria-label="Settings">
+          {tabs.map((t) => (
+            <button key={t.name} type="button" role="tab" aria-selected={t === tab} className={t === tab ? "on" : ""} onClick={() => setPicked(t.name)}>
+              {t.name}
+              {t.settings.some((s) => missing.has(s.key) && !(s.key in changed)) ? (
+                <span className="plugin-state needs_setup">Needed</span>
+              ) : (
+                t.settings.some((s) => s.key in changed) && <span className="plugin-state update">Not saved</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      {settingGroups(tab.settings).map((g) => {
+        const fields = g.settings.map((s) => (
+          <Setting key={s.key} s={s} value={draft[s.key]} saved={p.values[s.key] === true} onChange={(v) => setDraft({ ...draft, [s.key]: v })} onClear={() => save({ [s.key]: "" })} />
+        ));
+        if (!g.name) return fields;
+        return (
+          <fieldset key={`group ${g.name}`} className="plugin-group">
+            <legend>{g.name}</legend>
+            {fields}
+          </fieldset>
+        );
+      })}
       <div className="actions">
         <button className="btn primary" disabled={props.busy || !dirty}>Save</button>
       </div>

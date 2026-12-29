@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { changedValues, draftOf, needsAsking, searchOffers, startAllowed, type PluginOffer, type PluginView } from "./plugins.pure.ts";
+import { changedValues, draftOf, missingSettings, needsAsking, searchOffers, settingGroups, settingTabs, startAllowed, type PluginOffer, type PluginView } from "./plugins.pure.ts";
 
 const want = (key: string, allowed = true) => ({ key, kind: "read" as const, words: "", why: "", allowed, count: 0, last: null });
 const offer = (o: Partial<PluginOffer>) => ({ manifest: { id: "a", name: "Print webhook", summary: "Tells a server", author: { name: "Lundo" } }, wants: [], new_wants: [], installed: null, source: "list", ...o }) as PluginOffer;
@@ -32,4 +32,14 @@ test("only changed settings are sent, and never an untouched password", () => {
 test("search looks for every word", () => {
   assert.equal(searchOffers([offer({})], "server print").length, 1);
   assert.equal(searchOffers([offer({})], "server scale").length, 0);
+});
+
+test("settings are grouped by tab, and what's still needed is found", () => {
+  const s = (key: string, tab?: string, required?: boolean) => ({ key, label: key, type: "text" as const, ...(tab ? { tab } : {}), ...(required ? { required } : {}) });
+  assert.deepEqual(settingTabs([s("a"), s("b")]).map((t) => [t.name, t.settings.length]), [["", 2]]);
+  assert.deepEqual(settingTabs([s("a", "One"), s("b", "Two"), s("c", "One")]).map((t) => [t.name, t.settings.map((x) => x.key).join()]), [["One", "a,c"], ["Two", "b"]]);
+  const g = (key: string, group?: string) => ({ ...s(key), ...(group ? { group } : {}) });
+  assert.deepEqual(settingGroups([g("a", "One"), g("b"), g("c", "Two"), g("d", "One")]).map((t) => [t.name, t.settings.map((x) => x.key).join()]), [["", "b"], ["One", "a,d"], ["Two", "c"]]);
+  const manifest = { settings: [s("a", "One"), s("b", "Two", true), s("c", "Two", true)] } as PluginView["manifest"];
+  assert.deepEqual(missingSettings({ manifest, values: { b: "", c: "x" } }).map((x) => x.key), ["b"]);
 });
