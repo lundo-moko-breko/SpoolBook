@@ -43,6 +43,18 @@ pub struct Entry {
 pub trait Store: Send + Sync {
     /// All files under `dir` (recursive), sorted by path. A missing dir is empty.
     fn list(&self, dir: &str) -> Result<Vec<Entry>>;
+    /// Like [`Store::list`], without the folders whose name `skip` picks out:
+    /// they aren't even opened, which matters for a folder of thousands of
+    /// video frames on a network share.
+    fn list_without(&self, dir: &str, skip: &dyn Fn(&str) -> bool) -> Result<Vec<Entry>> {
+        let under = dir.trim_end_matches('/').len();
+        let mut out = self.list(dir)?;
+        out.retain(|e| {
+            let rest = e.path.get(under..).unwrap_or("").trim_start_matches('/');
+            rest.rsplit_once('/').is_none_or(|(folders, _)| !folders.split('/').any(skip))
+        });
+        Ok(out)
+    }
     /// The file's bytes, or `None` if it doesn't exist.
     fn read(&self, path: &str) -> Result<Option<Vec<u8>>>;
     /// Metadata for one file, or `None` if missing or unsupported by this store.
@@ -138,6 +150,10 @@ impl FolderStore {
 
 impl Store for FolderStore {
     fn list(&self, dir: &str) -> Result<Vec<Entry>> {
+        self.list_without(dir, &|_| false)
+    }
+
+    fn list_without(&self, dir: &str, skip: &dyn Fn(&str) -> bool) -> Result<Vec<Entry>> {
         // "sensors/readings/" means the same folder as "sensors/readings".
         let dir = dir.trim_end_matches('/');
         let base = if dir.is_empty() { self.root.clone() } else { self.full(dir)? };
@@ -158,7 +174,9 @@ impl Store for FolderStore {
                 }
                 let ft = ent.file_type().map_err(|e| Error::io(ent.path(), e))?;
                 if ft.is_dir() {
-                    stack.push(ent.path());
+                    if !skip(&name) {
+                        stack.push(ent.path());
+                    }
                 } else if ft.is_file() {
                     let rel = ent
                         .path()
@@ -260,6 +278,19 @@ mod tests {
         s.write("sensors/readings/2026-12-04.jsonl", b"{}\n", Expect::Any).unwrap();
         assert_eq!(s.list("sensors/readings/").unwrap().len(), 1);
         assert_eq!(s.list("sensors/familiars/").unwrap().len(), 0);
+    }
+
+    #[test]
+    fn folders_can_be_left_out_of_a_list() {
+        let d = tempfile::tempdir().unwrap();
+        let s = FolderStore::new(d.path());
+        for p in ["media/a1/2026/x-timelapse.json", "media/a1/2026/x-timelapse/0001.jpg", "media/a1/2026/y.jpg"] {
+            s.write(p, b"{}", Expect::Any).unwrap();
+        }
+        let got: Vec<String> = s.list_without("media", &|n| n.ends_with("-timelapse")).unwrap().into_iter().map(|e| e.path).collect();
+        assert_eq!(got, ["media/a1/2026/x-timelapse.json", "media/a1/2026/y.jpg"]);
+        // Asking for such a folder itself still lists it.
+        assert_eq!(s.list_without("media/a1/2026/x-timelapse", &|n| n.ends_with("-timelapse")).unwrap().len(), 1);
     }
 
     #[test]

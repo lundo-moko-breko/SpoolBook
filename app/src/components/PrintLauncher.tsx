@@ -6,6 +6,7 @@ import { guessPrinter } from "../printerPreset";
 import { type LoadedRecipes, clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
+import { setSiteDownload } from "../siteDownloads";
 import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
@@ -427,8 +428,8 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   };
 
   /** Writes the project, and opens it in the slicer unless it's only saved (to the Vault). */
-  const open = async (s: SlicerInfo, launch = true) => {
-    setBusy(launch ? s.id : "save");
+  const open = async (s: SlicerInfo, launch = true, toVault = false) => {
+    setBusy(launch ? s.id : toVault ? "vault" : "save");
     setError("");
     setDone("");
     try {
@@ -490,6 +491,8 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           ? `Wrote ${res.file.split(/[\\/]/).pop()} for ${c.nickname} with ${withProc}, without opening a slicer.`
           : props.output
           ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${withProc}. When you save it there, the Vault offers to keep it as a revision.`
+          : source && !launch
+          ? `Wrote ${res.file} with ${withProc}, without opening a slicer. The original is unchanged.`
           : source
           ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${withProc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
           : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
@@ -508,6 +511,11 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       // What still needs reading: warnings, things not added, placeholders.
       const attention = [...(res.warnings ?? []), ...castNotes.filter((n) => /wasn't|weren't|left alone/.test(n)), ...(res.skipped.length ? [bits.find((b) => b.startsWith("A generic filament"))!] : []), ...(empties.length ? [bits[bits.length - 1]] : [])];
       props.onOpened?.(res.file, attention, s.name, launch);
+      if (toVault) {
+        // The Vault's Add model copies it in, with its name, category and tags to check.
+        setSiteDownload({ site: "", site_name: "", path: res.file, name: res.file.split(/[\\/]/).pop() ?? res.file, page: "", ok: true, note: [`Set up for ${c.nickname} with ${withProc}. The Vault keeps its own copy; this one stays at ${res.file}.`, ...attention].join(" ") });
+        ws.go("vault");
+      }
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -624,6 +632,16 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
               <button className={`btn ${inHub ? "primary big" : ""}`} disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false)} title="Writes the project for this printer into the model's Projects and revisions, without opening a slicer">
                 {busy === "save" ? "Saving…" : inHub ? "Save and slice" : "Save to the Vault only"}
               </button>
+            )}
+            {source && !props.output && !inHub && slicers[0] && (
+              <>
+                <button className="btn" disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false, true)} title="Writes the fitted project, then opens Add model in the Vault with it">
+                  {busy === "vault" ? "Saving…" : "Save to the Vault…"}
+                </button>
+                <button className="btn" disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false)} title="Writes the fitted project next to the original, without opening a slicer">
+                  {busy === "save" ? "Saving…" : "Save the file only"}
+                </button>
+              </>
             )}
           </div>
           {!inHub && <label className="check small print-open-check">

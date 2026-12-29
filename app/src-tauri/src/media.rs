@@ -661,21 +661,37 @@ fn load_models(lib: &Library) -> Vec<Artifact> {
         .unwrap_or_default()
 }
 
-fn match_model_id(
-    store_root: &Path,
-    models: &[Artifact],
-    file: Option<&str>,
-    companion: Option<&str>,
-) -> Option<String> {
-    let name = file.filter(|s| !s.is_empty())?;
-    spoolbook_vault::sliced::find_model(store_root, models, name, companion)
-        .map(|(i, _)| models[i].id.clone())
+/// Pictures and their notes, without the frames of each timelapse: a long
+/// print has thousands, and nothing here looks at them.
+fn list_media(lib: &Library, dir: &str) -> spoolbook_core::Result<Vec<spoolbook_core::store::Entry>> {
+    lib.store().list_without(dir, &|name| name.ends_with("-timelapse"))
+}
+
+/// Says which model a printed file came from. The models' work folders are
+/// read once, and only when some picture doesn't say its model itself.
+struct ModelMatcher<'a> {
+    store_root: &'a Path,
+    models: &'a [Artifact],
+    finder: std::cell::OnceCell<spoolbook_vault::sliced::Finder<'a>>,
+}
+
+impl<'a> ModelMatcher<'a> {
+    fn new(store_root: &'a Path, models: &'a [Artifact]) -> Self {
+        ModelMatcher { store_root, models, finder: std::cell::OnceCell::new() }
+    }
+
+    fn model_id(&self, file: Option<&str>, companion: Option<&str>) -> Option<String> {
+        let name = file.filter(|s| !s.is_empty())?;
+        self.finder
+            .get_or_init(|| spoolbook_vault::sliced::Finder::new(self.store_root, self.models))
+            .find(name, companion)
+            .map(|(i, _)| self.models[i].id.clone())
+    }
 }
 
 fn resolve_model_id(
     sidecar: &MediaSidecar,
-    store_root: &Path,
-    models: &[Artifact],
+    matcher: &ModelMatcher,
     prints_by_id: &HashMap<String, Value>,
 ) -> Option<String> {
     if let Some(id) = sidecar.model_id.as_deref().filter(|s| !s.is_empty()) {
@@ -689,7 +705,7 @@ fn resolve_model_id(
             .and_then(|p| p.get("file").and_then(Value::as_str))
             .filter(|s| !s.is_empty())
     });
-    match_model_id(store_root, models, file, Some(&sidecar.companion))
+    matcher.model_id(file, Some(&sidecar.companion))
 }
 
 fn normalize_status(status: &str) -> String {
@@ -766,7 +782,7 @@ pub(crate) fn save_finished_picture_with_opts_in(
                 .as_ref()
                 .and_then(|p| p.get("file").and_then(Value::as_str))
         });
-        sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+        sidecar.model_id = ModelMatcher::new(root, &models).model_id(match_file, Some(companion));
     }
     lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
     let json_bytes = to_pretty(&sidecar).map_err(err)?;
@@ -1073,8 +1089,7 @@ fn timelapse_item_from_sidecar(
 
 fn resolve_timelapse_model_id(
     sidecar: &TimelapseSidecar,
-    store_root: &Path,
-    models: &[Artifact],
+    matcher: &ModelMatcher,
     prints_by_id: &HashMap<String, Value>,
 ) -> Option<String> {
     if let Some(id) = sidecar.model_id.as_deref().filter(|s| !s.is_empty()) {
@@ -1088,7 +1103,7 @@ fn resolve_timelapse_model_id(
             .and_then(|p| p.get("file").and_then(Value::as_str))
             .filter(|s| !s.is_empty())
     });
-    match_model_id(store_root, models, file, Some(&sidecar.companion))
+    matcher.model_id(file, Some(&sidecar.companion))
 }
 
 pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
@@ -1100,12 +1115,12 @@ pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
     };
     let mut found = false;
     let dir = format!("media/{}", safe_segment(companion));
-    if let Ok(entries) = lib.store().list(&dir) {
+    if let Ok(entries) = list_media(lib, &dir) {
         for entry in entries {
             if !entry.path.ends_with(".json") {
                 continue;
             }
-            let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+            let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
             if entry.path.ends_with("-timelapse.json") {
                 let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
                 if sc.print_id.as_deref() == Some(print_id) {
@@ -1146,7 +1161,7 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
     if print_id.is_empty() {
         return Ok(Vec::new());
     }
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1158,7 +1173,7 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             let matched = if sc.print_id.as_deref() == Some(print_id) {
@@ -1332,8 +1347,9 @@ pub(crate) fn for_model_in(
         .unwrap_or_default();
     let root_fallback = Path::new("");
     let root = store_root.unwrap_or(root_fallback);
+    let matcher = ModelMatcher::new(root, &models);
 
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1344,7 +1360,7 @@ pub(crate) fn for_model_in(
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             if sc.frame_count == 0 || sc.folder.is_none() {
@@ -1354,7 +1370,7 @@ pub(crate) fn for_model_in(
                 let linked = sc.print_id.as_deref().and_then(|pid| prints_by_id.get(pid));
                 close_stale_recording_timelapse_in(lib, &entry.path, &mut sc, linked);
             }
-            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            let resolved_model = resolve_timelapse_model_id(&sc, &matcher, &prints_by_id);
             if resolved_model.as_deref() != Some(model_id) {
                 continue;
             }
@@ -1372,7 +1388,7 @@ pub(crate) fn for_model_in(
         if validate_media_path(&img_path).is_err() {
             continue;
         }
-        let resolved_model = resolve_model_id(&sidecar, root, &models, &prints_by_id);
+        let resolved_model = resolve_model_id(&sidecar, &matcher, &prints_by_id);
         if resolved_model.as_deref() != Some(model_id) {
             continue;
         }
@@ -1438,6 +1454,7 @@ pub(crate) fn list_in(
         .unwrap_or_default();
     let root_fallback = Path::new("");
     let root = store_root.unwrap_or(root_fallback);
+    let matcher = ModelMatcher::new(root, &models);
 
     let f_printer = filter.printer.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let f_model = filter
@@ -1454,7 +1471,7 @@ pub(crate) fn list_in(
     let f_from = filter.from.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let f_to = filter.to.as_deref().map(str::trim).filter(|s| !s.is_empty());
 
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1465,7 +1482,7 @@ pub(crate) fn list_in(
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             if sc.frame_count == 0 || sc.folder.is_none() || filter.favourites_only {
@@ -1503,7 +1520,7 @@ pub(crate) fn list_in(
                     continue;
                 }
             }
-            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            let resolved_model = resolve_timelapse_model_id(&sc, &matcher, &prints_by_id);
             if let Some(q) = &f_model {
                 let id_hit = resolved_model
                     .as_deref()
@@ -1567,7 +1584,7 @@ pub(crate) fn list_in(
         if filter.favourites_only && !favourite {
             continue;
         }
-        let resolved_model = resolve_model_id(&sidecar, root, &models, &prints_by_id);
+        let resolved_model = resolve_model_id(&sidecar, &matcher, &prints_by_id);
         if let Some(q) = &f_model {
             let id_hit = resolved_model
                 .as_deref()
@@ -1670,7 +1687,7 @@ fn frame_key(path: &str) -> &str {
 fn video_exists_in(lib: &Library, folder: &str) -> Option<String> {
     let vp = video_path_for_timelapse(folder).ok()?;
     let parent = folder.rsplit_once('/').map(|(p, _)| p).unwrap_or("media");
-    let entries = lib.store().list(parent).ok()?;
+    let entries = list_media(lib, parent).ok()?;
     entries.into_iter().any(|e| e.path == vp).then_some(vp)
 }
 
@@ -1889,14 +1906,21 @@ pub(crate) fn media_video_where_now(state: &AppState, path: &str) -> CmdResult<V
     }))
 }
 
-#[tauri::command]
-pub fn media_for_print(state: State<'_, Arc<AppState>>, print_id: String) -> CmdResult<Vec<MediaItem>> {
-    media_for_print_now(&state, &print_id)
+/// Reads the library away from the window's own thread: a plain command runs
+/// on it, and the whole window stands still until the network share answers.
+async fn off_window<T: Send + 'static>(app: tauri::AppHandle, f: impl FnOnce(&AppState) -> CmdResult<T> + Send + 'static) -> CmdResult<T> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || f(&app.state::<Arc<AppState>>())).await.map_err(err)?
 }
 
 #[tauri::command]
-pub fn media_for_model(state: State<'_, Arc<AppState>>, model_id: String) -> CmdResult<Vec<MediaItem>> {
-    media_for_model_now(&state, &model_id)
+pub async fn media_for_print(app: tauri::AppHandle, print_id: String) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_for_print_now(state, &print_id)).await
+}
+
+#[tauri::command]
+pub async fn media_for_model(app: tauri::AppHandle, model_id: String) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_for_model_now(state, &model_id)).await
 }
 
 
@@ -1995,7 +2019,7 @@ pub(crate) fn save_snapshot_in(
                     .as_ref()
                     .and_then(|p| p.get("file").and_then(Value::as_str))
             });
-            sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+            sidecar.model_id = ModelMatcher::new(root, &models).model_id(match_file, Some(companion));
         }
     }
     lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
@@ -2133,23 +2157,23 @@ pub async fn media_snapshot(app: tauri::AppHandle, printer: String) -> CmdResult
 }
 
 #[tauri::command]
-pub fn media_list(state: State<'_, Arc<AppState>>, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
-    media_list_now(&state, &filter.unwrap_or_default())
+pub async fn media_list(app: tauri::AppHandle, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_list_now(state, &filter.unwrap_or_default())).await
 }
 
 #[tauri::command]
-pub fn media_picture(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<String> {
-    media_picture_now(&state, &path)
+pub async fn media_picture(app: tauri::AppHandle, path: String) -> CmdResult<String> {
+    off_window(app, move |state| media_picture_now(state, &path)).await
 }
 
 #[tauri::command]
-pub fn media_timelapse(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<MediaTimelapse> {
-    media_timelapse_now(&state, &path)
+pub async fn media_timelapse(app: tauri::AppHandle, path: String) -> CmdResult<MediaTimelapse> {
+    off_window(app, move |state| media_timelapse_now(state, &path)).await
 }
 
 #[tauri::command]
-pub fn media_video(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<MediaVideoInfo> {
-    media_video_now(&state, &path)
+pub async fn media_video(app: tauri::AppHandle, path: String) -> CmdResult<MediaVideoInfo> {
+    off_window(app, move |state| media_video_now(state, &path)).await
 }
 
 /// Local-only Tauri command (not exposed through Hub dispatch) to run or re-run

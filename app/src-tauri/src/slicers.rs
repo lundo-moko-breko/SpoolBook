@@ -233,8 +233,10 @@ fn info(k: &'static Known, custom: Option<&String>, sw: Option<&PresetSwitches>)
 
 /// Every slicer SpoolBook knows, found or not.
 #[tauri::command]
-pub fn slicer_list(state: State<'_, Arc<AppState>>) -> Vec<SlicerInfo> {
-    list_now(&state)
+pub async fn slicer_list(app: tauri::AppHandle) -> CmdResult<Vec<SlicerInfo>> {
+    use tauri::Manager;
+    // It looks through the slicers' folders, so not on the window's own thread.
+    tauri::async_runtime::spawn_blocking(move || list_now(&app.state::<Arc<AppState>>())).await.map_err(|e| e.to_string())
 }
 
 pub(crate) fn list_now(state: &AppState) -> Vec<SlicerInfo> {
@@ -259,7 +261,7 @@ pub fn slicer_set_path(state: State<'_, Arc<AppState>>, id: String, path: String
         drop(s);
         save_settings(&state, &copy)?;
     }
-    Ok(slicer_list(state))
+    Ok(list_now(&state))
 }
 
 /// Turns a slicer's "Watch presets" and "Cast to slicer" switches on or off.
@@ -281,7 +283,7 @@ pub fn slicer_set_switches(state: State<'_, Arc<AppState>>, id: String, watch: b
         drop(s);
         save_settings(&state, &copy)?;
     }
-    Ok(slicer_list(state))
+    Ok(list_now(&state))
 }
 
 /// A slicer's Orca-family config folder (with `user/` and `system/`), if it has one.

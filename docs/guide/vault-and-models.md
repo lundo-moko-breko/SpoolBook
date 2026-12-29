@@ -13,7 +13,22 @@ order: 40
 
 - Point SpoolBook to your model folder in **Hub Settings › Vault**.
 - Browse models in **Grid** or sortable **List** view, and filter by ownership, category, subcategory, or search terms.
+- The shortcuts above the folders jump to **All models**, **Incoming review** (when there are models to check), **Recently added** and **Recently edited**. **Recently edited** shows the models changed last (in **Grid** view, newest change first), such as a new revision, a new file, or changed details. A model you only added shows under **Recently added** until you change it.
 - Drag and drop models onto category branches in the tree to organize them.
+
+## Folders and Tools
+
+The panel beside your models has two tabs, like file folders. Click **‹** to put the panel away; its tabs stay at the edge of the page, and clicking one brings it back. On a phone, the **Folders and tools** button opens it.
+
+- **Folders**: the shortcuts and your folder tree.
+- **Tools**:
+  - **Fit this model to a printer…** shows when a model with a project or parts is open.
+  - **Transmogrify a file…** picks any `.3mf` on your computer and opens it in **Print setup**, ready to fit to a printer. See [How to fit a project to another printer](fit-project-to-printer.md).
+  - **Preview G-code…** shows a sliced file from this device layer by layer.
+  - **Watchers…** sets up folders that bring new models in on their own.
+  - **Vault view** sets what **Recently added** shows (the newest 20 or 50, or the last 7, 30 or 90 days) and how many models **Recently edited** shows. Each device keeps its own choice.
+
+**Transmogrify a file…** and **Watchers…** are on computers only.
 
 ## Models with several parts
 
