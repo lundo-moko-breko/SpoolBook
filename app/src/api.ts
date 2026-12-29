@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -2213,11 +2213,26 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true, keep?: KeepSettings, picks?: ComparePicks): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open, keep: keep ?? null, picks: picks ?? null });
     if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
+  },
+  /** The project's own settings beside the printer's process and what the new project would get. Writes nothing. */
+  async slicerCompareProject(args: { slicer: string; account: string; printer: string; process: string; source: string; recipes: RecipeIn[]; remap: number[]; keep?: KeepSettings; picks: ComparePicks }): Promise<ProjectCompare> {
+    if (remote) return call("slicer_compare_project", { args });
+    const file: Record<string, string> = { wall_loops: "4", sparse_infill_density: "25%", sparse_infill_pattern: "gyroid", enable_support: "1", outer_wall_speed: "200", layer_height: "0.2" };
+    const printer: Record<string, string> = { wall_loops: "2", sparse_infill_density: "15%", sparse_infill_pattern: "grid", enable_support: "0", outer_wall_speed: "160", layer_height: "0.2", ironing_type: "no ironing" };
+    const changed = ["wall_loops", "sparse_infill_density", "sparse_infill_pattern", "enable_support"];
+    const under: Record<string, string> = { ...printer, ...Object.fromEntries(Object.entries(file).filter(([k]) => args.keep === "all" || (args.keep === "changes" && changed.includes(k)))) };
+    const result = { ...under };
+    for (const r of args.recipes) for (const [k, v] of Object.entries(r.values)) result[k] = v.startsWith("*") ? String(Math.round(Number.parseFloat(under[k] ?? "0") * Number(v.slice(1)))) : v;
+    for (const [k, side] of Object.entries(args.picks)) result[k] = (side === "file" ? file : printer)[k] ?? result[k];
+    const rows = [...new Set([...Object.keys(file), ...Object.keys(result)])]
+      .map((key) => ({ key, file: file[key] ?? null, printer: printer[key] ?? null, result: result[key] ?? null, changed: changed.includes(key) }))
+      .filter((r) => r.file !== r.result || r.printer !== r.result);
+    return { rows, notes: [] };
   },
   /** Reads an existing .3mf project's printer, process, filaments and objects (Transmogrify). */
   async projectRead(path: string): Promise<ProjectInfo> {
@@ -2235,6 +2250,11 @@ export const api = {
       painted: true,
       object_settings: ["wall_loops", "nozzle_temperature"],
       used: [true, true, true, false],
+      has_process: true,
+      layer_height: 0.2,
+      process_changes: [{ key: "wall_loops", value: "4" }, { key: "sparse_infill_density", value: "25%" }, { key: "sparse_infill_pattern", value: "gyroid" }, { key: "enable_support", value: "1" }],
+      filament_changes: [[{ key: "nozzle_temperature", value: "225" }], [], [], []],
+      printer_changes: [],
     };
   },
   /** Picks a .3mf project to transmogrify. */
