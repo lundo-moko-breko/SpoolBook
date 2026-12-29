@@ -955,13 +955,13 @@ fn read_print_file(path: &str) -> CmdResult<(String, Vec<u8>)> {
 
 #[tauri::command]
 pub async fn printer_print_info(path: String) -> CmdResult<PrintFile> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let (name, bytes) = read_print_file(&path)?;
-        let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
-        Ok(PrintFile { name, size: bytes.len() as u64, info })
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || print_info_now(&path)).await.map_err(|e| e.to_string())?
+}
+
+fn print_info_now(path: &str) -> CmdResult<PrintFile> {
+    let (name, bytes) = read_print_file(path)?;
+    let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    Ok(PrintFile { name, size: bytes.len() as u64, info })
 }
 
 #[derive(Deserialize)]
@@ -1558,6 +1558,13 @@ pub async fn printer_test(kind: String, host: String) -> CmdResult<Live> {
     tauri::async_runtime::spawn_blocking(move || test_now(&kind, &host)).await.map_err(|e| e.to_string())?
 }
 
+#[derive(Deserialize)]
+struct FileArgs {
+    #[serde(default)]
+    id: String,
+    path: String,
+}
+
 /// For the Hub's dispatch: the same commands for phones.
 pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Value>> {
     let parse = |e: serde_json::Error| format!("Bad request: {e}");
@@ -1577,6 +1584,13 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
         "printer_queue" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| queue_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_queue_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| queue_start_now(state, a)).map(Value::Bool),
+        // Only from joined computers, with a file they sent to the Hub.
+        "printer_print_info" => serde_json::from_value::<FileArgs>(args).map_err(parse).and_then(|a| print_info_now(&a.path)).and_then(|v| to(serde_json::to_value(v))),
+        "printer_print_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| print_start_now(state, a)).map(Value::Bool),
+        "printer_queue_add" => {
+            let from = args["_device"]["name"].as_str().unwrap_or("Another computer").to_string();
+            serde_json::from_value::<FileArgs>(args).map_err(parse).and_then(|a| queue_add_file(state, &a.id, std::path::Path::new(&a.path), &from)).map(Value::String)
+        }
         "printer_queue_save" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_save_now(state, &a.id, &a.job, a.choices)).map(Value::Bool),
         "printer_queue_remove" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_remove_now(state, &a.id, &a.job)).map(Value::Bool),
         // The Hub's note that a slicer sent a file: it joined the queue, nothing starts.

@@ -14,6 +14,7 @@ mod bridge;
 pub mod ports;
 mod certs;
 mod devices;
+mod uploads;
 
 use std::collections::{BTreeMap, HashMap};
 use std::net::{IpAddr, TcpListener};
@@ -34,6 +35,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_forward::{Category, LogEvent, Severity};
 
+pub use uploads::{FILE_COMMANDS, FILE_GONE};
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
@@ -64,8 +66,10 @@ pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers
 
 /// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
 /// link works for a phone or a computer, and the device says itself which it
-/// is, so nothing here may change a setting, delete, or start a printer.
-pub const COMPUTER_ALLOWED: &[&str] = &["printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view", "vault_project_mesh", "media_timelapse_analyse"];
+/// is, so nothing here may change a setting or delete anything. Adding to the
+/// Vault and starting a print are things a phone can do in its own ways too.
+/// Those that take a file take one the computer sent (`uploads.rs`).
+pub const COMPUTER_ALLOWED: &[&str] = &["printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "media_timelapse_analyse"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -158,6 +162,8 @@ struct Shared {
     bridge_dir: PathBuf,
     /// Short-lived signed tokens for `/api/media/download/{token}` (owner & paired devices only).
     download_tokens: Mutex<HashMap<String, DownloadEntry>>,
+    /// Files joined computers sent, waiting for the command that uses them.
+    uploads: uploads::Uploads,
 }
 
 impl Shared {
@@ -475,6 +481,7 @@ impl Hub {
             urls: Mutex::new(Vec::new()),
             bridge_dir: opts.data_dir.join("bridge"),
             download_tokens: Mutex::new(HashMap::new()),
+            uploads: uploads::Uploads::new(opts.data_dir.join("hub-uploads")),
         });
         let app = router(shared.clone());
         let handle = axum_server::Handle::new();
@@ -684,6 +691,7 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/call/{cmd}", post(call).layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)))
         // A model downloaded in the iPhone app's Model sites sheet, on its way to the Vault.
         .route("/api/upload", post(upload).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_MAX)))
+        .route("/api/files", post(computer_file))
         .route("/camera/{id}/stream", get(camera_stream))
         // A sliced file kept with a model, in pieces, for the G-code preview.
         .route("/api/sliced", get(sliced_bytes))
@@ -845,6 +853,11 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     if (viewer || slicer) && cmd == "list_records" && private_kind(&args) {
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
         return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
+    }
+    if computer {
+        if let Err(e) = s.uploads.resolve(&device.id, &cmd, &mut args) {
+            return fail(StatusCode::BAD_REQUEST, &e);
+        }
     }
     // The app learns who is calling from the Hub, never from the caller.
     if let Value::Object(m) = &mut args {
@@ -1187,6 +1200,27 @@ fn upload_name(name: &str) -> String {
     let clean: String = base.chars().filter(|c| !c.is_control() && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|')).collect();
     let clean = clean.trim().trim_start_matches('.').to_string();
     if clean.is_empty() { "download".into() } else { clean.chars().take(160).collect() }
+}
+
+/// Takes a file from a joined computer and answers with its ticket.
+async fn computer_file(State(s): State<Arc<Shared>>, headers: HeaderMap, body: Body) -> Response {
+    let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "computer_file", None, "missing_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "computer_file", None, "invalid_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if device.kind.as_deref() != Some("computer") {
+        s.emit_denied(StatusCode::FORBIDDEN, "computer_file", Some(&device), "device_kind_not_allowed");
+        return fail(StatusCode::FORBIDDEN, "Only a computer connected to the Hub can send files this way.");
+    }
+    let name = upload_name(&header_text(&headers, "x-spoolbook-name").unwrap_or_default());
+    match s.uploads.receive(&device.id, &name, body).await {
+        Ok(ticket) => Json(json!({ "file": ticket })).into_response(),
+        Err(e) => fail(StatusCode::BAD_REQUEST, &e),
+    }
 }
 
 /// Saves the upload in a folder of its own, then hands it to the app
@@ -1657,12 +1691,19 @@ mod tests {
         jh.insert(header::AUTHORIZATION, format!("Bearer {joined}").parse().unwrap());
         for cmd in COMPUTER_ALLOWED {
             assert!(!ALLOWED.contains(cmd), "{cmd} is listed twice");
-            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), jh.clone(), None).await.status(), StatusCode::OK, "{cmd}");
+            // Those that take a file want one that was sent first.
+            let takes_file = FILE_COMMANDS.iter().any(|(c, _)| c == cmd);
+            let expect = if takes_file { StatusCode::BAD_REQUEST } else { StatusCode::OK };
+            let args = Some(Json(json!({ "path": "/etc/hosts", "paths": ["/etc/hosts"] })));
+            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), jh.clone(), args).await.status(), expect, "{cmd}");
             assert_eq!(call(State(s.clone()), Path(cmd.to_string()), h.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
         }
-        for cmd in ["printer_print_start", "trash_empty", "notifications_save", "set_library", "background_hub_quit"] {
+        for cmd in ["trash_empty", "vault_remove", "notifications_save", "set_library", "background_hub_quit"] {
             assert_eq!(call(State(s.clone()), Path(cmd.into()), jh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
         }
+        assert!(FILE_COMMANDS.iter().all(|(c, _)| COMPUTER_ALLOWED.contains(c) && !ALLOWED.contains(c)));
+        assert_eq!(computer_file(State(s.clone()), h.clone(), Body::from("x")).await.status(), StatusCode::FORBIDDEN, "not from a phone");
+        assert_eq!(computer_file(State(s.clone()), jh.clone(), Body::from("x")).await.status(), StatusCode::OK);
         let office = hub.devices().iter().find(|d| d.kind.as_deref() == Some("computer")).unwrap().id.clone();
         hub.revoke(&office).unwrap();
 

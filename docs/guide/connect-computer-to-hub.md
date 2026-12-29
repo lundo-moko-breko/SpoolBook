@@ -58,10 +58,11 @@ Open **Device Settings › Hub connection**, click **Disconnect**, and confirm i
 
 A joined computer shows your spools, filaments, printers, locations, labels, models, and pictures from the Hub, and what you change is saved there. **Device Settings** stay about this computer.
 
+You can also add models and files to the **Vault**, start a print, or add one to a printer's queue with a file from this computer. SpoolBook sends the file to the Hub first, so a big one takes a moment. One file can be up to 1 GB. To add a whole folder, zip it first.
+
 These still have to be done on the Hub's computer:
 
-- Starting a print or adding one to a printer's queue.
-- Adding or removing models and files in the **Vault**, and opening a model in a slicer.
+- Removing models from the **Vault**, linking a folder without copying it, and opening a model in a slicer.
 - Everything in **Trash**.
 - Setting up printer connections, and finding printers on your network.
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.

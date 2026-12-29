@@ -375,6 +375,30 @@ pub fn file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &str, pa
     Ok((size, r.into_reader()))
 }
 
+/// Sends a file for a command that takes one, and gives the ticket to put in
+/// its place.
+pub fn send_file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &std::path::Path) -> Result<String, Error> {
+    let cant = |e: std::io::Error| other(format!("Couldn't read {}: {e}", path.display()));
+    if path.is_dir() {
+        return Err(other("A folder can't be sent to the Hub yet. Choose the file, or zip the folder first."));
+    }
+    let size = std::fs::metadata(path).map_err(cant)?.len();
+    std::fs::File::open(path).map_err(cant)?;
+    let name: String = path.file_name().unwrap_or_default().to_string_lossy().bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+    let r: Value = each(urls, |u| {
+        let f = std::fs::File::open(path)?;
+        a.post(&format!("{u}/api/files"))
+            .set("Authorization", &format!("Bearer {token}"))
+            .set("X-SpoolBook-Name", &name)
+            .set("Content-Length", &size.to_string())
+            .set("Content-Type", "application/octet-stream")
+            .send(f)
+    })?
+    .into_json()
+    .map_err(other)?;
+    r["file"].as_str().map(String::from).ok_or_else(|| other("The Hub didn't keep the file."))
+}
+
 /// Whether the Hub answers and still knows this device. Learns new addresses.
 pub fn status(a: &ureq::Agent, urls: &mut Vec<String>, token: &str) -> Result<Value, Error> {
     let hub: Value = each(urls, |u| a.get(&format!("{u}/api/hub")).set("Authorization", &format!("Bearer {token}")).call())?.into_json().map_err(other)?;

@@ -89,12 +89,8 @@ test("every 'hub' entry with a command matches what the Hub allows a computer, o
 
 test("splits Hub-capable-later items from truly hidden items", () => {
   for (const name of [
-    "vaultAdd",
-    "vaultRevision",
     "vaultRemove",
     "vaultRestore",
-    "printerPrintStart",
-    "queueAdd",
     "trashList",
     "sensorList",
     "bleSettings",

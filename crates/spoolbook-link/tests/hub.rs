@@ -5,10 +5,13 @@ use std::sync::Arc;
 
 use serde_json::{json, Value};
 use spoolbook_hub::{Assets, Ca, Dispatch, Hub, Options};
-use spoolbook_link::{agent, call, file, check, join, parse_link, status, Code};
+use spoolbook_link::{agent, call, check, file, join, parse_link, send_file, status, Code};
 
 async fn hub(dir: &std::path::Path, ca: &Ca) -> Hub {
-    let dispatch: Dispatch = Arc::new(|cmd, args| if cmd == "list_records" { Ok(json!({ "kind": args["kind"], "from": args["_device"]["kind"] })) } else { Err("No.".into()) });
+    let dispatch: Dispatch = Arc::new(|cmd, args| if cmd == "vault_inspect" {
+        let path = args["path"].as_str().unwrap();
+        Ok(json!({ "text": std::fs::read_to_string(path).unwrap(), "name": std::path::Path::new(path).file_name().unwrap().to_string_lossy() }))
+    } else if cmd == "list_records" { Ok(json!({ "kind": args["kind"], "from": args["_device"]["kind"] })) } else { Err("No.".into()) });
     let assets: Assets = Arc::new(|_| None);
     Hub::start(Options { port: 0, data_dir: dir.into(), library_name: "Workshop".into(), library_id: "lib1".into(), address: Some("localhost".into()), other_addresses: Vec::new(), bridge_port: None }, ca, dispatch, assets).await.unwrap()
 }
@@ -145,5 +148,28 @@ async fn still_answers_on_its_earlier_port() {
     l.alt.clear();
     let joined = off(move || join(&l, check(&l).unwrap(), "Desk A1", "computer")).await.unwrap();
     assert!(joined.urls.iter().any(|u| u.ends_with(&format!(":{now}"))), "it learned the new port");
+    hub.stop();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn sends_a_file_and_never_a_path() {
+    let (data, mine) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let hub = hub(data.path(), &Ca::generate("Test").unwrap()).await;
+    let link = parse_link(&hub.new_pairing().url).unwrap();
+    let model = mine.path().join("Kabelhalter größer.stl");
+    std::fs::write(&model, "solid").unwrap();
+    off(move || {
+        let found = check(&link).unwrap();
+        let j = join(&link, found, "Desk A1", "computer").unwrap();
+        let (a, mut urls) = (agent(&j.ca_pem).unwrap(), j.urls.clone());
+        let ticket = send_file(&a, &mut urls, &j.token, &model).unwrap();
+        let seen = call(&a, &mut urls, &j.token, "vault_inspect", &json!({ "path": ticket })).unwrap();
+        assert_eq!(seen, json!({ "text": "solid", "name": "Kabelhalter größer.stl" }));
+        assert!(call(&a, &mut urls, &j.token, "vault_inspect", &json!({ "path": model })).is_err());
+        let gone = call(&a, &mut urls, &j.token, "vault_inspect", &json!({ "path": "upload:0" })).unwrap_err();
+        assert_eq!(gone.message, spoolbook_hub::FILE_GONE);
+        assert!(send_file(&a, &mut urls, &j.token, model.parent().unwrap()).is_err());
+    })
+    .await;
     hub.stop();
 }
