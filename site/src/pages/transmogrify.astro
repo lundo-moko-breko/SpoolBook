@@ -31,10 +31,10 @@ import { RELEASE } from "../links";
       <div class="wrap">
         <h2>How you use it</h2>
         <ol class="deep-steps">
-          <li>In <strong>Print setup</strong>, choose <strong>Existing project (.3mf)</strong> and pick the file.</li>
+          <li>In <strong>Print setup</strong>, choose <strong>Start from › Existing project (.3mf)…</strong> and pick the file — or open a kept .3mf project in the <strong>Vault</strong> and choose <strong>Fit to a printer…</strong>.</li>
           <li>Choose your printer. SpoolBook lists the filaments the model uses and suggests a slot for each: same material first, then the closest color. Change any of them.</li>
           <li>Keep the project's own print settings, or start with one of your printer's processes. Add any <a href="/enchantments">Enchantments</a> you want on top.</li>
-          <li>Open it in your slicer. The new file is saved next to the original, with your printer's name in the file name.</li>
+          <li>Open it in your slicer. From Print setup, the new file is saved next to the original with your printer's name in the file name; from the Vault, it opens as a working copy or saves to the Vault.</li>
         </ol>
       </div>
     </section>
@@ -56,7 +56,7 @@ import { RELEASE } from "../links";
           <div class="note-band">
             <h2>What changes</h2>
             <ul class="deep-list">
-              <li>The printer, with speeds and accelerations lowered to what it allows</li>
+              <li>The printer, with speeds, accelerations and jerk lowered to what it allows</li>
               <li>The filaments: yours, with presets for your printer</li>
               <li>Which slot each part and painted face prints from</li>
               <li>Which slicer the project is marked for</li>
@@ -77,7 +77,7 @@ import { RELEASE } from "../links";
           A multicolor project stores its colors as numbers: this part is filament 1, this painted face is filament 3. On your printer, number 3 might be a completely different spool.
         </p>
         <p>
-          SpoolBook keeps your slots as they are and moves the model to them. If the dragon's red was filament 3 and your red is in slot 2, every part and painted face that used 3 now uses 2. Filament 2 in the project is slot 2 on the printer. Filaments that are listed in the project but never used are skipped.
+          SpoolBook keeps your slots as they are and moves the model to them. If the dragon's red was filament 3 and your red is in slot 2, every part and painted face that used 3 now uses 2. Filament 2 in the project is slot 2 on the printer. Filaments that are listed in the project but never used by any object are tucked away and take up no slot — you can still expand them if you need to.
         </p>
       </div>
     </section>
@@ -89,10 +89,11 @@ import { RELEASE } from "../links";
         <ul class="deep-list">
           <li>An object is bigger than your printer's build space.</li>
           <li>The project uses more filaments than you have slots, so some will share a color.</li>
-          <li>It was made for a different nozzle size.</li>
+          <li>It was made for a different nozzle size, or has layers thicker than your nozzle allows.</li>
+          <li>Your printer has one nozzle temperature across materials that print at different temperatures.</li>
           <li>A filament changes material, such as PLA to PETG.</li>
           <li>Two materials on the plate want different bed temperatures.</li>
-          <li>A filament or the printer had its own changes in the project, which stay behind.</li>
+          <li>Settings that belong to the old printer — or a filament's own changes in the project — stay behind.</li>
           <li>The project runs a script when it's sliced. SpoolBook leaves scripts out.</li>
           <li>An object has its own temperature or cooling settings, made for the old material.</li>
         </ul>
