@@ -1,9 +1,11 @@
 import type { Workshop } from "./workshop";
 import {
+  extractGlossaryEntries,
   formatHelpFocus,
   groupGuides,
   parseGuideDoc,
   sortGuides,
+  type GlossaryEntry,
   type GuideDoc,
   type GuideGroup,
 } from "./guides.pure";
@@ -11,11 +13,16 @@ import { HELP_LINK_TARGETS } from "./helpTargets";
 
 export { HELP_LINK_TARGETS };
 export {
+  chapterTitle,
+  extractGlossaryEntries,
+  filterGlossary,
   filterGuides,
   formatHelpFocus,
   groupGuides,
   GUIDE_GROUPS,
+  parseFrontMatter,
   parseHelpFocus,
+  type GlossaryEntry,
   type GuideDoc,
   type GuideGroup,
   type GuideGroupId,
@@ -41,12 +48,16 @@ export const GUIDES: GuideDoc[] = sortGuides(
 
 export const GROUPED_GUIDES: GuideGroup[] = groupGuides(GUIDES);
 
+export const GLOSSARY_ENTRIES: GlossaryEntry[] = extractGlossaryEntries(
+  GUIDES.find((g) => g.slug === "words-we-use"),
+);
+
 export function findGuide(slug: string): GuideDoc | undefined {
   const clean = slug.trim().toLowerCase();
   return GUIDES.find((g) => g.slug === clean);
 }
 
-/** Open Lore › Help directly to a guide (and optional heading anchor). */
+/** Open Device Settings › Help directly to a guide (and optional heading anchor). */
 export function openHelp(ws: Pick<Workshop, "go">, slug: string, heading?: string): void {
-  ws.go("lore", formatHelpFocus(slug, heading));
+  ws.go("settings", `help:${formatHelpFocus(slug, heading)}`);
 }

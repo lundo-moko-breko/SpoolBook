@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "SpoolBook",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "identifier": "app.spoolbook.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -51,7 +51,8 @@
     ],
     "linux": {
       "deb": {
-        "provides": ["spoolbook"]
+        "provides": ["spoolbook"],
+        "recommends": ["ffmpeg"]
       }
     },
     "macOS": {

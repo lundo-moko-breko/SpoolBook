@@ -7,6 +7,8 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{save_settings, AppState, CmdResult, PresetSwitches};
@@ -231,8 +233,10 @@ fn info(k: &'static Known, custom: Option<&String>, sw: Option<&PresetSwitches>)
 
 /// Every slicer SpoolBook knows, found or not.
 #[tauri::command]
-pub fn slicer_list(state: State<'_, AppState>) -> Vec<SlicerInfo> {
-    list_now(&state)
+pub async fn slicer_list(app: tauri::AppHandle) -> CmdResult<Vec<SlicerInfo>> {
+    use tauri::Manager;
+    // It looks through the slicers' folders, so not on the window's own thread.
+    tauri::async_runtime::spawn_blocking(move || list_now(&app.state::<Arc<AppState>>())).await.map_err(|e| e.to_string())
 }
 
 pub(crate) fn list_now(state: &AppState) -> Vec<SlicerInfo> {
@@ -242,7 +246,7 @@ pub(crate) fn list_now(state: &AppState) -> Vec<SlicerInfo> {
 
 /// Sets where a slicer is by hand, or clears it (empty) to find it again.
 #[tauri::command]
-pub fn slicer_set_path(state: State<'_, AppState>, id: String, path: String) -> CmdResult<Vec<SlicerInfo>> {
+pub fn slicer_set_path(state: State<'_, Arc<AppState>>, id: String, path: String) -> CmdResult<Vec<SlicerInfo>> {
     if !KNOWN.iter().any(|k| k.id == id) {
         return Err("Unknown slicer.".into());
     }
@@ -257,13 +261,13 @@ pub fn slicer_set_path(state: State<'_, AppState>, id: String, path: String) -> 
         drop(s);
         save_settings(&state, &copy)?;
     }
-    Ok(slicer_list(state))
+    Ok(list_now(&state))
 }
 
 /// Turns a slicer's "Watch presets" and "Cast to slicer" switches on or off.
 /// Only Orca-family slicers have them for now.
 #[tauri::command]
-pub fn slicer_set_switches(state: State<'_, AppState>, id: String, watch: bool, cast: bool) -> CmdResult<Vec<SlicerInfo>> {
+pub fn slicer_set_switches(state: State<'_, Arc<AppState>>, id: String, watch: bool, cast: bool) -> CmdResult<Vec<SlicerInfo>> {
     let k = KNOWN.iter().find(|k| k.id == id).ok_or("Unknown slicer.")?;
     if k.family != "orca" && (watch || cast) {
         return Err(format!("{} presets aren't supported yet.", k.name));
@@ -279,7 +283,7 @@ pub fn slicer_set_switches(state: State<'_, AppState>, id: String, watch: bool, 
         drop(s);
         save_settings(&state, &copy)?;
     }
-    Ok(slicer_list(state))
+    Ok(list_now(&state))
 }
 
 /// A slicer's Orca-family config folder (with `user/` and `system/`), if it has one.
@@ -354,7 +358,7 @@ pub(crate) fn launch(state: &AppState, id: &str, file: Option<&Path>) -> Result<
 
 /// Opens a slicer on its own.
 #[tauri::command]
-pub fn slicer_open(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+pub fn slicer_open(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<()> {
     launch(&state, &id, None)
 }
 

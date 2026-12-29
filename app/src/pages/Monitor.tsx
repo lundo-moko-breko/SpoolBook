@@ -1,9 +1,11 @@
+import { FINISHED_DEFAULT, noteCleared, settleEnds, type SeenEnds } from "../finishedRule.pure";
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import type { SpinDir } from "../feedInk.pure";
 import { loadPrints } from "../prints";
 import DemoCameraCanvas from "@demo-camera";
-import { api, bridgePrinter, hubToken, inDemo, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
 import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob, SlotMap } from "../types";
 import TimelapsePlayer from "../components/TimelapsePlayer";
@@ -23,13 +25,13 @@ import Icon from "../components/Icon";
 import { useFullscreen } from "../fullscreen";
 import StartPrint from "../components/StartPrint";
 import { makePrintId, recordStart, type RunSlot } from "../printRuns";
-import { fitOf } from "../printFit";
-import { autoMapFilaments, evaluateSlicerPrint, nextPrintButtonLabel, queueStatusLabel, usableSlotsFor } from "../slicerPrint";
+import { evaluateSlicerPrint, nextPrintButtonLabel, nextQueuedStep, queueStatusLabel, sentJobToShow, usableSlotsFor } from "../slicerPrint";
 import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
+import { useCameraStream } from "../cameraStream";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 import { useLoreContext } from "../loreContext";
@@ -175,12 +177,15 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
       const plates: Record<string, PlateWatch | null> = {};
       await Promise.all(
         raw
-          .filter((e) => e.live.state === "complete" || e.live.state === "cancelled")
+          .filter((e) => !e.ended && (e.live.state === "complete" || e.live.state === "cancelled"))
           .map(async (e) => {
             plates[e.id] = await api.plateWatch(e.id).catch(() => null);
           }),
       );
-      setList(settle(raw, deviceWorkflow().finished_min, Date.now(), plates));
+      const before = seenEnds();
+      const now = settleEnds(raw, before, { ...FINISHED_DEFAULT, minutes: deviceWorkflow().finished_min }, Date.now(), plates);
+      if (now.seen !== before) keepSeenEnds(now.seen);
+      setList(now.list);
       setAt(Date.now());
       setError(null);
     } catch (e) {
@@ -192,69 +197,27 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
 
 const ENDED_KEY = "spoolbook.printers.ended";
 
-/**
- * Printers (Klipper especially) keep saying "complete" until the next print
- * starts, which leaves the monitor saying Finished for days. This notes when
- * each print was first seen ending (per device) and, after `minutes`, shows
- * the printer as idle with the last print kept in `ended`.
- */
-export function settle(list: LiveEntry[], minutes: number, now = Date.now(), plates?: Record<string, PlateWatch | null>): LiveEntry[] {
-  let seen: Record<string, { key: string; at: string; ack?: boolean }> = {};
+function seenEnds(): SeenEnds {
   try {
-    seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
+    return JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}") as SeenEnds;
   } catch {
-    /* start fresh */
+    return {};
   }
-  let changed = false;
-  const out = list.map((e) => {
-    const st = e.live.state;
-    if (st !== "complete" && st !== "cancelled") {
-      if ((st === "printing" || st === "paused") && seen[e.id]) {
-        delete seen[e.id];
-        changed = true;
-      }
-      return e;
-    }
-    const key = `${st}|${e.live.file ?? ""}`;
-    if (seen[e.id]?.key !== key) {
-      seen[e.id] = { key, at: e.at || new Date(now).toISOString() };
-      changed = true;
-    }
-    const pw = plates?.[e.id] ?? undefined;
-    const ended = { state: st, at: pw?.ended_at ?? seen[e.id].at, file: e.live.file };
-    let old: boolean;
-    if (seen[e.id].ack) {
-      old = true;
-    } else if (pw?.state === "clear") {
-      old = true;
-    } else if (pw?.state === "objects" || pw?.state === "waiting") {
-      old = false;
-    } else {
-      old = minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
-    }
-    return { ...e, live: { ...e.live, ended, plate_watch: pw, ...(old ? { state: "idle" as const } : {}) } };
-  });
-  if (changed) {
-    try {
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    } catch {
-      /* private mode */
-    }
-  }
-  return out;
 }
 
-/** "Bed cleared": shows the printer as idle now, on this device. Nothing is sent to the printer. */
-export function acknowledgeEnded(id: string) {
+function keepSeenEnds(seen: SeenEnds) {
   try {
-    const seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
-    if (seen[id]) {
-      seen[id].ack = true;
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    }
+    localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
   } catch {
     /* private mode */
   }
+}
+
+/** "Bed cleared": idle here at once, and on every other device through the Hub. Nothing is sent to the printer. */
+export function acknowledgeEnded(id: string) {
+  keepSeenEnds(noteCleared(seenEnds(), id));
+  // An older Hub doesn't know this; then it counts on this device only.
+  api.printerBedCleared(id).catch(() => {});
 }
 
 /** "finished 2 h ago" for a printer back to idle after a print. */
@@ -442,6 +405,7 @@ function MonitorPages(props: { focus?: string }) {
     <>
       <div className="page-head">
         <h1>Printer monitor</h1>
+        <PageHelpLink slug="printers-and-monitor" heading="printer-monitor" />
         <span className="muted small hide-phone">Live from your printers. Only reads; nothing here changes what a printer does.</span>
         <span style={{ flex: 1 }} />
         {!pageFull && <Updated at={at} />}
@@ -602,12 +566,37 @@ export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
   return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn, headOf, nozzleWarning };
 }
 
+/** Queued files whose Start print card was already closed on this device: a slicer that reloads its Device page gets an open card back. */
+const shownJobsKey = (id: string) => `spoolbook.print.shown.${id}`;
+function readShownJobs(id: string): Set<string> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(shownJobsKey(id)) ?? "[]");
+    return new Set(Array.isArray(v) ? v.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+function writeShownJobs(id: string, jobs: string[]) {
+  try {
+    localStorage.setItem(shownJobsKey(id), JSON.stringify(jobs));
+  } catch {
+    // Private window: the card may open again after a reload.
+  }
+}
+
 function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void; openSent?: boolean }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
   const l = entry.live;
   // What the picture area shows. The camera if there is one, else the file's picture.
   const [view, setView] = useState<"camera" | "file" | "off">(() => (l.camera ? "camera" : l.thumbnail ? "file" : "off"));
+  // Opened before SpoolBook had reached the printer (it just started): show the camera once
+  // there is one, unless something else was picked.
+  const picked = useRef(false);
+  const pickView = (v: typeof view) => { picked.current = true; setView(v); };
+  useEffect(() => {
+    if (l.camera && !picked.current) setView("camera");
+  }, [l.camera]);
   const [img, setImg] = useState<string | null>(null);
   const [imgError, setImgError] = useState<string | null>(null);
   const [lightError, setLightError] = useState<string | null>(null);
@@ -626,26 +615,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   // The camera. On a phone through the Hub it's the printer's live stream (a continuous
   // MJPEG feed the Hub passes on); anywhere else, or if the stream won't start, a new
   // picture as soon as the last one has arrived. Nothing runs while the page is hidden.
-  const [streamOk, setStreamOk] = useState(true);
-  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
-  const [seenN, setSeenN] = useState(0);
-  useEffect(() => {
-    const f = () => {
-      const v = document.visibilityState === "visible";
-      setSeen(v);
-      if (v) setSeenN((n) => n + 1);
-    };
-    document.addEventListener("visibilitychange", f);
-    return () => document.removeEventListener("visibilitychange", f);
-  }, []);
-  // A printer with no stream is asked again now and then (a camera that was off may be on).
-  useEffect(() => {
-    if (streamOk) return;
-    const t = setTimeout(() => setStreamOk(true), 60000);
-    return () => clearTimeout(t);
-  }, [streamOk]);
-  const streaming = inHub && view === "camera" && streamOk && seen;
-  const streamUrl = streaming ? `/camera/${encodeURIComponent(entry.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  const { url: streamUrl, streaming, failed: streamFailed } = useCameraStream(entry.id, inHub && !inDemo && view === "camera");
   const shown = streamUrl ?? img;
   usePoll(async () => {
     try {
@@ -654,7 +624,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     } catch (e) {
       setImgError(String(e).replace(/^Error: /, ""));
     }
-  }, 400, !inDemo && view === "camera" && !(inHub && streamOk), [entry.id]);
+  }, 400, !inDemo && view === "camera" && !streaming, [entry.id]);
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
@@ -756,8 +726,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     setQueue(q);
     const before = queueSeen.current;
     queueSeen.current = new Set(q.map((j) => j.job));
-    const fresh = before ? q.find((j) => !before.has(j.job) && !j.choices) : undefined;
-    if (fresh && props.openSent) {
+    if (!props.openSent) return;
+    const sent = sentJobToShow(q, before, readShownJobs(entry.id));
+    if (sent) {
+      const fresh = sent.job;
       const decision = evaluateSlicerPrint({
         job: fresh,
         live: l,
@@ -765,42 +737,32 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         mode: printer.slicer_print_mode ?? "ask",
         maint,
       });
-      if (decision.action === "auto_start") {
+      if (decision.action === "auto_start" && !sent.justOpened) {
         void autoStartQueued(fresh, decision.map);
       } else {
         setQueueOpen(fresh);
         setQueueOpenReason(decision.reason);
-        setQueueOpenFocus(decision.focusStart);
+        setQueueOpenFocus(decision.focusStart || decision.action === "auto_start");
       }
     }
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
-  /** "Plate cleared, start next" / "Start next": starts the first queued file when slots match. */
+  /** The queue's start button: starts the first file once it's set up on the Start print card, else shows the card. */
   const startNext = async () => {
     if (maint) return;
     const next = queue[0];
     if (!next) return;
-    const c = next.choices;
-    const missing = c?.args.map.filter((m) => !l.slots.some((s) => s.index === m.slot && s.status === "loaded")) ?? [];
-    acknowledgeEnded(entry.id);
-    setCleared(true);
-    if (!c) {
-      const mapped = autoMapFilaments(next.file.filaments, usable);
-      const fit = fitOf(next.file, printer);
-      if (mapped.exact && fit.ok && l.online) {
-        await autoStartQueued(next, mapped.map);
-        return;
-      }
-      setQueueOpen(next);
-      setQueueOpenReason(fit.ok ? mapped.reason : fit.text);
-      setQueueOpenFocus(false);
-      return;
+    const step = nextQueuedStep(next, l, printer);
+    // The button says "Plate cleared" only after a print; opening the card on its own doesn't say so.
+    if (step.action === "start" || l.state === "complete" || l.state === "cancelled") {
+      acknowledgeEnded(entry.id);
+      setCleared(true);
     }
-    if (missing.length) {
-      // A slot it needs is empty now: check it on the card.
+    const c = next.choices;
+    if (step.action === "open_sheet" || !c) {
       setQueueOpen(next);
-      setQueueOpenReason(`Slot ${missing[0].slot + 1} is empty`);
-      setQueueOpenFocus(false);
+      setQueueOpenReason(step.action === "open_sheet" ? step.reason : undefined);
+      setQueueOpenFocus(step.action === "open_sheet" && step.focusStart);
       return;
     }
     setQueueBusy(true);
@@ -1051,8 +1013,8 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             )}
             {busy && (
               <div className="live-stats">
-                {l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>left, about {finishesAt(l.remaining_s)}</span></div>}
-                {l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
+                {l.remaining_s !== undefined && <div><b>{duration(l.remaining_s)}</b><span>{st.kind === "prep" ? "to print, once it starts" : `left, about ${finishesAt(l.remaining_s)}`}</span></div>}
+                {st.kind !== "prep" && l.elapsed_s !== undefined && <div><b>{duration(l.elapsed_s)}</b><span>printing</span></div>}
                 {l.used_g !== undefined && <div><b>{l.used_g.toFixed(1)} g</b><span>{l.total_g ? `of ${l.total_g.toFixed(0)} g` : "used"}</span></div>}
               </div>
             )}
@@ -1177,7 +1139,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         if (!l.fans?.length) return null;
         return box(
           "Fans",
-          <Fans fans={l.fans} printerId={entry.id} canSet={!!l.control} />,
+          <Fans key={entry.id} fans={l.fans} printerId={entry.id} canSet={!!l.control} printing={l.state === "printing" || l.state === "paused"} />,
           <span className="mon-mini">{l.fans.map((f) => <span key={f.id}>{f.name} {Math.round(f.pct)}%</span>)}</span>,
         );
       case "feeders": {
@@ -1285,7 +1247,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           ) : inDemo && view === "camera" && l.camera ? (
             <DemoCameraCanvas printerId={entry.id} nickname={entry.nickname} live={l} />
           ) : shown ? (
-            <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
+            <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && streamFailed()} />
           ) : (
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
@@ -1295,9 +1257,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
         <div className="seg live-picture-pick" role="tablist" aria-label="Picture">
-          {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => setView("camera")}>Camera</button>}
-          {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
-          <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
+          {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => pickView("camera")}>Camera</button>}
+          {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => pickView("file")}>File picture</button>}
+          <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => pickView("off")}>Off</button>
         </div>
         {view === "camera" && l.camera && <SavePictureBtn printer={entry.id} />}
         {(shown || (inDemo && view === "camera" && l.camera)) && view !== "off" && (
@@ -1376,7 +1338,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="small muted">
               {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
                 ? "Plate not cleared yet."
-                : "Back to Idle on its own after the time set in Settings › Workflow."}
+                : "Back to Idle on its own, by the rule in Hub Settings › Plates and pictures."}
             </span>
           </div>
         )}
@@ -1394,7 +1356,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                     className="btn small-btn primary"
                     disabled={queueBusy || maint}
                     onClick={startNext}
-                    title={maint ? maintTip : l.plate_watch?.state === "clear" ? "Plate check says the plate is clear. Starts the first queued file." : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                    title={maint ? maintTip : l.plate_watch?.state === "clear" ? "Plate check says the plate is clear. Starts the first queued file, or shows its Start print card if it isn't set up yet." : "Starts the first file with the slots and options chosen for it, or shows its Start print card if it isn't set up yet. Only press it once the plate is clear."}
                   >
                     {nextPrintButtonLabel({
                       queueBusy,
@@ -1453,7 +1415,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {starting && <StartPrint onMonitor entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
         {queueOpen && (
-          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} autoReason={queueOpenReason} focusStart={queueOpenFocus} onClose={() => { setQueueOpen(null); setQueueOpenReason(undefined); setQueueOpenFocus(false); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
+          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} autoReason={queueOpenReason} focusStart={queueOpenFocus} onClose={() => { writeShownJobs(entry.id, [...queue.map((j) => j.job).filter((j) => readShownJobs(entry.id).has(j)), queueOpen.job]); setQueueOpen(null); setQueueOpenReason(undefined); setQueueOpenFocus(false); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
         )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
@@ -1753,25 +1715,7 @@ function WallTile(props: {
   const l = e.live;
   const [img, setImg] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [streamOk, setStreamOk] = useState(true);
-  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
-  const [seenN, setSeenN] = useState(0);
-  useEffect(() => {
-    const f = () => {
-      const v = document.visibilityState === "visible";
-      setSeen(v);
-      if (v) setSeenN((n) => n + 1);
-    };
-    document.addEventListener("visibilitychange", f);
-    return () => document.removeEventListener("visibilitychange", f);
-  }, []);
-  useEffect(() => {
-    if (streamOk) return;
-    const t = setTimeout(() => setStreamOk(true), 60000);
-    return () => clearTimeout(t);
-  }, [streamOk]);
-  const streaming = props.live && streamOk && seen && l.online;
-  const url = streaming ? `/camera/${encodeURIComponent(e.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  const { url, streaming, failed: streamFailed } = useCameraStream(e.id, props.live && l.online);
   usePoll(async () => {
     try {
       setImg(await within(api.printerCamera(e.id), 8000));
@@ -1802,7 +1746,7 @@ function WallTile(props: {
       {inDemo && l.online ? (
         <DemoCameraCanvas printerId={e.id} nickname={e.nickname} live={l} compact={props.compact} />
       ) : pic ? (
-        <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && setStreamOk(false)} />
+        <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && streamFailed()} />
       ) : (
         <span className="wall-note">{!l.online ? (offlineStatusNote(e, inHub) ?? "Not connected") : problem ?? "Starting the camera…"}</span>
       )}
@@ -1816,7 +1760,7 @@ function WallTile(props: {
       <span className="wall-tile-actions" style={{ position: "absolute", right: 6, top: 42, display: "flex", alignItems: "center", gap: 4, zIndex: 3 }} onClick={(ev) => ev.stopPropagation()}>
         <SavePictureBtn printer={e.id} />
       </span>
-      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Settings › General.">
+      <button className="wall-style small" onClick={(ev) => { ev.stopPropagation(); saveOverlayPrefs({ tiles: { ...props.prefs.tiles, [e.id]: nextStyle(style) } }); }} title="Overlay on this tile: Full, Minimal or Off. The default is in Device Settings › Camera view.">
         {STYLE_LABEL[style]}
       </button>
     </div>
@@ -1828,7 +1772,7 @@ const ROUTE_LABEL: Record<string, string> = { moonraker: "Klipper", bambu: "Bamb
 /**
  * Status over a printer's camera: printer and status on top; file, progress,
  * layer and times, temperatures and filament slots below. What shows, and how,
- * is set per device in Settings › General (Camera overlay).
+ * is set per device in Device Settings › Camera view.
  */
 export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; style: OverlayStyle; prefs: OverlayPrefs }) {
   const ws = useWorkshop();
@@ -1917,7 +1861,7 @@ export function CameraOverlay(props: { entry: LiveEntry; printer?: Companion; st
 /**
  * Makes a link that opens All cameras full screen on another screen. Each link
  * is its own view-only device on the Hub: it can watch printers and cameras and
- * change nothing, and Settings › Devices removes it.
+ * change nothing, and Hub Settings › Paired devices removes it.
  */
 function WallLink(props: { hash: string; onClose: () => void }) {
   if (inDemo) return null;
@@ -1939,7 +1883,7 @@ function WallLink(props: { hash: string; onClose: () => void }) {
       <b>Link for another screen</b>
       {!link ? (
         <>
-          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Settings › Devices.</span>
+          <span className="small muted">Opens All cameras full screen in any browser on your network: a TV, a Raspberry Pi, a spare laptop. The screen can only watch, never change anything. Remove it any time in Hub Settings › Paired devices.</span>
           <label className="field">
             Name this screen
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} />

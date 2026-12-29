@@ -114,14 +114,6 @@ pub fn resolve_alias(root: &Path, a: &Artifact, name_or_rel: &str) -> Option<(St
         .map(|al| (al.new_rel, al.rev))
 }
 
-/// Active `(old_name, new_rel)` pairs for matching returning sliced files.
-pub fn alias_stems(root: &Path, a: &Artifact) -> Vec<(String, String)> {
-    load_aliases(&dir(root, a))
-        .into_iter()
-        .map(|al| (al.old_name, al.new_rel))
-        .collect()
-}
-
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct Entry {
     /// The kept file it was copied from (empty for a new project).
@@ -218,6 +210,29 @@ pub fn open_copy(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<P
     Ok(dest)
 }
 
+/// Where a joined computer keeps its own copy of the Hub's file `rel`, and whether
+/// to fetch it: a copy that was saved here is never replaced, an untouched one is.
+pub fn place(root: &Path, a: &Artifact, rel: &str) -> Result<(PathBuf, bool)> {
+    let d = dir(root, a);
+    fs::create_dir_all(&d).map_err(|e| format!("Couldn't make the folder for working copies: {e}"))?;
+    if let Some((name, e)) = book(&d).into_iter().find(|(n, e)| e.from == rel && d.join(n).is_file()) {
+        let p = d.join(name);
+        let same = sha_file(&p).map(|(_, h)| h == e.sha256).unwrap_or(false);
+        return Ok((p, same));
+    }
+    Ok((d.join(free_name(&d, rel.rsplit('/').next().unwrap_or(rel))), true))
+}
+
+/// Notes the copy just fetched to where [`place`] said.
+pub fn placed(root: &Path, a: &Artifact, rel: &str, copy: &Path, note: &str) -> Result<()> {
+    let d = dir(root, a);
+    let name = copy.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let (_, sha256) = sha_file(copy)?;
+    let mut b = book(&d);
+    b.insert(name, Entry { from: rel.into(), sha256, note: note.into(), ..Default::default() });
+    save_book(&d, &b)
+}
+
 /// `name.3mf`, else `name (2).3mf`…
 fn free_name(d: &Path, name: &str) -> String {
     if !d.join(name).exists() {
@@ -246,17 +261,6 @@ pub fn note_new(root: &Path, a: &Artifact, file: &str, note: &str, printer: Opti
     save_book(&d, &b)
 }
 
-/// The newest project set up for this printer since `since` (an RFC 3339
-/// time) that's still in the work folder: (file, when).
-pub fn expected_for(root: &Path, a: &Artifact, printer: &str, since: &str) -> Option<(String, String)> {
-    let d = dir(root, a);
-    book(&d)
-        .into_iter()
-        .filter(|(f, e)| e.printer.as_deref() == Some(printer) && e.at.as_str() >= since && d.join(f).is_file())
-        .map(|(f, e)| (f, e.at))
-        .max_by(|x, y| x.1.cmp(&y.1))
-}
-
 /// A free path in the work folder for a new project, noted as new.
 pub fn new_output(root: &Path, a: &Artifact, name: &str, note: &str, printer: Option<&str>) -> Result<PathBuf> {
     let d = dir(root, a);
@@ -264,6 +268,84 @@ pub fn new_output(root: &Path, a: &Artifact, name: &str, note: &str, printer: Op
     let name = free_name(&d, name);
     note_new(root, a, &name, note, printer)?;
     Ok(d.join(name))
+}
+
+/// What a model's work folder says about where a sliced file came from. Read
+/// once per model, without opening the working copies themselves.
+#[derive(Debug, Default)]
+pub(crate) struct Peek {
+    /// The .3mf projects there.
+    pub projects: Vec<String>,
+    /// Unexpired `(old_name, new_rel)` renames.
+    pub aliases: Vec<(String, String)>,
+    /// `(printer, file, when)` for projects set up for a printer.
+    expected: Vec<(String, String, String)>,
+}
+
+impl Peek {
+    /// The newest project set up for this printer since `since` (an RFC 3339 time).
+    pub fn expected_for(&self, printer: &str, since: &str) -> Option<(&str, &str)> {
+        self.expected
+            .iter()
+            .filter(|(p, _, at)| p == printer && at.as_str() >= since)
+            .map(|(_, f, at)| (f.as_str(), at.as_str()))
+            .max_by(|x, y| x.1.cmp(y.1))
+    }
+}
+
+pub(crate) fn peek(root: &Path, a: &Artifact) -> Peek {
+    let d = dir(root, a);
+    let names: std::collections::BTreeSet<String> = fs::read_dir(&d)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    let mut out = Peek::default();
+    if names.contains(ALIASES) {
+        out.aliases = load_aliases(&d).into_iter().map(|al| (al.old_name, al.new_rel)).collect();
+    }
+    if names.contains(BOOK) {
+        out.expected = book(&d)
+            .into_iter()
+            .filter(|(f, _)| names.contains(f))
+            .filter_map(|(f, e)| e.printer.map(|p| (p, f, e.at)))
+            .collect();
+    }
+    out.projects = names
+        .into_iter()
+        .filter(|n| !naming::is_junk(n) && naming::role_of(n) == "model" && n.to_ascii_lowercase().ends_with(".3mf"))
+        .collect();
+    out
+}
+
+/// The hash of a working copy, read again only when the file changed: the
+/// Vault asks every few seconds, and the file is often on a network share.
+fn copy_sha(p: &Path, m: &fs::Metadata) -> Result<String> {
+    type Seen = std::collections::HashMap<PathBuf, (u64, std::time::SystemTime, String)>;
+    static SEEN: std::sync::Mutex<Option<Seen>> = std::sync::Mutex::new(None);
+    let modified = m.modified().ok();
+    if let Some(t) = modified {
+        let seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((size, at, sha)) = seen.as_ref().and_then(|s| s.get(p)) {
+            if *size == m.len() && *at == t {
+                return Ok(sha.clone());
+            }
+        }
+    }
+    let (size, sha) = sha_file(p)?;
+    // A file still being written is a different size by now, and one written
+    // moments ago could change again within the share's clock: hash those again.
+    if let Some(t) = modified.filter(|t| size == m.len() && t.elapsed().is_ok_and(|e| e.as_secs() >= 5)) {
+        let mut seen = SEEN.lock().unwrap_or_else(|e| e.into_inner());
+        let seen = seen.get_or_insert_with(Seen::new);
+        if seen.len() >= 2000 {
+            seen.clear();
+        }
+        seen.insert(p.to_path_buf(), (size, t, sha.clone()));
+    }
+    Ok(sha)
 }
 
 /// The working copies, newest first.
@@ -298,8 +380,8 @@ pub fn list(root: &Path, a: &Artifact) -> Vec<Work> {
             }
         }
         let changed = entry.sha256.is_empty()
-            || sha_file(&e.path())
-                .map(|(_, h)| h != entry.sha256)
+            || copy_sha(&e.path(), &m)
+                .map(|h| h != entry.sha256)
                 .unwrap_or(true);
         out.push((
             m.modified().unwrap_or(std::time::UNIX_EPOCH),

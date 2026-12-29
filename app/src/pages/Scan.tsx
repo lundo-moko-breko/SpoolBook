@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { chipLabel, describeTag, linkChip } from "../runeSpool";
 import { otherSideSpools } from "../tools/resolve";
 import { chipLast4, liveChipUids } from "../twoSidedTags.pure";
@@ -639,6 +640,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
     <>
       <div className="page-head">
         <h1>{bulk ? (ws.colorsOnly ? "Bulk add colors" : "Bulk add spools") : "Scan station"}</h1>
+        <PageHelpLink slug="filaments-and-spools" heading={bulk ? "adding-filaments-and-spools" : "scan-station"} />
         <span className="muted small">USB or Bluetooth scanner, webcam, or type a code</span>
         <button className="btn phone-hide" onClick={() => setPrinting({ kind: "blank" })} disabled={!ws.status?.library}>Print labels…</button>
       </div>

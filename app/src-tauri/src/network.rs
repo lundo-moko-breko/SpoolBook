@@ -10,6 +10,8 @@ use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_discovery::Find;
+use std::sync::{Arc, Mutex, TryLockError};
+
 use tauri::State;
 
 use crate::{err, AppState, CmdResult};
@@ -39,16 +41,20 @@ fn settings_of(lib: &Library) -> NetworkSettings {
 }
 
 #[tauri::command]
-pub fn network_settings(state: State<'_, AppState>) -> CmdResult<NetworkSettings> {
+pub fn network_settings(state: State<'_, Arc<AppState>>) -> CmdResult<NetworkSettings> {
+    settings_now(&state)
+}
+
+fn settings_now(state: &AppState) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
     Ok(settings_of(lib))
 }
 
 #[tauri::command]
-pub fn network_settings_save(state: State<'_, AppState>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
+pub fn network_settings_save(state: State<'_, Arc<AppState>>, settings: NetworkSettings) -> CmdResult<NetworkSettings> {
     let lib = state.library.read().unwrap();
-    let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let device = state.settings.lock().unwrap().device_id.clone();
     let (record, path, version) = match settings_record(lib) {
         Some((r, p, v)) => (r, Some(p), Some(v)),
@@ -83,19 +89,55 @@ pub struct Seen {
 
 /// Looks for printers from this computer now, and keeps what it saw.
 #[tauri::command]
-pub async fn network_scan(state: State<'_, AppState>) -> CmdResult<Seen> {
+pub async fn network_scan(state: State<'_, Arc<AppState>>) -> CmdResult<Seen> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || scan_now(&state)).await.map_err(err)?
+}
+
+/// One look at a time. Who asks while one runs gets that one's answer, so
+/// several devices can't keep the network busy.
+fn one_at_a_time<T: Clone>(last: &Mutex<Option<T>>, look: impl FnOnce() -> CmdResult<T>) -> CmdResult<T> {
+    match last.try_lock() {
+        Ok(mut l) => {
+            *l = None;
+            let seen = look()?;
+            *l = Some(seen.clone());
+            Ok(seen)
+        }
+        Err(TryLockError::WouldBlock) => last.lock().map_err(err)?.clone().ok_or_else(|| "Looking for printers didn't work. Try again.".into()),
+        Err(e) => Err(err(e)),
+    }
+}
+
+/// Takes up to 45 seconds.
+fn scan_now(state: &AppState) -> CmdResult<Seen> {
+    static LAST: Mutex<Option<Seen>> = Mutex::new(None);
+    one_at_a_time(&LAST, || look(state))
+}
+
+/// For the Hub's dispatch: a joined computer looks from the Hub, which is the
+/// one that has to reach the printers. Settings are changed on the Hub only.
+pub fn dispatch(state: &AppState, cmd: &str) -> Option<CmdResult<Value>> {
+    let to = |v: Result<Value, serde_json::Error>| v.map_err(err);
+    Some(match cmd {
+        "network_settings" => settings_now(state).and_then(|v| to(serde_json::to_value(v))),
+        "network_scan" => scan_now(state).and_then(|v| to(serde_json::to_value(v))),
+        "network_finds" => finds_now(state).and_then(|v| to(serde_json::to_value(v))),
+        _ => return None,
+    })
+}
+
+fn look(state: &AppState) -> CmdResult<Seen> {
     let (sweep, device) = {
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let s = settings_of(lib);
         if !s.enabled {
             return Err("Turn on “Find printers on my network” first.".into());
         }
         (s.sweep, state.settings.lock().unwrap().device_id.clone())
     };
-    let scan = tauri::async_runtime::spawn_blocking(move || spoolbook_discovery::scan(&spoolbook_discovery::Options { sweep, ..Default::default() }))
-        .await
-        .map_err(|e| e.to_string())?;
+    let scan = spoolbook_discovery::scan(&spoolbook_discovery::Options { sweep, ..Default::default() });
     let name = gethostname::gethostname().to_string_lossy().trim_end_matches(".local").to_string();
     let seen = Seen { by: device.clone(), by_name: name, t: now_rfc3339(), finds: scan.finds, notes: scan.notes, checked: scan.checked };
     let lib = state.library.read().unwrap();
@@ -131,11 +173,15 @@ pub fn key_of(f: &Find) -> String {
 
 /// Everything seen, by this computer and by Familiars, newest first per key.
 #[tauri::command]
-pub fn network_finds(state: State<'_, AppState>) -> CmdResult<Vec<NetFind>> {
+pub fn network_finds(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<NetFind>> {
+    finds_now(&state)
+}
+
+fn finds_now(state: &AppState) -> CmdResult<Vec<NetFind>> {
     let mut all: Vec<Seen> = Vec::new();
     {
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         for e in lib.store().list(SEEN_DIR).map_err(err)? {
             if let Some(b) = lib.store().read(&e.path).map_err(err)? {
                 if let Ok(s) = serde_json::from_slice::<Seen>(&b) {
@@ -144,7 +190,7 @@ pub fn network_finds(state: State<'_, AppState>) -> CmdResult<Vec<NetFind>> {
             }
         }
     }
-    for f in crate::sensors::familiars_now(&state)? {
+    for f in crate::sensors::familiars_now(state)? {
         if let Some(p) = f.printers {
             all.push(Seen { by: f.id, by_name: f.name, t: f.t, finds: p, notes: vec![], checked: 0 });
         }
@@ -216,4 +262,46 @@ pub fn clean_finds(v: Vec<Find>) -> Vec<Find> {
             ..f
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn two_looks_at_once_are_one() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let (last, looks) = (Mutex::new(None), AtomicUsize::new(0));
+        let (started, wait) = std::sync::mpsc::channel();
+        std::thread::scope(|s| {
+            let first = s.spawn(|| {
+                one_at_a_time(&last, || {
+                    started.send(()).unwrap();
+                    std::thread::sleep(std::time::Duration::from_millis(100));
+                    Ok(looks.fetch_add(1, Ordering::SeqCst))
+                })
+            });
+            wait.recv().unwrap();
+            assert_eq!(one_at_a_time(&last, || Ok(99)), Ok(0));
+            assert_eq!(first.join().unwrap(), Ok(0));
+        });
+        // Asked again later: a new look. One that fails leaves no old answer.
+        assert_eq!(one_at_a_time(&last, || Ok(5)), Ok(5));
+        assert!(one_at_a_time(&last, || Err("no network".into())).is_err());
+        assert_eq!(*last.lock().unwrap(), None);
+    }
+
+    #[test]
+    fn a_joined_computer_can_look_but_not_change_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(spoolbook_core::store::FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = AppState::for_test(lib, dir.path().to_path_buf());
+        assert_eq!(dispatch(&state, "network_settings").unwrap().unwrap()["enabled"], false);
+        assert_eq!(dispatch(&state, "network_finds").unwrap().unwrap(), json!([]));
+        // Off: nothing is looked at.
+        assert!(dispatch(&state, "network_scan").unwrap().unwrap_err().contains("Turn on"));
+        assert!(dispatch(&state, "network_settings_save").is_none());
+    }
 }

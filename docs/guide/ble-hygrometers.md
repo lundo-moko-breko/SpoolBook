@@ -1,3 +1,9 @@
+---
+chapter: how-to
+order: 50
+title: How to connect Bluetooth hygrometers
+---
+
 # Bluetooth dry-box hygrometers (LYWSD03MMC setup)
 
 SpoolBook reads Bluetooth Low Energy (BLE) advertisement broadcasts passively from common dry-box hygrometers — no cloud account or pairing required once the sensor broadcasts unencrypted readings.

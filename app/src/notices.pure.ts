@@ -4,7 +4,7 @@ import { exposure } from "./exposure.pure.ts";
 import type { Companion, Notice, NoticeKind, Place, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types.ts";
 import { slugify } from "./util.ts";
 
-/** How each kind reads, for the list and Settings › Notifications. */
+/** How each kind reads, for the list and Hub Settings › Notifications. */
 export const NOTICE_KINDS: Record<NoticeKind, { label: string; icon: string }> = {
   print_done: { label: "Print finished", icon: "hourglass" },
   print_failed: { label: "Print failed or stopped", icon: "hourglass" },

@@ -14,12 +14,9 @@ pub mod apple_home;
 pub mod login_item;
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sha2::{Digest, Sha256};
 pub use spoolbook_sensors::Sensor;
 
 pub const KEYCHAIN_SERVICE: &str = "SpoolBook Familiar";
@@ -48,126 +45,10 @@ pub fn default_dir() -> PathBuf {
     }
 }
 
-// ---- the pairing link ----
+// ---- the Hub ----
 
-/// A pairing link: `https://host:port/pair#<code>&alt=h1,h2&ca=<fingerprint>`.
-#[derive(Debug, Clone, PartialEq)]
-pub struct PairLink {
-    pub origin: String,
-    pub secret: String,
-    pub alt: Vec<String>,
-    pub ca: Option<String>,
-}
-
-pub fn parse_link(link: &str) -> Result<PairLink, String> {
-    let link = link.trim();
-    let bad = || "That isn't a pairing link. On the Hub computer, open Settings, Devices, Pair a phone, tablet or Familiar, and copy the link under the QR code.".to_string();
-    let (base, fragment) = link.split_once('#').ok_or_else(bad)?;
-    let origin = base.strip_suffix("/pair").or_else(|| base.strip_suffix("/pair/")).ok_or_else(bad)?;
-    if !origin.starts_with("https://") || origin.len() <= 8 {
-        return Err(bad());
-    }
-    let mut parts = fragment.split('&');
-    let secret = parts.next().unwrap_or("").trim().to_string();
-    if secret.is_empty() || !secret.chars().all(|c| c.is_ascii_alphanumeric()) {
-        return Err(bad());
-    }
-    let (mut alt, mut ca) = (Vec::new(), None);
-    for p in parts {
-        if let Some(v) = p.strip_prefix("alt=") {
-            alt = v.split(',').filter(|h| !h.is_empty()).map(|h| format!("https://{h}")).collect();
-        } else if let Some(v) = p.strip_prefix("ca=") {
-            ca = Some(v.to_lowercase());
-        }
-    }
-    Ok(PairLink { origin: origin.to_string(), secret, alt, ca })
-}
-
-// ---- HTTPS to the Hub ----
-
-fn pem_der(pem: &str) -> Result<Vec<u8>, String> {
-    use base64::Engine;
-    let b64: String = pem.lines().skip_while(|l| !l.starts_with("-----BEGIN")).skip(1).take_while(|l| !l.starts_with("-----END")).collect();
-    base64::engine::general_purpose::STANDARD.decode(b64).map_err(|e| format!("Bad certificate: {e}"))
-}
-
-/// The Hub CA's fingerprint, as in the pairing link.
-pub fn fingerprint(pem: &str) -> Result<String, String> {
-    Ok(hex::encode(&Sha256::digest(pem_der(pem)?)[..16]))
-}
-
-fn provider() -> Arc<rustls::crypto::CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
-}
-
-/// An agent that trusts only the Hub's own certificate authority.
-pub fn agent(ca_pem: &str) -> Result<ureq::Agent, String> {
-    let mut roots = rustls::RootCertStore::empty();
-    roots.add(rustls::pki_types::CertificateDer::from(pem_der(ca_pem)?)).map_err(|e| format!("Bad certificate: {e}"))?;
-    let tls = rustls::ClientConfig::builder_with_provider(provider())
-        .with_safe_default_protocol_versions()
-        .map_err(|e| e.to_string())?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
-    Ok(ureq::AgentBuilder::new().tls_config(Arc::new(tls)).timeout(Duration::from_secs(15)).build())
-}
-
-/// Only for fetching the CA certificate at pairing, which is then checked
-/// against the fingerprint in the link before anything else is sent.
-#[derive(Debug)]
-struct AcceptOnce(Arc<rustls::crypto::CryptoProvider>);
-
-impl rustls::client::danger::ServerCertVerifier for AcceptOnce {
-    fn verify_server_cert(
-        &self,
-        _: &rustls::pki_types::CertificateDer<'_>,
-        _: &[rustls::pki_types::CertificateDer<'_>],
-        _: &rustls::pki_types::ServerName<'_>,
-        _: &[u8],
-        _: rustls::pki_types::UnixTime,
-    ) -> Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
-        Ok(rustls::client::danger::ServerCertVerified::assertion())
-    }
-    fn verify_tls12_signature(&self, m: &[u8], c: &rustls::pki_types::CertificateDer<'_>, d: &rustls::DigitallySignedStruct) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls12_signature(m, c, d, &self.0.signature_verification_algorithms)
-    }
-    fn verify_tls13_signature(&self, m: &[u8], c: &rustls::pki_types::CertificateDer<'_>, d: &rustls::DigitallySignedStruct) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
-        rustls::crypto::verify_tls13_signature(m, c, d, &self.0.signature_verification_algorithms)
-    }
-    fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
-        self.0.signature_verification_algorithms.supported_schemes()
-    }
-}
-
-fn fetch_ca(origin: &str, expect: Option<&str>) -> Result<String, String> {
-    let p = provider();
-    let tls = rustls::ClientConfig::builder_with_provider(p.clone())
-        .with_safe_default_protocol_versions()
-        .map_err(|e| e.to_string())?
-        .dangerous()
-        .with_custom_certificate_verifier(Arc::new(AcceptOnce(p)))
-        .with_no_client_auth();
-    let a = ureq::AgentBuilder::new().tls_config(Arc::new(tls)).timeout(Duration::from_secs(10)).build();
-    let pem = a.get(&format!("{origin}/spoolbook-ca.crt")).call().map_err(|e| reach(origin, e))?.into_string().map_err(|e| e.to_string())?;
-    let got = fingerprint(&pem)?;
-    match expect {
-        Some(f) if f == got => Ok(pem),
-        Some(_) => Err("The Hub's certificate doesn't match the pairing link. Make a new link on the Hub computer and try again.".into()),
-        // An older Hub without a fingerprint in its links: trust on first use.
-        None => Ok(pem),
-    }
-}
-
-fn reach(origin: &str, e: ureq::Error) -> String {
-    match e {
-        ureq::Error::Status(_, r) => {
-            let v: Value = r.into_json().unwrap_or(Value::Null);
-            v.get("error").and_then(Value::as_str).unwrap_or("The Hub said no.").to_string()
-        }
-        ureq::Error::Transport(t) => format!("Couldn't reach the Hub at {origin}: {t}"),
-    }
-}
-
+pub use spoolbook_link::{agent, fingerprint, parse_link, PairLink};
+use spoolbook_link::reach;
 // ---- settings ----
 
 /// The Familiar's settings, kept in `familiar.json` in its folder.
@@ -326,37 +207,25 @@ pub fn computer_name() -> String {
 
 /// Pairs with the Hub from a pairing link, and saves the settings and token.
 pub fn pair(link: &str, name: Option<&str>, dir: &Path, tokens: &Tokens) -> Result<Config, String> {
-    let l = parse_link(link)?;
-    let ca_pem = fetch_ca(&l.origin, l.ca.as_deref())?;
-    let a = agent(&ca_pem)?;
-    let name = name.map(str::to_string).unwrap_or_else(computer_name);
-    let r: Value = a
-        .post(&format!("{}/api/pair", l.origin))
-        .send_json(json!({ "secret": l.secret, "name": name, "kind": "familiar" }))
-        .map_err(|e| reach(&l.origin, e))?
-        .into_json()
-        .map_err(|e| e.to_string())?;
-    let token = r["token"].as_str().ok_or("The Hub didn't send a token.")?.to_string();
-    let device_id = r["device"]["id"].as_str().unwrap_or_default().to_string();
-    let hub: Value = a.get(&format!("{}/api/hub", l.origin)).set("Authorization", &format!("Bearer {token}")).call().map_err(|e| reach(&l.origin, e))?.into_json().map_err(|e| e.to_string())?;
-    let mut urls = vec![l.origin.clone()];
-    for u in l.alt.iter().cloned().chain(hub["urls"].as_array().into_iter().flatten().filter_map(|u| u.as_str().map(String::from))) {
-        if !urls.contains(&u) {
-            urls.push(u);
-        }
+    let mut l = parse_link(link)?;
+    if l.ca.is_none() {
+        // An older Hub without a fingerprint in its links: trust on first use.
+        l.ca = Some(fingerprint(&spoolbook_link::fetch_ca(&l.origin, None)?)?);
     }
+    let name = name.map(str::to_string).unwrap_or_else(computer_name);
+    let j = spoolbook_link::join(&l, spoolbook_link::check(&l)?, &name, "familiar")?;
     let old = Config::load(dir);
     let cfg = Config {
         name,
-        device_id,
-        library_name: hub["name"].as_str().unwrap_or("SpoolBook").to_string(),
-        library_id: hub["id"].as_str().unwrap_or("library").to_string(),
-        urls,
-        ca_pem,
+        device_id: j.device_id,
+        library_name: j.library_name,
+        library_id: j.library_id,
+        urls: j.urls,
+        ca_pem: j.ca_pem,
         modules: old.map(|o| o.modules).unwrap_or_default(),
         every_min: 5,
     };
-    tokens.set(&cfg.library_id, &token)?;
+    tokens.set(&cfg.library_id, &j.token)?;
     cfg.save(dir)?;
     Ok(cfg)
 }
@@ -442,8 +311,8 @@ pub fn send(cfg: &mut Config, token: &str, report: &Report) -> Result<u64, Strin
                 return Ok(cfg.every_min);
             }
             // The Hub answered and said no: other addresses will say the same.
-            Err(e @ ureq::Error::Status(..)) => return Err(reach(url, e)),
-            Err(e) => last = reach(url, e),
+            Err(e @ ureq::Error::Status(..)) => return Err(reach(url, e).message),
+            Err(e) => last = reach(url, e).message,
         }
     }
     Err(last)

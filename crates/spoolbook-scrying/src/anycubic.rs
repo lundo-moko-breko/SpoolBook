@@ -17,6 +17,7 @@
 //! (the computer running SpoolBook serves it once), plus which ACE slot feeds
 //! each of the file's filaments.
 
+use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::{Arc, Mutex};
@@ -343,6 +344,10 @@ struct Shared {
     answers: Vec<(String, Value)>,
     /// Answers to file listings and print starts that carry no msgid, newest last.
     events: Vec<(Instant, Value)>,
+    /// When the last fan and light reports came.
+    came: HashMap<String, Instant>,
+    /// The number of the newest change per fan and for the light.
+    newest: HashMap<String, u64>,
     session: Option<Session>,
     discovery: Option<Discovery>,
 }
@@ -418,14 +423,12 @@ impl Watch {
     /// (or an error with the printer's own message when it refuses).
     pub fn command(&self, kind: &str, action: &str, data: Value, wait: Duration) -> Result<Value, String> {
         self.ready(Duration::from_secs(8))?;
-        let msgid = random(8, b"0123456789abcdef") + "-" + &random(4, b"0123456789abcdef") + "-4" + &random(3, b"0123456789abcdef") + "-a" + &random(3, b"0123456789abcdef") + "-" + &random(12, b"0123456789abcdef");
-        let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|t| t.as_millis() as u64).unwrap_or(0);
-        let body = json!({"type": kind, "action": action, "timestamp": ts, "msgid": msgid, "data": data});
+        let msgid = new_msgid();
         let sent = Instant::now();
         {
             let mut s = self.shared.lock().unwrap();
             let topic = command_topic(s.session.as_ref().ok_or("Not connected to the printer.")?, kind);
-            s.outbox.push((topic, body.to_string().into_bytes()));
+            s.outbox.push((topic, envelope(kind, action, &msgid, data)));
         }
         let until = sent + wait;
         loop {
@@ -437,12 +440,7 @@ impl Watch {
                     .or_else(|| (kind == "print" && action == "start").then(|| s.events.iter().rev().find(|(t, v)| *t >= sent && v.get("type").and_then(Value::as_str) == Some("print") && v.get("action").and_then(Value::as_str) == Some("start")).map(|(_, v)| v.clone())).flatten())
                     .or_else(|| (kind == "file").then(|| s.events.iter().rev().find(|(t, v)| *t >= sent && v.get("type").and_then(Value::as_str) == Some("file")).map(|(_, v)| v.clone())).flatten());
                 if let Some(v) = found {
-                    let code = v.get("code").and_then(Value::as_i64).unwrap_or(200);
-                    let state = v.get("state").and_then(Value::as_str).unwrap_or("");
-                    if code != 200 || state == "failed" {
-                        let msg = v.get("msg").and_then(Value::as_str).filter(|m| !m.is_empty()).unwrap_or("refused");
-                        return Err(format!("The printer said no: {msg} (code {code})."));
-                    }
+                    accepted(&v)?;
                     return Ok(v.get("data").cloned().unwrap_or(Value::Null));
                 }
             }
@@ -452,6 +450,69 @@ impl Watch {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
+
+    /// Changes a fan or the light. A Kobra S1 Max often makes the change without answering,
+    /// so a new report that shows it counts as well as an answer does. `what` names the thing
+    /// changed: when a newer change to it is sent, the older one ends without an error.
+    fn change(&self, kind: &str, action: &str, what: &str, data: Value, wait: Duration, shows: impl Fn(&Value) -> bool) -> Result<(), String> {
+        self.ready(Duration::from_secs(8))?;
+        let msgid = new_msgid();
+        let sent = Instant::now();
+        let mine = {
+            let mut s = self.shared.lock().unwrap();
+            let topic = command_topic(s.session.as_ref().ok_or("Not connected to the printer.")?, kind);
+            s.outbox.push((topic, envelope(kind, action, &msgid, data)));
+            let n = s.newest.entry(what.to_string()).or_default();
+            *n += 1;
+            *n
+        };
+        let mut next_ask = sent + Duration::from_millis(400);
+        loop {
+            {
+                let mut s = self.shared.lock().unwrap();
+                s.touched = Some(Instant::now());
+                if let Some(i) = s.answers.iter().position(|(id, _)| *id == msgid) {
+                    return accepted(&s.answers.remove(i).1);
+                }
+                if s.newest.get(what) != Some(&mine) {
+                    return Ok(());
+                }
+                if s.came.get(kind).is_some_and(|t| *t >= sent) && s.reports.get(kind).is_some_and(&shows) {
+                    return Ok(());
+                }
+                if Instant::now() >= next_ask {
+                    if let Some(topic) = s.session.as_ref().map(|x| command_topic(x, kind)) {
+                        s.outbox.push((topic, json!({"type": kind, "action": "query", "data": {}}).to_string().into_bytes()));
+                    }
+                    next_ask = Instant::now() + Duration::from_secs(1);
+                }
+            }
+            if sent.elapsed() >= wait {
+                return Err("The printer didn't confirm the change. Check it on the printer.".into());
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+}
+
+fn new_msgid() -> String {
+    const HEX: &[u8] = b"0123456789abcdef";
+    random(8, HEX) + "-" + &random(4, HEX) + "-4" + &random(3, HEX) + "-a" + &random(3, HEX) + "-" + &random(12, HEX)
+}
+
+fn envelope(kind: &str, action: &str, msgid: &str, data: Value) -> Vec<u8> {
+    let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|t| t.as_millis() as u64).unwrap_or(0);
+    json!({"type": kind, "action": action, "timestamp": ts, "msgid": msgid, "data": data}).to_string().into_bytes()
+}
+
+/// The printer's own words when its answer is a refusal.
+fn accepted(answer: &Value) -> Result<(), String> {
+    let code = answer.get("code").and_then(Value::as_i64).unwrap_or(200);
+    if code != 200 || answer.get("state").and_then(Value::as_str) == Some("failed") {
+        let msg = answer.get("msg").and_then(Value::as_str).filter(|m| !m.is_empty()).unwrap_or("refused");
+        return Err(format!("The printer said no: {msg} (code {code})."));
+    }
+    Ok(())
 }
 
 impl Drop for Watch {
@@ -583,13 +644,15 @@ fn take_report(g: &mut Shared, v: Value) {
             // A query answers with a list, a change with one light.
             let one = data.get("lights").and_then(Value::as_array).and_then(|a| a.iter().find(|l| l.get("type").and_then(Value::as_i64) == Some(2)).or(a.first())).cloned().unwrap_or_else(|| data.clone());
             g.reports.insert("light".into(), one);
+            g.came.insert(kind, Instant::now());
         }
         "print" => {
             // Keeps the job's settings and last answer; the job itself comes in `info`.
             g.reports.insert("print".into(), data.clone());
         }
         "tempature" | "multiColorBox" | "peripherie" | "extfilbox" | "fan" => {
-            g.reports.insert(kind, data.clone());
+            g.reports.insert(kind.clone(), data.clone());
+            g.came.insert(kind, Instant::now());
         }
         _ => {}
     }
@@ -642,6 +705,13 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
             _ => "printing",
         }
     };
+    // Before the first layer the printer sends the new job with figures that aren't its own
+    // (seen on a Kobra S1 Max: 100 %, 0 min left and 1266 min printing through leveling and the vibration check).
+    // Heating up, the time left is right already; the time printing stays wrong into the first layer.
+    let no_layer = num(p("curr_layer")).unwrap_or(0.0) <= 0.0;
+    let preparing = state == "printing" && (matches!(status, Some(4 | 5 | 6 | 9 | 10)) || is_preparing(pstate));
+    let left_over = state != "complete" && no_layer && num(p("progress")).is_some_and(|x| x >= 100.0);
+    let unstarted = preparing || left_over;
     // The stage: the job's own state, else the last print report's.
     let raw_stage = Some(pstate).filter(|s| !s.is_empty()).or_else(|| r.get("stage").and_then(Value::as_str).filter(|_| project.is_some()));
     let stage = if project.is_none() { None } else { raw_stage.map(stage_label) };
@@ -651,6 +721,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         (Some(5), _) | (_, "checking") => Some("Checking the file…".to_string()),
         (Some(6), _) | (_, "preheating") => Some("Heating up…".to_string()),
         (Some(9), _) | (_, "auto_leveling") => Some("Levelling the bed…".to_string()),
+        (Some(10), _) | (_, "vibrating") => Some("Checking for vibration…".to_string()),
         _ => None,
     };
     let t = |k: &str| r.get("tempature").and_then(|x| x.get(k)).or_else(|| info.pointer(&format!("/temp/{k}")));
@@ -669,7 +740,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
     // Fans: the fan report, else the figures in `info`.
     let f = |k: &str| num(r.get("fan").and_then(|x| x.get(k))).or_else(|| num(info.get(k)));
     let mut fans = Vec::new();
-    for (k, id, name, settable) in [("fan_speed_pct", "part", "Part cooling", true), ("aux_fan_speed_pct", "aux", "Aux", true), ("box_fan_level", "box", "Chamber", false)] {
+    for (k, id, name, settable) in [("fan_speed_pct", "part", "Part cooling", true), ("aux_fan_speed_pct", "aux", "Aux", true), ("box_fan_level", "box", "Chamber", true)] {
         if let Some(v) = f(k) {
             fans.push(Fan { id: id.into(), name: name.into(), pct: v.clamp(0.0, 100.0), settable });
         }
@@ -694,12 +765,13 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         state: state.into(),
         message,
         file: p("display_filename").or(p("filename")).and_then(Value::as_str).filter(|f| !f.is_empty()).map(base_name),
-        progress: num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
-        layer: num(p("curr_layer")).map(|x| x as u32),
+        progress: if unstarted { Some(0.0) } else { num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)) },
+        // 0, not unknown: a per-layer timelapse waits for the first layer.
+        layer: num(p("curr_layer")).map(|x| if unstarted { 0 } else { x as u32 }),
         layers: num(p("total_layers")).map(|x| x as u32).filter(|x| *x > 0),
-        elapsed_s: num(p("print_time")).map(|m| m * 60.0),
-        remaining_s: num(p("remain_time")).map(|m| m * 60.0),
-        used_mm: num(p("supplies_usage")),
+        elapsed_s: num(p("print_time")).map(|m| m * 60.0).filter(|_| !unstarted && !(no_layer && state != "complete")),
+        remaining_s: num(p("remain_time")).map(|m| m * 60.0).filter(|s| !unstarted || (!left_over && *s > 0.0)),
+        used_mm: num(p("supplies_usage")).filter(|_| !unstarted),
         used_g: None,
         total_g: None,
         temps,
@@ -723,6 +795,12 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
     }
 }
 
+/// The job's states before it starts printing. (Flow calibration comes after the first lines,
+/// with figures that are the job's own.)
+fn is_preparing(state: &str) -> bool {
+    matches!(state, "downloading" | "checking" | "preheating" | "heating" | "auto_leveling" | "leveling" | "vibration_compensation" | "resonance" | "vibrating")
+}
+
 /// The printer's word for a stage, in plain words. Unknown ones are tidied up as they are.
 pub fn stage_label(raw: &str) -> String {
     match raw {
@@ -731,7 +809,7 @@ pub fn stage_label(raw: &str) -> String {
         "preheating" | "heating" => "Heating up".into(),
         "auto_leveling" | "leveling" => "Bed leveling".into(),
         "flow_calibration" | "flow_calibrating" => "Flow calibration".into(),
-        "vibration_compensation" | "resonance" => "Resonance compensation".into(),
+        "vibration_compensation" | "resonance" | "vibrating" => "Resonance compensation".into(),
         "printing" => "Printing".into(),
         "paused" | "pausing" => "Paused".into(),
         "resuming" => "Resuming".into(),
@@ -806,14 +884,28 @@ pub fn ace_feeders(m: Option<&Value>) -> Vec<Feeder> {
         .collect()
 }
 
-/// Sets one fan: `part` or `aux`, 0 to 100 %.
+/// Sets one fan: `part`, `aux` or `box` (the chamber fan), 0 to 100 %.
 pub fn set_fan(w: &Watch, fan: &str, pct: u32) -> Result<(), String> {
+    let asked = fan_data(fan, pct)?;
+    w.change("fan", "setSpeed", &format!("fan {fan}"), asked.clone(), Duration::from_secs(10), |r| fan_matches(r, &asked))
+}
+
+/// Whether the printer's fan report has the speed that was asked for.
+fn fan_matches(report: &Value, asked: &Value) -> bool {
+    asked.as_object().is_some_and(|a| {
+        a.iter().all(|(k, v)| matches!((num(report.get(k)), num(Some(v))), (Some(is), Some(want)) if (is - want).abs() <= 1.0))
+    })
+}
+
+/// What `fan/setSpeed` carries: exactly one fan per message.
+fn fan_data(fan: &str, pct: u32) -> Result<Value, String> {
     let key = match fan {
         "part" => "fan_speed_pct",
         "aux" => "aux_fan_speed_pct",
+        "box" => "box_fan_level",
         _ => return Err("SpoolBook can't set that fan on this printer.".into()),
     };
-    w.command("fan", "setSpeed", json!({ key: pct.min(100) }), Duration::from_secs(10)).map(|_| ())
+    Ok(json!({ key: pct.min(100) }))
 }
 
 /// ACE slots: 4 per box, numbered across boxes from 0.
@@ -936,8 +1028,9 @@ pub fn set_light(w: &Watch, on: bool) -> Result<bool, String> {
         let l = w.live(Duration::ZERO);
         l.online && (l.state == "printing" || l.state == "paused")
     };
-    match w.command("light", "control", json!({"type": 2, "status": if on { 1 } else { 0 }, "brightness": if on { 100 } else { 0 }}), Duration::from_secs(3)) {
-        Ok(_) => Ok(on),
+    let data = json!({"type": 2, "status": if on { 1 } else { 0 }, "brightness": if on { 100 } else { 0 }});
+    match w.change("light", "control", "light", data, Duration::from_secs(6), |r| num(r.get("status")).map(|s| s > 0.0) == Some(on)) {
+        Ok(()) => Ok(on),
         Err(e) if was_printing && e.contains("said no") => {
             Err("This printer doesn't allow light changes while printing".into())
         }
@@ -1121,6 +1214,71 @@ mod tests {
     }
 
     #[test]
+    fn hides_figures_that_are_not_the_new_jobs() {
+        let live = |project: Value| {
+            let mut r = Map::new();
+            r.insert("info".into(), json!({"state": "busy", "project": project}));
+            live_from(&r)
+        };
+        // As a Kobra S1 Max sent it while leveling the bed for a 2 h 46 min print.
+        let leveling = json!({"remain_time": 0, "curr_layer": 0, "total_layers": 209, "supplies_usage": 0, "print_time": 1266, "progress": 100,
+            "state": "auto_leveling", "print_status": 9, "filename": "Bottom.gcode", "pause": 0, "task_id": -1});
+        let l = live(leveling.clone());
+        assert_eq!((l.state.as_str(), l.stage.as_deref()), ("printing", Some("Bed leveling")));
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, None));
+
+        // Nothing printed yet, whatever the state says.
+        for (state, pause) in [("vibrating", 0), ("printing", 0), ("paused", 1)] {
+            let mut p = leveling.clone();
+            p["state"] = json!(state);
+            p["print_status"] = json!(1);
+            p["pause"] = json!(pause);
+            let l = live(p);
+            assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, None), "{state}");
+        }
+
+        // Heating up, the time left is right already; the time printing isn't.
+        let mut p = leveling.clone();
+        p["state"] = json!("preheating");
+        p["print_status"] = json!(6);
+        p["progress"] = json!(0);
+        p["remain_time"] = json!(165);
+        let l = live(p);
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, Some(9900.0)));
+
+        // Its first layer.
+        let mut p = leveling.clone();
+        p["state"] = json!("printing");
+        p["print_status"] = json!(1);
+        p["progress"] = json!(0);
+        p["remain_time"] = json!(165);
+        let l = live(p);
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, Some(9900.0)));
+
+        // Flow calibration, a minute into it.
+        let l = live(json!({"remain_time": 165, "curr_layer": 0, "total_layers": 209, "supplies_usage": 298, "print_time": 1, "progress": 0, "state": "flow_calibrating", "print_status": 11}));
+        assert_eq!((l.state.as_str(), l.stage.as_deref(), l.remaining_s, l.used_mm), ("printing", Some("Flow calibration"), Some(9900.0), Some(298.0)));
+
+        // The layer and filament of the print before don't count either.
+        let mut p = leveling.clone();
+        p["curr_layer"] = json!(46);
+        p["supplies_usage"] = json!(4969);
+        let l = live(p);
+        assert_eq!((l.progress, l.layer, l.used_mm), (Some(0.0), Some(0), None));
+
+        // Stopped before it began: nothing was printed.
+        let mut p = leveling.clone();
+        p["state"] = json!("stoped");
+        p["print_status"] = json!(3);
+        let l = live(p);
+        assert_eq!((l.state.as_str(), l.progress), ("cancelled", Some(0.0)));
+
+        // The end of a real print keeps its figures.
+        let l = live(json!({"remain_time": 0, "curr_layer": 209, "total_layers": 209, "print_time": 170, "progress": 100, "state": "printing", "print_status": 1}));
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(1.0), Some(10200.0), Some(0.0)));
+    }
+
+    #[test]
     fn whole_packets_from_pieces() {
         let pkt = publish_packet("a/b", b"{\"x\":1}");
         let mut p = Packets::default();
@@ -1154,7 +1312,13 @@ mod tests {
         let mut r = Map::new();
         r.insert("fan".into(), json!({"fan_speed_pct": 100, "aux_fan_speed_pct": 0, "box_fan_level": 0}));
         let l = live_from(&r);
-        assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, false)]);
+        assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, true)]);
+        assert_eq!(fan_data("box", 40), Ok(json!({"box_fan_level": 40})));
+        assert_eq!(fan_data("aux", 140), Ok(json!({"aux_fan_speed_pct": 100})));
+        assert!(fan_data("hotend", 40).is_err());
+        let asked = fan_data("box", 50).unwrap();
+        assert!(!fan_matches(&json!({"fan_speed_pct": 50, "box_fan_level": 0}), &asked));
+        assert!(fan_matches(&json!({"box_fan_level": 50}), &asked));
     }
 
     #[test]
@@ -1181,5 +1345,62 @@ mod tests {
         assert_eq!(m.pointer("/task_settings/vibration_compensation"), None);
         assert_eq!(m.pointer("/ams_settings/ams_box_mapping/0/paint_color"), Some(&json!([239, 240, 241])));
         assert_eq!(m["filetype"], json!(0));
+    }
+
+    /// A watch with a pretend printer behind it: `reply` gets each message sent and gives the
+    /// report that comes back, if any.
+    fn pretend(reply: impl Fn(&Value) -> Option<Value> + Send + 'static) -> Arc<Watch> {
+        let session = Session { host: "test".into(), port: 0, user: String::new(), pass: String::new(), device_id: "d".into(), model_id: "m".into() };
+        let shared = Arc::new(Mutex::new(Shared { got: true, session: Some(session), ..Default::default() }));
+        let sh = shared.clone();
+        std::thread::spawn(move || loop {
+            {
+                let mut g = sh.lock().unwrap();
+                if g.stop {
+                    return;
+                }
+                for (_, body) in std::mem::take(&mut g.outbox) {
+                    if let Some(v) = reply(&serde_json::from_slice(&body).unwrap()) {
+                        take_report(&mut g, v);
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        });
+        Arc::new(Watch { host: "test".into(), shared })
+    }
+
+    #[test]
+    fn changes_the_printer_never_answers_are_read_back() {
+        // Like a Kobra S1 Max: does it, says nothing, and shows it when asked.
+        let (fan, light) = (std::cell::Cell::new(0), std::cell::Cell::new(0));
+        let w = pretend(move |m| match (m["type"].as_str()?, m["action"].as_str()?) {
+            ("fan", "setSpeed") => { fan.set(m["data"]["box_fan_level"].as_i64()?); None }
+            ("light", "control") => { light.set(m["data"]["status"].as_i64()?); None }
+            ("fan", "query") => Some(json!({"type": "fan", "action": "query", "data": {"box_fan_level": fan.get()}})),
+            ("light", "query") => Some(json!({"type": "light", "action": "query", "data": {"lights": [{"type": 2, "status": light.get()}]}})),
+            _ => None,
+        });
+        assert_eq!(set_fan(&w, "box", 50), Ok(()));
+        assert_eq!(set_light(&w, true), Ok(true));
+        assert_eq!(set_light(&w, false), Ok(false));
+        // Two quick changes to one fan: the newest wins, and the older one isn't an error.
+        let (w2, first) = (w.clone(), Instant::now());
+        let older = std::thread::spawn(move || set_fan(&w2, "box", 80));
+        std::thread::sleep(Duration::from_millis(60));
+        assert_eq!(set_fan(&w, "box", 0), Ok(()));
+        assert_eq!(older.join().unwrap(), Ok(()));
+        assert!(first.elapsed() < Duration::from_secs(5));
+        assert_eq!(w.live(Duration::ZERO).fans[0].pct, 0.0);
+    }
+
+    #[test]
+    fn a_refused_or_ignored_change_is_an_error() {
+        let w = pretend(|m| (m["action"] == "control").then(|| json!({"type": "light", "action": "control", "msgid": m["msgid"], "state": "failed", "code": 10110, "msg": "busy"})));
+        assert_eq!(set_light(&w, true), Err("The printer said no: busy (code 10110).".into()));
+        // An old report that happens to match doesn't count: only a new one does.
+        w.shared.lock().unwrap().reports.insert("fan".into(), json!({"box_fan_level": 30}));
+        let asked = json!({"box_fan_level": 30});
+        assert!(w.change("fan", "setSpeed", "fan box", asked.clone(), Duration::from_millis(700), |r| fan_matches(r, &asked)).unwrap_err().contains("didn't confirm"));
     }
 }

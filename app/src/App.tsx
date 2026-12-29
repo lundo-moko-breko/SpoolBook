@@ -1,11 +1,12 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { DOCK_QUERY } from "./dock";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, hubToken, inDemo, inHub, isPreview, NotPaired, onComputer, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
+import TesterWatcher from "./components/TesterWatcher";
 import DonatePrompt from "./components/DonatePrompt";
 import { currentModelFolderEnv, ModelFolderPromptModal, notifyVaultStoreChanged } from "./components/ModelFolderPrompt";
 import { shouldPromptAfterOpenLibrary } from "./modelFolderReminder.pure";
@@ -32,6 +33,11 @@ import MyFilamentsPage from "./pages/MyFilaments";
 import LorePage, { isLoreTab, LORE_REDIRECTS, savedLoreTab, saveLoreTab, type LoreTab } from "./pages/Lore";
 import HomePage from "./pages/Home";
 import HubLink from "./components/HubLink";
+import { HubAwayBanner } from "./components/HubConnect";
+import SetupWizard from "./components/SetupWizard";
+import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
+import { shouldShowSetupWizard } from "./setupWizard.pure";
+import { canShowHubSettings, getSettingsPage, resolveSettingsPageId } from "./settingsPages.pure";
 import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
 import ToolPage from "./tools/ToolPage";
@@ -53,6 +59,10 @@ const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matche
 
 export default function App() {
   const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : (inHub || inDemo) && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  // A new page starts at its top, not where the last one was scrolled to.
+  useLayoutEffect(() => {
+    document.querySelector(".main")?.scrollTo({ top: 0 });
+  }, [page]);
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
   const setLoreTab = useCallback((t: LoreTab) => {
@@ -85,6 +95,33 @@ export default function App() {
   const [modelFolderPromptOpen, setModelFolderPromptOpen] = useState<boolean>(() => {
     if (!isPreview || typeof location === "undefined") return false;
     return new URLSearchParams(location.search).get("preview_model_folder") === "prompt";
+  });
+  const [hubLink, setHubLink] = useState<HubLinkState | null>(() => {
+    if (!isPreview || typeof location === "undefined") return null;
+    const mode = new URLSearchParams(location.search).get("preview_hub_link");
+    if (mode === "offline" || mode === "not_paired" || mode === "online") {
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Shop Mini",
+        address: "https://workshop.local:7130",
+        state: mode,
+        last_seen: "2026-12-28T10:15:00Z",
+      };
+    }
+    return null;
+  });
+  const [hubLinkState, setHubLinkState] = useState<"loading" | "ready" | "error">(() => {
+    if (inHub || inDemo || phone) return "ready";
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
+      return "ready";
+    }
+    return "loading";
+  });
+  const [wizardDismissed, setWizardDismissed] = useState(false);
+  const [wizardForceOpen, setWizardForceOpen] = useState<boolean>(() => {
+    if (!isPreview || typeof location === "undefined") return false;
+    return new URLSearchParams(location.search).has("preview_wizard");
   });
   const loreSidebar = useLoreSidebar();
 
@@ -221,21 +258,65 @@ export default function App() {
     }
   }, [reload]);
 
+  // The library folder can't be reached (a network drive that isn't connected yet): look again
+  // now and then, and open it as soon as it is there.
+  useEffect(() => {
+    if (!status?.library_error || inHub || inDemo) return;
+    const t = window.setInterval(() => {
+      api.status().then((s) => { if (s.library || !s.library_error) start(false); }).catch(() => {});
+    }, 10000);
+    return () => window.clearInterval(t);
+  }, [status?.library_error, start]);
+
+  const refreshHubLink = useCallback(async (): Promise<HubLinkState | null> => {
+    if (inHub || inDemo || phone) return null;
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
+      return hubLink;
+    }
+    try {
+      const link = await api.hubLinkStatus();
+      setHubLink(link);
+      setHubLinkState("ready");
+      return link;
+    } catch {
+      return null;
+    }
+  }, [hubLink]);
+
   useEffect(() => {
     if (pairing) return;
     start(true);
   }, [start, pairing]);
 
+  useEffect(() => {
+    if (pairing || inHub || inDemo || phone) return;
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) return;
+    api
+      .hubLinkStatus()
+      .then((link) => {
+        setHubLink(link);
+        setHubLinkState("ready");
+      })
+      .catch(() => {
+        setHubLinkState("error");
+      });
+  }, [pairing]);
+
   // The Hub answers again (pull to refresh, the network came back, Reconnect):
   // if loading had failed, load everything again, which also clears the old error.
   const errorRef = useRef(error);
   errorRef.current = error;
+  const hubSeenRef = useRef("online");
   useEffect(() => {
-    if (!inHub || pairing) return;
+    if (inDemo || pairing) return;
     return onHubLink((l) => {
       if (l.state === "online" && errorRef.current) start(false);
+      // A computer that joined a Hub: say so when the Hub goes away or comes back.
+      const was = hubSeenRef.current;
+      hubSeenRef.current = l.state;
+      if (!inHub && was !== l.state) refreshHubLink();
     });
-  }, [start, pairing]);
+  }, [start, pairing, refreshHubLink]);
 
   // Changes made elsewhere (the phone through the Hub, another computer on the same library):
   // read the library again when this window comes back to the front, unless you're typing in a field.
@@ -250,8 +331,8 @@ export default function App() {
       reload();
     };
     const onFront = () => again(3000);
-    // The desktop reads its own library folder (cheap): check every 30 s for other computers'
-    // changes. Phones and browsers fetch over the network, so they refresh when brought back.
+    // The desktop reads its own library folder (cheap), or asks the Hub it joined over the home
+    // network: check every 30 s for other computers' changes. Phones and browsers fetch over the network, so they refresh when brought back.
     const desktop = "__TAURI_INTERNALS__" in window;
     const tick = desktop ? setInterval(() => again(30000), 5000) : undefined;
     // On the computer running the Hub, a save from the phone says so right away.
@@ -331,13 +412,11 @@ export default function App() {
           setLoreTab(redir);
           setPage("lore");
           setFocus(f);
-        } else if (p === "lore" && f?.startsWith("help:")) {
-          nextLoreTab = "help";
-          nextPage = "lore";
-          nextFocus = f.slice("help:".length);
-          setLoreTab("help");
-          setPage("lore");
-          setFocus(nextFocus);
+        } else if (p === "lore" && (f === "help" || f?.startsWith("help:"))) {
+          nextPage = "settings";
+          nextFocus = f;
+          setPage("settings");
+          setFocus(f);
         } else if (p === "lore" && isLoreTab(f)) {
           nextLoreTab = f;
           nextPage = "lore";
@@ -507,12 +586,54 @@ export default function App() {
       />
     );
 
+  const showSetupWizard =
+    (wizardForceOpen || status !== null) &&
+    shouldShowSetupWizard({
+      env: { inHub, inDemo, isPhone: phone },
+      hasLibrary: Boolean(status?.library || hubLink?.mode === "hub"),
+      hasLibraryError: Boolean(status?.library_error),
+      hubLinkResolved: hubLinkState === "ready",
+      hubLinkFailed: hubLinkState === "error",
+      dismissed: wizardDismissed,
+      forceOpen: wizardForceOpen,
+    });
+
+  if (showSetupWizard) {
+    return (
+      <WorkshopContext.Provider value={ws}>
+        <SetupWizard
+          onLater={() => {
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+          }}
+          onNewSystemDone={async (nextStatus) => {
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+            if (nextStatus) setStatus(nextStatus);
+            await start(false);
+            notifyVaultStoreChanged();
+          }}
+          onJoinDone={async (link) => {
+            setHubLink(link);
+            setWizardDismissed(true);
+            setWizardForceOpen(false);
+            await start(false);
+            notifyVaultStoreChanged();
+          }}
+        />
+      </WorkshopContext.Provider>
+    );
+  }
+
+  const desktopHubFoot = !inDemo && !inHub ? desktopHubFooterCopy(hubLink) : null;
+
   const title = NAV.flatMap((s) => s.items).find((n) => n.id === page)?.label ?? (page === "notices" ? "Notifications" : page === "settings" ? "Settings" : page === "library" ? "Settings" : page === "home" ? "SpoolBook" : "SpoolBook");
   return (
     <WorkshopContext.Provider value={ws}>
       <LoreContextProvider>
         <RunWatcher />
         <NoticeWatcher />
+        <TesterWatcher />
         <ShoppingOfflineSync
           ready={offlineCopyReady && !pairing && !error}
           data={{
@@ -590,11 +711,39 @@ export default function App() {
           </nav>
           <div className="nav-bottom">
             {onComputer && <UpdateButton />}
-            {navBtn("settings", "Settings", "rune")}
+            {(() => {
+              const activeSettingsId = page === "library" ? "hub-library" : page === "settings" ? (resolveSettingsPageId(focus) ?? "look-and-layout") : null;
+              const activeSettingsArea = activeSettingsId ? getSettingsPage(activeSettingsId).area : null;
+              const showHubBtn = canShowHubSettings({ inHub, inDemo, onComputer, isPhone: phone, hasLibrary: !!status?.library, isHubHost: !inHub && !inDemo && onComputer });
+              return (
+                <>
+                  <button
+                    className={`nav-btn ${activeSettingsArea === "device" ? "active" : ""}`}
+                    onClick={() => ws.go("settings", "look-and-layout")}
+                  >
+                    <Icon name="rune" />
+                    <span className="nav-label">Device Settings</span>
+                  </button>
+                  {showHubBtn && (
+                    <button
+                      className={`nav-btn ${activeSettingsArea === "hub" ? "active" : ""}`}
+                      onClick={() => ws.go("settings", inHub ? "what-to-track" : inDemo ? "hub-library" : status?.library ? "hub-overview" : "hub-library")}
+                    >
+                      <Icon name="tower" />
+                      <span className="nav-label">Hub Settings</span>
+                    </button>
+                  )}
+                </>
+              );
+            })()}
           </div>
           <div className="sidebar-foot">
             {inDemo ? (
               <span className="lib-none">Demo · nothing is saved</span>
+            ) : desktopHubFoot ? (
+              <button className="lib-name" onClick={() => ws.go("settings", "hub-connection")} title={desktopHubFoot.title}>
+                <span className={desktopHubFoot.online ? "lib-ok" : hubLink?.state === "not_paired" ? "lib-bad" : "lib-warn"}>●</span> Hub: <b>{desktopHubFoot.label}</b>
+              </button>
             ) : isPreview ? (
               <span className="lib-none">Browser preview: changes aren't saved</span>
             ) : inHub && status?.library ? (
@@ -602,15 +751,23 @@ export default function App() {
                 <HubLink compact inSidebar /> Hub: <b>{status.library.name}</b>
               </span>
             ) : status?.library ? (
-              <button className="lib-name" onClick={() => ws.go("library")} title="Your library's name. Rename it in Settings, Library.">
+              <button className="lib-name" onClick={() => ws.go("settings", "hub-library")} title="Your library's name. Rename it in Hub Settings › Library.">
                 <span className="lib-ok">●</span> Library: <b>{status.library.name}</b>
               </button>
             ) : (
-              <span className="lib-none">No library folder yet</span>
+              <span className="lib-none">{status?.library_error ? "Can't reach your library folder" : "No library folder yet"}</span>
             )}
           </div>
         </aside>
         <main className="main">
+          <HubAwayBanner
+            link={hubLink}
+            onRetry={async () => {
+              const next = await refreshHubLink();
+              if (next?.state === "online") await start(false);
+            }}
+            onPairAgain={() => ws.go("settings", "hub-connection")}
+          />
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
@@ -630,6 +787,16 @@ export default function App() {
           {(page === "settings" || page === "library") && (
             <SettingsPage
               tab={page === "library" ? "library" : focus}
+              hubLink={hubLink}
+              onHubLinkChanged={async (link) => {
+                setHubLink(link);
+                await start(false);
+                notifyVaultStoreChanged();
+              }}
+              onOpenWizard={() => {
+                setWizardDismissed(false);
+                setWizardForceOpen(true);
+              }}
               onChanged={async (s, opts) => {
                 setStatus(s);
                 await reload();

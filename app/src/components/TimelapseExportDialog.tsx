@@ -5,9 +5,10 @@ import {
   DEFAULT_EASE_SECS,
   DEFAULT_HOLD_SECS,
   estimateEasedExportFrames,
+  QUALITY_OPTIONS,
   splitFinishIndex,
 } from "../timelapseTiming";
-import type { EaseCurve, ExportJobStatus, ExportOptions, MediaItem, TimelapseFrameMeta, TimelapseTrim } from "../types";
+import type { EaseCurve, ExportJobStatus, ExportOptions, MediaItem, TimelapseExportMeta, TimelapseFrameMeta, TimelapseTrim, VideoQuality } from "../types";
 import { useWatch } from "./CameraWatch";
 import { portal } from "./portal";
 
@@ -18,9 +19,10 @@ const CURVE_OPTIONS: readonly { id: EaseCurve; label: string }[] = [
   { id: "normal", label: "Normal" },
   { id: "sharp", label: "Sharp" },
 ];
+const MAX_LENGTH_SECS = 600;
 type LengthMode = "all" | 15 | 30 | 60 | "custom";
 
-function formatBytes(bytes?: number | null): string {
+export function formatBytes(bytes?: number | null): string {
   if (!bytes || bytes <= 0) return "";
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -44,6 +46,8 @@ export default function TimelapseExportDialog(props: {
   initialMeta?: TimelapseFrameMeta[];
   initialTrim?: TimelapseTrim | null;
   initialVideo?: string | null;
+  /** How the video there now was made. */
+  initialExport?: TimelapseExportMeta | null;
   initialVideoSize?: number | null;
   initialEncoderAvailable?: boolean;
   initialEncoderNote?: string | null;
@@ -58,18 +62,22 @@ export default function TimelapseExportDialog(props: {
   const defaultEaseCurve = watch?.settings.timelapse_ease_curve ?? DEFAULT_EASE_CURVE;
   const defaultHoldSecs = watch?.settings.timelapse_hold_secs ?? DEFAULT_HOLD_SECS;
   const canDownload = !wallLink && !bridgePrinter;
+  // The Hub checks the same: replacing a video on a phone needs the permission to delete one.
+  const phoneMayReplace = !inHub || !!watch?.settings.phone_media_delete;
+  const defaultLength = watch?.settings.timelapse_length_secs ?? 0;
 
   const [frames, setFrames] = useState<string[]>(props.initialFrames ?? []);
   const [meta, setMeta] = useState<TimelapseFrameMeta[]>(props.initialMeta ?? []);
   const [loading, setLoading] = useState(!(props.initialFrames && props.initialFrames.length > 0));
   const [loadErr, setLoadErr] = useState<string | null>(null);
 
-  const [fps, setFps] = useState<15 | 24 | 30>(24);
+  const [fps, setFps] = useState<15 | 24 | 30>(watch?.settings.timelapse_fps ?? 24);
+  const [quality, setQuality] = useState<VideoQuality>(watch?.settings.timelapse_quality ?? "standard");
   const [holdSecs, setHoldSecs] = useState<number>(defaultHoldSecs);
   const [easeSecs, setEaseSecs] = useState<number>(defaultEaseSecs);
   const [easeCurve, setEaseCurve] = useState<EaseCurve>(defaultEaseCurve);
-  const [lengthMode, setLengthMode] = useState<LengthMode>("all");
-  const [customSecs, setCustomSecs] = useState<string>("20");
+  const [lengthMode, setLengthMode] = useState<LengthMode>(defaultLength === 0 ? "all" : defaultLength === 15 || defaultLength === 30 || defaultLength === 60 ? defaultLength : "custom");
+  const [customSecs, setCustomSecs] = useState<string>(defaultLength > 0 ? String(defaultLength) : "20");
   const [align, setAlign] = useState(props.initialAlign ?? true);
   const [deflicker, setDeflicker] = useState(props.initialDeflicker ?? true);
   const [easeEnd, setEaseEnd] = useState(true);
@@ -97,11 +105,33 @@ export default function TimelapseExportDialog(props: {
   const cacheRef = useRef<Map<string, string>>(new Map());
   const pollRef = useRef<number | null>(null);
 
+  const applyMade = (made: TimelapseExportMeta) => {
+    if (made.fps === 15 || made.fps === 24 || made.fps === 30) setFps(made.fps);
+    if (typeof made.hold_secs === "number" && made.hold_secs >= 0 && made.hold_secs <= 5) setHoldSecs(made.hold_secs);
+    if (typeof made.ease_secs === "number" && made.ease_secs >= 1 && made.ease_secs <= 8) setEaseSecs(made.ease_secs);
+    if (CURVE_OPTIONS.some((c) => c.id === made.ease_curve)) setEaseCurve(made.ease_curve!);
+    if (QUALITY_OPTIONS.some((q) => q.id === made.quality)) setQuality(made.quality!);
+    if (made.dropped_dead_frames) setDroppedDeadFrames(made.dropped_dead_frames);
+    if (made.target_secs && made.target_secs > 0) {
+      if (made.target_secs === 15 || made.target_secs === 30 || made.target_secs === 60) {
+        setLengthMode(made.target_secs);
+      } else {
+        setLengthMode("custom");
+        setCustomSecs(String(made.target_secs));
+      }
+    } else {
+      setLengthMode("all");
+    }
+    setAlign(made.align);
+    setDeflicker(made.deflicker);
+  };
+
   // Load timelapse frame list & encoder availability if not already supplied by TimelapsePlayer.
   useEffect(() => {
     if (props.initialFrames && props.initialFrames.length > 0) {
       setFrames(props.initialFrames);
       setMeta(props.initialMeta ?? []);
+      if (props.initialExport) applyMade(props.initialExport);
       const last = props.initialFrames.length - 1;
       const s = props.initialTrim ? Math.min(Math.max(0, props.initialTrim.start), last) : 0;
       const e = props.initialTrim ? Math.min(Math.max(props.initialTrim.end, s), last) : last;
@@ -137,33 +167,7 @@ export default function TimelapseExportDialog(props: {
         if (res.encoder_available !== undefined) setEncoderAvailable(res.encoder_available);
         if (res.encoder_note !== undefined) setEncoderNote(res.encoder_note ?? null);
         if (res.export) {
-          if (res.export.fps === 15 || res.export.fps === 24 || res.export.fps === 30) {
-            setFps(res.export.fps);
-          }
-          if (typeof res.export.hold_secs === "number" && res.export.hold_secs >= 0 && res.export.hold_secs <= 5) {
-            setHoldSecs(res.export.hold_secs);
-          }
-          if (typeof res.export.ease_secs === "number" && res.export.ease_secs >= 1 && res.export.ease_secs <= 8) {
-            setEaseSecs(res.export.ease_secs);
-          }
-          if (res.export.ease_curve === "gentle" || res.export.ease_curve === "normal" || res.export.ease_curve === "sharp") {
-            setEaseCurve(res.export.ease_curve);
-          }
-          if (res.export.dropped_dead_frames) {
-            setDroppedDeadFrames(res.export.dropped_dead_frames);
-          }
-          if (res.export.target_secs && res.export.target_secs > 0) {
-            if (res.export.target_secs === 15 || res.export.target_secs === 30 || res.export.target_secs === 60) {
-              setLengthMode(res.export.target_secs);
-            } else {
-              setLengthMode("custom");
-              setCustomSecs(String(res.export.target_secs));
-            }
-          } else {
-            setLengthMode("all");
-          }
-          setAlign(res.export.align);
-          setDeflicker(res.export.deflicker);
+          applyMade(res.export);
           if (!res.trim && res.frames.length > 0) {
             initStart = Math.min(res.export.trim_start, last);
             initEnd = Math.min(Math.max(res.export.trim_end, initStart), last);
@@ -185,7 +189,7 @@ export default function TimelapseExportDialog(props: {
     return () => {
       dead = true;
     };
-  }, [item.path, props.initialFrames, props.initialMeta, props.initialTrim]);
+  }, [item.path]);
 
   // Load current preview frame image.
   useEffect(() => {
@@ -277,7 +281,7 @@ export default function TimelapseExportDialog(props: {
     if (lengthMode === "all") return null;
     if (typeof lengthMode === "number") return lengthMode;
     const parsed = Number(customSecs);
-    return Number.isFinite(parsed) && parsed >= 1 && parsed <= 3600 ? parsed : null;
+    return Number.isFinite(parsed) && parsed >= 1 && parsed <= MAX_LENGTH_SECS ? parsed : null;
   }, [lengthMode, customSecs]);
 
   const customInvalid = lengthMode === "custom" && resolvedTargetSecs === null;
@@ -321,6 +325,7 @@ export default function TimelapseExportDialog(props: {
       ease_end: hasFinish ? easeEnd : false,
       ease_secs: easeSecs,
       ease_curve: easeCurve,
+      quality,
     };
     try {
       const jobId = await api.mediaTimelapseExport(item.path, opts);
@@ -361,6 +366,7 @@ export default function TimelapseExportDialog(props: {
     holdSecs,
     easeSecs,
     easeCurve,
+    quality,
     trimStart,
     trimEnd,
     align,
@@ -418,13 +424,13 @@ export default function TimelapseExportDialog(props: {
       className="modal-scrim tl-export-scrim"
       role="dialog"
       aria-modal="true"
-      aria-label="Export timelapse video"
+      aria-label="Timelapse video"
       onClick={props.onClose}
     >
       <div className="modal tl-export-modal" onClick={(e) => e.stopPropagation()}>
         <div className="tl-head">
           <div className="tl-title-wrap">
-            <h3>Export video</h3>
+            <h3>{videoPath ? "Change video" : "Make video"}</h3>
             <p className="muted small">{props.title || item.file || "Timelapse"}</p>
           </div>
           <button type="button" className="btn ghost small" onClick={props.onClose} aria-label="Close">×</button>
@@ -553,7 +559,7 @@ export default function TimelapseExportDialog(props: {
                         type="number"
                         aria-label="Custom length in seconds"
                         min={1}
-                        max={3600}
+                        max={MAX_LENGTH_SECS}
                         step={1}
                         value={customSecs}
                         disabled={isRunning}
@@ -564,8 +570,25 @@ export default function TimelapseExportDialog(props: {
                   )}
                 </div>
                 {customInvalid && (
-                  <span className="small warn-text">Enter a length between 1 and 3600 seconds.</span>
+                  <span className="small warn-text">Enter a length between 1 and {MAX_LENGTH_SECS} seconds.</span>
                 )}
+              </div>
+
+              <div className="tl-export-field">
+                <span className="small muted">Quality</span>
+                <div className="tl-seg" role="group" aria-label="Video quality">
+                  {QUALITY_OPTIONS.map((q) => (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className={`btn small-btn${quality === q.id ? " primary" : ""}`}
+                      disabled={isRunning}
+                      onClick={() => setQuality(q.id)}
+                    >
+                      {q.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               <div className="tl-export-field tl-export-field-hold">
@@ -653,7 +676,12 @@ export default function TimelapseExportDialog(props: {
 
             {!encoderAvailable && (
               <div className="notice small">
-                {encoderNote || "Install ffmpeg to export timelapse videos on Linux."}
+                {encoderNote || "Install ffmpeg on the computer running SpoolBook to make timelapse videos."}
+              </div>
+            )}
+            {videoPath && !phoneMayReplace && (
+              <div className="notice small">
+                Phones and tablets can't replace a video here. To allow it, turn on "Allow paired phones and tablets to delete media" on the computer (Hub Settings › Paired devices).
               </div>
             )}
             {exportErr && <div className="notice error small">{exportErr}</div>}
@@ -662,7 +690,7 @@ export default function TimelapseExportDialog(props: {
             {videoPath && !isRunning && (
               <div className="tl-export-ready">
                 <div className="small">
-                  <strong>{job?.state === "done" ? "Video exported" : "Exported video ready"}</strong>
+                  <strong>{job?.state === "done" ? "Video made" : "Current video"}</strong>
                   {videoSize ? <span className="muted"> · {formatBytes(videoSize)}</span> : null}
                   {deadDropped > 0 ? (
                     <span className="muted"> · Trimmed {deadDropped} static end frame{deadDropped === 1 ? "" : "s"}</span>
@@ -697,11 +725,11 @@ export default function TimelapseExportDialog(props: {
                       <div className="tl-export-progress-fill" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="tl-export-progress-text small muted">
-                      Encoding {job?.frame ?? 0}/{job?.total ?? totalOutFrames} ({pct}%)
+                      Making {job?.frame ?? 0}/{job?.total ?? totalOutFrames} ({pct}%)
                     </span>
                   </div>
                 ) : job?.state === "cancelled" ? (
-                  <span className="small muted">Export cancelled.</span>
+                  <span className="small muted">Cancelled. Nothing was changed.</span>
                 ) : (
                   <span className="tl-export-summary muted small">
                     {formatDuration(totalOutFrames, fps)} · {fps} fps · {totalOutFrames} frames · H.264 .m4v
@@ -713,21 +741,21 @@ export default function TimelapseExportDialog(props: {
               <div className="tl-export-footer-actions">
                 {isRunning ? (
                   <button type="button" className="btn small" onClick={cancelExport}>
-                    Cancel export
+                    Stop
                   </button>
                 ) : (
                   <>
                     <button type="button" className="btn ghost small" onClick={props.onClose}>
                       Cancel
                     </button>
-                    {!inHub && (
+                    {canDownload && (
                       <button
                         type="button"
                         className="btn primary small"
-                        disabled={!encoderAvailable || frames.length === 0 || customInvalid}
+                        disabled={(!!videoPath && !phoneMayReplace) || !encoderAvailable || frames.length === 0 || customInvalid}
                         onClick={startExport}
                       >
-                        {videoPath ? "Re-export" : "Export .m4v"}
+                        {videoPath ? "Make it again" : "Make video"}
                       </button>
                     )}
                   </>

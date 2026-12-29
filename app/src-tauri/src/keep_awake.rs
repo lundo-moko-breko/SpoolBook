@@ -6,6 +6,8 @@
 //! setting off, or quitting the app releases the assertion immediately.
 
 use serde::Serialize;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{save_settings, AppState};
@@ -127,7 +129,7 @@ pub(crate) fn release(state: &AppState) {
 }
 
 #[tauri::command]
-pub fn keep_awake_get(state: State<'_, AppState>) -> KeepAwake {
+pub fn keep_awake_get(state: State<'_, Arc<AppState>>) -> KeepAwake {
     let enabled = state.settings.lock().unwrap().keep_awake;
     let hub_running = state.hub.lock().unwrap().is_some();
     let mut ctrl = state.keep_awake.lock().unwrap();
@@ -136,7 +138,7 @@ pub fn keep_awake_get(state: State<'_, AppState>) -> KeepAwake {
 }
 
 #[tauri::command]
-pub fn keep_awake_set(state: State<'_, AppState>, enabled: bool) -> Result<KeepAwake, String> {
+pub fn keep_awake_set(state: State<'_, Arc<AppState>>, enabled: bool) -> Result<KeepAwake, String> {
     let settings = {
         let mut s = state.settings.lock().unwrap();
         s.keep_awake = enabled;

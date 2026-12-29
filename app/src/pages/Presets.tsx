@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useState } from "react";
 import { attunedFor, useAttunements, type Attuned } from "../attune";
 import { api, inHub } from "../api";
@@ -78,7 +79,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [view, setViewRaw] = useState<View>(() => (MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
+  const [view, setViewRaw] = useState<View>(() => (props.focus?.startsWith("fit:") ? "print" : MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
   const [check, setCheckRaw] = useState<CheckView>(() => (["added", "mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "added"));
   const setCheck = (c: CheckView) => { setCheckRaw(c); lsSet(CHECK_KEY, c); };
   const [bench, setBench] = useState<BenchTarget | null>(null);
@@ -163,6 +164,7 @@ export default function PresetsPage(props: { focus?: string }) {
     <>
       <div className="page-head">
         <h1>Print setup</h1>
+        <PageHelpLink slug="presets" />
         <span className="muted small">{fil.tuned.length} tuned · {specs.length} pulled</span>
       </div>
       <div className="lib-page">
@@ -212,7 +214,7 @@ export default function PresetsPage(props: { focus?: string }) {
             <FilamentsList fil={fil} slicers={orca} search={search} onOpen={openBench} onMake={() => setView("tune")} onCast={() => setView("cast")} onAttune={(id) => { setAttuneFor(id); setView("attune"); }} />
           </>
         )}
-        {view === "print" && <PrintLauncher />}
+        {view === "print" && <PrintLauncher initialSource={props.focus?.startsWith("fit:") ? props.focus.slice(4) : undefined} />}
         {view === "attune" && attuneFor && <AttuneView reagent={attuneFor} />}
         {view === "recipes" && <RecipesView slicers={castable} />}
         {view === "check" && check === "added" && <SlicerAdded />}
@@ -265,7 +267,7 @@ function SlicersView(props: { slicers: SlicerInfo[]; scan: SlicerPresets[] | nul
       <div className="seg" style={{ marginBottom: 12 }}>
         {KINDS.map((k) => <button key={k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{k === "all" ? "All" : KIND_LABEL[k]}</button>)}
       </div>
-      {!orca.length && <div className="small muted">No Orca-family slicer found on this computer. Point to one in Settings, Slicers.</div>}
+      {!orca.length && <div className="small muted">No Orca-family slicer found on this computer. Point to one in Device Settings › Slicers.</div>}
       {orca.map((sl) => {
         const s = props.scan?.find((x) => x.slicer === sl.id);
         const rows = (s?.found ?? []).filter((f) => (kind === "all" || f.kind === kind) && matchesAll(props.search, f.name, f.inherits, KIND_LABEL[f.kind], STATUS[f.status].label));
@@ -1132,7 +1134,7 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
     { label: "Brand preset", detail: row.donor ? `${row.donor.preset}, from ${row.donor.slicer_name}` : row.how === "brand" ? "The base is the brand's own" : "None found", n: count("brand"), on: !!row.donor || row.how === "brand" },
     { label: "Library data", detail: "Temperatures, max flow, density, price, color", n: count("library"), on: count("library") > 0 },
     { label: "Style", detail: styleLabel(row.style || "balanced"), n: count("style"), on: count("style") > 0 },
-    { label: "Calibration", detail: "Coming next: test prints for this printer", on: false },
+    { label: "Calibration", detail: count("attuned") ? "Measured with Attune" : "None yet. Attune this filament to add it", n: count("attuned"), on: count("attuned") > 0 },
     ...(inp.inherited ? [{ label: "Main's changes", detail: "This variant builds on Main", n: count("main"), on: count("main") > 0 }] : []),
     { label: "Your changes", detail: count("yours") ? "Set by you" : "None yet", n: count("yours"), on: count("yours") > 0 },
   ] : [];
@@ -1251,7 +1253,6 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
             Cast to {sl}
           </button>
           <IncludeColor onChange={refresh} />
-          <button className="btn" disabled title="Coming next" style={{ marginTop: 6 }}>Calibrate…</button>
           {variant && saved && mainSaved && (
             <label className="check small" style={{ marginTop: 10, display: "flex" }} title="When on, this variant is Main plus its own changes, so edits to Main flow through.">
               <input type="checkbox" checked={!saved.record.detached} disabled={busy} onChange={(e) => setFollow(e.target.checked)} />

@@ -315,10 +315,53 @@ export interface Catalog {
 }
 
 export interface Status {
-  library: { path: string; name: string; id: string } | null;
+  /** `cloud`: the cloud drive its folder is in, such as "iCloud Drive". */
+  library: { path: string; name: string; id: string; cloud?: string } | null;
   library_error: string | null;
   lore_dir: string;
   device_id: string;
+}
+
+/** Read-only check of a candidate library folder before opening or creating it. */
+export interface LibraryLook {
+  readable: boolean;
+  empty: boolean;
+  library: { id: string; name: string } | null;
+  /** The cloud drive the folder is in, such as "iCloud Drive" or "OneDrive". */
+  cloud?: string;
+  /** The library that was here was moved away: where to, and when. */
+  moved?: { to: string; at: string };
+}
+
+/** What moving the library would be, before anything is written. */
+export interface LibraryMoveCheck {
+  from: string;
+  to: string;
+  from_cloud?: string;
+  to_cloud?: string;
+  files: number;
+  bytes: number;
+  /** Free space in the new place, when the system tells. */
+  free?: number;
+  /** The Vault's folder when it isn't in the library: it stays where it is. */
+  vault_elsewhere?: string;
+  /** Why it can't be moved there now, in words. Moving is refused while this is set. */
+  problem?: string;
+}
+
+export interface LibraryMoveStatus {
+  /** It can only be stopped while `copying`. */
+  state: "none" | "copying" | "switching" | "finishing" | "done" | "failed" | "stopped";
+  files: number;
+  files_total: number;
+  bytes: number;
+  bytes_total: number;
+  /** The old folder, which stays as a backup. */
+  from: string;
+  to: string;
+  error?: string;
+  /** Done, but there's something to know or do. */
+  notes?: string[];
 }
 
 export type RecordKind = "reagent" | "companion" | "stash_filament" | "spool" | "place" | "setting" | "label" | "journal" | "preset" | "attunement" | "pack" | "print" | "artifact" | "watcher" | "notice" | "alert_log" | "ticket" | "maintenance" | "note" | "shopping_item";
@@ -421,6 +464,10 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  /** When a print that ended goes back to Idle (finishedRule.pure.ts). */
+  finished?: Partial<FinishedRule>;
+  /** Set to true when the user clicks "Not now" on the gentle level move-up suggestion. */
+  level_nudge_dismissed?: boolean;
   [k: string]: unknown;
 }
 
@@ -815,6 +862,51 @@ export interface HubStatus {
   other_addresses?: string[];
 }
 
+/** What is in the person's own certificate. */
+export interface HubCertInfo {
+  /** Host names; one can start with `*.`. */
+  names: string[];
+  /** Names the Hub uses itself. Paired devices use them, so they keep the Hub's own certificate. */
+  kept_by_hub: string[];
+  issuer: string;
+  /** Unix seconds. */
+  until: number;
+  expired: boolean;
+}
+
+/** The person's own certificate for the Hub. */
+export interface HubCert {
+  /** One was set, even if it can't be used right now (`error`). */
+  set: boolean;
+  /** Left out while the Hub is off or the certificate can't be used. */
+  cert?: HubCertInfo;
+  /** Addresses that use it now; `*.` stands for a name the person picks. */
+  addresses: string[];
+  /** The files it follows; left out when SpoolBook keeps a copy. */
+  follows?: { cert: string; key: string };
+  /** Why it isn't used, or why a renewed one wasn't taken (then `cert` is still the older one). */
+  error?: string;
+}
+
+/** The Hub running without a window on this computer (Hub Settings › Overview, desktop only). */
+export interface BackgroundHub {
+  /** False where it can't be set up; `why_not` says why, in words for people. */
+  supported: boolean;
+  why_not?: string;
+  /** Set up to start when this person signs in to the computer. */
+  installed: boolean;
+  running: boolean;
+  /** Running, but the system is asking for permission to read SpoolBook's saved keys. */
+  waiting?: "keychain";
+  /** The version that is running, and whether a restart is needed because the app is newer. */
+  version?: string;
+  needs_restart?: boolean;
+  /** Why it isn't running although it is set up. */
+  error?: string;
+  /** The file with its messages. */
+  log?: string;
+}
+
 /** A temperature/humidity sensor, as Homebridge lists it now. */
 export interface SensorNow {
   id: string;
@@ -834,7 +926,7 @@ export interface SensorReading {
   rh?: number;
 }
 
-/** A slicer on this computer (Settings, Slicers). */
+/** A slicer on this computer (Device Settings › Slicers). */
 export interface SlicerInfo {
   id: string;
   name: string;
@@ -1079,6 +1171,8 @@ export interface RecipeIn {
   full_name?: string;
   /** The process to build on instead of the printer's default. */
   base?: string;
+  /** Print setup with an existing project: its own settings go on the base first. */
+  from_file?: { path: string; keep?: KeepSettings; remap: number[]; picks?: ComparePicks };
 }
 
 export interface RecipePresetRow {
@@ -1255,10 +1349,10 @@ export interface Live {
   problem?: string;
   /**
    * Set by the app, not the printer: the last print ended (finished or
-   * cancelled) and when SpoolBook first saw that. Once it is older than the
-   * device's "finished" time, `state` reads idle and this keeps the news.
+   * cancelled) and when SpoolBook first saw that. Once the library's rule says
+   * it is over, `state` reads idle in the monitor and this keeps the news.
    */
-  ended?: { state: "complete" | "cancelled"; at: string; file?: string };
+  ended?: EndedPrint;
   /** The printer's own id for the current job. */
   job_id?: string;
   /** How the last job ended, where the printer still says (Anycubic LAN Mode). */
@@ -1331,7 +1425,7 @@ export interface QueuedJob {
   /** The slicer asked to print right away ("Upload and print"). */
   print: boolean;
   plate?: number;
-  /** "Slicer → Lil Panda", "Watch folder", "SpoolBook". */
+  /** "Slicer → Desk A1", "Watch folder", "SpoolBook". */
   from?: string;
   at?: string;
   choices?: QueueChoices;
@@ -1369,6 +1463,29 @@ export interface LiveEntry {
   live: Live;
   needs?: LiveNeeds;
   at: string;
+  /** How the last print ended, worked out where the printers are read. An older Hub leaves it out. */
+  ended?: EndedPrint;
+  plate_watch?: PlateWatch;
+}
+
+export interface EndedPrint {
+  state: "complete" | "cancelled";
+  at: string;
+  file?: string;
+  /** The library's rule says it is over: show Idle. */
+  over?: boolean;
+  /** Someone or the plate check said the plate is empty. Time alone never does. */
+  cleared?: boolean;
+  /** It was over before SpoolBook first looked, so `at` isn't when it ended. */
+  unseen?: boolean;
+}
+
+/** When a print that ended goes back to Idle; the same for the whole library. */
+export interface FinishedRule {
+  /** `picture`: the plate check decides, and time does for a printer without one. */
+  rule: "time" | "picture" | "either";
+  /** 0: until the next print. */
+  minutes: number;
 }
 
 export interface CameraHealth {
@@ -1441,6 +1558,25 @@ export interface InOutDone {
   backups: string[];
 }
 
+/** How much of an existing project's own process to keep: everything, or only what was changed for the model. */
+export type KeepSettings = "all" | "changes";
+export interface FileSetting { key: string; value: string }
+
+/** Compare: which side a setting is taken from, over everything else. */
+export type ComparePicks = Record<string, "file" | "printer">;
+/** One setting where the file, the printer's process and the new project aren't all the same. */
+export interface CompareRow {
+  key: string;
+  /** null: it can't come along to this printer. */
+  file: string | null;
+  /** null: the slicer's default. */
+  printer: string | null;
+  result: string | null;
+  /** Changed for this model, as the file says. */
+  changed: boolean;
+}
+export interface ProjectCompare { rows: CompareRow[]; notes: string[] }
+
 /** What an existing .3mf project holds (Transmogrify). */
 export interface ProjectInfo {
   app: string;
@@ -1456,6 +1592,15 @@ export interface ProjectInfo {
   object_settings: string[];
   /** Per filament slot: whether any object, painted face, support or the wipe tower uses it. */
   used?: boolean[];
+  /** Whether it has a process of its own to keep (not just shapes and colors). */
+  has_process?: boolean;
+  layer_height?: number | null;
+  /** The process settings changed from the slicer's own; null when the file doesn't say. */
+  process_changes?: FileSetting[] | null;
+  /** Per filament slot: settings changed from its preset. These stay behind. */
+  filament_changes?: FileSetting[][];
+  /** Printer settings changed in the project. These stay behind too. */
+  printer_changes?: string[];
 }
 
 /** One slot as OrcaSlicer's filament Sync reads it (Moonraker lane_data). */
@@ -1511,6 +1656,22 @@ export interface VaultWork {
   size: number;
   note: string;
   kind: "project" | "sliced" | "model";
+  /** On a computer connected to a Hub: a copy on this computer, not one on the Hub. */
+  here?: boolean;
+  /** With `here`: the Hub has a backup of it as it is now. */
+  backed_up?: boolean;
+}
+/** The Hub's last backup of a working copy that is open on a computer connected to it. */
+export interface VaultDraft {
+  /** The computer's id on the Hub, and its name. */
+  device: string;
+  computer: string;
+  file: string;
+  from: string;
+  size: number;
+  at: string;
+  /** It's this computer's own. */
+  mine: boolean;
 }
 export interface VaultMesh {
   data: string;
@@ -1870,6 +2031,7 @@ export interface WatchRunner {
 }
 
 export type EaseCurve = "gentle" | "normal" | "sharp";
+export type VideoQuality = "small" | "standard" | "high";
 
 export interface WatchStatus {
   settings: {
@@ -1884,6 +2046,11 @@ export interface WatchStatus {
     timelapse_ease_secs?: number;
     timelapse_ease_curve?: EaseCurve;
     timelapse_hold_secs?: number;
+    timelapse_video?: boolean;
+    timelapse_quality?: VideoQuality;
+    timelapse_fps?: 15 | 24 | 30;
+    /** 0: every picture is used once. */
+    timelapse_length_secs?: number;
   };
   runner: WatchRunner | null;
   model: { id: string; size: number; credit: string; license: string };
@@ -1948,6 +2115,7 @@ export interface TimelapseExportMeta {
   ease_end?: boolean;
   ease_secs?: number;
   ease_curve?: EaseCurve;
+  quality?: VideoQuality;
   dropped_dead_frames?: number;
   width: number;
   height: number;
@@ -1966,6 +2134,7 @@ export interface ExportOptions {
   ease_end?: boolean;
   ease_secs?: number;
   ease_curve?: EaseCurve;
+  quality?: VideoQuality;
 }
 
 export interface ExportJobStatus {
@@ -2023,6 +2192,8 @@ export interface MediaTimelapse {
   export?: TimelapseExportMeta | null;
   encoder_available?: boolean;
   encoder_note?: string | null;
+  /** The job making its video right now. */
+  export_job?: string | null;
 }
 
 export interface LiveTimelapseStatus {
@@ -2074,7 +2245,7 @@ export interface PlateCheckResult {
   check?: PlateCheck;
 }
 
-/** Kinds of notices: one row each in Settings › Notifications later (spec §6g). */
+/** Kinds of notices: one row each in Hub Settings › Notifications later (spec §6g). */
 export type NoticeKind = "print_done" | "print_failed" | "print_paused" | "printer_error" | "printer_offline" | "camera_problem" | "spool_low" | "spool_exposed" | "restock" | "drying_done" | "desiccant_due" | "humidity" | "vault_review" | "watcher_problem" | "maintenance_due" | "sensor_relinked" | "other";
 
 /**
@@ -2327,7 +2498,7 @@ export interface ForwardDestStatus {
   last_error: string | null;
 }
 
-// ---- OS permissions and checks (Settings › This computer, desktop-only) -----
+// ---- OS permissions and checks (Device Settings › Permissions, desktop-only) -----
 
 export type PermissionState = "ok" | "blocked" | "unknown" | "not_needed";
 
@@ -2362,7 +2533,7 @@ export interface KeepAwake {
   note?: string | null;
 }
 
-// ---- Passive Bluetooth sensors (Settings › Sensors, desktop-only) -----------
+// ---- Passive Bluetooth sensors (Hub Settings › Sensors, desktop-only) -----------
 
 export interface BleSettings {
   listening: boolean;
@@ -2410,7 +2581,7 @@ export interface BleHeardResponse {
   added: BleSensorRecord[];
 }
 
-/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Settings › Sensors). */
+/** Ambiguous Apple Home / Homebridge sensor re-link prompt (Hub Settings › Sensors). */
 export interface RelinkPrompt {
   old_id: string;
   old_name: string;
@@ -2553,3 +2724,6 @@ export interface UpdateStatus {
   total: number | null;
   error: string | null;
 }
+
+export type { HubLink, HubLinkPreview, LibraryMode } from "./hubLink.pure";
+

@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, inHub, wallLink } from "../api";
 import { useWorkshop } from "../workshop";
@@ -351,7 +352,7 @@ export default function MediaPage(props: { focus?: string }) {
                     className="btn small-btn"
                     onClick={() => setExportItem(item)}
                   >
-                    {item.video ? "Re-export…" : "Export video…"}
+                    {item.video ? "Change video…" : "Make video…"}
                   </button>
                 )}
                 {!inHub && item.video && (
@@ -397,6 +398,7 @@ export default function MediaPage(props: { focus?: string }) {
       <div className="page-head">
         <div>
           <h1>Media</h1>
+        <PageHelpLink slug="media-and-timelapses" />
           <p className="muted">Finished print pictures and timelapses across your workshop, newest first.</p>
         </div>
       </div>

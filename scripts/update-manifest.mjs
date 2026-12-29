@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const conf = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../app/src-tauri/tauri.conf.json"), "utf8"));
 const RELEASES = "https://github.com/lundo-moko-breko/SpoolBook/releases/download";
 /** Every kind of install that updates itself. A list missing one would strand those people. */
-const PLATFORMS = ["darwin-aarch64", "darwin-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi", "linux-x86_64-appimage"];
+const PLATFORMS = ["darwin-aarch64", "darwin-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi", "linux-x86_64-appimage", "linux-aarch64-appimage"];
 
 const b64 = (s) => Buffer.from(s, "base64");
 

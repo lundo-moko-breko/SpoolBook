@@ -29,6 +29,7 @@ use spoolbook_core::library::{now_rfc3339, to_pretty, RecordKind, StoredRecord};
 use spoolbook_core::store::Expect;
 use spoolbook_watch::{download, model, plate, rules, Area, CameraLevel, Detection, Detector, PrintScore, Sensitivity, Verdict, OBICO_MODEL};
 
+use crate::host::Host;
 use crate::{err, AppState, CmdResult};
 
 const SETTING_ID: &str = "camera-watch";
@@ -77,6 +78,18 @@ pub struct WatchSettings {
     /// Default hold duration at the end of a timelapse export (seconds, 0..=5).
     #[serde(default = "default_hold_secs")]
     pub timelapse_hold_secs: f64,
+    /// Make a video when a timelapse finishes, and when an older one is opened.
+    #[serde(default = "yes")]
+    pub timelapse_video: bool,
+    /// `"small"`, `"standard"` or `"high"`.
+    #[serde(default = "default_video_quality")]
+    pub timelapse_quality: String,
+    /// 15, 24 or 30.
+    #[serde(default = "default_video_fps")]
+    pub timelapse_fps: u32,
+    /// Fit the video into this many seconds. 0: every picture is used once.
+    #[serde(default)]
+    pub timelapse_length_secs: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -100,6 +113,12 @@ fn default_ease_curve() -> String {
 fn default_hold_secs() -> f64 {
     1.5
 }
+fn default_video_quality() -> String {
+    "standard".into()
+}
+fn default_video_fps() -> u32 {
+    24
+}
 impl Default for WatchSettings {
     fn default() -> Self {
         WatchSettings {
@@ -115,8 +134,26 @@ impl Default for WatchSettings {
             timelapse_ease_secs: default_ease_secs(),
             timelapse_ease_curve: default_ease_curve(),
             timelapse_hold_secs: default_hold_secs(),
+            timelapse_video: true,
+            timelapse_quality: default_video_quality(),
+            timelapse_fps: default_video_fps(),
+            timelapse_length_secs: 0,
             updated_at: None,
             updated_by: None,
+        }
+    }
+}
+impl WatchSettings {
+    /// How a timelapse video is made unless someone asks for something else.
+    pub(crate) fn video_options(&self) -> crate::timelapse_export::ExportOptions {
+        crate::timelapse_export::ExportOptions {
+            fps: self.timelapse_fps,
+            hold_secs: self.timelapse_hold_secs,
+            target_secs: (self.timelapse_length_secs > 0).then_some(self.timelapse_length_secs as f64),
+            ease_secs: Some(self.timelapse_ease_secs),
+            ease_curve: Some(self.timelapse_ease_curve.clone()),
+            quality: self.timelapse_quality.clone(),
+            ..Default::default()
         }
     }
 }
@@ -603,15 +640,14 @@ fn put_runner(state: &AppState, f: impl FnOnce(&mut Runner), force: bool) {
 
 /// Starts the background watcher. It does nothing until watching is turned on
 /// for this computer.
-pub fn start(app: tauri::AppHandle) {
-    use tauri::Manager;
+pub fn start(host: Host) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(2));
-        let state = app.state::<AppState>();
+        let state = host.state();
         if state.library.read().unwrap().is_none() {
             continue;
         }
-        tick(&app, &state);
+        tick(&host, state);
     });
 }
 
@@ -639,7 +675,7 @@ fn cached_printers(state: &AppState) -> Vec<StoredRecord> {
     l
 }
 
-fn tick(app: &tauri::AppHandle, state: &AppState) {
+fn tick(host: &Host, state: &AppState) {
     let Some((s, runs_on)) = current_settings(state) else { return };
     let device = crate::vault::device(state);
     if !s.on || runs_on.as_deref() != Some(device.as_str()) {
@@ -655,7 +691,7 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
     };
     let Some(det) = det else {
         if !busy {
-            prepare_model(app.clone(), state, &device, s.every_secs);
+            prepare_model(host.clone(), state, &device, s.every_secs);
         }
         return;
     };
@@ -678,14 +714,14 @@ fn tick(app: &tauri::AppHandle, state: &AppState) {
             continue;
         }
         mem().lock().unwrap().printers.entry(id.to_string()).or_default().due = Some(Instant::now());
-        check_one(app, state, &det, &s, rec);
+        check_one(host, state, &det, &s, rec);
     }
     let changed = mem().lock().unwrap().runner.watching != watching;
     put_runner(state, |r| r.watching = watching, changed || mem().lock().unwrap().runner_written.is_none_or(|t| t.elapsed() > BEAT));
 }
 
 /// Downloads (if needed) and loads the model, then times it, in the background.
-fn prepare_model(app: tauri::AppHandle, state: &AppState, device: &str, every: u32) {
+fn prepare_model(host: Host, state: &AppState, device: &str, every: u32) {
     mem().lock().unwrap().busy = true;
     let path = model_path(state);
     let name = this_computer();
@@ -693,8 +729,7 @@ fn prepare_model(app: tauri::AppHandle, state: &AppState, device: &str, every: u
         *r = Runner { device: device.to_string(), name: name.clone(), model: "loading".into(), ..Default::default() };
     }, true);
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = &*app.state::<AppState>();
+        let state = &*host.state();
         let ready = path.is_file() && download::verify(&OBICO_MODEL, &path);
         if !ready {
             put_runner(state, |r| {
@@ -758,7 +793,7 @@ fn new_alert_id() -> String {
 }
 
 /// One look at one printer.
-fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRecord) {
+fn check_one(host: &Host, state: &AppState, det: &Detector, s: &WatchSettings, rec: &StoredRecord) {
     let id = rec.record.get("id").and_then(Value::as_str).unwrap_or_default().to_string();
     let pw = printer_watch(&rec.record);
     let sens = pw.sensitivity.unwrap_or(s.sensitivity);
@@ -943,8 +978,8 @@ fn check_one(app: &tauri::AppHandle, state: &AppState, det: &Detector, s: &Watch
         "keep"
     };
     let tl_finish_secs = pw.timelapse_finish_secs.unwrap_or(DEFAULT_TIMELAPSE_FINISH_SECS).clamp(10, 120);
-    step_timelapse(app, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
-    step_plate_watch(app, state, &id, &live, s.finished_picture, wait_secs);
+    step_timelapse(host, state, &id, &live, tl_every, pw.timelapse_default, tl_style, tl_light, tl_finish_secs);
+    step_plate_watch(host, state, &id, &live, s.finished_picture, wait_secs);
     if live.online && !busy && live.camera && s.finished_picture {
         let now_s = now_unix_secs();
         let should = mem()
@@ -1087,6 +1122,20 @@ struct SettingsArgs {
     finished_picture: Option<bool>,
     #[serde(default)]
     phone_media_delete: Option<bool>,
+    #[serde(default)]
+    timelapse_ease_secs: Option<f64>,
+    #[serde(default)]
+    timelapse_ease_curve: Option<String>,
+    #[serde(default)]
+    timelapse_hold_secs: Option<f64>,
+    #[serde(default)]
+    timelapse_video: Option<bool>,
+    #[serde(default)]
+    timelapse_quality: Option<String>,
+    #[serde(default)]
+    timelapse_fps: Option<u32>,
+    #[serde(default)]
+    timelapse_length_secs: Option<u32>,
     /// Watch from this computer instead of the Hub's.
     #[serde(default)]
     here: Option<bool>,
@@ -1170,6 +1219,11 @@ fn plate_path(id: &str, key: &str) -> String {
     format!("watching/plates/{}/{key}.jpg", safe_key(id))
 }
 
+/// What the watcher last wrote about a printer.
+pub(crate) fn printer_state(state: &AppState, id: &str) -> Option<PrinterState> {
+    read_json(state, &state_path(id))
+}
+
 fn status_now(state: &AppState) -> CmdResult<Value> {
     let (s, _) = load_settings(state)?;
     let device = crate::vault::device(state);
@@ -1242,6 +1296,29 @@ fn settings_save(state: &AppState, a: SettingsArgs, device: Option<&Value>) -> C
     if let Some(x) = a.finished_picture {
         s.finished_picture = x;
     }
+    if let Some(x) = a.timelapse_ease_secs {
+        s.timelapse_ease_secs = x.clamp(1.0, 8.0);
+    }
+    if let Some(x) = a.timelapse_ease_curve {
+        s.timelapse_ease_curve = x;
+    }
+    if let Some(x) = a.timelapse_hold_secs {
+        s.timelapse_hold_secs = x.clamp(0.0, 5.0);
+    }
+    if let Some(x) = a.timelapse_video {
+        s.timelapse_video = x;
+    }
+    if let Some(x) = a.timelapse_quality {
+        s.timelapse_quality = x;
+    }
+    if let Some(x) = a.timelapse_fps {
+        s.timelapse_fps = x;
+    }
+    if let Some(x) = a.timelapse_length_secs {
+        s.timelapse_length_secs = x;
+    }
+    // The same rules a video is checked against, so a saved choice always works.
+    crate::timelapse_export::validate_options_with_flags(&s.video_options(), &[false])?;
     if device.is_none() {
         if let Some(x) = a.phone_media_delete {
             s.phone_media_delete = x;
@@ -1385,7 +1462,7 @@ fn test_now(state: &AppState, a: IdArgs) -> CmdResult<Value> {
         None => {
             let (s, _) = load_settings(state)?;
             if !s.on {
-                return Err("Turn on Camera watch first (Settings › Camera watch).".into());
+                return Err("Turn on Camera watch first (Hub Settings › Watching prints).".into());
             }
             let r = TestResult { printer: a.id.clone(), status: "asked".into(), at: now_rfc3339(), by: Some(this_computer()), ..Default::default() };
             write_json(state, &test_path(&a.id), &r)?;
@@ -2041,7 +2118,7 @@ fn maybe_capture_late_finished(state: &AppState, id: &str, now_secs: i64) -> boo
 }
 
 fn step_plate_watch(
-    app: &tauri::AppHandle,
+    host: &Host,
     state: &AppState,
     id: &str,
     live: &spoolbook_scrying::Live,
@@ -2104,7 +2181,7 @@ fn step_plate_watch(
                         let completed = mem().lock().unwrap().printers.get(id).and_then(|p| p.timelapse.last_completed.clone());
                         if let Some((folder, sc_path)) = completed {
                             if crate::media::append_finished_frame_to_timelapse(state, &folder, &sc_path, &raw_bytes).is_ok() {
-                                spawn_timelapse_analysis(app.clone(), folder);
+                                finish_timelapse(host.clone(), folder, Duration::ZERO);
                             }
                         }
                     }
@@ -2288,7 +2365,7 @@ pub fn printer_watch_info_now(state: &AppState, id: &str) -> CmdResult<PrinterWa
 #[tauri::command]
 pub fn printer_watch_info(app: tauri::AppHandle, id: String) -> CmdResult<PrinterWatchInfo> {
     use tauri::Manager;
-    printer_watch_info_now(&app.state::<AppState>(), &id)
+    printer_watch_info_now(&app.state::<Arc<AppState>>(), &id)
 }
 
 /// Returns a user-facing reason if SpoolBook cannot record a timelapse for `id` right now.
@@ -2358,7 +2435,7 @@ pub async fn watch(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
     if !cmd.starts_with("watch_") {
         return Err(format!("Unknown command: {cmd}"));
     }
-    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<Arc<AppState>>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
 }
 
 
@@ -2485,6 +2562,17 @@ pub(crate) struct LiveTimelapseStatus {
 
 pub(crate) fn live_timelapse_path(id: &str) -> String {
     format!("watching/timelapse/{}.json", safe_key(id))
+}
+
+/// Whether any printer's timelapse is being recorded. A note older than an
+/// hour is left over from a computer that went away.
+pub(crate) fn recording_now(state: &AppState) -> bool {
+    let lib = state.library.read().unwrap();
+    let Some(store) = lib.as_ref().map(|l| l.store()) else { return false };
+    store.list("watching/timelapse").unwrap_or_default().iter().filter_map(|e| serde_json::from_slice::<LiveTimelapseSnapshot>(&store.read(&e.path).ok()??).ok()).any(|s| {
+        let fresh = chrono::DateTime::parse_from_rfc3339(&s.updated_at).is_ok_and(|t| chrono::Utc::now().signed_duration_since(t).num_minutes() < 60);
+        fresh && (s.finishing || matches!(s.state.as_str(), "recording" | "waiting_first_layer"))
+    })
 }
 
 fn clear_live_timelapse_snapshot(state: &AppState, id: &str) {
@@ -3478,16 +3566,50 @@ impl TimelapseTracker {
     }
 }
 
-fn spawn_timelapse_analysis(app: tauri::AppHandle, folder: String) {
+/// Lines up a finished timelapse's pictures, then makes its video. The finished
+/// picture joins the timelapse a little after the print ends and comes through
+/// here again, so the video waits `video_after` and only the latest call makes it.
+fn finish_timelapse(host: Host, folder: String, video_after: Duration) {
+    static LATEST: OnceLock<Mutex<HashMap<String, u64>>> = OnceLock::new();
+    let latest = || LATEST.get_or_init(Default::default).lock().unwrap();
+    let turn = {
+        let mut l = latest();
+        let n = l.entry(folder.clone()).or_default();
+        *n += 1;
+        *n
+    };
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let _ = crate::media::media_timelapse_analyse_now(&app.state::<AppState>(), &folder);
+        let state = host.state();
+        let _ = crate::media::media_timelapse_analyse_now(state, &folder);
+        std::thread::sleep(video_after);
+        {
+            let mut l = latest();
+            if l.get(&folder) != Some(&turn) {
+                return;
+            }
+            l.remove(&folder);
+        }
+        if load_settings(state).is_ok_and(|(s, _)| s.timelapse_video) {
+            if let Err(e) = crate::media::media_timelapse_export_now(state, &folder, None, None) {
+                eprintln!("No video for {folder}: {e}");
+            }
+        }
     });
+}
+
+/// How long a finished printer may still add its finished picture.
+fn finished_picture_due(state: &AppState, id: &str) -> Duration {
+    let wait = printers(state)
+        .iter()
+        .find(|r| r.record.get("id").and_then(Value::as_str) == Some(id))
+        .map(|r| printer_watch(&r.record).finished_wait_secs.unwrap_or_else(|| default_finished_wait_secs(&r.record)))
+        .unwrap_or(30);
+    Duration::from_secs(wait as u64 + 30)
 }
 
 #[allow(clippy::too_many_arguments)]
 fn spawn_steady_burst(
-    app: tauri::AppHandle,
+    host: Host,
     id: String,
     folder: String,
     sidecar_path: String,
@@ -3501,17 +3623,16 @@ fn spawn_steady_burst(
     light_restore: Option<bool>,
 ) {
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = app.state::<AppState>();
+        let state = host.state();
 
         if light_on_start && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
             }
         }
         let mut pulsed = false;
         if pulse_light && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
                 pulsed = true;
                 std::thread::sleep(PER_FRAME_EXPOSURE_WAIT);
@@ -3524,13 +3645,13 @@ fn spawn_steady_burst(
 
         while candidates.len() < BURST_MAX_FRAMES && started.elapsed() < BURST_MAX_DURATION {
             let shot_started = Instant::now();
-            let live_now = crate::scrying::live_one(&state, &id);
+            let live_now = crate::scrying::live_one(state, &id);
             if let Some(ref l) = live_now {
                 if !l.online || l.state != "printing" {
                     break;
                 }
             }
-            if let Ok(url) = crate::scrying::camera_now(&state, &id) {
+            if let Ok(url) = crate::scrying::camera_now(state, &id) {
                 if let Ok((_, bytes)) = decode_data_url(&url) {
                     if let Ok(gray) = crate::timelapse::decode_gray(&bytes, crate::timelapse::BURST_WIDTH) {
                         let toolhead_y = live_now.and_then(|l| l.toolhead_pos).map(|p| p[1]);
@@ -3552,7 +3673,7 @@ fn spawn_steady_burst(
 
         if pulsed && !is_timelapse_light_overridden(&id) {
             if let Some(restore) = light_restore {
-                if crate::scrying::light_auto(&state, &id, restore).is_ok() {
+                if crate::scrying::light_auto(state, &id, restore).is_ok() {
                     note_auto_light_mem(&id, restore);
                 }
             }
@@ -3599,12 +3720,12 @@ fn spawn_steady_burst(
                 let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
             }
         }
-        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
+        let _ = write_json(state, &live_timelapse_path(&id), &snap);
     });
 }
 
 fn spawn_finish_burst(
-    app: tauri::AppHandle,
+    host: Host,
     id: String,
     folder: String,
     sidecar_path: String,
@@ -3613,11 +3734,10 @@ fn spawn_finish_burst(
     light_restore: Option<bool>,
 ) {
     std::thread::spawn(move || {
-        use tauri::Manager;
-        let state = app.state::<AppState>();
+        let state = host.state();
 
         if keep_light_on && !is_timelapse_light_overridden(&id) {
-            if crate::scrying::light_auto(&state, &id, true).is_ok() {
+            if crate::scrying::light_auto(state, &id, true).is_ok() {
                 note_auto_light_mem(&id, true);
             }
         }
@@ -3629,8 +3749,8 @@ fn spawn_finish_burst(
             let loop_started = Instant::now();
             let now_s = now_unix_secs();
             let now_iso = now_rfc3339();
-            let live_opt = crate::scrying::live_one(&state, &id);
-            let req: Option<JobTimelapseRequest> = read_json(&state, &job_request_path(&id));
+            let live_opt = crate::scrying::live_one(state, &id);
+            let req: Option<JobTimelapseRequest> = read_json(state, &job_request_path(&id));
             let stop_req = req.as_ref().is_some_and(|r| r.stop_requested);
             if stop_req {
                 stopped = true;
@@ -3667,7 +3787,7 @@ fn spawn_finish_burst(
             }
 
             if live.camera {
-                if let Ok(jpeg) = crate::scrying::camera_now(&state, &id).and_then(|url| {
+                if let Ok(jpeg) = crate::scrying::camera_now(state, &id).and_then(|url| {
                     let (_, bytes) = decode_data_url(&url)?;
                     crate::media::encode_jpeg_max_1280(&bytes)
                 }) {
@@ -3695,7 +3815,7 @@ fn spawn_finish_burst(
                                 let _ = crate::media::save_timelapse_sidecar_in(lib, &sidecar_path, &sc);
                             }
                         }
-                        let _ = write_json(&state, &live_timelapse_path(&id), &snap);
+                        let _ = write_json(state, &live_timelapse_path(&id), &snap);
                     }
                 }
             }
@@ -3717,7 +3837,7 @@ fn spawn_finish_burst(
             if !is_timelapse_light_overridden(&id) { light_restore } else { None }
         });
         if let Some(on) = restore {
-            let _ = crate::scrying::light_auto(&state, &id, on);
+            let _ = crate::scrying::light_auto(state, &id, on);
         }
 
         let has_frames = final_sidecar.frame_count > 0;
@@ -3728,13 +3848,13 @@ fn spawn_finish_burst(
                 let _ = crate::media::save_timelapse_sidecar_in(lib, &final_sidecar_path, &final_sidecar);
             }
         }
-        clear_live_timelapse_snapshot(&state, &id);
+        clear_live_timelapse_snapshot(state, &id);
         if !stopped {
-            clear_job_timelapse_request(&state, &id);
+            clear_job_timelapse_request(state, &id);
         }
         if has_frames {
             if let Some(f) = final_folder {
-                spawn_timelapse_analysis(app.clone(), f);
+                finish_timelapse(host.clone(), f, finished_picture_due(state, &id));
             }
         }
     });
@@ -3742,7 +3862,7 @@ fn spawn_finish_burst(
 
 #[allow(clippy::too_many_arguments)]
 fn step_timelapse(
-    app: &tauri::AppHandle,
+    host: &Host,
     state: &AppState,
     id: &str,
     live: &spoolbook_scrying::Live,
@@ -3832,7 +3952,7 @@ fn step_timelapse(
             light_restore,
         } => {
             spawn_steady_burst(
-                app.clone(),
+                host.clone(),
                 id.to_string(),
                 folder,
                 sidecar_path,
@@ -3924,7 +4044,7 @@ fn step_timelapse(
             light_restore,
         } => {
             spawn_finish_burst(
-                app.clone(),
+                host.clone(),
                 id.to_string(),
                 folder,
                 sidecar_path,
@@ -3947,7 +4067,7 @@ fn step_timelapse(
             }
             if has_frames {
                 if let Some(folder) = folder {
-                    spawn_timelapse_analysis(app.clone(), folder);
+                    finish_timelapse(host.clone(), folder, finished_picture_due(state, id));
                 }
             }
         }
@@ -3982,7 +4102,7 @@ mod tests {
     #[test]
     fn plate_keys_are_safe_file_names() {
         assert_eq!(safe_key("plate/../x y"), "plate----x-y");
-        assert_eq!(plate_path("big-max", "gear_1"), "watching/plates/big-max/gear_1.jpg");
+        assert_eq!(plate_path("big-one", "gear_1"), "watching/plates/big-one/gear_1.jpg");
     }
 
     #[test]
@@ -4716,8 +4836,11 @@ mod tests {
             hub: Mutex::new(None),
             hub_error: Mutex::new(None),
             hub_stage: Mutex::new(None),
+            hub_cert_error: Mutex::new(None),
+            finished: Default::default(),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
+            library_move: Default::default(),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir.path().join("data"), vec![])),
             #[cfg(desktop)]
@@ -5302,5 +5425,44 @@ mod tests {
         let (can_start_off, reason_off) = start_eligibility(&state, "watch-offline-moon");
         assert!(!can_start_off);
         assert_eq!(reason_off.as_deref(), Some("Not connected."));
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn a_finished_timelapse_gets_one_video_after_its_last_picture() {
+        if !crate::timelapse_export::encoder_availability().0 {
+            eprintln!("skipped: no ffmpeg here");
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let root = dir.path().join("library");
+        std::fs::create_dir_all(&root).unwrap();
+        *state.library.write().unwrap() = Some(crate::open_library(root.to_str().unwrap(), &dir.path().join("index")).unwrap());
+        state.settings.lock().unwrap().library_path = Some(root.to_string_lossy().into());
+        let base = "media/kobra/2026/20261228-110000-timelapse";
+        std::fs::create_dir_all(root.join(base)).unwrap();
+        for i in 1..=6u32 {
+            let img = spoolbook_watch::image::RgbImage::from_pixel(160, 120, spoolbook_watch::image::Rgb([(i * 30) as u8, 90, 40]));
+            img.save(root.join(format!("{base}/{i:04}.jpg"))).unwrap();
+        }
+        let sc = json!({ "schema": 1, "kind": "timelapse", "companion": "kobra", "job": null, "file": null, "status": "complete", "started_at": "2026-12-28T11:00:00Z", "print_id": null, "folder": base, "frame_count": 6 });
+        std::fs::write(root.join(format!("{base}.json")), sc.to_string()).unwrap();
+        let host = Host::new(Arc::new(state), Arc::new(crate::host::NoWindow), Arc::new(|_: &str| None));
+
+        // The print ended; then its finished picture arrived while the first call was still waiting.
+        finish_timelapse(host.clone(), base.into(), Duration::from_millis(1500));
+        std::thread::sleep(Duration::from_millis(100));
+        finish_timelapse(host.clone(), base.into(), Duration::ZERO);
+        let made = || crate::media::media_timelapse_now(host.state(), base).unwrap().export;
+        let t = Instant::now();
+        while made().is_none() {
+            assert!(t.elapsed() < Duration::from_secs(20), "no video was made");
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        let video = root.join(format!("{base}.m4v"));
+        let first = std::fs::metadata(&video).unwrap().modified().unwrap();
+        std::thread::sleep(Duration::from_millis(2000));
+        assert_eq!(std::fs::metadata(&video).unwrap().modified().unwrap(), first, "it was made twice");
     }
 }

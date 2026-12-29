@@ -22,8 +22,11 @@ use spoolbook_core::library::{rfc3339, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_sensors::ble::{short_id_from_key, stable_key, BleReading};
 use spoolbook_sensors::scan::{self, Heard, ScanHandle};
-use tauri::{AppHandle, Manager, State};
+use std::sync::Arc;
 
+use tauri::State;
+
+use crate::host::Host;
 use crate::sensors::{
     record_sensor_alias, rekey_places_for_sensor, resolve_canonical_id, sensor_aliases,
     settings_record, Reading, READINGS_DIR, SETTINGS_ID,
@@ -658,13 +661,13 @@ fn should_scan(state: &AppState) -> bool {
 /// The scanner itself is NEVER started until both `settings.ble_listening` is
 /// `true` AND a library is open, so app launch never touches Bluetooth when
 /// listening is off.
-pub fn start(app: AppHandle) {
+pub fn start(host: Host) {
     std::thread::spawn(move || {
         let mut handle: Option<ScanHandle> = None;
         let mut backoff = BACKOFF_MIN;
 
         loop {
-            let state = app.state::<AppState>();
+            let state = host.state();
             let stop_all = state.ble.inner.lock().unwrap().stop_all;
             if stop_all {
                 if let Some(h) = handle.take() {
@@ -673,7 +676,7 @@ pub fn start(app: AppHandle) {
                 break;
             }
 
-            let want = should_scan(&state);
+            let want = should_scan(state);
             if !want {
                 if let Some(h) = handle.take() {
                     h.stop();
@@ -690,9 +693,9 @@ pub fn start(app: AppHandle) {
 
             // Want to scan and no active handle yet: start one.
             if handle.is_none() {
-                let app_cb = app.clone();
+                let host_cb = host.clone();
                 match scan::start_background(move |heard| {
-                    handle_heard(&app_cb.state::<AppState>(), heard);
+                    handle_heard(host_cb.state(), heard);
                 }) {
                     Ok(h) => {
                         {
@@ -759,12 +762,12 @@ fn ble_settings_now(state: &AppState) -> BleSettings {
 }
 
 #[tauri::command]
-pub fn ble_settings(state: State<'_, AppState>) -> BleSettings {
+pub fn ble_settings(state: State<'_, Arc<AppState>>) -> BleSettings {
     ble_settings_now(&state)
 }
 
 #[tauri::command]
-pub fn ble_set_listening(state: State<'_, AppState>, enabled: bool) -> CmdResult<BleSettings> {
+pub fn ble_set_listening(state: State<'_, Arc<AppState>>, enabled: bool) -> CmdResult<BleSettings> {
     let updated = {
         let mut s = state.settings.lock().unwrap();
         s.ble_listening = enabled;
@@ -780,7 +783,7 @@ pub fn ble_set_listening(state: State<'_, AppState>, enabled: bool) -> CmdResult
 }
 
 #[tauri::command]
-pub fn ble_heard(state: State<'_, AppState>) -> CmdResult<BleHeardResponse> {
+pub fn ble_heard(state: State<'_, Arc<AppState>>) -> CmdResult<BleHeardResponse> {
     ble_heard_now(&state)
 }
 
@@ -804,7 +807,7 @@ fn ble_heard_now(state: &AppState) -> CmdResult<BleHeardResponse> {
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn ble_sensor_add(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     id: String,
     name: String,
     model: Option<String>,
@@ -891,7 +894,7 @@ fn ble_sensor_add_now(
         let lib = state.library.read().unwrap();
         let lib = lib
             .as_ref()
-            .ok_or("Choose a library folder first (Settings, Library).")?;
+            .ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let mut list = added_sensors(lib);
         let out = if let Some(existing) = list.iter_mut().find(|s| s.id == canonical_id) {
             existing.name = rec.name.clone();
@@ -935,7 +938,7 @@ fn ble_sensor_add_now(
 
 #[tauri::command]
 pub fn ble_sensor_link_radio(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     sensor_id: String,
     radio_id: String,
 ) -> CmdResult<BleSensorRecord> {
@@ -961,7 +964,7 @@ fn ble_sensor_link_radio_now(
         let lib = state.library.read().unwrap();
         let lib = lib
             .as_ref()
-            .ok_or("Choose a library folder first (Settings, Library).")?;
+            .ok_or("Choose a library folder first (Hub Settings › Library).")?;
         let mut list = added_sensors(lib);
         // Remove this radio_id from any other sensor on this computer so it maps uniquely.
         for s in &mut list {
@@ -992,7 +995,7 @@ fn ble_sensor_link_radio_now(
 
 #[tauri::command]
 pub fn ble_sensor_update(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     id: String,
     name: String,
     serial: Option<String>,
@@ -1019,7 +1022,7 @@ fn ble_sensor_update_now(
     let lib = state.library.read().unwrap();
     let lib = lib
         .as_ref()
-        .ok_or("Choose a library folder first (Settings, Library).")?;
+        .ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let mut list = added_sensors(lib);
     let rec = list
         .iter_mut()
@@ -1039,7 +1042,7 @@ fn ble_sensor_update_now(
 }
 
 #[tauri::command]
-pub fn ble_sensor_forget(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+pub fn ble_sensor_forget(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<()> {
     ble_sensor_forget_now(&state, id)
 }
 
@@ -1051,7 +1054,7 @@ fn ble_sensor_forget_now(state: &AppState, id: String) -> CmdResult<()> {
     let lib = state.library.read().unwrap();
     let lib = lib
         .as_ref()
-        .ok_or("Choose a library folder first (Settings, Library).")?;
+        .ok_or("Choose a library folder first (Hub Settings › Library).")?;
     let mut list = added_sensors(lib);
     let before = list.len();
     list.retain(|s| s.id != id);

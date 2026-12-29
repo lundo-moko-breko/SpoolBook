@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import type { SpoolRecord } from "../types";
@@ -172,6 +173,7 @@ export default function EditSpoolsPage(props: { from?: string }) {
           <button className="btn" onClick={() => ws.go("my-filaments")}>← My filaments</button>
         )}
         <h1>Edit spools</h1>
+        <PageHelpLink slug="filaments-and-spools" heading="edit-spools" />
         <span className="muted small">Pick several and change them together</span>
       </div>
       <div className="edit-spools">

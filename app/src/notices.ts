@@ -12,15 +12,16 @@
 // A cleared notice is kept for a week so the same thing isn't raised again,
 // then tidied away.
 //
-// Only the computer that keeps the library looks for new notices (like
-// taking filament off spools after a print): phones and the preview don't.
+// The computer that watches the printers raises what happens to them, also
+// without a window (notices.rs). The rest is worked out here, by a computer's
+// window: phones and the preview don't.
 
 import { api } from "./api";
 import { DEFAULT_ALERT_HISTORY_MONTHS, filterSafeRemovals, isAlreadyExistsError, planAlertLogs, PRUNE_LIMIT_PER_PASS, selectExpiredAlertLogs } from "./alertlog";
 import { planMaintenanceNotices } from "./maintenance.pure";
 import { planRestockNotices } from "./reports.pure";
 import type { PrintRecord } from "./prints";
-import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, NoticeKind, Place, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
+import type { AlertLog, Companion, LiveEntry, Maintenance, Notice, Place, ResolvedReagent, SpoolRecord, StashFilament, StoredRecord } from "./types";
 import { slugify } from "./util";
 
 import {
@@ -103,7 +104,6 @@ export interface NoticePlan {
   remove: NoticeRec[];
 }
 
-const day = (iso: string) => iso.slice(0, 10).replace(/-/g, "");
 const fileName = (f?: string) => (f ?? "").split(/[\\/]/).pop() || "a print";
 
 /**
@@ -121,45 +121,17 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
   };
   const nick = (id: string) => i.companions.find((c) => c.record.id === id)?.record.nickname ?? id;
 
-  // Printers: a print that ended, a pause, an error.
+  // Printers: the computer that watches them raises these (notices.rs). Once a pause or an error
+  // is over, a cleared one goes, so the next time can be raised again; one you haven't cleared stays.
   for (const e of i.live) {
     const l = e.live;
-    const name = e.nickname || nick(e.id);
-    if (l.ended) {
-      const done = l.ended.state === "complete";
-      const file = l.ended.file ?? l.file;
-      // A print that ended is news once: the key is the printer, file and day.
-      const id = slugify(`print-${done ? "done" : "stopped"}-${e.id}-${fileName(file)}-${day(l.ended.at)}`).slice(0, 120);
-      // Another computer may have seen it a little earlier or later: same printer and file within 3 h is the same print.
-      const near = i.notices.some((n) => n.record.about?.printer === e.id && n.record.about?.file === file && n.record.kind === (done ? "print_done" : "print_failed") && Math.abs(Date.parse(n.record.at) - Date.parse(l.ended!.at)) < 3 * 3600_000);
-      if (!near && now - Date.parse(l.ended.at) < 12 * 3600_000)
-        raise({
-          id, kind: done ? "print_done" : "print_failed", level: done ? "info" : "warning", mode: "event",
-          title: done ? `${name} finished ${fileName(file)}` : `${name} stopped ${fileName(file)}`,
-          text: done ? "Take it off the plate, and give it a verdict in the Print log if you like." : "The print was cancelled before the end. Say why in the Print log, so the filament use is right.",
-          at: l.ended.at, link: { page: "prints", focus: e.id, label: "Open the Print log" }, about: { printer: e.id, file },
-        });
-    }
-    // Pauses and errors: raised while it lasts. Once over (or a new job), a cleared one goes, so
-    // the next time can be raised again; one you haven't cleared stays for you to see.
-    const latch = (kind: NoticeKind, active: boolean, key: string, make: () => Notice) => {
-      if (active) raise(make());
-      for (const n of byId.values())
-        if (n.record.kind === kind && n.record.about?.printer === e.id && (!active || n.record.id !== key) && n.record.cleared_at) plan.remove.push(n);
-    };
+    if (!l.online) continue;
     const job = slugify(fileName(l.file)).slice(0, 60) || "idle";
-    const errId = `error-${e.id}-${job}`;
-    latch("printer_error", l.online && l.state === "error", errId, () => ({
-      id: errId, kind: "printer_error", level: "critical", mode: "event",
-      title: `${name} reports an error`, text: l.message || l.problem || "The printer stopped with an error. Check it before starting another print.",
-      at: iso, link: { page: "monitor", focus: e.id, label: "Open the printer" }, about: { printer: e.id, file: l.file },
-    }));
-    const pauseId = `paused-${e.id}-${job}`;
-    latch("print_paused", l.online && l.state === "paused", pauseId, () => ({
-      id: pauseId, kind: "print_paused", level: "warning", mode: "event",
-      title: `${name} paused ${fileName(l.file)}`, text: l.message || "The print is waiting. It may need filament, or a look at the plate.",
-      at: iso, link: { page: "monitor", focus: e.id, label: "Open the printer" }, about: { printer: e.id, file: l.file },
-    }));
+    const now_ = { printer_error: l.state === "error" ? `error-${e.id}-${job}` : "", print_paused: l.state === "paused" ? `paused-${e.id}-${job}` : "" };
+    for (const n of i.notices) {
+      const k = n.record.kind;
+      if ((k === "printer_error" || k === "print_paused") && n.record.about?.printer === e.id && n.record.id !== now_[k] && n.record.cleared_at) plan.remove.push(n);
+    }
   }
 
   // Loaded spools running low (only the ones in a printer: a half spool on the shelf is fine).

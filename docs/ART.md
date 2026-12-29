@@ -14,5 +14,6 @@ Artwork below was generated with ChatGPT for SpoolBook, except where a row says 
 | `site/src/assets/art/wizard-head*.svg`, `site/src/assets/art/staff.svg`, `site/src/assets/art/wizard-staff.svg` | Wizard head, staff, and wizard with staff. Made by Lundo (the tool used isn't recorded), cleaned up and traced by Claude. |
 | `site/public/og-1200x630.png` | Link preview picture for the website, built from the wizard art. |
 | `site/src/assets/screens/*` | App screenshots with made-up sample data, taken by `site/scripts/screenshots.mjs`. The Vault covers in them are drawn by that script. |
+| `app/public/help/*.svg`, `site/public/help/*.svg` | Original vector diagrams for the Help book (`hub-devices-diagram.svg`, `tailscale-diagram.svg`, `where-files-live-diagram.svg`). Hand-authored SVG by Gemini for SpoolBook. |
 
 Purely AI-generated images may not be protected by copyright, so the AGPL license does not really cover them. Keep this file up to date when artwork is added or replaced, and note the tool used.

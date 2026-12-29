@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-labelledby="files-title files-desc">
+  <title id="files-title">Where your SpoolBook files live</title>
+  <desc id="files-desc">SpoolBook keeps three kinds of data separate: Bundled Lore ships with the app, your Library folder holds your spools, printers, presets, and print log as plain files you own, and your Vault folder holds large 3D model files.</desc>
+  <rect x="2" y="2" width="636" height="286" rx="14" fill="var(--bg, #faf7f2)" stroke="var(--line, #d6cec2)" stroke-width="2"/>
+  <text x="320" y="34" text-anchor="middle" font-family="inherit" font-size="16" font-weight="700" fill="var(--ink, #231f1b)">Where your files live</text>
+
+  <!-- Box 1: Bundled Lore -->
+  <rect x="24" y="62" width="182" height="172" rx="10" fill="var(--panel, #ffffff)" stroke="var(--line, #8a7c6c)" stroke-width="1.8"/>
+  <rect x="24" y="62" width="182" height="34" rx="10" fill="var(--ink-2)" fill-opacity="0.14"/>
+  <text x="115" y="84" text-anchor="middle" font-family="inherit" font-size="13.5" font-weight="700" fill="var(--ink, #231f1b)">1. Bundled Lore</text>
+  <text x="115" y="118" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Ships inside the app</text>
+  <text x="115" y="142" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Filament catalog</text>
+  <text x="115" y="160" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Printer profiles</text>
+  <text x="115" y="178" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Starter presets</text>
+  <text x="115" y="214" text-anchor="middle" font-family="inherit" font-size="11" font-weight="600" fill="var(--ink-2)">Updated with SpoolBook</text>
+
+  <!-- Box 2: Your Library folder -->
+  <rect x="229" y="62" width="182" height="172" rx="10" fill="var(--panel, #ffffff)" stroke="var(--accent, #9e5a2b)" stroke-width="2.2"/>
+  <rect x="229" y="62" width="182" height="34" rx="10" fill="var(--accent, #9e5a2b)" fill-opacity="0.16"/>
+  <text x="320" y="84" text-anchor="middle" font-family="inherit" font-size="13.5" font-weight="700" fill="var(--ink, #231f1b)">2. Library folder</text>
+  <text x="320" y="118" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">A folder you choose</text>
+  <text x="320" y="142" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Spools &amp; filaments</text>
+  <text x="320" y="160" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Printers &amp; print log</text>
+  <text x="320" y="178" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Presets, notes, media</text>
+  <text x="320" y="214" text-anchor="middle" font-family="inherit" font-size="11" font-weight="600" fill="var(--accent, #9e5a2b)">Plain files · Easy to back up</text>
+
+  <!-- Box 3: Your Vault folder -->
+  <rect x="434" y="62" width="182" height="172" rx="10" fill="var(--panel, #ffffff)" stroke="var(--good, #3f9a6b)" stroke-width="1.8"/>
+  <rect x="434" y="62" width="182" height="34" rx="10" fill="var(--good, #3f9a6b)" fill-opacity="0.14"/>
+  <text x="525" y="84" text-anchor="middle" font-family="inherit" font-size="13.5" font-weight="700" fill="var(--ink, #231f1b)">3. Vault folder</text>
+  <text x="525" y="118" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">Optional model folder</text>
+  <text x="525" y="142" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• 3MF, STL, STEP</text>
+  <text x="525" y="160" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Sliced plates</text>
+  <text x="525" y="178" text-anchor="middle" font-family="inherit" font-size="12" fill="var(--ink-2)">• Category folders</text>
+  <text x="525" y="214" text-anchor="middle" font-family="inherit" font-size="11" font-weight="600" fill="var(--good, #3f9a6b)">Can live on a NAS or SSD</text>
+
+  <text x="320" y="264" text-anchor="middle" font-family="inherit" font-size="11.5" fill="var(--ink-2)">Device settings (theme, slicer paths, local permissions) stay on each computer separately.</text>
+</svg>

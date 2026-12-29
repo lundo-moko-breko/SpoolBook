@@ -5,6 +5,7 @@ import {
   colorForObject,
   decodeBase64Floats,
   filamentForObject,
+  fitProjectView,
   isProject3mf,
   plateLabel,
   plateObjects,
@@ -90,4 +91,26 @@ test("bedCenter, slicerLabel, plateLabel, and decodeBase64Floats", () => {
   assert.equal(out[0], 1.5);
   assert.equal(out[1], -2.25);
   assert.equal(out[2], 3.0);
+});
+
+test("fitProjectView centers each plate on the new bed and moves filaments to their slots", () => {
+  const bed = { width: 350, depth: 320, origin: [-5, 0] as [number, number], shape: [] };
+  const slots = [
+    { color: "#111111", kind: "PLA", name: "Slot 1" },
+    { color: "#222222", kind: "PLA", name: "Slot 2" },
+    { color: "#333333", kind: "PETG", name: "Slot 3" },
+  ];
+  const fitted = fitProjectView(sampleView, { bed, remap: [3, 1], slots });
+  // Bed middles: 128,128 before and 170,160 after.
+  assert.deepEqual(fitted.objects.map((o) => o.transform.slice(9)), [[52, 52, 0], [72, 72, 0], [92, 92, 0]]);
+  assert.deepEqual(fitted.objects.map((o) => o.filament), [3, 1, 1]);
+  assert.equal(colorForObject(fitted, fitted.objects[0]), "#333333");
+  assert.deepEqual(fitted.bed, bed);
+  assert.equal(sampleView.objects[0].transform[9], 10);
+});
+
+test("fitProjectView keeps the project's own bed when the new one isn't known", () => {
+  const fitted = fitProjectView(sampleView, { bed: null, remap: [1, 2], slots: sampleView.filaments });
+  assert.deepEqual(fitted.bed, sampleView.bed);
+  assert.deepEqual(fitted.objects, sampleView.objects);
 });

@@ -1,3 +1,5 @@
+import { carriedRule } from "../finishedRule.pure";
+import { deviceWorkflow } from "../workflow";
 import { useEffect, useRef } from "react";
 import { api, inHub, isPreview } from "../api";
 import { watchNotices } from "../notices";
@@ -18,11 +20,21 @@ export default function NoticeWatcher() {
     if (inHub || isPreview) return;
     let stop = false;
     let running = false;
+    let carried = false;
     const tick = async () => {
       const w = latest.current;
       if (running || stop || !w.status?.library) return;
       running = true;
       try {
+        if (!carried) {
+          // A joined computer's own time isn't the Hub's.
+          const rule = carriedRule(w.stashSettings?.record, deviceWorkflow().finished_min);
+          if (rule && (await api.hubLinkStatus()).mode !== "hub") {
+            const s = w.stashSettings;
+            w.patchRecord("setting", await api.saveRecord("setting", { ...(s?.record ?? {}), id: "stash", finished: rule }, s?.path, s?.version));
+          }
+          carried = true;
+        }
         const [live, toReview] = await Promise.all([api.printersLive().catch(() => []), api.vaultReviewCount().catch(() => 0)]);
         const changed = await watchNotices({
           notices: w.notices,

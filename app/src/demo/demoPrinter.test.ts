@@ -362,3 +362,47 @@ test("demo build sanitization: app/dist-demo contains zero personal paths or hos
     );
   }
 });
+
+test("demoBackend: nested locations, 12 spools, and 2 label sheets agree everywhere", () => {
+  const backend = createDemoBackend();
+  const places = backend.listRecords<{ id: string; in?: string; default?: boolean }>("place").records.map((r) => r.record);
+  const spools = backend.listRecords<{ id: string; location?: { place?: string; companion?: string; slot?: number } }>("spool").records.map((r) => r.record);
+  const filaments = backend.listRecords<{ id: string; reagent_id: string; colors: Array<{ name: string; spools: number }> }>("stash_filament").records.map((r) => r.record);
+  const labels = backend.listRecords<{ id: string; target?: { kind: string; id: string } }>("label").records.map((r) => r.record);
+  const settings = backend.listRecords<{ id: string; sheets?: Array<{ id: string; codes: string[] }> }>("setting").records.map((r) => r.record);
+
+  assert.equal(places.length, 6);
+  const placeIds = new Set(places.map((p) => p.id));
+  for (const place of places) {
+    if (place.in) assert.ok(placeIds.has(place.in), `missing parent ${place.in}`);
+  }
+  assert.equal(places.filter((p) => p.default).length, 1);
+
+  assert.equal(spools.length, 12);
+  const inPrinters = spools.filter((s) => !!s.location?.companion);
+  const inPlaces = spools.filter((s) => !s.location?.companion && !!s.location?.place);
+  assert.equal(inPrinters.length, 5);
+  assert.equal(inPlaces.length, 7);
+  for (const sp of inPlaces) {
+    assert.ok(placeIds.has(sp.location!.place!), `spool ${sp.id} references unknown place ${sp.location?.place}`);
+  }
+  for (const fil of filaments) {
+    assert.equal(fil.id, fil.reagent_id, "or the app doesn't see it as owned");
+    for (const c of fil.colors) {
+      assert.equal(c.spools, 0, `filament ${fil.id}/${c.name} should derive spool counts from spool records`);
+    }
+  }
+
+  const labelSettings = settings.find((s) => s.id === "labels");
+  assert.equal(labelSettings?.sheets?.length, 2);
+  assert.equal(labels.length, 12);
+  const spoolIds = new Set(spools.map((s) => s.id));
+  const labelById = new Map(labels.map((l) => [l.id, l]));
+  const sheet1 = labelSettings!.sheets!.find((s) => s.id === "s-demo-spools")!;
+  const sheet2 = labelSettings!.sheets!.find((s) => s.id === "s-demo-places")!;
+  const sheet1Labels = sheet1.codes.map((c) => labelById.get(c)!);
+  const sheet2Labels = sheet2.codes.map((c) => labelById.get(c)!);
+  assert.equal(sheet1Labels.filter((l) => l.target?.kind === "spool" && spoolIds.has(l.target.id)).length, 5);
+  assert.equal(sheet1Labels.filter((l) => !l.target).length, 3);
+  assert.equal(sheet2Labels.filter((l) => l.target?.kind === "place" && placeIds.has(l.target.id)).length, 4);
+});

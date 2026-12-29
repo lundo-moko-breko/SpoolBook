@@ -1,8 +1,13 @@
-import type { EaseCurve, TimelapseFrameMeta } from "./types";
+import type { EaseCurve, TimelapseFrameMeta, VideoQuality } from "./types";
 
 export const DEFAULT_EASE_SECS = 3;
 export const DEFAULT_EASE_CURVE: EaseCurve = "normal";
 export const DEFAULT_HOLD_SECS = 1.5;
+export const QUALITY_OPTIONS: readonly { id: VideoQuality; label: string }[] = [
+  { id: "small", label: "Small" },
+  { id: "standard", label: "Standard" },
+  { id: "high", label: "High" },
+];
 
 function easeExponent(curve: EaseCurve): number {
   if (curve === "gentle") return 1.8;

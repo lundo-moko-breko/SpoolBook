@@ -9,7 +9,7 @@ import {
   loadVaultTreeState,
   locationFieldsOf,
   modelsUnder,
-  recentlyAddedIds,
+  recentlyEditedIds,
   sameLocation,
   serializeVaultTreeState,
   treeTrail,
@@ -29,6 +29,7 @@ function makeModel(over: Partial<Artifact> & { id: string; title: string }): Art
     source: { kind: "file", original_name: `${over.id}.3mf` },
     files: [],
     created_at: over.created_at ?? "2026-01-01T00:00:00Z",
+    updated_at: over.updated_at,
   };
 }
 
@@ -134,20 +135,20 @@ test("treeTrail returns ancestor chain for breadcrumbs and collectBranchKeys exc
   assert.ok(!branches.has("personal/home-and-decor/organization/model:a"));
 });
 
-test("recentlyAddedIds returns newest 20 by created_at descending", () => {
-  const models = Array.from({ length: 25 }, (_, i) =>
-    makeModel({
-      id: `m${String(i + 1).padStart(2, "0")}`,
-      title: `Model ${i + 1}`,
-      created_at: `2026-01-${String(i + 1).padStart(2, "0")}T12:00:00Z`,
-    }),
-  );
-  const recent = recentlyAddedIds(models);
-  assert.equal(recent.size, 20);
-  assert.ok(recent.has("m25"));
-  assert.ok(recent.has("m06"));
-  assert.ok(!recent.has("m05"));
-  assert.ok(!recent.has("m01"));
+test("recentlyEditedIds lists changed models, newest change first, without ones only added", () => {
+  const models = [
+    makeModel({ id: "old-edit", title: "A", updated_at: "2026-02-01T00:00:00Z" }),
+    makeModel({ id: "added-only", title: "B", updated_at: "2026-01-01T00:00:20Z" }),
+    makeModel({ id: "new-edit", title: "C", updated_at: "2026-03-01T00:00:00+00:00" }),
+    makeModel({ id: "no-stamp", title: "D" }),
+  ];
+  assert.deepEqual(recentlyEditedIds(models), ["new-edit", "old-edit"]);
+  assert.deepEqual(recentlyEditedIds(models, 1), ["new-edit"]);
+});
+
+test("the Recently edited shortcut is remembered", () => {
+  const s = { open: true, expanded: [], selected: null, shortcut: "edited" as const };
+  assert.deepEqual(loadVaultTreeState(serializeVaultTreeState(s)), s);
 });
 
 test("loadVaultTreeState / serializeVaultTreeState round-trip and tolerate corrupt storage", () => {

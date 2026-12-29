@@ -18,6 +18,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_core::library::{now_rfc3339, to_pretty, RecordKind};
 use spoolbook_vault as vault;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{AppState, CmdResult};
@@ -928,13 +930,13 @@ pub(crate) fn trash_empty_now(state: &AppState, device: Option<&Value>) -> CmdRe
 }
 
 #[tauri::command]
-pub fn trash_list(state: State<'_, AppState>) -> CmdResult<TrashListResponse> {
+pub fn trash_list(state: State<'_, Arc<AppState>>) -> CmdResult<TrashListResponse> {
     trash_list_now(&state, None)
 }
 
 #[tauri::command]
 pub fn trash_restore(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     kind: String,
     id: String,
     artifact_id: Option<String>,
@@ -952,7 +954,7 @@ pub fn trash_restore(
 
 #[tauri::command]
 pub fn trash_delete(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     kind: String,
     id: String,
     artifact_id: Option<String>,
@@ -969,7 +971,7 @@ pub fn trash_delete(
 }
 
 #[tauri::command]
-pub fn trash_empty(state: State<'_, AppState>) -> CmdResult<Value> {
+pub fn trash_empty(state: State<'_, Arc<AppState>>) -> CmdResult<Value> {
     trash_empty_now(&state, None)
 }
 

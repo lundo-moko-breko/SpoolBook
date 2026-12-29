@@ -5,6 +5,7 @@
 //! Every command goes through `dispatch`, so phones reach the same ones
 //! through the Hub (reading only, apart from editing a model's details).
 
+use std::sync::Arc;
 use std::path::{Path, PathBuf};
 
 use base64::Engine;
@@ -326,7 +327,8 @@ pub(crate) fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
 }
 
 fn find(state: &AppState, id: &str) -> CmdResult<(Artifact, StoredRecord)> {
-    let rec = artifacts(state)?.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).ok_or_else(|| format!("No model {id} in the Vault."))?;
+    let lib = state.library.read().unwrap();
+    let rec = lib.as_ref().ok_or("Pick a library folder first.")?.find_record(RecordKind::Artifact, id).map_err(err)?.ok_or_else(|| format!("No model {id} in the Vault."))?;
     let a: Artifact = serde_json::from_value(rec.record.clone()).map_err(|e| format!("{}: {e}", rec.path))?;
     Ok((a, rec))
 }
@@ -933,6 +935,85 @@ fn work_discard(state: &AppState, a: WorkArgs) -> CmdResult<()> {
     vault::work::discard(&root, &art, &a.file)
 }
 
+// Working copies open on other computers: the last backup of each.
+
+#[derive(Deserialize)]
+struct Caller {
+    id: String,
+    #[serde(default)]
+    name: String,
+}
+
+#[derive(Deserialize)]
+struct DraftArgs {
+    id: String,
+    #[serde(default)]
+    file: String,
+    /// The file a joined computer sent.
+    #[serde(default)]
+    path: String,
+    #[serde(default)]
+    from: String,
+    /// Whose backup, by the computer's id.
+    #[serde(default)]
+    device: String,
+    #[serde(default)]
+    branch: Option<String>,
+    #[serde(default)]
+    notes: Option<String>,
+    /// Said by the Hub, never by the caller.
+    #[serde(default, rename = "_device")]
+    caller: Option<Caller>,
+}
+
+const DRAFT_FROM_JOINED: &str = "Only a computer connected to the Hub sends backups.";
+
+fn draft_list(state: &AppState, a: DraftArgs) -> CmdResult<Value> {
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    let me = a.caller.map(|c| c.id);
+    let all = vault::drafts::list(&root, &art).into_iter().map(|d| {
+        let mine = me.as_deref() == Some(d.device.as_str());
+        json!({ "device": d.device, "computer": d.computer, "file": d.file, "from": d.from, "size": d.size, "at": d.at, "mine": mine })
+    });
+    Ok(Value::Array(all.collect()))
+}
+
+fn draft_save(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    let c = a.caller.ok_or(DRAFT_FROM_JOINED)?;
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::save(&root, &art, Path::new(&a.path), &c.id, &c.name, &a.file, &a.from)?;
+    // Saved often, so what was sent doesn't wait here for hours.
+    let _ = std::fs::remove_file(&a.path);
+    Ok(())
+}
+
+/// A computer takes back its own backup: the copy there was kept or thrown away.
+fn draft_drop(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    let c = a.caller.ok_or(DRAFT_FROM_JOINED)?;
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::discard(&root, &art, &c.id, &a.file)
+}
+
+fn draft_keep(state: &AppState, a: DraftArgs) -> CmdResult<StoredRecord> {
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = vault::drafts::keep(&root, &art, &a.device, &a.file, a.branch.as_deref().unwrap_or("main"), a.notes.as_deref().unwrap_or(""), &device(state))?;
+    keep(state, &next, Some(&rec))
+}
+
+/// Throws away any computer's backup: only from the Hub's own window.
+fn draft_discard(state: &AppState, a: DraftArgs) -> CmdResult<()> {
+    if a.caller.is_some() {
+        return Err("Another computer's backup is thrown away on the Hub's computer.".into());
+    }
+    let (_, root) = store_root(state)?;
+    let (art, _) = find(state, &a.id)?;
+    vault::drafts::discard(&root, &art, &a.device, &a.file)
+}
+
 fn work_open(state: &AppState, a: WorkArgs) -> CmdResult<()> {
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;
@@ -982,7 +1063,7 @@ fn project_path(state: &AppState, id: &str, path: &str, work: bool) -> CmdResult
 }
 
 /// Desktop-only `.3mf` project metadata (plates, real bed size, filaments, objects).
-/// Not exposed through `vault::dispatch` or any Hub allow-list.
+/// The Hub gives it to joined computers only.
 #[tauri::command]
 pub async fn vault_project_view(
     app: tauri::AppHandle,
@@ -992,7 +1073,7 @@ pub async fn vault_project_view(
 ) -> CmdResult<vault::project::ProjectView> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+        let state = app.state::<Arc<AppState>>();
         let p = project_path(&state, &id, &path, work)?;
         vault::project::project_view(&p)
     })
@@ -1001,7 +1082,7 @@ pub async fn vault_project_view(
 }
 
 /// Desktop-only lazy object-space mesh loader for one object in a `.3mf` project.
-/// Enforces the 150k per-object triangle budget; not exposed to Hub.
+/// Enforces the 150k per-object triangle budget. The Hub gives it to joined computers only.
 #[tauri::command]
 pub async fn vault_project_mesh(
     app: tauri::AppHandle,
@@ -1012,20 +1093,30 @@ pub async fn vault_project_mesh(
     budget: Option<usize>,
 ) -> CmdResult<Value> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
-        let p = project_path(&state, &id, &path, work)?;
-        let cap = budget
-            .unwrap_or(vault::project::OBJECT_TRI_BUDGET)
-            .clamp(1, vault::project::OBJECT_TRI_BUDGET);
-        let tris = vault::project::project_mesh(&p, &object_id, cap)?;
-        Ok(json!({
-            "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
-            "triangles": tris.len(),
-        }))
-    })
-    .await
-    .map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || project_mesh_now(&app.state::<Arc<AppState>>(), ProjectArgs { id, path, work, object_id: Some(object_id), budget })).await.map_err(err)?
+}
+
+/// A `.3mf` project of a model, and one of its objects.
+#[derive(Deserialize)]
+struct ProjectArgs {
+    id: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+    #[serde(default, alias = "objectId")]
+    object_id: Option<String>,
+    #[serde(default)]
+    budget: Option<usize>,
+}
+
+fn project_mesh_now(state: &AppState, a: ProjectArgs) -> CmdResult<Value> {
+    let p = project_path(state, &a.id, &a.path, a.work)?;
+    let cap = a.budget.unwrap_or(vault::project::OBJECT_TRI_BUDGET).clamp(1, vault::project::OBJECT_TRI_BUDGET);
+    let tris = vault::project::project_mesh(&p, &a.object_id.ok_or("Which object?")?, cap)?;
+    Ok(json!({
+        "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
+        "triangles": tris.len(),
+    }))
 }
 
 fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
@@ -1145,7 +1236,7 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
         let program = crate::slicing::CLI_SLICERS[..1]
             .iter()
             .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)))
-            .ok_or("Auto-orient uses OrcaSlicer, which isn't on this computer (or set where it is in Settings › Slicers).")?;
+            .ok_or("Auto-orient uses OrcaSlicer, which isn't on this computer (or set where it is in Device Settings › Slicers).")?;
         let tmp = std::env::temp_dir().join("spoolbook-orient").join(new_id());
         std::fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
         // STL/OBJ go in as SpoolBook's own project (it keeps how many of each);
@@ -1299,7 +1390,7 @@ pub async fn vault_sliced_piece(app: tauri::AppHandle, artifact: String, path: S
     use std::io::{Read, Seek};
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<AppState>();
+        let state = app.state::<Arc<AppState>>();
         let p = sliced_path(&state, &SlicedFileArgs { artifact, path: path.clone(), work, id: None })?;
         let mut f = std::fs::File::open(&p).map_err(|e| format!("Couldn't open {path}: {e}"))?;
         let size = f.metadata().map_err(err)?.len();
@@ -1513,7 +1604,7 @@ fn slice_start(state: &AppState, a: SliceArgs) -> CmdResult<String> {
     let (slicer, program) = ids
         .iter()
         .find_map(|id| crate::slicers::app_path(state, id).and_then(|p| crate::slicing::cli_program(&p)).map(|p| (id.to_string(), p)))
-        .ok_or("No slicer that can slice on its own is on this computer. Install OrcaSlicer, or set where it is in Settings › Slicers.")?;
+        .ok_or("No slicer that can slice on its own is on this computer. Install OrcaSlicer, or set where it is in Device Settings › Slicers.")?;
     // The revision it was sliced from, so a newer one marks it out of date.
     let from_rev = if a.work { vault::work::list(&root, &art).into_iter().find(|w| w.file == a.path).and_then(|w| w.rev) } else { art.revisions.iter().find(|r| r.file == a.path).map(|r| r.id.clone()) };
     let source = if a.work { format!("{}/{}", vault::work::WORK, a.path) } else { a.path.clone() };
@@ -1588,6 +1679,11 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         }
         c if c.starts_with("vault_watcher") => crate::watchers::dispatch(state, c, args),
         "vault_review_count" => Ok(json!(artifacts(state)?.iter().filter(|r| r.record.get("tags").and_then(Value::as_array).map(|t| t.iter().any(|x| x.as_str() == Some(vault::watch::REVIEW_TAG))).unwrap_or(false)).count())),
+        "vault_project_view" => {
+            let a: ProjectArgs = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(vault::project::project_view(&project_path(state, &a.id, &a.path, a.work)?)?))
+        }
+        "vault_project_mesh" => project_mesh_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
         "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_new" => to(serde_json::to_value(new_now(state, serde_json::from_value(args).map_err(parse)?)?)),
@@ -1614,6 +1710,11 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_trash" => to(serde_json::to_value(trash_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
         "vault_trash_restore" => to(serde_json::to_value(trash_restore(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_work_discard" => work_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_drafts" => draft_list(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_draft_save" => draft_save(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_draft_drop" => draft_drop(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
+        "vault_draft_keep" => to(serde_json::to_value(draft_keep(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_draft_discard" => draft_discard(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_work_open" => work_open(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_path" => path_now(state, serde_json::from_value(args).map_err(parse)?).map(Value::String),
         "vault_mesh" => mesh_now(state, serde_json::from_value(args).map_err(parse)?),
@@ -1639,7 +1740,7 @@ pub async fn vault(app: tauri::AppHandle, cmd: String, args: Option<Value>) -> C
     if !cmd.starts_with("vault_") {
         return Err(format!("Unknown command: {cmd}"));
     }
-    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<AppState>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || dispatch(&app.state::<Arc<AppState>>(), &cmd, args.unwrap_or(Value::Null))).await.map_err(err)?
 }
 
 #[cfg(test)]

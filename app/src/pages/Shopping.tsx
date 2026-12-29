@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, inDemo } from "../api";
 import CameraScanner from "../components/CameraScanner";
@@ -596,6 +597,7 @@ export default function Shopping() {
     <>
       <div className="page-head">
         <h1>Shopping</h1>
+        <PageHelpLink slug="places-and-shopping" heading="shopping-list" />
         <span className="shop-row-sub">
           {openCount} open on your list · {colorCounts.uniqueTotal} spools on hand
         </span>

@@ -19,6 +19,8 @@ use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_vault::Artifact;
+use std::sync::Arc;
+
 use tauri::State;
 
 use crate::{err, AppState, CmdResult};
@@ -165,6 +167,9 @@ pub struct MediaTimelapse {
     pub encoder_available: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub encoder_note: Option<String>,
+    /// The job making its video right now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub export_job: Option<String>,
 }
 
 /// Read-only video metadata returned by `media_video` (safe for Hub & phones).
@@ -656,21 +661,37 @@ fn load_models(lib: &Library) -> Vec<Artifact> {
         .unwrap_or_default()
 }
 
-fn match_model_id(
-    store_root: &Path,
-    models: &[Artifact],
-    file: Option<&str>,
-    companion: Option<&str>,
-) -> Option<String> {
-    let name = file.filter(|s| !s.is_empty())?;
-    spoolbook_vault::sliced::find_model(store_root, models, name, companion)
-        .map(|(i, _)| models[i].id.clone())
+/// Pictures and their notes, without the frames of each timelapse: a long
+/// print has thousands, and nothing here looks at them.
+fn list_media(lib: &Library, dir: &str) -> spoolbook_core::Result<Vec<spoolbook_core::store::Entry>> {
+    lib.store().list_without(dir, &|name| name.ends_with("-timelapse"))
+}
+
+/// Says which model a printed file came from. The models' work folders are
+/// read once, and only when some picture doesn't say its model itself.
+struct ModelMatcher<'a> {
+    store_root: &'a Path,
+    models: &'a [Artifact],
+    finder: std::cell::OnceCell<spoolbook_vault::sliced::Finder<'a>>,
+}
+
+impl<'a> ModelMatcher<'a> {
+    fn new(store_root: &'a Path, models: &'a [Artifact]) -> Self {
+        ModelMatcher { store_root, models, finder: std::cell::OnceCell::new() }
+    }
+
+    fn model_id(&self, file: Option<&str>, companion: Option<&str>) -> Option<String> {
+        let name = file.filter(|s| !s.is_empty())?;
+        self.finder
+            .get_or_init(|| spoolbook_vault::sliced::Finder::new(self.store_root, self.models))
+            .find(name, companion)
+            .map(|(i, _)| self.models[i].id.clone())
+    }
 }
 
 fn resolve_model_id(
     sidecar: &MediaSidecar,
-    store_root: &Path,
-    models: &[Artifact],
+    matcher: &ModelMatcher,
     prints_by_id: &HashMap<String, Value>,
 ) -> Option<String> {
     if let Some(id) = sidecar.model_id.as_deref().filter(|s| !s.is_empty()) {
@@ -684,7 +705,7 @@ fn resolve_model_id(
             .and_then(|p| p.get("file").and_then(Value::as_str))
             .filter(|s| !s.is_empty())
     });
-    match_model_id(store_root, models, file, Some(&sidecar.companion))
+    matcher.model_id(file, Some(&sidecar.companion))
 }
 
 fn normalize_status(status: &str) -> String {
@@ -761,7 +782,7 @@ pub(crate) fn save_finished_picture_with_opts_in(
                 .as_ref()
                 .and_then(|p| p.get("file").and_then(Value::as_str))
         });
-        sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+        sidecar.model_id = ModelMatcher::new(root, &models).model_id(match_file, Some(companion));
     }
     lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
     let json_bytes = to_pretty(&sidecar).map_err(err)?;
@@ -1068,8 +1089,7 @@ fn timelapse_item_from_sidecar(
 
 fn resolve_timelapse_model_id(
     sidecar: &TimelapseSidecar,
-    store_root: &Path,
-    models: &[Artifact],
+    matcher: &ModelMatcher,
     prints_by_id: &HashMap<String, Value>,
 ) -> Option<String> {
     if let Some(id) = sidecar.model_id.as_deref().filter(|s| !s.is_empty()) {
@@ -1083,7 +1103,7 @@ fn resolve_timelapse_model_id(
             .and_then(|p| p.get("file").and_then(Value::as_str))
             .filter(|s| !s.is_empty())
     });
-    match_model_id(store_root, models, file, Some(&sidecar.companion))
+    matcher.model_id(file, Some(&sidecar.companion))
 }
 
 pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
@@ -1095,12 +1115,12 @@ pub(crate) fn on_print_saved(lib: &Library, print_val: &Value) -> bool {
     };
     let mut found = false;
     let dir = format!("media/{}", safe_segment(companion));
-    if let Ok(entries) = lib.store().list(&dir) {
+    if let Ok(entries) = list_media(lib, &dir) {
         for entry in entries {
             if !entry.path.ends_with(".json") {
                 continue;
             }
-            let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+            let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
             if entry.path.ends_with("-timelapse.json") {
                 let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
                 if sc.print_id.as_deref() == Some(print_id) {
@@ -1141,7 +1161,7 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
     if print_id.is_empty() {
         return Ok(Vec::new());
     }
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1153,7 +1173,7 @@ pub(crate) fn for_print_in(lib: &Library, print_id: &str) -> CmdResult<Vec<Media
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             let matched = if sc.print_id.as_deref() == Some(print_id) {
@@ -1327,8 +1347,9 @@ pub(crate) fn for_model_in(
         .unwrap_or_default();
     let root_fallback = Path::new("");
     let root = store_root.unwrap_or(root_fallback);
+    let matcher = ModelMatcher::new(root, &models);
 
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1339,7 +1360,7 @@ pub(crate) fn for_model_in(
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             if sc.frame_count == 0 || sc.folder.is_none() {
@@ -1349,7 +1370,7 @@ pub(crate) fn for_model_in(
                 let linked = sc.print_id.as_deref().and_then(|pid| prints_by_id.get(pid));
                 close_stale_recording_timelapse_in(lib, &entry.path, &mut sc, linked);
             }
-            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            let resolved_model = resolve_timelapse_model_id(&sc, &matcher, &prints_by_id);
             if resolved_model.as_deref() != Some(model_id) {
                 continue;
             }
@@ -1367,7 +1388,7 @@ pub(crate) fn for_model_in(
         if validate_media_path(&img_path).is_err() {
             continue;
         }
-        let resolved_model = resolve_model_id(&sidecar, root, &models, &prints_by_id);
+        let resolved_model = resolve_model_id(&sidecar, &matcher, &prints_by_id);
         if resolved_model.as_deref() != Some(model_id) {
             continue;
         }
@@ -1433,6 +1454,7 @@ pub(crate) fn list_in(
         .unwrap_or_default();
     let root_fallback = Path::new("");
     let root = store_root.unwrap_or(root_fallback);
+    let matcher = ModelMatcher::new(root, &models);
 
     let f_printer = filter.printer.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let f_model = filter
@@ -1449,7 +1471,7 @@ pub(crate) fn list_in(
     let f_from = filter.from.as_deref().map(str::trim).filter(|s| !s.is_empty());
     let f_to = filter.to.as_deref().map(str::trim).filter(|s| !s.is_empty());
 
-    let entries = lib.store().list("media").map_err(err)?;
+    let entries = list_media(lib, "media").map_err(err)?;
     let existing_videos: HashSet<String> = entries
         .iter()
         .filter(|e| e.path.ends_with("-timelapse.m4v"))
@@ -1460,7 +1482,7 @@ pub(crate) fn list_in(
         if !entry.path.ends_with(".json") {
             continue;
         }
-        let Some(bytes) = lib.store().read(&entry.path).ok().flatten() else { continue };
+        let Some(bytes) = lib.read_listed(&entry).ok().flatten() else { continue };
         if entry.path.ends_with("-timelapse.json") {
             let Ok(mut sc) = serde_json::from_slice::<TimelapseSidecar>(&bytes) else { continue };
             if sc.frame_count == 0 || sc.folder.is_none() || filter.favourites_only {
@@ -1498,7 +1520,7 @@ pub(crate) fn list_in(
                     continue;
                 }
             }
-            let resolved_model = resolve_timelapse_model_id(&sc, root, &models, &prints_by_id);
+            let resolved_model = resolve_timelapse_model_id(&sc, &matcher, &prints_by_id);
             if let Some(q) = &f_model {
                 let id_hit = resolved_model
                     .as_deref()
@@ -1562,7 +1584,7 @@ pub(crate) fn list_in(
         if filter.favourites_only && !favourite {
             continue;
         }
-        let resolved_model = resolve_model_id(&sidecar, root, &models, &prints_by_id);
+        let resolved_model = resolve_model_id(&sidecar, &matcher, &prints_by_id);
         if let Some(q) = &f_model {
             let id_hit = resolved_model
                 .as_deref()
@@ -1665,7 +1687,7 @@ fn frame_key(path: &str) -> &str {
 fn video_exists_in(lib: &Library, folder: &str) -> Option<String> {
     let vp = video_path_for_timelapse(folder).ok()?;
     let parent = folder.rsplit_once('/').map(|(p, _)| p).unwrap_or("media");
-    let entries = lib.store().list(parent).ok()?;
+    let entries = list_media(lib, parent).ok()?;
     entries.into_iter().any(|e| e.path == vp).then_some(vp)
 }
 
@@ -1717,6 +1739,7 @@ pub(crate) fn media_timelapse_in(lib: &Library, path: &str) -> CmdResult<MediaTi
         trim,
         encoder_available,
         encoder_note,
+        export_job: crate::timelapse_export::running_job(folder),
     })
 }
 
@@ -1824,6 +1847,7 @@ pub(crate) fn analyse_timelapse_in(lib: &Library, path: &str) -> CmdResult<Media
         trim: None,
         encoder_available,
         encoder_note,
+        export_job: crate::timelapse_export::running_job(folder),
     })
 }
 
@@ -1882,14 +1906,21 @@ pub(crate) fn media_video_where_now(state: &AppState, path: &str) -> CmdResult<V
     }))
 }
 
-#[tauri::command]
-pub fn media_for_print(state: State<'_, AppState>, print_id: String) -> CmdResult<Vec<MediaItem>> {
-    media_for_print_now(&state, &print_id)
+/// Reads the library away from the window's own thread: a plain command runs
+/// on it, and the whole window stands still until the network share answers.
+async fn off_window<T: Send + 'static>(app: tauri::AppHandle, f: impl FnOnce(&AppState) -> CmdResult<T> + Send + 'static) -> CmdResult<T> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || f(&app.state::<Arc<AppState>>())).await.map_err(err)?
 }
 
 #[tauri::command]
-pub fn media_for_model(state: State<'_, AppState>, model_id: String) -> CmdResult<Vec<MediaItem>> {
-    media_for_model_now(&state, &model_id)
+pub async fn media_for_print(app: tauri::AppHandle, print_id: String) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_for_print_now(state, &print_id)).await
+}
+
+#[tauri::command]
+pub async fn media_for_model(app: tauri::AppHandle, model_id: String) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_for_model_now(state, &model_id)).await
 }
 
 
@@ -1988,7 +2019,7 @@ pub(crate) fn save_snapshot_in(
                     .as_ref()
                     .and_then(|p| p.get("file").and_then(Value::as_str))
             });
-            sidecar.model_id = match_model_id(root, &models, match_file, Some(companion));
+            sidecar.model_id = ModelMatcher::new(root, &models).model_id(match_file, Some(companion));
         }
     }
     lib.store().write(&img_path, &jpeg, Expect::Any).map_err(err)?;
@@ -2120,29 +2151,29 @@ pub(crate) fn media_snapshot_now(state: &AppState, printer: &str) -> CmdResult<M
 #[tauri::command]
 pub async fn media_snapshot(app: tauri::AppHandle, printer: String) -> CmdResult<MediaItem> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || media_snapshot_now(&app.state::<AppState>(), &printer))
+    tauri::async_runtime::spawn_blocking(move || media_snapshot_now(&app.state::<Arc<AppState>>(), &printer))
         .await
         .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn media_list(state: State<'_, AppState>, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
-    media_list_now(&state, &filter.unwrap_or_default())
+pub async fn media_list(app: tauri::AppHandle, filter: Option<MediaFilter>) -> CmdResult<Vec<MediaItem>> {
+    off_window(app, move |state| media_list_now(state, &filter.unwrap_or_default())).await
 }
 
 #[tauri::command]
-pub fn media_picture(state: State<'_, AppState>, path: String) -> CmdResult<String> {
-    media_picture_now(&state, &path)
+pub async fn media_picture(app: tauri::AppHandle, path: String) -> CmdResult<String> {
+    off_window(app, move |state| media_picture_now(state, &path)).await
 }
 
 #[tauri::command]
-pub fn media_timelapse(state: State<'_, AppState>, path: String) -> CmdResult<MediaTimelapse> {
-    media_timelapse_now(&state, &path)
+pub async fn media_timelapse(app: tauri::AppHandle, path: String) -> CmdResult<MediaTimelapse> {
+    off_window(app, move |state| media_timelapse_now(state, &path)).await
 }
 
 #[tauri::command]
-pub fn media_video(state: State<'_, AppState>, path: String) -> CmdResult<MediaVideoInfo> {
-    media_video_now(&state, &path)
+pub async fn media_video(app: tauri::AppHandle, path: String) -> CmdResult<MediaVideoInfo> {
+    off_window(app, move |state| media_video_now(state, &path)).await
 }
 
 /// Local-only Tauri command (not exposed through Hub dispatch) to run or re-run
@@ -2154,19 +2185,54 @@ pub async fn media_timelapse_analyse(
 ) -> CmdResult<MediaTimelapse> {
     use tauri::Manager;
     tauri::async_runtime::spawn_blocking(move || {
-        media_timelapse_analyse_now(&app.state::<AppState>(), &path)
+        media_timelapse_analyse_now(&app.state::<Arc<AppState>>(), &path)
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
-/// Local-only Tauri command (not exposed through Hub dispatch) to start exporting
-/// a timelapse to `.m4v` in the background. Returns the job id.
+/// The bytes of a timelapse video, for the desktop app's own player.
+/// Phones and tablets stream it from the Hub instead.
 #[tauri::command]
-pub fn media_timelapse_export(
-    state: State<'_, AppState>,
+pub async fn media_video_data(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<tauri::ipc::Response> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        validate_media_video_path(&path)?;
+        let lib = state.library.read().unwrap();
+        let lib = lib.as_ref().ok_or("No library is open.")?;
+        let bytes = lib.store().read(&path).map_err(err)?.ok_or("That video isn't there any more.")?;
+        Ok(tauri::ipc::Response::new(bytes))
+    })
+    .await
+    .map_err(err)?
+}
+
+/// How many videos may be waiting before a phone is told to come back later.
+const MAX_WAITING_VIDEOS: usize = 4;
+
+/// Starts making a timelapse's `.m4v` in the background. Returns the job id.
+#[tauri::command]
+pub async fn media_timelapse_export(
+    state: State<'_, Arc<AppState>>,
     path: String,
     options: Option<crate::timelapse_export::ExportOptions>,
+) -> CmdResult<String> {
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || media_timelapse_export_now(&state, &path, options, None))
+        .await
+        .map_err(err)?
+}
+
+/// Without `options`, makes it the way Settings say, and joins a job already
+/// running for the same timelapse. With them, replaces that job.
+///
+/// A phone (`device`) may always make a missing video. Replacing one needs the
+/// same permission as deleting it, and a phone can't queue up endless work.
+pub(crate) fn media_timelapse_export_now(
+    state: &AppState,
+    path: &str,
+    options: Option<crate::timelapse_export::ExportOptions>,
+    device: Option<&Value>,
 ) -> CmdResult<String> {
     let folder = path.trim_end_matches('/').trim_end_matches(".json").to_string();
     validate_timelapse_folder(&folder)?;
@@ -2184,18 +2250,29 @@ pub fn media_timelapse_export(
         let lib = state.library.read().unwrap();
         let lib = lib.as_ref().ok_or("No library is open.")?;
         let tl = media_timelapse_in(lib, &folder)?;
+        if crate::watching::is_timelapse_recording_in(lib, &folder) {
+            return Err("This timelapse is still recording. Its video can be made when the print ends.".into());
+        }
+        if tl.video.is_some() {
+            crate::trash::check_media_delete_allowed(state, device)
+                .map_err(|_| "Phones and tablets can't replace a video here. Allow it on the computer: Hub Settings › Paired devices › Allow paired phones and tablets to delete media.")?;
+        }
         (tl.frames, tl.meta, tl.trim)
     };
-    let ws = crate::watching::load_settings(&state).map(|(s, _)| s).unwrap_or_default();
-    let mut opts = match options {
-        Some(o) => o,
-        None => crate::timelapse_export::ExportOptions {
-            hold_secs: ws.timelapse_hold_secs,
-            ease_secs: Some(ws.timelapse_ease_secs),
-            ease_curve: Some(ws.timelapse_ease_curve.clone()),
-            ..Default::default()
-        },
-    };
+    let running = crate::timelapse_export::running_job(&folder);
+    if let (Some(job), None) = (&running, &options) {
+        return Ok(job.clone());
+    }
+    // Checked before anything is stopped, so a refusal changes nothing.
+    let others = crate::timelapse_export::running_count().saturating_sub(usize::from(running.is_some()));
+    if device.is_some() && others >= MAX_WAITING_VIDEOS {
+        return Err("The Hub is already making several videos. Try again when they're done.".into());
+    }
+    if let Some(job) = running {
+        let _ = crate::timelapse_export::export_cancel(&job);
+    }
+    let ws = crate::watching::load_settings(state).map(|(s, _)| s).unwrap_or_default();
+    let mut opts = options.unwrap_or_else(|| ws.video_options());
     if opts.ease_secs.is_none() {
         opts.ease_secs = Some(ws.timelapse_ease_secs);
     }
@@ -2224,7 +2301,7 @@ pub fn media_timelapse_export(
     })
 }
 
-/// Local-only Tauri command to poll export progress.
+/// Export progress.
 #[tauri::command]
 pub fn media_export_status(
     job: String,
@@ -2232,7 +2309,7 @@ pub fn media_export_status(
     crate::timelapse_export::export_status(&job)
 }
 
-/// Local-only Tauri command to cancel an in-flight export.
+/// Cancels an export.
 #[tauri::command]
 pub fn media_export_cancel(
     job: String,
@@ -2243,7 +2320,7 @@ pub fn media_export_cancel(
 /// Live timelapse status for a printer (read-only; Hub + Viewer allowed).
 #[tauri::command]
 pub fn media_timelapse_live(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     printer: String,
 ) -> CmdResult<crate::watching::LiveTimelapseStatus> {
     crate::watching::timelapse_live_status(&state, &printer)
@@ -2252,7 +2329,7 @@ pub fn media_timelapse_live(
 /// Start or stop timelapse recording for a printing printer (Hub allowed, Viewer denied).
 #[tauri::command]
 pub fn media_timelapse_control(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     printer: String,
     action: String,
 ) -> CmdResult<crate::watching::LiveTimelapseStatus> {
@@ -2261,7 +2338,7 @@ pub fn media_timelapse_control(
 
 /// Local-only Tauri command to reveal a saved media file (e.g. exported `.m4v`) in Finder/Explorer.
 #[tauri::command]
-pub fn media_reveal(state: State<'_, AppState>, path: String) -> CmdResult<()> {
+pub fn media_reveal(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<()> {
     validate_media_path(&path)?;
     let root = state
         .settings
@@ -2308,7 +2385,7 @@ pub(crate) fn media_download_where_now(state: &AppState, path: &str) -> CmdResul
 
 /// Desktop-only command to copy a media picture or clip to a user-chosen destination.
 #[tauri::command]
-pub fn media_save_copy(state: State<'_, AppState>, path: String, dest: String) -> CmdResult<()> {
+pub fn media_save_copy(state: State<'_, Arc<AppState>>, path: String, dest: String) -> CmdResult<()> {
     validate_media_path(&path)?;
     if dest.trim().is_empty() {
         return Err("Pick a destination first.".into());
@@ -2387,7 +2464,7 @@ pub(crate) fn media_timelapse_trim_now(
 /// Saves or resets the non-destructive trim range for a timelapse.
 #[tauri::command]
 pub fn media_timelapse_trim(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     start: Option<usize>,
     end: Option<usize>,
@@ -2397,7 +2474,7 @@ pub fn media_timelapse_trim(
 
 /// Moves a picture, clip, or timelapse into `.trash/media/` (30-day retention) and unlinks its print record.
 #[tauri::command]
-pub fn media_delete(state: State<'_, AppState>, path: String) -> CmdResult<Value> {
+pub fn media_delete(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<Value> {
     serde_json::to_value(crate::trash::delete_media_now(&state, &path, None)?).map_err(err)
 }
 
@@ -2421,6 +2498,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_for_model_now(state, &a.model_id)?).map_err(err)
+        }
+        "media_timelapse_analyse" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_analyse_now(state, &a.path)?).map_err(err)
         }
         "media_list" => {
             #[derive(Deserialize, Default)]
@@ -2469,6 +2554,30 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             }
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_timelapse_trim_now(state, &a.path, a.start, a.end)?).map_err(err)
+        }
+        "media_timelapse_export" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+                #[serde(default)]
+                options: Option<crate::timelapse_export::ExportOptions>,
+            }
+            let device = args.get("_device").cloned();
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_export_now(state, &a.path, a.options, device.as_ref())?).map_err(err)
+        }
+        "media_export_status" | "media_export_cancel" => {
+            #[derive(Deserialize)]
+            struct Args {
+                job: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            let st = if cmd == "media_export_cancel" {
+                crate::timelapse_export::export_cancel(&a.job)?
+            } else {
+                crate::timelapse_export::export_status(&a.job)?
+            };
+            serde_json::to_value(st).map_err(err)
         }
         "media_timelapse_live" => {
             #[derive(Deserialize)]
@@ -2569,7 +2678,7 @@ mod tests {
             schema: 1,
             kind: "picture".into(),
             role: "finished".into(),
-            companion: "big-max".into(),
+            companion: "big-one".into(),
             job: Some("42".into()),
             file: Some("benchy.gcode".into()),
             status: "complete".into(),
@@ -2577,7 +2686,7 @@ mod tests {
             plate: Some("objects".into()),
             print_id: None,
             model_id: Some("benchy".into()),
-            picture: Some("media/big-max/2026/20261221-183000-finished.jpg".into()),
+            picture: Some("media/big-one/2026/20261221-183000-finished.jpg".into()),
             reason: None,
             reason_detail: None,
             late: false,
@@ -2589,7 +2698,7 @@ mod tests {
         assert_eq!(raw["schema"], 1);
         assert_eq!(raw["kind"], "picture");
         assert_eq!(raw["role"], "finished");
-        assert_eq!(raw["companion"], "big-max");
+        assert_eq!(raw["companion"], "big-one");
         assert_eq!(raw["job"], "42");
         assert_eq!(raw["file"], "benchy.gcode");
         assert_eq!(raw["status"], "complete");
@@ -2597,7 +2706,7 @@ mod tests {
         assert_eq!(raw["plate"], "objects");
         assert!(raw["print_id"].is_null());
         assert_eq!(raw["model_id"], "benchy");
-        assert_eq!(raw["picture"], "media/big-max/2026/20261221-183000-finished.jpg");
+        assert_eq!(raw["picture"], "media/big-one/2026/20261221-183000-finished.jpg");
         assert!(raw.get("reason").is_none());
         let back: MediaSidecar = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(back, sc);
@@ -2841,7 +2950,7 @@ mod tests {
         let (_dir, lib) = temp_lib();
         let path = save_finished_missing_in(
             &lib,
-            "big-max",
+            "big-one",
             Some("77".into()),
             Some("vase.gcode".into()),
             "error",
@@ -2858,8 +2967,8 @@ mod tests {
         assert_eq!(raw["status"], "failed");
 
         let print_val = json!({
-            "id": "big-max-77",
-            "companion": "big-max",
+            "id": "big-one-77",
+            "companion": "big-one",
             "job": "77",
             "status": "failed",
             "end": "2026-12-22T09:15:00Z",
@@ -2867,7 +2976,7 @@ mod tests {
         });
         assert!(on_print_saved(&lib, &print_val));
 
-        let items = for_print_in(&lib, "big-max-77").unwrap();
+        let items = for_print_in(&lib, "big-one-77").unwrap();
         assert_eq!(items.len(), 1);
         assert!(items[0].path.is_none());
         assert_eq!(items[0].reason.as_deref(), Some("camera_failed"));

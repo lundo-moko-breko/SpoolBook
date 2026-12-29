@@ -19,6 +19,7 @@ use spoolbook_core::library::RecordKind;
 use spoolbook_core::slug::slugify;
 use spoolbook_core::store::Expect;
 use spoolbook_slicers as sl;
+use spoolbook_slicers::kept::{Keep, Kept};
 use tauri::State;
 
 use crate::{err, slicers, AppState, CmdResult};
@@ -30,7 +31,7 @@ fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
-fn now_iso() -> String {
+pub(crate) fn now_iso() -> String {
     spoolbook_core::library::now_rfc3339()
 }
 
@@ -181,7 +182,7 @@ fn spec_values(v: &Value) -> Map<String, Value> {
 
 /// Every watched slicer's user presets, each matched to the library.
 #[tauri::command]
-pub fn presets_scan(state: State<'_, AppState>) -> CmdResult<Vec<SlicerPresets>> {
+pub fn presets_scan(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<SlicerPresets>> {
     let watched: Vec<String> = state
         .settings
         .lock()
@@ -290,7 +291,7 @@ fn unique_id(state: &AppState, kind: &str, name: &str) -> CmdResult<String> {
 /// the one it came from (or was cast from), with the change kept in its history.
 #[tauri::command]
 pub fn preset_pull(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     slicer: String,
     account: String,
     kind: String,
@@ -374,7 +375,7 @@ pub fn slicer_accounts(slicer: String) -> CmdResult<Vec<sl::Account>> {
 /// The presets a slicer has of one kind, to build on.
 #[tauri::command]
 pub fn slicer_bases(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     slicer: String,
     kind: String,
     account: Option<String>,
@@ -414,7 +415,7 @@ pub struct Standards {
 /// A slicer's built-in presets of one kind ("standards"), read where the
 /// slicer keeps them. Nothing is copied into the library.
 #[tauri::command]
-pub fn slicer_standards(state: State<'_, AppState>, slicer: String, kind: String) -> CmdResult<Standards> {
+pub fn slicer_standards(state: State<'_, Arc<AppState>>, slicer: String, kind: String) -> CmdResult<Standards> {
     standards_now(&state, slicer, kind)
 }
 
@@ -428,13 +429,13 @@ fn standards_now(state: &AppState, slicer: String, kind: String) -> CmdResult<St
 /// `name` does in `from_slicer`: same layer height and quality for a process,
 /// same brand and type for a filament.
 #[tauri::command]
-pub fn standard_pair(state: State<'_, AppState>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
+pub fn standard_pair(state: State<'_, Arc<AppState>>, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
     pair_now(&state, from_slicer, kind, name, to_slicer, printer)
 }
 
 fn pair_now(state: &AppState, from_slicer: String, kind: String, name: String, to_slicer: String, printer: String) -> CmdResult<Option<String>> {
-    let from = index(&state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
-    Ok(index(&state, &to_slicer, None)?.pair(&from, &printer))
+    let from = index(state, &from_slicer, None)?.standard(&kind, &name).ok_or_else(|| format!("{} has no preset called {name}.", slicers::name_of(&from_slicer)))?;
+    Ok(index(state, &to_slicer, None)?.pair(&from, &printer))
 }
 
 #[derive(Serialize)]
@@ -507,7 +508,7 @@ fn plan(
 /// What casting a spec into a slicer would do, before anything is written.
 #[tauri::command]
 pub fn preset_cast_plan(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     slicer: String,
     account: String,
@@ -529,7 +530,7 @@ pub struct CastDone {
 /// `replace` says so.
 #[tauri::command]
 pub fn preset_cast(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     path: String,
     slicer: String,
     account: String,
@@ -772,7 +773,7 @@ pub struct FilamentDetail {
 
 /// One filament's preset on one printer, in full, for the editor.
 #[tauri::command]
-pub fn filament_preset_detail(state: State<'_, AppState>, slicer: String, account: String, printer: String, filament: FilamentIn) -> CmdResult<FilamentDetail> {
+pub fn filament_preset_detail(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filament: FilamentIn) -> CmdResult<FilamentDetail> {
     let row = plan_filaments(&state, &slicer, &account, &printer, std::slice::from_ref(&filament))?.into_iter().next().ok_or("Nothing planned")?.row;
     let base_values = match &row.base {
         Some(b) => index(&state, &slicer, Some(&account))?.resolve("filament", b).unwrap_or_default(),
@@ -797,7 +798,7 @@ fn settings_without_meta(plan: &sl::CastPlan) -> Map<String, Value> {
 /// `printer` (a printer preset name in that slicer), what it's built on, and
 /// whether it's already there.
 #[tauri::command]
-pub fn filament_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<Vec<FilamentRow>> {
+pub fn filament_presets(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>) -> CmdResult<Vec<FilamentRow>> {
     Ok(plan_filaments(&state, &slicer, &account, &printer, &filaments)?.into_iter().map(|p| p.row).collect())
 }
 
@@ -814,7 +815,7 @@ pub struct FilamentCastDone {
 /// changed in the slicer are left alone unless `overwrite`; ones SpoolBook
 /// didn't make always are.
 #[tauri::command]
-pub fn filament_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
+pub fn filament_presets_cast(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, filaments: Vec<FilamentIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
@@ -863,6 +864,156 @@ pub struct RecipeIn {
     /// The process to build on (Print setup's pick) instead of the printer's default.
     #[serde(default)]
     base: Option<String>,
+    /// Print setup with an existing project: its own settings go on the base first.
+    #[serde(default)]
+    from_file: Option<FromFile>,
+}
+
+/// An existing project whose own process settings are kept.
+#[derive(Deserialize)]
+pub struct FromFile {
+    path: String,
+    #[serde(default)]
+    keep: Option<Keep>,
+    #[serde(default)]
+    remap: Vec<usize>,
+    #[serde(default)]
+    picks: Picks,
+}
+
+/// Compare's picks: which side a setting comes from, over everything else.
+pub type Picks = BTreeMap<String, Side>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    /// The project being fitted.
+    File,
+    /// The printer's own process.
+    Printer,
+}
+
+/// A process being fitted to a printer: the printer's own (`base`, named
+/// `process`), and where the project's filaments go.
+struct Fit<'a> {
+    process: &'a str,
+    base: &'a Map<String, Value>,
+    machine: &'a Map<String, Value>,
+    remap: &'a [usize],
+}
+
+impl Fit<'_> {
+    /// The project's own process settings, to go over the printer's.
+    fn kept(&self, original: &[u8], keep: Keep) -> CmdResult<Kept> {
+        let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
+        // The slicer's own process, unchanged: it's named in the project, not copied.
+        let plain = sl::kept::process_changes(&cfg).is_some_and(|c| c.is_empty()) && cfg.get("print_settings_id").and_then(Value::as_str) == Some(self.process);
+        if plain {
+            return Ok(Kept::default());
+        }
+        Ok(sl::kept::kept_process(&cfg, keep, self.base, self.machine, self.remap))
+    }
+
+    /// Puts each picked setting on its side's value.
+    fn pick(&self, original: &[u8], picks: &Picks, to: &mut Map<String, Value>) -> CmdResult<()> {
+        if picks.is_empty() {
+            return Ok(());
+        }
+        let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
+        let file = sl::kept::kept_process(&cfg, Keep::All, self.base, self.machine, self.remap).values;
+        for (k, side) in picks {
+            let (from, own) = match side {
+                Side::File => (&file, false),
+                Side::Printer => (self.base, true),
+            };
+            match from.get(k) {
+                Some(v) => {
+                    to.insert(k.clone(), v.clone());
+                }
+                // Not in the printer's process: the slicer's default.
+                None if own => {
+                    to.remove(k);
+                }
+                None => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// The process as the project gets it, and what to tell the user: the
+    /// project's own settings first, enchantments over those in order (later
+    /// ones win), then Compare's picks, then settings that need each other.
+    fn apply(&self, original: Option<&[u8]>, keep: Option<Keep>, recipes: &[RecipeIn], picks: &Picks) -> CmdResult<(Map<String, Value>, Vec<String>)> {
+        let mut out = self.base.clone();
+        let mut notes = Vec::new();
+        if let (Some(keep), Some(orig)) = (keep, original) {
+            let kept = self.kept(orig, keep)?;
+            out.extend(kept.values);
+            notes = kept.notes;
+        }
+        let under = out.clone();
+        for r in recipes {
+            for (k, v) in &r.values {
+                if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
+                    continue;
+                }
+                if let Some(x) = sl::recipe_value(v, under.get(k)) {
+                    out.insert(k.clone(), x);
+                }
+            }
+        }
+        if let Some(orig) = original {
+            self.pick(orig, picks, &mut out)?;
+        }
+        let mut warnings = setting_rules(&mut out);
+        warnings.extend(notes);
+        Ok((out, warnings))
+    }
+}
+
+/// `project_compare`'s arguments: what Print setup would open, without writing it.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompareIn {
+    slicer: String,
+    account: String,
+    printer: String,
+    process: String,
+    pub(crate) source: String,
+    #[serde(default)]
+    recipes: Vec<RecipeIn>,
+    #[serde(default)]
+    remap: Vec<usize>,
+    #[serde(default)]
+    keep: Option<Keep>,
+    #[serde(default)]
+    picks: Picks,
+}
+
+#[derive(Serialize)]
+pub struct CompareOut {
+    rows: Vec<sl::kept::CompareRow>,
+    notes: Vec<String>,
+}
+
+/// The project's own settings beside the printer's process and what the new
+/// project would get. Writes nothing.
+#[tauri::command]
+pub fn slicer_compare_project(state: State<'_, Arc<AppState>>, args: CompareIn) -> CmdResult<CompareOut> {
+    compare_now(&state, args)
+}
+
+fn compare_now(state: &AppState, a: CompareIn) -> CmdResult<CompareOut> {
+    let original = std::fs::read(&a.source).map_err(|e| format!("Couldn't open {}: {e}", a.source))?;
+    let cfg = sl::project::project_settings(&original).ok_or("That project has no slicer settings to compare.")?;
+    let ix = index(state, &a.slicer, Some(&a.account))?;
+    let machine = ix.resolve("machine", &a.printer).ok_or_else(|| format!("{} has no printer preset called “{}”.", slicers::name_of(&a.slicer), a.printer))?;
+    let base = ix.resolve("process", &a.process).ok_or_else(|| format!("{} has no process preset called “{}”.", slicers::name_of(&a.slicer), a.process))?;
+    let fit = Fit { process: &a.process, base: &base, machine: &machine, remap: &a.remap };
+    let (result, notes) = fit.apply(Some(&original), a.keep, &a.recipes, &a.picks)?;
+    let file = sl::kept::kept_process(&cfg, Keep::All, &base, &machine, &a.remap).values;
+    let touched: Vec<&str> = a.recipes.iter().flat_map(|r| r.values.keys().map(String::as_str)).chain(a.picks.keys().map(String::as_str)).collect();
+    Ok(CompareOut { rows: sl::kept::compare(&cfg, &file, &base, &result, &touched), notes })
 }
 
 #[derive(Serialize)]
@@ -906,7 +1057,7 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         // none there, the default process with the layer height set over it.
         let at_layer = r.layer.and_then(|l| ix.process_at_layer(printer, l));
         let base = r.base.clone().filter(|b| ix.has("process", b)).or_else(|| at_layer.clone()).or_else(|| default_base.clone());
-        let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
+        let mut current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
         let Some(base_name) = base else {
             out.push(PlannedRecipe {
                 row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new(), slicer_changes: Vec::new() },
@@ -914,7 +1065,19 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
             });
             continue;
         };
+        let own = current.clone();
         let mut values = Map::new();
+        let mut picked = None;
+        if let Some(f) = &r.from_file {
+            let original = std::fs::read(&f.path).map_err(|e| format!("Couldn't open {}: {e}", f.path))?;
+            let machine = ix.resolve("machine", printer).unwrap_or_default();
+            let fit = Fit { process: &base_name, base: &current, machine: &machine, remap: &f.remap };
+            if let Some(keep) = f.keep {
+                values = fit.kept(&original, keep)?.values;
+            }
+            picked = Some((original, machine));
+            current.extend(values.clone());
+        }
         let mut left_out = Vec::new();
         for (k, v) in &r.values {
             if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
@@ -930,12 +1093,17 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         if let (Some(l), None) = (r.layer, &at_layer) {
             values.entry("layer_height".to_string()).or_insert_with(|| Value::String(format!("{l}")));
         }
+        // Compare's picks go over everything else, as on open.
+        if let (Some(f), Some((original, machine))) = (&r.from_file, &picked) {
+            let fit = Fit { process: &base_name, base: &own, machine, remap: &f.remap };
+            fit.pick(original, &f.picks, &mut values)?;
+        }
         // Settings that need each other, as on open, so the cast matches the project.
-        let mut merged = current.clone();
+        let mut merged = own.clone();
         merged.extend(values.clone());
         if !setting_rules(&mut merged).is_empty() {
             for (k, v) in merged {
-                if current.get(&k) != Some(&v) && !values.contains_key(&k) {
+                if own.get(&k) != Some(&v) && !values.contains_key(&k) {
                     values.insert(k, v);
                 }
             }
@@ -964,14 +1132,14 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
 /// Each recipe as an "SB ·" process preset on `printer` (a printer preset
 /// name in that slicer), built on that printer's default process.
 #[tauri::command]
-pub fn recipe_presets(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<Vec<RecipeRow>> {
+pub fn recipe_presets(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>) -> CmdResult<Vec<RecipeRow>> {
     Ok(plan_recipes(&state, &slicer, &account, &printer, &recipes)?.into_iter().map(|p| p.row).collect())
 }
 
 /// Casts each recipe that's new or out of date on `printer`. Presets changed
 /// in the slicer are left alone unless `overwrite`; ones SpoolBook didn't make always are.
 #[tauri::command]
-pub fn recipe_presets_cast(state: State<'_, AppState>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
+pub fn recipe_presets_cast(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, recipes: Vec<RecipeIn>, overwrite: Option<bool>) -> CmdResult<FilamentCastDone> {
     if !switches(&state, &slicer).cast {
         return Err(format!("Turn on Cast to slicer for {} first (Settings, Slicers).", slicers::name_of(&slicer)));
     }
@@ -1028,8 +1196,54 @@ pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
     sl::project::read_project(&bytes)
 }
 
+/// A .3mf on this computer for the plate viewer, with the bed of the printer it's being fitted to.
+#[derive(Serialize)]
+pub struct FileView {
+    #[serde(flatten)]
+    view: spoolbook_vault::project::ProjectView,
+    /// None when the slicer's preset doesn't say.
+    fit_bed: Option<spoolbook_vault::project::Bed>,
+}
+
+fn viewable(path: &str) -> CmdResult<&std::path::Path> {
+    if !path.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("Only .3mf projects can be opened in the project viewer.".into());
+    }
+    Ok(std::path::Path::new(path))
+}
+
+/// The plates of a .3mf anywhere on this computer (Transmogrify's preview). Only reads it.
+#[tauri::command]
+pub async fn project_file_view(app: tauri::AppHandle, path: String, slicer: String, account: String, printer: String) -> CmdResult<FileView> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<Arc<AppState>>();
+        let view = spoolbook_vault::project::project_view(viewable(&path)?)?;
+        let machine = index(&state, &slicer, Some(&account))?.resolve("machine", &printer);
+        let fit_bed = machine.as_ref().and_then(|m| m.get("printable_area")).and_then(spoolbook_vault::project::bed_from_area);
+        Ok(FileView { view, fit_bed })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// One object of that .3mf: nine little-endian floats per triangle, base64.
+#[tauri::command]
+pub async fn project_file_mesh(path: String, object_id: String) -> CmdResult<Value> {
+    use base64::Engine;
+    tauri::async_runtime::spawn_blocking(move || {
+        let tris = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
+        Ok(serde_json::json!({
+            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&tris)),
+            "triangles": tris.len(),
+        }))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// A file name next to the original that doesn't exist yet:
-/// "Dragon · transmogrified for Big Max.3mf", then "… 2.3mf"…
+/// "Dragon · transmogrified for Big One.3mf", then "… 2.3mf"…
 fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
     let dir = source.parent().map(PathBuf::from).unwrap_or_default();
     let stem = source.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Project".into());
@@ -1057,13 +1271,13 @@ pub struct ConnectionRow {
 
 /// The printer presets the user made in a slicer for this printer, with a connection set up.
 #[tauri::command]
-pub fn slicer_connections(state: State<'_, AppState>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
+pub fn slicer_connections(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
     connections_now(&state, slicer, account, printer)
 }
 
 fn connections_now(state: &AppState, slicer: String, account: String, printer: String) -> CmdResult<Vec<ConnectionRow>> {
     let cfg = cfg_for(&slicer)?;
-    let ix = index(&state, &slicer, Some(&account))?;
+    let ix = index(state, &slicer, Some(&account))?;
     Ok(sl::connections(&cfg)
         .into_iter()
         .filter(|c| c.account == account || account.is_empty())
@@ -1078,8 +1292,8 @@ fn connections_now(state: &AppState, slicer: String, account: String, printer: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
-    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open })
+pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>, picks: Option<Picks>) -> CmdResult<StarterDone> {
+    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks: picks.unwrap_or_default() })
 }
 
 /// `slicer_open_project`'s arguments, as a phone sends them to the Hub.
@@ -1108,16 +1322,22 @@ pub(crate) struct OpenProject {
     pub output: Option<String>,
     #[serde(default)]
     pub open: Option<bool>,
+    /// With `source`: how much of the project's own process to keep.
+    #[serde(default)]
+    keep: Option<Keep>,
+    /// With `source`: settings picked in Compare.
+    #[serde(default)]
+    picks: Picks,
 }
 
 pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<StarterDone> {
-    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open } = a;
+    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks } = a;
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
         None => None,
     };
-    let ix = index(&state, &slicer, Some(&account))?;
+    let ix = index(state, &slicer, Some(&account))?;
     // The printer as the user set it up in the slicer (its own preset with the connection
     // to the printer), when one is chosen; the slicer's own printer otherwise. Only the
     // preset's name goes in the project: the address and login stay in the slicer.
@@ -1127,7 +1347,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     let proc_ = ix.resolve("process", &process).ok_or_else(|| format!("{} has no process preset called “{process}”.", slicers::name_of(&slicer)))?;
     // Slots in the printer's order: filament N in the project is the printer's slot N.
     let filaments: Vec<FilamentIn> = slots.iter().filter_map(|s| s.filament.clone()).collect();
-    let planned = plan_filaments(&state, &slicer, &account, &printer, &filaments)?;
+    let planned = plan_filaments(state, &slicer, &account, &printer, &filaments)?;
     let mut planned = planned.iter();
     let generic = |color: &str| -> Option<sl::project::Slot> {
         let (g, _) = ix.match_filament("Generic", "PLA", "PLA", &printer)?;
@@ -1170,22 +1390,10 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
         let settings = ix.resolve("filament", &generic).unwrap_or_default();
         out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: "#808080".into() });
     }
-    // Recipes (enchantments) go over the process, in order; later ones win.
     let recipes = recipes.unwrap_or_default();
-    let mut proc_ = proc_;
-    let base_proc = proc_.clone();
-    for r in &recipes {
-        for (k, v) in &r.values {
-            if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
-                continue;
-            }
-            if let Some(x) = sl::recipe_value(v, base_proc.get(k)) {
-                proc_.insert(k.clone(), x);
-            }
-        }
-    }
-    // Settings that need each other (spec: enchantment rules): fix what the slicer would ignore.
-    let mut warnings = setting_rules(&mut proc_);
+    let base_proc = proc_;
+    let fit = Fit { process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
+    let (proc_, mut warnings) = fit.apply(original.as_deref(), keep, &recipes, &picks)?;
     let changed = proc_ != base_proc;
     let proc_name = match process_name.filter(|n| !n.trim().is_empty() && changed) {
         Some(n) => n.trim().to_string(),
@@ -1208,7 +1416,17 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
         config.insert("curr_bed_type".into(), Value::String(b));
     }
-    let target = slicers::project_app(&state, &slicer);
+    // The prime tower stays where the project had it, when the bed is the same.
+    if let Some(old) = original.as_deref().and_then(sl::project::project_settings) {
+        if sl::project::bed_of(&old).is_some_and(|b| Some(b) == sl::project::bed_of(&config)) {
+            for k in ["wipe_tower_x", "wipe_tower_y"] {
+                if let Some(v) = old.get(k) {
+                    config.insert(k.into(), v.clone());
+                }
+            }
+        }
+    }
+    let target = slicers::project_app(state, &slicer);
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {
             // Always a new file next to the original; the original is only read.
@@ -1221,14 +1439,14 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
             match std::fs::write(&next, &bytes) {
                 Ok(()) => next,
                 // A folder we can't write to (a download, a read-only share): SpoolBook's own.
-                Err(_) => write_project(&state, &format!("{} · transmogrified for {title}", std::path::Path::new(src).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()), bytes)?,
+                Err(_) => write_project(state, &format!("{} · transmogrified for {title}", std::path::Path::new(src).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()), bytes)?,
             }
         }
-        _ => write_project(&state, &title, sl::project::starter_3mf(&target, &title, &config))?,
+        _ => write_project(state, &title, sl::project::starter_3mf(&target, &title, &config))?,
     };
     // Saved only (to the Vault): no slicer is opened.
     if open.unwrap_or(true) {
-        slicers::launch(&state, &slicer, Some(&file))?;
+        slicers::launch(state, &slicer, Some(&file))?;
     }
     Ok(StarterDone { file: file.display().to_string(), skipped, warnings })
 }
@@ -1325,7 +1543,7 @@ fn project_file_name(title: &str) -> String {
 /// the slicer's own test model, each block set to its flow, with the printer,
 /// process and this filament's tuned preset, opened in the slicer.
 #[tauri::command]
-pub fn calibration_project(state: State<'_, AppState>, slicer: String, account: String, printer: String, process: String, filament: FilamentIn, color: String, test: String) -> CmdResult<TestDone> {
+pub fn calibration_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, filament: FilamentIn, color: String, test: String) -> CmdResult<TestDone> {
     let (rel, title) = match test.as_str() {
         "flow1" => ("filament_flow/flowrate-test-pass1.3mf", "Flow rate pass 1"),
         "flow2" => ("filament_flow/flowrate-test-pass2.3mf", "Flow rate pass 2"),
@@ -1440,7 +1658,7 @@ pub struct AddedPreset {
 /// The presets SpoolBook added to each slicer on this computer, where they
 /// stand now, and the ones taken out.
 #[tauri::command]
-pub fn slicer_added(state: State<'_, AppState>) -> CmdResult<Vec<AddedPreset>> {
+pub fn slicer_added(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<AddedPreset>> {
     let log = read_log(&state);
     let mut out = Vec::new();
     let mut accounts: HashMap<String, Vec<sl::Account>> = HashMap::new();
@@ -1490,7 +1708,7 @@ pub struct InOutDone {
 /// first, then the preset and its .info go, kept in the library so Put back
 /// can return them. Presets changed in the slicer stay unless `changed_too`.
 #[tauri::command]
-pub fn slicer_take_out(state: State<'_, AppState>, items: Vec<AddedRef>, changed_too: bool) -> CmdResult<InOutDone> {
+pub fn slicer_take_out(state: State<'_, Arc<AppState>>, items: Vec<AddedRef>, changed_too: bool) -> CmdResult<InOutDone> {
     let mut log = read_log(&state);
     let mut outs = read_out(&state);
     let mut done = 0;
@@ -1546,7 +1764,7 @@ pub fn slicer_take_out(state: State<'_, AppState>, items: Vec<AddedRef>, changed
 
 /// Puts presets taken out back into their slicer, as they were.
 #[tauri::command]
-pub fn slicer_put_back(state: State<'_, AppState>, items: Vec<AddedRef>) -> CmdResult<InOutDone> {
+pub fn slicer_put_back(state: State<'_, Arc<AppState>>, items: Vec<AddedRef>) -> CmdResult<InOutDone> {
     let mut log = read_log(&state);
     let mut outs = read_out(&state);
     let mut done = 0;
@@ -1631,6 +1849,13 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdRe
         "standard_pair" => go(args, |a: Pair| pair_now(state, a.from_slicer, a.kind, a.name, a.to_slicer, a.printer)),
         "slicer_connections" => go(args, |a: Conn| connections_now(state, a.slicer, a.account, a.printer)),
         "project_read" => go(args, |a: Path_| crate::vault::in_store(state, &a.path).and_then(|_| project_read(a.path))),
+        "slicer_compare_project" => {
+            #[derive(Deserialize)]
+            struct In {
+                args: CompareIn,
+            }
+            go(args, |a: In| crate::vault::in_store(state, &a.args.source).and_then(|_| compare_now(state, a.args)))
+        }
         "slicer_open_project" => go(args, |mut a: OpenProject| {
             let out = a.output.clone().ok_or("A phone can only save the project to the Vault.")?;
             crate::vault::in_store(state, &out)?;
@@ -1642,4 +1867,61 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdRe
         }),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod keep_tests {
+    use super::*;
+
+    /// A real Bambu project fitted to a Kobra S1 Max in OrcaSlicer, start to end.
+    /// Not in CI: SPOOLBOOK_OPC_DIR holds the samples, and XDG_CONFIG_HOME/OrcaSlicer/system
+    /// the preset packs (Linux).
+    #[test]
+    fn a_real_project_keeps_its_own_settings() {
+        let (Some(dir), Some(_)) = (std::env::var_os("SPOOLBOOK_OPC_DIR").map(PathBuf::from), std::env::var_os("XDG_CONFIG_HOME")) else { return };
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("lib")).unwrap();
+        let lib = spoolbook_core::library::Library::open_or_create(Box::new(spoolbook_core::store::FolderStore::new(&tmp.path().join("lib"))), "Test").unwrap();
+        let state = AppState::for_test(lib, tmp.path().to_path_buf());
+        let src = tmp.path().join("a1.3mf");
+        std::fs::copy(dir.join("bambu-a1.3mf"), &src).unwrap();
+        let before = std::fs::read(&src).unwrap();
+        let fit = |out: &str, keep: Option<&str>, recipes: Value| {
+            let output = tmp.path().join(out);
+            let args = json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
+                "slots": [{ "filament": null, "color": "#101820" }, { "filament": null, "color": "#EFF0F1" }], "title": "Big One", "source": src, "processName": "SB · a1 @Big One",
+                "remap": [2, 1, 1, 1, 1], "output": output, "open": false, "keep": keep, "recipes": recipes });
+            let done = open_project_now(&state, serde_json::from_value(args).unwrap()).unwrap();
+            assert_eq!(std::path::Path::new(&done.file), output);
+            (sl::project::project_settings(&std::fs::read(&output).unwrap()).unwrap(), done.warnings)
+        };
+        let (all, notes) = fit("all.3mf", Some("all"), json!([]));
+        assert_eq!(all["layer_height"], json!("0.08"));
+        assert_eq!(all["support_style"], json!("snug"));
+        assert_eq!(all["print_settings_id"], json!("SB · a1 @Big One"));
+        assert_eq!(all["printer_settings_id"], json!("Anycubic Kobra S1 Max 0.4 nozzle"));
+        assert_eq!(all["filament_settings_id"].as_array().unwrap().len(), 2);
+        assert!(notes.iter().any(|n| n.contains("travel speed (600)")), "{notes:?}");
+        // An enchantment goes on top, and scales what the file has (0.08 mm × 2).
+        let (more, _) = fit("more.3mf", Some("all"), json!([{ "id": "x", "name": "X", "values": { "wall_loops": "6", "layer_height": "*2" } }]));
+        assert_eq!((&more["wall_loops"], &more["layer_height"], &more["support_style"]), (&json!("6"), &json!("0.16"), &json!("snug")));
+        let (changes, _) = fit("changes.3mf", Some("changes"), json!([]));
+        assert_eq!((&changes["layer_height"], &changes["enable_support"], &changes["support_type"]), (&json!("0.2"), &json!("1"), &json!("normal(auto)")));
+        // Compare says the same, and its picks win over enchantments.
+        let args = |picks: Value| json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
+            "source": src, "keep": "all", "remap": [2, 1, 1, 1, 1], "recipes": [{ "id": "x", "name": "X", "values": { "wall_loops": "6" } }], "picks": picks });
+        let rows = |picks: Value| compare_now(&state, serde_json::from_value(args(picks)).unwrap()).unwrap().rows;
+        let of = |rows: &[sl::kept::CompareRow], k: &str| rows.iter().find(|r| r.key == k).map(|r| (r.file.clone(), r.printer.clone(), r.result.clone()));
+        let s = |x: &str| Some(x.to_string());
+        let before_picks = rows(json!({}));
+        eprintln!("{} rows", before_picks.len());
+        assert_eq!(of(&before_picks, "wall_loops"), Some((s("2"), s("2"), s("6"))));
+        assert_eq!(of(&before_picks, "layer_height"), Some((s("0.08"), s("0.2"), s("0.08"))));
+        let after = rows(json!({ "wall_loops": "file", "layer_height": "printer" }));
+        assert_eq!(of(&after, "layer_height"), Some((s("0.08"), s("0.2"), s("0.2"))));
+        assert_eq!(of(&after, "wall_loops"), None);
+        let (none, _) = fit("none.3mf", None, json!([]));
+        assert_eq!((&none["layer_height"], &none["enable_support"]), (&json!("0.2"), &json!("0")));
+        assert_eq!(std::fs::read(&src).unwrap(), before);
+    }
 }

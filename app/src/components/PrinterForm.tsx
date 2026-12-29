@@ -1,7 +1,9 @@
 import { portal } from "./portal";
+import PrinterCheck from "./PrinterCheck";
+import { isTested } from "../tester.pure";
 import SlicerSend, { WatchFolder } from "./SlicerSend";
 import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { api, inHub } from "../api";
+import { api, inDemo, inHub } from "../api";
 import type { CatalogPrinter, Companion, CompanionStatus, Live, NetFind, ScryingRoute, StorageUnit, StoredRecord } from "../types";
 import NetworkFinder, { networkOfFind } from "./NetworkFinds";
 import { slugify } from "../util";
@@ -96,6 +98,7 @@ export default function PrinterForm(props: {
   const [liveHost, setLiveHost] = useState(route?.host ?? "");
   const [helpSlug, setHelpSlug] = useState<string | null>(null);
   const [liveTest, setLiveTest] = useState<{ busy?: boolean; live?: Live; error?: string } | null>(null);
+  const [checking, setChecking] = useState(false);
   const linkedIp = (fromFind ? networkOfFind(fromFind).ip : c?.network?.ip) ?? "";
   // Bambu: serial (else the linked one), access code (typed now; the saved one stays in the keychain), trusted certificate.
   const linkedSerial = (fromFind ? networkOfFind(fromFind).serial : c?.network?.serial) ?? "";
@@ -760,6 +763,30 @@ export default function PrinterForm(props: {
                     )}
                   </div>
                 )}
+                {!inHub && !inDemo && (() => {
+                  const maker = model?.brand ?? c?.brand ?? "";
+                  const name = modelName || model?.model || "printer";
+                  const tested = isTested(maker, name, liveKind || undefined);
+                  return (
+                    <div className="check-offer small">
+                      <span>{tested ? "Something not showing right? Check the printer and send a report." : `Nobody has told us yet how SpoolBook works with ${/^printer$/.test(name) ? "this printer" : `the ${name}`}. Try it, and help get it working.`}</span>
+                      <button type="button" className="btn" onClick={() => setChecking(true)}>Check my printer…</button>
+                      {checking && (
+                        <PrinterCheck
+                          id={c?.id}
+                          maker={maker}
+                          model={name}
+                          nickname={c?.nickname}
+                          kind={liveKind}
+                          host={liveHost.trim() || linkedIp}
+                          serial={liveKind === "bambu" ? bambuSerial.trim() || linkedSerial : linkedSerial}
+                          code={bambuCode.trim() || undefined}
+                          onClose={() => setChecking(false)}
+                        />
+                      )}
+                    </div>
+                  );
+                })()}
                 {existing && c && !inHub && (liveKind === "anycubic" || liveKind === "bambu" || liveKind === "moonraker") && (
                   <>
                     <SlicerSend id={c.id} nickname={c.nickname} onOpenHelp={setHelpSlug} />
@@ -769,7 +796,7 @@ export default function PrinterForm(props: {
                         <option value="ask">Ask me (show the sheet)</option>
                         <option value="auto">Start right away if everything matches</option>
                       </select>
-                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot.</span>
+                      <span className="small muted">Only starts right away when the printer is idle, the plate is clear, and every filament matches a loaded slot. A print that waits in the queue shows the sheet first.</span>
                     </label>
                     <WatchFolder id={c.id} />
                   </>

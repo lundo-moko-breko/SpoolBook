@@ -1,4 +1,11 @@
+---
+chapter: everyday-use
+order: 80
+---
+
 # Labels and NFC tags
+
+![Labels screen with a sheet of spool stickers open, its print settings, and a round QR label](/help/screens/help-labels.webp)
 
 Labels are optional. You can track every spool without a single sticker. When you want them, QR labels make finding and moving spools a one-scan job.
 
@@ -6,7 +13,7 @@ Labels are optional. You can track every spool without a single sticker. When yo
 
 Each label carries a QR code and a short code in plain text (like `K7Q2MX`). The QR code opens the spool on any phone. SpoolBook's own scanner reads it too, or you can type the code.
 
-- **Make a sheet**: on **Labels**, choose **Add more labels**, pick how many and the stock, and print. Labels start blank and link to whatever you scan them with first. You can also link them ahead of time.
+- **Make a sheet**: on **Labels**, choose **+ Add more labels**, pick how many and the stock, and print. Labels start blank and link to whatever you scan them with first. You can also link them ahead of time.
 - **Print again**: **Sheet from existing labels** lets you filter, tick the codes you want, and make a reprint sheet on any stock.
 - **Labels for places and printers**: a label can sit on a shelf, a dry box, a printer or a printer slot. Scanning it shows what's there.
 
@@ -31,7 +38,7 @@ Then print a **Test page** on plain paper and hold it against a sheet up to the 
 - dates (bought, opened, dried)
 - your own text
 
-On round labels, text can run along the top or bottom edge. Built-in templates can be changed, and Reset brings them back. Pick the one new sheets use with **Use for new sheets**.
+On round labels, text can run along the top or bottom edge. Built-in templates can be changed, and **Reset to original** brings them back. Pick the one new sheets use with **Use for new sheets**.
 
 ## NFC tags
 

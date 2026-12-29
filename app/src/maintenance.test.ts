@@ -127,7 +127,7 @@ test("buildMaintenanceDoneJournal formats task and optional note with companion 
 
 test("planMaintenanceNotices raises info for due, warning for overdue, and omits ok/soon/snoozed/paused", () => {
   const companions: StoredRecord<Companion>[] = [
-    rec({ id: "printer-1", nickname: "Lil Panda", brand: "Anycubic", model: "Kobra S1 Max" }, "companions/printer-1.json"),
+    rec({ id: "printer-1", nickname: "Desk A1", brand: "Anycubic", model: "Kobra S1 Max" }, "companions/printer-1.json"),
   ];
   const schedules: StoredRecord<Maintenance>[] = [
     rec(makeSchedule({ id: "m-due", task: "Clean nozzle", every: { days: 30 }, created_at: "2026-11-20T00:00:00Z" }), "maintenance/m-due.json"),

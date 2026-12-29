@@ -1,0 +1,251 @@
+---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import Base from "../../layouts/Base.astro";
+import DonateBand from "../../components/DonateBand.astro";
+import HelpBookSidebar from "../../components/HelpBookSidebar.astro";
+import { loadBookSequence } from "../../lib/guides";
+
+interface CuratedProject {
+  name: string;
+  url: string;
+  license: string;
+  role: string;
+}
+
+interface CuratedResearch {
+  name: string;
+  url: string;
+}
+
+interface CreditsCurated {
+  intro: string;
+  usedNow: CuratedProject[];
+  planned: CuratedProject[];
+  research: CuratedResearch[];
+  artwork: {
+    intro: string;
+    items: string[];
+    note: string;
+  };
+}
+
+interface ShippedPackage {
+  name: string;
+  version: string;
+  ecosystem: "rust" | "npm";
+  scopes: string[];
+  license: string;
+  authors?: string[];
+  url: string;
+  licenseTextIds: string[];
+}
+
+interface CreditsGenerated {
+  stats: {
+    totalPackages: number;
+    rustPackages: number;
+    npmPackages: number;
+    uniqueLicenseTexts: number;
+  };
+  packages: ShippedPackage[];
+  licenseTexts: { id: string; title: string; text: string }[];
+}
+
+const curated = JSON.parse(
+  readFileSync(resolve(process.cwd(), "../docs/credits-curated.json"), "utf8"),
+) as CreditsCurated;
+
+const generated = JSON.parse(
+  readFileSync(resolve(process.cwd(), "../docs/credits.generated.json"), "utf8"),
+) as CreditsGenerated;
+
+const packagesByLicenseId = new Map<string, ShippedPackage[]>();
+for (const pkg of generated.packages) {
+  for (const lid of pkg.licenseTextIds) {
+    const arr = packagesByLicenseId.get(lid) ?? [];
+    arr.push(pkg);
+    packagesByLicenseId.set(lid, arr);
+  }
+}
+
+const sequence = loadBookSequence();
+const idx = sequence.findIndex((p) => p.slug === "credits");
+const prev = idx > 0 ? sequence[idx - 1] : null;
+---
+<Base
+  title="Credits | Help | SpoolBook"
+  description="Open-source projects, filament databases, artwork, and full third-party package licenses used by SpoolBook."
+  path="/help/credits"
+>
+  <section class="section">
+    <div class="wrap">
+      <div class="site-help-book">
+        <aside class="site-help-sidebar">
+          <HelpBookSidebar currentSlug="credits" />
+        </aside>
+
+        <div class="site-help-main">
+          <div class="help-book-kicker">Credits</div>
+          <h1>Credits</h1>
+          <p>{curated.intro}</p>
+
+          <h2>Projects, data, and research</h2>
+          <h3>Used now</h3>
+          <div class="credits-table-wrap">
+            <table class="credits-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>What SpoolBook uses it for</th>
+                  <th>License</th>
+                </tr>
+              </thead>
+              <tbody>
+                {curated.usedNow.map((p) => (
+                  <tr>
+                    <td>
+                      {p.url ? <a href={p.url} rel="noopener noreferrer">{p.name}</a> : <strong>{p.name}</strong>}
+                    </td>
+                    <td>{p.role}</td>
+                    <td>{p.license}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Planned</h3>
+          <p class="muted">
+            Not yet bundled or active in SpoolBook. Listed here so our direction and licenses stay clear before anything ships.
+          </p>
+          <div class="credits-table-wrap">
+            <table class="credits-table">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Planned role</th>
+                  <th>License</th>
+                </tr>
+              </thead>
+              <tbody>
+                {curated.planned.map((p) => (
+                  <tr>
+                    <td>
+                      {p.url ? <a href={p.url} rel="noopener noreferrer">{p.name}</a> : <strong>{p.name}</strong>}
+                    </td>
+                    <td>{p.role}</td>
+                    <td>{p.license}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Community research</h3>
+          <p>
+            Printer and protocol support also drew on community research from{" "}
+            {curated.research.map((r, i) => (
+              <>
+                {i > 0 && (i === curated.research.length - 1 ? ", and " : ", ")}
+                {r.url ? <a href={r.url} rel="noopener noreferrer">{r.name}</a> : r.name}
+              </>
+            ))}
+            .
+          </p>
+
+          <h2>Artwork</h2>
+          <p>{curated.artwork.intro}</p>
+          <ul>
+            {curated.artwork.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+          <p class="muted">{curated.artwork.note}</p>
+
+          <h2>Shipped packages</h2>
+          <p class="muted">
+            {generated.stats.totalPackages.toLocaleString()} shipped runtime packages ({generated.stats.rustPackages.toLocaleString()} Rust, {generated.stats.npmPackages.toLocaleString()} npm) with {generated.stats.uniqueLicenseTexts.toLocaleString()} deduplicated license and copyright texts. Build-only and test-only dependencies are excluded.
+          </p>
+
+          <details class="credits-disclosure">
+            <summary>
+              All shipped packages ({generated.stats.totalPackages.toLocaleString()})
+            </summary>
+            <div class="credits-table-wrap">
+              <table class="credits-table">
+                <thead>
+                  <tr>
+                    <th>Package</th>
+                    <th>Version</th>
+                    <th>License</th>
+                    <th>Text</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {generated.packages.map((p) => (
+                    <tr>
+                      <td>
+                        <a href={p.url} rel="noopener noreferrer">{p.name}</a>{" "}
+                        <span class="credits-eco-tag">{p.ecosystem}</span>
+                        {p.authors && p.authors.length > 0 && (
+                          <div class="muted" style="font-size: 0.85em">{p.authors.join(", ")}</div>
+                        )}
+                      </td>
+                      <td><code>{p.version}</code></td>
+                      <td>{p.license || "Not declared"}</td>
+                      <td>
+                        {p.licenseTextIds.map((lid, i) => (
+                          <>
+                            {i > 0 && ", "}
+                            <a href={`#credits-${lid}`}>License {i + 1}</a>
+                          </>
+                        ))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <h3>License and copyright texts</h3>
+          <p class="muted">
+            Shared license texts appear once below with the list of packages that include them.
+          </p>
+          <div class="credits-license-list">
+            {generated.licenseTexts.map((lic) => {
+              const sharedBy = packagesByLicenseId.get(lic.id) ?? [];
+              return (
+                <details id={`credits-${lic.id}`} class="credits-license-item">
+                  <summary>
+                    <span>{lic.title || lic.id}</span>
+                    <span class="muted"> ({sharedBy.length} {sharedBy.length === 1 ? "package" : "packages"})</span>
+                  </summary>
+                  <div class="credits-license-body">
+                    <p class="muted credits-shared-by">
+                      <strong>Packages:</strong> {sharedBy.map((p) => `${p.name} ${p.version}`).join(", ")}
+                    </p>
+                    <pre class="credits-license-pre">{lic.text}</pre>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+
+          {prev && (
+            <nav class="help-book-pager" aria-label="Page navigation">
+              <a class="help-pager-btn is-prev" href={prev.href}>
+                <span class="muted">Previous</span>
+                <strong>{prev.title}</strong>
+              </a>
+              <span />
+            </nav>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <DonateBand />
+</Base>

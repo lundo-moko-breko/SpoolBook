@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import type { OwnedColor, ResolvedReagent, StashFilament, StoredRecord } from "../types";
 import { familyColor } from "../util";
@@ -490,6 +491,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
       ) : (
         <div className="page-head">
           <h1>My filaments</h1>
+        <PageHelpLink slug="filaments-and-spools" />
           <span className="muted small">
             {plural(owned.length, "filament")} · {co ? plural(owned.reduce((n, o) => n + o.s.record.colors.length, 0), "color") : plural(totalSpools, "spool")}
             {!co && shelf.priced > 0 && <> · {money(shelf.value, ws.currency)} on the shelf</>}

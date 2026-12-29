@@ -4,7 +4,8 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api, inHub } from "../api";
-import type { EaseCurve, LiveEntry, PlateCheckResult, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import type { EaseCurve, LiveEntry, PlateCheckResult, VideoQuality, WatchAlert, WatchArea, WatchBox, WatchPrinter, WatchSensitivity, WatchStatus, WatchTest } from "../types";
+import { QUALITY_OPTIONS } from "../timelapseTiming";
 import { useWorkshop } from "../workshop";
 import { cameraWatchStatusText } from "../printerNeeds.pure";
 import { portal } from "./portal";
@@ -251,7 +252,7 @@ export function PlateCheckPanel(props: { printer: string; nickname: string }) {
   );
 }
 
-// ---- Settings › Camera watch ----
+// ---- Hub Settings › Watching prints ----
 
 const SENS: { id: WatchSensitivity; label: string }[] = [
   { id: "low", label: "Fewer alerts" },
@@ -452,7 +453,11 @@ function PrinterRow(props: { p: WatchPrinter; liveEntry?: LiveEntry; on: boolean
 
 const mb = (b: number) => `${Math.round(b / 1e6)} MB`;
 
-export default function CameraWatchSettings() {
+export default function CameraWatchSettings(props: { section?: "all" | "watching" | "plates" | "phone-delete" } = {}) {
+  const section = props.section ?? "all";
+  const showWatching = section === "all" || section === "watching";
+  const showPlates = section === "all" || section === "plates";
+  const showPhoneDelete = section === "all" || section === "phone-delete";
   const s = useWatch();
   const [liveList, setLiveList] = useState<LiveEntry[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -469,6 +474,24 @@ export default function CameraWatchSettings() {
       setError(errText(e));
     }
   };
+  if (section === "phone-delete") {
+    if (inHub) return null;
+    return (
+      <div className="camera-watch">
+        {error && <div className="notice error">{error}</div>}
+        <div className="card">
+          <label className="check small">
+            <input
+              type="checkbox"
+              checked={s.settings.phone_media_delete ?? false}
+              onChange={(e) => save({ phone_media_delete: e.target.checked })}
+            />{" "}
+            Allow paired phones and tablets to delete media (moves items to Trash for 30 days)
+          </label>
+        </div>
+      </div>
+    );
+  }
   const r = s.runner;
   const where = s.runs_here ? "this computer" : s.settings.runs_on_name ?? (s.hub ? s.hub.name : null);
   const fresh = r && Date.now() - Date.parse(r.at) < 3 * 60_000;
@@ -476,6 +499,8 @@ export default function CameraWatchSettings() {
     <div className="camera-watch">
       {error && <div className="notice error">{error}</div>}
       <div className="card">
+        {showWatching && (
+          <>
         <label className="check">
           <input type="checkbox" checked={s.settings.on} onChange={(e) => save({ on: e.target.checked })} /> <b>Watch printer cameras for failed prints</b>
         </label>
@@ -492,7 +517,7 @@ export default function CameraWatchSettings() {
               {s.settings.runs_on && s.hub && s.settings.runs_on !== s.hub.device && (
                 <> <button className="linkish" onClick={() => save({ here: false })}>Move it to the Hub ({s.hub.name})</button></>
               )}
-              {!where && <span className="muted"> Turn on the Hub (Settings › Devices), or watch from this computer.</span>}
+              {!where && <span className="muted"> Turn on the Hub (Hub Settings › Overview), or watch from this computer.</span>}
             </div>
             {r && (
               <div className="small watch-model">
@@ -531,6 +556,10 @@ export default function CameraWatchSettings() {
             </div>
           </>
         )}
+        </>
+        )}
+        {showPlates && (
+        <>
         <label className="check small" style={{ marginTop: 8 }}>
           <input type="checkbox" checked={s.settings.plate_check} onChange={(e) => save({ plate_check: e.target.checked })} /> Check the plate is clear before each print started from SpoolBook (compares with an empty-plate picture of each plate; warns, never stops the print)
         </label>
@@ -538,7 +567,29 @@ export default function CameraWatchSettings() {
           <input type="checkbox" checked={s.settings.finished_picture ?? true} onChange={(e) => save({ finished_picture: e.target.checked })} /> Save a finished-print picture to the library when a print ends (shown in Lore › Print log)
         </label>
         <div className="watch-opts small" style={{ marginTop: 12 }}>
-          <span className="muted" style={{ flexBasis: "100%" }}>Timelapse finish ease defaults</span>
+          <span className="muted" style={{ flexBasis: "100%" }}>Timelapse videos</span>
+          <label className="check" style={{ flexBasis: "100%" }}>
+            <input type="checkbox" checked={s.settings.timelapse_video ?? true} onChange={(e) => save({ timelapse_video: e.target.checked })} /> Make a video when a timelapse finishes (its pictures are kept, so it can be made again)
+          </label>
+          <label title="Standard is easy on a phone's connection. High is best for sharing.">
+            Quality{" "}
+            <select value={s.settings.timelapse_quality ?? "standard"} onChange={(e) => save({ timelapse_quality: e.target.value as VideoQuality })}>
+              {QUALITY_OPTIONS.map((q) => <option key={q.id} value={q.id}>{q.label}</option>)}
+            </select>
+          </label>
+          <label title="Pictures shown each second. More is smoother and shorter.">
+            Speed{" "}
+            <select value={s.settings.timelapse_fps ?? 24} onChange={(e) => save({ timelapse_fps: Number(e.target.value) as 15 | 24 | 30 })}>
+              {[15, 24, 30].map((x) => <option key={x} value={x}>{x} fps</option>)}
+            </select>
+          </label>
+          <label title="Fit every video into the same time, or use each picture once.">
+            Length{" "}
+            <select value={s.settings.timelapse_length_secs ?? 0} onChange={(e) => save({ timelapse_length_secs: Number(e.target.value) })}>
+              <option value={0}>Every picture once</option>
+              {[15, 30, 60, 120].map((x) => <option key={x} value={x}>{x} s</option>)}
+            </select>
+          </label>
           <label title="How long the end of a timelapse takes to slow down into real time (1–8 s).">
             Ease speed{" "}
             <input
@@ -589,7 +640,9 @@ export default function CameraWatchSettings() {
             s
           </label>
         </div>
-        {!inHub && (
+        </>
+        )}
+        {showPhoneDelete && !inHub && (
           <label className="check small" style={{ marginTop: 10 }}>
             <input
               type="checkbox"
@@ -693,7 +746,7 @@ export function WatchBoxBody(props: { printer: string; nickname: string; liveEnt
     return () => clearInterval(t);
   }, []);
   if (!s) return <div className="small muted">Loading…</div>;
-  if (!s.settings.on) return <div className="small muted">Camera watch is off. Turn it on in Settings › Camera watch.</div>;
+  if (!s.settings.on) return <div className="small muted">Camera watch is off. Turn it on in Hub Settings › Watching prints.</div>;
   if (!p) return <div className="small muted">This printer has no live status, so it isn't watched.</div>;
   if (p.watch.on === false) {
     return (

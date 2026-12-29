@@ -17,8 +17,11 @@ use serde_json::{json, Value};
 use spoolbook_core::library::{rfc3339, to_pretty, Library, RecordKind};
 use spoolbook_core::store::Expect;
 use spoolbook_sensors::{homebridge_sensors, normalize_url, Login, Sensor};
+use std::sync::Arc;
+
 use tauri::{AppHandle, Manager, State};
 
+use crate::host::Host;
 use crate::{err, hub_record, AppState, CmdResult, KEYCHAIN_SERVICE};
 
 pub(crate) const SETTINGS_ID: &str = "sensors";
@@ -241,7 +244,7 @@ pub struct HomebridgeStatus {
 }
 
 #[tauri::command]
-pub fn homebridge_status(state: State<'_, AppState>) -> CmdResult<HomebridgeStatus> {
+pub fn homebridge_status(state: State<'_, Arc<AppState>>) -> CmdResult<HomebridgeStatus> {
     let id = library_id(&state)?;
     let settings = state.library.read().unwrap().as_ref().and_then(homebridge_settings);
     Ok(HomebridgeStatus { settings, login_here: stored_login(&id).is_some() })
@@ -257,7 +260,7 @@ pub async fn homebridge_connect(
     password: String,
     every_min: Option<u64>,
 ) -> CmdResult<Vec<Sensor>> {
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     let id = library_id(&state)?;
     let url = normalize_url(&url)?;
     let login = if username.trim().is_empty() {
@@ -300,7 +303,7 @@ pub async fn homebridge_connect(
 
 /// Stops checking Homebridge and forgets the login on this computer.
 #[tauri::command]
-pub fn homebridge_disconnect(state: State<'_, AppState>) -> CmdResult<()> {
+pub fn homebridge_disconnect(state: State<'_, Arc<AppState>>) -> CmdResult<()> {
     let id = library_id(&state)?;
     let _ = keychain(&id).delete();
     let hb = state
@@ -317,7 +320,7 @@ pub fn homebridge_disconnect(state: State<'_, AppState>) -> CmdResult<()> {
 /// The sensors Homebridge has now, for linking them to locations.
 #[tauri::command]
 pub async fn sensor_list(app: AppHandle) -> CmdResult<Vec<Sensor>> {
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     let id = library_id(&state)?;
     let hb = state
         .library
@@ -396,7 +399,7 @@ pub(crate) fn readings_in_lib(lib: &Library, days: u32, now_secs: i64) -> CmdRes
 }
 
 #[tauri::command]
-pub fn sensor_readings(state: State<'_, AppState>, days: Option<u32>) -> CmdResult<Vec<Reading>> {
+pub fn sensor_readings(state: State<'_, Arc<AppState>>, days: Option<u32>) -> CmdResult<Vec<Reading>> {
     readings_now(&state, days.unwrap_or(7))
 }
 
@@ -774,7 +777,7 @@ pub(crate) fn relink_candidates_now(state: &AppState, now_secs: i64) -> CmdResul
 }
 
 #[tauri::command]
-pub fn sensor_relink_candidates(state: State<'_, AppState>) -> CmdResult<Vec<RelinkPrompt>> {
+pub fn sensor_relink_candidates(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<RelinkPrompt>> {
     relink_candidates_now(&state, unix_now())
 }
 
@@ -819,7 +822,7 @@ pub(crate) fn relink_confirm_now(
 
 #[tauri::command]
 pub fn sensor_relink_confirm(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     old_id: String,
     new_id: String,
     new_name: Option<String>,
@@ -908,15 +911,15 @@ pub(crate) fn process_homebridge_poll(
 }
 
 /// Checks Homebridge once, if it's time, and saves readings for linked sensors.
-fn poll_once(app: &AppHandle) {
-    let state = app.state::<AppState>();
+fn poll_once(host: &Host) {
+    let state = host.state();
     let job = {
         let lib = state.library.read().unwrap();
         let Some(lib) = lib.as_ref() else { return };
         let Some(hb) = homebridge_settings(lib).filter(|h| h.enabled && !h.url.is_empty()) else {
             return;
         };
-        if !my_turn(&state, lib) {
+        if !my_turn(state, lib) {
             return;
         }
         let due = state
@@ -945,22 +948,22 @@ fn poll_once(app: &AppHandle) {
         }
     };
     *state.sensor_error.lock().unwrap() = None;
-    if let Err(e) = process_homebridge_poll(&state, &sensors, unix_now()) {
+    if let Err(e) = process_homebridge_poll(state, &sensors, unix_now()) {
         *state.sensor_error.lock().unwrap() = Some(e);
     }
 }
 
 /// Starts the background check, once a minute.
-pub fn start_polling(app: AppHandle) {
+pub fn start_polling(host: Host) {
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_secs(20));
-        poll_once(&app);
+        poll_once(&host);
         std::thread::sleep(Duration::from_secs(40));
     });
 }
 
 #[tauri::command]
-pub fn sensor_error(state: State<'_, AppState>) -> Option<String> {
+pub fn sensor_error(state: State<'_, Arc<AppState>>) -> Option<String> {
     state.sensor_error.lock().unwrap().clone()
 }
 
@@ -1142,13 +1145,13 @@ pub fn familiars_now(state: &AppState) -> CmdResult<Vec<FamiliarReport>> {
 
 /// The Familiars that have reported, with their sensors.
 #[tauri::command]
-pub fn familiar_list(state: State<'_, AppState>) -> CmdResult<Vec<FamiliarReport>> {
+pub fn familiar_list(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<FamiliarReport>> {
     familiars_now(&state)
 }
 
 /// Forgets a Familiar's last report (after it's been unpaired).
 #[tauri::command]
-pub fn familiar_forget(state: State<'_, AppState>, id: String) -> CmdResult<()> {
+pub fn familiar_forget(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<()> {
     if !clean_id(&id) {
         return Err("Unknown Familiar.".into());
     }

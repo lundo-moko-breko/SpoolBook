@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, inHub } from "../api";
+import { api, inHub, onJoinedComputer } from "../api";
 import type { CatalogPrinter, Companion, NetFind, NetworkSettings, StoredRecord } from "../types";
 import { useWorkshop } from "../workshop";
 
@@ -88,7 +88,7 @@ export function networkOfFind(f: NetFind) {
   return networkOf(f);
 }
 
-/** Settings › Connections: the opt-in switch. */
+/** Hub Settings › Finding printers: the opt-in switch. */
 export function NetworkSettingsCard() {
   const [s, setS] = useState<NetworkSettings | null>(null);
   const [error, setError] = useState("");
@@ -137,10 +137,12 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  const [mayChange, setMayChange] = useState(true);
   const { finds, refresh } = props;
   const printers = ws.catalog?.printers ?? [];
   useEffect(() => {
-    api.networkSettings().then(setSettings).catch((e) => setError(String(e)));
+    api.networkSettings().then(setSettings).catch((e) => setError(String(e).replace(/^\w*Error: /, "")));
+    onJoinedComputer().then((j) => setMayChange(!j)).catch(() => {});
   }, []);
 
   const save = async (s: NetworkSettings) => setSettings(await api.networkSettingsSave(s));
@@ -179,10 +181,10 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
       <div className="netfinds">
         <p className="small">
           SpoolBook can listen for printers that announce themselves (Bambu Lab, Elegoo, OctoPrint and Klipper hosts) and check a few printer ports on your
-          local network. Nothing leaves your network, and nothing is linked without your OK. It's off until you turn it on; the switch lives in Settings,
-          Connections.
+          local network. Nothing leaves your network, and nothing is linked without your OK. It's off until you turn it on
+          {mayChange ? "; the switch lives in Hub Settings › Finding printers." : ", on the Hub's computer in Hub Settings › Finding printers."}
         </p>
-        <button className="btn primary" onClick={() => save({ ...settings, enabled: true })}>Turn on and look</button>
+        {mayChange && <button className="btn primary" onClick={() => save({ ...settings, enabled: true })}>Turn on and look</button>}
       </div>
     );
   }
@@ -203,7 +205,7 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
       {error && <div className="notice">{error}</div>}
       <div className="netfinds-list">
         {fresh.map((f) => (
-          <FindRow key={f.key} f={f} guess={catalogGuess(f, printers)} companions={companions} onLink={link} onAdd={props.onAdd} onHide={() => hide(f)} />
+          <FindRow key={f.key} f={f} guess={catalogGuess(f, printers)} companions={companions} onLink={link} onAdd={props.onAdd} onHide={mayChange ? () => hide(f) : undefined} />
         ))}
         {!busy && finds.length > 0 && !fresh.length && <div className="muted small">Every printer seen is already linked or hidden.</div>}
       </div>
@@ -213,7 +215,8 @@ export default function NetworkFinder(props: { finds: NetFind[]; refresh: () => 
         </div>
       )}
       <div className="muted small" style={{ marginTop: 8 }}>
-        Not finding one? Anycubic printers answer only in LAN mode, and some printers need “Check every address” in Settings, Connections.
+        Not finding one? Anycubic printers answer only in LAN mode, and some printers need “Also check every address” in Hub Settings › Finding printers{mayChange ? "" : " on the Hub's computer"}.
+        {!mayChange && " The Hub looks from its own place on the network, not this computer."}
       </div>
     </div>
   );
@@ -225,7 +228,7 @@ function FindRow(props: {
   companions: StoredRecord<Companion>[];
   onLink: (f: NetFind, rec: StoredRecord<Companion>) => Promise<void>;
   onAdd: (f: NetFind, guess?: CatalogPrinter) => void;
-  onHide: () => void;
+  onHide?: () => void;
 }) {
   const { f, guess, companions } = props;
   // Your printers of the same model first, then the same brand.
@@ -266,7 +269,7 @@ function FindRow(props: {
           </>
         )}
         <button className="btn" onClick={() => props.onAdd(f, guess)}>Add as new</button>
-        <button className="linkish small" onClick={props.onHide}>Hide</button>
+        {props.onHide && <button className="linkish small" onClick={props.onHide}>Hide</button>}
       </div>
     </div>
   );

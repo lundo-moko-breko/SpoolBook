@@ -1,3 +1,4 @@
+import PageHelpLink from "../components/PageHelpLink";
 import { openNotices } from "../notices";
 import { openTickets } from "../tickets";
 import { scheduleDueState } from "../maintenance.pure";
@@ -11,7 +12,6 @@ import MaintenanceTab from "../components/lore/Maintenance";
 import NotesTab from "../components/lore/Notes";
 import ReportsTab from "../components/lore/Reports";
 import LoreSources from "../components/lore/Sources";
-import HelpTab from "../components/lore/Help";
 
 export type LoreTab =
   | "prints"
@@ -22,8 +22,7 @@ export type LoreTab =
   | "reports"
   | "sources"
   | "filaments"
-  | "printers"
-  | "help";
+  | "printers";
 
 export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "prints", label: "Print log" },
@@ -35,7 +34,6 @@ export const LORE_TABS: { id: LoreTab; label: string }[] = [
   { id: "sources", label: "Sources" },
   { id: "filaments", label: "Filaments" },
   { id: "printers", label: "Printers" },
-  { id: "help", label: "Help" },
 ];
 
 /** Old top-level page ids that now open a tab inside Lore. */
@@ -74,7 +72,7 @@ export function saveLoreTab(tab: LoreTab): void {
   }
 }
 
-/** Lore shell: one area with tabs for Print log, Alerts, Tickets, Maintenance, Notes, Reports, Sources, Filaments, Printers, and Help. */
+/** Lore shell: one area with tabs for Print log, Alerts, Tickets, Maintenance, Notes, Reports, Sources, Filaments, and Printers. */
 export default function LorePage(props: { tab: LoreTab; focus?: string; onTabChange: (tab: LoreTab) => void }) {
   const ws = useWorkshop();
   const openAlerts = openNotices(ws.notices).length;
@@ -105,6 +103,7 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
             </button>
           ))}
         </div>
+        <PageHelpLink slug="lore-and-reports" />
       </div>
       {tab === "prints" && <PrintsPage focus={focus} />}
       {tab === "alerts" && <NoticesPage focus={focus} />}
@@ -115,7 +114,6 @@ export default function LorePage(props: { tab: LoreTab; focus?: string; onTabCha
       {tab === "sources" && <LoreSources />}
       {tab === "filaments" && <ReagentsPage focus={focus} />}
       {tab === "printers" && <PrintersPage focus={focus} />}
-      {tab === "help" && <HelpTab focus={focus} />}
     </>
   );
 }

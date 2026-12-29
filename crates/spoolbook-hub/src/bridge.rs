@@ -112,6 +112,7 @@ pub(crate) fn router(shared: Arc<Shared>) -> Router {
         .route("/api/hub", get(crate::hub_info))
         .route("/api/call/{cmd}", post(call_plain))
         .route("/camera/{id}/stream", get(camera_plain))
+        .route("/camera/{id}/stream/open", get(camera_open_plain))
         .fallback(get(crate::asset))
         .with_state(shared)
 }
@@ -137,6 +138,13 @@ async fn camera_plain(State(s): State<Arc<Shared>>, Path(id): Path<String>, q: Q
         return r;
     }
     crate::camera_stream(State(s), Path(id), q).await
+}
+
+async fn camera_open_plain(State(s): State<Arc<Shared>>, Path(id): Path<String>, q: Query<crate::StreamQuery>) -> Response {
+    if let Err(r) = only_slicers(&s, Some(q.t.as_str()).filter(|t| !t.is_empty())) {
+        return r;
+    }
+    crate::stream_open(State(s), Path(id), q).await
 }
 
 #[derive(Deserialize, Default)]
@@ -621,17 +629,17 @@ mod tests {
 
     #[test]
     fn a_slicer_key_reaches_one_printer() {
-        let d = slicer_for("lil-panda");
-        assert!(slicer_may(&d, "printer_job", &json!({"id": "lil-panda", "action": "pause"})).is_ok());
-        assert!(slicer_may(&d, "printer_job", &json!({"id": "big-max", "action": "pause"})).is_err());
-        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "lil-panda"}})).is_ok());
-        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "big-max"}})).is_err());
+        let d = slicer_for("desk-a1");
+        assert!(slicer_may(&d, "printer_job", &json!({"id": "desk-a1", "action": "pause"})).is_ok());
+        assert!(slicer_may(&d, "printer_job", &json!({"id": "big-one", "action": "pause"})).is_err());
+        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "desk-a1"}})).is_ok());
+        assert!(slicer_may(&d, "printer_queue_start", &json!({"args": {"id": "big-one"}})).is_err());
         assert!(slicer_may(&d, "save_record", &json!({"kind": "print", "record": {}})).is_ok());
         assert!(slicer_may(&d, "save_record", &json!({"kind": "spool", "record": {}})).is_err());
         assert!(slicer_may(&d, "delete_record", &json!({})).is_err());
         assert!(slicer_may(&d, "printers_live", &Value::Null).is_ok());
-        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "lil-panda"})).is_ok());
-        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "big-max"})).is_err());
+        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "desk-a1"})).is_ok());
+        assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "big-one"})).is_err());
         assert!(slicer_may(&d, "watch_status", &Value::Null).is_err());
     }
 
@@ -641,7 +649,7 @@ mod tests {
         assert_eq!(safe_file_name("C:\\Users\\x\\Cube plate_1.gcode.3mf"), "Cube plate_1.gcode.3mf");
         assert_eq!(safe_file_name(".hidden"), "hidden");
         assert_eq!(safe_file_name(""), "print.gcode");
-        assert_eq!(safe_id("lil-panda").as_deref(), Some("lil-panda"));
+        assert_eq!(safe_id("desk-a1").as_deref(), Some("desk-a1"));
         assert!(safe_id("../x").is_none());
     }
 }

@@ -16,8 +16,9 @@ const slug = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
 
-/** Settings › Models: where the model store is, and the categories its folders follow. */
-export default function VaultSettings() {
+/** Vault store settings: `hub` for shared location & categories, `local` for this computer's folder path, `all` for both. */
+export default function VaultSettings(props: { mode?: "all" | "hub" | "local" } = {}) {
+  const mode = props.mode ?? "all";
   const ws = useWorkshop();
   const [store, setStore] = useState<VaultStore | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +98,38 @@ export default function VaultSettings() {
     if (p) await set("elsewhere", p);
   };
 
+  if (mode === "local") {
+    return (
+      <div className="vault-settings">
+        {error && <div className="notice error">{error}</div>}
+        {pathPicker.error && !pathPicker.hasMismatch && <div className="notice error">{pathPicker.error}</div>}
+        {note && <div className="notice">{note}</div>}
+        <div className="card">
+          <h3>Model folder on this computer</h3>
+          {store.location === "library" ? (
+            <p className="small muted">
+              This library keeps its models inside the library folder (<code>{store.default_path}</code>). Nothing extra is needed on this computer.
+            </p>
+          ) : (
+            <>
+              <p className="small">
+                {store.path ? <>On this computer: <b>{store.path}</b></> : "Not set on this computer yet."}
+              </p>
+              <button className="btn small-btn" disabled={pathPicker.busy} onClick={() => void pathPicker.pick()}>
+                {pathPicker.busy ? "Checking…" : "Change where it is on this computer…"}
+              </button>
+              <p className="muted small" style={{ marginTop: 8 }}>
+                Each computer says where the store is on it (a drive letter on Windows, /Volumes/… on a Mac), so the same models open everywhere. Choosing another folder doesn't move any files.
+              </p>
+            </>
+          )}
+          {store.problem && <div className="notice">{store.problem}</div>}
+        </div>
+        {pathPicker.mismatchModal}
+      </div>
+    );
+  }
+
   return (
     <div className="vault-settings">
       {error && <div className="notice error">{error}</div>}
@@ -129,13 +162,16 @@ export default function VaultSettings() {
         <p className="small">
           {store.location === "library" ? <>A <b>models</b> folder in the library: {store.default_path}</> : store.path ? <>On this computer: <b>{store.path}</b></> : "Not set on this computer yet."}
         </p>
-        {store.location === "elsewhere" && (
+        {mode === "all" && store.location === "elsewhere" && (
           <>
             <button className="btn small-btn" disabled={pathPicker.busy} onClick={() => void pathPicker.pick()}>
               {pathPicker.busy ? "Checking…" : "Change where it is on this computer…"}
             </button>
             <p className="muted small">Each computer says where the store is on it (a drive letter on Windows, /Volumes/… on a Mac), so the same models open everywhere. Choosing another folder doesn't move any files.</p>
           </>
+        )}
+        {mode === "hub" && store.location === "elsewhere" && (
+          <p className="muted small">Change where this folder lives on each computer in Device Settings › Hub connection.</p>
         )}
         {store.problem && <div className="notice">{store.problem}</div>}
       </div>

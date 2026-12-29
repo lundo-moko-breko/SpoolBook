@@ -1,6 +1,8 @@
 // Layout check: opens the main pages at phone and tablet sizes and fails when
 // anything spills off the right edge of the screen. The smallest size is the
 // iPhone Duo's outer screen (373 x 644), the size the phone layout is built for.
+// It also opens every page in a small window on a computer and fails when the end of
+// a page can't be scrolled to.
 //
 //   cd app && node tests/layout/check.mjs            # check only
 //   cd app && node tests/layout/check.mjs shots/     # also save screenshots there
@@ -33,6 +35,17 @@ const PAGES = [
   { name: "shopping", nav: "Shopping" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "printer-check", nav: "My printers", then: async (p) => {
+    await p.click(".pcard >> nth=1");
+    await p.click("button:text-is('Edit') >> nth=0");
+    await p.click("button:has-text('Check my printer')");
+    await p.fill(".printer-check input", "192.168.1.50");
+    await p.click("button:text-is('Check the printer')");
+    await p.click(".check-part summary >> nth=0");
+    await p.waitForTimeout(150);
+    const wide = await p.evaluate(() => { const m = document.querySelector(".printer-check"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the printer check is wider than its dialog");
+  } },
   { name: "camera-full", nav: "Printer monitor", then: async (p) => {
     await p.click(".live-mini >> nth=0");
     await p.click("button[aria-label='Full screen']");
@@ -166,9 +179,50 @@ const PAGES = [
     if (await mob.isVisible()) {
       await mob.click();
     } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
-      await p.locator(".vault-tree-toggle-desk").click();
+      await p.locator(".vault-rail-tab >> nth=0").click();
     }
     await p.waitForSelector(".vault-tree-panel");
+  } },
+  { name: "vault-tools", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    // Put away and back again, where the panel is not a drawer.
+    const hide = p.locator(".vault-side-hide");
+    if (await hide.isVisible()) {
+      await hide.click();
+      await p.click(".vault-rail-tab:has-text('Tools')");
+    } else await p.click(".vault-tab:has-text('Tools')");
+    await p.waitForSelector(".vault-tools");
+    const wide = await p.evaluate(() => { const m = document.querySelector(".vault-tree-panel"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the Tools tab is wider than its panel");
+  } },
+  { name: "transmogrify-preview", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tab:has-text('Tools')");
+    await p.click(".vault-tool:has-text('Transmogrify a file')");
+    await p.click("button:has-text('Preview the plates')");
+    // The chosen printer's bed, not the sample project's 256 mm one.
+    await p.waitForSelector(".project-viewer-foot:has-text('Bed 350 × 350 mm')");
+    const wide = await p.evaluate(() => { const m = document.querySelector(".project-viewer"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the plate preview is wider than its dialog");
+  } },
+  { name: "vault-folders-tab", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tab:has-text('Folders')");
+    await p.waitForSelector(".vault-tree");
+  } },
+  { name: "vault-edited", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('Recently edited')");
+    await p.waitForSelector(".vault-tree-crumb:has-text('Recently edited')");
+    // Only the changed sample model: the others were added and never edited.
+    const titles = await p.locator(".vault-card .vault-title").allTextContents();
+    if (titles.join() !== "Swing Bin") throw new Error(`Recently edited shows: ${titles.join(", ") || "nothing"}`);
+    if (await mob.isVisible()) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('All models')");
   } },
   { name: "vault-model", nav: "Vault", then: async (p) => {
     const close = p.locator(".vault-tree-close");
@@ -220,7 +274,7 @@ const PAGES = [
     if (await mob.isVisible()) {
       await mob.click();
     } else if (!(await p.locator(".vault-tree-panel").isVisible())) {
-      await p.locator(".vault-tree-toggle-desk").click();
+      await p.locator(".vault-rail-tab >> nth=0").click();
     }
     await p.waitForSelector(".vault-tree-panel");
   } },
@@ -241,7 +295,7 @@ const PAGES = [
       }
     } else {
       if (!(await p.locator(".vault-tree-panel").isVisible())) {
-        await p.locator(".vault-tree-toggle-desk").click();
+        await p.locator(".vault-rail-tab >> nth=0").click();
       }
       await p.waitForSelector(".vault-tree-panel");
     }
@@ -287,7 +341,7 @@ const PAGES = [
   } },
   { name: "media-timelapse-export", nav: "Media", then: async (p) => {
     await p.waitForSelector(".media-card-tl");
-    await p.click(".media-card-tl button:has-text('Export video') >> nth=0");
+    await p.click(".media-card-tl button:has-text('Make video') >> nth=0");
     await p.waitForSelector(".tl-export-modal");
     // The window scrolls its own overflow, so the general check can't see a cut-off button.
     const cut = await p.evaluate(() => {
@@ -389,21 +443,71 @@ const PAGES = [
     }));
     if (spill) throw new Error("text runs past the right edge of a plate card");
   } },
-  { name: "lore-help", nav: "Lore", then: async (p) => {
-    await p.click(".lore-tabs button:has-text('Help')");
-    await p.waitForSelector(".help-guide-card");
+  { name: "device-settings-help", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book-article");
   } },
-  { name: "lore-help-guide", nav: "Lore", then: async (p) => {
-    await p.click(".lore-tabs button:has-text('Help')");
-    await p.waitForSelector(".help-guide-card");
-    await p.click(".help-guide-card >> nth=0");
-    await p.waitForSelector(".help-reader-body");
+  { name: "device-settings-help-diagram", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book");
+    const chaptersBtn = p.locator(".help-chapters-btn >> visible=true");
+    if (await chaptersBtn.count()) await chaptersBtn.click();
+    await p.click(".help-book-link:has-text('Where your files live')");
+    await p.waitForSelector(".help-book-article .md-svg svg");
   } },
-  { name: "settings", nav: "Settings" },
-  { name: "settings-models", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Models") },
-  { name: "settings-cameras", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Camera watch") },
-  { name: "workflow", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Workflow") },
-  { name: "settings-sensors", nav: "Settings", then: (p) => p.click(".settings-tabs >> text=Sensors") },
+  { name: "device-settings-help-credits", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book");
+    const chaptersBtn = p.locator(".help-chapters-btn >> visible=true");
+    if (await chaptersBtn.count()) await chaptersBtn.click();
+    await p.click(".help-book-link:has-text('Projects, artwork, and licenses')");
+    await p.waitForSelector(".credits-page");
+  } },
+  { name: "device-settings-help-search", nav: "Device Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Help')");
+    await p.waitForSelector(".help-book-search");
+    await p.fill(".help-book-search", "Tailscale");
+    await p.waitForSelector(".help-result-card");
+  } },
+  { name: "device-settings", nav: "Device Settings" },
+  { name: "device-settings-scanning", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Scanning and labels')") },
+  { name: "device-settings-camera-view", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Camera view')") },
+  { name: "device-settings-notifications", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
+  { name: "device-settings-about", nav: "Device Settings", then: (p) => p.click(".settings-nav-item:has-text('Updates and About')") },
+  { name: "hub-settings", nav: "Hub Settings" },
+  { name: "hub-settings-paired", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Paired devices')") },
+  { name: "hub-settings-familiars", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Familiars')") },
+  { name: "hub-settings-library", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Library')") },
+  { name: "hub-settings-library-move-check", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Library')");
+    await p.click("button:has-text('Move library…')");
+    await p.waitForSelector(".move-lib-modal");
+    await p.fill(".move-lib-preview-form input", "~/SpoolBook_Library");
+    await p.click(".move-lib-preview-form button[type='submit']");
+    await p.waitForSelector(".move-lib-summary");
+  } },
+  { name: "hub-settings-library-move-problem", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Library')");
+    await p.click("button:has-text('Move library…')");
+    await p.waitForSelector(".move-lib-modal");
+    await p.fill(".move-lib-preview-form input", "/Volumes/SmallUSB/full");
+    await p.click(".move-lib-preview-form button[type='submit']");
+    await p.waitForSelector(".move-lib-modal .notice.error");
+  } },
+  { name: "hub-settings-track", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('What to track')") },
+  { name: "hub-settings-vault", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Vault')") },
+  { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },
+  { name: "hub-settings-plates", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plates and pictures')");
+    // The rule is saved in the library and stays chosen.
+    const rule = p.locator("label:has-text('Back to Idle') select");
+    await rule.selectOption("either");
+    await p.waitForTimeout(200);
+    if ((await rule.inputValue()) !== "either" || (await rule.isDisabled())) throw new Error("the finished rule wasn't kept");
+  } },
+  { name: "hub-settings-plugins", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plug-ins')") },
+  { name: "hub-settings-sensors", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Sensors')") },
+  { name: "hub-settings-notifications", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },
   // Last: the page is loaded again as the phone app shows it, with its own connection button.
   { name: "native-button", nav: "Home", then: async (p) => {
     await p.addInitScript(() => { window.spoolbookNative = { connectionButton: true, connectionButtonRoom: (r) => { window.__room = r; } }; });
@@ -472,7 +576,7 @@ const runSize = async (size) => {
       }
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
-      if (await cancel.count()) await cancel.first().click();
+      if (await cancel.count()) await cancel.last().click();
       // Every dialog still open (one may sit on another).
       const x = page.locator(".overlay .modal-x");
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
@@ -489,6 +593,101 @@ const runSize = async (size) => {
   } catch (e) {
     if (shots) await page.screenshot({ path: join(shots, `${size.name}-stopped.png`) }).catch(() => {});
     problems.push(`${size.name}: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+  } finally {
+    await context.close();
+  }
+};
+
+/**
+ * A small window on a computer: every page and settings page must be readable to
+ * its end. A page that is taller than the window with nothing to scroll is cut off.
+ */
+const runComputer = async () => {
+  let at = "start";
+  const context = await browser.newContext({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const check = async (name) => {
+    at = name;
+    await page.waitForTimeout(250);
+    const cut = await page.evaluate(() => {
+      const main = document.querySelector(".main");
+      const more = main.scrollHeight - main.clientHeight;
+      return more > 1 && !/auto|scroll/.test(getComputedStyle(main).overflowY) ? more : 0;
+    });
+    const from = await page.evaluate(() => document.querySelector(".main").scrollTop);
+    if (from > 0) problems.push(`computer / ${name}: opens ${from} px down the page`);
+    if (cut) problems.push(`computer / ${name}: the last ${cut} px can't be scrolled to`);
+    await page.evaluate(() => { const main = document.querySelector(".main"); main.scrollTop = main.scrollHeight; });
+    if (shots) await page.screenshot({ path: join(shots, `computer-${name.replace(/\W+/g, "-")}.png`) });
+  };
+  try {
+    await page.goto(url);
+    await page.waitForSelector(".sidebar .nav-btn");
+    for (const nav of await page.locator(".sidebar .nav-btn").allInnerTexts()) {
+      const label = nav.split("\n")[0].trim();
+      await page.locator(".sidebar .nav-btn", { hasText: label }).first().click();
+      await check(label);
+      const items = page.locator(".settings-nav-item");
+      for (let i = 0; i < (await items.count()); i++) {
+        const name = (await items.nth(i).innerText()).split("\n")[0].trim();
+        // Already open, and checked above.
+        if (await items.nth(i).evaluate((b) => b.classList.contains("on"))) continue;
+        await items.nth(i).click();
+        await check(`${label} > ${name}`);
+        if (await page.locator(".help-back-btn").count()) {
+          await page.click(".help-book-link:has-text('Where your files live')");
+          await check(`${label} > ${name} > a long guide`);
+          await page.click(".help-back-btn");
+          await items.first().waitFor();
+        }
+      }
+    }
+    // The card for a Hub without a window is only on the Hub's own computer.
+    for (const state of ["running", "keychain", "restart", "stopped", "unsupported"]) {
+      at = `background Hub, ${state}`;
+      await page.goto(`${url}?preview_background=${state}`);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      const card = page.locator(".bg-hub-card");
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => [...document.querySelectorAll(".bg-hub-card *")].some((x) => x.getBoundingClientRect().right > document.querySelector(".bg-hub-card").getBoundingClientRect().right + 1));
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-bg-${state}.png`) });
+    }
+    // Own certificate card in Hub Settings > Advanced services.
+    const checkCertCard = async (label, queryStr, afterOpen) => {
+      at = `own certificate, ${label}`;
+      await page.goto(queryStr ? `${url}?${queryStr}` : url);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      await page.locator(".settings-nav-item", { hasText: "Advanced services" }).first().click();
+      const card = page.locator(".hub-cert-card");
+      await card.waitFor({ state: "visible" });
+      if (afterOpen) await afterOpen(card);
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => {
+        const el = document.querySelector(".hub-cert-card");
+        if (!el) return true;
+        const r = el.getBoundingClientRect();
+        return [...el.querySelectorAll("*")].some((x) => {
+          const b = x.getBoundingClientRect();
+          return b.width > 0 && b.right > r.right + 1;
+        });
+      });
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-cert-${label}.png`) });
+    };
+    await checkCertCard("set", "preview_cert=set", async (card) => {
+      await card.locator(".hub-cert-addr-item").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("broken", "preview_cert=broken", async (card) => {
+      await card.locator(".notice.error").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("add-form", "", async (card) => {
+      await card.locator("button:has-text('Add a certificate')").click();
+      await card.locator(".hub-cert-form").waitFor({ state: "visible" });
+    });
+  } catch (e) {
+    problems.push(`computer: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {
     await context.close();
   }
@@ -552,12 +751,13 @@ const DEMO_PAGES = [
   { name: "media", nav: "Media" },
   { name: "lore", nav: "Lore" },
   { name: "sites", nav: "Model sites" },
-  { name: "settings", nav: "Settings" },
+  { name: "device-settings", nav: "Device Settings" },
+  { name: "hub-settings", nav: "Hub Settings" },
 ];
 
 try {
   for (let i = 0; i < SIZES.length; i += CONCURRENCY) {
-    await Promise.all(SIZES.slice(i, i + CONCURRENCY).map(runSize));
+    await Promise.all([...SIZES.slice(i, i + CONCURRENCY).map(runSize), ...(i ? [] : [runComputer()])]);
   }
   // Rotate-and-compare: portrait -> landscape -> portrait on Home must leave no overflow and match original width.
   const rotCtx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });

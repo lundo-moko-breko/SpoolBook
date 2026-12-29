@@ -1,0 +1,69 @@
+---
+import { loadGroupedGuides } from "../lib/guides";
+
+interface Props {
+  currentSlug: string;
+}
+
+const { currentSlug } = Astro.props;
+const groups = loadGroupedGuides();
+---
+<div class="help-book-mobile-bar">
+  <button
+    type="button"
+    class="btn help-chapters-toggle"
+    id="site-help-chapters-btn"
+    aria-expanded="false"
+    aria-controls="site-help-chapters"
+  >
+    Chapters
+  </button>
+  <a class="btn" href="/help">Search all help</a>
+</div>
+
+<nav id="site-help-chapters" class="help-book-nav" aria-label="Help chapters">
+  {groups.map((group) => (
+    <div class="help-book-chapter">
+      <div class="help-book-chapter-title">{group.title}</div>
+      <ul class="help-book-chapter-list">
+        {group.guides.map((g) => (
+          <li>
+            <a
+              href={`/help/${g.slug}`}
+              class={`help-book-link ${currentSlug === g.slug ? "on" : ""}`}
+              aria-current={currentSlug === g.slug ? "page" : undefined}
+            >
+              {g.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+  <div class="help-book-chapter">
+    <div class="help-book-chapter-title">Credits</div>
+    <ul class="help-book-chapter-list">
+      <li>
+        <a
+          href="/help/credits"
+          class={`help-book-link ${currentSlug === "credits" ? "on" : ""}`}
+          aria-current={currentSlug === "credits" ? "page" : undefined}
+        >
+          Projects, artwork, and licenses
+        </a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<script>
+  const btn = document.getElementById("site-help-chapters-btn");
+  const nav = document.getElementById("site-help-chapters");
+  if (btn && nav) {
+    btn.addEventListener("click", () => {
+      const open = nav.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Hide chapters" : "Chapters";
+    });
+  }
+</script>

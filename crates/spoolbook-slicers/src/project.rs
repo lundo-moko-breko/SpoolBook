@@ -5,6 +5,7 @@
 
 use serde_json::{Map, Value};
 
+use crate::kept::{self, FileSetting};
 use crate::settings_of;
 
 /// A preset as a project carries it: its name, its settings in full, and how
@@ -773,6 +774,15 @@ pub struct ProjectInfo {
     /// Per filament slot: whether anything uses it (an object or part, a
     /// painted face, supports, the wipe tower). Unused slots needn't be mapped.
     pub used: Vec<bool>,
+    /// Whether the file holds a process of its own to keep (not just shapes and colors).
+    pub has_process: bool,
+    pub layer_height: Option<f64>,
+    /// The process settings changed from the slicer's own, or none when the file doesn't say.
+    pub process_changes: Option<Vec<FileSetting>>,
+    /// Per filament slot: the settings changed from its preset (they stay behind).
+    pub filament_changes: Vec<Vec<FileSetting>>,
+    /// Printer settings changed in the project (they stay behind too).
+    pub printer_changes: Vec<String>,
 }
 
 fn strings(v: Option<&Value>) -> Vec<String> {
@@ -804,8 +814,13 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
         filaments: strings(cfg.get("filament_settings_id")),
         colors: strings(cfg.get("filament_colour")),
         types: strings(cfg.get("filament_type")),
+        has_process: kept::has_process(&cfg),
+        layer_height: one("layer_height").parse().ok(),
+        process_changes: kept::process_settings(&cfg),
         ..Default::default()
     };
+    info.filament_changes = kept::filament_settings(&cfg, info.filaments.len());
+    info.printer_changes = kept::printer_settings(&cfg, info.filaments.len());
     let mut used_no: std::collections::BTreeSet<usize> = std::collections::BTreeSet::new();
     let num = |k: &str| one_of(&cfg, k).parse::<usize>().unwrap_or(0);
     let on = |k: &str| matches!(one_of(&cfg, k).as_str(), "1" | "true");
@@ -974,7 +989,12 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
     Ok(info)
 }
 
-fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
+/// The settings an existing project holds (printer, process and filaments in one map).
+pub fn project_settings(bytes: &[u8]) -> Option<Map<String, Value>> {
+    unzip(bytes, "Metadata/project_settings.config").and_then(|b| serde_json::from_slice(&b).ok())
+}
+
+pub(crate) fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
     match cfg.get(k) {
         Some(Value::String(s)) => s.clone(),
         Some(Value::Array(a)) => a.first().and_then(|x| x.as_str()).unwrap_or("").to_string(),

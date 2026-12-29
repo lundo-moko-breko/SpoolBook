@@ -1,6 +1,10 @@
 import { demoBackend } from "@demo-backend";
+import type { CheckReport, SentReport } from "./tester.pure";
 import type { RangeSource } from "./gcodeView/zip";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubStatus, InOutDone, KeepAwake, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
+import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -9,7 +13,7 @@ import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor,
 // and the same commands go over HTTPS with this device's pairing token.
 // In the standalone demo build (`npm run build:demo`), `__SPOOLBOOK_DEMO__` is
 // true and all calls stay in memory with zero network traffic.
-const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 export const inDemo = typeof __SPOOLBOOK_DEMO__ !== "undefined" && __SPOOLBOOK_DEMO__;
 // A built app outside the desktop window can only have come from a Hub (unless
 // it is the standalone demo build); the browser preview is always the dev server.
@@ -177,8 +181,62 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
     if (!res.ok) throw new Error(body.error ?? `The Hub said ${res.status}`);
     return body as T;
   }
+  return desktop<T>(cmd, args, cmd, args);
+}
+
+/** Whether this computer gets its library from a Hub. Asked once, then kept up to date by connecting and disconnecting. */
+let joined: Promise<boolean> | null = null;
+const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
+/** Whether this window shows a Hub on another computer. */
+export const onJoinedComputer = async () => (inTauri ? await isJoined() : !inHub && !inDemo && previewHubLink.mode === "hub");
+const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
+
+/** Something from the Hub this computer joined, with the errors a phone would get. */
+async function fromHub<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
   const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>(cmd, args);
+  try {
+    const v = await invoke<T>(cmd, args);
+    setLink({ state: "online", at: Date.now() });
+    return v;
+  } catch (e) {
+    const { code, message } = (e ?? {}) as Partial<HubLinkErrorPayload>;
+    if (code === "unreachable") {
+      setLink({ state: "offline", at: link.at, error: message });
+      throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this computer is on the same network.");
+    }
+    throw new Error(message ?? String(e));
+  }
+}
+
+/** One command from the app's window: to this computer, or to the Hub it joined. */
+async function desktop<T>(cmd: string, args: Record<string, unknown> | undefined, tauriCmd: string, tauriArgs: Record<string, unknown> | undefined): Promise<T> {
+  const route = hubRoute(cmd);
+  if (route !== "here" && (await isJoined())) {
+    if (route === "refused") throw new Error(NOT_WHILE_JOINED);
+    return fromHub<T>("hub_link_call", { cmd, args: args ?? {} });
+  }
+  const { invoke } = await import("@tauri-apps/api/core");
+  return invoke<T>(tauriCmd, tauriArgs);
+}
+
+/** Bytes from the Hub this computer joined, and how big the whole file is. */
+async function hubBytes(path: string, from?: number, to?: number): Promise<{ size: number; bytes: Uint8Array }> {
+  const b = await fromHub<ArrayBuffer>("hub_link_bytes", { path, from: from ?? null, to: to ?? null });
+  const v = new DataView(b);
+  return { size: v.getUint32(0, true) + v.getUint32(4, true) * 2 ** 32, bytes: new Uint8Array(b, 8) };
+}
+
+/** A made-up check, for the browser preview. */
+function previewCheck(maker: string, model: string): CheckReport {
+  return {
+    format: 1, app: "0.5.0", os: "macos", maker, model, family: "moonraker", supported: true,
+    live: { online: true, state: "printing", progress: 0.42, temps: [{ name: "nozzle", actual: 214.8, target: 215 }, { name: "bed", actual: 60.1, target: 60 }], slots: [{ index: 0, status: "loaded", material: "PLA" }, { index: 1, status: "empty" }], camera: false },
+    sections: [
+      { id: "ports", title: "Ways to connect that are open", ok: true, data: [{ port: 80, usual_use: "Web page" }, { port: 7125, usual_use: "Moonraker" }] },
+      { id: "moonraker-info", title: "Klipper: version and state", ok: true, data: { status: 200, body: { result: { state: "ready", hostname: "(hidden)", software_version: "v0.12.0-85-gd785b396" } } } },
+      { id: "moonraker-cameras", title: "Moonraker: cameras", ok: false, data: "No readable answer." },
+    ],
+  };
 }
 
 const remote = inTauri || inHub;
@@ -187,15 +245,13 @@ const remote = inTauri || inHub;
 async function vcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (inHub) return call<T>(cmd, args);
   if (!inTauri) throw new Error("This needs the desktop app.");
-  const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>("vault", { cmd, args: args ?? {} });
+  return desktop<T>(cmd, args, "vault", { cmd, args: args ?? {} });
 }
 
 /** Camera watching: one Tauri command on the desktop, the command's own name on the Hub. */
 async function wcall<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (inHub) return call<T>(cmd, args);
-  const { invoke } = await import("@tauri-apps/api/core");
-  return invoke<T>("watch", { cmd, args: args ?? {} });
+  return desktop<T>(cmd, args, "watch", { cmd, args: args ?? {} });
 }
 
 // Browser preview: watching on, one printer watching and one with an alert, so the pages can be worked on.
@@ -239,7 +295,7 @@ let previewStore: VaultStore = {
 };
 const previewFile = (path: string, role: string, size = 900_000): VaultFile => ({ path, role, size, sha256: "0".repeat(64) });
 let previewArtifacts: Artifact[] = [
-  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front. 🧩\nPrints without supports on any textured PEI bed. ✨\n\nRecommended settings:\n- 0.20 mm layer height, 3 walls, 15% gyroid infill\n- PLA or PETG both work great for the hinge pins\n- Keep seam aligned to the back corner for a clean front face\n\nAssembly guide and remix files (https://models.example.test/en/models/12345-stackable-swing-bin-organizer-with-reinforced-hinges-and-modular-labels?ref=spoolbook_preview_long_query_param_0123456789abcdef).\n\nChange log:\n- r2: Thicker hinge pins for smoother swing action 🖨️\n- r3: Added 150 mm tall variant for larger hardware and spools\n- Tip: Lightly chamfer the bottom edge if printing with a brim.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
+  { id: "swing-bin", title: "Swing Bin", description: "A stackable bin with a swinging front. 🧩\nPrints without supports on any textured PEI bed. ✨\n\nRecommended settings:\n- 0.20 mm layer height, 3 walls, 15% gyroid infill\n- PLA or PETG both work great for the hinge pins\n- Keep seam aligned to the back corner for a clean front face\n\nAssembly guide and remix files (https://models.example.test/en/models/12345-stackable-swing-bin-organizer-with-reinforced-hinges-and-modular-labels?ref=spoolbook_preview_long_query_param_0123456789abcdef).\n\nChange log:\n- r2: Thicker hinge pins for smoother swing action 🖨️\n- r3: Added 150 mm tall variant for larger hardware and spools\n- Tip: Lightly chamfer the bottom edge if printing with a brim.", tags: ["multicolor", "tested"], ownership: "personal", category: "home-and-decor", subcategory: "organization", store: "preview", folder: "personal/home-and-decor/organization/swing-bin", source: { kind: "3mf", original_name: "Swing_Bin.3mf", url: "https://makerworld.com/en/models/12345", designer: "Lundo", license: "CC-BY-4.0" }, cover: "images/cover.png", files: [previewFile("swing-bin.3mf", "base", 3_400_000), previewFile("swing-bin_r1.3mf", "revision", 3_300_000), previewFile("swing-bin_tall.3mf", "variant", 3_600_000), previewFile("images/cover.png", "image", 90_000), previewFile("images/photo-1.jpg", "image", 400_000)], branches: { main: "r2", tall: "r3" }, revisions: [{ id: "r1", branch: "main", parents: [], file: "swing-bin_r1.3mf", sha256: "a", created_at: "2026-12-10T15:00:00Z" }, { id: "r2", branch: "main", parents: ["r1"], file: "swing-bin.3mf", sha256: "b", notes: "Thicker hinge pins", created_at: "2026-12-12T18:20:00Z" }, { id: "r3", branch: "tall", parents: ["r2"], file: "swing-bin_tall.3mf", sha256: "c", notes: "150 mm tall", created_at: "2026-12-13T02:10:00Z" }], plates: 2, objects: ["Bin body", "Front"], created_at: "2026-12-10T15:00:00Z", updated_at: "2026-12-13T02:10:00Z", print_pictures: [{ path: "media/kobra/2026/20261222-143000-finished.jpg", favourite: true, crop: [0.1, 0.1, 0.8, 0.8] }] },
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Archive/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
@@ -296,6 +352,9 @@ async function seedMem() {
 export const isPreview = !remote;
 /** On the computer (the desktop app, or the browser preview), not a phone or demo. */
 export const onComputer = !inHub && !inDemo;
+const previewDrafts: VaultDraft[] = [
+  { device: "d2", computer: "Workshop Laptop", file: "swing-bin.3mf", from: "swing-bin.3mf", size: 3_600_000, at: "2026-12-12T18:42:00Z", mine: false },
+];
 let previewHb: HomebridgeStatus["settings"] = null;
 const PREVIEW_SENSORS: SensorNow[] = [
   { id: "homebridge:0E:AA:7", name: "Garage Sensor", maker: "Meross", model: "MS100", temperature_c: 18.4, humidity_pct: 41, battery_low: false },
@@ -403,7 +462,7 @@ function previewLiveOne(host = "", idle = false): Live {
     ],
     active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
     options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
-    fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
+    fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0, settable: true }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
     ...(host === "h2d" ? {
       model: "Bambu Lab H2D", control: "bambu", options: undefined, feeders: undefined, active_slot: 4, nozzle_slots: [3, 4], active_nozzle: 2,
@@ -497,6 +556,38 @@ async function previewLive(): Promise<LiveEntry[]> {
   return out;
 }
 
+/** A sample project for the 3D viewer in the browser preview. */
+function previewProjectView(): ProjectView {
+  return {
+    bed: { width: 256, depth: 256, origin: [0, 0], shape: [[0, 0], [256, 0], [256, 256], [0, 256]] },
+    plates: [
+      { index: 1, name: "Main Body", offset: [0, 0] },
+      { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
+    ],
+    objects: [
+      { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
+      { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
+    ],
+    filaments: [
+      { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
+      { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
+    ],
+    slicer: "bambu-studio",
+    thinned: false,
+  };
+}
+function previewProjectMesh(objectId: string): ProjectMesh {
+  const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
+  const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
+  const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
+  const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
+  const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
+  const bytes = new Uint8Array(new Float32Array(f).buffer);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return { data: btoa(bin), triangles: 12 };
+}
+
 export const api = {
   status: (): Promise<Status> =>
     inDemo && demoBackend
@@ -504,13 +595,122 @@ export const api = {
       : remote
         ? call("get_status")
         : Promise.resolve({
-            library: { path: "(browser preview)", name: previewName, id: "preview" },
-            library_error: null,
+            library:
+              previewHubLink.mode === "none" || previewLibraryAway
+                ? null
+                : previewHubLink.mode === "hub"
+                  ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
+                  : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
+            library_error: previewLibraryAway ? "Folder not found: ~/NAS/SpoolBook_Library. If it is on a network or cloud drive, check that the drive is connected." : null,
             lore_dir: "(preview)",
             device_id: "preview",
           }),
 
-  setLibrary: (path: string): Promise<Status> => call("set_library", { path }),
+  // ---- Moving the library to another folder (desktop only) ----
+  async libraryMoveCheck(to: string): Promise<LibraryMoveCheck> {
+    if (inTauri) return call("library_move_check", { to });
+    if (inHub || inDemo) throw new Error("The library is moved from the computer it's on.");
+    const problem = /full/i.test(to) ? "There isn't enough free space in that place." : /nonempty|busy/i.test(to) ? "That folder isn't empty (holiday.jpg). Pick an empty one." : undefined;
+    return { from: "~/Library/Mobile Documents/com~apple~CloudDocs/SpoolBook", from_cloud: "iCloud Drive", to, to_cloud: /dropbox/i.test(to) ? "Dropbox" : undefined, files: 4210, bytes: 6.4e9, free: 412e9, problem };
+  },
+  /** Starts the move and returns at once; ask `libraryMoveStatus` how far it is. */
+  async libraryMoveStart(to: string): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_start", { to });
+    const c = await this.libraryMoveCheck(to);
+    if (c.problem) throw new Error(c.problem);
+    previewMove = { at: Date.now(), to, from: c.from };
+    return this.libraryMoveStatus();
+  },
+  async libraryMoveStatus(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_status");
+    const none: LibraryMoveStatus = { state: "none", files: 0, files_total: 0, bytes: 0, bytes_total: 0, from: "", to: "" };
+    if (!previewMove) return none;
+    // The pretend move takes ten seconds. "fail" in the folder's name makes it go wrong.
+    const { at, stopped, to, from } = previewMove;
+    const part = Math.min(1, ((stopped ?? Date.now()) - at) / 8000);
+    const s = { ...none, from, to, files: Math.round(4210 * part), files_total: 4210, bytes: Math.round(6.4e9 * part), bytes_total: 6.4e9 };
+    if (stopped) return { ...s, state: "stopped" };
+    if (part > 0.5 && /fail/i.test(to)) return { ...s, state: "failed", error: "The new place is full. Nothing changed." };
+    if (part < 1) return { ...s, state: "copying" };
+    return { ...s, state: Date.now() - at < 10000 ? "finishing" : "done" };
+  },
+  async libraryMoveStop(): Promise<LibraryMoveStatus> {
+    if (inTauri) return call("library_move_stop");
+    if (previewMove && (await this.libraryMoveStatus()).state === "copying") previewMove.stopped = Date.now();
+    return this.libraryMoveStatus();
+  },
+
+  // ---- The Hub in the background (desktop only) ----
+  async backgroundHubStatus(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_status");
+    if (inHub || inDemo) return { supported: false, installed: false, running: false };
+    return previewBackgroundHub;
+  },
+  /** Sets it up to start at sign-in, and starts it. Turns the Hub on if it is off. */
+  async backgroundHubInstall(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_install");
+    return (previewBackgroundHub = { supported: true, installed: true, running: true, version: "0.5.0", log: "~/Library/Logs/SpoolBook/hub.log" });
+  },
+  async backgroundHubRestart(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_restart");
+    return this.backgroundHubInstall();
+  },
+  /** Ends SpoolBook and its Hub until it is opened again or the next sign-in. */
+  async backgroundHubQuit(): Promise<void> {
+    if (inTauri) return call("background_hub_quit");
+  },
+  /** Stops it and no longer starts it at sign-in. The library and paired devices stay. */
+  async backgroundHubRemove(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_remove");
+    return (previewBackgroundHub = { supported: true, installed: false, running: false });
+  },
+
+  // ---- The person's own certificate for the Hub (the Hub's computer only) ----
+  async hubCertStatus(): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_status");
+    return previewHubCert;
+  },
+  /** Reads the two PEM files and says what is in them, or what is wrong. Saves nothing. */
+  async hubCertCheck(cert: string, key: string): Promise<HubCertInfo> {
+    if (inTauri) return call("hub_cert_check", { cert, key });
+    if (/wrong/i.test(key)) throw new Error("That key doesn't belong to that certificate.");
+    return previewHubCertInfo;
+  },
+  /** Uses them from now on. `follow`: read them again when a program renews them; otherwise SpoolBook keeps a copy. */
+  async hubCertSet(cert: string, key: string, follow: boolean): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_set", { cert, key, follow });
+    return (previewHubCert = { ...previewHubCertSet, follows: follow ? { cert, key } : undefined });
+  },
+  /** Back to the Hub's own certificate everywhere. Followed files stay where they are. */
+  async hubCertRemove(): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_remove");
+    return (previewHubCert = { set: false, addresses: [] });
+  },
+
+  /** Read-only check of a folder before opening or creating a library there. */
+  async libraryLook(path: string): Promise<LibraryLook> {
+    if (remote) return call("library_look", { path });
+    const cleaned = path.trim();
+    if (/unreadable|denied/i.test(cleaned)) {
+      return { readable: false, empty: false, library: null };
+    }
+    if (/existing|workshop/i.test(cleaned)) {
+      return { readable: true, empty: false, library: { id: "lib-existing", name: "Workshop Library" } };
+    }
+    if (/nonempty|other|busy/i.test(cleaned)) {
+      return { readable: true, empty: false, library: null };
+    }
+    return { readable: true, empty: true, library: null };
+  },
+
+  async setLibrary(path: string): Promise<Status> {
+    if (remote) return call("set_library", { path });
+    const cleaned = path.trim();
+    const name = cleaned.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "Preview";
+    previewName = name;
+    previewHubLink = { mode: "folder", kept_folder: cleaned };
+    return api.status();
+  },
 
   /** Renames the library everywhere (its library.json); the folder keeps its name. */
   async renameLibrary(name: string): Promise<Status> {
@@ -669,7 +869,10 @@ export const api = {
   /** Every printer with live status set up, read now (on a phone: through the Hub). */
   async printersLive(): Promise<LiveEntry[]> {
     if (inDemo && demoBackend) return demoBackend.printersLive();
-    if (remote) return call("printers_live");
+    if (remote) {
+      const list = await call<LiveEntry[]>("printers_live");
+      return list.map((e) => (e.ended ? { ...e, live: { ...e.live, ended: e.ended, plate_watch: e.plate_watch } } : e));
+    }
     return previewLive();
   },
   /** Switches a printer's light; answers the new state. */
@@ -725,7 +928,7 @@ export const api = {
     return previewWatch;
   },
   /** Turns watching on or off, sets how often and how sure, or moves it to this computer (here) or back to the Hub's. */
-  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; phone_media_delete?: boolean; timelapse_ease_secs?: number; timelapse_ease_curve?: EaseCurve; timelapse_hold_secs?: number; here?: boolean }): Promise<WatchStatus> {
+  async watchSettings(a: { on?: boolean; every_secs?: number; sensitivity?: WatchSensitivity; plate_check?: boolean; finished_picture?: boolean; phone_media_delete?: boolean; timelapse_ease_secs?: number; timelapse_ease_curve?: EaseCurve; timelapse_hold_secs?: number; timelapse_video?: boolean; timelapse_quality?: VideoQuality; timelapse_fps?: 15 | 24 | 30; timelapse_length_secs?: number; here?: boolean }): Promise<WatchStatus> {
     if (remote) return wcall("watch_settings", a);
     previewWatch = { ...previewWatch, settings: { ...previewWatch.settings, ...a } };
     return previewWatch;
@@ -858,22 +1061,20 @@ export const api = {
       encoder_available: true,
     };
   },
-  /** Starts a background `.m4v` video export for a timelapse (local desktop only). */
-  async mediaTimelapseExport(path: string, options: ExportOptions): Promise<string> {
-    if (inTauri) return call("media_timelapse_export", { path, options });
-    if (inHub) throw new Error("Exporting a timelapse video can only be done on the computer running SpoolBook.");
+  /** Starts making a timelapse's `.m4v`, the way Settings say when `options` is left out. */
+  async mediaTimelapseExport(path: string, options?: ExportOptions): Promise<string> {
+    if (remote) return call("media_timelapse_export", { path, options });
     const id = `preview-exp-${Date.now()}`;
-    const end = options.trim_end ?? 17;
-    const selected = Math.max(1, end - options.trim_start + 1);
-    const bodyFrames = options.target_secs ? Math.max(1, Math.round(options.target_secs * options.fps)) : selected;
-    const total = bodyFrames + options.hold_secs * options.fps;
+    const end = options?.trim_end ?? 17;
+    const selected = Math.max(1, end - (options?.trim_start ?? 0) + 1);
+    const bodyFrames = options?.target_secs ? Math.max(1, Math.round(options.target_secs * options.fps)) : selected;
+    const total = bodyFrames + (options ? options.hold_secs * options.fps : 36);
     previewExportJobs.set(id, { path, startedAt: Date.now(), total, cancelled: false });
     return id;
   },
-  /** Polls the status of a background timelapse export job (local desktop only). */
+  /** How far a timelapse video job is. */
   async mediaExportStatus(job: string): Promise<ExportJobStatus> {
-    if (inTauri) return call("media_export_status", { job });
-    if (inHub) throw new Error("Export status is only available on the computer running SpoolBook.");
+    if (remote) return call("media_export_status", { job });
     const entry = previewExportJobs.get(job);
     if (!entry) throw new Error("Export job not found.");
     if (entry.cancelled) {
@@ -894,14 +1095,27 @@ export const api = {
     }
     return { job, state: "running", frame, total: entry.total };
   },
-  /** Cancels a running timelapse export job (local desktop only). */
+  /** Cancels a timelapse video job. */
   async mediaExportCancel(job: string): Promise<ExportJobStatus> {
-    if (inTauri) return call("media_export_cancel", { job });
-    if (inHub) throw new Error("Export cancel is only available on the computer running SpoolBook.");
+    if (remote) return call("media_export_cancel", { job });
     const entry = previewExportJobs.get(job);
     if (!entry) throw new Error("Export job not found.");
     entry.cancelled = true;
     return { job, state: "cancelled", frame: 0, total: entry.total };
+  },
+  /** The Hub's address for a timelapse video. `stamp` changes when the video is made again, so an old copy isn't played. */
+  mediaVideoStream(path: string, stamp: string): string {
+    return `/api/media/video?path=${encodeURIComponent(path)}&t=${encodeURIComponent(hubToken() ?? "")}&v=${encodeURIComponent(stamp)}`;
+  },
+  /** A whole timelapse video. */
+  async mediaVideoBlob(path: string, stamp: string): Promise<Blob> {
+    const query = `path=${encodeURIComponent(path)}&v=${encodeURIComponent(stamp)}`;
+    if (inTauri && (await isJoined())) return new Blob([(await hubBytes(`/api/media/video?${query}`)).bytes as BlobPart], { type: "video/mp4" });
+    if (inTauri) return new Blob([await call<ArrayBuffer>("media_video_data", { path })], { type: "video/mp4" });
+    if (!inHub) throw new Error("There are no real videos in the preview.");
+    const res = await fetch(`/api/media/video?${query}`, { headers: { Authorization: `Bearer ${hubToken() ?? ""}` } });
+    if (!res.ok) throw new Error(`The Hub said ${res.status}`);
+    return new Blob([await res.arrayBuffer()], { type: "video/mp4" });
   },
   /** Metadata for an exported timelapse `.m4v` video. */
   async mediaVideo(path: string): Promise<MediaVideoInfo> {
@@ -920,7 +1134,7 @@ export const api = {
   },
   /** Requests a short-lived signed download URL for a media file from the Hub (owner & paired devices only). */
   async mediaDownloadToken(path: string): Promise<MediaDownloadToken> {
-    if (inHub) return call("media_download_token", { path });
+    if (inHub || (inTauri && (await isJoined()))) return call("media_download_token", { path });
     throw new Error("Signed download links are only used through the Hub.");
   },
   /**
@@ -938,7 +1152,8 @@ export const api = {
       const filters = ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined;
       const dest = await save({ defaultPath: fallbackName, filters });
       if (!dest) return false;
-      await this.mediaSaveCopy(path, dest);
+      if (await isJoined()) await fromHub<void>("hub_link_save", { path: (await this.mediaDownloadToken(path)).url, dest });
+      else await this.mediaSaveCopy(path, dest);
       return true;
     }
     if (inHub) {
@@ -1196,6 +1411,10 @@ export const api = {
   },
   /** Opens a model's file (or its folder) in its own app, in Finder/Explorer, or in a slicer (desktop). */
   async vaultOpen(id: string, how: "open" | "reveal" | "slicer", path?: string, slicer?: string): Promise<void> {
+    if (how === "slicer" && path && slicer && (await onJoinedComputer())) {
+      if (inTauri) await fromHub("hub_copy_open", { id, path, work: false, slicer });
+      return;
+    }
     if (remote) return vcall("vault_open", { id, how, path: path ?? null, slicer: slicer ?? null });
   },
   async vaultRefresh(id: string): Promise<StoredRecord<Artifact>> {
@@ -1308,10 +1527,23 @@ export const api = {
   /** Working copies in the model's work folder: opened in a slicer, or new projects. */
   async vaultWork(id: string): Promise<VaultWork[]> {
     if (inDemo) return [];
+    if (inTauri && (await isJoined())) {
+      // The copies on this computer still show while the Hub is away.
+      const [mine, hubs] = await Promise.all([fromHub<VaultWork[]>("hub_copy_list", { id }), vcall<VaultWork[]>("vault_work", { id }).catch(() => [])]);
+      return [...mine.map((w) => ({ ...w, here: true })), ...hubs];
+    }
     if (remote) return vcall("vault_work", { id });
+    if (id === "swing-bin" && previewHubLink.mode === "hub") return [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: null, changed: true, size: 3_500_000, note: "", kind: "project", here: true, backed_up: true }, { file: "swing-bin_AC-KobraS1M.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "Set up for Big One", kind: "project" }];
     return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
   },
-  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string, here = false): Promise<StoredRecord<Artifact>> {
+    if (inTauri && here) {
+      const path = await fromHub<string>("hub_copy_path", { id, file });
+      const kept = await vcall<StoredRecord<Artifact>>("vault_revision", { id, path, branch, notes });
+      // It's in the Vault now, so a copy that can't be removed doesn't make this fail.
+      await fromHub("hub_copy_discard", { id, file }).catch(() => {});
+      return kept;
+    }
     return vcall("vault_work_keep", { id, file, branch, notes });
   },
   /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
@@ -1389,6 +1621,24 @@ export const api = {
       if (!res.ok) throw new Error("Previewing a kept file needs the desktop app or the Hub. Open a sliced file from this computer instead.");
       const blob = await res.blob();
       return { size: blob.size, read: async (o, n) => new Uint8Array(await blob.slice(o, o + n).arrayBuffer()) };
+    }
+    if (await isJoined()) {
+      const url = `/api/sliced?${new URLSearchParams({ artifact, path, work: work ? "true" : "false" })}`;
+      const { size } = await hubBytes(url, 0, 0);
+      return {
+        size,
+        async read(offset, length) {
+          const out = new Uint8Array(length);
+          let got = 0;
+          while (got < length && offset + got < size) {
+            const { bytes } = await hubBytes(url, offset + got, offset + length - 1);
+            if (!bytes.length) break;
+            out.set(bytes.subarray(0, length - got), got);
+            got += bytes.length;
+          }
+          return got < length ? out.subarray(0, got) : out;
+        },
+      };
     }
     const { invoke } = await import("@tauri-apps/api/core");
     const bytes = async (offset: number, len: number) => new Uint8Array(await invoke<ArrayBuffer>("vault_sliced_piece", { artifact, path, work, offset, len }));
@@ -1476,12 +1726,36 @@ export const api = {
   async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_trash_restore", { id, path: file });
   },
-  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+  async vaultWorkDiscard(id: string, file: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_discard", { id, file });
     if (remote) return vcall("vault_work_discard", { id, file });
   },
   /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
-  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+  async vaultWorkOpen(id: string, file: string, slicer?: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_again", { id, file, slicer: slicer ?? null });
+    // A copy on the Hub, from a computer connected to it: get it, then open it here.
+    if (inTauri && slicer && (await isJoined())) return fromHub("hub_copy_open", { id, path: file, work: true, slicer });
     if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
+  },
+  /** On a computer connected to a Hub: changed copies here that aren't a revision yet. */
+  async vaultUnsent(): Promise<{ id: string; file: string; backed_up: boolean }[]> {
+    if (!(await onJoinedComputer())) return [];
+    return inTauri ? fromHub("hub_copy_unsent", {}) : [{ id: "swing-bin", file: "swing-bin.3mf", backed_up: true }];
+  },
+  /** Backups on the Hub of a model's working copies on the computers connected to it. */
+  async vaultDrafts(id: string): Promise<VaultDraft[]> {
+    if (inTauri) return vcall("vault_drafts", { id });
+    if (inHub || inDemo || id !== "swing-bin") return [];
+    const here = (await onJoinedComputer()) ? [{ ...previewDrafts[0], device: "d1", computer: "This computer", mine: true }] : [];
+    return [...here, ...previewDrafts];
+  },
+  /** Makes such a backup the newest revision. The copy on that computer stays. */
+  async vaultDraftKeep(id: string, device: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_draft_keep", { id, device, file, branch, notes });
+  },
+  /** Throws such a backup away: only on the Hub's computer. */
+  async vaultDraftDiscard(id: string, device: string, file: string): Promise<void> {
+    return vcall("vault_draft_discard", { id, device, file });
   },
   /** A file's full path on this computer (kept, or a working copy). */
   async vaultPath(id: string, path: string, work = false): Promise<string> {
@@ -1504,44 +1778,18 @@ export const api = {
   /** A .3mf project's plates, bed geometry, filaments, and object placements (desktop-only). */
   async vaultProjectView(id: string, path: string, work = false): Promise<ProjectView> {
     if (inTauri) {
-      const { invoke } = await import("@tauri-apps/api/core");
-      return invoke<ProjectView>("vault_project_view", { id, path, work });
+      return call("vault_project_view", { id, path, work });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    return {
-      bed: { width: 256, depth: 256, origin: [0, 0], shape: [[0, 0], [256, 0], [256, 256], [0, 256]] },
-      plates: [
-        { index: 1, name: "Main Body", offset: [0, 0] },
-        { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
-      ],
-      objects: [
-        { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
-        { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
-      ],
-      filaments: [
-        { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
-        { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
-      ],
-      slicer: "bambu-studio",
-      thinned: false,
-    };
+    return previewProjectView();
   },
   /** One object's triangles in object space for the .3mf project viewer (desktop-only). */
   async vaultProjectMesh(id: string, path: string, work = false, objectId: string, budget?: number): Promise<ProjectMesh> {
     if (inTauri) {
-      const { invoke } = await import("@tauri-apps/api/core");
-      return invoke<ProjectMesh>("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
+      return call("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
-    const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
-    const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
-    const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
-    const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
-    const bytes = new Uint8Array(new Float32Array(f).buffer);
-    let bin = "";
-    for (const b of bytes) bin += String.fromCharCode(b);
-    return { data: btoa(bin), triangles: 12 };
+    return previewProjectMesh(objectId);
   },
   /** A small drawn picture of one part. */
   async vaultPartThumb(id: string, path: string): Promise<string | null> {
@@ -1634,6 +1882,11 @@ export const api = {
     if (remote) return call("printer_camera_health", { id });
     return { connected: true, viewers: 1, fps: 12, last_frame_age_ms: 120, fails: 0, last_error: null };
   },
+  /** "Bed cleared", for every device. Nothing is sent to the printer. */
+  async printerBedCleared(id: string): Promise<boolean> {
+    if (remote) return call("printer_bed_cleared", { id });
+    return true;
+  },
   async plateWatch(id: string): Promise<PlateWatch | null> {
     if (remote) return call("printer_plate_watch", { id });
     return null;
@@ -1667,6 +1920,26 @@ export const api = {
     if (inHub) throw new Error("Set up a Bambu printer's access code on the computer running the Hub.");
     if (!host.trim() || !serial.trim()) throw new Error("Type the printer's address and serial number first.");
     return { live: await previewLiveOne(host), pin: "preview" };
+  },
+  // ---- Printer check (desktop only): see tester.pure.ts ----
+  /** Asks a printer read-only questions; private details are hidden in the answer. */
+  async testerCheck(args: { id?: string; host: string; maker: string; model: string; kind: string; serial?: string; code?: string; hide: string[] }): Promise<CheckReport> {
+    if (inTauri) return call("tester_check", { args });
+    if (inHub || inDemo) throw new Error("Printer check works in SpoolBook on a computer.");
+    return previewCheck(args.maker, args.model);
+  },
+  /** Sends a report, exactly as given, to SpoolBook's private inbox. */
+  async testerSend(report: unknown): Promise<SentReport> {
+    if (inTauri) return call("tester_send", { report });
+    throw new Error("Sending works in SpoolBook on a computer.");
+  },
+  async testerReports(refresh = false): Promise<SentReport[]> {
+    if (inTauri) return call("tester_reports", { refresh });
+    return inHub || inDemo ? [] : [{ id: "0123456789abcdef", at: "2026-12-20T18:00:00Z", printer: "Sovol SV08", status: "try_this", message: "Temperatures should show now. Please check again.", version: "0.5.1", changed: "2026-12-22T18:00:00Z" }];
+  },
+  /** Deletes a sent report from the inbox. */
+  async testerRemove(id: string): Promise<void> {
+    if (inTauri) return call("tester_remove", { id });
   },
   /** Saves (or with "" forgets) a Bambu printer's access code in this computer's keychain. */
   async printerBambuCode(id: string, code: string): Promise<boolean> {
@@ -1748,7 +2021,10 @@ export const api = {
 
   // ---- the Hub: run on the computer ----
   hubStatus: (): Promise<HubStatus> => call("hub_status"),
-  hubSetEnabled: (enabled: boolean, takeOver = false): Promise<HubStatus> => call("hub_set_enabled", { enabled, takeOver }),
+  async hubSetEnabled(enabled: boolean, takeOver = false): Promise<HubStatus> {
+    if (remote) return call("hub_set_enabled", { enabled, takeOver });
+    return { enabled, running: enabled, info: enabled ? { port: 7130, host: "workshop.local", urls: ["https://workshop.local:7130"] } : null, devices: [], error: null };
+  },
   hubPairing: (): Promise<{ url: string; expires_in_s: number }> => call("hub_pair"),
   hubRevoke: (id: string): Promise<HubStatus> => call("hub_revoke", { id }),
   hubSetOtherAddresses: (addresses: string[]): Promise<HubStatus> => call("hub_set_other_addresses", { addresses }),
@@ -1802,7 +2078,7 @@ export const api = {
     if (remote && !inHub) return call("printer_set_watch_folder", { id, path });
   },
   async pickWatchFolder(title: string): Promise<string | null> {
-    if (!inTauri) return "~/Prints/Lil Panda";
+    if (!inTauri) return "~/Prints/Desk A1";
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
@@ -1989,11 +2265,26 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true, keep?: KeepSettings, picks?: ComparePicks): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open, keep: keep ?? null, picks: picks ?? null });
     if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
+  },
+  /** The project's own settings beside the printer's process and what the new project would get. Writes nothing. */
+  async slicerCompareProject(args: { slicer: string; account: string; printer: string; process: string; source: string; recipes: RecipeIn[]; remap: number[]; keep?: KeepSettings; picks: ComparePicks }): Promise<ProjectCompare> {
+    if (remote) return call("slicer_compare_project", { args });
+    const file: Record<string, string> = { wall_loops: "4", sparse_infill_density: "25%", sparse_infill_pattern: "gyroid", enable_support: "1", outer_wall_speed: "200", layer_height: "0.2" };
+    const printer: Record<string, string> = { wall_loops: "2", sparse_infill_density: "15%", sparse_infill_pattern: "grid", enable_support: "0", outer_wall_speed: "160", layer_height: "0.2", ironing_type: "no ironing" };
+    const changed = ["wall_loops", "sparse_infill_density", "sparse_infill_pattern", "enable_support"];
+    const under: Record<string, string> = { ...printer, ...Object.fromEntries(Object.entries(file).filter(([k]) => args.keep === "all" || (args.keep === "changes" && changed.includes(k)))) };
+    const result = { ...under };
+    for (const r of args.recipes) for (const [k, v] of Object.entries(r.values)) result[k] = v.startsWith("*") ? String(Math.round(Number.parseFloat(under[k] ?? "0") * Number(v.slice(1)))) : v;
+    for (const [k, side] of Object.entries(args.picks)) result[k] = (side === "file" ? file : printer)[k] ?? result[k];
+    const rows = [...new Set([...Object.keys(file), ...Object.keys(result)])]
+      .map((key) => ({ key, file: file[key] ?? null, printer: printer[key] ?? null, result: result[key] ?? null, changed: changed.includes(key) }))
+      .filter((r) => r.file !== r.result || r.printer !== r.result);
+    return { rows, notes: [] };
   },
   /** Reads an existing .3mf project's printer, process, filaments and objects (Transmogrify). */
   async projectRead(path: string): Promise<ProjectInfo> {
@@ -2011,7 +2302,22 @@ export const api = {
       painted: true,
       object_settings: ["wall_loops", "nozzle_temperature"],
       used: [true, true, true, false],
+      has_process: true,
+      layer_height: 0.2,
+      process_changes: [{ key: "wall_loops", value: "4" }, { key: "sparse_infill_density", value: "25%" }, { key: "sparse_infill_pattern", value: "gyroid" }, { key: "enable_support", value: "1" }],
+      filament_changes: [[{ key: "nozzle_temperature", value: "225" }], [], [], []],
+      printer_changes: [],
     };
+  },
+  /** The plates of a .3mf on this computer, and the bed of the printer it's being fitted to. Writes nothing. */
+  async projectFileView(path: string, slicer: string, account: string, printer: string): Promise<ProjectView & { fit_bed?: ProjectBed | null }> {
+    if (remote) return call("project_file_view", { path, slicer, account, printer });
+    return { ...previewProjectView(), fit_bed: { width: 350, depth: 350, origin: [0, 0], shape: [[0, 0], [350, 0], [350, 350], [0, 350]] } };
+  },
+  /** One object of that .3mf, for the plate viewer. */
+  async projectFileMesh(path: string, objectId: string): Promise<ProjectMesh> {
+    if (remote) return call("project_file_mesh", { path, objectId });
+    return previewProjectMesh(objectId);
   },
   /** Picks a .3mf project to transmogrify. */
   async pick3mf(): Promise<string | null> {
@@ -2348,7 +2654,237 @@ export const api = {
     if (inTauri) return call("update_install", { version });
     throw new Error("The browser preview can't install a new version.");
   },
+
+  // ---- Connecting a desktop computer to a SpoolBook Hub (0.5.0, desktop-only) ----
+  async hubLinkStatus(): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_status"));
+    return { ...previewHubLink };
+  },
+  async hubLinkCheck(link: string): Promise<HubLinkPreview> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_check", { link });
+    const checked = validatePairingLink(link);
+    if (!checked.ok) {
+      throw { code: "not_a_link", message: checked.error.message } satisfies HubLinkErrorPayload;
+    }
+    const parsed = new URL(checked.link);
+    const hostLower = parsed.hostname.toLowerCase();
+    const codeLower = (parsed.hash.replace(/^#/, "").split("&")[0] ?? "").toLowerCase();
+    if (hostLower.includes("wrongcert") || codeLower.includes("wrongcert") || codeLower.includes("badcert")) {
+      throw { code: "wrong_certificate", message: "Hub certificate does not match pairing link." } satisfies HubLinkErrorPayload;
+    }
+    if (hostLower.includes("offline") || hostLower.includes("unreachable") || codeLower.includes("unreachable")) {
+      throw { code: "unreachable", message: "Hub unreachable." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("expired") || codeLower.includes("used")) {
+      throw { code: "expired_or_used", message: "Pairing link expired or already used." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("notpaired")) {
+      throw { code: "not_paired", message: "This computer is not paired." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("tooold") || codeLower.includes("oldhub")) {
+      throw { code: "hub_too_old", message: "Hub version is too old." } satisfies HubLinkErrorPayload;
+    }
+    if (codeLower.includes("other") || codeLower.includes("error")) {
+      throw { code: "other", message: "Unexpected Hub error." } satisfies HubLinkErrorPayload;
+    }
+    const already = codeLower.includes("already") || (previewHubLink.mode === "hub" && previewHubLink.address === parsed.origin);
+    return {
+      library_name: "Workshop Library",
+      address: parsed.origin,
+      already_connected: already,
+    };
+  },
+  async hubLinkConnect(link: string, computerName: string): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_connect", { link, computerName }));
+    const checked = await api.hubLinkCheck(link);
+    if (checked.already_connected) {
+      throw { code: "already_connected", message: "This computer is already connected to this Hub." } satisfies HubLinkErrorPayload;
+    }
+    previewHubLink = {
+      mode: "hub",
+      library_name: checked.library_name,
+      library_id: "hub-preview",
+      hub_name: "Bench Mini",
+      address: checked.address,
+      state: "online",
+      last_seen: new Date().toISOString(),
+      kept_folder: previewHubLink.kept_folder,
+    };
+    return { ...previewHubLink };
+  },
+  async hubLinkDisconnect(): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return noteJoined(await call<HubLink>("hub_link_disconnect"));
+    previewHubLink = previewHubLink.kept_folder
+      ? { mode: "folder", kept_folder: previewHubLink.kept_folder }
+      : { mode: "none" };
+    return { ...previewHubLink };
+  },
+  async hubLinkFolders(folders: { library_folder?: string; vault_folder?: string; cache_folder?: string }): Promise<HubLink> {
+    if (inDemo || inHub) throw { code: "other", message: "Connecting to a Hub is only available in the desktop app." } satisfies HubLinkErrorPayload;
+    if (inTauri) return call("hub_link_folders", { folders });
+    if (folders.library_folder && /wrong|different/i.test(folders.library_folder)) {
+      throw { code: "wrong_library", message: "That folder belongs to a different library." } satisfies HubLinkErrorPayload;
+    }
+    previewHubLink = {
+      ...previewHubLink,
+      ...(folders.library_folder !== undefined ? { library_folder: folders.library_folder || undefined } : {}),
+      ...(folders.vault_folder !== undefined ? { vault_folder: folders.vault_folder || undefined } : {}),
+      ...(folders.cache_folder !== undefined ? { cache_folder: folders.cache_folder || undefined } : {}),
+    };
+    return { ...previewHubLink };
+  },
+
+  // ---- Hub host ports (desktop Hub host only) ----
+  async hubPorts(): Promise<HubPorts> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports");
+    return {
+      hub: { ...previewHubPorts.hub, automatic: [...previewHubPorts.hub.automatic] },
+      bridge: { ...previewHubPorts.bridge, automatic: [...previewHubPorts.bridge.automatic] },
+      old: [...previewHubPorts.old],
+      old_answering: [...previewHubPorts.old_answering],
+    };
+  },
+  async hubPortsCheck(port: number): Promise<PortCheckResult> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports_check", { port });
+    if (port === 80 || port === 443) {
+      return { free: false, trouble: "not_allowed", message: `Port ${port} requires system privileges.` };
+    }
+    if (port === 3000) {
+      return { free: false, trouble: "in_use", message: "Port 3000 is being used by Other App.", suggest: 3001 };
+    }
+    return { free: true };
+  },
+  async hubPortsSet(change: HubPortsChange): Promise<HubPorts> {
+    if (inDemo || inHub) throw new Error("Port settings are only available on the computer running the Hub.");
+    if (inTauri) return call("hub_ports_set", { change });
+    const next: HubPorts = {
+      hub: { ...previewHubPorts.hub, automatic: [...previewHubPorts.hub.automatic] },
+      bridge: { ...previewHubPorts.bridge, automatic: [...previewHubPorts.bridge.automatic] },
+      old: [...previewHubPorts.old],
+      old_answering: [...previewHubPorts.old_answering],
+    };
+    if (change.hub !== undefined) {
+      const prev = next.hub.using;
+      if (change.hub === "auto") {
+        next.hub.chosen = undefined;
+        next.hub.using = next.hub.automatic[0];
+      } else {
+        next.hub.chosen = change.hub;
+        next.hub.using = change.hub;
+      }
+      if (prev != null && next.hub.using !== prev && !next.old.includes(prev)) {
+        next.old = [prev, ...next.old].slice(0, 3);
+        next.old_answering = [prev, ...next.old_answering].slice(0, 3);
+      }
+    }
+    if (change.bridge !== undefined) {
+      if (change.bridge === "off") {
+        next.bridge.off = true;
+        next.bridge.chosen = undefined;
+        next.bridge.using = undefined;
+      } else if (change.bridge === "auto") {
+        next.bridge.off = false;
+        next.bridge.chosen = undefined;
+        next.bridge.using = next.bridge.automatic[0];
+      } else {
+        next.bridge.off = false;
+        next.bridge.chosen = change.bridge;
+        next.bridge.using = change.bridge;
+      }
+    }
+    if (change.forget_old) {
+      next.old = [];
+      next.old_answering = [];
+    }
+    previewHubPorts = next;
+    return api.hubPorts();
+  },
 };
+
+let previewHubPorts: HubPorts = {
+  hub: { automatic: [443, 8443, 9443, 10443], using: 443, off: false },
+  bridge: { automatic: [7130, 7131, 7132, 7133], using: 7130, off: false },
+  old: [],
+  old_answering: [],
+};
+
+const previewHubCertInfo: HubCertInfo = { names: ["prints.example.com", "*.shop.example.com"], kept_by_hub: [], issuer: "Let's Encrypt", until: Math.floor(Date.now() / 1000) + 61 * 86400, expired: false };
+const previewHubCertSet: HubCert = { set: true, cert: previewHubCertInfo, addresses: ["https://prints.example.com", "https://*.shop.example.com"] };
+/** For the browser preview: `?preview_cert=set|soon|expired|broken|partly`. */
+let previewHubCert: HubCert = (() => {
+  const in_ = (days: number) => Math.floor(Date.now() / 1000) + days * 86400;
+  switch (new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("preview_cert")) {
+    case "set": return previewHubCertSet;
+    case "soon": return { ...previewHubCertSet, cert: { ...previewHubCertInfo, until: in_(6) }, follows: { cert: "~/certs/fullchain.pem", key: "~/certs/privkey.pem" } };
+    case "expired": return { ...previewHubCertSet, addresses: [], cert: { ...previewHubCertInfo, until: in_(-2), expired: true } };
+    case "broken": return { set: true, addresses: [], error: "Couldn't read the key file: No such file or directory", follows: { cert: "~/certs/fullchain.pem", key: "~/certs/privkey.pem" } };
+    case "partly": return { ...previewHubCertSet, addresses: ["https://prints.example.com"], cert: { ...previewHubCertInfo, names: ["prints.example.com", "workshop.example.com"], kept_by_hub: ["workshop.example.com"] } };
+    default: return { set: false, addresses: [] };
+  }
+})();
+
+/** `?preview_library_away`: the library folder can't be reached. */
+const previewLibraryAway = !remote && !inDemo && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_library_away");
+const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
+/** A pretend move of the library, for the browser preview. */
+// Browser preview: ?preview_background=off | running | keychain | restart | stopped | unsupported
+let previewBackgroundHub: BackgroundHub = (() => {
+  const on: BackgroundHub = { supported: true, installed: true, running: true, version: "0.5.0", log: "~/Library/Logs/SpoolBook/hub.log" };
+  switch (typeof location === "undefined" ? null : new URLSearchParams(location.search).get("preview_background")) {
+    case "running": return on;
+    case "keychain": return { ...on, waiting: "keychain" as const };
+    case "restart": return { ...on, version: "0.4.2", needs_restart: true };
+    case "stopped": return { ...on, running: false, version: undefined, error: "It stopped shortly after it started." };
+    case "unsupported": return { supported: false, why_not: "This copy of SpoolBook runs from a disk image. Move it to Applications first.", installed: false, running: false };
+    default: return { supported: true, installed: false, running: false };
+  }
+})();
+let previewMove: { at: number; to: string; from: string; stopped?: number } | null = null;
+let previewHubLink: HubLink = (() => {
+  switch (previewHubLinkParam) {
+    case "none":
+    case "connect":
+      return { mode: "none" };
+    case "hub_online":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "online",
+        last_seen: new Date(Date.now() - 45_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_offline":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "offline",
+        last_seen: new Date(Date.now() - 18 * 60_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    case "hub_not_paired":
+      return {
+        mode: "hub",
+        library_name: "Workshop Library",
+        hub_name: "Bench Mini",
+        address: "https://workshop.local:7130",
+        state: "not_paired",
+        last_seen: new Date(Date.now() - 2 * 3600_000).toISOString(),
+        kept_folder: "~/SpoolBook_Library",
+      };
+    default:
+      return { mode: "folder", kept_folder: "~/SpoolBook_Library" };
+  }
+})();
 
 let previewUpdate: UpdateStatus = {
   current: "0.4.0",

@@ -9,7 +9,6 @@
 use spoolbook_secrets::Secret;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
-use tauri::Emitter;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -17,6 +16,7 @@ use serde_json::Value;
 use spoolbook_core::library::{now_rfc3339, RecordKind};
 use spoolbook_scrying::{anycubic, bambu, camera, moonraker, Job, Live, Route};
 
+use crate::host::Host;
 use crate::{AppState, CmdResult};
 
 /// Answers this fresh are shared between viewers.
@@ -136,6 +136,8 @@ struct Conn {
     camera_key: Option<String>,
     last: Option<(Instant, Live, Option<LiveNeeds>, String)>,
     thumb: Option<(String, Option<String>)>,
+    /// The file SpoolBook last sent, by the name it was given, and the slicer's time for it (seconds).
+    sent: Option<(String, f64)>,
 }
 
 type Conns = Mutex<HashMap<String, Arc<Mutex<Conn>>>>;
@@ -226,6 +228,11 @@ pub struct LiveEntry {
     pub needs: Option<LiveNeeds>,
     /// When the printer was read (UTC).
     pub at: String,
+    /// How the last print ended, by the library's rule (`finished.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ended: Option<crate::finished::Ended>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plate_watch: Option<crate::watching::PlateWatch>,
 }
 
 fn read_one(w: &Watched) -> LiveEntry {
@@ -238,6 +245,8 @@ fn read_one(w: &Watched) -> LiveEntry {
             live: Live::offline("No address yet. Add it in the printer's Live status settings, or link it in Find on my network."),
             needs: Some(LiveNeeds::NeedsAddress),
             at: now_rfc3339(),
+            ended: None,
+            plate_watch: None,
         };
     };
     let c = conn(&w.id);
@@ -255,6 +264,8 @@ fn read_one(w: &Watched) -> LiveEntry {
                 live: live.clone(),
                 needs: *needs,
                 at: at.clone(),
+                ended: None,
+                plate_watch: None,
             };
         }
     }
@@ -265,6 +276,7 @@ fn read_one(w: &Watched) -> LiveEntry {
         }
     } else if w.route.kind == "anycubic" {
         let mut live = lan_watch(&mut c, &host).live(Duration::ZERO);
+        add_estimate(&mut live, c.sent.as_ref());
         // LAN Mode's own camera is a video stream SpoolBook can't show yet; with
         // Rinkhals on the printer, its Moonraker serves the camera instead.
         if live.online && !live.camera {
@@ -295,7 +307,14 @@ fn read_one(w: &Watched) -> LiveEntry {
     let at = now_rfc3339();
     remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), needs, at.clone()));
-    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at }
+    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at, ended: None, plate_watch: None }
+}
+
+/// Until the printer has its own figure for a print just sent, the slicer's stands in for the time left.
+fn add_estimate(live: &mut Live, sent: Option<&(String, f64)>) {
+    if live.state == "printing" && live.remaining_s.is_none() && live.progress.unwrap_or(0.0) <= 0.0 {
+        live.remaining_s = sent.filter(|(name, _)| live.file.as_deref() == Some(name.as_str())).map(|(_, s)| *s);
+    }
 }
 
 /// Folds LAN Mode's readings into a Moonraker reading of the same printer.
@@ -412,10 +431,11 @@ pub(crate) fn cached_observations() -> Vec<(Option<String>, bool, Option<String>
 
 pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
     let list = watched(state)?;
-    let out: Vec<LiveEntry> = std::thread::scope(|s| {
+    let mut out: Vec<LiveEntry> = std::thread::scope(|s| {
         let handles: Vec<_> = list.iter().map(|w| s.spawn(move || read_one(w))).collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
+    crate::finished::note(state, &mut out);
     Ok(out)
 }
 
@@ -641,12 +661,17 @@ pub struct BambuTest {
 /// Tries a Bambu printer before its settings are saved. The code given here, or
 /// else the one already in the keychain for `id`, is used; nothing is stored.
 pub fn bambu_test_now(id: Option<&str>, host: &str, serial: &str, code: Option<&str>) -> CmdResult<BambuTest> {
+    let (live, pin) = bambu::test(&bambu_try(id, host, serial, code)?)?;
+    Ok(BambuTest { live, pin })
+}
+
+/// How to reach a Bambu printer whose settings may not be saved yet.
+pub(crate) fn bambu_try(id: Option<&str>, host: &str, serial: &str, code: Option<&str>) -> CmdResult<bambu::Target> {
     if host.trim().is_empty() || serial.trim().is_empty() {
         return Err("Type the printer's address and serial number first.".into());
     }
     let code = code.map(str::to_string).filter(|c| !c.trim().is_empty()).or_else(|| id.and_then(bambu_code)).ok_or("Type the access code from the printer's screen.")?;
-    let (live, pin) = bambu::test(&bambu::Target { host: host.trim().into(), serial: serial.trim().into(), code, pin: None })?;
-    Ok(BambuTest { live, pin })
+    Ok(bambu::Target { host: host.trim().into(), serial: serial.trim().into(), code, pin: None })
 }
 
 #[tauri::command]
@@ -709,31 +734,31 @@ pub struct IdArgs {
 #[tauri::command]
 pub async fn printers_live(app: tauri::AppHandle) -> CmdResult<Vec<LiveEntry>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || live_now(&app.state::<AppState>())).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || live_now(&app.state::<Arc<AppState>>())).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_camera(app: tauri::AppHandle, id: String) -> CmdResult<String> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || camera_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_camera_health(app: tauri::AppHandle, id: String) -> Option<camera::Health> {
     use tauri::Manager;
-    camera_health_now(&app.state::<AppState>(), &id)
+    camera_health_now(&app.state::<Arc<AppState>>(), &id)
 }
 
 #[tauri::command]
 pub async fn printer_thumbnail(app: tauri::AppHandle, id: String) -> CmdResult<Option<String>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || thumbnail_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || thumbnail_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_history(app: tauri::AppHandle, id: String, limit: Option<u32>) -> CmdResult<Vec<Job>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<AppState>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || history_now(&app.state::<Arc<AppState>>(), &id, limit.unwrap_or(10))).await.map_err(|e| e.to_string())?
 }
 
 /// Whether SpoolBook can switch this printer's chamber/case light.
@@ -912,19 +937,19 @@ pub struct DryBoxArgs {
 #[tauri::command]
 pub async fn printer_fan(app: tauri::AppHandle, args: FanArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<AppState>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || fan_now(&app.state::<Arc<AppState>>(), &args.id, &args.fan, args.pct)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_dry(app: tauri::AppHandle, args: DryBoxArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<AppState>(), &args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || dry_now(&app.state::<Arc<AppState>>(), &args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_job(app: tauri::AppHandle, id: String, action: String) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || job_now(&app.state::<AppState>(), &id, &action)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || job_now(&app.state::<Arc<AppState>>(), &id, &action)).await.map_err(|e| e.to_string())?
 }
 
 // ---- Printing a sliced file ----------------------------------------------------
@@ -950,13 +975,13 @@ fn read_print_file(path: &str) -> CmdResult<(String, Vec<u8>)> {
 
 #[tauri::command]
 pub async fn printer_print_info(path: String) -> CmdResult<PrintFile> {
-    tauri::async_runtime::spawn_blocking(move || {
-        let (name, bytes) = read_print_file(&path)?;
-        let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
-        Ok(PrintFile { name, size: bytes.len() as u64, info })
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || print_info_now(&path)).await.map_err(|e| e.to_string())?
+}
+
+fn print_info_now(path: &str) -> CmdResult<PrintFile> {
+    let (name, bytes) = read_print_file(path)?;
+    let info = spoolbook_slicers::sliced::read_sliced(&name, &bytes)?;
+    Ok(PrintFile { name, size: bytes.len() as u64, info })
 }
 
 #[derive(Deserialize)]
@@ -1191,6 +1216,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
             return Err(e);
         }
     };
+    c.lock().unwrap().sent = info.time_s.map(|t| (name.clone(), t));
     let mut dry_problem = None;
     if let Some(d) = &a.dry {
         let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
@@ -1419,32 +1445,32 @@ pub struct JobArgsQ {
 #[tauri::command]
 pub async fn printer_queue(app: tauri::AppHandle, id: String) -> CmdResult<Vec<Queued>> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_queue_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_start_now(&app.state::<Arc<AppState>>(), args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_queue_save(app: tauri::AppHandle, id: String, job: String, choices: Value) -> CmdResult<bool> {
     use tauri::Manager;
-    queue_save_now(&app.state::<AppState>(), &id, &job, choices)
+    queue_save_now(&app.state::<Arc<AppState>>(), &id, &job, choices)
 }
 
 #[tauri::command]
 pub fn printer_queue_remove(app: tauri::AppHandle, id: String, job: String) -> CmdResult<bool> {
     use tauri::Manager;
-    queue_remove_now(&app.state::<AppState>(), &id, &job)
+    queue_remove_now(&app.state::<Arc<AppState>>(), &id, &job)
 }
 
 /// Adds a file from this computer to a printer's queue (Start print › Queue it, on the computer).
 #[tauri::command]
 pub async fn printer_queue_add(app: tauri::AppHandle, id: String, path: String) -> CmdResult<String> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || queue_add_file(&app.state::<AppState>(), &id, std::path::Path::new(&path), "SpoolBook")).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || queue_add_file(&app.state::<Arc<AppState>>(), &id, std::path::Path::new(&path), "SpoolBook")).await.map_err(|e| e.to_string())?
 }
 
 // ---- watch folders: a sliced file dropped in a printer's folder joins its queue ----
@@ -1459,13 +1485,12 @@ fn is_sliced_name(name: &str) -> bool {
 /// Looks in every printer's watch folder every few seconds. A file whose size
 /// hasn't changed since the last look (it has finished copying) is added to
 /// the queue, then moved into the folder's "Added" folder so it's added once.
-pub fn start_watch_folders(app: tauri::AppHandle) {
-    use tauri::Manager;
+pub fn start_watch_folders(host: Host) {
     std::thread::spawn(move || {
         let mut sizes: HashMap<std::path::PathBuf, u64> = HashMap::new();
         loop {
             std::thread::sleep(Duration::from_secs(4));
-            let state = app.state::<AppState>();
+            let state = host.state();
             let folders = state.settings.lock().unwrap().watch_folders.clone();
             let mut seen = std::collections::HashSet::new();
             for (printer, folder) in folders {
@@ -1482,7 +1507,7 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
                     if before != Some(meta.len()) {
                         continue;
                     }
-                    if queue_add_file(&state, &printer, &p, "Watch folder").is_ok() {
+                    if queue_add_file(state, &printer, &p, "Watch folder").is_ok() {
                         let done = dir.join("Added");
                         let _ = std::fs::create_dir_all(&done);
                         let mut to = done.join(&name);
@@ -1491,7 +1516,7 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
                         }
                         let _ = std::fs::rename(&p, &to);
                         sizes.remove(&p);
-                        let _ = app.emit("queue-changed", &printer);
+                        host.emit("queue-changed", printer.as_str());
                     }
                 }
             }
@@ -1504,20 +1529,20 @@ pub fn start_watch_folders(app: tauri::AppHandle) {
 #[tauri::command]
 pub async fn printer_lanes(app: tauri::AppHandle, id: String) -> CmdResult<Value> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || crate::lanes::lanes_now(&app.state::<AppState>(), &id)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || crate::lanes::lanes_now(&app.state::<Arc<AppState>>(), &id)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub fn printer_watch_folder(app: tauri::AppHandle, id: String) -> Option<String> {
     use tauri::Manager;
-    app.state::<AppState>().settings.lock().unwrap().watch_folders.get(&id).cloned()
+    app.state::<Arc<AppState>>().settings.lock().unwrap().watch_folders.get(&id).cloned()
 }
 
 /// Sets (or with none, stops) a printer's watch folder on this computer.
 #[tauri::command]
 pub fn printer_set_watch_folder(app: tauri::AppHandle, id: String, path: Option<String>) -> CmdResult<()> {
     use tauri::Manager;
-    let state = app.state::<AppState>();
+    let state = app.state::<Arc<AppState>>();
     queue_dir(&state, &id)?;
     let settings = {
         let mut s = state.settings.lock().unwrap();
@@ -1540,18 +1565,25 @@ pub fn printer_set_watch_folder(app: tauri::AppHandle, id: String, path: Option<
 #[tauri::command]
 pub async fn printer_print_start(app: tauri::AppHandle, args: StartArgs) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || print_start_now(&app.state::<AppState>(), args)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || print_start_now(&app.state::<Arc<AppState>>(), args)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_light(app: tauri::AppHandle, id: String, on: bool) -> CmdResult<bool> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || light_now(&app.state::<AppState>(), &id, on)).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || light_now(&app.state::<Arc<AppState>>(), &id, on)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn printer_test(kind: String, host: String) -> CmdResult<Live> {
     tauri::async_runtime::spawn_blocking(move || test_now(&kind, &host)).await.map_err(|e| e.to_string())?
+}
+
+#[derive(Deserialize)]
+struct FileArgs {
+    #[serde(default)]
+    id: String,
+    path: String,
 }
 
 /// For the Hub's dispatch: the same commands for phones.
@@ -1560,6 +1592,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
     let to = |v: Result<Value, serde_json::Error>| v.map_err(crate::err);
     Some(match cmd {
         "printers_live" => live_now(state).and_then(|v| to(serde_json::to_value(v))),
+        "printer_bed_cleared" => serde_json::from_value::<IdArgs>(args).map_err(parse).map(|a| Value::Bool(crate::finished::bed_cleared(state, &a.id))),
         "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),
@@ -1573,6 +1606,13 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
         "printer_fan" => serde_json::from_value::<FanArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| fan_now(state, &a.id, &a.fan, a.pct)).map(Value::Bool),
         "printer_queue" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| queue_now(state, &a.id)).and_then(|v| to(serde_json::to_value(v))),
         "printer_queue_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| queue_start_now(state, a)).map(Value::Bool),
+        // Only from joined computers, with a file they sent to the Hub.
+        "printer_print_info" => serde_json::from_value::<FileArgs>(args).map_err(parse).and_then(|a| print_info_now(&a.path)).and_then(|v| to(serde_json::to_value(v))),
+        "printer_print_start" => serde_json::from_value::<StartArgs>(args.get("args").cloned().unwrap_or(args)).map_err(parse).and_then(|a| print_start_now(state, a)).map(Value::Bool),
+        "printer_queue_add" => {
+            let from = args["_device"]["name"].as_str().unwrap_or("Another computer").to_string();
+            serde_json::from_value::<FileArgs>(args).map_err(parse).and_then(|a| queue_add_file(state, &a.id, std::path::Path::new(&a.path), &from)).map(Value::String)
+        }
         "printer_queue_save" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_save_now(state, &a.id, &a.job, a.choices)).map(Value::Bool),
         "printer_queue_remove" => serde_json::from_value::<JobArgsQ>(args).map_err(parse).and_then(|a| queue_remove_now(state, &a.id, &a.job)).map(Value::Bool),
         // The Hub's note that a slicer sent a file: it joined the queue, nothing starts.
@@ -1617,6 +1657,20 @@ mod tests {
         assert_eq!(super::ticket_downs_printer(&open_maint, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&resolved, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&other, "p1"), None);
+    }
+
+    #[test]
+    fn the_slicers_time_stands_in_until_the_printer_has_one() {
+        let sent = ("Bottom.gcode".to_string(), 9948.0);
+        let live = |file: &str, progress: f64, remaining_s: Option<f64>| spoolbook_scrying::Live { online: true, state: "printing".into(), file: Some(file.into()), progress: Some(progress), remaining_s, ..Default::default() };
+        let left = |mut l: spoolbook_scrying::Live| {
+            super::add_estimate(&mut l, Some(&sent));
+            l.remaining_s
+        };
+        assert_eq!(left(live("Bottom.gcode", 0.0, None)), Some(9948.0));
+        assert_eq!(left(live("Bottom.gcode", 0.0, Some(9900.0))), Some(9900.0), "the printer's own");
+        assert_eq!(left(live("Bottom.gcode", 0.3, None)), None, "well under way");
+        assert_eq!(left(live("Other.gcode", 0.0, None)), None, "another file");
     }
 
     #[test]

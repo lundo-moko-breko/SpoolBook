@@ -4,7 +4,9 @@ import {
   autoMapFilaments,
   evaluateSlicerPrint,
   nextPrintButtonLabel,
+  nextQueuedStep,
   queueStatusLabel,
+  sentJobToShow,
   timelapseCheckboxState,
 } from "./slicerPrint.ts";
 import type { Companion, Live, LiveSlot, PrinterWatchInfo, QueuedJob } from "./types.ts";
@@ -170,6 +172,14 @@ describe("evaluateSlicerPrint", () => {
     assert.equal(res.action, "auto_start");
   });
 
+  it("never auto-starts on a print that is over only because time passed", () => {
+    const start = (cleared: boolean) =>
+      evaluateSlicerPrint({ job: makeJob(), live: makeLive({ ended: { state: "complete", at: "2026-12-23T09:00:00Z", over: true, cleared } }), printer: basePrinter, mode: "auto" });
+    assert.equal(start(false).action, "open_sheet");
+    assert.equal(start(false).reason, "The plate may not be clear");
+    assert.equal(start(true).action, "auto_start");
+  });
+
   it("opens sheet with reason when plate may not be clear", () => {
     const res = evaluateSlicerPrint({
       job: makeJob(),
@@ -233,12 +243,54 @@ describe("evaluateSlicerPrint", () => {
   });
 });
 
-describe("queueStatusLabel and nextPrintButtonLabel", () => {
-  it("reports ready when automatic mapping is complete", () => {
-    assert.equal(queueStatusLabel(makeJob(), loadedSlots), "ready");
+describe("sentJobToShow", () => {
+  const a = makeJob({ job: "a" });
+  const b = makeJob({ job: "b" });
+
+  it("shows a file that was already waiting when the page opened, once", () => {
+    assert.deepEqual(sentJobToShow([a, b], null, new Set(["a"])), { job: b, justOpened: true });
+    assert.equal(sentJobToShow([a, b], null, new Set(["a", "b"])), undefined);
   });
 
-  it("reports needs slots when automatic mapping is incomplete", () => {
+  it("shows a file that arrives while the page is open, and only then", () => {
+    assert.deepEqual(sentJobToShow([a, b], new Set(["a"]), new Set()), { job: b, justOpened: false });
+    assert.equal(sentJobToShow([a, b], new Set(["a", "b"]), new Set()), undefined);
+  });
+
+  it("leaves a file alone once its card was filled in", () => {
+    const done = makeJob({ job: "c", choices: {} as unknown as QueuedJob["choices"] });
+    assert.equal(sentJobToShow([done], null, new Set()), undefined);
+  });
+});
+
+describe("queueStatusLabel and nextPrintButtonLabel", () => {
+  const choices = (slot: number): QueuedJob["choices"] => ({
+    name: "Set up",
+    plan: [],
+    args: { map: [{ paint_index: 0, slot, paint_color: "#000000", slot_color: "#000000", material: "PLA" }] },
+  } as unknown as QueuedJob["choices"]);
+
+  it("shows the card for a print nobody set up, even when every filament matches", () => {
+    assert.equal(autoMapFilaments(makeJob().file.filaments, loadedSlots).exact, true);
+    assert.equal(queueStatusLabel(makeJob(), loadedSlots), "not set up");
+    assert.deepEqual(nextQueuedStep(makeJob(), makeLive({ slots: loadedSlots }), basePrinter), {
+      action: "open_sheet",
+      focusStart: true,
+      reason: undefined,
+    });
+  });
+
+  it("starts a print whose card was filled in, unless its slot is empty now", () => {
+    const live = makeLive({ slots: loadedSlots });
+    const ready = makeJob({ choices: choices(loadedSlots[0].index) });
+    assert.equal(queueStatusLabel(ready, loadedSlots), "ready");
+    assert.deepEqual(nextQueuedStep(ready, live, basePrinter), { action: "start" });
+    const gone = makeJob({ choices: choices(9) });
+    assert.equal(queueStatusLabel(gone, loadedSlots), "needs slots");
+    assert.deepEqual(nextQueuedStep(gone, live, basePrinter), { action: "open_sheet", focusStart: false, reason: "Slot 10 is empty" });
+  });
+
+  it("gives the reason when automatic mapping is incomplete", () => {
     const job = makeJob({
       file: {
         name: "tpu.gcode.3mf",
@@ -247,8 +299,8 @@ describe("queueStatusLabel and nextPrintButtonLabel", () => {
         filaments: [{ index: 2, material: "TPU", color: "#00FF00" }],
       },
     });
-    assert.equal(queueStatusLabel(job, loadedSlots), "needs slots");
-    assert.equal(autoMapFilaments(job.file.filaments, loadedSlots).exact, false);
+    const step = nextQueuedStep(job, makeLive({ slots: loadedSlots }), basePrinter);
+    assert.ok(step.action === "open_sheet" && !step.focusStart && step.reason);
   });
 
   it("uses Start next when plate_watch confirms plate is clear after complete", () => {
@@ -263,6 +315,10 @@ describe("queueStatusLabel and nextPrintButtonLabel", () => {
     assert.equal(
       nextPrintButtonLabel({ queueBusy: false, state: "complete", hasReadyNext: true }),
       "Plate cleared, start next",
+    );
+    assert.equal(
+      nextPrintButtonLabel({ queueBusy: false, state: "complete", hasReadyNext: false }),
+      "Plate cleared, set up next…",
     );
   });
 });

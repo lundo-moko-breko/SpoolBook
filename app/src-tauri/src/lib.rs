@@ -1,13 +1,17 @@
 //! Tauri shell: thin commands over `spoolbook-core`. All real logic lives in
 //! the core crate so it stays testable without a window.
 
+mod finished;
 mod forward;
 mod ble;
 mod media;
+mod notices;
 mod notifications;
 mod sensors;
 mod network;
+mod runs;
 mod scrying;
+mod tester;
 mod lanes;
 mod handoff;
 mod presets;
@@ -56,6 +60,15 @@ mod keep_awake {
         Err("Keep awake is only available on desktop.".into())
     }
 }
+mod host;
+mod hub_cert;
+mod hub_link;
+mod hub_ports;
+mod library_move;
+#[cfg(desktop)]
+mod background;
+#[cfg(desktop)]
+mod service;
 #[cfg(desktop)]
 mod donate;
 #[cfg(not(desktop))]
@@ -133,7 +146,8 @@ use spoolbook_core::index::{Index, ReconcileStats};
 use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind, StoredRecord};
 use spoolbook_core::lore::{load_reagents, Layer, Loaded, Source};
 use spoolbook_core::store::{version_of, FolderStore};
-use tauri::{AppHandle, Emitter, Manager, State};
+use host::Host;
+use tauri::{Manager, State};
 
 /// This computer's settings. Lives in the OS app-config folder, never in the
 /// synced library.
@@ -146,6 +160,9 @@ pub(crate) struct Settings {
     hub_enabled: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     hub_port: Option<u16>,
+    /// Ports the Hub had before, which paired devices may still use.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hub_old_ports: Vec<u16>,
     /// Extra host names or IP addresses the Hub also answers on (this computer only, never synced).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     hub_other_addresses: Vec<String>,
@@ -179,6 +196,12 @@ pub(crate) struct Settings {
     /// Checking for new versions of SpoolBook (this computer only, never synced).
     #[serde(default)]
     pub(crate) updates: updates::UpdateSettings,
+    /// The Hub this computer joined, when its library comes from one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) joined_hub: Option<hub_link::Saved>,
+    /// The person's own certificate for the Hub.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) hub_cert: Option<hub_cert::Saved>,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -194,11 +217,15 @@ pub(crate) struct AppState {
     pub(crate) library: RwLock<Option<Library>>,
     lore_dir: PathBuf,
     pub(crate) settings_path: PathBuf,
-    index_dir: PathBuf,
+    pub(crate) index_dir: PathBuf,
     hub: Mutex<Option<spoolbook_hub::Hub>>,
     hub_error: Mutex<Option<String>>,
     /// What a starting Hub is waiting on, shown while it starts.
     hub_stage: Mutex<Option<String>>,
+    /// Why the person's own certificate isn't used.
+    hub_cert_error: Mutex<Option<String>>,
+    /// Prints that ended, for the Finished rule.
+    finished: Mutex<finished::Memory>,
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
@@ -208,6 +235,8 @@ pub(crate) struct AppState {
     /// your reagent files it was built from. Rebuilding it reads thousands of
     /// Lore files, so a reload only does that when your filaments changed.
     reagents_cache: Mutex<Option<(String, Arc<Loaded>)>>,
+    /// Moving the library to another folder.
+    pub(crate) library_move: library_move::Moving,
     /// Durable background syslog / SIEM log forwarder (desktop-only).
     pub(crate) forwarder: Arc<spoolbook_forward::Forwarder>,
     /// Keeps this computer awake while acting as the Hub (desktop-only).
@@ -229,9 +258,12 @@ impl AppState {
             hub: Mutex::new(None),
             hub_error: Mutex::new(None),
             hub_stage: Mutex::new(None),
+            hub_cert_error: Mutex::new(None),
+            finished: Default::default(),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),
+            library_move: Default::default(),
             reagents_cache: Mutex::new(None),
             forwarder: Arc::new(spoolbook_forward::Forwarder::open(&dir, Vec::new())),
             #[cfg(desktop)]
@@ -243,6 +275,9 @@ impl AppState {
 
 #[derive(Serialize)]
 struct LibraryStatus {
+    /// The cloud drive its folder is in, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cloud: Option<&'static str>,
     path: String,
     name: String,
     id: String,
@@ -267,6 +302,7 @@ fn status_of(state: &AppState, library_error: Option<String>) -> Status {
     let settings = state.settings.lock().unwrap();
     Status {
         library: lib.as_ref().map(|l| LibraryStatus {
+            cloud: settings.library_path.as_deref().and_then(|p| spoolbook_core::cloud::cloud_drive(Path::new(p))),
             path: settings.library_path.clone().unwrap_or_default(),
             name: l.info.name.clone(),
             id: l.info.id.clone(),
@@ -280,7 +316,7 @@ fn status_of(state: &AppState, library_error: Option<String>) -> Status {
 fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     let p = Path::new(path);
     if !p.is_dir() {
-        return Err(format!("Folder not found: {path}. Is your cloud drive signed in and synced?"));
+        return Err(format!("Folder not found: {path}. If it is on a network or cloud drive, check that the drive is connected."));
     }
     let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "SpoolBook Library".into());
     let mut lib = Library::open_or_create(Box::new(FolderStore::new(p)), &name).map_err(err)?;
@@ -292,24 +328,64 @@ fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     Ok(lib)
 }
 
+/// Opens a library that was chosen before. Never starts a new one: a network drive that
+/// isn't connected can leave an empty folder in its place.
+fn reopen_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
+    let p = Path::new(path);
+    if p.is_dir() && !p.join("library.json").is_file() && spoolbook_core::moving::moved(p).is_none() {
+        return Err(format!("There is no library in {path} right now. If it is on a network or cloud drive, check that the drive is connected."));
+    }
+    open_library(path, index_dir)
+}
+
+/// Waits until the library can be opened: at sign-in a network drive is often connected
+/// later than SpoolBook starts. False: the Hub was turned off or started meanwhile.
+fn wait_for_library(state: &AppState, pause: impl Fn()) -> bool {
+    loop {
+        let Some(e) = status_now(state).library_error else { return true };
+        *state.hub_error.lock().unwrap() = Some(format!("{e} The Hub starts by itself when the library is there."));
+        pause();
+        let wanted = {
+            let s = state.settings.lock().unwrap();
+            s.hub_enabled && s.joined_hub.is_none()
+        };
+        if !wanted || state.hub.lock().unwrap().is_some() {
+            return false;
+        }
+    }
+}
+
 pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<()> {
     if let Some(dir) = state.settings_path.parent() {
         std::fs::create_dir_all(dir).map_err(err)?;
     }
-    std::fs::write(&state.settings_path, to_pretty(settings).map_err(err)?).map_err(err)
+    // In one step, so a crash or a full disk can't leave half a file behind.
+    let tmp = state.settings_path.with_extension("json.tmp");
+    std::fs::write(&tmp, to_pretty(settings).map_err(err)?).map_err(err)?;
+    std::fs::rename(&tmp, &state.settings_path).map_err(err)
 }
 
 #[tauri::command]
-fn get_status(state: State<'_, AppState>) -> Status {
-    status_now(&state)
+async fn get_status(state: State<'_, Arc<AppState>>) -> CmdResult<Status> {
+    // On a thread of its own: a network drive that is going away can take long to answer.
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || status_now(&state)).await.map_err(err)
 }
 
 fn status_now(state: &AppState) -> Status {
     let path = state.settings.lock().unwrap().library_path.clone();
     let mut error = None;
+    // Another computer moved it away: nothing may be written to the old copy.
+    if path.as_deref().is_some_and(|p| spoolbook_core::moving::moved(Path::new(p)).is_some()) {
+        let mut lib = state.library.write().unwrap();
+        // Unless this computer just moved it, and has the new one open.
+        if state.settings.lock().unwrap().library_path == path {
+            *lib = None;
+        }
+    }
     if state.library.read().unwrap().is_none() {
         if let Some(path) = path {
-            match open_library(&path, &state.index_dir) {
+            match reopen_library(&path, &state.index_dir) {
                 Ok(lib) => *state.library.write().unwrap() = Some(lib),
                 Err(e) => error = Some(e),
             }
@@ -320,7 +396,8 @@ fn status_now(state: &AppState) -> Status {
 
 /// Opens (or starts) the library in `path` and remembers it on this computer.
 #[tauri::command]
-fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
+fn set_library(state: State<'_, Arc<AppState>>, path: String) -> CmdResult<Status> {
+    hub_link::refuse_if_joined(&state)?;
     let lib = open_library(&path, &state.index_dir)?;
     *state.library.write().unwrap() = Some(lib);
     let settings = {
@@ -333,9 +410,49 @@ fn set_library(state: State<'_, AppState>, path: String) -> CmdResult<Status> {
     Ok(status_of(&state, None))
 }
 
+/// What a folder holds, before anything is opened or written there.
+#[derive(Debug, Default, Serialize)]
+struct FolderLook {
+    /// The folder can be read. A drive that isn't connected can't be.
+    readable: bool,
+    /// Nothing in it, apart from hidden files.
+    empty: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    library: Option<FoundLibrary>,
+    /// The cloud drive it is in, if any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cloud: Option<&'static str>,
+    /// Where the library that was here went, when it was moved.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    moved: Option<spoolbook_core::moving::MovedTo>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct FoundLibrary {
+    id: String,
+    name: String,
+}
+
+fn look(dir: &Path) -> FolderLook {
+    let Ok(entries) = std::fs::read_dir(dir) else { return FolderLook::default() };
+    FolderLook {
+        cloud: spoolbook_core::cloud::cloud_drive(dir),
+        moved: spoolbook_core::moving::moved(dir),
+        readable: true,
+        empty: !entries.flatten().any(|e| !e.file_name().to_string_lossy().starts_with('.')),
+        library: std::fs::read(dir.join("library.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()),
+    }
+}
+
+/// Looks into a folder for the setup wizard. Reads only.
+#[tauri::command]
+async fn library_look(path: String) -> CmdResult<FolderLook> {
+    tauri::async_runtime::spawn_blocking(move || look(Path::new(&path))).await.map_err(err)
+}
+
 /// Renames the open library (its `library.json`, not the folder).
 #[tauri::command]
-fn rename_library(state: State<'_, AppState>, name: String) -> CmdResult<Status> {
+fn rename_library(state: State<'_, Arc<AppState>>, name: String) -> CmdResult<Status> {
     {
         let mut lib = state.library.write().unwrap();
         lib.as_mut().ok_or("No library is open.")?.rename(&name).map_err(err)?;
@@ -348,7 +465,7 @@ fn rename_library(state: State<'_, AppState>, name: String) -> CmdResult<Status>
 /// the answer is just `{ stamp, unchanged: true }` instead of the whole
 /// catalog (about 12 MB, which a phone would otherwise fetch on every save).
 #[tauri::command]
-fn load_reagents_cmd(state: State<'_, AppState>, known: Option<String>) -> CmdResult<ReagentsReply> {
+fn load_reagents_cmd(state: State<'_, Arc<AppState>>, known: Option<String>) -> CmdResult<ReagentsReply> {
     reagents_reply(&state, known)
 }
 
@@ -413,7 +530,7 @@ pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)>
 
 /// The printer catalog built from OrcaSlicer's profiles, plus printers taken from other slicers.
 #[tauri::command]
-fn load_printers(state: State<'_, AppState>) -> CmdResult<Value> {
+fn load_printers(state: State<'_, Arc<AppState>>) -> CmdResult<Value> {
     printers_now(&state)
 }
 
@@ -446,7 +563,7 @@ struct Saved {
 /// Saves one of your records (reagent, printer or stash entry).
 #[tauri::command]
 fn save_record(
-    state: State<'_, AppState>,
+    state: State<'_, Arc<AppState>>,
     kind: RecordKind,
     record: Value,
     path: Option<String>,
@@ -458,6 +575,45 @@ fn save_record(
         eprintln!("[timing] save_record kind={kind:?} count=1 ms={:.2}", t.elapsed().as_secs_f64() * 1000.0);
     }
     res
+}
+
+/// The library's shared settings another device may change: how filament is
+/// tracked, prints, labels, Lore, recipes and presets. Everything else under
+/// `settings/` (the Hub, notifications, printer search, sensors, the model
+/// store) belongs to the Hub's own computer, also what is added later.
+const DEVICE_SETTINGS: &[&str] = &["camera-watch", "labels", "lore", "preset-pairs", "presets", "prints", "recipes", "stash", "vault-columns"];
+
+const OWNERS_SETTING: &str = "Change this on the computer that runs the Hub.";
+
+/// Whether a path is in the settings folder; disks may not tell capitals apart.
+fn in_settings(path: &str) -> bool {
+    path.trim_start_matches('/').split('/').next().is_some_and(|p| p.eq_ignore_ascii_case("settings"))
+}
+
+/// Puts the address the library has now into label settings from another device.
+fn keep_label_address(state: &AppState, record: &mut Value) -> CmdResult<()> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
+    let now = lib.list_records(RecordKind::Setting).map_err(err)?.0.into_iter().find(|r| r.path == "settings/labels.json").and_then(|r| r.record.get("address").cloned());
+    if let Some(obj) = record.as_object_mut() {
+        match now {
+            Some(a) => obj.insert("address".into(), a),
+            None => obj.remove("address"),
+        };
+    }
+    Ok(())
+}
+
+/// Refuses a phone's or joined computer's save of a setting that isn't theirs
+/// to change, whatever kind or path it comes with.
+fn device_may_save(kind: RecordKind, record: &Value, path: Option<&str>) -> CmdResult<()> {
+    let setting = kind == RecordKind::Setting;
+    if !setting && !path.is_some_and(in_settings) {
+        return Ok(());
+    }
+    let id = record.get("id").and_then(Value::as_str).unwrap_or("");
+    let own = setting && DEVICE_SETTINGS.contains(&id) && path.is_none_or(|p| p == format!("settings/{id}.json"));
+    if own { Ok(()) } else { Err(OWNERS_SETTING.into()) }
 }
 
 fn save_now(
@@ -480,6 +636,13 @@ fn save_now(
             .unwrap_or(false);
         if let Some(obj) = record.as_object_mut() {
             obj.insert("phone_media_delete".into(), Value::Bool(cur));
+        }
+    }
+    if device.is_some() {
+        device_may_save(kind, &record, path.as_deref())?;
+        // The Hub answers on the labels' address, so only its computer sets that.
+        if kind == RecordKind::Setting && record.get("id").and_then(Value::as_str) == Some("labels") {
+            keep_label_address(state, &mut record)?;
         }
     }
     if kind == RecordKind::Print {
@@ -519,7 +682,7 @@ enum SaveOutcome {
 /// round trip instead of one per spool. Each record is checked and saved on
 /// its own, in order, so one stale record doesn't lose the rest.
 #[tauri::command]
-fn save_records(state: State<'_, AppState>, items: Vec<SaveItem>) -> CmdResult<Vec<SaveOutcome>> {
+fn save_records(state: State<'_, Arc<AppState>>, items: Vec<SaveItem>) -> CmdResult<Vec<SaveOutcome>> {
     let t = timing_on().then(std::time::Instant::now);
     let count = items.len();
     let kind = match items.first() {
@@ -545,13 +708,16 @@ fn save_many(state: &AppState, items: Vec<SaveItem>, device: Option<&Value>) -> 
 }
 
 #[tauri::command]
-fn delete_record(state: State<'_, AppState>, path: String, version: String) -> CmdResult<()> {
+fn delete_record(state: State<'_, Arc<AppState>>, path: String, version: String) -> CmdResult<()> {
     delete_now(&state, path, version, None)
 }
 
 fn delete_now(state: &AppState, path: String, version: String, device: Option<&Value>) -> CmdResult<()> {
     if device.is_some() && path.trim_start_matches('/') == "settings/camera-watch.json" {
         return Err("Only the computer that keeps the library can delete camera watch settings.".into());
+    }
+    if device.is_some() && in_settings(&path) {
+        return Err(OWNERS_SETTING.into());
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
@@ -572,7 +738,7 @@ struct Records {
 
 /// Your printers or stash entries. Empty when no library is open.
 #[tauri::command]
-fn list_records(state: State<'_, AppState>, kind: RecordKind) -> CmdResult<Records> {
+fn list_records(state: State<'_, Arc<AppState>>, kind: RecordKind) -> CmdResult<Records> {
     let t = timing_on().then(std::time::Instant::now);
     let res = list_now(&state, kind);
     if let Some(t) = t {
@@ -593,7 +759,7 @@ fn list_now(state: &AppState, kind: RecordKind) -> CmdResult<Records> {
 
 /// Reconciles the local SQLite index against the library folder on disk.
 #[tauri::command]
-fn rescan_library(state: State<'_, AppState>) -> CmdResult<ReconcileStats> {
+fn rescan_library(state: State<'_, Arc<AppState>>) -> CmdResult<ReconcileStats> {
     rescan_now(&state)
 }
 
@@ -682,6 +848,7 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         c if c.starts_with("trash_") => return trash::dispatch(state, c, args),
         c if c.starts_with("notifications_") => return notifications::dispatch(state, c, args),
         c if c.starts_with("slicer_") || c == "standard_pair" || c == "project_read" => return presets::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
+        c if c.starts_with("network_") => return network::dispatch(state, c).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         c if c.starts_with("printer") => return scrying::dispatch(state, c, args).unwrap_or_else(|| Err(format!("Unknown command: {c}"))),
         "read_label" => {
             let a: ReadLabel = serde_json::from_value(args).map_err(parse)?;
@@ -805,14 +972,17 @@ fn publish_hub_record(state: &AppState) {
     let _ = lib.save_record(RecordKind::Setting, record, path.as_deref(), version, &device);
 }
 
-async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
-    let (opts, ca) = {
-        let state = app.state::<AppState>();
+async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
+    if host::elsewhere() {
+        return Err("SpoolBook is already running in the background on this computer, and shares the library from there.".into());
+    }
+    let (opts, ca, rules) = {
+        let state = host.state();
         if state.hub.lock().unwrap().is_some() {
             return Ok(());
         }
         let lib = state.library.read().unwrap();
-        let lib = lib.as_ref().ok_or("Choose a library folder first (Settings, Library).")?;
+        let lib = lib.as_ref().ok_or("Choose a library folder first (Hub Settings › Library).")?;
         // One Hub per library.
         let me = state.settings.lock().unwrap().device_id.clone();
         if let Some(h) = hub_record(lib) {
@@ -829,15 +999,15 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
         let ca = load_ca(&config_dir, &lib.info.id, &lib.info.name);
         *state.hub_stage.lock().unwrap() = None;
         let ca = ca?;
-        let (port, bridge_port, other_addresses) = {
+        let (port, bridge_port, other_addresses, rules) = {
             let s = state.settings.lock().unwrap();
-            let port = s.hub_port.unwrap_or(443);
+            let port = s.hub_port.unwrap_or(spoolbook_hub::ports::HUB_PORT);
             let bridge_port = match s.bridge_port {
                 Some(0) => None,
                 Some(p) => Some(p),
                 None => Some(spoolbook_hub::BRIDGE_PORT),
             };
-            (port, bridge_port, s.hub_other_addresses.clone())
+            (port, bridge_port, s.hub_other_addresses.clone(), hub_ports::rules(&s))
         };
         // The address on labels (Library and sync, Sharing), if one was chosen.
         let address = lib
@@ -845,36 +1015,37 @@ async fn start_hub(app: &AppHandle, take_over: bool) -> CmdResult<()> {
             .ok()
             .and_then(|(recs, _)| recs.into_iter().find(|r| r.path == "settings/labels.json"))
             .and_then(|r| r.record.get("address").and_then(Value::as_str).map(String::from));
-        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, other_addresses, bridge_port }, ca)
+        (spoolbook_hub::Options { port, data_dir: config_dir, library_name: lib.info.name.clone(), library_id: lib.info.id.clone(), address, other_addresses, bridge_port }, ca, rules)
     };
-    let h = app.clone();
-    let dispatch: spoolbook_hub::Dispatch = std::sync::Arc::new(move |cmd: &str, args: Value| {
-        let out = dispatch(&h.state::<AppState>(), cmd, args);
+    let h = host.clone();
+    let dispatch: spoolbook_hub::Dispatch = Arc::new(move |cmd: &str, args: Value| {
+        let out = dispatch(h.state(), cmd, args);
         // A phone or browser changed the library through the Hub: tell this window to read it again.
         if out.is_ok() && matches!(cmd, "save_record" | "delete_record" | "site_download_in") {
-            let _ = h.emit("library-changed", cmd);
+            h.emit("library-changed", cmd);
         }
         out
     });
-    let a = app.clone();
-    let assets: spoolbook_hub::Assets = std::sync::Arc::new(move |path: &str| a.asset_resolver().get(path.to_string()).map(|x| (x.bytes, x.mime_type)));
-    let hub = spoolbook_hub::Hub::start(opts, &ca, dispatch, assets).await?;
-    let c = app.clone();
-    hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(&c.state::<AppState>(), id)));
-    let fwd = app.state::<AppState>().forwarder.clone();
+    let hub = spoolbook_hub::Hub::start_on(opts, rules, &ca, dispatch, host.assets()).await?;
+    let c = host.clone();
+    hub.set_camera(std::sync::Arc::new(move |id: &str| scrying::camera_stream_open(c.state(), id)));
+    let fwd = host.state().forwarder.clone();
     hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
     hub.set_notify_pic(Some(std::sync::Arc::new(notifications::take_picture_by_token)));
-    *app.state::<AppState>().hub.lock().unwrap() = Some(hub);
+    *host.state().hub.lock().unwrap() = Some(hub);
+    // After the Hub is up: the keychain may ask first, and phones shouldn't wait for that.
+    let state = host.shared();
+    std::thread::spawn(move || hub_cert::load(&state));
     #[cfg(desktop)]
     {
-        let _ = keep_awake::sync_state(&app.state::<AppState>());
+        let _ = keep_awake::sync_state(host.state());
     }
-    publish_hub_record(&app.state::<AppState>());
+    publish_hub_record(host.state());
     Ok(())
 }
 
 #[tauri::command]
-fn hub_status(state: State<'_, AppState>) -> HubStatus {
+fn hub_status(state: State<'_, Arc<AppState>>) -> HubStatus {
     let s = hub_status_now(&state);
     // Keep the library's list of paired devices current after a phone pairs.
     if s.running {
@@ -888,51 +1059,59 @@ fn hub_status(state: State<'_, AppState>) -> HubStatus {
 
 /// Turns Hub mode on or off, and remembers the choice on this computer.
 #[tauri::command]
-async fn hub_set_enabled(app: AppHandle, enabled: bool, take_over: Option<bool>) -> CmdResult<HubStatus> {
+async fn hub_set_enabled(host: State<'_, Host>, enabled: bool, take_over: Option<bool>) -> CmdResult<HubStatus> {
+    set_hub(&host, enabled, take_over.unwrap_or(false)).await?;
+    Ok(hub_status_now(host.state()))
+}
+
+pub(crate) async fn set_hub(host: &Host, enabled: bool, take_over: bool) -> CmdResult<()> {
     {
-        let state = app.state::<AppState>();
+        let state = host.state();
+        if enabled {
+            hub_link::refuse_if_joined(state)?;
+        }
         let settings = {
             let mut s = state.settings.lock().unwrap();
             s.hub_enabled = enabled;
             s.clone()
         };
-        save_settings(&state, &settings)?;
+        save_settings(state, &settings)?;
         *state.hub_error.lock().unwrap() = None;
         if !enabled {
             let stopped = state.hub.lock().unwrap().take();
             if let Some(h) = stopped {
                 h.stop();
-                publish_hub_record(&state);
+                publish_hub_record(state);
             }
             #[cfg(desktop)]
             {
-                let _ = keep_awake::sync_state(&state);
+                let _ = keep_awake::sync_state(state);
             }
         }
     }
     if enabled {
-        if let Err(e) = start_hub(&app, take_over.unwrap_or(false)).await {
-            *app.state::<AppState>().hub_error.lock().unwrap() = Some(e.clone());
+        if let Err(e) = start_hub(host, take_over).await {
+            *host.state().hub_error.lock().unwrap() = Some(e.clone());
             return Err(e);
         }
     }
-    Ok(hub_status_now(&app.state::<AppState>()))
+    Ok(())
 }
 
 /// A one-time link for a phone to pair, shown as a QR code.
 #[tauri::command]
-fn hub_pair(state: State<'_, AppState>) -> CmdResult<spoolbook_hub::Pairing> {
+fn hub_pair(state: State<'_, Arc<AppState>>) -> CmdResult<spoolbook_hub::Pairing> {
     let hub = state.hub.lock().unwrap();
     Ok(hub.as_ref().ok_or("Turn the Hub on first.")?.new_pairing())
 }
 
 /// A link that opens All cameras on another screen, as a view-only device.
 #[tauri::command]
-fn hub_wall_link(state: State<'_, AppState>, name: String) -> CmdResult<String> {
+fn hub_wall_link(state: State<'_, Arc<AppState>>, name: String) -> CmdResult<String> {
     let link = {
         let hub = state.hub.lock().unwrap();
         let name = name.trim();
-        hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices).")?.add_viewer(if name.is_empty() { "Wall screen" } else { name })?
+        hub.as_ref().ok_or("Turn the Hub on first (Hub Settings › Overview).")?.add_viewer(if name.is_empty() { "Wall screen" } else { name })?
     };
     publish_hub_record(&state);
     Ok(link)
@@ -947,10 +1126,10 @@ struct SlicerKey {
 }
 
 #[tauri::command]
-fn hub_slicer_key(state: State<'_, AppState>, id: String, name: Option<String>) -> CmdResult<SlicerKey> {
+fn hub_slicer_key(state: State<'_, Arc<AppState>>, id: String, name: Option<String>) -> CmdResult<SlicerKey> {
     let out = {
         let hub = state.hub.lock().unwrap();
-        let hub = hub.as_ref().ok_or("Turn the Hub on first (Settings › Devices). Slicers send through it.")?;
+        let hub = hub.as_ref().ok_or("Turn the Hub on first (Hub Settings › Overview). Slicers send through it.")?;
         let label = name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(String::from).unwrap_or_else(|| format!("Slicer → {id}"));
         let (key, urls) = hub.add_slicer(&id, &label)?;
         SlicerKey { key, urls }
@@ -961,12 +1140,12 @@ fn hub_slicer_key(state: State<'_, AppState>, id: String, name: Option<String>) 
 
 /// The slicer addresses for a printer (no key), while the Hub runs.
 #[tauri::command]
-fn hub_slicer_urls(state: State<'_, AppState>, id: String) -> Vec<String> {
+fn hub_slicer_urls(state: State<'_, Arc<AppState>>, id: String) -> Vec<String> {
     state.hub.lock().unwrap().as_ref().map(|h| h.bridge_urls(&id)).unwrap_or_default()
 }
 
 #[tauri::command]
-fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
+fn hub_revoke(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<HubStatus> {
     state.hub.lock().unwrap().as_ref().ok_or("The Hub isn't running.")?.revoke(&id)?;
     publish_hub_record(&state);
     Ok(hub_status_now(&state))
@@ -976,7 +1155,7 @@ fn hub_revoke(state: State<'_, AppState>, id: String) -> CmdResult<HubStatus> {
 /// only, owner-only — never exposed in `spoolbook_hub::ALLOWED`). If the Hub is
 /// running, restarts it with the same CA so the leaf certificate includes them.
 #[tauri::command]
-async fn hub_set_other_addresses(app: AppHandle, addresses: Vec<String>) -> CmdResult<HubStatus> {
+async fn hub_set_other_addresses(host: State<'_, Host>, addresses: Vec<String>) -> CmdResult<HubStatus> {
     let mut normalized: Vec<String> = Vec::new();
     for raw in addresses {
         let clean = spoolbook_hub::validate_other_address(&raw)?;
@@ -985,13 +1164,13 @@ async fn hub_set_other_addresses(app: AppHandle, addresses: Vec<String>) -> CmdR
         }
     }
     let was_running = {
-        let state = app.state::<AppState>();
+        let state = host.state();
         let settings = {
             let mut s = state.settings.lock().unwrap();
             s.hub_other_addresses = normalized;
             s.clone()
         };
-        save_settings(&state, &settings)?;
+        save_settings(state, &settings)?;
         let stopped = state.hub.lock().unwrap().take();
         if let Some(h) = stopped {
             h.stop();
@@ -1001,115 +1180,197 @@ async fn hub_set_other_addresses(app: AppHandle, addresses: Vec<String>) -> CmdR
         }
     };
     if was_running {
-        if let Err(e) = start_hub(&app, true).await {
-            *app.state::<AppState>().hub_error.lock().unwrap() = Some(e.clone());
+        if let Err(e) = start_hub(&host, true).await {
+            *host.state().hub_error.lock().unwrap() = Some(e.clone());
             return Err(e);
         }
     }
-    Ok(hub_status_now(&app.state::<AppState>()))
+    Ok(hub_status_now(host.state()))
 }
 
 /// Bundled Lore: next to the app in a release build, or the repo's `lore/`
 /// folder while developing.
-fn find_lore_dir(app: &AppHandle) -> PathBuf {
-    if let Ok(res) = app.path().resource_dir() {
-        let p = res.join("lore");
-        if p.join("core").is_dir() {
-            return p;
-        }
+fn find_lore_dir(resources: Option<PathBuf>) -> PathBuf {
+    if let Some(p) = resources.map(|r| r.join("lore")).filter(|p| p.join("core").is_dir()) {
+        return p;
     }
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lore")
 }
 
+/// This computer's settings. A file that can't be read is kept beside the new one, so
+/// the library folder and the rest in it can still be looked up.
+fn read_settings(path: &Path) -> Settings {
+    let Ok(bytes) = std::fs::read(path) else { return Settings::default() };
+    serde_json::from_slice(&bytes).unwrap_or_else(|e| {
+        eprintln!("settings can't be read ({}): {e}; starting with new ones", path.display());
+        let _ = std::fs::copy(path, path.with_extension("json.unreadable"));
+        Settings::default()
+    })
+}
+
+/// Everything SpoolBook knows while it runs, from this computer's settings.
+/// Also says whether the Hub is switched on.
+fn build_state(config_dir: PathBuf, data_dir: PathBuf, resources: Option<PathBuf>) -> (AppState, bool) {
+    let index_dir = data_dir.join("index");
+    let settings_path = config_dir.join("settings.json");
+    let mut settings = read_settings(&settings_path);
+    forward::install_identity_loader();
+    let forwarder = Arc::new(spoolbook_forward::Forwarder::open(
+        &data_dir,
+        settings.forward_destinations.clone(),
+    ));
+    let state = AppState {
+        settings: Mutex::new(Settings::default()),
+        library: RwLock::new(None),
+        lore_dir: find_lore_dir(resources),
+        settings_path,
+        index_dir,
+        hub: Mutex::new(None),
+        hub_error: Mutex::new(None),
+        hub_stage: Mutex::new(None),
+        hub_cert_error: Mutex::new(None),
+        finished: Default::default(),
+        sensor_poll: Mutex::new(None),
+        sensor_error: Mutex::new(None),
+        last_homebridge_sensors: Mutex::new(Vec::new()),
+        library_move: Default::default(),
+        reagents_cache: Mutex::new(None),
+        forwarder,
+        #[cfg(desktop)]
+        keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(settings.keep_awake)),
+        ble: Arc::new(ble::BleManager::new()),
+    };
+    if settings.device_id.is_empty() {
+        // Random enough to tell this computer's edits apart; not secret.
+        let seed = format!("{:?}{}{}", std::time::SystemTime::now(), now_rfc3339(), std::process::id());
+        settings.device_id = version_of(seed.as_bytes())[..12].to_string();
+        let _ = save_settings(&state, &settings);
+    }
+    let hub_on = settings.hub_enabled;
+    *state.settings.lock().unwrap() = settings;
+    (state, hub_on)
+}
+
+/// Starts everything that runs behind the window: watch folders, sensors,
+/// model watchers, camera watching, notifications, the library index and,
+/// when it's on, the Hub.
+fn start_background(host: &Host, hub_on: bool) {
+    scrying::start_watch_folders(host.clone());
+    sensors::start_polling(host.clone());
+    ble::start(host.clone());
+    watchers::start(host.clone());
+    watching::start(host.clone());
+    notifications::start(host.clone());
+    runs::start(host.clone());
+    hub_cert::start(host.clone());
+    hub_link::start_backups(host.clone());
+    let h = host.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        let lib = h.state().library.read().unwrap();
+        if let Some(lib) = lib.as_ref() {
+            if let Err(e) = lib.reconcile() {
+                eprintln!("library index reconcile failed: {e}");
+            }
+        }
+    });
+    if hub_on {
+        // Start the Hub once the library is open, without holding up the window.
+        let h = host.clone();
+        std::thread::spawn(move || {
+            if !wait_for_library(h.state(), || std::thread::sleep(std::time::Duration::from_secs(10))) {
+                return;
+            }
+            h.state().ble.notify();
+            let started = tauri::async_runtime::block_on(start_hub(&h, false));
+            if let Err(e) = &started {
+                // Settings shows it; a service has only its log.
+                eprintln!("The Hub didn't start: {e}");
+            }
+            *h.state().hub_error.lock().unwrap() = started.err();
+        });
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = tauri::generate_context!();
+    #[cfg(desktop)]
+    if service::asked() {
+        std::process::exit(service::run(context));
+    }
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
     let builder = builder.plugin(window_state::plugin()).plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(background::menu).on_menu_event(|app, e| background::on_menu(app, e.id().as_ref()));
     builder
         .setup(|app| {
-            #[cfg(desktop)]
-            links::build_main_window(app)?;
             let config_dir = app.path().app_config_dir()?;
             let data_dir = app.path().app_data_dir()?;
-            let index_dir = data_dir.join("index");
             #[cfg(desktop)]
-            window_state::ensure_main_on_screen(app.handle(), &config_dir);
-            let settings_path = config_dir.join("settings.json");
-            let mut settings: Settings = std::fs::read(&settings_path)
-                .ok()
-                .and_then(|b| serde_json::from_slice(&b).ok())
-                .unwrap_or_default();
-            forward::install_identity_loader();
-            let forwarder = Arc::new(spoolbook_forward::Forwarder::open(
-                &data_dir,
-                settings.forward_destinations.clone(),
-            ));
-            let state = AppState {
-                settings: Mutex::new(Settings::default()),
-                library: RwLock::new(None),
-                lore_dir: find_lore_dir(app.handle()),
-                settings_path,
-                index_dir,
-                hub: Mutex::new(None),
-                hub_error: Mutex::new(None),
-                hub_stage: Mutex::new(None),
-                sensor_poll: Mutex::new(None),
-                sensor_error: Mutex::new(None),
-                last_homebridge_sensors: Mutex::new(Vec::new()),
-                reagents_cache: Mutex::new(None),
-                forwarder,
-                #[cfg(desktop)]
-                keep_awake: Mutex::new(keep_awake::KeepAwakeController::new_platform(settings.keep_awake)),
-                ble: Arc::new(ble::BleManager::new()),
-            };
-            if settings.device_id.is_empty() {
-                // Random enough to tell this computer's edits apart; not secret.
-                let seed = format!("{:?}{}{}", std::time::SystemTime::now(), now_rfc3339(), std::process::id());
-                settings.device_id = version_of(seed.as_bytes())[..12].to_string();
-                let _ = save_settings(&state, &settings);
+            let hidden = background::asked(&config_dir);
+            // Another SpoolBook on this computer (the service) may have the background work.
+            let mine = host::claim(&config_dir);
+            // Or it is this app without its window, which can open it again.
+            #[cfg(all(desktop, not(target_os = "macos")))]
+            if !mine && !hidden && background::hand_over(&config_dir) {
+                std::process::exit(0);
             }
-            let hub_on = settings.hub_enabled;
-            *state.settings.lock().unwrap() = settings;
+            #[cfg(desktop)]
+            if !hidden {
+                links::build_main_window(app.handle())?;
+                window_state::ensure_main_on_screen(app.handle(), &config_dir);
+            }
+            let (state, hub_on) = build_state(config_dir, data_dir, app.path().resource_dir().ok());
+            #[cfg(desktop)]
+            if hidden {
+                // Open already, or no Hub to keep running: nothing to do without a window.
+                if !mine || !background::stays(&state) {
+                    std::process::exit(0);
+                }
+                background::hide(app.handle());
+            }
+            let state = Arc::new(state);
+            let pages = app.handle().clone();
+            let assets: spoolbook_hub::Assets = Arc::new(move |path: &str| pages.asset_resolver().get(path.to_string()).map(|x| (x.bytes, x.mime_type)));
+            let host = Host::new(state.clone(), Arc::new(host::Window(app.handle().clone())), assets);
             app.manage(state);
-            scrying::start_watch_folders(app.handle().clone());
-            sensors::start_polling(app.handle().clone());
-            ble::start(app.handle().clone());
-            watchers::start(app.handle().clone());
-            watching::start(app.handle().clone());
-            notifications::start(app.handle().clone());
-            #[cfg(desktop)]
-            updates::start(app.handle().clone());
-            {
-                let handle = app.handle().clone();
-                std::thread::spawn(move || loop {
-                    std::thread::sleep(std::time::Duration::from_secs(5));
-                    let state = handle.state::<AppState>();
-                    let lib = state.library.read().unwrap();
-                    if let Some(lib) = lib.as_ref() {
-                        if let Err(e) = lib.reconcile() {
-                            eprintln!("library index reconcile failed: {e}");
-                        }
-                    }
-                });
+            app.manage(host.clone());
+            if mine {
+                start_background(&host, hub_on);
             }
-            if hub_on {
-                // Start the Hub once the library is open, without holding up the window.
-                let handle = app.handle().clone();
-                tauri::async_runtime::spawn(async move {
-                    status_now(&handle.state::<AppState>());
-                    if let Err(e) = start_hub(&handle, false).await {
-                        *handle.state::<AppState>().hub_error.lock().unwrap() = Some(e);
-                    }
-                });
+            #[cfg(desktop)]
+            {
+                background::refresh();
+                updates::start(app.handle().clone());
             }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             get_status,
             set_library,
+            library_look,
+            #[cfg(desktop)]
+            background::background_hub_status,
+            #[cfg(desktop)]
+            background::background_hub_install,
+            #[cfg(desktop)]
+            background::background_hub_restart,
+            #[cfg(desktop)]
+            background::background_hub_remove,
+            #[cfg(desktop)]
+            background::background_hub_quit,
+            hub_cert::hub_cert_status,
+            hub_cert::hub_cert_check,
+            hub_cert::hub_cert_set,
+            hub_cert::hub_cert_remove,
+            library_move::library_move_check,
+            library_move::library_move_start,
+            library_move::library_move_status,
+            library_move::library_move_stop,
             rename_library,
             load_reagents_cmd,
             save_records,
@@ -1119,6 +1380,21 @@ pub fn run() {
             list_records,
             rescan_library,
             save_file,
+            hub_link::hub_link_status,
+            hub_link::hub_link_check,
+            hub_link::hub_link_connect,
+            hub_link::hub_link_disconnect,
+            hub_link::hub_link_folders,
+            hub_link::hub_link_call,
+            hub_link::hub_link_joined,
+            hub_link::hub_link_bytes,
+            hub_link::hub_link_save,
+            hub_link::hub_copy_open,
+            hub_link::hub_copy_again,
+            hub_link::hub_copy_list,
+            hub_link::hub_copy_path,
+            hub_link::hub_copy_unsent,
+            hub_link::hub_copy_discard,
             hub_status,
             hub_set_enabled,
             hub_pair,
@@ -1127,6 +1403,9 @@ pub fn run() {
             hub_slicer_urls,
             hub_revoke,
             hub_set_other_addresses,
+            hub_ports::hub_ports,
+            hub_ports::hub_ports_check,
+            hub_ports::hub_ports_set,
             read_label,
             sensors::homebridge_status,
             sensors::homebridge_connect,
@@ -1138,8 +1417,11 @@ pub fn run() {
             slicers::slicer_set_switches,
             slicers::slicer_open,
             presets::slicer_open_project,
+            presets::slicer_compare_project,
             presets::slicer_connections,
             presets::project_read,
+            presets::project_file_view,
+            presets::project_file_mesh,
             presets::calibration_project,
             presets::presets_scan,
             presets::preset_pull,
@@ -1177,6 +1459,7 @@ pub fn run() {
             media::media_export_status,
             media::media_export_cancel,
             media::media_video,
+            media::media_video_data,
             media::media_save_copy,
             media::media_delete,
             media::media_reveal,
@@ -1189,6 +1472,7 @@ pub fn run() {
             portals::portal_go,
             portals::portal_sites,
             scrying::printers_live,
+            finished::printer_bed_cleared,
             scrying::printer_camera,
             scrying::printer_camera_health,
             watching::printer_plate_watch,
@@ -1214,6 +1498,10 @@ pub fn run() {
             scrying::printer_bambu_test,
             scrying::printer_bambu_code,
             scrying::printer_bambu_has_code,
+            tester::tester_check,
+            tester::tester_send,
+            tester::tester_reports,
+            tester::tester_remove,
             network::network_settings_save,
             network::network_scan,
             network::network_finds,
@@ -1253,13 +1541,25 @@ pub fn run() {
             updates::update_set,
             updates::update_install
         ])
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building SpoolBook")
         .run(|handle, event| {
+            #[cfg(desktop)]
+            if let tauri::RunEvent::ExitRequested { code: None, api, .. } = &event {
+                // The last window closed.
+                if background::stays(&handle.state::<Arc<AppState>>()) {
+                    api.prevent_exit();
+                    background::closed(handle);
+                }
+            }
+            #[cfg(target_os = "macos")]
+            if matches!(event, tauri::RunEvent::Reopen { has_visible_windows: false, .. }) {
+                background::show(handle);
+            }
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(desktop)]
-                keep_awake::release(&handle.state::<AppState>());
-                ble::stop(&handle.state::<AppState>());
+                keep_awake::release(&handle.state::<Arc<AppState>>());
+                ble::stop(&handle.state::<Arc<AppState>>());
             }
         });
 }
@@ -1275,6 +1575,178 @@ mod tests {
         let state = AppState::for_test(lib, dir.path().to_path_buf());
         state.settings.lock().unwrap().library_path = Some(dir.path().display().to_string());
         (dir, state)
+    }
+
+    #[test]
+    fn timelapse_video_settings_are_saved_and_checked() {
+        let (_dir, state) = test_app();
+        let s = || watching::load_settings(&state).unwrap().0;
+        assert!(s().timelapse_video, "on unless turned off");
+        dispatch(
+            &state,
+            "watch_settings",
+            json!({ "timelapse_video": false, "timelapse_quality": "small", "timelapse_fps": 30, "timelapse_length_secs": 60, "timelapse_ease_secs": 5.0, "timelapse_ease_curve": "sharp", "timelapse_hold_secs": 0.5 }),
+        )
+        .unwrap();
+        let now = s();
+        assert!(!now.timelapse_video);
+        let o = now.video_options();
+        assert_eq!((o.quality.as_str(), o.fps, o.target_secs), ("small", 30, Some(60.0)));
+        assert_eq!((o.ease_secs, o.ease_curve.as_deref(), o.hold_secs), (Some(5.0), Some("sharp"), 0.5));
+        for bad in [json!({ "timelapse_quality": "huge" }), json!({ "timelapse_fps": 240 }), json!({ "timelapse_length_secs": 100_000 }), json!({ "timelapse_ease_curve": "x" })] {
+            assert!(dispatch(&state, "watch_settings", bad.clone()).is_err(), "{bad}");
+        }
+        assert_eq!(s().timelapse_quality, "small", "a refused choice changes nothing");
+    }
+
+    /// On Linux it needs an ffmpeg that makes H.264.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn makes_a_timelapse_video_and_keeps_the_pictures() {
+        if !timelapse_export::encoder_availability().0 {
+            eprintln!("skipped: no ffmpeg here");
+            return;
+        }
+        let (_dir, state) = test_app();
+        let phone = json!({ "id": "p1", "name": "iPhone", "kind": null });
+        let base = "media/kobra/2026/20261228-100000-timelapse";
+        let root = PathBuf::from(state.settings.lock().unwrap().library_path.clone().unwrap());
+        std::fs::create_dir_all(root.join(base)).unwrap();
+        for i in 1..=20u32 {
+            let img = spoolbook_watch::image::RgbImage::from_fn(321, 241, |x, y| spoolbook_watch::image::Rgb([(x + i * 8) as u8, y as u8, (i * 9) as u8]));
+            img.save(root.join(format!("{base}/{i:04}.jpg"))).unwrap();
+        }
+        std::fs::write(
+            root.join(format!("{base}.json")),
+            json!({ "schema": 1, "kind": "timelapse", "companion": "kobra", "job": null, "file": "x.3mf", "status": "complete", "started_at": "2026-12-28T10:00:00Z", "print_id": null, "folder": base, "frame_count": 20 }).to_string(),
+        )
+        .unwrap();
+        let wait = |job: Value| loop {
+            let st = dispatch(&state, "media_export_status", json!({ "job": job })).unwrap();
+            if st["state"] != "running" {
+                return st;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+
+        // A phone can have the missing video made, the way Settings say.
+        let job = dispatch(&state, "media_timelapse_export", json!({ "path": base, "_device": phone })).unwrap();
+        let st = wait(job);
+        assert_eq!(st["state"], "done", "{st}");
+        let tl = dispatch(&state, "media_timelapse", json!({ "path": base })).unwrap();
+        assert_eq!(tl["video"], format!("{base}.m4v"));
+        assert_eq!(tl["export"]["quality"], "standard");
+        assert_eq!(tl["frames"].as_array().unwrap().len(), 20, "the pictures stay");
+        let video = std::fs::read(root.join(format!("{base}.m4v"))).unwrap();
+        assert_eq!(&video[4..8], b"ftyp");
+
+        // Replacing it needs the same permission as deleting it.
+        let again = json!({ "path": base, "_device": phone, "options": { "fps": 30, "quality": "small" } });
+        assert!(dispatch(&state, "media_timelapse_export", again.clone()).unwrap_err().contains("can't replace"));
+        assert_eq!(std::fs::read(root.join(format!("{base}.m4v"))).unwrap(), video);
+        dispatch(&state, "watch_settings", json!({ "phone_media_delete": true })).unwrap();
+        let st = wait(dispatch(&state, "media_timelapse_export", again).unwrap());
+        assert_eq!(st["state"], "done", "{st}");
+        let tl = dispatch(&state, "media_timelapse", json!({ "path": base })).unwrap();
+        assert_eq!((&tl["export"]["quality"], &tl["export"]["fps"]), (&json!("small"), &json!(30)));
+
+        // Only a timelapse of this library, and only allowed choices.
+        for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
+            assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn settings_that_cannot_be_read_are_kept() {
+        let (dir, state) = test_app();
+        let path = dir.path().join("settings.json");
+        assert!(read_settings(&path).library_path.is_none(), "no file yet");
+        let kept = Settings { library_path: Some("somewhere".into()), device_id: "d1".into(), ..Default::default() };
+        save_settings(&state, &kept).unwrap();
+        assert_eq!(read_settings(&path).library_path.as_deref(), Some("somewhere"));
+        assert!(!dir.path().join("settings.json.tmp").exists());
+
+        std::fs::write(&path, "{ \"library_path\": \"some").unwrap();
+        assert!(read_settings(&path).library_path.is_none());
+        assert_eq!(std::fs::read_to_string(dir.path().join("settings.json.unreadable")).unwrap(), "{ \"library_path\": \"some");
+    }
+
+    #[test]
+    fn the_hub_waits_for_a_library_on_a_drive_that_is_not_there_yet() {
+        let (dir, state) = test_app();
+        let share = dir.path().join("share");
+        std::fs::create_dir_all(&share).unwrap();
+        let path = share.to_string_lossy().into_owned();
+        let id = open_library(&path, &state.index_dir).unwrap().info.id;
+        let away = dir.path().join("away");
+        std::fs::rename(&share, &away).unwrap();
+        let start = || {
+            *state.library.write().unwrap() = None;
+            let mut s = state.settings.lock().unwrap();
+            s.library_path = Some(path.clone());
+            s.hub_enabled = true;
+        };
+        start();
+        let turn = std::cell::Cell::new(0);
+        let there = wait_for_library(&state, || {
+            turn.set(turn.get() + 1);
+            assert!(state.hub_error.lock().unwrap().as_deref().unwrap().contains("starts by itself"));
+            match turn.get() {
+                // The drive's place is there first, still empty: no new library in it.
+                1 => std::fs::create_dir(&share).unwrap(),
+                2 => {
+                    assert_eq!(std::fs::read_dir(&share).unwrap().count(), 0);
+                    std::fs::remove_dir(&share).unwrap();
+                    std::fs::rename(&away, &share).unwrap();
+                }
+                n => panic!("still waiting after {n} turns"),
+            }
+        });
+        assert!(there);
+        assert_eq!(state.library.read().unwrap().as_ref().unwrap().info.id, id);
+
+        // Turned off while waiting.
+        std::fs::rename(&share, &away).unwrap();
+        start();
+        assert!(!wait_for_library(&state, || state.settings.lock().unwrap().hub_enabled = false));
+    }
+
+    #[test]
+    fn devices_change_only_the_settings_that_are_theirs() {
+        let (_dir, state) = test_app();
+        for (id, extra) in [("hub", json!({ "host_name": "Desk A1" })), ("notifications", json!({})), ("labels", json!({ "address": "workshop.local" })), ("stash", json!({ "inventory": "spools" }))] {
+            let mut r = extra;
+            r["id"] = json!(id);
+            dispatch(&state, "save_record", json!({ "kind": "setting", "record": r })).unwrap();
+        }
+        let get = |id: &str| {
+            let all = dispatch(&state, "list_records", json!({ "kind": "setting" })).unwrap();
+            all["records"].as_array().unwrap().iter().find(|r| r["record"]["id"] == id).cloned().unwrap()
+        };
+        for kind in [Value::Null, json!("computer")] {
+            let dev = json!({ "id": "p1", "name": "Desk B2", "kind": kind });
+            let save = |k: &str, record: Value, path: Option<&str>, version: Value| dispatch(&state, "save_record", json!({ "_device": dev, "kind": k, "record": record, "path": path, "version": version }));
+            for id in ["hub", "Hub", "notifications", "network", "sensors", "models", "familiar-x", "new-one", ""] {
+                assert!(save("setting", json!({ "id": id }), None, Value::Null).unwrap_err().contains("runs the Hub"), "{id}");
+            }
+            // Another id, kind or spelling doesn't get around it.
+            let v = get("hub")["version"].clone();
+            for (k, id, path) in [("setting", "stash", "settings/hub.json"), ("label", "abcdef", "settings/hub.json"), ("setting", "hub", "Settings/hub.json"), ("place", "stash", "SETTINGS/stash.json")] {
+                assert!(save(k, json!({ "id": id, "name": "x" }), Some(path), v.clone()).is_err(), "{k} {id} {path}");
+            }
+            let many = dispatch(&state, "save_records", json!({ "_device": dev, "items": [{ "kind": "setting", "record": { "id": "hub" } }] })).unwrap();
+            assert!(many[0]["error"].as_str().unwrap().contains("runs the Hub"));
+            assert!(dispatch(&state, "delete_record", json!({ "_device": dev, "path": "settings/hub.json", "version": v })).unwrap_err().contains("runs the Hub"));
+            assert_eq!(get("hub")["record"]["host_name"], "Desk A1");
+
+            // What is theirs still works, without the labels' address.
+            let s = get("stash");
+            save("setting", json!({ "id": "stash", "inventory": "colors" }), s["path"].as_str(), s["version"].clone()).unwrap();
+            assert_eq!(get("stash")["record"]["inventory"], "colors");
+            let l = get("labels");
+            save("setting", json!({ "id": "labels", "address": "elsewhere.local", "layout": "a" }), l["path"].as_str(), l["version"].clone()).unwrap();
+            assert_eq!((&get("labels")["record"]["address"], &get("labels")["record"]["layout"]), (&json!("workshop.local"), &json!("a")));
+        }
     }
 
     #[test]
