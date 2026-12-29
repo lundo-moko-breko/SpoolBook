@@ -107,7 +107,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Transmogrify: projects from other printers",
-        summary: "Take a .3mf set up for someone else's printer and rewrite it for yours, in the Orca-family slicer you use. Models, plates and painted colors stay, each filament moves to the slot you pick, and SpoolBook points out what needs a second look.",
+        summary: "Take a .3mf set up for someone else's printer and rewrite it for yours, in the Orca-family slicer you use. Models, plates, painted colors and the project's own print settings stay, each filament moves to the slot you pick, and Compare settings lets you choose values side by side.",
         since: "0.3.0",
         more: { href: "/transmogrify", label: "How Transmogrify works" },
       },
@@ -139,12 +139,12 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Media: finished pictures, timelapses and video export",
-        summary: "Automatically save a finished-print picture and record steady layer timelapses with frame alignment and deflicker. Browse photos and timelapses in Media, crop a print picture as a model cover, trim timelapses and export .m4v videos using your system's encoder.",
+        summary: "Automatically save a finished-print picture and record steady layer timelapses with frame alignment and deflicker, encoded as .m4v videos automatically. Browse photos and timelapses in Media, crop a print picture as a model cover and trim or export videos using your system's encoder.",
         since: "0.4.0",
       },
       {
         title: "Spool use and Lore",
-        summary: "Takes the grams off the right spools after a print, and keeps everything in Lore: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes, CSV/PDF reports and built-in offline Help.",
+        summary: "Takes the grams off the right spools after a print — even when the Hub runs without a window — and keeps everything in Lore: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes and CSV/PDF reports.",
         since: "0.4.0",
       },
       {
@@ -205,19 +205,45 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
   },
   {
     id: "phone",
-    heading: "Phone and home",
-    lead: "Carry your spool shelf, printer cameras and alerts in your pocket on your local network.",
+    heading: "The Hub, other computers and phones",
+    lead: "Run one Hub for your workshop, join other computers with a link and carry your spool shelf, cameras and alerts on your phone.",
     screen: "phone-home",
     screenAlt: "SpoolBook phone layout showing quick access to printers, spools and monitoring",
     items: [
       {
-        title: "Phone and Hub",
-        summary: "Turn on the Hub on one computer and pair your phone's browser with a QR code to scan, add, move and look up spools, slice models and watch printers from the shelf. Native iOS and Android apps are in testing.",
+        title: "One Hub that keeps running",
+        summary: "Run the Hub on one computer and let it keep running in the background after you close the window. Prints still close, take filament off the right spools and raise printer notices, and the Hub waits for a library on a network drive at sign-in.",
+        since: "0.5.0",
+      },
+      {
+        title: "Join from other computers",
+        summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes — and add models to the Vault or start prints — without retyping printer access codes. Other devices can't change the Hub's own setup.",
+        since: "0.5.0",
+      },
+      {
+        title: "Phone companion",
+        summary: "Pair your phone's browser with a QR code to scan, add, move and look up spools at the shelf, slice models and watch printers and cameras on your local network. Native iOS and Android apps are in testing.",
         since: "0.3.0",
       },
       {
+        title: "Setup wizard, Device & Hub Settings and library moves",
+        summary: "A guided setup wizard helps you choose a library level or join a Hub. Settings are split into Device Settings and Hub Settings, with port choices, cloud-folder awareness and a guided library move inside the app.",
+        since: "0.5.0",
+      },
+      {
+        title: "Built-in Help book and credits",
+        summary: "Read step-by-step offline Help guides right inside SpoolBook — covering setup, joining a Hub, fitting projects to another printer, cameras, notifications and reverse proxies — alongside credits for everything SpoolBook ships.",
+        since: "0.5.0",
+        more: { href: "/help", label: "Read the help guides" },
+      },
+      {
+        title: "Your own certificate and reverse proxy",
+        summary: "Bring your own PEM certificate and key for browsers and reverse proxies without disturbing paired phones, with optional automatic hourly reload and expiry notices.",
+        since: "0.5.0",
+      },
+      {
         title: "Keep this computer awake",
-        summary: "Optionally keep the Hub computer awake while it is serving phones or watching printers.",
+        summary: "Optionally keep the Hub computer awake while it is serving phones, joined computers or watching printers.",
         since: "0.4.0",
       },
       {
