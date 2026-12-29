@@ -587,7 +587,7 @@ mod tests {
         assert_eq!(printer_settings(&f, 2), ["machine_start_gcode"]);
         // SpoolBook's own processes don't list theirs, and some files have no list at all.
         let mut sb = f.clone();
-        sb.insert("print_settings_id".into(), json!("SB · 0.16mm Optimal @Big Max"));
+        sb.insert("print_settings_id".into(), json!("SB · 0.16mm Optimal @Big One"));
         sb.insert("different_settings_to_system".into(), json!(["", ""]));
         assert_eq!(process_settings(&sb), None);
         sb.remove("different_settings_to_system");

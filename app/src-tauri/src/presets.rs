@@ -1197,7 +1197,7 @@ pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
 }
 
 /// A file name next to the original that doesn't exist yet:
-/// "Dragon · transmogrified for Big Max.3mf", then "… 2.3mf"…
+/// "Dragon · transmogrified for Big One.3mf", then "… 2.3mf"…
 fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {
     let dir = source.parent().map(PathBuf::from).unwrap_or_default();
     let stem = source.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Project".into());
@@ -1843,7 +1843,7 @@ mod keep_tests {
         let fit = |out: &str, keep: Option<&str>, recipes: Value| {
             let output = tmp.path().join(out);
             let args = json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
-                "slots": [{ "filament": null, "color": "#101820" }, { "filament": null, "color": "#EFF0F1" }], "title": "Big Max", "source": src, "processName": "SB · a1 @Big Max",
+                "slots": [{ "filament": null, "color": "#101820" }, { "filament": null, "color": "#EFF0F1" }], "title": "Big One", "source": src, "processName": "SB · a1 @Big One",
                 "remap": [2, 1, 1, 1, 1], "output": output, "open": false, "keep": keep, "recipes": recipes });
             let done = open_project_now(&state, serde_json::from_value(args).unwrap()).unwrap();
             assert_eq!(std::path::Path::new(&done.file), output);
@@ -1852,7 +1852,7 @@ mod keep_tests {
         let (all, notes) = fit("all.3mf", Some("all"), json!([]));
         assert_eq!(all["layer_height"], json!("0.08"));
         assert_eq!(all["support_style"], json!("snug"));
-        assert_eq!(all["print_settings_id"], json!("SB · a1 @Big Max"));
+        assert_eq!(all["print_settings_id"], json!("SB · a1 @Big One"));
         assert_eq!(all["printer_settings_id"], json!("Anycubic Kobra S1 Max 0.4 nozzle"));
         assert_eq!(all["filament_settings_id"].as_array().unwrap().len(), 2);
         assert!(notes.iter().any(|n| n.contains("travel speed (600)")), "{notes:?}");
