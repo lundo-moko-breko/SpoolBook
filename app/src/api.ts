@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -618,10 +618,36 @@ export const api = {
     if (inTauri) return call("background_hub_restart");
     return this.backgroundHubInstall();
   },
+  /** Ends SpoolBook and its Hub until it is opened again or the next sign-in. */
+  async backgroundHubQuit(): Promise<void> {
+    if (inTauri) return call("background_hub_quit");
+  },
   /** Stops it and no longer starts it at sign-in. The library and paired devices stay. */
   async backgroundHubRemove(): Promise<BackgroundHub> {
     if (inTauri) return call("background_hub_remove");
     return (previewBackgroundHub = { supported: true, installed: false, running: false });
+  },
+
+  // ---- The person's own certificate for the Hub (the Hub's computer only) ----
+  async hubCertStatus(): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_status");
+    return previewHubCert;
+  },
+  /** Reads the two PEM files and says what is in them, or what is wrong. Saves nothing. */
+  async hubCertCheck(cert: string, key: string): Promise<HubCertInfo> {
+    if (inTauri) return call("hub_cert_check", { cert, key });
+    if (/wrong/i.test(key)) throw new Error("That key doesn't belong to that certificate.");
+    return previewHubCertInfo;
+  },
+  /** Uses them from now on. `follow`: read them again when a program renews them; otherwise SpoolBook keeps a copy. */
+  async hubCertSet(cert: string, key: string, follow: boolean): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_set", { cert, key, follow });
+    return (previewHubCert = { ...previewHubCertSet, follows: follow ? { cert, key } : undefined });
+  },
+  /** Back to the Hub's own certificate everywhere. Followed files stay where they are. */
+  async hubCertRemove(): Promise<HubCert> {
+    if (inTauri) return call("hub_cert_remove");
+    return (previewHubCert = { set: false, addresses: [] });
   },
 
   /** Read-only check of a folder before opening or creating a library there. */
@@ -2695,6 +2721,21 @@ let previewHubPorts: HubPorts = {
   old: [],
   old_answering: [],
 };
+
+const previewHubCertInfo: HubCertInfo = { names: ["prints.example.com", "*.shop.example.com"], kept_by_hub: [], issuer: "Let's Encrypt", until: Math.floor(Date.now() / 1000) + 61 * 86400, expired: false };
+const previewHubCertSet: HubCert = { set: true, cert: previewHubCertInfo, addresses: ["https://prints.example.com", "https://*.shop.example.com"] };
+/** For the browser preview: `?preview_cert=set|soon|expired|broken|partly`. */
+let previewHubCert: HubCert = (() => {
+  const in_ = (days: number) => Math.floor(Date.now() / 1000) + days * 86400;
+  switch (new URLSearchParams(typeof location === "undefined" ? "" : location.search).get("preview_cert")) {
+    case "set": return previewHubCertSet;
+    case "soon": return { ...previewHubCertSet, cert: { ...previewHubCertInfo, until: in_(6) }, follows: { cert: "~/certs/fullchain.pem", key: "~/certs/privkey.pem" } };
+    case "expired": return { ...previewHubCertSet, addresses: [], cert: { ...previewHubCertInfo, until: in_(-2), expired: true } };
+    case "broken": return { set: true, addresses: [], error: "Couldn't read the key file: No such file or directory", follows: { cert: "~/certs/fullchain.pem", key: "~/certs/privkey.pem" } };
+    case "partly": return { ...previewHubCertSet, addresses: ["https://prints.example.com"], cert: { ...previewHubCertInfo, names: ["prints.example.com", "workshop.example.com"], kept_by_hub: ["workshop.example.com"] } };
+    default: return { set: false, addresses: [] };
+  }
+})();
 
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
 /** A pretend move of the library, for the browser preview. */

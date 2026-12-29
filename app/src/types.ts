@@ -860,6 +860,32 @@ export interface HubStatus {
   other_addresses?: string[];
 }
 
+/** What is in the person's own certificate. */
+export interface HubCertInfo {
+  /** Host names; one can start with `*.`. */
+  names: string[];
+  /** Names the Hub uses itself. Paired devices use them, so they keep the Hub's own certificate. */
+  kept_by_hub: string[];
+  issuer: string;
+  /** Unix seconds. */
+  until: number;
+  expired: boolean;
+}
+
+/** The person's own certificate for the Hub. */
+export interface HubCert {
+  /** One was set, even if it can't be used right now (`error`). */
+  set: boolean;
+  /** Left out while the Hub is off or the certificate can't be used. */
+  cert?: HubCertInfo;
+  /** Addresses that use it now; `*.` stands for a name the person picks. */
+  addresses: string[];
+  /** The files it follows; left out when SpoolBook keeps a copy. */
+  follows?: { cert: string; key: string };
+  /** Why it isn't used, or why a renewed one wasn't taken (then `cert` is still the older one). */
+  error?: string;
+}
+
 /** The Hub running without a window on this computer (Hub Settings › Overview, desktop only). */
 export interface BackgroundHub {
   /** False where it can't be set up; `why_not` says why, in words for people. */

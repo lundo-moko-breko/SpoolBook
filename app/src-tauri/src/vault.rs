@@ -983,7 +983,7 @@ fn project_path(state: &AppState, id: &str, path: &str, work: bool) -> CmdResult
 }
 
 /// Desktop-only `.3mf` project metadata (plates, real bed size, filaments, objects).
-/// Not exposed through `vault::dispatch` or any Hub allow-list.
+/// The Hub gives it to joined computers only.
 #[tauri::command]
 pub async fn vault_project_view(
     app: tauri::AppHandle,
@@ -1002,7 +1002,7 @@ pub async fn vault_project_view(
 }
 
 /// Desktop-only lazy object-space mesh loader for one object in a `.3mf` project.
-/// Enforces the 150k per-object triangle budget; not exposed to Hub.
+/// Enforces the 150k per-object triangle budget. The Hub gives it to joined computers only.
 #[tauri::command]
 pub async fn vault_project_mesh(
     app: tauri::AppHandle,
@@ -1013,20 +1013,30 @@ pub async fn vault_project_mesh(
     budget: Option<usize>,
 ) -> CmdResult<Value> {
     use tauri::Manager;
-    tauri::async_runtime::spawn_blocking(move || {
-        let state = app.state::<Arc<AppState>>();
-        let p = project_path(&state, &id, &path, work)?;
-        let cap = budget
-            .unwrap_or(vault::project::OBJECT_TRI_BUDGET)
-            .clamp(1, vault::project::OBJECT_TRI_BUDGET);
-        let tris = vault::project::project_mesh(&p, &object_id, cap)?;
-        Ok(json!({
-            "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
-            "triangles": tris.len(),
-        }))
-    })
-    .await
-    .map_err(err)?
+    tauri::async_runtime::spawn_blocking(move || project_mesh_now(&app.state::<Arc<AppState>>(), ProjectArgs { id, path, work, object_id: Some(object_id), budget })).await.map_err(err)?
+}
+
+/// A `.3mf` project of a model, and one of its objects.
+#[derive(Deserialize)]
+struct ProjectArgs {
+    id: String,
+    path: String,
+    #[serde(default)]
+    work: bool,
+    #[serde(default, alias = "objectId")]
+    object_id: Option<String>,
+    #[serde(default)]
+    budget: Option<usize>,
+}
+
+fn project_mesh_now(state: &AppState, a: ProjectArgs) -> CmdResult<Value> {
+    let p = project_path(state, &a.id, &a.path, a.work)?;
+    let cap = a.budget.unwrap_or(vault::project::OBJECT_TRI_BUDGET).clamp(1, vault::project::OBJECT_TRI_BUDGET);
+    let tris = vault::project::project_mesh(&p, &a.object_id.ok_or("Which object?")?, cap)?;
+    Ok(json!({
+        "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
+        "triangles": tris.len(),
+    }))
 }
 
 fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {
@@ -1589,6 +1599,11 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         }
         c if c.starts_with("vault_watcher") => crate::watchers::dispatch(state, c, args),
         "vault_review_count" => Ok(json!(artifacts(state)?.iter().filter(|r| r.record.get("tags").and_then(Value::as_array).map(|t| t.iter().any(|x| x.as_str() == Some(vault::watch::REVIEW_TAG))).unwrap_or(false)).count())),
+        "vault_project_view" => {
+            let a: ProjectArgs = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(vault::project::project_view(&project_path(state, &a.id, &a.path, a.work)?)?))
+        }
+        "vault_project_mesh" => project_mesh_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
         "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_new" => to(serde_json::to_value(new_now(state, serde_json::from_value(args).map_err(parse)?)?)),

@@ -26,9 +26,10 @@ function extractApiMembers(source: string): string[] {
   return members;
 }
 
-function extractHubAllowed(source: string): Set<string> {
-  const match = source.match(/const ALLOWED:\s*&\[&str\]\s*=\s*&\[([\s\S]*?)\];/);
-  assert.ok(match, "Could not find `const ALLOWED` in crates/spoolbook-hub/src/lib.rs");
+/** What the Hub lets a phone run, or with "COMPUTER_ALLOWED" what a joined computer may run besides. */
+function extractHubAllowed(source: string, list = "ALLOWED"): Set<string> {
+  const match = source.match(new RegExp(`const ${list}:\\s*&\\[&str\\]\\s*=\\s*&\\[([\\s\\S]*?)\\];`));
+  assert.ok(match, `Could not find \`const ${list}\` in crates/spoolbook-hub/src/lib.rs`);
   return new Set([...match[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
 }
 
@@ -71,8 +72,9 @@ test("desktop-only hub_link_* and library_look commands stay local ('here') and 
   }
 });
 
-test("every 'hub' entry with a command matches Hub ALLOWED or a Hub HTTP route", () => {
-  const allowed = extractHubAllowed(readFileSync(hubRsPath, "utf8"));
+test("every 'hub' entry with a command matches what the Hub allows a computer, or a Hub HTTP route", () => {
+  const hubRs = readFileSync(hubRsPath, "utf8");
+  const allowed = new Set([...extractHubAllowed(hubRs), ...extractHubAllowed(hubRs, "COMPUTER_ALLOWED")]);
   // `vault_sliced_piece` is served via `/api/sliced` on the Hub HTTP server.
   const hubHttpBacked = new Set(["vault_sliced_piece"]);
   for (const [name, entry] of Object.entries(HUB_MODE_API)) {
@@ -87,16 +89,8 @@ test("every 'hub' entry with a command matches Hub ALLOWED or a Hub HTTP route",
 
 test("splits Hub-capable-later items from truly hidden items", () => {
   for (const name of [
-    "vaultAdd",
-    "vaultRevision",
     "vaultRemove",
     "vaultRestore",
-    "printerPrintStart",
-    "queueAdd",
-    "cameraHealth",
-    "plateWatch",
-    "vaultProjectView",
-    "vaultProjectMesh",
     "trashList",
     "sensorList",
     "bleSettings",

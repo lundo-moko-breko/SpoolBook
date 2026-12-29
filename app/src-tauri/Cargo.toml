@@ -54,8 +54,8 @@ objc2-core-media = { version = "0.3", features = ["CMTime"] }
 objc2-core-video = { version = "0.3", features = ["CVBase", "CVBuffer", "CVImageBuffer", "CVPixelBuffer", "CVReturn"] }
 
 [target.'cfg(windows)'.dependencies]
-# System H.264 video export via Media Foundation Sink Writer (MIT / Apache-2.0).
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com"] }
+# System H.264 video export via Media Foundation Sink Writer, and starting at sign-in (MIT / Apache-2.0).
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2"

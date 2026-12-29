@@ -6,7 +6,7 @@ title: How to keep your Hub running
 
 # How to keep your Hub running
 
-Normally the Hub stops when you close SpoolBook. On a Mac that runs the Hub, SpoolBook can stay on without its window instead. Printer watching, timelapses and notifications keep working too.
+Normally the Hub stops when you close SpoolBook. On the computer that runs the Hub, SpoolBook can stay on without its window instead. Printer watching, timelapses and notifications keep working too.
 
 ## When you'd want it
 
@@ -22,9 +22,9 @@ You can also turn this on during the Setup Wizard when choosing to make this com
 
 ## Closing and quitting
 
-- Closing the window, or **Quit SpoolBook** (⌘Q), leaves the Hub running. SpoolBook leaves the Dock.
+- Closing the window leaves the Hub running. On a Mac, so does **Quit SpoolBook** (⌘Q), and SpoolBook leaves the Dock.
 - To get the window back, open SpoolBook as usual.
-- To stop everything for now, choose **SpoolBook › Quit and Stop the Hub** (⌥⌘Q). It starts again when you open SpoolBook or the next time you sign in.
+- To stop everything for now, click **Quit and Stop the Hub** in the same card. On a Mac, it's also in the SpoolBook menu (⌥⌘Q). The Hub starts again when you open SpoolBook or the next time you sign in.
 
 ## The permission question on a Mac
 
@@ -48,5 +48,5 @@ Your library, paired phones, and paired computers stay as they are. After removi
 
 - It starts when you *sign in* to this computer, not when the computer is switched on.
 - A sleeping computer cannot answer phones or other computers. Turn on **Keep this computer awake while it's the Hub** in **Hub Settings › Overview** if needed.
-- It works on a Mac for now. On Windows and Linux, the Hub runs while SpoolBook is open.
-- macOS may tell you that SpoolBook was added to your login items. Turning it off there also stops it from starting when you sign in.
+- macOS may tell you that SpoolBook was added to your login items. If you turn it off there, or under startup apps on Windows, it no longer starts when you sign in.
+- On Linux, it needs a desktop you sign in to.

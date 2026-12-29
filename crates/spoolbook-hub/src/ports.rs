@@ -204,8 +204,11 @@ mod tests {
     fn suggests_a_free_port_nearby() {
         let other = TcpListener::bind("127.0.0.1:0").unwrap();
         let taken = other.local_addr().unwrap().port();
+        // Another program may take the port right after it was suggested.
+        let still_free = |p: u16| check(p).is_ok();
+        assert!((0..5).any(|_| suggest(taken - 1, &[]).is_none_or(still_free)));
         if let Some(p) = suggest(taken - 1, &[]) {
-            assert!(p != taken && check(p).is_ok());
+            assert_ne!(p, taken);
             assert_ne!(suggest(taken - 1, &[p]), Some(p));
         }
         assert!(suggest(443, &[]).is_none_or(|p| (8443..=8473).contains(&p)));

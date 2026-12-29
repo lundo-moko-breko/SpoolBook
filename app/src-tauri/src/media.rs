@@ -2475,6 +2475,14 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
             let a: Args = serde_json::from_value(args).map_err(parse)?;
             serde_json::to_value(media_for_model_now(state, &a.model_id)?).map_err(err)
         }
+        "media_timelapse_analyse" => {
+            #[derive(Deserialize)]
+            struct Args {
+                path: String,
+            }
+            let a: Args = serde_json::from_value(args).map_err(parse)?;
+            serde_json::to_value(media_timelapse_analyse_now(state, &a.path)?).map_err(err)
+        }
         "media_list" => {
             #[derive(Deserialize, Default)]
             struct Args {

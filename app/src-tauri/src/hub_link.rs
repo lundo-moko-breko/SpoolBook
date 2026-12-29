@@ -371,9 +371,67 @@ fn set_folders(state: &AppState, f: Folders) -> Reply<()> {
 pub(crate) async fn hub_link_call(state: State<'_, Arc<AppState>>, cmd: String, args: Option<Value>) -> Reply<Value> {
     off(&state, move |s| {
         let args = args.filter(|a| !a.is_null()).unwrap_or_else(|| serde_json::json!({}));
+        if let Some((_, key)) = spoolbook_hub::FILE_COMMANDS.iter().find(|(c, _)| *c == cmd) {
+            return match with_files(s, &cmd, key, args.clone()) {
+                // The Hub restarted since: it refused before doing anything.
+                Err(e) if e.message == spoolbook_hub::FILE_GONE => {
+                    SENT.lock().unwrap().clear();
+                    with_files(s, &cmd, key, args)
+                }
+                r => r,
+            };
+        }
         ask(s, call_time(&cmd), |a, urls, token| link::call(a, urls, token, &cmd, &args))
     })
     .await
+}
+
+/// A file the Hub has already: looking at a model and then adding it sends it once.
+struct Sent {
+    library_id: String,
+    path: std::path::PathBuf,
+    size: u64,
+    changed: Option<std::time::SystemTime>,
+    at: std::time::Instant,
+    ticket: String,
+}
+static SENT: Mutex<Vec<Sent>> = Mutex::new(Vec::new());
+/// Well before the Hub forgets it.
+const SENT_FOR: Duration = Duration::from_secs(60 * 60);
+
+/// A command about files on this computer: the Hub gets the files first, and
+/// their tickets in place of the paths.
+fn with_files(state: &AppState, cmd: &str, key: &str, mut args: Value) -> Reply<Value> {
+    let library_id = saved(state).ok_or_else(not_joined)?.library_id;
+    ask(state, FILE_TIME, |a, urls, token| {
+        let at = if args.get("args").is_some() { &mut args["args"] } else { &mut args };
+        let mut one = |v: &mut Value| -> Reply<()> {
+            let path = Path::new(v.as_str().filter(|p| !p.is_empty()).ok_or_else(|| other("Choose a file first."))?).to_path_buf();
+            let meta = std::fs::metadata(&path).map_err(|e| other(format!("Couldn't read {}: {e}", path.display())))?;
+            let (size, changed) = (meta.len(), meta.modified().ok());
+            let have = {
+                let mut sent = SENT.lock().unwrap();
+                sent.retain(|s| s.at.elapsed() < SENT_FOR);
+                sent.iter().find(|s| s.library_id == library_id && s.path == path && s.size == size && s.changed == changed).map(|s| s.ticket.clone())
+            };
+            let ticket = match have {
+                Some(t) => t,
+                None => {
+                    let ticket = link::send_file(a, urls, token, &path)?;
+                    SENT.lock().unwrap().push(Sent { library_id: library_id.clone(), path, size, changed, at: std::time::Instant::now(), ticket: ticket.clone() });
+                    ticket
+                }
+            };
+            *v = Value::String(ticket);
+            Ok(())
+        };
+        match at.get_mut(key) {
+            Some(Value::Array(all)) => all.iter_mut().try_for_each(&mut one)?,
+            Some(v) => one(v)?,
+            None => return Err(other("Choose a file first.")),
+        }
+        link::call(a, urls, token, cmd, &args)
+    })
 }
 
 /// How long to wait for an answer. The Hub's slicer can take minutes.

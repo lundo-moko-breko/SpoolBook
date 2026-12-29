@@ -319,7 +319,13 @@ async fn install(app: &AppHandle, update: &Update) -> Result<(), String> {
     now().lock().unwrap().phase = Phase::Installing;
     // Checks the signature again. On Windows this starts the installer and quits.
     let update = update.clone();
-    tauri::async_runtime::spawn_blocking(move || update.install(bytes)).await.map_err(|e| e.to_string())?.map_err(|e| plain(&e))
+    let state = app.state::<std::sync::Arc<crate::AppState>>();
+    crate::background::show_next_start(&state, true);
+    let done = tauri::async_runtime::spawn_blocking(move || update.install(bytes)).await.map_err(|e| e.to_string()).and_then(|r| r.map_err(|e| plain(&e)));
+    if done.is_err() {
+        crate::background::show_next_start(&state, false);
+    }
+    done
 }
 
 #[tauri::command]
@@ -375,7 +381,6 @@ pub async fn update_install(app: AppHandle, version: String) -> Result<(), Strin
         n.error = Some(e.clone());
         return Err(e);
     }
-    crate::background::show_next_start(&app.state::<std::sync::Arc<crate::AppState>>());
     app.request_restart();
     Ok(())
 }

@@ -14,6 +14,8 @@ mod bridge;
 pub mod ports;
 mod certs;
 mod devices;
+mod own_cert;
+mod uploads;
 
 use std::collections::{BTreeMap, HashMap};
 use std::net::{IpAddr, TcpListener};
@@ -34,6 +36,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_forward::{Category, LogEvent, Severity};
 
+pub use own_cert::{OwnCert, OwnCertInfo};
+pub use uploads::{FILE_COMMANDS, FILE_GONE};
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
@@ -61,6 +65,13 @@ const CAMERA_VIEWERS: usize = 3;
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
 pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
+
+/// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
+/// link works for a phone or a computer, and the device says itself which it
+/// is, so nothing here may change a setting or delete anything. Adding to the
+/// Vault and starting a print are things a phone can do in its own ways too.
+/// Those that take a file take one the computer sent (`uploads.rs`).
+pub const COMPUTER_ALLOWED: &[&str] = &["printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "media_timelapse_analyse"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -153,6 +164,8 @@ struct Shared {
     bridge_dir: PathBuf,
     /// Short-lived signed tokens for `/api/media/download/{token}` (owner & paired devices only).
     download_tokens: Mutex<HashMap<String, DownloadEntry>>,
+    /// Files joined computers sent, waiting for the command that uses them.
+    uploads: uploads::Uploads,
 }
 
 impl Shared {
@@ -197,6 +210,7 @@ impl Shared {
 }
 
 pub struct Hub {
+    certs: Arc<own_cert::Resolver>,
     shared: Arc<Shared>,
     handle: axum_server::Handle,
     announce: Option<Announcer>,
@@ -446,9 +460,10 @@ impl Hub {
         let (cert_pem, key_pem) = ca.leaf(&names, &ips)?;
         #[cfg(test)]
         let leaf_pem = cert_pem.clone();
-        let config = axum_server::tls_rustls::RustlsConfig::from_pem(cert_pem.into_bytes(), key_pem.into_bytes())
-            .await
-            .map_err(|e| format!("Couldn't set up HTTPS: {e}"))?;
+        let certs = Arc::new(own_cert::Resolver::new(&cert_pem, &key_pem, &names)?);
+        let mut tls = rustls::ServerConfig::builder().with_no_client_auth().with_cert_resolver(certs.clone());
+        tls.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+        let config = axum_server::tls_rustls::RustlsConfig::from_config(Arc::new(tls));
 
         let listener = ports::hub(opts.port, rules.hub_chosen).await?;
         let port = listener.local_addr().map_err(|e| e.to_string())?.port();
@@ -470,6 +485,7 @@ impl Hub {
             urls: Mutex::new(Vec::new()),
             bridge_dir: opts.data_dir.join("bridge"),
             download_tokens: Mutex::new(HashMap::new()),
+            uploads: uploads::Uploads::new(opts.data_dir.join("hub-uploads")),
         });
         let app = router(shared.clone());
         let handle = axum_server::Handle::new();
@@ -537,7 +553,7 @@ impl Hub {
         let props: HashMap<String, String> = [("id".to_string(), opts.library_id.clone()), ("name".to_string(), opts.library_name.clone())].into();
         let announce = Announcer::start(&opts.library_name, &host, &ips, port, props);
 
-        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port, also_ports } })
+        Ok(Hub { shared, certs, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port, also_ports } })
     }
 
     pub fn stop(self) {
@@ -567,6 +583,21 @@ impl Hub {
         // The CA's fingerprint, so a Familiar can trust the Hub's certificate.
         let ca = certs::fingerprint(&self.shared.ca_pem).map(|f| format!("&ca={f}")).unwrap_or_default();
         Pairing { url: format!("{}/pair#{secret}{alt}{ca}", self.info.pair_url), expires_in_s: PAIRING_TTL.as_secs() }
+    }
+
+    /// Uses the person's own certificate from the next connection on, for the
+    /// names in it that the Hub doesn't use itself. None: only the Hub's.
+    pub fn set_own_cert(&self, own: Option<OwnCert>) {
+        self.certs.set(own);
+    }
+
+    pub fn own_cert(&self) -> Option<OwnCertInfo> {
+        self.certs.info()
+    }
+
+    /// What it would do here, before it is used.
+    pub fn own_cert_info(&self, own: &OwnCert) -> OwnCertInfo {
+        self.certs.info_of(own)
     }
 
     pub fn devices(&self) -> Vec<Device> {
@@ -679,6 +710,7 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/api/call/{cmd}", post(call).layer(axum::extract::DefaultBodyLimit::max(16 * 1024 * 1024)))
         // A model downloaded in the iPhone app's Model sites sheet, on its way to the Vault.
         .route("/api/upload", post(upload).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_MAX)))
+        .route("/api/files", post(computer_file))
         .route("/camera/{id}/stream", get(camera_stream))
         // A sliced file kept with a model, in pieces, for the G-code preview.
         .route("/api/sliced", get(sliced_bytes))
@@ -822,7 +854,8 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     }
     let slicer = device.kind.as_deref() == Some("slicer");
     let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else if slicer { SLICER_ALLOWED } else { ALLOWED };
-    if !allowed.contains(&cmd.as_str()) {
+    let computer = device.kind.as_deref() == Some("computer") && COMPUTER_ALLOWED.contains(&cmd.as_str());
+    if !computer && !allowed.contains(&cmd.as_str()) {
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "command_not_allowed");
         return fail(
             StatusCode::FORBIDDEN,
@@ -839,6 +872,11 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     if (viewer || slicer) && cmd == "list_records" && private_kind(&args) {
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
         return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
+    }
+    if computer {
+        if let Err(e) = s.uploads.resolve(&device.id, &cmd, &mut args) {
+            return fail(StatusCode::BAD_REQUEST, &e);
+        }
     }
     // The app learns who is calling from the Hub, never from the caller.
     if let Value::Object(m) = &mut args {
@@ -1181,6 +1219,27 @@ fn upload_name(name: &str) -> String {
     let clean: String = base.chars().filter(|c| !c.is_control() && !matches!(c, ':' | '*' | '?' | '"' | '<' | '>' | '|')).collect();
     let clean = clean.trim().trim_start_matches('.').to_string();
     if clean.is_empty() { "download".into() } else { clean.chars().take(160).collect() }
+}
+
+/// Takes a file from a joined computer and answers with its ticket.
+async fn computer_file(State(s): State<Arc<Shared>>, headers: HeaderMap, body: Body) -> Response {
+    let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "computer_file", None, "missing_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "computer_file", None, "invalid_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if device.kind.as_deref() != Some("computer") {
+        s.emit_denied(StatusCode::FORBIDDEN, "computer_file", Some(&device), "device_kind_not_allowed");
+        return fail(StatusCode::FORBIDDEN, "Only a computer connected to the Hub can send files this way.");
+    }
+    let name = upload_name(&header_text(&headers, "x-spoolbook-name").unwrap_or_default());
+    match s.uploads.receive(&device.id, &name, body).await {
+        Ok(ticket) => Json(json!({ "file": ticket })).into_response(),
+        Err(e) => fail(StatusCode::BAD_REQUEST, &e),
+    }
 }
 
 /// Saves the upload in a folder of its own, then hands it to the app
@@ -1644,6 +1703,28 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("familiar_report".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(hub.devices()[1].kind.as_deref(), Some("familiar"));
         hub.revoke(&hub.devices()[1].id.clone()).unwrap();
+
+        // A joined computer sees more than a phone, but manages no more.
+        let (_, joined) = s.devices.lock().unwrap().add("Office", Some("computer")).unwrap();
+        let mut jh = HeaderMap::new();
+        jh.insert(header::AUTHORIZATION, format!("Bearer {joined}").parse().unwrap());
+        for cmd in COMPUTER_ALLOWED {
+            assert!(!ALLOWED.contains(cmd), "{cmd} is listed twice");
+            // Those that take a file want one that was sent first.
+            let takes_file = FILE_COMMANDS.iter().any(|(c, _)| c == cmd);
+            let expect = if takes_file { StatusCode::BAD_REQUEST } else { StatusCode::OK };
+            let args = Some(Json(json!({ "path": "/etc/hosts", "paths": ["/etc/hosts"] })));
+            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), jh.clone(), args).await.status(), expect, "{cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), h.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
+        }
+        for cmd in ["trash_empty", "vault_remove", "notifications_save", "set_library", "background_hub_quit"] {
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), jh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
+        }
+        assert!(FILE_COMMANDS.iter().all(|(c, _)| COMPUTER_ALLOWED.contains(c) && !ALLOWED.contains(c)));
+        assert_eq!(computer_file(State(s.clone()), h.clone(), Body::from("x")).await.status(), StatusCode::FORBIDDEN, "not from a phone");
+        assert_eq!(computer_file(State(s.clone()), jh.clone(), Body::from("x")).await.status(), StatusCode::OK);
+        let office = hub.devices().iter().find(|d| d.kind.as_deref() == Some("computer")).unwrap().id.clone();
+        hub.revoke(&office).unwrap();
 
         // A wall screen's link carries its key after the #, and it may only watch.
         let link = hub.add_viewer("Garage TV").unwrap();
