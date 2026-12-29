@@ -1420,6 +1420,8 @@ pub fn run() {
             presets::slicer_compare_project,
             presets::slicer_connections,
             presets::project_read,
+            presets::project_file_view,
+            presets::project_file_mesh,
             presets::calibration_project,
             presets::presets_scan,
             presets::preset_pull,

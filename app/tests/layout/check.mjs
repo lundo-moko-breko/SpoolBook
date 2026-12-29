@@ -196,6 +196,17 @@ const PAGES = [
     const wide = await p.evaluate(() => { const m = document.querySelector(".vault-tree-panel"); return m.scrollWidth > m.clientWidth + 1; });
     if (wide) throw new Error("the Tools tab is wider than its panel");
   } },
+  { name: "transmogrify-preview", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tab:has-text('Tools')");
+    await p.click(".vault-tool:has-text('Transmogrify a file')");
+    await p.click("button:has-text('Preview the plates')");
+    // The chosen printer's bed, not the sample project's 256 mm one.
+    await p.waitForSelector(".project-viewer-foot:has-text('Bed 350 × 350 mm')");
+    const wide = await p.evaluate(() => { const m = document.querySelector(".project-viewer"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the plate preview is wider than its dialog");
+  } },
   { name: "vault-folders-tab", nav: "Vault", then: async (p) => {
     const mob = p.locator(".vault-tree-toggle-mob");
     if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
