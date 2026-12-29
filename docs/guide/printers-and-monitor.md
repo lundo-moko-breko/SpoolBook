@@ -26,6 +26,12 @@ When your printers are connected, **Printer monitor** displays:
 
 Adjust what text appears over camera feeds on this device in **Device Settings › Camera view**.
 
+### Set a fan
+
+Open a printer in **Printer monitor**, then press **Set…** beside a fan in the **Fans** box. Each fan the printer lets SpoolBook change has the button: part cooling, aux and chamber fans on Anycubic printers in LAN Mode, and the part fan and named fans on Klipper printers. SpoolBook can't set fans on Bambu Lab printers yet.
+
+The speed stays until the print's own G-code changes it, so set the fan back when you're done. On the Anycubic Kobra S1 Max, **Chamber** is the air filter fan.
+
 ## Camera watch (failure detection)
 
 SpoolBook can watch your printer cameras locally for spaghetti or detached prints using Obico's open-source failure-detection model running on your own computer.

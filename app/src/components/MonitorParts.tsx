@@ -183,7 +183,7 @@ export function TempChart(props: { trend: TrendSample[] }) {
 
 // ---- Fans -----------------------------------------------------------------------
 
-export function Fans(props: { fans: LiveFan[]; printerId: string; canSet: boolean }) {
+export function Fans(props: { fans: LiveFan[]; printerId: string; canSet: boolean; printing: boolean }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -202,17 +202,19 @@ export function Fans(props: { fans: LiveFan[]; printerId: string; canSet: boolea
       setBusy(false);
     }
   };
+  // The tag stays while the fan runs at the speed set here. A fan that's off again needs
+  // no reminder, except during a print, where off may not be what the G-code asked for.
+  const byYou = (f: LiveFan) => set[f.id] !== undefined && Math.abs(f.pct - set[f.id]) <= 1 && (f.pct > 0 || props.printing);
   return (
     <div className="mon-fans">
       {props.fans.map((f) => (
         <div key={f.id} className="mon-fan">
-          <span className="mon-fan-name">{f.name}{set[f.id] !== undefined && <span className="mon-tag">set by you</span>}</span>
+          <span className="mon-fan-name">{f.name}{byYou(f) && <span className="mon-tag">set by you</span>}</span>
           <span className="mon-meter" aria-hidden><span style={{ width: `${f.pct}%` }} /></span>
           <b>{Math.round(f.pct)}%</b>
-          {f.settable && props.canSet && editing !== f.id && (
-            <button className="btn small-btn" onClick={() => { setEditing(f.id); setValue(Math.round(f.pct)); }}>Set…</button>
-          )}
-          {!(f.settable && props.canSet && editing !== f.id) && <span />}
+          {f.settable && props.canSet ? (
+            <button className="btn small-btn" aria-label={`Set ${f.name}`} disabled={editing === f.id} onClick={() => { setEditing(f.id); setValue(Math.round(f.pct)); }}>Set…</button>
+          ) : <span />}
           {editing === f.id && (
             <div className="mon-fan-set" role="group" aria-label={`Set ${f.name}`}>
               <input type="range" min={0} max={100} step={5} value={value} onChange={(e) => setValue(Number(e.target.value))} aria-label={`${f.name} speed`} />
