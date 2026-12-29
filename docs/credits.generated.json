@@ -1,8 +1,8 @@
 {
   "lockHashes": {
-    "cargoLock": "db11bc7d579205d6",
+    "cargoLock": "a753a1e68d478799",
     "stepCargoLock": "d93c5a9b79b4733a",
-    "appPackageLock": "bddf428498696edd"
+    "appPackageLock": "c1c7a03b0fc806ef"
   },
   "stats": {
     "totalPackages": 691,

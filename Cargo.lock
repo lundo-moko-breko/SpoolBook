@@ -5200,7 +5200,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-app"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -5247,7 +5247,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-cli"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "serde_json",
  "spoolbook-core",
@@ -5257,7 +5257,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-core"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "hex",
  "rusqlite",
@@ -5270,7 +5270,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-discovery"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "if-addrs",
  "mdns-sd",
@@ -5282,7 +5282,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-familiar"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "gethostname",
  "keyring",
@@ -5300,7 +5300,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-forward"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "chrono",
  "gethostname",
@@ -5314,7 +5314,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-hub"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "axum",
  "axum-server",
@@ -5341,7 +5341,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-link"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -5357,7 +5357,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-probe"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "ring",
@@ -5369,7 +5369,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-scrying"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -5384,7 +5384,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-secrets"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "hex",
  "keyring",
@@ -5394,7 +5394,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-sensors"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "btleplug",
  "futures-util",
@@ -5406,7 +5406,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-slicers"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -5419,7 +5419,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vault"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "chrono",
  "hex",
@@ -5436,7 +5436,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vision"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "image",
  "objc2",
@@ -5449,7 +5449,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-watch"
-version = "0.4.2"
+version = "0.5.0"
 dependencies = [
  "hex",
  "image",
