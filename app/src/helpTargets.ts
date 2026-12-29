@@ -26,6 +26,7 @@ export const HELP_LINK_TARGETS = {
   shopping: { label: "Shopping", slug: "places-and-shopping", heading: "shopping-list" },
   labelsAndNfc: { label: "Labels", slug: "labels-and-nfc" },
   connectPrinter: { label: "Printers › Live status", slug: "connect-a-printer" },
+  tryPrinter: { label: "Printers › Printer check", slug: "try-an-untested-printer" },
   printFromOrcaslicer: { label: "Printers › Send from your slicer", slug: "print-from-orcaslicer" },
   phoneNotifications: { label: "Hub Settings › Notifications", slug: "phone-notifications" },
   phoneAndHub: { label: "Hub Settings › Overview", slug: "phone-and-hub" },

@@ -6,6 +6,7 @@ import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
+import TesterWatcher from "./components/TesterWatcher";
 import DonatePrompt from "./components/DonatePrompt";
 import { currentModelFolderEnv, ModelFolderPromptModal, notifyVaultStoreChanged } from "./components/ModelFolderPrompt";
 import { shouldPromptAfterOpenLibrary } from "./modelFolderReminder.pure";
@@ -622,6 +623,7 @@ export default function App() {
       <LoreContextProvider>
         <RunWatcher />
         <NoticeWatcher />
+        <TesterWatcher />
         <ShoppingOfflineSync
           ready={offlineCopyReady && !pairing && !error}
           data={{

@@ -641,12 +641,17 @@ pub struct BambuTest {
 /// Tries a Bambu printer before its settings are saved. The code given here, or
 /// else the one already in the keychain for `id`, is used; nothing is stored.
 pub fn bambu_test_now(id: Option<&str>, host: &str, serial: &str, code: Option<&str>) -> CmdResult<BambuTest> {
+    let (live, pin) = bambu::test(&bambu_try(id, host, serial, code)?)?;
+    Ok(BambuTest { live, pin })
+}
+
+/// How to reach a Bambu printer whose settings may not be saved yet.
+pub(crate) fn bambu_try(id: Option<&str>, host: &str, serial: &str, code: Option<&str>) -> CmdResult<bambu::Target> {
     if host.trim().is_empty() || serial.trim().is_empty() {
         return Err("Type the printer's address and serial number first.".into());
     }
     let code = code.map(str::to_string).filter(|c| !c.trim().is_empty()).or_else(|| id.and_then(bambu_code)).ok_or("Type the access code from the printer's screen.")?;
-    let (live, pin) = bambu::test(&bambu::Target { host: host.trim().into(), serial: serial.trim().into(), code, pin: None })?;
-    Ok(BambuTest { live, pin })
+    Ok(bambu::Target { host: host.trim().into(), serial: serial.trim().into(), code, pin: None })
 }
 
 #[tauri::command]
