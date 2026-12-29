@@ -653,6 +653,10 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         (Some(9), _) | (_, "auto_leveling") => Some("Levelling the bed…".to_string()),
         _ => None,
     };
+    // Until the first layer (fetching, heating, leveling: about 14 minutes) the printer can
+    // still give the numbers of the print before: 100% done, no time left, its filament.
+    let getting_ready = state == "printing"
+        && (matches!(status, Some(4 | 5 | 6 | 9)) || matches!(pstate, "downloading" | "checking" | "preheating" | "heating" | "auto_leveling" | "leveling" | "flow_calibration" | "flow_calibrating" | "vibration_compensation" | "resonance") || num(p("curr_layer")) == Some(0.0));
     let t = |k: &str| r.get("tempature").and_then(|x| x.get(k)).or_else(|| info.pointer(&format!("/temp/{k}")));
     let mut temps = Vec::new();
     if let Some(a) = num(t("curr_nozzle_temp")) {
@@ -694,12 +698,12 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         state: state.into(),
         message,
         file: p("display_filename").or(p("filename")).and_then(Value::as_str).filter(|f| !f.is_empty()).map(base_name),
-        progress: num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
-        layer: num(p("curr_layer")).map(|x| x as u32),
+        progress: num(p("progress")).map(|x| if getting_ready { 0.0 } else { (x / 100.0).clamp(0.0, 1.0) }),
+        layer: num(p("curr_layer")).filter(|_| !getting_ready).map(|x| x as u32),
         layers: num(p("total_layers")).map(|x| x as u32).filter(|x| *x > 0),
         elapsed_s: num(p("print_time")).map(|m| m * 60.0),
-        remaining_s: num(p("remain_time")).map(|m| m * 60.0),
-        used_mm: num(p("supplies_usage")),
+        remaining_s: num(p("remain_time")).filter(|m| !getting_ready || *m > 0.0).map(|m| m * 60.0),
+        used_mm: num(p("supplies_usage")).filter(|_| !getting_ready),
         used_g: None,
         total_g: None,
         temps,
@@ -1094,6 +1098,23 @@ mod tests {
         let d = parse_discovery(&json!({"ctrlType": "cloud", "modelId": 20029})).unwrap();
         assert_eq!(d.ctrl_type, "cloud");
         assert!(parse_discovery(&json!({"ctrlType": "lan", "token": "short"})).is_err());
+    }
+
+    #[test]
+    fn the_print_before_is_not_this_ones_progress() {
+        let project = |status: i64, state: &str, layer: i64, progress: i64, remain: i64| {
+            let mut r = Map::new();
+            r.insert("info".into(), json!({"project": {"print_status": status, "state": state, "filename": "a.gcode", "curr_layer": layer, "total_layers": 209, "progress": progress, "remain_time": remain, "supplies_usage": 9000}}));
+            live_from(&r)
+        };
+        for l in [project(9, "auto_leveling", 209, 100, 0), project(1, "preheating", 209, 100, 0), project(1, "printing", 0, 100, 0)] {
+            assert_eq!((l.state.as_str(), l.progress, l.layer, l.remaining_s, l.used_mm), ("printing", Some(0.0), None, None, None));
+        }
+        // The time it is going to take is worth showing already.
+        assert_eq!(project(9, "auto_leveling", 0, 0, 166).remaining_s, Some(9960.0));
+        let l = project(1, "printing", 209, 100, 0);
+        assert_eq!((l.progress, l.layer, l.remaining_s, l.used_mm), (Some(1.0), Some(209), Some(0.0), Some(9000.0)));
+        assert_eq!(project(2, "finished", 209, 100, 0).progress, Some(1.0));
     }
 
     #[test]
