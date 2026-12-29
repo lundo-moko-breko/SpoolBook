@@ -28,14 +28,15 @@ trap 'exit 1' INT TERM HUP
 SETUP="SpoolBook_${VERSION}_x64-setup.exe"
 MSI="SpoolBook_${VERSION}_x64_en-US.msi"
 APPIMAGE="SpoolBook_${VERSION}_amd64.AppImage"
+APPIMAGE_ARM="SpoolBook_${VERSION}_aarch64.AppImage"
 MAC="SpoolBook_${VERSION}_universal.app.tar.gz"
 
 echo "Downloading the $TAG files…"
-for f in "$SETUP" "$MSI" "$APPIMAGE" "$MAC"; do
+for f in "$SETUP" "$MSI" "$APPIMAGE" "$APPIMAGE_ARM" "$MAC"; do
   gh release download "$TAG" --repo "$REPO" --dir "$tmp" --pattern "$f" || { echo "$f isn't on the $TAG release yet."; exit 1; }
 done
 
-for f in "$SETUP" "$MSI" "$APPIMAGE"; do
+for f in "$SETUP" "$MSI" "$APPIMAGE" "$APPIMAGE_ARM"; do
   gh attestation verify "$tmp/$f" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" \
     --source-ref "refs/tags/$TAG" --deny-self-hosted-runners >/dev/null || { echo "GitHub can't vouch for $f. Not signing anything."; exit 1; }
   echo "Built by the Release workflow: $f"
@@ -57,7 +58,7 @@ gh release view "$TAG" --repo "$REPO" --json body -q .body | tr -d '\r' | awk '/
 
 echo "Signing. macOS asks before the update key is used: enter your Mac password and click Allow."
 pair=$(security find-generic-password -s "SpoolBook update key" -w) || { echo "Couldn't read the update key. Nothing was published."; exit 1; }
-for f in "$SETUP" "$MSI" "$APPIMAGE" "$MAC"; do
+for f in "$SETUP" "$MSI" "$APPIMAGE" "$APPIMAGE_ARM" "$MAC"; do
   (cd app && TAURI_SIGNING_PRIVATE_KEY="${pair#* }" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="${pair%% *}" npx --no-install tauri signer sign --app-version "$VERSION" "$tmp/$f" >/dev/null)
 done
 unset pair
@@ -65,7 +66,7 @@ unset pair
 node scripts/update-manifest.mjs build "$VERSION" "$tmp/notes.md" "$tmp/latest.json" \
   "darwin-aarch64=$tmp/$MAC" "darwin-x86_64=$tmp/$MAC" \
   "windows-x86_64-nsis=$tmp/$SETUP" "windows-x86_64-msi=$tmp/$MSI" \
-  "linux-x86_64-appimage=$tmp/$APPIMAGE"
+  "linux-x86_64-appimage=$tmp/$APPIMAGE" "linux-aarch64-appimage=$tmp/$APPIMAGE_ARM"
 
 echo; echo "What people will see:"; echo; cat "$tmp/notes.md"; echo
 if [ -n "${DRY_RUN:-}" ]; then echo "Dry run: nothing was published."; exit 0; fi
