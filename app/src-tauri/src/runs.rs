@@ -95,15 +95,24 @@ fn settle_these(state: &AppState, open: Vec<StoredRecord>, live: &[LiveEntry], n
             changed |= close(state, &p, end, at, now).is_ok();
             continue;
         }
-        let progress = e.live.progress.unwrap_or(0.0);
         let had = num(&p.record, "progress").unwrap_or(0.0);
         let seen_lately = time(text(&p.record, "last_seen_printing")).is_some_and(|t| now - t < chrono::TimeDelta::minutes(1));
         let seen = p.record.get("seen_printing") == Some(&Value::Bool(true));
-        if busy(&e.live) && (!seen || progress - had >= 0.05 || !seen_lately) {
+        // The newest word counts, also a lower one: at the start some printers still say how far
+        // the print before got. 0 % is only news before the first layer; nothing at all never is.
+        let far = match e.live.progress {
+            Some(x) if x > 0.0 || e.live.layer == Some(0) => x,
+            _ => had,
+        };
+        let before = e.live.last_job.as_ref().map(job_mark).filter(|_| p.record.get("job_before").is_none());
+        if busy(&e.live) && (!seen || (far - had).abs() >= 0.05 || !seen_lately || before.is_some()) {
             let mut r = p.record.clone();
             r["seen_printing"] = json!(true);
-            r["progress"] = json!(progress.max(had));
+            r["progress"] = json!(far);
             r["last_seen_printing"] = json!(iso(now));
+            if let Some(b) = before {
+                r["job_before"] = json!(b);
+            }
             let _ = save_now(state, RecordKind::Print, r, Some(p.path), Some(p.version), None);
         }
     }
@@ -112,6 +121,11 @@ fn settle_these(state: &AppState, open: Vec<StoredRecord>, live: &[LiveEntry], n
 
 fn busy(l: &Live) -> bool {
     matches!(l.state.as_str(), "printing" | "paused")
+}
+
+/// Tells the printer's last job apart from the one before it (LAN Mode gives them all the id -1).
+fn job_mark(j: &spoolbook_scrying::Job) -> String {
+    format!("{}|{}|{}", j.file, j.used_mm.unwrap_or(0.0), j.print_s.unwrap_or(0.0))
 }
 
 /// How a print ended, and how far it got (0 to 1). None: not over yet.
@@ -134,6 +148,8 @@ fn end_of(r: &Value, l: &Live, now: DateTime<Utc>) -> Option<(&'static str, f64)
         "error" => Some(("error", by_length(l.used_mm).unwrap_or(progress))),
         // Idle: the printer may already have cleared the job.
         _ => Some(match l.last_job.as_ref().filter(|j| !j.status.is_empty()) {
+            // Still the job before this one: the printer restarted and lost this print.
+            Some(j) if progress < 0.99 && text(r, "job_before") == Some(job_mark(j).as_str()) => ("error", progress),
             Some(j) if j.status == "completed" => ("completed", 1.0),
             Some(j) => (if j.status == "cancelled" { "cancelled" } else { "error" }, by_length(j.used_mm).unwrap_or(progress)),
             None if progress >= 0.99 => ("completed", 1.0),
@@ -192,6 +208,9 @@ fn close(state: &AppState, p: &StoredRecord, (status, share): (&str, f64), (end,
         r["end_estimated"] = json!(true);
     }
     r["settled"] = json!(true);
+    if let Some(o) = r.as_object_mut() {
+        o.remove("job_before");
+    }
     r["progress"] = json!(share);
     r["used_g"] = json!(round1(total));
     let id = text(&r, "id").unwrap_or_default().to_string();
@@ -265,6 +284,15 @@ mod tests {
         assert_eq!(end(&Live { last_job: job("completed", None, None), ..live("idle") }), Some(("completed", 1.0)));
         assert_eq!(end(&Live { last_job: job("cancelled", None, Some(3000.0)), ..live("idle") }), Some(("cancelled", 0.25)));
 
+        // The printer restarted mid-print: it comes back idle, and its last job is the one before.
+        let mut lost = run();
+        lost["job_before"] = json!(job_mark(&job("completed", None, Some(4969.0)).unwrap()));
+        let back = |mm: f64| Live { last_job: job("completed", None, Some(mm)), ..live("idle") };
+        assert_eq!(end_of(&lost, &back(4969.0), now), Some(("error", 0.4)));
+        assert_eq!(end_of(&lost, &back(12000.0), now), Some(("completed", 1.0)), "this print's own");
+        lost["progress"] = json!(1.0);
+        assert_eq!(end_of(&lost, &back(4969.0), now), Some(("completed", 1.0)));
+
         // Not seen running yet: "complete" is the print before it.
         let mut r = run();
         r["seen_printing"] = json!(false);
@@ -324,6 +352,10 @@ mod tests {
         let now = at("2026-12-22T10:10:00Z");
         assert!(!settle_these(&state, prints(), &[entry(Live { progress: Some(0.5), ..live("printing") })], now));
         assert_eq!((prints()[0].record["seen_printing"].clone(), prints()[0].record["progress"].clone()), (json!(true), json!(0.5)));
+        for (says, kept) in [(1.0, 1.0), (0.0, 1.0), (0.1, 0.1), (0.5, 0.5)] {
+            settle_these(&state, prints(), &[entry(Live { progress: Some(says), ..live("printing") })], now);
+            assert_eq!(prints()[0].record["progress"].as_f64(), Some(kept));
+        }
         assert_eq!(spool().get("remaining_g"), None);
 
         let stale = prints();
@@ -338,5 +370,35 @@ mod tests {
         // Another computer that still had it open is refused, and takes nothing.
         assert!(!settle_these(&state, stale, &over, now));
         assert_eq!(num(&spool(), "remaining_g"), Some(950.0));
+    }
+
+    /// As a Kobra S1 Max did: the record said 100 % from the print before, then the printer
+    /// restarted in its first layer and came back idle.
+    #[test]
+    fn a_restart_mid_print_takes_only_what_was_printed() {
+        for (got_to, layer, used) in [(0.0, 0, 0.0), (0.25, 50, 13.5)] {
+            let dir = tempfile::tempdir().unwrap();
+            let lib_dir = dir.path().join("library");
+            std::fs::create_dir_all(&lib_dir).unwrap();
+            let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+            let mut r = run();
+            r["progress"] = json!(1.0);
+            lib.save_record(RecordKind::Print, r, None, None, "t").unwrap();
+            lib.save_record(RecordKind::Spool, json!({ "id": "pla-1", "reagent_id": "x", "color": "Grey", "weight_g": 1000.0 }), None, None, "t").unwrap();
+            let state = AppState::for_test(lib, dir.path().to_path_buf());
+            let prints = || records(&state, RecordKind::Print).unwrap();
+
+            let now = at("2026-12-22T10:20:00Z");
+            let old = || job("completed", None, Some(4969.0));
+            assert!(!settle_these(&state, prints(), &[entry(Live { progress: Some(got_to), layer: Some(layer), last_job: old(), ..live("printing") })], now));
+            assert_eq!(prints()[0].record["progress"].as_f64(), Some(got_to));
+            // Gone while it restarts: not over yet.
+            assert!(!settle_these(&state, prints(), &[entry(Live::offline("off"))], now));
+            assert!(settle_these(&state, prints(), &[entry(Live { last_job: old(), ..live("idle") })], now));
+            let p = prints()[0].record.clone();
+            assert_eq!((text(&p, "status"), num(&p, "used_g"), p.get("job_before")), (Some("error"), Some(used), None));
+            let spool = records(&state, RecordKind::Spool).unwrap()[0].record.clone();
+            assert_eq!(num(&spool, "remaining_g"), (got_to > 0.0).then_some(987.5));
+        }
     }
 }
