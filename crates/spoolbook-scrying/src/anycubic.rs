@@ -354,6 +354,8 @@ pub struct Watch {
 
 const IDLE: Duration = Duration::from_secs(120);
 
+const NO_ANSWER: &str = "The printer didn't answer the command in time.";
+
 impl Watch {
     pub fn start(host: &str) -> Watch {
         let shared = Arc::new(Mutex::new(Shared { touched: Some(Instant::now()), ..Default::default() }));
@@ -447,7 +449,32 @@ impl Watch {
                 }
             }
             if Instant::now() >= until {
-                return Err("The printer didn't answer the command in time.".into());
+                return Err(NO_ANSWER.into());
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+
+    /// Asks for the fan report until it shows `asked`, for up to `wait`.
+    fn fan_shows(&self, asked: &Value, wait: Duration) -> Result<(), String> {
+        let until = Instant::now() + wait;
+        let mut next_ask = Instant::now();
+        loop {
+            {
+                let mut s = self.shared.lock().unwrap();
+                s.touched = Some(Instant::now());
+                if fan_matches(s.reports.get("fan"), asked) {
+                    return Ok(());
+                }
+                if Instant::now() >= next_ask {
+                    if let Some(topic) = s.session.as_ref().map(|x| command_topic(x, "fan")) {
+                        s.outbox.push((topic, json!({"type": "fan", "action": "query", "data": {}}).to_string().into_bytes()));
+                    }
+                    next_ask = Instant::now() + Duration::from_secs(2);
+                }
+            }
+            if Instant::now() >= until {
+                return Err("The printer didn't change the fan. Check it on the printer.".into());
             }
             std::thread::sleep(Duration::from_millis(100));
         }
@@ -808,7 +835,19 @@ pub fn ace_feeders(m: Option<&Value>) -> Vec<Feeder> {
 
 /// Sets one fan: `part`, `aux` or `box` (the chamber fan), 0 to 100 %.
 pub fn set_fan(w: &Watch, fan: &str, pct: u32) -> Result<(), String> {
-    w.command("fan", "setSpeed", fan_data(fan, pct)?, Duration::from_secs(10)).map(|_| ())
+    let data = fan_data(fan, pct)?;
+    match w.command("fan", "setSpeed", data.clone(), Duration::from_secs(2)) {
+        // The Kobra S1 Max changes the fan without answering, so its fan report is the proof.
+        Err(e) if e == NO_ANSWER => w.fan_shows(&data, Duration::from_secs(10)),
+        r => r.map(|_| ()),
+    }
+}
+
+/// Whether the printer's fan report has the speed that was asked for.
+fn fan_matches(report: Option<&Value>, asked: &Value) -> bool {
+    asked.as_object().is_some_and(|a| {
+        a.iter().all(|(k, v)| matches!((num(report.and_then(|r| r.get(k))), num(Some(v))), (Some(is), Some(want)) if (is - want).abs() <= 1.0))
+    })
 }
 
 /// What `fan/setSpeed` carries: exactly one fan per message.
@@ -1164,6 +1203,19 @@ mod tests {
         assert_eq!(fan_data("box", 40), Ok(json!({"box_fan_level": 40})));
         assert_eq!(fan_data("aux", 140), Ok(json!({"aux_fan_speed_pct": 100})));
         assert!(fan_data("hotend", 40).is_err());
+        // No answer to setSpeed (seen on a Kobra S1 Max): the fan report settles it.
+        let asked = fan_data("box", 50).unwrap();
+        assert!(!fan_matches(None, &asked));
+        assert!(!fan_matches(Some(&json!({"fan_speed_pct": 50, "box_fan_level": 0})), &asked));
+        let w = Watch { host: "test".into(), shared: Arc::new(Mutex::new(Shared::default())) };
+        assert!(w.fan_shows(&asked, Duration::ZERO).is_err());
+        let sh = w.shared.clone();
+        let printer = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(150));
+            take_report(&mut sh.lock().unwrap(), json!({"type": "fan", "action": "query", "state": "done", "data": {"fan_speed_pct": 0, "box_fan_level": 50}}));
+        });
+        assert_eq!(w.fan_shows(&asked, Duration::from_secs(5)), Ok(()));
+        printer.join().unwrap();
     }
 
     #[test]
