@@ -36,6 +36,7 @@ Opening a kept `.3mf` project in a slicer always opens a working copy, so your s
   - **Keep as new revision**: saves your work as the next revision. Pick a **Branch** (such as `main` or a printer code) and add **What changed** notes. The previous revision stays safely renamed with its revision number.
   - **Overwrite**: replaces the kept file it came from. The older copy moves to `.spoolbook/trash` for 30 days.
   - **Throw away**: deletes the working copy, with the changes in it. The kept file isn't touched.
+- Copies someone is working on at another computer show under **Open on other computers**. See [Connect a computer to a Hub](connect-computer-to-hub.md) for how these backups work.
 - Click a kept file to rename it, add a label or notes, set its status (**Tested**, **Good**, **Failed**, or **Archived**), star it with **Use this one first**, or delete it to `.spoolbook/trash` (kept for 30 days; the newest revision on `main` cannot be deleted).
 
 ## Slicing and starting a print

@@ -1658,6 +1658,20 @@ export interface VaultWork {
   kind: "project" | "sliced" | "model";
   /** On a computer connected to a Hub: a copy on this computer, not one on the Hub. */
   here?: boolean;
+  /** With `here`: the Hub has a backup of it as it is now. */
+  backed_up?: boolean;
+}
+/** The Hub's last backup of a working copy that is open on a computer connected to it. */
+export interface VaultDraft {
+  /** The computer's id on the Hub, and its name. */
+  device: string;
+  computer: string;
+  file: string;
+  from: string;
+  size: number;
+  at: string;
+  /** It's this computer's own. */
+  mine: boolean;
 }
 export interface VaultMesh {
   data: string;

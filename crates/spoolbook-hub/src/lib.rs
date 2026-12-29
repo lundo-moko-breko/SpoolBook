@@ -71,7 +71,8 @@ pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagen
 /// is, so nothing here may change a setting or delete anything. Adding to the
 /// Vault and starting a print are things a phone can do in its own ways too.
 /// Those that take a file take one the computer sent (`uploads.rs`).
-pub const COMPUTER_ALLOWED: &[&str] = &["network_settings", "network_scan", "network_finds", "printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "media_timelapse_analyse"];
+/// `vault_draft_drop` takes back a backup, and only the caller's own.
+pub const COMPUTER_ALLOWED: &[&str] = &["network_settings", "network_scan", "network_finds", "printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "vault_drafts", "vault_draft_save", "vault_draft_drop", "vault_draft_keep", "media_timelapse_analyse"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
@@ -1850,7 +1851,7 @@ mod tests {
             assert_eq!(call(State(s.clone()), Path(cmd.to_string()), jh.clone(), args).await.status(), expect, "{cmd}");
             assert_eq!(call(State(s.clone()), Path(cmd.to_string()), h.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
         }
-        for cmd in ["trash_empty", "vault_remove", "notifications_save", "set_library", "background_hub_quit"] {
+        for cmd in ["trash_empty", "vault_remove", "notifications_save", "set_library", "background_hub_quit", "vault_draft_discard"] {
             assert_eq!(call(State(s.clone()), Path(cmd.into()), jh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
         }
         assert!(FILE_COMMANDS.iter().all(|(c, _)| COMPUTER_ALLOWED.contains(c) && !ALLOWED.contains(c)));

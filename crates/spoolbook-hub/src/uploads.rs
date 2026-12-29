@@ -21,6 +21,7 @@ pub const FILE_COMMANDS: &[(&str, &str)] = &[
     ("vault_add", "path"),
     ("vault_revision", "path"),
     ("vault_add_files", "paths"),
+    ("vault_draft_save", "path"),
     ("printer_print_info", "path"),
     ("printer_print_start", "path"),
     ("printer_queue_add", "path"),
@@ -70,7 +71,7 @@ impl Uploads {
     pub(crate) async fn receive(&self, device: &str, name: &str, body: Body) -> Result<String, String> {
         let cant = |e: std::io::Error| format!("The Hub couldn't save the file: {e}");
         self.forget_old();
-        let waiting: u64 = self.list.lock().unwrap().values().filter(|u| u.device == device).map(|u| u.size).sum();
+        let waiting: u64 = self.list.lock().unwrap().values().filter(|u| u.device == device && u.file.is_file()).map(|u| u.size).sum();
         let id = crate::random_token(16);
         let dir = self.dir.join(&id);
         std::fs::create_dir_all(&dir).map_err(cant)?;

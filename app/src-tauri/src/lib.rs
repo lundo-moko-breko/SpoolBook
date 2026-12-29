@@ -1263,6 +1263,7 @@ fn start_background(host: &Host, hub_on: bool) {
     notifications::start(host.clone());
     runs::start(host.clone());
     hub_cert::start(host.clone());
+    hub_link::start_backups(host.clone());
     let h = host.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));

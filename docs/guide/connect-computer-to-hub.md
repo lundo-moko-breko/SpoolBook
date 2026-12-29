@@ -62,7 +62,15 @@ On a joined computer, a model opens in the slicer on that computer:
 2. Change it and save in the slicer as usual. The copy shows up under **Working copies**, marked **On this computer**.
 3. To keep your changes, choose **Keep as new revision**. SpoolBook sends the file to the Hub, and every computer sees it. The revision before it stays.
 
-Until you keep them, your changes are only on that computer: the Hub and your other computers don't have them. SpoolBook says so at the top of the **Vault**, on the model, and before you disconnect from the Hub.
+Until you keep it, your copy isn't a revision, and SpoolBook reminds you at the top of the **Vault**, on the model, and before you disconnect from the Hub.
+
+### Backups of your working copies
+
+Each time you save in the slicer, SpoolBook sends a backup of the copy to the Hub a few seconds later. The copy is then marked **Backed up**. If the Hub is away, the backup goes there once it's back. SpoolBook has to be open on that computer.
+
+The Hub keeps only the last backup of each copy. It goes away when you keep the copy as a new revision or throw it away.
+
+The Hub's computer and the other joined computers show it on the model, under **Open on other computers**, with the name of the computer it's open on. If that computer has a problem, click **Keep as new revision…** next to the backup on any of them. The copy on the first computer stays as it is, but changes saved there after the last backup aren't in the new revision. On the Hub's computer you can also throw a backup away.
 
 A copy you saved is never replaced: opening the same model again opens your copy until you keep it or throw it away. If the button isn't there, choose where the slicer is in **Device Settings › Slicers**.
 

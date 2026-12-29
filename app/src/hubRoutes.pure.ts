@@ -25,9 +25,9 @@ const HUB = new Set([
   "watch_test_result",
   // Only for a joined computer, not for phones (COMPUTER_ALLOWED in the Hub).
   "network_settings", "network_scan", "network_finds", "printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view",
-  "vault_project_mesh", "media_timelapse_analyse", "vault_new",
+  "vault_project_mesh", "media_timelapse_analyse", "vault_new", "vault_drafts", "vault_draft_keep", "vault_draft_drop",
   // These take a file, which goes to the Hub first.
-  "vault_inspect", "vault_add", "vault_revision", "vault_add_files", "printer_print_info", "printer_print_start",
+  "vault_inspect", "vault_add", "vault_revision", "vault_add_files", "vault_draft_save", "printer_print_info", "printer_print_start",
   "printer_queue_add",
 ]);
 

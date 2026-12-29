@@ -2425,9 +2425,17 @@ function PrintPicturesSection(props: {
   const extraItems = [...nonSnapItems.slice(rowCapacity), ...snapItems];
   const toLoad = expanded ? [...nonSnapItems, ...snapItems] : firstRowItems;
 
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+
   // Lazy-load only visible thumbnails while collapsed; load the rest when expanded.
   useEffect(() => {
-    let dead = false;
+    // Not stopped by a redraw: each picture is asked for once, so it would stay blank.
     const pending = toLoad.filter((m) => m.path && !requestedRef.current.has(m.path));
     if (!pending.length) return;
     for (const m of pending) requestedRef.current.add(m.path!);
@@ -2437,15 +2445,12 @@ function PrintPicturesSection(props: {
         if (!m.path || !thumbPath) continue;
         try {
           const u = await api.mediaPicture(thumbPath);
-          if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
+          if (!gone.current) setUrls((prev) => ({ ...prev, [m.path!]: u }));
         } catch {
           /* best-effort */
         }
       }
     })();
-    return () => {
-      dead = true;
-    };
   }, [toLoad]);
 
   useEffect(() => {

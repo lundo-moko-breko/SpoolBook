@@ -285,9 +285,9 @@ export function HubDisconnectModal(props: {
   onCancel: () => void;
 }) {
   const copy = disconnectConfirmCopy(props.link);
-  const [unsent, setUnsent] = useState(0);
+  const [unsent, setUnsent] = useState({ all: 0, safe: 0 });
   useEffect(() => {
-    api.vaultUnsent().then((l) => setUnsent(l.length)).catch(() => {});
+    api.vaultUnsent().then((l) => setUnsent({ all: l.length, safe: l.filter((c) => c.backed_up).length })).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -314,9 +314,13 @@ export function HubDisconnectModal(props: {
         </button>
         <h2>{copy.title}</h2>
         <p className="small">{copy.body}</p>
-        {unsent > 0 && (
+        {unsent.all > 0 && (
           <div className="notice" role="note">
-            <b>{unsent === 1 ? "A changed working copy is" : `${unsent} changed working copies are`} only on this computer.</b> To put {unsent === 1 ? "it" : "them"} on the Hub, stay connected and choose <b>Keep as new revision</b> in the <b>Vault</b> first. If you disconnect, {unsent === 1 ? "it shows" : "they show"} again when this computer joins the same Hub.
+            <b>{unsent.all === 1 ? "A changed working copy on this computer isn't a revision yet." : `${unsent.all} changed working copies on this computer aren't revisions yet.`}</b>{" "}
+            {unsent.safe === unsent.all
+              ? "The Hub has a backup, and another computer can keep it as a new revision. Changes you make after disconnecting aren't backed up."
+              : `The Hub doesn't have ${unsent.all === 1 ? "your last changes" : "all of your last changes"}. Stay connected for a moment, or choose Keep as new revision in the Vault first.`}{" "}
+            If you disconnect, {unsent.all === 1 ? "the copy shows" : "the copies show"} again when this computer joins the same Hub.
           </div>
         )}
         {props.error && (

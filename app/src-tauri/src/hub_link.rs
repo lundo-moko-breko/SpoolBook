@@ -178,6 +178,10 @@ fn switch_to(state: &AppState, j: &Joined) -> Reply<()> {
         });
     })?;
     *state.library.write().unwrap() = None;
+    // Paired again, the Hub knows this computer by a new id: its backups go there anew.
+    if let Ok((root, _)) = copies_of(state, "any") {
+        let _ = std::fs::remove_file(root.join(BACKED_UP));
+    }
     Ok(())
 }
 
@@ -550,10 +554,23 @@ pub(crate) async fn hub_copy_again(state: State<'_, Arc<AppState>>, id: String, 
     .await
 }
 
+#[derive(Serialize)]
+pub(crate) struct Copy {
+    #[serde(flatten)]
+    work: spoolbook_vault::work::Work,
+    /// The Hub has a backup of it as it is now.
+    backed_up: bool,
+}
+
 /// The copies of a model's files on this computer.
 #[tauri::command]
-pub(crate) async fn hub_copy_list(state: State<'_, Arc<AppState>>, id: String) -> Reply<Vec<spoolbook_vault::work::Work>> {
-    off(&state, move |s| copies_of(s, &id).map(|(root, a)| spoolbook_vault::work::list(&root, &a))).await
+pub(crate) async fn hub_copy_list(state: State<'_, Arc<AppState>>, id: String) -> Reply<Vec<Copy>> {
+    off(&state, move |s| {
+        let (root, a) = copies_of(s, &id)?;
+        let sent = backed_up(&root);
+        Ok(spoolbook_vault::work::list(&root, &a).into_iter().map(|work| Copy { backed_up: work.changed && is_backed_up(&sent, &root, &a, &work.file), work }).collect())
+    })
+    .await
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -561,17 +578,138 @@ pub(crate) struct Unsent {
     /// The model's id.
     id: String,
     file: String,
+    /// The kept file it was opened from.
+    from: String,
+    backed_up: bool,
 }
 
-/// Copies saved in a slicer on this computer that the Hub doesn't have, in any model.
+// ---- Backups of those copies on the Hub ----
+
+/// Which copies the Hub has a backup of: `model/file` → the hash it was sent with.
+/// Only the backup thread writes it.
+const BACKED_UP: &str = "backed-up.json";
+type BackedUp = std::collections::BTreeMap<String, String>;
+
+fn backed_up(root: &Path) -> BackedUp {
+    std::fs::read(root.join(BACKED_UP)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+fn is_backed_up(sent: &BackedUp, root: &Path, a: &spoolbook_vault::Artifact, file: &str) -> bool {
+    let Some(was) = sent.get(&format!("{}/{file}", a.id)) else { return false };
+    spoolbook_vault::sha_file(&spoolbook_vault::work::dir(root, a).join(file)).is_ok_and(|(_, now)| now == *was)
+}
+
+/// A slicer may still be writing a file that changed this recently.
+const SETTLED: Duration = Duration::from_secs(4);
+
+/// Sends the copies that changed since the last time, and takes back the backups
+/// of those that were kept or thrown away. `ask_hub` runs one command on the Hub.
+/// Says whether everything is as it should be now.
+fn back_up(state: &AppState, settled: Duration, ask_hub: &dyn Fn(&str, Value) -> Reply<Value>) -> Reply<bool> {
+    let (root, _) = copies_of(state, "any")?;
+    let mut sent = backed_up(&root);
+    let note = |sent: &BackedUp| -> Reply<()> {
+        let part = root.join(format!("{BACKED_UP}.part"));
+        std::fs::write(&part, serde_json::to_vec_pretty(sent).map_err(other)?).and_then(|_| std::fs::rename(&part, root.join(BACKED_UP))).map_err(other)
+    };
+    let copies = unsent(state)?;
+    let (mut done, mut problem) = (true, None);
+    for c in copies.iter().filter(|c| !c.backed_up) {
+        let (root, a) = copies_of(state, &c.id)?;
+        let path = spoolbook_vault::work::dir(&root, &a).join(&c.file);
+        let young = std::fs::metadata(&path).and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().unwrap_or_default() < settled);
+        if young {
+            done = false;
+            continue;
+        }
+        let one = || -> Reply<String> {
+            // Asked first: a model that's gone, or an older Hub, doesn't get the whole file.
+            ask_hub("vault_drafts", serde_json::json!({ "id": c.id }))?;
+            let (_, before) = spoolbook_vault::sha_file(&path).map_err(other)?;
+            let from = if c.from.starts_with(".spoolbook/") { "" } else { &c.from };
+            ask_hub("vault_draft_save", serde_json::json!({ "id": c.id, "file": c.file, "from": from, "path": path }))?;
+            Ok(before)
+        };
+        match one() {
+            // Saved again while it was sent: its hash is another one, so it goes again.
+            Ok(hash) => {
+                sent.insert(format!("{}/{}", c.id, c.file), hash);
+                note(&sent)?;
+            }
+            Err(e) if e.code != Code::Other => return Err(e),
+            Err(e) => problem = Some(e),
+        }
+    }
+    let gone: Vec<String> = sent.keys().filter(|k| !copies.iter().any(|c| **k == format!("{}/{}", c.id, c.file))).cloned().collect();
+    for k in gone {
+        let (id, file) = k.split_once('/').unwrap_or((&k, ""));
+        match ask_hub("vault_draft_drop", serde_json::json!({ "id": id, "file": file })) {
+            Err(e) if e.code != Code::Other => return Err(e),
+            // The model may be gone from the Vault, and the backup with it.
+            _ => {
+                sent.remove(&k);
+                note(&sent)?;
+            }
+        }
+    }
+    problem.map_or(Ok(done), Err)
+}
+
+/// What the copies on this computer look like, to notice a save without reading them.
+fn copies_look(root: &Path) -> Vec<(std::path::PathBuf, u64, Option<std::time::SystemTime>)> {
+    let models = std::fs::read_dir(root).into_iter().flatten().flatten().map(|m| m.path().join(spoolbook_vault::work::WORK));
+    let mut all: Vec<_> = models.flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten()).filter_map(|f| f.metadata().ok().map(|m| (f.path(), m.len(), m.modified().ok()))).collect();
+    all.sort();
+    all
+}
+
+/// Keeps the Hub's backups in step with the copies on this computer, while it's joined.
+pub(crate) fn start_backups(host: Host) {
+    std::thread::spawn(move || {
+        let mut last = None;
+        let mut wait = 0;
+        loop {
+            std::thread::sleep(Duration::from_secs(5));
+            let s = host.state();
+            let Ok((root, _)) = copies_of(s, "any") else {
+                last = None;
+                continue;
+            };
+            let now = (saved(s).map(|j| j.ca_pem), root.join(BACKED_UP).exists(), copies_look(&root));
+            if now.2.is_empty() && !now.1 || last.as_ref() == Some(&now) {
+                continue;
+            }
+            if wait > 0 {
+                wait -= 1;
+                continue;
+            }
+            let ask_hub = |cmd: &str, args: Value| match spoolbook_hub::FILE_COMMANDS.iter().find(|(c, _)| *c == cmd) {
+                Some((_, key)) => with_files(s, cmd, key, args),
+                None => ask(s, call_time(cmd), |a, urls, token| link::call(a, urls, token, cmd, &args)),
+            };
+            match back_up(s, SETTLED, &ask_hub) {
+                Ok(true) => last = Some((now.0, root.join(BACKED_UP).exists(), now.2)),
+                Ok(false) => {}
+                // The Hub is away, or refuses: again in a minute.
+                Err(e) => {
+                    eprintln!("working copies aren't backed up to the Hub yet: {e}");
+                    wait = 12;
+                }
+            }
+        }
+    });
+}
+
+/// Copies saved in a slicer on this computer that aren't a revision yet, in any model.
 fn unsent(state: &AppState) -> Reply<Vec<Unsent>> {
     let (root, _) = copies_of(state, "any")?;
+    let sent = backed_up(&root);
     let mut ids: Vec<String> = std::fs::read_dir(&root).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
     ids.sort();
     let mut out = Vec::new();
     for id in ids {
         let Ok((root, a)) = copies_of(state, &id) else { continue };
-        out.extend(spoolbook_vault::work::list(&root, &a).into_iter().filter(|w| w.changed && w.kind == "project").map(|w| Unsent { id: id.clone(), file: w.file }));
+        out.extend(spoolbook_vault::work::list(&root, &a).into_iter().filter(|w| w.changed && w.kind == "project").map(|w| Unsent { id: id.clone(), backed_up: is_backed_up(&sent, &root, &a, &w.file), file: w.file, from: w.from }));
     }
     Ok(out)
 }
@@ -679,7 +817,7 @@ mod tests {
         assert_eq!(copy_here(&state, "bin", "bin.3mf", false, |_| panic!("fetched over a saved copy")).unwrap(), p);
         assert_eq!(std::fs::read(&p).unwrap(), b"mine");
         copy_here(&state, "lamp", "lamp.3mf", false, put("untouched")).unwrap();
-        assert_eq!(unsent(&state).unwrap(), [Unsent { id: "bin".into(), file: "bin.3mf".into() }]);
+        assert_eq!(unsent(&state).unwrap(), [Unsent { id: "bin".into(), file: "bin.3mf".into(), from: "bin.3mf".into(), backed_up: false }]);
         // Same name from elsewhere in the model, and from the Hub's working copies.
         assert_ne!(copy_here(&state, "bin", "parts/bin.3mf", false, put("part")).unwrap(), p);
         copy_here(&state, "bin", "bin.3mf", true, put("work")).unwrap();
@@ -703,6 +841,68 @@ mod tests {
         assert!(copy_here(&state, "bin", "bin.3mf", false, put("x")).unwrap().starts_with(&chosen));
         std::fs::remove_dir_all(&chosen).unwrap();
         assert!(copy_here(&state, "bin", "bin.3mf", false, put("x")).is_err());
+    }
+
+    #[test]
+    fn changed_copies_are_backed_up_once_and_taken_back() {
+        use std::cell::{Cell, RefCell};
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let j = Joined { token: "t".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib1".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
+        switch_to(&state, &j).unwrap();
+        let (calls, fails) = (RefCell::new(Vec::<String>::new()), Cell::new(None));
+        let hub = |cmd: &str, args: Value| {
+            if let Some(code) = fails.get() {
+                return Err(Error::new(code, "no".to_string()));
+            }
+            if cmd != "vault_drafts" {
+                let text = args["path"].as_str().map(|p| std::fs::read_to_string(p).unwrap()).unwrap_or_default();
+                calls.borrow_mut().push(format!("{cmd} {}/{} {text}", args["id"].as_str().unwrap(), args["file"].as_str().unwrap()));
+            }
+            Ok(Value::Null)
+        };
+        let run = || back_up(&state, Duration::ZERO, &hub);
+        let said = || std::mem::take(&mut *calls.borrow_mut());
+
+        assert!(run().unwrap());
+        let p = copy_here(&state, "bin", "bin.3mf", false, |p| std::fs::write(p, "first").map_err(other)).unwrap();
+        assert!(run().unwrap() && said().is_empty(), "not changed, so nothing to back up");
+        std::fs::write(&p, "mine").unwrap();
+        assert!(!back_up(&state, Duration::from_secs(60), &hub).unwrap() && said().is_empty(), "the slicer may still be writing");
+        // The Hub is away, then refuses: tried again later.
+        for code in [Code::Unreachable, Code::Other] {
+            fails.set(Some(code));
+            assert_eq!(run().unwrap_err().code, code);
+            assert!(!unsent(&state).unwrap()[0].backed_up);
+        }
+        fails.set(None);
+        assert!(run().unwrap());
+        assert_eq!(said(), ["vault_draft_save bin/bin.3mf mine"]);
+        assert!(unsent(&state).unwrap()[0].backed_up);
+        assert!(run().unwrap() && said().is_empty(), "sent once");
+        std::fs::write(&p, "mine too").unwrap();
+        assert!(!unsent(&state).unwrap()[0].backed_up);
+        run().unwrap();
+        assert_eq!(said(), ["vault_draft_save bin/bin.3mf mine too"]);
+
+        // Kept or thrown away here: the backup goes, also when the Hub was away at first.
+        let (root, a) = copies_of(&state, "bin").unwrap();
+        spoolbook_vault::work::discard(&root, &a, "bin.3mf").unwrap();
+        fails.set(Some(Code::Unreachable));
+        assert!(run().is_err());
+        fails.set(None);
+        assert!(run().unwrap());
+        assert_eq!(said(), ["vault_draft_drop bin/bin.3mf "]);
+        assert!(run().unwrap() && said().is_empty());
+
+        // Paired again: the Hub gets it under this computer's new id.
+        let p = copy_here(&state, "bin", "bin.3mf", false, |p| std::fs::write(p, "first").map_err(other)).unwrap();
+        std::fs::write(&p, "mine").unwrap();
+        run().unwrap();
+        switch_to(&state, &j).unwrap();
+        said();
+        run().unwrap();
+        assert_eq!(said(), ["vault_draft_save bin/bin.3mf mine"]);
     }
 
     #[test]
