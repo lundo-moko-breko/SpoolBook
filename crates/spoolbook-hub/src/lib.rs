@@ -71,7 +71,7 @@ pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagen
 /// is, so nothing here may change a setting or delete anything. Adding to the
 /// Vault and starting a print are things a phone can do in its own ways too.
 /// Those that take a file take one the computer sent (`uploads.rs`).
-pub const COMPUTER_ALLOWED: &[&str] = &["printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "media_timelapse_analyse"];
+pub const COMPUTER_ALLOWED: &[&str] = &["network_settings", "network_scan", "network_finds", "printer_camera_health", "printer_plate_watch", "printer_lanes", "printer_print_info", "printer_print_start", "printer_queue_add", "vault_project_view", "vault_project_mesh", "vault_inspect", "vault_new", "vault_add", "vault_revision", "vault_add_files", "media_timelapse_analyse"];
 
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.

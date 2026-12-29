@@ -95,7 +95,6 @@ test("splits Hub-capable-later items from truly hidden items", () => {
     "sensorList",
     "bleSettings",
     "familiarList",
-    "networkScan",
     "notificationsGet",
     "forwardGet",
     "homebridgeStatus",
@@ -104,9 +103,13 @@ test("splits Hub-capable-later items from truly hidden items", () => {
   ]) {
     assert.equal(hubModeFor(name)?.route, "later", `Expected ${name} to be 'later'`);
   }
-  for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "vaultOpen", "setLibrary", "renameLibrary", "vaultPath"]) {
+  for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "vaultOpen", "setLibrary", "renameLibrary", "vaultPath", "networkSettingsSave"]) {
     assert.equal(hubModeFor(name)?.route, "hidden", `Expected ${name} to be 'hidden'`);
   }
+});
+
+test("a joined computer looks for printers through the Hub", () => {
+  for (const name of ["networkSettings", "networkScan", "networkFinds"]) assert.equal(hubModeFor(name)?.route, "hub");
 });
 
 test("the app sends every command where the table says", () => {

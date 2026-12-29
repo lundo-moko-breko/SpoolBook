@@ -187,6 +187,8 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 /** Whether this computer gets its library from a Hub. Asked once, then kept up to date by connecting and disconnecting. */
 let joined: Promise<boolean> | null = null;
 const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
+/** Whether this window shows a Hub on another computer. */
+export const onJoinedComputer = async () => inTauri && (await isJoined());
 const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
 
 /** Something from the Hub this computer joined, with the errors a phone would get. */
