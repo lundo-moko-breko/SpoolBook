@@ -6,7 +6,7 @@ title: How to keep your Hub running
 
 # How to keep your Hub running
 
-Normally the Hub stops whenever you close SpoolBook. On a desktop computer running the Hub, you can set it up to keep running in the background without a window.
+Normally the Hub stops when you close SpoolBook. On a Mac that runs the Hub, SpoolBook can stay on without its window instead. Printer watching, timelapses and notifications keep working too.
 
 ## When you'd want it
 
@@ -20,13 +20,19 @@ Normally the Hub stops whenever you close SpoolBook. On a desktop computer runni
 
 You can also turn this on during the Setup Wizard when choosing to make this computer the Hub.
 
+## Closing and quitting
+
+- Closing the window, or **Quit SpoolBook** (⌘Q), leaves the Hub running. SpoolBook leaves the Dock.
+- To get the window back, open SpoolBook as usual.
+- To stop everything for now, choose **SpoolBook › Quit and Stop the Hub** (⌥⌘Q). It starts again when you open SpoolBook or the next time you sign in.
+
 ## The permission question on a Mac
 
 If the card says the computer is asking for permission to read SpoolBook's saved keys, look for that question on this computer's screen and answer it. Once permission is granted, the card updates to show the Hub is running.
 
 ## After an update
 
-After you update SpoolBook, the card may say the app is newer than the running Hub. Click **Restart now** to update the background Hub. Paired phones and computers lose the connection for a moment while it restarts.
+Updating SpoolBook restarts the Hub with it, and the window opens again. Paired phones and computers lose the connection for a moment.
 
 If the background Hub stops on its own, the card shows the reason and a **Log** file path (when available). Click **Try again** to restart it.
 
@@ -42,4 +48,5 @@ Your library, paired phones, and paired computers stay as they are. After removi
 
 - It starts when you *sign in* to this computer, not when the computer is switched on.
 - A sleeping computer cannot answer phones or other computers. Turn on **Keep this computer awake while it's the Hub** in **Hub Settings › Overview** if needed.
-- Desktop notifications do not come from a Hub running without a window. Phone notifications (such as ntfy, Pushover, or webhook) still work.
+- It works on a Mac for now. On Windows and Linux, the Hub runs while SpoolBook is open.
+- macOS may tell you that SpoolBook was added to your login items. Turning it off there also stops it from starting when you sign in.

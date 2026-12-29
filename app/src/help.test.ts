@@ -251,6 +251,8 @@ test("bold UI labels in docs/guide/*.md match strings in app/src (outside docume
     }
   };
   walk(appSrcDir);
+  // The Mac app's own menu is made in Rust.
+  srcParts.push(readFileSync(resolve(here, "../src-tauri/src/background.rs"), "utf8"));
   const appSourceLower = srcParts.join("\n").toLowerCase();
 
   // Documented non-SpoolBook UI strings: other apps' menus (macOS, Windows, Tailscale, OrcaSlicer,

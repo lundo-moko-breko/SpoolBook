@@ -61,6 +61,8 @@ mod hub_link;
 mod hub_ports;
 mod library_move;
 #[cfg(desktop)]
+mod background;
+#[cfg(desktop)]
 mod service;
 #[cfg(desktop)]
 mod donate;
@@ -959,6 +961,11 @@ fn hub_status(state: State<'_, Arc<AppState>>) -> HubStatus {
 /// Turns Hub mode on or off, and remembers the choice on this computer.
 #[tauri::command]
 async fn hub_set_enabled(host: State<'_, Host>, enabled: bool, take_over: Option<bool>) -> CmdResult<HubStatus> {
+    set_hub(&host, enabled, take_over.unwrap_or(false)).await?;
+    Ok(hub_status_now(host.state()))
+}
+
+pub(crate) async fn set_hub(host: &Host, enabled: bool, take_over: bool) -> CmdResult<()> {
     {
         let state = host.state();
         if enabled {
@@ -984,12 +991,12 @@ async fn hub_set_enabled(host: State<'_, Host>, enabled: bool, take_over: Option
         }
     }
     if enabled {
-        if let Err(e) = start_hub(&host, take_over.unwrap_or(false)).await {
+        if let Err(e) = start_hub(host, take_over).await {
             *host.state().hub_error.lock().unwrap() = Some(e.clone());
             return Err(e);
         }
     }
-    Ok(hub_status_now(host.state()))
+    Ok(())
 }
 
 /// A one-time link for a phone to pair, shown as a QR code.
@@ -1181,17 +1188,30 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init());
     #[cfg(desktop)]
     let builder = builder.plugin(window_state::plugin()).plugin(tauri_plugin_updater::Builder::new().build());
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(background::menu).on_menu_event(|app, e| background::on_menu(app, e.id().as_ref()));
     builder
         .setup(|app| {
-            #[cfg(desktop)]
-            links::build_main_window(app)?;
             let config_dir = app.path().app_config_dir()?;
             let data_dir = app.path().app_data_dir()?;
             #[cfg(desktop)]
-            window_state::ensure_main_on_screen(app.handle(), &config_dir);
+            let hidden = background::asked(&config_dir);
+            #[cfg(desktop)]
+            if !hidden {
+                links::build_main_window(app.handle())?;
+                window_state::ensure_main_on_screen(app.handle(), &config_dir);
+            }
             // Another SpoolBook on this computer (the service) may have the background work.
             let mine = host::claim(&config_dir);
             let (state, hub_on) = build_state(config_dir, data_dir, app.path().resource_dir().ok());
+            #[cfg(desktop)]
+            if hidden {
+                // Open already, or no Hub to keep running: nothing to do without a window.
+                if !mine || !background::stays(&state) {
+                    std::process::exit(0);
+                }
+                background::hide(app.handle());
+            }
             let state = Arc::new(state);
             let pages = app.handle().clone();
             let assets: spoolbook_hub::Assets = Arc::new(move |path: &str| pages.asset_resolver().get(path.to_string()).map(|x| (x.bytes, x.mime_type)));
@@ -1202,13 +1222,24 @@ pub fn run() {
                 start_background(&host, hub_on);
             }
             #[cfg(desktop)]
-            updates::start(app.handle().clone());
+            {
+                background::refresh();
+                updates::start(app.handle().clone());
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             get_status,
             set_library,
             library_look,
+            #[cfg(desktop)]
+            background::background_hub_status,
+            #[cfg(desktop)]
+            background::background_hub_install,
+            #[cfg(desktop)]
+            background::background_hub_restart,
+            #[cfg(desktop)]
+            background::background_hub_remove,
             library_move::library_move_check,
             library_move::library_move_start,
             library_move::library_move_status,
@@ -1372,6 +1403,18 @@ pub fn run() {
         .build(context)
         .expect("error while building SpoolBook")
         .run(|handle, event| {
+            #[cfg(desktop)]
+            if let tauri::RunEvent::ExitRequested { code: None, api, .. } = &event {
+                // The last window closed.
+                if background::stays(&handle.state::<Arc<AppState>>()) {
+                    api.prevent_exit();
+                    background::hide(handle);
+                }
+            }
+            #[cfg(target_os = "macos")]
+            if matches!(event, tauri::RunEvent::Reopen { has_visible_windows: false, .. }) {
+                background::show(handle);
+            }
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(desktop)]
                 keep_awake::release(&handle.state::<Arc<AppState>>());
