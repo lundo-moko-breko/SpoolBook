@@ -183,6 +183,17 @@ const PAGES = [
     }
     await p.waitForSelector(".vault-tree-panel");
   } },
+  { name: "vault-edited", nav: "Vault", then: async (p) => {
+    const mob = p.locator(".vault-tree-toggle-mob");
+    if (await mob.isVisible() && !(await p.locator(".vault-tree-panel.mobile-open").isVisible())) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('Recently edited')");
+    await p.waitForSelector(".vault-tree-crumb:has-text('Recently edited')");
+    // Only the changed sample model: the others were added and never edited.
+    const titles = await p.locator(".vault-card .vault-title").allTextContents();
+    if (titles.join() !== "Swing Bin") throw new Error(`Recently edited shows: ${titles.join(", ") || "nothing"}`);
+    if (await mob.isVisible()) await mob.click();
+    await p.click(".vault-tree-shortcut:has-text('All models')");
+  } },
   { name: "vault-model", nav: "Vault", then: async (p) => {
     const close = p.locator(".vault-tree-close");
     if (await close.isVisible()) await close.click();

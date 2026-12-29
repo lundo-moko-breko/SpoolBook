@@ -13,6 +13,7 @@ order: 40
 
 - Point SpoolBook to your model folder in **Hub Settings › Vault**.
 - Browse models in **Grid** or sortable **List** view, and filter by ownership, category, subcategory, or search terms.
+- The shortcuts above the folders jump to **All models**, **Incoming review** (when there are models to check), **Recently added** and **Recently edited**. **Recently edited** shows the 20 models changed last (in **Grid** view, newest change first), such as a new revision, a new file, or changed details. A model you only added shows under **Recently added** until you change it.
 - Drag and drop models onto category branches in the tree to organize them.
 
 ## Models with several parts
