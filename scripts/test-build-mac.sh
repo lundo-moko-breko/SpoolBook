@@ -166,8 +166,9 @@ build() {
 }
 
 # Only files named like SpoolBook_<version>_<date>_<time>_<commit><ending> are
-# ever moved or deleted. These are the endings, as patterns.
-ENDINGS='\.dmg _windows-setup\.exe _linux\.AppImage _linux\.deb'
+# ever moved or deleted. These are the endings, as patterns. The amd64 files
+# had no processor in their names before 0.5.0.
+ENDINGS='\.dmg _windows-setup\.exe _linux(-amd64)?\.AppImage _linux(-amd64)?\.deb _linux-arm64\.AppImage _linux-arm64\.deb'
 
 # This script's builds with one ending in a folder, newest first.
 saved() {
@@ -176,20 +177,25 @@ saved() {
 
 # The newest installers GitHub built from main, into BUILDS_DIR.
 collect() {
-  for system in windows linux; do
+  for system in windows linux linux-arm; do
+    case "$system" in
+      linux) label=linux-amd64 ;;
+      linux-arm) label=linux-arm64 ;;
+      *) label=$system ;;
+    esac
     # Pull requests build too, forks included: take only this repository's main.
     found=$(gh api "repos/$SLUG/actions/artifacts?name=spoolbook-$system&per_page=50" -q \
-      '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0] | select(.) | "\(.id) \(.workflow_run.head_sha[0:8])"' 2>/dev/null) || continue
+      '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)] | max_by(.created_at) | select(.) | "\(.id) \(.workflow_run.head_sha[0:8])"' 2>/dev/null) || continue
     [ -n "$found" ] || continue
     id=${found% *}; sha=${found#* }
-    if ls "$BUILDS_DIR"/SpoolBook_*_"$sha"_"$system"* >/dev/null 2>&1; then continue; fi
+    if ls "$BUILDS_DIR"/SpoolBook_*_"$sha"_"$label"* >/dev/null 2>&1; then continue; fi
     tmp=$(mktemp -d)
     if gh api "repos/$SLUG/actions/artifacts/$id/zip" > "$tmp/a.zip" && unzip -q "$tmp/a.zip" -d "$tmp/files"; then
       find "$tmp/files" -type f | while IFS= read -r f; do
         case "$f" in
           *-setup.exe) ending=_windows-setup.exe ;;
-          *.AppImage) ending=_linux.AppImage; chmod +x "$f" ;;
-          *.deb) ending=_linux.deb ;;
+          *.AppImage) ending=_$label.AppImage; chmod +x "$f" ;;
+          *.deb) ending=_$label.deb ;;
           *) continue ;;
         esac
         version=$(basename "$f" | cut -d_ -f2)
