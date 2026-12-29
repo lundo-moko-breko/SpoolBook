@@ -584,6 +584,17 @@ const runComputer = async () => {
         }
       }
     }
+    // The card for a Hub without a window is only on the Hub's own computer.
+    for (const state of ["running", "keychain", "restart", "stopped", "unsupported"]) {
+      at = `background Hub, ${state}`;
+      await page.goto(`${url}?preview_background=${state}`);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      const card = page.locator(".bg-hub-card");
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => [...document.querySelectorAll(".bg-hub-card *")].some((x) => x.getBoundingClientRect().right > document.querySelector(".bg-hub-card").getBoundingClientRect().right + 1));
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-bg-${state}.png`) });
+    }
   } catch (e) {
     problems.push(`computer: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {

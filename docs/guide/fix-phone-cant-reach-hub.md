@@ -18,7 +18,7 @@ SpoolBook on your phone says the Hub is unreachable, stays stuck on reconnecting
 
 ## What to do
 
-1. Make sure SpoolBook is open on your Hub computer and **Share this library from this computer** is turned on in **Hub Settings › Overview**.
+1. Make sure SpoolBook is open on your Hub computer and **Share this library from this computer** is turned on in **Hub Settings › Overview** (or see [How to keep your Hub running](keep-hub-running.md) to run it with the window closed).
 2. Turn on **Keep this computer awake while it's the Hub** in **Hub Settings › Overview** so the computer does not sleep mid-print.
 3. Check **Device Settings › Permissions** on the Hub computer to verify firewall rules allow incoming local connections.
 4. Confirm your phone is on the same Wi-Fi network. If you are away from home, make sure Tailscale is connected on both your phone and the Hub computer (see [How to reach your Hub away from home with Tailscale](away-from-home-tailscale.md)).

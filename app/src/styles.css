@@ -9158,3 +9158,14 @@ html.in-demo.monitor-fullscreen .main {
     gap: 2px;
   }
 }
+
+.bg-hub-meta {
+  margin-top: 6px;
+  word-break: break-word;
+}
+.bg-hub-card .page-help-link {
+  margin-left: 0;
+}
+.bg-hub-card .os-perm-label {
+  font-weight: 500;
+}

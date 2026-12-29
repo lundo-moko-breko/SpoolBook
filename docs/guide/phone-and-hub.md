@@ -54,5 +54,6 @@ When the phone changes something, the desktop app updates right away. The librar
 ## Related guides
 
 - [How to connect another computer to your Hub](connect-computer-to-hub.md) — Pair a second desktop computer with your Hub
+- [How to keep your Hub running](keep-hub-running.md) — Keep the Hub working when SpoolBook's window is closed
 - [How to change SpoolBook's ports](change-hub-ports.md) — Change the Hub or Slicer bridge ports
 - [How to reach your Hub away from home with Tailscale](away-from-home-tailscale.md) — Reach your Hub when you are away from home

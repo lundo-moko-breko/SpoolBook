@@ -29,6 +29,7 @@ export const HELP_LINK_TARGETS = {
   printFromOrcaslicer: { label: "Printers › Send from your slicer", slug: "print-from-orcaslicer" },
   phoneNotifications: { label: "Hub Settings › Notifications", slug: "phone-notifications" },
   phoneAndHub: { label: "Hub Settings › Overview", slug: "phone-and-hub" },
+  keepHubRunning: { label: "Keep the Hub running", slug: "keep-hub-running" },
   awayFromHomeTailscale: { label: "Hub Settings › Paired devices", slug: "away-from-home-tailscale" },
   connectComputerToHub: { label: "Device Settings › Hub connection", slug: "connect-computer-to-hub" },
   changeHubPorts: { label: "Hub Settings › Advanced services", slug: "change-hub-ports" },

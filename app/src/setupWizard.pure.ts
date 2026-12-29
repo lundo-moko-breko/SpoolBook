@@ -12,6 +12,7 @@
  * - Leave room for a future Familiar hosting step ("familiar"), showing nothing.
  */
 
+import { runWizardBackgroundHubInstall } from "./backgroundHub.pure.ts";
 import {
   canShowDesktopHubConnect,
   classifyHubConnectError,
@@ -80,6 +81,7 @@ export interface SetupWizardState {
   inventory: Inventory;
   workflow: LibraryWorkflow;
   enableHub: boolean;
+  keepHubRunning: boolean;
 
   // ---- Join an existing system ----
   pairingLink: string;
@@ -110,6 +112,7 @@ export function createInitialWizardState(computerNameHint?: string | null): Setu
     inventory: initialLevel.inventory,
     workflow: { ...initialLevel.workflow! },
     enableHub: true,
+    keepHubRunning: false,
 
     pairingLink: "",
     pairingPreview: null,
@@ -176,6 +179,7 @@ export function applyLibraryLook(
       libraryLook: look,
       existingLibraryName: look.library.name,
       enableHub: false,
+      keepHubRunning: false,
     };
   }
   const wasExisting = state.existingLibraryName !== null;
@@ -398,6 +402,7 @@ export function wizardCopy() {
       toggleLine: "Other computers, phones, and Familiars on your network can connect to this library without syncing files.",
       existingOffHint: "Left off by default for an existing library, in case another computer is already hosting the Hub.",
       offNote: "You can turn the Hub on or off anytime in Hub Settings › Overview.",
+      keepHubRunningLabel: "Keep the Hub running when SpoolBook is closed",
     },
     newFinish: {
       heading: "Check and finish",
@@ -478,7 +483,11 @@ export function buildNewSystemSummary(state: SetupWizardState): WizardSummaryRow
       },
       {
         label: "Hub",
-        value: state.enableHub ? "On (this computer will be the Hub)" : "Off (local to this computer only)",
+        value: state.enableHub
+          ? state.keepHubRunning
+            ? "On (keeps running when SpoolBook is closed)"
+            : "On (this computer will be the Hub)"
+          : "Off (local to this computer only)",
       },
     ];
   }
@@ -527,7 +536,11 @@ export function buildNewSystemSummary(state: SetupWizardState): WizardSummaryRow
 
   rows.push({
     label: "Hub",
-    value: state.enableHub ? "On (this computer will be the Hub)" : "Off (local to this computer only)",
+    value: state.enableHub
+      ? state.keepHubRunning
+        ? "On (keeps running when SpoolBook is closed)"
+        : "On (this computer will be the Hub)"
+      : "Off (local to this computer only)",
   });
   return rows;
 }
@@ -573,13 +586,14 @@ export function buildJoinSummary(state: SetupWizardState): WizardSummaryRow[] {
 
 // ---- Multi-step write executors with partial-failure retry -----------------
 
-export type NewSystemWriteStep = "library" | "vault" | "workflow" | "hub";
+export type NewSystemWriteStep = "library" | "vault" | "workflow" | "hub" | "background_hub";
 
 export const NEW_SYSTEM_WRITE_ORDER: readonly NewSystemWriteStep[] = [
   "library",
   "vault",
   "workflow",
   "hub",
+  "background_hub",
 ];
 
 /**
@@ -604,6 +618,7 @@ export interface NewSystemWriteDeps {
   vaultStoreSet: (location: "library" | "elsewhere", path?: string | null) => Promise<unknown>;
   saveStashSettings: (record: StashSettings) => Promise<unknown>;
   hubSetEnabled: (enabled: boolean) => Promise<unknown>;
+  backgroundHubInstall?: () => Promise<unknown>;
 }
 
 export interface NewSystemWriteResult {
@@ -613,6 +628,8 @@ export interface NewSystemWriteResult {
   failedStep?: NewSystemWriteStep;
   failedStepLabel?: string;
   error?: string;
+  /** Non-fatal warning when installing the background Hub fails at the end of setup. */
+  backgroundHubWarning?: string;
   /** Folder that this wizard run itself created, so retrying doesn't treat it as an existing library. */
   createdLibraryFolder?: string | null;
 }
@@ -622,6 +639,7 @@ export const NEW_SYSTEM_STEP_LABELS: Record<NewSystemWriteStep, string> = {
   vault: "Set Vault models folder",
   workflow: "Save tracking options",
   hub: "Turn on the Hub",
+  background_hub: "Keep the Hub running in the background",
 };
 
 export function plannedNewSystemWriteSteps(state: SetupWizardState): NewSystemWriteStep[] {
@@ -634,6 +652,9 @@ export function plannedNewSystemWriteSteps(state: SetupWizardState): NewSystemWr
   }
   if (state.enableHub) {
     steps.push("hub");
+    if (state.keepHubRunning) {
+      steps.push("background_hub");
+    }
   }
   return steps;
 }
@@ -723,6 +744,19 @@ export async function runNewSystemSetup(
         await deps.saveStashSettings(buildWizardStashSettings(effectiveState));
       } else if (step === "hub") {
         await deps.hubSetEnabled(true);
+      } else if (step === "background_hub") {
+        if (deps.backgroundHubInstall) {
+          const { warning } = await runWizardBackgroundHubInstall(true, deps.backgroundHubInstall);
+          if (warning) {
+            return {
+              ok: true,
+              status,
+              completedSteps: completed,
+              backgroundHubWarning: warning,
+              createdLibraryFolder: createdFolder,
+            };
+          }
+        }
       }
       completed.push(step);
       done.add(step);
