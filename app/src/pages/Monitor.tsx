@@ -1130,7 +1130,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         if (!l.fans?.length) return null;
         return box(
           "Fans",
-          <Fans fans={l.fans} printerId={entry.id} canSet={!!l.control} />,
+          <Fans key={entry.id} fans={l.fans} printerId={entry.id} canSet={!!l.control} printing={l.state === "printing" || l.state === "paused"} />,
           <span className="mon-mini">{l.fans.map((f) => <span key={f.id}>{f.name} {Math.round(f.pct)}%</span>)}</span>,
         );
       case "feeders": {
