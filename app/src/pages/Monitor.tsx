@@ -25,8 +25,7 @@ import Icon from "../components/Icon";
 import { useFullscreen } from "../fullscreen";
 import StartPrint from "../components/StartPrint";
 import { makePrintId, recordStart, type RunSlot } from "../printRuns";
-import { fitOf } from "../printFit";
-import { autoMapFilaments, evaluateSlicerPrint, nextPrintButtonLabel, queueStatusLabel, usableSlotsFor } from "../slicerPrint";
+import { evaluateSlicerPrint, nextPrintButtonLabel, nextQueuedStep, queueStatusLabel, sentJobToShow, usableSlotsFor } from "../slicerPrint";
 import { Arrange, Box, EnclosureTips, FeederEnv, type LoadedForDry, Fans, Panels, SlotSpool, TempChart, tempLabel, useTrend } from "../components/MonitorParts";
 import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
@@ -567,6 +566,24 @@ export function slotSpools(ws: Workshop, printer: Companion, l: Live) {
   return { extFeeds, extFeed, loadedIn, looksLikeSpool, spoolIn, headOf, nozzleWarning };
 }
 
+/** Queued files whose Start print card was already closed on this device: a slicer that reloads its Device page gets an open card back. */
+const shownJobsKey = (id: string) => `spoolbook.print.shown.${id}`;
+function readShownJobs(id: string): Set<string> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(shownJobsKey(id)) ?? "[]");
+    return new Set(Array.isArray(v) ? v.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+function writeShownJobs(id: string, jobs: string[]) {
+  try {
+    localStorage.setItem(shownJobsKey(id), JSON.stringify(jobs));
+  } catch {
+    // Private window: the card may open again after a reload.
+  }
+}
+
 function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => void; openSent?: boolean }) {
   const ws = useWorkshop();
   const { entry, printer } = props;
@@ -709,8 +726,10 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     setQueue(q);
     const before = queueSeen.current;
     queueSeen.current = new Set(q.map((j) => j.job));
-    const fresh = before ? q.find((j) => !before.has(j.job) && !j.choices) : undefined;
-    if (fresh && props.openSent) {
+    if (!props.openSent) return;
+    const sent = sentJobToShow(q, before, readShownJobs(entry.id));
+    if (sent) {
+      const fresh = sent.job;
       const decision = evaluateSlicerPrint({
         job: fresh,
         live: l,
@@ -718,42 +737,32 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         mode: printer.slicer_print_mode ?? "ask",
         maint,
       });
-      if (decision.action === "auto_start") {
+      if (decision.action === "auto_start" && !sent.justOpened) {
         void autoStartQueued(fresh, decision.map);
       } else {
         setQueueOpen(fresh);
         setQueueOpenReason(decision.reason);
-        setQueueOpenFocus(decision.focusStart);
+        setQueueOpenFocus(decision.focusStart || decision.action === "auto_start");
       }
     }
   };
   usePoll(loadQueue, 4000, canPrint, [entry.id]);
-  /** "Plate cleared, start next" / "Start next": starts the first queued file when slots match. */
+  /** The queue's start button: starts the first file once it's set up on the Start print card, else shows the card. */
   const startNext = async () => {
     if (maint) return;
     const next = queue[0];
     if (!next) return;
-    const c = next.choices;
-    const missing = c?.args.map.filter((m) => !l.slots.some((s) => s.index === m.slot && s.status === "loaded")) ?? [];
-    acknowledgeEnded(entry.id);
-    setCleared(true);
-    if (!c) {
-      const mapped = autoMapFilaments(next.file.filaments, usable);
-      const fit = fitOf(next.file, printer);
-      if (mapped.exact && fit.ok && l.online) {
-        await autoStartQueued(next, mapped.map);
-        return;
-      }
-      setQueueOpen(next);
-      setQueueOpenReason(fit.ok ? mapped.reason : fit.text);
-      setQueueOpenFocus(false);
-      return;
+    const step = nextQueuedStep(next, l, printer);
+    // The button says "Plate cleared" only after a print; opening the card on its own doesn't say so.
+    if (step.action === "start" || l.state === "complete" || l.state === "cancelled") {
+      acknowledgeEnded(entry.id);
+      setCleared(true);
     }
-    if (missing.length) {
-      // A slot it needs is empty now: check it on the card.
+    const c = next.choices;
+    if (step.action === "open_sheet" || !c) {
       setQueueOpen(next);
-      setQueueOpenReason(`Slot ${missing[0].slot + 1} is empty`);
-      setQueueOpenFocus(false);
+      setQueueOpenReason(step.action === "open_sheet" ? step.reason : undefined);
+      setQueueOpenFocus(step.action === "open_sheet" && step.focusStart);
       return;
     }
     setQueueBusy(true);
@@ -1347,7 +1356,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
                     className="btn small-btn primary"
                     disabled={queueBusy || maint}
                     onClick={startNext}
-                    title={maint ? maintTip : l.plate_watch?.state === "clear" ? "Plate check says the plate is clear. Starts the first queued file." : "Starts the first file with the slots and options chosen for it. Only press it once the plate is clear."}
+                    title={maint ? maintTip : l.plate_watch?.state === "clear" ? "Plate check says the plate is clear. Starts the first queued file, or shows its Start print card if it isn't set up yet." : "Starts the first file with the slots and options chosen for it, or shows its Start print card if it isn't set up yet. Only press it once the plate is clear."}
                   >
                     {nextPrintButtonLabel({
                       queueBusy,
@@ -1406,7 +1415,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         )}
         {starting && <StartPrint onMonitor entry={entry} printer={printer} onClose={() => setStarting(false)} onStarted={(m) => setJobNote(m)} />}
         {queueOpen && (
-          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} autoReason={queueOpenReason} focusStart={queueOpenFocus} onClose={() => { setQueueOpen(null); setQueueOpenReason(undefined); setQueueOpenFocus(false); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
+          <StartPrint onMonitor key={queueOpen.job} entry={entry} printer={printer} pending={queueOpen} autoReason={queueOpenReason} focusStart={queueOpenFocus} onClose={() => { writeShownJobs(entry.id, [...queue.map((j) => j.job).filter((j) => readShownJobs(entry.id).has(j)), queueOpen.job]); setQueueOpen(null); setQueueOpenReason(undefined); setQueueOpenFocus(false); loadQueue(); }} onDiscarded={loadQueue} onStarted={(m) => { setJobNote(m); loadQueue(); }} />
         )}
 
         {arranging && <Arrange layout={layout} onChange={setLayout} onClose={() => setArranging(false)} />}
