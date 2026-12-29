@@ -7,4 +7,4 @@ One folder for each plug-in in SpoolBook's list of checked plug-ins. The folder'
 
 Being here doesn't put a plug-in in the app yet. That happens when the maintainer signs the new list.
 
-`withdrawn.json` names plug-ins that must stop running, and why. Everyone's SpoolBook turns them off within a day: `[{ "id": "the-plug-in", "up_to": "1.2.0", "why": "What people will read." }]`. Leave `up_to` out for every version.
+`withdrawn.json` names plug-ins that must stop running, and why. Everyone's SpoolBook turns them off within a few hours of being online: `[{ "id": "the-plug-in", "up_to": "1.2.0", "why": "What people will read." }]`. Leave `up_to` out for every version.

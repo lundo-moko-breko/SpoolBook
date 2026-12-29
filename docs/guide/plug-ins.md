@@ -15,7 +15,7 @@ A plug-in adds something to SpoolBook, like telling Home Assistant when a print 
 3. Untick what you don't want, then click **Install**.
 4. Click its box to open it and fill in its settings.
 
-**Install from a file…** is for a plug-in that isn't in the list. Nobody from SpoolBook has checked it, so only install one from someone you trust.
+**Install from a file…** is for a plug-in that isn't in the list. You can also double-click its `.sbplugin` file: SpoolBook opens and asks first. Nobody from SpoolBook has checked it, so only install one from someone you trust. If it replaces one you have, type its passwords again.
 
 ## What's in the box
 
@@ -46,5 +46,5 @@ Changes you made for your own printers aren't included. Enchantments you get fro
 ## Good to know
 
 - Plug-ins run on this computer only, apart from SpoolBook itself. You can't manage them from a phone or a joined computer yet, and a computer's own plug-ins rest while it's connected to another Hub.
-- SpoolBook gets the list from GitHub when you open it, and once a day if you have a plug-in. Nothing about you is sent.
+- SpoolBook gets the list from GitHub when you open it or install a file, and every 6 hours if you have a plug-in. Nothing about you is sent.
 - Want to make one, or share yours? Read [Making plug-ins](https://github.com/lundo-moko-breko/SpoolBook/blob/main/docs/PLUGINS.md).

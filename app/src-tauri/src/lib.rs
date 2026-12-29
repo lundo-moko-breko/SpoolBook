@@ -111,6 +111,8 @@ mod donate {
 }
 
 #[cfg(desktop)]
+mod open_files;
+#[cfg(desktop)]
 mod plugins;
 #[cfg(not(desktop))]
 mod plugins {
@@ -160,7 +162,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use spoolbook_core::index::{Index, ReconcileStats};
 use spoolbook_core::library::{now_rfc3339, to_pretty, Library, RecordKind, StoredRecord};
-use spoolbook_core::lore::{load_reagents, Layer, Loaded, Source};
+use spoolbook_core::lore::{load_with_packs, over_pack, Layer, Loaded, Source};
 use spoolbook_core::store::{version_of, FolderStore};
 use host::Host;
 use tauri::{Manager, State};
@@ -538,11 +540,11 @@ pub(crate) fn reagents_now(state: &AppState) -> CmdResult<(String, Arc<Loaded>)>
         Source { layer: Layer::Community, store: &bundled, dir: "community".into() },
     ];
     let packs: Vec<FolderStore> = packs.iter().map(FolderStore::new).collect();
-    sources.extend(packs.iter().map(|p| Source { layer: Layer::Community, store: p, dir: "reagents".into() }));
+    let packs: Vec<Source> = packs.iter().map(|p| Source { layer: Layer::Community, store: p, dir: "reagents".into() }).collect();
     if let Some(lib) = lib.as_ref() {
         sources.push(Source { layer: Layer::Personal, store: lib.store(), dir: "reagents".into() });
     }
-    let loaded = Arc::new(load_reagents(&sources).map_err(err)?);
+    let loaded = Arc::new(load_with_packs(&sources, &packs).map_err(err)?);
     *state.reagents_cache.lock().unwrap() = Some((stamp.clone(), loaded.clone()));
     Ok((stamp, loaded))
 }
@@ -666,6 +668,12 @@ fn save_now(
     }
     if kind == RecordKind::Print {
         watching::apply_timelapse_skipped(&mut record);
+    }
+    if kind == RecordKind::Reagent {
+        let (_, loaded) = reagents_now(state)?;
+        if let Some(r) = loaded.reagents.iter().find(|r| Some(r.id.as_str()) == record["id"].as_str() && r.hits.iter().any(|h| h.pack)) {
+            over_pack(r, &mut record);
+        }
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
@@ -1343,6 +1351,11 @@ pub fn run() {
             let hidden = background::asked(&config_dir);
             // Another SpoolBook on this computer (the service) may have the background work.
             let mine = host::claim(&config_dir);
+            // Which then also asks about a plug-in's file this one was started with.
+            #[cfg(all(desktop, not(target_os = "macos")))]
+            if !hidden && open_files::from_start(&config_dir, mine) {
+                std::process::exit(0);
+            }
             // Or it is this app without its window, which can open it again.
             #[cfg(all(desktop, not(target_os = "macos")))]
             if !mine && !hidden && background::hand_over(&config_dir) {
@@ -1352,6 +1365,10 @@ pub fn run() {
             if !hidden {
                 links::build_main_window(app.handle())?;
                 window_state::ensure_main_on_screen(app.handle(), &config_dir);
+            }
+            #[cfg(all(desktop, not(target_os = "macos")))]
+            if mine {
+                open_files::watch(app.handle().clone(), config_dir.clone());
             }
             let (state, hub_on) = build_state(config_dir, data_dir, app.path().resource_dir().ok());
             #[cfg(desktop)]
@@ -1375,6 +1392,7 @@ pub fn run() {
             {
                 background::refresh();
                 updates::start(app.handle().clone());
+                open_files::ready();
             }
             Ok(())
         })
@@ -1585,6 +1603,12 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             if matches!(event, tauri::RunEvent::Reopen { has_visible_windows: false, .. }) {
                 background::show(handle);
+            }
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = &event {
+                for path in urls.iter().filter_map(|u| u.to_file_path().ok()) {
+                    open_files::opened(handle, path);
+                }
             }
             if matches!(event, tauri::RunEvent::Exit) {
                 #[cfg(desktop)]

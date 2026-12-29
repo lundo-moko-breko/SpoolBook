@@ -1,10 +1,9 @@
 //! The plug-ins on this computer: installing, settings, what each may do, and
 //! keeping them running.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, SyncSender};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
@@ -14,11 +13,12 @@ use serde_json::{json, Map, Value};
 use spoolbook_data::{Incoming, Read, Write};
 
 use crate::enchantment::Enchantment;
+use crate::engine;
 use crate::list::{self, Entry, List, Withdrawn};
 use crate::manifest::{version, Event, Kind, Manifest, Setting};
 use crate::net::{self, Place};
 use crate::package::{Package, MAX_PACKED};
-use crate::process::{Fail, Process};
+use crate::process::{Fail, Process, Switch};
 
 /// What SpoolBook does for its plug-ins. By the time one of these is called
 /// the plug-in was allowed to, and what it sent was checked.
@@ -42,13 +42,21 @@ pub struct Options {
     pub public_key: String,
     /// Where the list is; [`list::HOME`].
     pub home: String,
+    /// Longest a plug-in may be busy with one thing; [`LONGEST`].
+    pub longest: Duration,
 }
+
+pub const LONGEST: Duration = Duration::from_secs(120);
 
 const FAILS: u32 = 3;
 const LOG_LINES: usize = 100;
 const MAX_MEMORY: usize = 256 * 1024;
-/// How often each kind of request may be made in a minute.
-const PER_MINUTE: u32 = 120;
+/// Everything a plug-in's code can ask for, and how often in a minute.
+const KINDS: [(&str, u32); 6] = [("log", 120), ("read", 120), ("write", 30), ("fetch", 120), ("memory.get", 120), ("memory.set", 120)];
+/// How often it may ask for anything at all in a minute, answered or not.
+const PER_MINUTE: u32 = 400;
+/// How long one that asks too often waits for each answer, so it can't keep SpoolBook busy.
+const SLOW: Duration = Duration::from_millis(50);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -67,6 +75,10 @@ struct Installed {
     /// What the person allowed, by [`Manifest::wants`] key.
     allowed: BTreeSet<String>,
     settings: Map<String, Value>,
+    /// Its password settings. They are in the keychain, and this is how they
+    /// are found again when its files can't be read or no longer name them.
+    #[serde(default)]
+    secrets: BTreeSet<String>,
     installed_at: String,
 }
 
@@ -76,7 +88,8 @@ struct Kept {
     source: Source,
     settings: Map<String, Value>,
     /// Its password settings, which are in the keychain.
-    secrets: Vec<String>,
+    #[serde(default)]
+    secrets: BTreeSet<String>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -134,12 +147,12 @@ impl Live {
 
 enum Job {
     Event(Event, Value),
-    Action(String, SyncSender<Result<Value, String>>),
+    Action(String, SyncSender<Result<Option<String>, String>>),
 }
 
 struct Running {
     jobs: SyncSender<Job>,
-    stop: Arc<AtomicBool>,
+    switch: Arc<Switch>,
 }
 
 struct Plugin {
@@ -153,7 +166,15 @@ struct Inner {
     saved: Saved,
     plugins: BTreeMap<String, Plugin>,
     list: Option<List>,
+    /// When the list was last asked for, and whether it came.
+    asked: Option<(Instant, bool)>,
 }
+
+/// How long a list is new enough, and how soon to try again after a failure.
+const FRESH: Duration = Duration::from_secs(6 * 60 * 60);
+const AGAIN: Duration = Duration::from_secs(15 * 60);
+/// The same, when someone is about to install a file.
+const JUST_NOW: Duration = Duration::from_secs(5 * 60);
 
 pub struct Manager {
     opts: Options,
@@ -274,11 +295,15 @@ impl Manager {
                 }
                 other => {
                     eprintln!("plug-in {id} couldn't be read: {:?}", other.err());
-                    saved.plugins.remove(&id);
+                    // As if it was removed and its settings kept: the checked one gets
+                    // them back, and a file with its name doesn't get its passwords.
+                    if let Some(s) = saved.plugins.remove(&id) {
+                        saved.kept.insert(id.clone(), Kept { source: s.source, settings: s.settings, secrets: s.secrets });
+                    }
                 }
             }
         }
-        Manager { opts, world, inner: Mutex::new(Inner { saved, plugins, list }) }
+        Manager { opts, world, inner: Mutex::new(Inner { saved, plugins, list, asked: None }) }
     }
 
     /// Starts every plug-in that is on.
@@ -354,7 +379,7 @@ impl Manager {
             }
             (_, _, Some(code), None) => {
                 let (jobs, waiting) = sync_channel(64);
-                let stop = Arc::new(AtomicBool::new(false));
+                let switch = Arc::new(Switch::default());
                 let w = Worker {
                     manifest: m.clone(),
                     code,
@@ -364,11 +389,12 @@ impl Manager {
                     world: self.world.clone(),
                     live: p.live.clone(),
                     allowed: p.allowed.clone(),
-                    stop: stop.clone(),
-                    minute: (Instant::now(), HashMap::new()),
+                    switch: switch.clone(),
+                    longest: self.opts.longest,
+                    minute: (Instant::now(), 0, [0; KINDS.len()]),
                 };
                 std::thread::spawn(move || w.work(waiting));
-                p.running = Some(Running { jobs, stop });
+                p.running = Some(Running { jobs, switch });
                 State::Running
             }
         };
@@ -443,8 +469,27 @@ impl Manager {
             .collect()
     }
 
+    /// Gets the list again if it isn't new any more. For calling often.
+    pub fn keep_list_fresh(&self) -> Result<(), String> {
+        self.list_within(FRESH, AGAIN)
+    }
+
+    fn list_within(&self, fresh: Duration, again: Duration) -> Result<(), String> {
+        let asked = self.inner.lock().unwrap().asked;
+        match asked {
+            Some((at, came)) if at.elapsed() < if came { fresh } else { again } => Ok(()),
+            _ => self.update_list(),
+        }
+    }
+
     /// Gets the newest list. Nothing about this computer is sent.
     pub fn update_list(&self) -> Result<(), String> {
+        let done = self.get_list();
+        self.inner.lock().unwrap().asked = Some((Instant::now(), done.is_ok()));
+        done
+    }
+
+    fn get_list(&self) -> Result<(), String> {
         let bytes = self.download(list::FILE, 8 * 1024 * 1024)?;
         let sig = String::from_utf8(self.download(&format!("{}.sig", list::FILE), 4096)?).map_err(|e| e.to_string())?;
         let mut inner = self.inner.lock().unwrap();
@@ -453,14 +498,15 @@ impl Manager {
         write(&self.opts.dir.join(format!("{}.sig", list::FILE)), sig.as_bytes())?;
         inner.saved.serial = l.serial;
         self.save(&inner.saved)?;
+        let before: BTreeMap<String, Option<String>> = inner.plugins.iter().map(|(id, p)| (id.clone(), inner.withdrawn(&p.package.manifest))).collect();
         inner.list = Some(l);
-        // Turn off what must not run any more.
-        let gone: Vec<String> = inner.plugins.iter().filter(|(_, p)| inner.withdrawn(&p.package.manifest).is_some() && p.running.is_some()).map(|(id, _)| id.clone()).collect();
-        for id in &gone {
+        // Turn off what must not run any more, packs without code too.
+        let changed: Vec<String> = inner.plugins.iter().filter(|(id, p)| inner.withdrawn(&p.package.manifest) != before[*id]).map(|(id, _)| id.clone()).collect();
+        for id in &changed {
             self.refresh(&mut inner, id);
         }
         drop(inner);
-        if !gone.is_empty() {
+        if !changed.is_empty() {
             self.world.changed();
         }
         Ok(())
@@ -469,7 +515,7 @@ impl Manager {
     fn download(&self, file: &str, max: u64) -> Result<Vec<u8>, String> {
         let url = format!("{}{file}", self.opts.home);
         // A test's own server is the only plain one.
-        let agent = ureq::AgentBuilder::new().https_only(self.opts.home.starts_with("https://")).timeout(Duration::from_secs(60)).build();
+        let agent = ureq::AgentBuilder::new().https_only(self.opts.home.starts_with("https://")).timeout_connect(Duration::from_secs(10)).timeout(Duration::from_secs(60)).build();
         let r = agent.get(&url).call().map_err(|e| match e {
             ureq::Error::Status(404, _) if file == list::FILE => "The list of checked plug-ins isn't published yet.".to_string(),
             ureq::Error::Status(s, _) => format!("GitHub answered with an error ({s}). Try again later."),
@@ -492,6 +538,8 @@ impl Manager {
     /// Looks into a file before installing it.
     pub fn inspect(&self, path: &Path) -> Result<Offer, String> {
         let (p, digest) = Package::from_file(path).map_err(|e| e.join("\n"))?;
+        // It may have been withdrawn. Without a connection, the last list has to do.
+        let _ = self.list_within(JUST_NOW, JUST_NOW);
         let inner = self.inner.lock().unwrap();
         // What the list would say about it, but from a file.
         let e = Entry { sha256: digest, ..Entry::new(&p, &[]) };
@@ -518,9 +566,24 @@ impl Manager {
 
     fn install(&self, p: Package, source: Source, allow: &BTreeSet<String>) -> Result<(), String> {
         let mut inner = self.inner.lock().unwrap();
+        let id = p.manifest.id.clone();
+        let done = self.put(&mut inner, p, source, allow);
+        // The new one, or after a failure the one that was there.
+        self.refresh(&mut inner, &id);
+        drop(inner);
+        self.world.changed();
+        done
+    }
+
+    fn put(&self, inner: &mut Inner, p: Package, source: Source, allow: &BTreeSet<String>) -> Result<(), String> {
         let m = p.manifest.clone();
         if let Some(why) = inner.withdrawn(&m) {
             return Err(format!("This plug-in was withdrawn: {why}"));
+        }
+        // "sun" and "sun-lu" may both name something "sun-lu-petg". The first one keeps it.
+        let clash = inner.plugins.iter().filter(|(other, _)| **other != m.id).find_map(|(_, o)| p.files.keys().find(|f| f.contains('/') && o.package.files.contains_key(*f)).map(|f| (f, &o.package.manifest.name)));
+        if let Some((file, other)) = clash {
+            return Err(format!("{other} already has {file}, so this one can't be installed next to it."));
         }
         let id = m.id.clone();
         let here = self.opts.dir.join(&id);
@@ -528,15 +591,30 @@ impl Manager {
             old.halt();
         }
 
-        // Settings carry over, except from a checked plug-in to a file that
-        // only says it is the same one: that could be after its passwords.
-        let before = inner.saved.plugins.get(&id).map(|s| (s.source, s.settings.clone())).or(inner.saved.kept.get(&id).map(|k| (k.source, k.settings.clone())));
-        let carry = before.as_ref().is_some_and(|(from, _)| !(*from == Source::List && source == Source::File));
-        if before.is_some() && !carry {
-            self.forget(&inner, &id)?;
+        // Settings carry over, except from a checked plug-in to a file that only
+        // says it is the same one. Passwords never go to a file: another may
+        // have made it. Nor do they stay once no setting is theirs.
+        let before = inner.saved.plugins.get(&id).map(|s| (s.source, s.settings.clone(), s.secrets.clone())).or(inner.saved.kept.get(&id).map(|k| (k.source, k.settings.clone(), k.secrets.clone())));
+        let secrets: BTreeSet<String> = m.settings.iter().filter(|s| s.kind == Kind::Password).map(|s| s.key.clone()).collect();
+        // Also when nothing is known of an earlier one: installed.json may have been lost.
+        if source == Source::File || before.is_none() {
+            for k in &secrets {
+                self.world.keep_secret(&secret_name(&id, k), None)?;
+            }
         }
-        let settings = before.filter(|_| carry).map(|b| b.1).unwrap_or_default();
-        let settings = settings.into_iter().filter(|(k, v)| m.settings.iter().any(|s| &s.key == k && s.kind != Kind::Password && s.accept(v).is_ok())).collect();
+        let mut settings = Map::new();
+        if let Some((from, old, had)) = before {
+            let carry = !(from == Source::List && source == Source::File);
+            if !carry || (source == Source::File && !had.is_empty()) {
+                self.forget(inner, &id)?;
+            }
+            for k in had.difference(&secrets) {
+                self.world.keep_secret(&secret_name(&id, k), None)?;
+            }
+            if carry {
+                settings = old.into_iter().filter(|(k, v)| m.settings.iter().any(|s| &s.key == k && s.kind != Kind::Password && s.accept(v).is_ok())).collect();
+            }
+        }
 
         // New files next to the old, then swapped.
         let (fresh, files) = (here.join("files.new"), here.join("files"));
@@ -552,25 +630,20 @@ impl Manager {
         let allowed: BTreeSet<String> = m.wants().into_iter().filter(|w| allow.contains(w)).collect();
         let on = inner.saved.plugins.get(&id).is_none_or(|s| s.on);
         inner.saved.kept.remove(&id);
-        inner.saved.plugins.insert(id.clone(), Installed { version: m.version.clone(), source, on, allowed: allowed.clone(), settings, installed_at: now() });
+        inner.saved.plugins.insert(id.clone(), Installed { version: m.version.clone(), source, on, allowed: allowed.clone(), settings, secrets, installed_at: now() });
         self.save(&inner.saved)?;
         let plugin = Plugin::new(p, allowed);
         plugin.live.lock().unwrap().say(format!("Installed version {}", m.version), false);
-        inner.plugins.insert(id.clone(), plugin);
-        self.refresh(&mut inner, &id);
-        drop(inner);
-        self.world.changed();
+        inner.plugins.insert(id, plugin);
         Ok(())
     }
 
     /// Deletes a plug-in's passwords and memory.
     fn forget(&self, inner: &Inner, id: &str) -> Result<(), String> {
-        let mut keys: BTreeSet<String> = inner.saved.kept.get(id).map(|k| k.secrets.iter().cloned().collect()).unwrap_or_default();
-        if let Some(p) = inner.plugins.get(id) {
-            keys.extend(p.package.manifest.settings.iter().filter(|s| s.kind == Kind::Password).map(|s| s.key.clone()));
-        }
+        let (kept, now) = (inner.saved.kept.get(id).map(|k| &k.secrets), inner.saved.plugins.get(id).map(|s| &s.secrets));
+        let keys: BTreeSet<&String> = kept.into_iter().chain(now).flatten().collect();
         for k in keys {
-            self.world.keep_secret(&secret_name(id, &k), None)?;
+            self.world.keep_secret(&secret_name(id, k), None)?;
         }
         let _ = std::fs::remove_file(self.opts.dir.join(id).join("memory.json"));
         Ok(())
@@ -581,13 +654,12 @@ impl Manager {
         let mut inner = self.inner.lock().unwrap();
         let p = inner.plugins.get_mut(id).ok_or("That plug-in isn't installed.")?;
         p.halt();
-        let secrets = p.package.manifest.settings.iter().filter(|s| s.kind == Kind::Password).map(|s| s.key.clone()).collect();
         if !keep {
             self.forget(&inner, id)?;
         }
         if let Some(s) = inner.saved.plugins.remove(id) {
             if keep {
-                inner.saved.kept.insert(id.into(), Kept { source: s.source, settings: s.settings, secrets });
+                inner.saved.kept.insert(id.into(), Kept { source: s.source, settings: s.settings, secrets: s.secrets });
             }
         }
         self.save(&inner.saved)?;
@@ -682,7 +754,7 @@ impl Manager {
             r.jobs.try_send(Job::Action(action.into(), tx)).map_err(|_| "It is busy or has stopped. Try again in a moment.")?;
         }
         match rx.recv_timeout(Duration::from_secs(130)) {
-            Ok(Ok(v)) => Ok(spoolbook_data::clean(v.as_str().unwrap_or("Done")).chars().take(300).collect()),
+            Ok(Ok(v)) => Ok(spoolbook_data::clean(v.as_deref().unwrap_or("Done")).chars().take(300).collect()),
             Ok(Err(e)) => Err(e),
             Err(_) => Err("It stopped before it was done.".into()),
         }
@@ -739,9 +811,10 @@ impl Plugin {
         Plugin { package, live: Arc::new(Mutex::new(live)), allowed: Arc::new(RwLock::new(allowed)), running: None }
     }
 
+    /// Ends its program at once, whatever it is doing.
     fn halt(&mut self) {
         if let Some(r) = self.running.take() {
-            r.stop.store(true, Ordering::Relaxed);
+            r.switch.off();
         }
     }
 }
@@ -756,13 +829,15 @@ struct Worker {
     world: Arc<dyn World>,
     live: Arc<Mutex<Live>>,
     allowed: Arc<RwLock<BTreeSet<String>>>,
-    stop: Arc<AtomicBool>,
-    minute: (Instant, HashMap<String, u32>),
+    switch: Arc<Switch>,
+    longest: Duration,
+    /// When it began, all requests since, and those of each kind.
+    minute: (Instant, u32, [u32; KINDS.len()]),
 }
 
 impl Worker {
     fn stopped(&self) -> bool {
-        self.stop.load(Ordering::Relaxed)
+        self.switch.is_off()
     }
 
     fn note(&self, state: State, problem: Option<String>) {
@@ -793,8 +868,8 @@ impl Worker {
         let mut process: Option<Process> = None;
         while !self.stopped() {
             if process.is_none() {
-                let (program, code, stop) = (self.program.clone(), self.code.clone(), self.stop.clone());
-                let started = Process::start(&program, code, info.clone(), stop, &mut |n, a| self.answer(n, a)).and_then(|mut p| {
+                let (program, code, switch, longest) = (self.program.clone(), self.code.clone(), self.switch.clone(), self.longest);
+                let started = Process::start(&program, code, info.clone(), switch, longest, &mut |n, a| self.answer(n, a)).and_then(|mut p| {
                     p.run("onStart", vec![], &mut |n, a| self.answer(n, a))?;
                     Ok(p)
                 });
@@ -864,17 +939,27 @@ impl Worker {
         true
     }
 
-    /// Counts a request, and refuses when there are too many.
+    /// Counts a request, and refuses when it isn't one of [`KINDS`] or there are too many.
     fn count(&mut self, name: &str) -> Result<(), String> {
         if self.minute.0.elapsed() > Duration::from_secs(60) {
-            self.minute = (Instant::now(), HashMap::new());
+            self.minute = (Instant::now(), 0, [0; KINDS.len()]);
         }
-        let n = self.minute.1.entry(name.into()).or_default();
-        *n += 1;
-        if *n > PER_MINUTE {
-            return Err(format!("too many requests: {PER_MINUTE} a minute is the most"));
-        }
-        Ok(())
+        let (_, all, each) = &mut self.minute;
+        *all = all.saturating_add(1);
+        let no = match KINDS.iter().position(|k| k.0 == name) {
+            _ if *all > PER_MINUTE => format!("too many requests: {PER_MINUTE} a minute is the most"),
+            None => "SpoolBook has nothing with that name".into(),
+            Some(i) => {
+                each[i] = each[i].saturating_add(1);
+                let most = KINDS[i].1;
+                if each[i] <= most {
+                    return Ok(());
+                }
+                format!("too many requests: {most} a minute is the most for {name}")
+            }
+        };
+        std::thread::sleep(SLOW);
+        Err(no)
     }
 
     /// Refuses what the person didn't allow, and remembers what was used.
@@ -893,11 +978,15 @@ impl Worker {
     }
 
     /// Answers one thing the plug-in asks for. The only way from its code to anything.
-    fn answer(&mut self, name: &str, mut args: Value) -> Result<Value, String> {
+    fn answer(&mut self, name: &str, args: &str) -> Result<Value, String> {
         if self.stopped() {
             return Err("it was turned off".into());
         }
         self.count(name)?;
+        if args.len() > engine::most(name) {
+            return Err(engine::TOO_MUCH.into());
+        }
+        let mut args: Value = serde_json::from_str(args).map_err(|e| format!("{name}: {e}"))?;
         match name {
             "log" => {
                 self.live.lock().unwrap().say(args["text"].as_str().unwrap_or_default(), false);
@@ -948,7 +1037,7 @@ impl Worker {
                 write(&self.memory, &bytes)?;
                 Ok(Value::Null)
             }
-            _ => Err(format!("SpoolBook has nothing called {name:?}")),
+            _ => Err("SpoolBook has nothing with that name".into()),
         }
     }
 }

@@ -5,8 +5,8 @@
 //! read; `reagents/` can hold filaments and
 //! `enchantments/` slicer settings, and a pack of those needs no code.
 //!
-//! Code runs in a program of its own ([`engine`]) that has no files, no network
-//! and no way to load anything. All it can do is ask SpoolBook, and the
+//! Code runs in a program of its own ([`engine`]), in a JavaScript engine without
+//! files, network or a way to load anything. All it can do is ask SpoolBook, and the
 //! [`manager`] answers only what the manifest named and the person allowed.
 //! Data goes in and out through `spoolbook-data`.
 

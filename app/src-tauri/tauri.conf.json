@@ -39,6 +39,17 @@
     "category": "Utility",
     "shortDescription": "Your filament spellbook",
     "copyright": "AGPL-3.0. Includes OrcaSlicer profiles (AGPL-3.0).",
+    "fileAssociations": [
+      {
+        "ext": ["sbplugin"],
+        "name": "SpoolBook plug-in",
+        "description": "SpoolBook plug-in",
+        "role": "Viewer",
+        "rank": "Owner",
+        "mimeType": "application/x-spoolbook-plugin",
+        "exportedType": { "identifier": "app.spoolbook.plugin", "conformsTo": ["public.data"] }
+      }
+    ],
     "resources": {
       "../../lore/": "lore/"
     },
@@ -52,7 +63,8 @@
     "linux": {
       "deb": {
         "provides": ["spoolbook"],
-        "recommends": ["ffmpeg"]
+        "recommends": ["ffmpeg"],
+        "files": { "/usr/share/mime/packages/spoolbook.xml": "linux/mime.xml" }
       }
     },
     "macOS": {

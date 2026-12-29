@@ -25,6 +25,14 @@ export const pluginsApi = {
   /** Presses one of its buttons; gives back what it says. */
   act: (id: string, action: string) => call<string>("act", { id, action }),
 
+  /** A plug-in's file someone opened in Finder or Explorer, waiting to be asked about. */
+  opened: (take: boolean) => (inTauri ? call<string | null>("opened", { on: take }) : Promise.resolve(null)),
+  async onOpened(f: () => void): Promise<() => void> {
+    if (!inTauri) return () => {};
+    const { listen } = await import("@tauri-apps/api/event");
+    return listen("plugin-file", f);
+  },
+
   async pickFile(): Promise<string | null> {
     if (!inTauri) return "~/Downloads/sample.sbplugin";
     const { open } = await import("@tauri-apps/plugin-dialog");

@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::io::{Cursor, Read, Write};
 use std::path::Path;
 
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 
@@ -149,6 +150,11 @@ impl Package {
         self.files.keys().filter(|k| k.starts_with(folder)).count()
     }
 
+    /// The ids of its filaments.
+    pub fn filaments(&self) -> Vec<&str> {
+        self.files.keys().filter_map(|k| k.strip_prefix("reagents/")?.strip_suffix(".json")).collect()
+    }
+
     pub fn enchantments(&self) -> Vec<Enchantment> {
         self.files.iter().filter(|(k, _)| k.starts_with("enchantments/")).filter_map(|(k, b)| Enchantment::parse(&self.manifest.id, k, b).ok()).collect()
     }
@@ -158,11 +164,14 @@ impl Package {
     }
 }
 
-/// A filament in a pack. Its id starts with the plug-in's, so a pack can only
-/// add filaments and never change the temperatures of one you already use.
+/// A filament in a pack. Its id starts with the plug-in's, and SpoolBook skips
+/// one whose id it already has, so a pack only adds filaments. Every value has
+/// to be one we know, and a number that some printer could use.
 fn filament(m: &Manifest, path: &str, bytes: &[u8]) -> Result<(), String> {
-    let v: serde_json::Value = serde_json::from_slice(bytes).map_err(|e| format!("not valid JSON: {e}"))?;
-    let id = v.get("id").and_then(|x| x.as_str()).unwrap_or_default();
+    let v: Value = serde_json::from_slice(bytes).map_err(|e| format!("not valid JSON: {e}"))?;
+    let v = v.as_object().ok_or("not a filament")?;
+    let text = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default();
+    let id = text("id");
     if path != format!("reagents/{id}.json") {
         return Err("the file's name must be its id".into());
     }
@@ -170,19 +179,83 @@ fn filament(m: &Manifest, path: &str, bytes: &[u8]) -> Result<(), String> {
         return Err(format!("the id must start with \"{}-\"", m.id));
     }
     for need in ["brand", "name", "family"] {
-        if v.get(need).and_then(|x| x.as_str()).is_none_or(|s| s.trim().is_empty()) {
+        if text(need).trim().is_empty() {
             return Err(format!("needs a {need}"));
         }
     }
-    if !v.get("sources").and_then(|x| x.as_array()).is_some_and(|a| !a.is_empty()) {
+    if !v.get("sources").and_then(Value::as_array).is_some_and(|a| !a.is_empty()) {
         return Err("needs \"sources\": where the values come from".into());
     }
-    let within = |key: &str, max: f64| match v.get(key) {
-        Some(serde_json::Value::Object(o)) => o.values().flat_map(|x| x.as_array().cloned().unwrap_or_else(|| vec![x.clone()])).filter_map(|x| x.as_f64()).all(|t| (0.0..=max).contains(&t)),
-        _ => true,
-    };
-    if !within("nozzle_temp", 500.0) || !within("bed_temp", 200.0) || !within("drying", 200.0) {
-        return Err("a temperature is out of range".into());
+    if v.contains_key("variant_of") {
+        return Err("\"variant_of\" is for your own filaments; write all the values here".into());
+    }
+    let (nozzle, bed) = hottest(text("family"));
+    for (k, x) in v {
+        match k.as_str() {
+            "id" | "brand" | "name" | "family" | "material" | "notes" | "hardness" | "status" | "updated_at" | "updated_by" => {
+                if k != "hardness" && !x.is_string() || x.as_str().is_some_and(|s| s.len() > 4000) {
+                    return Err(format!("{k} must be text"));
+                }
+            }
+            "traits" | "sources" => {}
+            "colors" => {
+                let named = |c: &Value| c.get("name").is_some_and(Value::is_string);
+                if !x.as_array().is_some_and(|a| a.iter().all(named)) {
+                    return Err("colors must be a list, and each needs a name".into());
+                }
+            }
+            "needs_enclosure" | "abrasive" | "soluble" if x.is_boolean() => {}
+            "needs_enclosure" | "abrasive" | "soluble" => return Err(format!("{k} must be true or false")),
+            "support_role" => {}
+            "schema" => number(k, x, 1.0, 1.0)?,
+            "diameter" => number(k, x, 1.0, 5.0)?,
+            "density" => number(k, x, 0.3, 10.0)?,
+            "chamber_temp" => number(k, x, 0.0, 120.0)?,
+            "max_volumetric_speed" => number(k, x, 0.1, 100.0)?,
+            "flow_ratio" => number(k, x, 0.5, 1.5)?,
+            "storage_rh_max" => number(k, x, 0.0, 100.0)?,
+            "nozzle_temp" => numbers(k, x, &["min", "max", "recommended", "first_layer"], 60.0, nozzle)?,
+            "bed_temp" => numbers(k, x, &["default", "range", "textured_pei", "smooth_pei", "cool_plate", "engineering", "supertack"], 0.0, bed)?,
+            "fan" => numbers(k, x, &["min", "max", "overhang"], 0.0, 100.0)?,
+            "drying" => numbers(k, x, &["temp", "hours", "max_c", "range", "hours_range"], 0.0, 160.0)?,
+            "print_speed" => numbers(k, x, &["min", "max"], 1.0, 1000.0)?,
+            _ => return Err(format!("{k} isn't something a pack can set")),
+        }
+    }
+    Ok(())
+}
+
+/// The hottest nozzle and bed any maker asks for, for the everyday materials
+/// (from lore/), so a pack can't have a printer burn them.
+fn hottest(family: &str) -> (f64, f64) {
+    match family.trim().to_uppercase().as_str() {
+        "PLA" => (290.0, 100.0),
+        "PETG" | "PCTG" | "TPU" | "PVA" | "HIPS" => (310.0, 125.0),
+        "ABS" | "ASA" => (330.0, 130.0),
+        _ => (500.0, 200.0),
+    }
+}
+
+fn number(name: &str, v: &Value, min: f64, max: f64) -> Result<(), String> {
+    match v.as_f64() {
+        Some(n) if (min..=max).contains(&n) => Ok(()),
+        Some(n) => Err(format!("{name} {n} is out of range: {min} to {max}")),
+        None => Err(format!("{name} must be a number")),
+    }
+}
+
+/// The same for each value in an object; one may be a list of two.
+fn numbers(name: &str, v: &Value, keys: &[&str], min: f64, max: f64) -> Result<(), String> {
+    for (k, x) in v.as_object().ok_or_else(|| format!("{name} must hold values like \"{}\"", keys[0]))? {
+        let name = format!("{name} {k}");
+        if !keys.contains(&k.as_str()) {
+            return Err(format!("{name} isn't something a pack can set"));
+        }
+        match x.as_array() {
+            Some(two) if k.ends_with("range") && two.len() == 2 => two.iter().try_for_each(|x| number(&name, x, min, max))?,
+            None if !k.ends_with("range") => number(&name, x, min, max)?,
+            _ => return Err(format!("{name} must be {}", if k.ends_with("range") { "a list of two numbers" } else { "a number" })),
+        }
     }
     Ok(())
 }

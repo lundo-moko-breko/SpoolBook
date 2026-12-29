@@ -34,7 +34,7 @@ fn install(dir: &Path, id: &str) -> Manager {
     let p = Package::from_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins").join(id)).unwrap();
     let f = dir.join("p.sbplugin");
     std::fs::write(&f, p.pack().unwrap()).unwrap();
-    let m = Manager::open(Options { dir: dir.join("plugins"), program: PathBuf::from(env!("CARGO_BIN_EXE_spoolbook-plugin-host")), public_key: String::new(), home: String::new() }, Arc::new(Prints(Mutex::default())));
+    let m = Manager::open(Options { dir: dir.join("plugins"), program: PathBuf::from(env!("CARGO_BIN_EXE_spoolbook-plugin-host")), public_key: String::new(), home: String::new(), longest: spoolbook_plugins::manager::LONGEST }, Arc::new(Prints(Mutex::default())));
     let digest = m.inspect(&f).unwrap().sha256;
     m.install_file(&f, &digest, &p.manifest.wants().into_iter().collect()).unwrap();
     m

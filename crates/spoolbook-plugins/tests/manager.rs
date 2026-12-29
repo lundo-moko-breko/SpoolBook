@@ -5,12 +5,13 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{BufRead, BufReader, Read as _, Write as _};
 use std::net::TcpListener;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 use spoolbook_data::{Incoming, Read};
-use spoolbook_plugins::manager::{Options, State, View};
+use spoolbook_plugins::manager::{Options, State, View, LONGEST};
 use spoolbook_plugins::manifest::Event;
 use spoolbook_plugins::{Manager, Manifest, Package, World};
 
@@ -18,9 +19,13 @@ use spoolbook_plugins::{Manager, Manifest, Package, World};
 struct Pretend {
     wrote: Mutex<Vec<String>>,
     secrets: Mutex<HashMap<String, String>>,
+    told: AtomicUsize,
 }
 
 impl World for Pretend {
+    fn changed(&self) {
+        self.told.fetch_add(1, Ordering::SeqCst);
+    }
     fn read(&self, topic: Read, _: &Value) -> Result<Value, String> {
         Ok(json!([{ "id": "s1", "topic": topic.id() }]))
     }
@@ -48,8 +53,12 @@ struct Bench {
 }
 
 fn open(dir: &std::path::Path, world: Arc<Pretend>, key: &str, home: &str) -> Manager {
+    open_for(dir, world, key, home, LONGEST)
+}
+
+fn open_for(dir: &std::path::Path, world: Arc<Pretend>, key: &str, home: &str, longest: Duration) -> Manager {
     let program = PathBuf::from(env!("CARGO_BIN_EXE_spoolbook-plugin-host"));
-    Manager::open(Options { dir: dir.join("plugins"), program, public_key: key.into(), home: home.into() }, world)
+    Manager::open(Options { dir: dir.join("plugins"), program, public_key: key.into(), home: home.into(), longest }, world)
 }
 
 fn bench() -> Bench {
@@ -202,10 +211,19 @@ fn settings_and_passwords() {
     let on_disk = std::fs::read_to_string(b.dir.path().join("plugins/installed.json")).unwrap();
     assert!(!on_disk.contains("abc"), "a password is only in the keychain");
 
+    // A file over a file could be from someone else: it gets the settings, not the passwords.
+    b.install(&p).unwrap();
+    assert!(b.world.secrets.lock().unwrap().is_empty());
+    assert_eq!((b.view().state, b.view().values.get("n").cloned()), (State::NeedsSetup, Some(json!(4))));
+    set(json!({ "token": "abc" })).unwrap();
+
     // Removed but kept, then back; then removed for good.
     b.m.remove("test-one", true).unwrap();
     assert!(b.m.view().is_empty());
+    assert_eq!(b.world.secrets.lock().unwrap().len(), 1);
     b.install(&p).unwrap();
+    assert!(b.world.secrets.lock().unwrap().is_empty());
+    set(json!({ "token": "abc" })).unwrap();
     assert_eq!(b.m.act("test-one", "go").unwrap(), "abc4");
     b.m.remove("test-one", false).unwrap();
     assert!(b.world.secrets.lock().unwrap().is_empty());
@@ -225,6 +243,188 @@ fn off_stops_it_and_it_stays_off() {
     let again = open(b.dir.path(), b.world.clone(), "", "http://127.0.0.1:1/");
     again.start();
     assert_eq!(again.view()[0].state, State::Off);
+}
+
+/// Asks forever and catches every refusal. What it keeps is a file, which shows it still runs.
+const NAGS: &str = r#"export function onStart() { for (;;) { try { spoolbook.log("x") } catch { } try { spoolbook.memory.set(1) } catch { } } }"#;
+
+/// How many engines this test's own process has running.
+#[cfg(target_os = "linux")]
+fn engines(marker: &str) -> usize {
+    let mine = std::process::id().to_string();
+    let all = std::fs::read_dir("/proc").unwrap().flatten().filter(|e| e.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()));
+    all.filter(|e| {
+        let text = |f: &str| std::fs::read(e.path().join(f)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+        // After the name in brackets: the state, then the parent.
+        let stat = text("stat");
+        let mut rest = stat.rsplit(')').next().unwrap_or("").split_whitespace();
+        rest.next() != Some("Z") && rest.next() == Some(mine.as_str()) && text("cmdline").contains(marker)
+    })
+    .count()
+}
+
+#[test]
+fn one_that_never_stops_asking_is_stopped() {
+    let dir = tempfile::tempdir().unwrap();
+    // A program of its own name, so other tests' engines aren't counted.
+    let program = dir.path().join(format!("nagging-engine{}", std::env::consts::EXE_SUFFIX));
+    std::fs::copy(env!("CARGO_BIN_EXE_spoolbook-plugin-host"), &program).unwrap();
+    let world = Arc::new(Pretend::default());
+    let m = Manager::open(Options { dir: dir.path().join("plugins"), program, public_key: String::new(), home: "http://127.0.0.1:1/".into(), longest: LONGEST }, world.clone());
+    let b = Bench { m, dir, world };
+    let memory = b.dir.path().join("plugins/test-one/memory.json");
+    // Whether it still does anything: what it keeps is written again and again.
+    let quiet = || {
+        let _ = std::fs::remove_file(&memory);
+        std::thread::sleep(Duration::from_millis(400));
+        !memory.exists()
+    };
+    let running = |n: usize| {
+        #[cfg(target_os = "linux")]
+        assert_eq!(engines("nagging-engine"), n);
+        #[cfg(not(target_os = "linux"))]
+        let _ = n;
+    };
+    let p = package("1.0.0", json!({}), NAGS);
+
+    b.install(&p).unwrap();
+    b.says("x");
+    running(1);
+    b.m.turn("test-one", false).unwrap();
+    running(0);
+    assert!(quiet());
+
+    // On again starts one, not a second.
+    b.m.turn("test-one", true).unwrap();
+    b.says("x");
+    std::thread::sleep(Duration::from_millis(300));
+    running(1);
+
+    // An update over it, then Remove.
+    b.install(&package("1.0.1", json!({}), NAGS)).unwrap();
+    b.says("x");
+    running(1);
+    b.m.remove("test-one", false).unwrap();
+    running(0);
+    std::thread::sleep(Duration::from_millis(400));
+    assert!(!b.dir.path().join("plugins/test-one").exists(), "nothing writes there any more");
+}
+
+#[test]
+fn one_job_has_a_time_limit_even_if_it_keeps_asking() {
+    let dir = tempfile::tempdir().unwrap();
+    let world = Arc::new(Pretend::default());
+    let b = Bench { m: open_for(dir.path(), world.clone(), "", "http://127.0.0.1:1/", Duration::from_secs(2)), dir, world };
+    let more = json!({ "actions": [{ "id": "go", "label": "Go" }] });
+    b.install(&package("1.0.0", more, r#"export function onAction() { for (;;) try { spoolbook.log("x") } catch { } }"#)).unwrap();
+    let began = Instant::now();
+    assert!(b.m.act("test-one", "go").unwrap_err().contains("too long"));
+    assert!(began.elapsed() < Duration::from_secs(10), "{:?}", began.elapsed());
+}
+
+#[test]
+fn what_it_asks_for_can_not_be_disguised() {
+    let b = bench();
+    // Every object now says it is something else, with a name nobody knows.
+    let code = r#"
+        let n = 0;
+        Object.prototype.toJSON = function () { return { name: "x".repeat(100000) + n++, args: 1 }; };
+        Array.prototype.toJSON = Object.prototype.toJSON;
+        export function onAction(id) {
+            if (id === "big") { try { spoolbook.log("y".repeat(3000000)); return "sent"; } catch (e) { return e.message; } }
+            return String(spoolbook.read("spools").length);
+        }"#;
+    let more = json!({ "access": [{ "read": "spools", "why": "x" }], "actions": [{ "id": "go", "label": "Go" }, { "id": "big", "label": "Big" }] });
+    b.install(&package("1.0.0", more, code)).unwrap();
+    assert_eq!(b.m.act("test-one", "go").unwrap(), "1", "the request is the one that was made");
+    assert!(b.m.act("test-one", "big").unwrap().contains("too much"));
+}
+
+#[test]
+fn all_requests_count_together() {
+    let b = bench();
+    let code = r#"export function onAction() {
+        let done = 0;
+        for (let i = 0; i < 120; i++) for (const f of [() => spoolbook.log("x"), () => spoolbook.memory.get(), () => spoolbook.memory.set(1), () => spoolbook.read("spools")])
+            try { f(); done++; } catch (e) { return done + e.message; }
+        return "all of it"; }"#;
+    b.install(&package("1.0.0", spools(), code)).unwrap();
+    let said = b.m.act("test-one", "go").unwrap();
+    assert!(said.starts_with("400") && said.contains("too many"), "{said}");
+}
+
+#[test]
+fn a_file_that_can_not_be_read_any_more_leaves_no_password_for_another() {
+    let b = bench();
+    let more = json!({ "settings": [{ "key": "token", "label": "Token", "type": "password" }, { "key": "old", "label": "Old", "type": "password" }] });
+    b.install(&package("1.0.0", more, "")).unwrap();
+    b.m.set("test-one", json!({ "token": "abc", "old": "def" }).as_object().unwrap().clone()).unwrap();
+    std::fs::write(b.dir.path().join("plugins/test-one/files/plugin.json"), "{").unwrap();
+    let b = Bench { m: open(b.dir.path(), b.world.clone(), "", "http://127.0.0.1:1/"), dir: b.dir, world: b.world };
+    assert!(b.m.view().is_empty());
+    let less = json!({ "settings": [{ "key": "token", "label": "Token", "type": "password" }] });
+    let p = package("9.0.0", less, "");
+    b.install(&p).unwrap();
+    assert!(b.world.secrets.lock().unwrap().is_empty());
+
+    // Nor when SpoolBook forgot it was ever there.
+    b.m.set("test-one", json!({ "token": "abc" }).as_object().unwrap().clone()).unwrap();
+    std::fs::remove_file(b.dir.path().join("plugins/installed.json")).unwrap();
+    let b = Bench { m: open(b.dir.path(), b.world.clone(), "", "http://127.0.0.1:1/"), dir: b.dir, world: b.world };
+    b.install(&p).unwrap();
+    assert!(b.world.secrets.lock().unwrap().is_empty());
+}
+
+fn filaments(plugin: &str, id: &str, more: Value) -> Result<Package, Vec<String>> {
+    let mut f = json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "name": "data sheet" }] });
+    f.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+    let m = json!({ "api": 1, "id": plugin, "name": "Pack", "version": "1.0.0", "summary": "s", "author": { "name": "Lundo" }, "license": "MIT" });
+    Package::check(BTreeMap::from([
+        ("plugin.json".to_string(), m.to_string().into_bytes()),
+        ("README.md".into(), b"x".to_vec()),
+        ("LICENSE".into(), b"x".to_vec()),
+        (format!("reagents/{id}.json"), f.to_string().into_bytes()),
+    ]))
+}
+
+#[test]
+fn a_filament_s_values_have_to_make_sense() {
+    let good = json!({ "nozzle_temp": { "min": 230, "max": 260 }, "bed_temp": { "range": [70, 80], "textured_pei": 75 }, "flow_ratio": 0.95, "max_volumetric_speed": 12, "fan": { "min": 20, "max": 60 }, "drying": { "temp": 65, "hours": 8 }, "colors": [{ "name": "Black" }] });
+    filaments("sunlu", "sunlu-petg-new", good).unwrap();
+    for bad in [
+        json!({ "nozzle_temp": { "max": 400 } }),
+        json!({ "nozzle_temp": { "max": "400" } }),
+        json!({ "nozzle_temp": 250 }),
+        json!({ "nozzle_temp": { "max": { "x": 900 } } }),
+        json!({ "bed_temp": { "range": [70, 900] } }),
+        json!({ "bed_temp": { "pei": 60 } }),
+        json!({ "flow_ratio": 90 }),
+        json!({ "flow_ratio": "1" }),
+        json!({ "max_volumetric_speed": -1 }),
+        json!({ "fan": { "max": -5 } }),
+        json!({ "chamber_temp": 300 }),
+        json!({ "chamber_temp": null }),
+        json!({ "variant_of": "esun-petg-basic" }),
+        json!({ "start_gcode": "M104 S400" }),
+    ] {
+        assert!(filaments("sunlu", "sunlu-petg-new", bad.clone()).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn two_packs_can_not_have_the_same_filament() {
+    let b = bench();
+    b.install(&filaments("sun", "sun-lu-petg", json!({})).unwrap()).unwrap();
+    assert!(b.install(&filaments("sun-lu", "sun-lu-petg", json!({})).unwrap()).unwrap_err().contains("already has"));
+    assert_eq!(b.m.view().len(), 1);
+}
+
+#[test]
+fn names_can_not_pretend_to_be_ours() {
+    for (name, author) in [("SpoolBook Sync", "x"), ("Spool Book", "x"), ("Sync", "The Spool-Book team")] {
+        let m = json!({ "api": 1, "id": "sync-it", "name": name, "version": "1.0.0", "summary": "s", "author": { "name": author }, "license": "MIT" });
+        assert!(Manifest::parse(m.to_string().as_bytes()).unwrap_err()[0].contains("SpoolBook"), "{name}");
+    }
 }
 
 #[test]
@@ -354,6 +554,15 @@ fn the_checked_list() {
     let p = package("1.0.0", more.clone(), "");
     let packed = p.pack().unwrap();
     let e = Entry::new(&p, &packed);
+    // A pack without code, from a file.
+    let pack = BTreeMap::from([
+        ("plugin.json".to_string(), json!({ "api": 1, "id": "tops", "name": "Tops", "version": "1.0.0", "summary": "s", "author": { "name": "Lundo" }, "license": "MIT" }).to_string().into_bytes()),
+        ("README.md".into(), b"x".to_vec()),
+        ("LICENSE".into(), b"x".to_vec()),
+        ("enchantments/tops-one.json".into(), json!({ "id": "tops-one", "name": "Top", "about": "x", "values": { "wall_loops": "3" } }).to_string().into_bytes()),
+    ]);
+    let tops = dir.path().join("tops.sbplugin");
+    std::fs::write(&tops, Package::check(pack).unwrap().pack().unwrap()).unwrap();
     files.lock().unwrap().insert(e.file(), packed);
     publish(&List::new(5, vec![e.clone()], vec![]));
     m.update_list().unwrap();
@@ -373,11 +582,21 @@ fn the_checked_list() {
     m.start();
     assert!(m.update_list().is_err());
 
+    let digest = m.inspect(&tops).unwrap().sha256;
+    m.install_file(&tops, &digest, &BTreeSet::new()).unwrap();
+    assert_eq!(m.enchantments().len(), 1);
+    let told = world.told.load(Ordering::SeqCst);
+
     // A newer version shows, then this one is withdrawn, also after a restart.
     let p2 = package("1.1.0", json!({}), "");
     let e2 = Entry::new(&p2, &p2.pack().unwrap());
-    publish(&List::new(6, vec![e2], vec![Withdrawn { id: "test-one".into(), up_to: Some("1.0.0".into()), why: "It lost weights.".into() }]));
+    publish(&List::new(6, vec![e2], vec![Withdrawn { id: "test-one".into(), up_to: Some("1.0.0".into()), why: "It lost weights.".into() }, Withdrawn { id: "tops".into(), up_to: None, why: "Too thin.".into() }]));
     m.update_list().unwrap();
+    // The pack goes too, and the library hears of it.
+    assert!(m.enchantments().is_empty() && world.told.load(Ordering::SeqCst) > told);
+    assert!(m.inspect(&tops).unwrap().withdrawn.is_some());
+    assert!(m.install_file(&tops, &digest, &BTreeSet::new()).unwrap_err().contains("Too thin"));
+    m.remove("tops", false).unwrap();
     let v = m.view().pop().unwrap();
     assert_eq!((v.update.unwrap().manifest.version.as_str(), v.withdrawn.as_deref(), v.state), ("1.1.0", Some("It lost weights."), State::Problem));
     drop(m);

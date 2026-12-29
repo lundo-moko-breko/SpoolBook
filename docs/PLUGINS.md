@@ -41,12 +41,13 @@ Nothing else can be in it. Together they can be 2 MB, and `main.js` 512 KB.
 ```
 
 - `id`: lowercase letters, digits and dashes. It never changes.
+- `name`: what people see. It can't have "SpoolBook" in it.
 - `access`: the data it reads or changes, below. `why` is shown to people before they install it.
 - `network`: where it may connect. `"host": "api.example.com"` is a fixed website, over HTTPS. `"setting": "address"` is the address a person types in that `url` setting, which can be on their own network.
 - `events`: `print.ended` (needs to read `prints`) and `spool.changed` (needs to read `spools`).
 - `every_minutes`: 1 to 1440, for `onTimer`.
 - `actions`: up to 5 buttons.
-- `settings`: SpoolBook draws the form. `type` is `text`, `password`, `number`, `switch`, `choice` or `url`. Also `help`, `placeholder`, `default`, `required`, `min` and `max` for numbers, and `choices` (`[{ "value": "a", "label": "A" }]`). Passwords are kept in the computer's keychain.
+- `settings`: SpoolBook draws the form. `type` is `text`, `password`, `number`, `switch`, `choice` or `url`. Also `help`, `placeholder`, `default`, `required`, `min` and `max` for numbers, and `choices` (`[{ "value": "a", "label": "A" }]`). Passwords are kept in the computer's keychain. After installing from a file over a plug-in that's there, they have to be typed again.
 
 ## main.js
 
@@ -73,7 +74,7 @@ spoolbook.log("Sent")                 // shows in its box; console.log does the 
 
 These answer directly, so there's nothing to `await`. They throw an `Error` when something isn't allowed or doesn't work. An error you don't catch shows in the plug-in's box, so throw one with words that help.
 
-It's plain modern JavaScript. There are no imports, packages, files, timers or `window`, and times are in UTC. A job has 2 minutes, and 15 seconds between two calls to `spoolbook`. Use 64 MB of memory at most, and 120 calls of each kind a minute. `fetch` doesn't follow redirects and takes answers up to 4 MB.
+It's plain modern JavaScript. There are no imports, packages, files, timers or `window`, and times are in UTC. A job has 2 minutes, and 15 seconds between two calls to `spoolbook`. Use 64 MB of memory at most, and 120 calls of each kind a minute: 400 together, and 30 of them `write`. `fetch` doesn't follow redirects and takes answers up to 4 MB.
 
 Don't count on which computer it runs on. Today that's the Hub's; later, people will be able to choose another one. Keep what must last in `memory`.
 
@@ -100,11 +101,13 @@ Prices, notes, clients, addresses and codes are never handed out.
 | --- | --- |
 | `spools.weight` | `{ spool, remaining_g }`: filament left, without the spool itself |
 | `sensors.readings` | `[{ sensor, name, temperature_c, humidity_pct }]`: your own sensors. People link them to a place under Sensors |
-| `notices` | `{ key, title, text, level }`: a message. `level` is `info` or `warning`. The same `key` replaces the last one |
+| `notices` | `{ key, title, text, level }`: a message. `level` is `info` or `warning`. The same `key` replaces the last one. 20 at a time, and 30 an hour |
 
 ## Filaments
 
-Put each filament in `reagents/<id>.json`, in the same form as [SpoolBook's own](../lore/core). Its `id` starts with your plug-in's id and a dash. It needs `brand`, `name`, `family`, and `sources` that say where the values come from. Use facts from the maker's data sheet; don't copy text or pictures. A pack adds filaments and can't change ones that are already there.
+Put each filament in `reagents/<id>.json`, in the same form as [SpoolBook's own](../lore/core). Its `id` starts with your plug-in's id and a dash. It needs `brand`, `name`, `family`, and `sources` that say where the values come from. Use facts from the maker's data sheet; don't copy text or pictures.
+
+A pack only adds filaments. One whose `id` SpoolBook or the person already has is refused by the check, and skipped by the app. Every value must be a number a printer could use: `flow_ratio` 0.5 to 1.5, `fan` 0 to 100, and temperatures that fit the material. `variant_of` isn't allowed.
 
 If a filament belongs in every SpoolBook, an open filament database is a better home: see [CONTRIBUTING.md](../CONTRIBUTING.md#filament-data).
 
@@ -140,7 +143,7 @@ cargo run -p spoolbook-cli -- plugin pack my-plugin    # makes my-plugin-1.0.0.s
 
 Without them, zip the files themselves (not their folder) and change `.zip` to `.sbplugin`.
 
-Then in SpoolBook: **Hub Settings › Plug-ins › Install from a file**.
+Then in SpoolBook: **Hub Settings › Plug-ins › Install from a file**. Or double-click the file, once SpoolBook is installed.
 
 ## Submit it
 
@@ -148,7 +151,7 @@ Then in SpoolBook: **Hub Settings › Plug-ins › Install from a file**.
 2. Open a pull request with [this checklist](https://github.com/lundo-moko-breko/SpoolBook/compare?expand=1&template=plug-in.md).
 3. A check on GitHub reads it and says what to fix. It never runs your code.
 4. The maintainer reads the code, tries it and merges it.
-5. It shows up in everyone's **Add plug-ins** when the next list is published.
+5. It shows up in everyone's **Add plug-ins** when the next list is published. For plug-ins with code, that waits until [the system shuts them in](#how-it-is-kept-safe).
 
 For an update, raise `version` and do the same. Not used to Git? [Use the form](https://github.com/lundo-moko-breko/SpoolBook/issues/new?template=plug-in.yml).
 
@@ -156,17 +159,20 @@ It won't be accepted if its code can't be read, if it asks for more than it need
 
 ## How it is kept safe
 
-- **It runs apart.** Each plug-in's code has a program of its own, without files, network, passwords or your library. A plug-in that hangs or uses too much is stopped, and SpoolBook carries on.
+- **It runs apart.** Each plug-in's code runs in a program of its own, inside a JavaScript engine that gives it no way to files, the network, passwords or your library. The only password it gets is one you type into its own settings. A plug-in that hangs or uses too much is stopped, and SpoolBook carries on.
 - **SpoolBook is the only way out.** The code can only ask, and SpoolBook answers what `plugin.json` names and you allowed. Each line can be switched off, and its box shows when it was last used.
 - **Data is checked both ways.** Only the fields above go out. What comes in must fit exactly, or nothing is saved.
 - **Connections are made by SpoolBook,** only to the places listed. A website's name that leads into your home network is refused.
 - **The list is signed** with the same key as SpoolBook's updates, on the maintainer's Mac. Neither a pull request nor someone who gets into the GitHub account can add to it. SpoolBook checks each download against it.
-- **A bad one can be called back.** SpoolBook gets the list once a day when you have plug-ins, and turns off a withdrawn one with the reason.
+- **A bad one can be called back.** When you have plug-ins, SpoolBook gets the list every 6 hours, and before it installs a file. It turns off a withdrawn one and shows the reason.
 
-What this can't do: a plug-in you allow to read your prints *and* connect to a website can send those prints there. That's why it asks first, why each submission is read by a person, and why a file from elsewhere comes with a warning.
+What this can't do yet: the JavaScript engine is the only wall around the code. The operating system doesn't shut that program in, so it runs with the same rights as SpoolBook. Someone who finds a hole in the engine could get to what SpoolBook can get to, perhaps its passwords too. Until the system shuts it in as well ([planned](SPEC.md#6h-plug-ins-and-the-data-interface-lundo-2026-12-28)), the list holds only plug-ins made by SpoolBook's maintainer. You can submit yours now; it's listed once that is done.
+
+What it can't do at all: a plug-in you allow to read your prints *and* connect to a website can send those prints there. That's why it asks first, why each submission is read by a person, and why a file from elsewhere comes with a warning.
 
 ## For the maintainer
 
-- Read all of `main.js` and `plugin.json`. The check's summary on the pull request shows what it asks for, what's new, and code that looks hidden. Look twice at a pull request that touches anything outside `plugins/<id>/`.
+- **Don't list other people's plug-ins until the system shuts the engine in** (SPEC §6h, Next). Packs of filaments or Enchantments have no code, so they can go in.
+- Read all of `main.js` and `plugin.json`. The check's summary on the pull request shows what it asks for, what's new, and code that looks hidden. The summary also says when a pull request touches anything outside `plugins/<id>/`. Look at the files yourself too: a pull request can change the check.
 - After merging, on the Mac with the update key: `DRY_RUN=1 scripts/publish-plugins.sh` to look, then `scripts/publish-plugins.sh`.
 - To call one back: add it to `plugins/withdrawn.json`, merge, publish. If it's bad, take its folder away too.

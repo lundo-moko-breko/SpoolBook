@@ -299,6 +299,11 @@ impl Manifest {
                 text("each choice's \"label\"", &c.label, 60);
             }
         }
+        for (what, s) in [("\"name\"", &self.name), ("author \"name\"", &self.author.name)] {
+            if s.chars().filter(|c| c.is_alphanumeric()).collect::<String>().to_lowercase().contains("spoolbook") {
+                bad(format!("{what} can't have \"SpoolBook\" in it: that would look as if it comes from us"));
+            }
+        }
         for (what, link) in [("\"homepage\"", &self.homepage), ("author \"url\"", &self.author.url)] {
             if link.as_ref().is_some_and(|l| !url::Url::parse(l).is_ok_and(|u| u.scheme() == "https" && u.username().is_empty()) || l.len() > 300) {
                 bad(format!("{what} must be an https:// link"));

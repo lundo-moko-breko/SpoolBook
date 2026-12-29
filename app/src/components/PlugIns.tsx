@@ -43,16 +43,26 @@ export default function PlugIns(props: { onSensors: () => void }) {
     };
   }, [load]);
 
-  const fromFile = async () => {
-    setError(null);
+  const fromFile = useCallback(async (pick: () => Promise<string | null>) => {
     try {
-      const path = await api.pickFile();
-      if (path) setAsking({ offer: await api.inspect(path), path });
+      const path = await pick();
+      if (!path) return;
+      setError(null);
+      setAsking({ offer: await api.inspect(path), path });
     } catch (e) {
       setAdding(false);
       setError(words(e));
     }
-  };
+  }, []);
+  // One that was opened in Finder or Explorer.
+  useEffect(() => {
+    const look = () => fromFile(() => api.opened(true));
+    const off = api.onOpened(look);
+    off.then(look);
+    return () => {
+      off.then((f) => f());
+    };
+  }, [fromFile]);
 
   return (
     <div className="plugins">
@@ -61,7 +71,7 @@ export default function PlugIns(props: { onSensors: () => void }) {
       </p>
       <div className="actions">
         <button className="btn primary" onClick={() => setAdding(true)}>Add plug-ins…</button>
-        <button className="btn" onClick={fromFile}>Install from a file…</button>
+        <button className="btn" onClick={() => fromFile(api.pickFile)}>Install from a file…</button>
       </div>
       {error && <div className="notice error">{error}</div>}
 
@@ -78,9 +88,10 @@ export default function PlugIns(props: { onSensors: () => void }) {
         <LogForwardingSettings />
       </Box>
 
-      {adding && !asking && <AddPlugins onClose={() => setAdding(false)} onPick={(offer) => setAsking({ offer })} onFile={fromFile} />}
+      {adding && !asking && <AddPlugins onClose={() => setAdding(false)} onPick={(offer) => setAsking({ offer })} onFile={() => fromFile(api.pickFile)} />}
       {asking && (
         <Consent
+          key={asking.offer.sha256}
           offer={asking.offer}
           have={list.find((p) => p.manifest.id === asking.offer.manifest.id)}
           onClose={() => setAsking(null)}
@@ -396,6 +407,7 @@ function Consent(props: { offer: PluginOffer; have?: PluginView; onClose: () => 
             <label className="plugin-want"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /> <span>I trust who made this</span></label>
           </div>
         )}
+        {file && have?.manifest.settings?.some((s) => s.type === "password" && have.values[s.key]) && <p>You'll have to type its passwords again, in case this file comes from someone else.</p>}
         {addsWords(o) && <p>{addsWords(o)}. {o.filaments > 0 && "Your own filaments don't change. "}{o.enchantments > 0 && "Find them on the Enchantments tab of Print setup."}</p>}
         {o.wants.length > 0 ? (
           <>

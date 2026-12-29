@@ -1,9 +1,13 @@
 //! The program a plug-in's code runs in. SpoolBook starts itself again with
 //! [`ARG`], and this takes over before anything else does.
 //!
-//! It holds nothing worth taking: no files, network, keychain or library, an
-//! empty environment, and a JavaScript engine that can't load or import. Its
+//! The code gets no way to files, the network, the keychain or the library: the
+//! environment is empty, and this JavaScript engine can't load or import. Its
 //! only way out is a line on standard output asking SpoolBook for something.
+//!
+//! That wall is the JavaScript engine, not the system: the program itself still
+//! runs as the person. Until the system shuts it in too, a hole in the engine
+//! would be a hole in this, so only plug-ins we wrote are in the list (spec §6h).
 
 use std::io::{BufRead, Write};
 use std::sync::mpsc::{channel, Receiver};
@@ -12,6 +16,7 @@ use std::sync::{Mutex, OnceLock};
 use rquickjs::promise::MaybePromise;
 use rquickjs::{CatchResultExt, Context, Function, Module, Runtime, Value as Js};
 use serde::{Deserialize, Serialize};
+use serde_json::value::RawValue;
 use serde_json::Value;
 
 /// The argument that starts it.
@@ -41,15 +46,26 @@ pub(crate) enum Answer {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Up {
-    Ask { name: String, args: Value },
-    Done(Answer),
+    /// The arguments stay text until SpoolBook knows the name and the size fit.
+    Ask { name: String, args: Box<RawValue> },
+    Done(Done),
+}
+
+/// How a run ended. Only text comes back; anything else a function returns is left out.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum Done {
+    Ok(Option<String>),
+    Error(String),
 }
 
 /// What a plug-in sees as `spoolbook`.
 const PRELUDE: &str = r#"(function (send, info) {
   const { parse, stringify } = JSON;
+  // The name goes by itself, and the rest has no prototype, so changing
+  // Object.prototype can't change what is asked for.
   const ask = (name, args) => {
-    const r = parse(send(stringify({ name, args })));
+    const r = parse(send(name, stringify({ __proto__: null, ...args })));
     if (r.error !== undefined) throw new Error(r.error);
     return r.ok;
   };
@@ -62,7 +78,7 @@ const PRELUDE: &str = r#"(function (send, info) {
     ...deep(about),
     settings: deep(settings),
     log,
-    read: (topic, options = {}) => ask("read", { topic, options }),
+    read: (topic, options = null) => ask("read", { topic, options }),
     write: (topic, value) => ask("write", { topic, value }),
     fetch: (url, options = {}) => ask("fetch", { url, ...options }),
     memory: Object.freeze({ get: () => ask("memory.get", {}), set: (value) => { ask("memory.set", { value: value === undefined ? null : value }); } }),
@@ -115,6 +131,18 @@ fn receive() -> Option<Down> {
     lines.lock().ok()?.recv().ok()
 }
 
+pub(crate) const TOO_MUCH: &str = "that is too much to send at once";
+
+/// Most characters one request may have. A web request can carry 1 MB, which
+/// JSON may write as up to six characters each.
+pub(crate) fn most(name: &str) -> usize {
+    match name {
+        "fetch" => 4_000_000,
+        "memory.set" => 300 * 1024,
+        _ => 64 * 1024,
+    }
+}
+
 fn send(up: &Up) {
     let mut out = std::io::stdout().lock();
     let ok = serde_json::to_writer(&mut out, up).is_ok() && out.write_all(b"\n").is_ok() && out.flush().is_ok();
@@ -125,16 +153,11 @@ fn send(up: &Up) {
 }
 
 /// Asks SpoolBook and waits for its answer.
-fn ask(json: String) -> String {
-    #[derive(Deserialize)]
-    struct Ask {
-        name: String,
-        #[serde(default)]
-        args: Value,
-    }
-    let answer = match serde_json::from_str::<Ask>(&json) {
-        Ok(a) => {
-            send(&Up::Ask { name: a.name, args: a.args });
+fn ask(name: String, args: String) -> String {
+    let answer = match RawValue::from_string(args) {
+        Ok(args) if args.get().len() > most(&name) => Answer::Error(TOO_MUCH.into()),
+        Ok(args) => {
+            send(&Up::Ask { name, args });
             match receive() {
                 Some(Down::Answer(a)) => a,
                 _ => std::process::exit(0),
@@ -150,10 +173,10 @@ fn serve() {
     let Ok(rt) = Runtime::new() else { return };
     let ctx = match context(&rt) {
         Ok(c) => c,
-        Err(e) => return send(&Up::Done(Answer::Error(e))),
+        Err(e) => return send(&Up::Done(Done::Error(e))),
     };
     ctx.with(|ctx| {
-        let words = |e: rquickjs::CaughtError| Answer::Error(e.to_string().trim().chars().take(1000).collect());
+        let words = |e: rquickjs::CaughtError| Done::Error(e.to_string().trim().chars().take(1000).collect());
         let started = (|| {
             let prelude: Function = ctx.eval(PRELUDE)?;
             prelude.call::<_, ()>((Function::new(ctx.clone(), ask)?, info.to_string()))?;
@@ -166,7 +189,7 @@ fn serve() {
             Ok(m) => m,
             Err(e) => return send(&Up::Done(words(e))),
         };
-        send(&Up::Done(Answer::Ok(Value::Null)));
+        send(&Up::Done(Done::Ok(None)));
 
         while let Some(Down::Run { function, args }) = receive() {
             let ran = (|| {
@@ -178,11 +201,11 @@ fn serve() {
                 }
                 let back: MaybePromise = f.call_arg(call)?;
                 let v: Js = back.finish()?;
-                ctx.json_stringify(v)?.map(|s| s.to_string()).transpose()
+                v.as_string().map(|s| Ok(s.to_string()?.chars().take(1000).collect())).transpose()
             })()
             .catch(&ctx);
             send(&Up::Done(match ran {
-                Ok(json) => Answer::Ok(json.and_then(|j| serde_json::from_str(&j).ok()).unwrap_or(Value::Null)),
+                Ok(text) => Done::Ok(text),
                 Err(e) => words(e),
             }));
         }

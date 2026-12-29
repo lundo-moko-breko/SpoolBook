@@ -26,12 +26,22 @@ pub struct List {
     #[serde(deserialize_with = "readable")]
     pub plugins: Vec<Entry>,
     /// Ones that must not run any more.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "called_back")]
     pub withdrawn: Vec<Withdrawn>,
 }
 
 fn readable<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
     Ok(Vec::<serde_json::Value>::deserialize(d)?.into_iter().filter_map(|v| serde_json::from_value::<Entry>(v).ok()).filter(|e| e.manifest.api == 1).collect())
+}
+
+/// A newer SpoolBook may write more in these, or write it differently. What
+/// can't be read then withdraws more, never less.
+fn called_back<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Withdrawn>, D::Error> {
+    let text = |v: &serde_json::Value, k: &str| v.get(k).and_then(|x| x.as_str()).map(String::from);
+    Ok(Vec::<serde_json::Value>::deserialize(d)?
+        .iter()
+        .filter_map(|v| Some(Withdrawn { id: text(v, "id")?, up_to: text(v, "up_to").filter(|u| version(u).is_some()), why: text(v, "why").unwrap_or_else(|| "A problem was found with it.".into()) }))
+        .collect())
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -53,6 +63,7 @@ pub struct Entry {
     pub icon: Option<String>,
 }
 
+/// Strict where it is written, in withdrawn.json, so a typing mistake shows.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Withdrawn {
@@ -173,7 +184,9 @@ mod tests {
             }
             serde_json::json!({ "manifest": m, "sha256": "", "size": 1 })
         };
-        let l: List = serde_json::from_value(serde_json::json!({ "kind": KIND, "serial": 2, "plugins": [entry("streams"), entry("")], "testing": [], "withdrawn": [{ "id": "bad-one", "why": "x" }] })).unwrap();
-        assert_eq!((l.plugins.len(), l.withdrawn.len()), (1, 1));
+        let l: List = serde_json::from_value(serde_json::json!({ "kind": KIND, "serial": 2, "plugins": [entry("streams"), entry("")], "testing": [], "withdrawn": [{ "id": "bad-one", "why": "x", "only_on": ["windows"] }, { "id": "bad-two", "up_to": { "major": 2 } }] })).unwrap();
+        assert_eq!((l.plugins.len(), l.withdrawn.len()), (1, 2));
+        assert_eq!(l.withdrawn[1].up_to, None, "all of it, when unsure");
+        assert!(serde_json::from_str::<Withdrawn>(r#"{ "id": "bad-one", "why": "x", "upto": "1.0.0" }"#).is_err(), "a typing mistake in withdrawn.json");
     }
 }

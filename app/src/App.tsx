@@ -37,6 +37,7 @@ import { HubAwayBanner } from "./components/HubConnect";
 import SetupWizard from "./components/SetupWizard";
 import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
 import { shouldShowSetupWizard } from "./setupWizard.pure";
+import { pluginsApi } from "./plugins.api";
 import { canShowHubSettings, getSettingsPage, resolveSettingsPageId } from "./settingsPages.pure";
 import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
@@ -480,6 +481,25 @@ export default function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [setLoreTab]);
+
+  // A plug-in's file opened in Finder or Explorer: to the page that asks about it.
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    const look = () =>
+      pluginsApi.opened(false).then(
+        (file) => {
+          if (!file) return;
+          setPage("settings");
+          setFocus("plugins");
+        },
+        (e) => setError(String(e)),
+      );
+    const off = pluginsApi.onOpened(look);
+    off.then(look);
+    return () => {
+      off.then((f) => f());
+    };
+  }, []);
 
   // A model downloaded in a model site's window: to the Vault's Add model.
   useEffect(() => {

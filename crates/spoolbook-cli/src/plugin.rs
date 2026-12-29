@@ -1,9 +1,12 @@
 //! Tools for plug-ins (docs/PLUGINS.md): for makers, for the check on GitHub,
 //! and for publishing the list. None of them run a plug-in's code.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
+use spoolbook_core::lore::load_reagents;
+use spoolbook_core::store::FolderStore;
 use spoolbook_plugins::list::{file_name, Entry, List, Withdrawn, FILE};
 use spoolbook_plugins::manifest::version;
 use spoolbook_plugins::Package;
@@ -46,7 +49,32 @@ fn open(dir: &Path) -> Result<Package, String> {
     let p = if dir.is_file() { Package::from_bytes(&std::fs::read(dir).map_err(|e| e.to_string())?) } else { Package::from_dir(dir) }.map_err(lines)?;
     p.check_code().map_err(|e| lines(vec![e]))?;
     p.pack().map_err(|e| lines(vec![e]))?;
+    let taken = match p.filaments() {
+        f if f.is_empty() => vec![],
+        f => {
+            let known = known()?;
+            f.into_iter().filter(|id| known.contains(*id)).map(|id| format!("reagents/{id}.json: SpoolBook has a filament with this id already, and a pack can only add. Give it another id")).collect()
+        }
+    };
+    if !taken.is_empty() {
+        return Err(lines(taken));
+    }
     Ok(p)
+}
+
+/// The ids of SpoolBook's own filaments, from this repository.
+fn known() -> Result<&'static HashSet<String>, String> {
+    static KNOWN: OnceLock<Result<HashSet<String>, String>> = OnceLock::new();
+    let read = || {
+        let store = FolderStore::new(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../lore"));
+        let all = load_reagents(&super::bundled_layers(&store)).map_err(|e| e.to_string())?;
+        // Without them nothing would be refused.
+        if all.reagents.is_empty() {
+            return Err("SpoolBook's own filaments (lore/) weren't found. Run this from its repository.".into());
+        }
+        Ok(all.reagents.into_iter().map(|r| r.id).collect())
+    };
+    KNOWN.get_or_init(read).as_ref().map_err(Clone::clone)
 }
 
 /// Every plug-in in the folder, by id. The error names everything that's wrong.
@@ -68,6 +96,15 @@ fn open_all(dir: &Path) -> Result<BTreeMap<String, Package>, String> {
                 out.insert(name, p);
             }
             Err(e) => bad.push(e),
+        }
+    }
+    // One plug-in's id can be the start of another's.
+    let mut whose: HashMap<&String, &String> = HashMap::new();
+    for (id, p) in &out {
+        for f in p.files.keys().filter(|f| f.contains('/')) {
+            if let Some(other) = whose.insert(f, id) {
+                bad.push(format!("{id}: {f} is in {other} too"));
+            }
         }
     }
     if bad.is_empty() {
@@ -105,6 +142,9 @@ fn describe(p: &Package, old: Option<&Package>) -> String {
     }
     if m.wants().is_empty() {
         s.push_str("  Asks for no data and no connection\n");
+    }
+    if !m.name.is_ascii() || !m.author.name.is_ascii() {
+        s.push_str("  LOOK: a name has letters that aren't plain English ones. Make sure it doesn't imitate another name.\n");
     }
     if p.count("reagents/") > 0 {
         s.push_str(&format!("  Filaments: {}\n", p.count("reagents/")));
@@ -217,6 +257,28 @@ mod tests {
     #[test]
     fn the_repository_s_plugins_pass() {
         check_all(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins"), None).unwrap();
+    }
+
+    #[test]
+    fn a_pack_cannot_name_a_filament_we_have() {
+        let d = tempfile::tempdir().unwrap();
+        let put = |plugin: &str, id: &str| {
+            let at = d.path().join(plugin);
+            std::fs::create_dir_all(at.join("reagents")).unwrap();
+            let m = serde_json::json!({ "api": 1, "id": plugin, "name": "Pack", "version": "1.0.0", "summary": "s", "author": { "name": "Lundo" }, "license": "MIT" });
+            let f = serde_json::json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "name": "x" }] });
+            for (name, text) in [("plugin.json".to_string(), m.to_string()), ("README.md".into(), "x".into()), ("LICENSE".into(), "x".into()), (format!("reagents/{id}.json"), f.to_string())] {
+                std::fs::write(at.join(name), text).unwrap();
+            }
+        };
+        let ours = known().unwrap().iter().find(|id| id.starts_with("esun-petg")).unwrap();
+        put("esun", ours);
+        assert!(open_all(d.path()).unwrap_err().contains("already"));
+        std::fs::remove_file(d.path().join(format!("esun/reagents/{ours}.json"))).unwrap();
+        put("esun", "esun-two-zzz");
+        open_all(d.path()).unwrap();
+        put("esun-two", "esun-two-zzz");
+        assert!(open_all(d.path()).unwrap_err().contains("is in esun too"));
     }
 
     #[test]

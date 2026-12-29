@@ -28,8 +28,12 @@ trap 'exit 1' INT TERM HUP
 was=""
 if assets=$(gh release view "$CHANNEL" --repo "$REPO" --json assets -q '.assets[].name' 2>"$tmp/error"); then
   if echo "$assets" | grep -qx plugins.json; then
-    gh release download "$CHANNEL" --repo "$REPO" --dir "$tmp" --pattern plugins.json
+    gh release download "$CHANNEL" --repo "$REPO" --dir "$tmp" --pattern plugins.json --pattern plugins.json.sig
     mv "$tmp/plugins.json" "$tmp/was.json"
+    mv "$tmp/plugins.json.sig" "$tmp/was.json.sig"
+    # What is new is worked out from this list. Someone who got into the GitHub account
+    # could have changed it to hide something, so it counts only with our signature.
+    cargo run -q -p spoolbook-cli -- plugin verify "$tmp/was.json" || { echo "The published list isn't signed with the update key. Somebody may have changed it. Nothing was published."; exit 1; }
     was="--was $tmp/was.json"
   fi
 elif ! grep -qi "not found" "$tmp/error"; then

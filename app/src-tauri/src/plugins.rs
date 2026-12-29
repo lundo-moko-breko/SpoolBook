@@ -28,6 +28,9 @@ use crate::{err, AppState, CmdResult, KEYCHAIN_SERVICE};
 const MOST: usize = 500;
 /// A print that ended longer ago was read back from history, and isn't news.
 const NEWS: Duration = Duration::from_secs(2 * 60 * 60);
+/// Most messages one plug-in can have at a time, and send or change in an hour.
+const NOTICES: usize = 20;
+const NOTICES_AN_HOUR: usize = 30;
 
 fn slot() -> &'static OnceLock<Arc<Manager>> {
     static M: OnceLock<Arc<Manager>> = OnceLock::new();
@@ -44,7 +47,7 @@ struct Workshop(Host);
 
 pub(crate) fn start(host: Host, data_dir: PathBuf) {
     let Ok(program) = std::env::current_exe() else { return };
-    let opts = Options { dir: data_dir.join("plugins"), program, public_key: public_key(), home: spoolbook_plugins::list::HOME.into() };
+    let opts = Options { dir: data_dir.join("plugins"), program, public_key: public_key(), home: spoolbook_plugins::list::HOME.into(), longest: spoolbook_plugins::manager::LONGEST };
     let m = Arc::new(Manager::open(opts, Arc::new(Workshop(host.clone()))));
     if slot().set(m.clone()).is_err() {
         return;
@@ -58,11 +61,12 @@ pub(crate) fn start(host: Host, data_dir: PathBuf) {
             // For newer versions, and ones that must not run any more. Without
             // plug-ins, nothing goes out.
             if m.any() && !crate::hub_link::joined(host.state()) {
-                if let Err(e) = m.update_list() {
+                if let Err(e) = m.keep_list_fresh() {
                     eprintln!("plug-ins: {e}");
                 }
             }
-            std::thread::sleep(Duration::from_secs(24 * 60 * 60));
+            // Asks only when the last list is a few hours old, or didn't come.
+            std::thread::sleep(Duration::from_secs(5 * 60));
         }
     });
 }
@@ -232,12 +236,22 @@ fn write(state: &AppState, plugin: &Manifest, what: Incoming) -> Result<String, 
             })
         }
         Incoming::Notice(n) => {
-            let id = format!("plugin-{}-{}", plugin.id, n.key);
-            let old = crate::list_now(state, RecordKind::Notice)?.records.into_iter().find(|r| r.record["id"].as_str() == Some(id.as_str()));
+            // With its length, the id ends in one place only: "a" with the key "b-c" isn't "a-b" with "c".
+            let mine = format!("plugin-{}-{}-", plugin.id.len(), plugin.id);
+            let id = format!("{mine}{}", n.key);
+            let all = crate::list_now(state, RecordKind::Notice)?.records;
+            let have = all.iter().filter(|r| r.record["id"].as_str().is_some_and(|i| i.starts_with(&mine))).count();
+            let old = all.into_iter().find(|r| r.record["id"].as_str() == Some(id.as_str()));
             // The same words again are no news, also after someone cleared them.
             let text = if n.text.is_empty() { format!("From the plug-in {}", plugin.name) } else { format!("{}\nFrom the plug-in {}", n.text, plugin.name) };
             if old.as_ref().is_some_and(|o| o.record["title"].as_str() == Some(n.title.as_str()) && o.record["text"].as_str() == Some(text.as_str())) {
                 return Ok(format!("The message “{}” is there already", n.title));
+            }
+            if old.is_none() && have >= NOTICES {
+                return Err(format!("it has {NOTICES} messages already; use the same key again to replace one"));
+            }
+            if !room_for_notice(&plugin.id, Instant::now()) {
+                return Err(format!("too many messages: {NOTICES_AN_HOUR} an hour is the most"));
             }
             let record = json!({ "id": id, "kind": "other", "title": n.title, "text": text, "level": n.level, "at": now_rfc3339() });
             let (path, version) = old.map(|o| (o.path, o.version)).unzip();
@@ -245,6 +259,20 @@ fn write(state: &AppState, plugin: &Manifest, what: Incoming) -> Result<String, 
             Ok(format!("Sent the message “{}”", n.title))
         }
     }
+}
+
+/// Counts a message, unless the plug-in sent too many in the last hour. Turning
+/// it off and on doesn't start the count again.
+fn room_for_notice(plugin: &str, now: Instant) -> bool {
+    static SENT: OnceLock<Mutex<HashMap<String, Vec<Instant>>>> = OnceLock::new();
+    let mut sent = SENT.get_or_init(Default::default).lock().unwrap();
+    let mine = sent.entry(plugin.into()).or_default();
+    mine.retain(|t| now.duration_since(*t) < Duration::from_secs(60 * 60));
+    let room = mine.len() < NOTICES_AN_HOUR;
+    if room {
+        mine.push(now);
+    }
+    room
 }
 
 impl World for Workshop {
@@ -289,6 +317,15 @@ impl World for Workshop {
 /// computer's own window can call it: it isn't in the Hub's list.
 #[tauri::command]
 pub(crate) async fn plugins(state: State<'_, Arc<AppState>>, cmd: String, args: Option<Value>) -> CmdResult<Value> {
+    if cmd == "opened" {
+        // A plug-in's file someone opened. On a joined computer it has nowhere to go.
+        let take = args.is_some_and(|a| a["on"] == true);
+        let file = crate::open_files::waiting(take || crate::hub_link::joined(&state));
+        if file.is_some() {
+            crate::hub_link::refuse_if_joined(&state).map_err(|_| "Plug-ins are installed on the Hub's computer. Open this file there.")?;
+        }
+        return Ok(json!(file));
+    }
     crate::hub_link::refuse_if_joined(&state)?;
     let Some(m) = slot().get().cloned() else {
         return Err(match crate::host::elsewhere() {
@@ -381,6 +418,31 @@ mod tests {
         let all = crate::list_now(&s, RecordKind::Notice).unwrap().records;
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].record["title"].as_str(), all[0].record["text"].as_str()), (Some("Lower"), Some("From the plug-in Scale")));
+    }
+
+    #[test]
+    fn messages_have_limits() {
+        let dir = tempfile::tempdir().unwrap();
+        let s = state(dir.path());
+        let mut p = plugin();
+        p.id = "chatty".into();
+        let send = |p: &Manifest, key: String, title: &str| write(&s, p, data::check(data::Write::Notices, json!({ "key": key, "title": title })).unwrap());
+        for i in 0..NOTICES {
+            send(&p, format!("k{i}"), "a").unwrap();
+        }
+        assert!(send(&p, "more".into(), "a").unwrap_err().contains("already"));
+        for i in 0..NOTICES_AN_HOUR - NOTICES {
+            send(&p, "k0".into(), &format!("b{i}")).unwrap();
+        }
+        assert!(send(&p, "k0".into(), "c").unwrap_err().contains("an hour"));
+        let later = Instant::now() + Duration::from_secs(60 * 60 + 1);
+        assert!(room_for_notice("chatty", later));
+
+        // "chatty" with the key "two-k" isn't "chatty-two" with the key "k".
+        p.id = "chatty-two".into();
+        send(&p, "k".into(), "mine").unwrap();
+        let ids: Vec<Value> = crate::list_now(&s, RecordKind::Notice).unwrap().records.into_iter().map(|r| r.record["id"].clone()).collect();
+        assert!(ids.contains(&json!("plugin-10-chatty-two-k")) && ids.contains(&json!("plugin-6-chatty-k0")));
     }
 
     #[test]

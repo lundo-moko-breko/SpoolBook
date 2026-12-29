@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: submitted
+          # With the commits it merges, to list what it changes.
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -47,6 +49,15 @@ jobs:
           code=$?
           # Indented, so nothing a maker wrote shows as anything but text.
           { echo "### Plug-in check"; echo; sed 's/^/    /' result.txt; } >> "$GITHUB_STEP_SUMMARY"
+          # A plug-in needs only its own folder. Anything else is for the maintainer to look at.
+          # The submitted checkout is the pull request merged into its branch, so its first parent is that branch.
+          git -C submitted diff --name-only --no-renames HEAD^1 HEAD > changed.txt 2>&1 || echo "The list of changed files couldn't be read." >> changed.txt
+          grep -vE '^plugins/[a-z0-9-]+/' changed.txt > outside.txt
+          if [ -s outside.txt ]; then
+            { echo "LOOK: this also changes files outside plugins/<id>/:"; head -n 50 outside.txt; } > outside_note.txt
+            { echo; echo "### Other files are changed too"; echo; sed 's/^/    /' outside_note.txt; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Other files are changed too::This pull request changes files outside plugins/<id>/. The summary lists them."
+          fi
           # Shown as text too, never as commands to the runner.
           token="$(openssl rand -hex 16)"
           echo "::stop-commands::$token"
