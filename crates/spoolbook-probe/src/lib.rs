@@ -435,9 +435,23 @@ mod tests {
                 let seen = seen.clone();
                 std::thread::spawn(move || {
                     let _ = s.set_read_timeout(Some(Duration::from_millis(800)));
-                    let mut b = vec![0u8; 8192];
-                    let n = s.read(&mut b).unwrap_or(0);
-                    let req = String::from_utf8_lossy(&b[..n]).into_owned();
+                    // The whole question, body included: closing with some of it unread resets
+                    // the connection on a Mac, and the answer is lost.
+                    let mut req = String::new();
+                    let mut b = [0u8; 8192];
+                    loop {
+                        let whole = req.split_once("\r\n\r\n").is_some_and(|(head, body)| {
+                            let want = head.to_ascii_lowercase().lines().find_map(|l| l.strip_prefix("content-length:").and_then(|n| n.trim().parse().ok())).unwrap_or(0);
+                            body.len() >= want
+                        });
+                        if whole {
+                            break;
+                        }
+                        match s.read(&mut b) {
+                            Ok(n) if n > 0 => req.push_str(&String::from_utf8_lossy(&b[..n])),
+                            _ => break,
+                        }
+                    }
                     let Some(line) = req.lines().next().filter(|l| !l.is_empty()) else { return };
                     seen.lock().unwrap().push(line.to_string());
                     let path = line.split(' ').nth(1).unwrap_or("");
