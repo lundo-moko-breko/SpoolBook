@@ -613,6 +613,38 @@ const runComputer = async () => {
       if (wide) problems.push(`computer / ${at}: something spills out of the card`);
       if (shots) await card.screenshot({ path: join(shots, `computer-bg-${state}.png`) });
     }
+    // Own certificate card in Hub Settings > Advanced services.
+    const checkCertCard = async (label, queryStr, afterOpen) => {
+      at = `own certificate, ${label}`;
+      await page.goto(queryStr ? `${url}?${queryStr}` : url);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      await page.locator(".settings-nav-item", { hasText: "Advanced services" }).first().click();
+      const card = page.locator(".hub-cert-card");
+      await card.waitFor({ state: "visible" });
+      if (afterOpen) await afterOpen(card);
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => {
+        const el = document.querySelector(".hub-cert-card");
+        if (!el) return true;
+        const r = el.getBoundingClientRect();
+        return [...el.querySelectorAll("*")].some((x) => {
+          const b = x.getBoundingClientRect();
+          return b.width > 0 && b.right > r.right + 1;
+        });
+      });
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-cert-${label}.png`) });
+    };
+    await checkCertCard("set", "preview_cert=set", async (card) => {
+      await card.locator(".hub-cert-addr-item").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("broken", "preview_cert=broken", async (card) => {
+      await card.locator(".notice.error").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("add-form", "", async (card) => {
+      await card.locator("button:has-text('Add a certificate')").click();
+      await card.locator(".hub-cert-form").waitFor({ state: "visible" });
+    });
   } catch (e) {
     problems.push(`computer: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {

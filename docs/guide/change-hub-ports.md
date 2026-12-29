@@ -52,6 +52,7 @@ If you changed the **Slicer bridge port**, update any slicer printer addresses o
 
 ## Related guides
 
+- [How to use your own certificate](use-own-certificate.md) — Give the Hub your own browser certificate or see [How to put the Hub behind a reverse proxy](reverse-proxy.md)
 - [Phone and the Hub](phone-and-hub.md) — Turn on the Hub and pair phones or tablets
 - [How to connect another computer to your Hub](connect-computer-to-hub.md) — Pair a second desktop computer with your Hub
 - [Send prints from OrcaSlicer](print-from-orcaslicer.md) — Set up the Slicer bridge address in your slicer
