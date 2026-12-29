@@ -464,7 +464,7 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
         Some((1, "swing-bin.3mf".into()))
     );
     // A working copy made for a printer wins.
-    let out = work::new_output(&root, &a, "swing-bin_BL-A1.3mf", "New project", Some("lil-panda")).unwrap();
+    let out = work::new_output(&root, &a, "swing-bin_BL-A1.3mf", "New project", Some("desk-a1")).unwrap();
     fs::write(&out, project("Swing Bin", " a1")).unwrap();
     assert_eq!(
         sliced::find_model(&root, &models, "swing-bin_BL-A1.gcode.3mf", None),
@@ -478,10 +478,10 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
     assert_eq!(sliced::find_model(&root, &models, "benchy.gcode.3mf", None), None);
     // Any name, from the printer a project was just set up for.
     assert_eq!(
-        sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("lil-panda")),
+        sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("desk-a1")),
         Some((1, ".spoolbook/work/swing-bin_BL-A1.3mf".into()))
     );
-    assert_eq!(sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("big-max")), None);
+    assert_eq!(sliced::find_model(&root, &models, "Plate 1 for printing.gcode.3mf", Some("big-one")), None);
 
     let g = q.join("swing-bin_BL-A1.gcode.3mf");
     fs::write(&g, b"PK fake").unwrap();
@@ -492,7 +492,7 @@ fn a_sliced_file_finds_its_model_and_is_kept_there() {
         &g,
         "swing-bin_BL-A1.gcode.3mf",
         SlicedFor {
-            received_by: Some("lil-panda".into()),
+            received_by: Some("desk-a1".into()),
             ..Default::default()
         },
     )
@@ -551,7 +551,7 @@ fn files_get_labels_renames_and_a_trash_with_a_way_back() {
     // Label, notes, status, favorite; then a rename keeps them.
     let e = files::FileEdit {
         label: Some("Tall one".into()),
-        notes: Some("Good on Big Max".into()),
+        notes: Some("Good on Big One".into()),
         status: Some("good".into()),
         favorite: Some(true),
         rename: Some("bin tall".into()),
@@ -578,7 +578,7 @@ fn files_get_labels_renames_and_a_trash_with_a_way_back() {
             .find(|f| f.path == "sliced/bin tall.gcode.3mf")
             .unwrap()
             .notes,
-        "Good on Big Max"
+        "Good on Big One"
     );
     // Bad names can't be used; base .3mf files can be renamed and record renamed_from history.
     assert!(files::edit(

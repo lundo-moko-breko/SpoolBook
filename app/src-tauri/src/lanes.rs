@@ -298,12 +298,12 @@ mod tests {
 
     #[test]
     fn lanes_follow_the_library_and_the_printer() {
-        let printer = json!({ "id": "big-max", "unit": "ACE Pro", "slots": 4 });
+        let printer = json!({ "id": "big-one", "unit": "ACE Pro", "slots": 4 });
         let spools = vec![
-            json!({ "id": "sp-1", "reagent_id": "inland-pla", "color": "Black", "location": { "companion": "big-max", "slot": 1 } }),
-            json!({ "id": "sp-2", "reagent_id": "inland-pla", "color": "Red", "hex": "#ff0000", "location": { "companion": "big-max", "slot": 2 } }),
-            json!({ "id": "sp-3", "reagent_id": "inland-pla", "color": "Blue", "location": { "companion": "big-max", "slot": 3 } }),
-            json!({ "id": "sp-old", "reagent_id": "inland-pla", "color": "Blue", "emptied": "2026-12-01", "location": { "companion": "big-max", "slot": 4 } }),
+            json!({ "id": "sp-1", "reagent_id": "inland-pla", "color": "Black", "location": { "companion": "big-one", "slot": 1 } }),
+            json!({ "id": "sp-2", "reagent_id": "inland-pla", "color": "Red", "hex": "#ff0000", "location": { "companion": "big-one", "slot": 2 } }),
+            json!({ "id": "sp-3", "reagent_id": "inland-pla", "color": "Blue", "location": { "companion": "big-one", "slot": 3 } }),
+            json!({ "id": "sp-old", "reagent_id": "inland-pla", "color": "Blue", "emptied": "2026-12-01", "location": { "companion": "big-one", "slot": 4 } }),
         ];
         // The printer reads slot 3 as empty (pulled), slot 4 as loaded with something SpoolBook doesn't know.
         let live = vec![slot(0, "loaded", Some("PLA"), Some("#111111")), slot(1, "loaded", None, None), slot(2, "empty", None, None), slot(3, "loaded", Some("PETG"), Some("#00ff00"))];
@@ -336,13 +336,13 @@ mod tests {
 
     #[test]
     fn offline_printers_use_the_library_and_skip_holders() {
-        let printer = json!({ "id": "lil-panda", "feeds": [
+        let printer = json!({ "id": "desk-a1", "feeds": [
             { "id": "ams", "name": "AMS Lite", "kind": "unit", "slots": 4 },
             { "id": "holder", "name": "Spool holder", "kind": "holder", "slots": 1 }
         ] });
         let spools = vec![
-            json!({ "id": "sp-9", "reagent_id": "x", "color": "Green", "location": { "companion": "lil-panda", "feed": "ams", "slot": 2 } }),
-            json!({ "id": "sp-10", "reagent_id": "x", "color": "Green", "location": { "companion": "lil-panda", "feed": "holder", "slot": 1 } }),
+            json!({ "id": "sp-9", "reagent_id": "x", "color": "Green", "location": { "companion": "desk-a1", "feed": "ams", "slot": 2 } }),
+            json!({ "id": "sp-10", "reagent_id": "x", "color": "Green", "location": { "companion": "desk-a1", "feed": "holder", "slot": 1 } }),
         ];
         let filament = |_: &str| None;
         let fid = |_: Option<&str>, _: Option<&Filament>, _: Option<&Slot>| None;

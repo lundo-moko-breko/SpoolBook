@@ -4102,7 +4102,7 @@ mod tests {
     #[test]
     fn plate_keys_are_safe_file_names() {
         assert_eq!(safe_key("plate/../x y"), "plate----x-y");
-        assert_eq!(plate_path("big-max", "gear_1"), "watching/plates/big-max/gear_1.jpg");
+        assert_eq!(plate_path("big-one", "gear_1"), "watching/plates/big-one/gear_1.jpg");
     }
 
     #[test]

@@ -2026,7 +2026,7 @@ export const api = {
     if (remote && !inHub) return call("printer_set_watch_folder", { id, path });
   },
   async pickWatchFolder(title: string): Promise<string | null> {
-    if (!inTauri) return "~/Prints/Lil Panda";
+    if (!inTauri) return "~/Prints/Desk A1";
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({ directory: true, multiple: false, title });
     return typeof picked === "string" ? picked : null;
