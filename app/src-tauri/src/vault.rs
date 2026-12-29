@@ -327,7 +327,8 @@ pub(crate) fn artifacts(state: &AppState) -> CmdResult<Vec<StoredRecord>> {
 }
 
 fn find(state: &AppState, id: &str) -> CmdResult<(Artifact, StoredRecord)> {
-    let rec = artifacts(state)?.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)).ok_or_else(|| format!("No model {id} in the Vault."))?;
+    let lib = state.library.read().unwrap();
+    let rec = lib.as_ref().ok_or("Pick a library folder first.")?.find_record(RecordKind::Artifact, id).map_err(err)?.ok_or_else(|| format!("No model {id} in the Vault."))?;
     let a: Artifact = serde_json::from_value(rec.record.clone()).map_err(|e| format!("{}: {e}", rec.path))?;
     Ok((a, rec))
 }

@@ -105,6 +105,27 @@ pub fn stem(name: &str) -> String {
 /// a kept project; a name that only starts with the model's folder name
 /// comes last. None when nothing fits.
 pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<&str>) -> Option<(usize, String)> {
+    Finder::new(root, models).find(name, printer)
+}
+
+/// [`find_model`] for many files: each model's work folder is read once, not
+/// once for every file.
+pub struct Finder<'a> {
+    models: &'a [Artifact],
+    work: Vec<work::Peek>,
+}
+
+impl<'a> Finder<'a> {
+    pub fn new(root: &Path, models: &'a [Artifact]) -> Self {
+        Finder { models, work: models.iter().map(|a| work::peek(root, a)).collect() }
+    }
+
+    pub fn find(&self, name: &str, printer: Option<&str>) -> Option<(usize, String)> {
+        best_match(self.models, &self.work, name, printer)
+    }
+}
+
+fn best_match(models: &[Artifact], peeks: &[work::Peek], name: &str, printer: Option<&str>) -> Option<(usize, String)> {
     let want = stem(name);
     if want.is_empty() {
         return None;
@@ -122,10 +143,10 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<
             best = Some((score, when, i, from));
         }
     };
-    for (i, a) in models.iter().enumerate() {
-        for w in work::list(root, a) {
-            if w.kind == "project" && named(&stem(&w.file)) {
-                offer(if stem(&w.file) == want { 5 } else { 4 }, String::new(), i, format!("{}/{}", work::WORK, w.file));
+    for (i, (a, peek)) in models.iter().zip(peeks).enumerate() {
+        for file in &peek.projects {
+            if named(&stem(file)) {
+                offer(if stem(file) == want { 5 } else { 4 }, String::new(), i, format!("{}/{file}", work::WORK));
             }
         }
         for f in a
@@ -139,9 +160,9 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<
         }
         // Short-lived rename aliases and revision rename history so returning sliced
         // files with the old stem still match the renamed project.
-        for (old_name, new_rel) in work::alias_stems(root, a) {
-            if named(&stem(&old_name)) {
-                offer(if stem(&old_name) == want { 3 } else { 2 }, String::new(), i, new_rel);
+        for (old_name, new_rel) in &peek.aliases {
+            if named(&stem(old_name)) {
+                offer(if stem(old_name) == want { 3 } else { 2 }, String::new(), i, new_rel.clone());
             }
         }
         for r in &a.revisions {
@@ -152,8 +173,8 @@ pub fn find_model(root: &Path, models: &[Artifact], name: &str, printer: Option<
             }
         }
         // A project set up for this printer lately: its file is on the way back.
-        if let Some((file, at)) = printer.and_then(|p| work::expected_for(root, a, p, &since)) {
-            offer(2, at, i, format!("{}/{}", work::WORK, file));
+        if let Some((file, at)) = printer.and_then(|p| peek.expected_for(p, &since)) {
+            offer(2, at.to_string(), i, format!("{}/{}", work::WORK, file));
         }
         let slug = a
             .folder

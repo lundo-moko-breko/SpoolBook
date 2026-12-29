@@ -20,6 +20,7 @@ import { showWhen } from "../time";
 import CloseX from "../components/CloseX";
 import ProjectSheet from "../components/ProjectSheet";
 import LicensePicker from "../components/LicensePicker";
+import { PictureShelf, pictureKey } from "../vaultImages.pure";
 import { matchLicense } from "../licenses.pure";
 import WatchersSheet from "../components/VaultWatchers";
 import { RecordNotesSection } from "../components/lore/Notes";
@@ -1365,19 +1366,49 @@ function slug(s: string): string {
     .replace(/-+$/, "");
 }
 
-/** A model picture, loaded when it's needed. */
-function VaultImage(props: { id: string; path?: string; alt: string; className?: string; stamp?: string }) {
-  const [src, setSrc] = useState<string | null | undefined>(undefined);
+const pictures = new PictureShelf();
+
+/**
+ * A model picture, asked for when it comes near the screen. `small` is for
+ * the row of tiny ones: the full pictures can be megabytes each. `first` is a
+ * picture to show until this one is here.
+ */
+function VaultImage(props: { id: string; path?: string; alt: string; className?: string; stamp?: string; small?: boolean; first?: string }) {
+  const { id, path, small } = props;
+  const key = pictureKey(id, path, props.stamp, small);
+  const [got, setGot] = useState<{ key: string; src: string | null } | null>(null);
+  const el = useRef<HTMLElement | null>(null);
   useEffect(() => {
     let gone = false;
-    setSrc(undefined);
-    api.vaultImage(props.id, props.path).then((s) => !gone && setSrc(s)).catch(() => !gone && setSrc(null));
+    const ask = async () => {
+      // A Hub from before small pictures of pictures answers null.
+      const s = small && path ? await api.vaultPartThumb(id, path).catch(() => null) : null;
+      return s ?? api.vaultImage(id, path);
+    };
+    const load = () => pictures.get(key, ask).then((src) => !gone && setGot({ key, src })).catch(() => !gone && setGot({ key, src: pictures.peek(key) ?? null }));
+    const node = el.current;
+    let io: IntersectionObserver | undefined;
+    if (!node || !("IntersectionObserver" in window)) void load();
+    else {
+      io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        io?.disconnect();
+        void load();
+      }, { rootMargin: "300px" });
+      io.observe(node);
+    }
     return () => {
       gone = true;
+      io?.disconnect();
     };
-  }, [props.id, props.path, props.stamp]);
-  if (!src) return <span className={`${props.className ?? ""} vault-noimg`} aria-hidden="true">{src === undefined ? "" : "▱"}</span>;
-  return <img src={src} alt={props.alt} className={props.className} loading="lazy" />;
+  }, [key, id, path, small]);
+  const mine = got?.key === key ? got.src : pictures.peek(key);
+  const src = mine === undefined && props.first ? pictures.peek(props.first) : mine;
+  const ref = (n: HTMLElement | null) => {
+    el.current = n;
+  };
+  if (!src) return <span ref={ref} className={`${props.className ?? ""} vault-noimg`} aria-hidden="true">{src === undefined ? "" : "▱"}</span>;
+  return <img ref={ref} src={src} alt={props.alt} className={props.className} decoding="async" />;
 }
 
 export function CategoryPick(props: { cats: VaultCategory[]; category: string; sub: string; onChange: (category: string, sub: string) => void }) {
@@ -1951,12 +1982,12 @@ function ArtifactView(props: {
         )}
         <div className="vault-top">
           <div className="vault-gallery">
-            <VaultImage id={a.id} path={pic ?? undefined} alt={a.title} className="vault-hero" stamp={a.updated_at} />
+            <VaultImage id={a.id} path={pic ?? undefined} alt={a.title} className="vault-hero" stamp={a.updated_at} first={pictureKey(a.id, undefined, a.updated_at)} />
             {images.length > 1 && (
               <div className="vault-strip">
                 {images.slice(0, 24).map((f) => (
                   <button key={f.path} className={pic === f.path ? "on" : ""} onClick={() => setPic(f.path)} title={f.path}>
-                    <VaultImage id={a.id} path={f.path} alt="" />
+                    <VaultImage id={a.id} path={f.path} alt="" stamp={f.sha256} small />
                   </button>
                 ))}
               </div>
