@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, inTauri } from "../api";
+import { HELP_LINK_TARGETS } from "../helpTargets";
+import PageHelpLink from "./PageHelpLink";
 import {
   classifyCertAddress,
   classifyHubCertState,
@@ -205,6 +207,12 @@ export function HubCertCard(props: { hubOn: boolean }) {
       <div className="os-perm-group-head">
         <span className="os-perm-group-title">Your own certificate</span>
         {badge && <span className={badge.cls}>{badge.label}</span>}
+      </div>
+      <div style={{ marginBottom: 8 }}>
+        <PageHelpLink
+          slug={HELP_LINK_TARGETS.useOwnCertificate.slug}
+          label="How to use your own certificate"
+        />
       </div>
 
       {loadError && <div className="notice error">{loadError}</div>}
