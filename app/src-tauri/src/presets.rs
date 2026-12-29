@@ -19,6 +19,7 @@ use spoolbook_core::library::RecordKind;
 use spoolbook_core::slug::slugify;
 use spoolbook_core::store::Expect;
 use spoolbook_slicers as sl;
+use spoolbook_slicers::kept::{Keep, Kept};
 use tauri::State;
 
 use crate::{err, slicers, AppState, CmdResult};
@@ -863,6 +864,29 @@ pub struct RecipeIn {
     /// The process to build on (Print setup's pick) instead of the printer's default.
     #[serde(default)]
     base: Option<String>,
+    /// Print setup with an existing project: its own settings go on the base first.
+    #[serde(default)]
+    from_file: Option<FromFile>,
+}
+
+/// An existing project whose own process settings are kept.
+#[derive(Deserialize)]
+pub struct FromFile {
+    path: String,
+    keep: Keep,
+    #[serde(default)]
+    remap: Vec<usize>,
+}
+
+/// The project's own process settings for this printer, to go over `process`.
+fn kept_settings(original: &[u8], keep: Keep, process: &str, base: &Map<String, Value>, machine: &Map<String, Value>, remap: &[usize]) -> CmdResult<Kept> {
+    let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
+    // The slicer's own process, unchanged: it's named in the project, not copied.
+    let plain = sl::kept::process_changes(&cfg).is_some_and(|c| c.is_empty()) && cfg.get("print_settings_id").and_then(Value::as_str) == Some(process);
+    if plain {
+        return Ok(Kept::default());
+    }
+    Ok(sl::kept::kept_process(&cfg, keep, base, machine, remap))
 }
 
 #[derive(Serialize)]
@@ -906,7 +930,7 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         // none there, the default process with the layer height set over it.
         let at_layer = r.layer.and_then(|l| ix.process_at_layer(printer, l));
         let base = r.base.clone().filter(|b| ix.has("process", b)).or_else(|| at_layer.clone()).or_else(|| default_base.clone());
-        let current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
+        let mut current = base.as_deref().and_then(|b| ix.resolve("process", b)).unwrap_or_default();
         let Some(base_name) = base else {
             out.push(PlannedRecipe {
                 row: RecipeRow { id: r.id.clone(), file: sl::file_name_for(&name), name, base: None, state: "none", unknown_keys: Vec::new(), left_out: Vec::new(), values: Map::new(), slicer_changes: Vec::new() },
@@ -915,6 +939,12 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
             continue;
         };
         let mut values = Map::new();
+        if let Some(f) = &r.from_file {
+            let original = std::fs::read(&f.path).map_err(|e| format!("Couldn't open {}: {e}", f.path))?;
+            let machine = ix.resolve("machine", printer).unwrap_or_default();
+            values = kept_settings(&original, f.keep, &base_name, &current, &machine, &f.remap)?.values;
+            current.extend(values.clone());
+        }
         let mut left_out = Vec::new();
         for (k, v) in &r.values {
             if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
@@ -1078,8 +1108,8 @@ fn connections_now(state: &AppState, slicer: String, account: String, printer: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>) -> CmdResult<StarterDone> {
-    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open })
+pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>) -> CmdResult<StarterDone> {
+    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep })
 }
 
 /// `slicer_open_project`'s arguments, as a phone sends them to the Hub.
@@ -1108,10 +1138,13 @@ pub(crate) struct OpenProject {
     pub output: Option<String>,
     #[serde(default)]
     pub open: Option<bool>,
+    /// With `source`: how much of the project's own process to keep.
+    #[serde(default)]
+    keep: Option<Keep>,
 }
 
 pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<StarterDone> {
-    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open } = a;
+    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep } = a;
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1174,18 +1207,27 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     let recipes = recipes.unwrap_or_default();
     let mut proc_ = proc_;
     let base_proc = proc_.clone();
+    // An existing project's own settings go on first, and enchantments work from those.
+    let mut kept_notes = Vec::new();
+    if let (Some(keep), Some(orig)) = (keep, &original) {
+        let kept = kept_settings(orig, keep, &process, &base_proc, &machine, remap.as_deref().unwrap_or(&[]))?;
+        proc_.extend(kept.values);
+        kept_notes = kept.notes;
+    }
+    let under = proc_.clone();
     for r in &recipes {
         for (k, v) in &r.values {
             if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
                 continue;
             }
-            if let Some(x) = sl::recipe_value(v, base_proc.get(k)) {
+            if let Some(x) = sl::recipe_value(v, under.get(k)) {
                 proc_.insert(k.clone(), x);
             }
         }
     }
     // Settings that need each other (spec: enchantment rules): fix what the slicer would ignore.
     let mut warnings = setting_rules(&mut proc_);
+    warnings.extend(kept_notes);
     let changed = proc_ != base_proc;
     let proc_name = match process_name.filter(|n| !n.trim().is_empty() && changed) {
         Some(n) => n.trim().to_string(),
@@ -1207,6 +1249,16 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     // The build plate picked in Print setup: the filaments' bed temperatures for it apply.
     if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
         config.insert("curr_bed_type".into(), Value::String(b));
+    }
+    // The prime tower stays where the project had it, when the bed is the same.
+    if let Some(old) = original.as_deref().and_then(sl::project::project_settings) {
+        if sl::project::bed_of(&old).is_some_and(|b| Some(b) == sl::project::bed_of(&config)) {
+            for k in ["wipe_tower_x", "wipe_tower_y"] {
+                if let Some(v) = old.get(k) {
+                    config.insert(k.into(), v.clone());
+                }
+            }
+        }
     }
     let target = slicers::project_app(state, &slicer);
     let file = match (&source, &original) {
@@ -1642,4 +1694,48 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdRe
         }),
         _ => return None,
     })
+}
+
+#[cfg(test)]
+mod keep_tests {
+    use super::*;
+
+    /// A real Bambu project fitted to a Kobra S1 Max in OrcaSlicer, start to end.
+    /// Not in CI: SPOOLBOOK_OPC_DIR holds the samples, and XDG_CONFIG_HOME/OrcaSlicer/system
+    /// the preset packs (Linux).
+    #[test]
+    fn a_real_project_keeps_its_own_settings() {
+        let (Some(dir), Some(_)) = (std::env::var_os("SPOOLBOOK_OPC_DIR").map(PathBuf::from), std::env::var_os("XDG_CONFIG_HOME")) else { return };
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("lib")).unwrap();
+        let lib = spoolbook_core::library::Library::open_or_create(Box::new(spoolbook_core::store::FolderStore::new(&tmp.path().join("lib"))), "Test").unwrap();
+        let state = AppState::for_test(lib, tmp.path().to_path_buf());
+        let src = tmp.path().join("a1.3mf");
+        std::fs::copy(dir.join("bambu-a1.3mf"), &src).unwrap();
+        let before = std::fs::read(&src).unwrap();
+        let fit = |out: &str, keep: Option<&str>, recipes: Value| {
+            let output = tmp.path().join(out);
+            let args = json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
+                "slots": [{ "filament": null, "color": "#101820" }, { "filament": null, "color": "#EFF0F1" }], "title": "Big Max", "source": src, "processName": "SB · a1 @Big Max",
+                "remap": [2, 1, 1, 1, 1], "output": output, "open": false, "keep": keep, "recipes": recipes });
+            let done = open_project_now(&state, serde_json::from_value(args).unwrap()).unwrap();
+            assert_eq!(std::path::Path::new(&done.file), output);
+            (sl::project::project_settings(&std::fs::read(&output).unwrap()).unwrap(), done.warnings)
+        };
+        let (all, notes) = fit("all.3mf", Some("all"), json!([]));
+        assert_eq!(all["layer_height"], json!("0.08"));
+        assert_eq!(all["support_style"], json!("snug"));
+        assert_eq!(all["print_settings_id"], json!("SB · a1 @Big Max"));
+        assert_eq!(all["printer_settings_id"], json!("Anycubic Kobra S1 Max 0.4 nozzle"));
+        assert_eq!(all["filament_settings_id"].as_array().unwrap().len(), 2);
+        assert!(notes.iter().any(|n| n.contains("travel speed (600)")), "{notes:?}");
+        // An enchantment goes on top, and scales what the file has (0.08 mm × 2).
+        let (more, _) = fit("more.3mf", Some("all"), json!([{ "id": "x", "name": "X", "values": { "wall_loops": "6", "layer_height": "*2" } }]));
+        assert_eq!((&more["wall_loops"], &more["layer_height"], &more["support_style"]), (&json!("6"), &json!("0.16"), &json!("snug")));
+        let (changes, _) = fit("changes.3mf", Some("changes"), json!([]));
+        assert_eq!((&changes["layer_height"], &changes["enable_support"], &changes["support_type"]), (&json!("0.2"), &json!("1"), &json!("normal(auto)")));
+        let (none, _) = fit("none.3mf", None, json!([]));
+        assert_eq!((&none["layer_height"], &none["enable_support"]), (&json!("0.2"), &json!("0")));
+        assert_eq!(std::fs::read(&src).unwrap(), before);
+    }
 }

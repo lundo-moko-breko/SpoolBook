@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { api } from "../api";
 import { baseMaterial } from "../supports";
-import type { ProjectInfo } from "../types";
+import { labelOf } from "../recipes";
+import type { FileSetting, ProjectInfo, StandardPreset } from "../types";
 
 /** A slot of the new printer that an old filament can go to. */
 export type NewSlot = { key: string; label: string; name: string; material: string; hex?: string; bed?: [number, number] };
@@ -27,6 +28,64 @@ const distance = (a?: string, b?: string) => {
   const y = rgb(b);
   return x && y ? Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) : 999;
 };
+
+/** A process's name without its printer or SpoolBook's mark: "0.20mm Standard". */
+export const processName = (name: string) => name.replace(/^SB · /, "").replace(/\s*@.*$/, "").trim();
+
+/** The printer's process closest to the file's: the same one, else its layer height, plain "standard" first. */
+export function nearestProcess(list: StandardPreset[], info: ProjectInfo): StandardPreset | undefined {
+  const same = list.find((p) => p.name === info.process);
+  if (same || !info.layer_height) return same;
+  const away = (p: StandardPreset) => Math.abs((p.layer_height ?? (Number.parseFloat(p.name) || 99)) - info.layer_height!);
+  const rank = (p: StandardPreset) => (["standard", "optimal", "balanced"].includes(p.quality ?? "") ? 0 : 1);
+  return [...list].sort((a, b) => away(a) - away(b) || rank(a) - rank(b))[0];
+}
+
+const SWITCH = /^(enable|detect|only|precise|exclude|is)_/;
+const settingText = (s: FileSetting) => `${labelOf(s.key)}: ${SWITCH.test(s.key) && /^[01]$/.test(s.value) ? (s.value === "1" ? "yes" : "no") : s.value === "" ? "empty" : s.value.length > 40 ? `${s.value.slice(0, 40)}…` : s.value}`;
+
+/** What of the file's own print settings comes along, and what stays behind. */
+export function FileSettings(props: { info: ProjectInfo; keepsFile: boolean; carry: boolean; onCarry: (v: boolean) => void; printer: string }) {
+  const { info } = props;
+  const changes = info.process_changes ?? null;
+  const n = changes?.length ?? 0;
+  const count = `${n} setting${n === 1 ? "" : "s"} changed for this model`;
+  const used = usedOf(info);
+  const behind = (info.filament_changes ?? []).map((list, i) => ({ list, i })).filter(({ list, i }) => list.length && used[i]);
+  const printer = info.printer_changes ?? [];
+  return (
+    <div className="small file-settings">
+      {props.keepsFile ? (
+        <div className="muted">Layers, walls, infill, speeds and supports stay as the file has them. Enchantments you add go on top, and speeds stay inside what {props.printer} allows.</div>
+      ) : n > 0 ? (
+        <label className="check">
+          <input type="checkbox" checked={props.carry} onChange={(e) => props.onCarry(e.target.checked)} />
+          <span>Bring the {count}</span>
+        </label>
+      ) : changes ? (
+        <div className="muted">Nothing was changed for this model, so only the file's process is replaced.</div>
+      ) : (
+        <div className="warn-text">⚠ This file doesn't say which settings were changed for the model, so none come along. Start with the file's own settings to keep them.</div>
+      )}
+      {n > 0 && (
+        <details>
+          <summary>{props.keepsFile || props.carry ? `See the ${count}` : `See the ${count} (left out)`}</summary>
+          <ul>
+            {changes!.map((s) => (
+              <li key={s.key}>{settingText(s)}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {behind.map(({ list, i }) => (
+        <div key={i} className="warn-text">
+          ⚠ Filament {i + 1} ({info.filaments[i] || info.types[i]}) had its own {list.slice(0, 6).map(settingText).join(", ")}{list.length > 6 ? ` and ${list.length - 6} more` : ""}. Your slot's preset is used instead.
+        </div>
+      ))}
+      {printer.length > 0 && <div className="warn-text">⚠ Printer settings changed in the file stay behind: {printer.slice(0, 6).map(labelOf).join(", ")}{printer.length > 6 ? "…" : ""}.</div>}
+    </div>
+  );
+}
 
 /** Old slot to new: same material first, then the nearest color. */
 export function defaultMap(info: ProjectInfo, slots: NewSlot[]): string[] {
@@ -99,7 +158,7 @@ export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (
   const usedTargets = [...new Set(usedIdx.map((i) => props.map[i]).filter(Boolean))].map((k) => bySlot.get(k)).filter((s): s is NewSlot => !!s);
   const warns: string[] = [];
   if (info.nozzle && props.nozzle && Math.abs(info.nozzle - props.nozzle) > 0.001)
-    warns.push(`The project was set up for a ${info.nozzle} mm nozzle; ${props.printer} has ${props.nozzle} mm. Check fine details and line widths.`);
+    warns.push(`The project was set up for a ${info.nozzle} mm nozzle; ${props.printer} has ${props.nozzle} mm. Its line widths and layers were made for that nozzle: one of ${props.printer}'s own processes under 2. Process may fit better.`);
   if (usedIdx.length > props.slots.length)
     warns.push(`The project uses ${usedIdx.length} filaments and ${props.printer} has ${props.slots.length} in this plan, so some share a slot (and a color).`);
   // Materials that want different beds on one plate.

@@ -261,7 +261,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
           <>
             <p className="muted">
               {props.from
-                ? `SpoolBook rewrites a copy of ${what} for the printer you pick, with its process and your filaments. The kept file stays as it is.`
+                ? `SpoolBook rewrites a copy of ${what} for the printer you pick, with your filaments. The file's own print settings stay unless you choose others. The kept file stays as it is.`
                 : `SpoolBook puts ${what} on one plate in a new .3mf, then sets it up for the printer you pick, with its process and your filaments.`}{" "}
               The result goes in the model's working copies, named for the printer model.
             </p>

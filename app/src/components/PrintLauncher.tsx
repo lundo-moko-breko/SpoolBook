@@ -6,7 +6,7 @@ import { guessPrinter } from "../printerPreset";
 import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
-import type { SlicerConnection, Companion, Feed, FilamentIn, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { SlicerConnection, Companion, Feed, FilamentIn, KeepSettings, PresetSpec, Recipe, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
@@ -14,7 +14,7 @@ import PrinterPick from "./PrinterPick";
 import { connectionWords, pickConnection } from "../slicerConnection";
 import { gearLabel, gearOf, installedPlate } from "../gear";
 import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
-import { defaultMap, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
+import { defaultMap, FileSettings, nearestProcess, processName, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -43,6 +43,9 @@ interface PrintPlan {
   /** The build plate (SpoolBook's plate type), when you picked one; else what's on the printer. */
   plate?: string;
 }
+
+type ProcessPicks = Pick<PrintPlan, "process" | "recipes" | "combo" | "material" | "layer" | "procName">;
+const NO_PICKS: ProcessPicks = { process: undefined, recipes: undefined, combo: undefined, material: undefined, layer: undefined, procName: undefined };
 
 /** Enchantments shown before the list folds up. */
 const FOLD_AT = 8;
@@ -93,13 +96,38 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     setCidRaw(id);
     lsSet(PRINTER_KEY, id);
   };
-  const [plan, setPlanRaw] = useState<PrintPlan>({});
+  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
+  const [source, setSourceRaw] = useState<Source | null>(null);
+  /** The process picks for an existing project: they start clean and aren't remembered for the printer. */
+  const [filePicks, setFilePicks] = useState<ProcessPicks>({});
+  /** With one of the printer's own processes: still bring the settings changed for the model. */
+  const [carry, setCarry] = useState(true);
+  const setSource = (s: Source | null) => {
+    setSourceRaw(s);
+    setFilePicks({});
+    setCarry(true);
+    setDone("");
+    setError("");
+  };
+  /** The project has print settings of its own to keep. */
+  const fromFile = !!source?.info.has_process;
+  const [savedPlan, setPlanRaw] = useState<PrintPlan>({});
   useEffect(() => {
     if (c) setPlanRaw(lsGet<PrintPlan>(planKey(c.id), {}));
+    // A process picked for another printer isn't this one's; the enchantments stay.
+    setFilePicks((x) => ({ ...x, process: undefined }));
   }, [c?.id]);
+  const plan: PrintPlan = fromFile ? { ...savedPlan, ...NO_PICKS, ...filePicks } : savedPlan;
   const setPlan = (p: PrintPlan) => {
-    setPlanRaw(p);
-    if (c) lsSet(planKey(c.id), p);
+    let next = p;
+    if (fromFile) {
+      const { process, recipes, combo, material, layer, procName } = p;
+      setFilePicks({ process, recipes, combo, material, layer, procName });
+      next = { ...p };
+      for (const k of Object.keys(NO_PICKS) as (keyof ProcessPicks)[]) Object.assign(next, { [k]: savedPlan[k] });
+    }
+    setPlanRaw(next);
+    if (c) lsSet(planKey(c.id), next);
   };
 
   const slicers = slicersFor(c, allSlicers).filter((s) => s.family === "orca");
@@ -125,7 +153,18 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       .catch((e) => setLoadError(errText(e)));
   }, [preferred?.id, c?.id, nozzle]);
   const standard = processes.find((p) => p.quality === "standard" && p.layer_height === 0.2) ?? processes.find((p) => /standard/i.test(p.name)) ?? processes[0];
-  const process = processes.some((p) => p.name === plan.process) ? plan.process! : standard?.name ?? "";
+  // An existing project keeps its own settings unless you pick one of the printer's processes.
+  const keepsFile = fromFile && !processes.some((p) => p.name === plan.process);
+  const fileChanges = source?.info.process_changes ?? null;
+  // Two projects can change the same process differently, so each names its own.
+  const fileStem = (source?.path.split(/[\\/]/).pop() ?? "").replace(/\.3mf$/i, "").slice(0, 40);
+  const fileProcess = processName(source?.info.process ?? "");
+  // The printer's process under the file's settings: the same one, or the nearest layer height.
+  const under = keepsFile ? nearestProcess(processes, source!.info) : undefined;
+  const process = processes.some((p) => p.name === plan.process) ? plan.process! : (under ?? standard)?.name ?? "";
+  /** The file uses this slicer's own process as it is, so there's nothing to copy. */
+  const plainFile = keepsFile && fileChanges?.length === 0 && source!.info.process === process;
+  const keep: KeepSettings | undefined = !fromFile ? undefined : keepsFile ? "all" : carry && fileChanges?.length ? "changes" : undefined;
 
   // Printer presets the user made in each slicer with a connection (Moonraker at an address...).
   // Projects name the chosen one so the slicer opens with the right printer and its connection.
@@ -174,13 +213,18 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   const combos = comboList(recipeSettings);
   // The process's own name in the project: your recipe's, or the base plus what you added.
   const comboName = plan.combo ? combos.find((x) => x.id === plan.combo)?.name : undefined;
-  const autoName = `SB · ${comboName ?? [`${process.replace(/\s*@.*$/, "")}${plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}`, ...picked.map((r) => r.name)].join(" + ")} @${c?.nickname ?? ""}`;
+  const autoName = `SB · ${(!fromFile && comboName) || [`${keepsFile ? fileProcess : processName(process)}${keep && !plainFile ? ` (${fileStem})` : ""}${plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}`, ...picked.map((r) => r.name)].join(" + ")} @${c?.nickname ?? ""}`;
   const procName = plan.procName?.trim() || autoName;
   const clashList = useMemo(() => clashes(picked, { material: plan.material, companions: c ? [ws.companions.find((x) => x.record.id === c.id)!].filter(Boolean) : [] }), [picked.map((r) => r.id).join(","), plan.material, c?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   /** A recipe from the lab: its enchantments, and the process at its layer height. */
   const useCombo = (rc: RecipeCombo) => {
     const layerOf = (p: StandardPreset) => (p.layer_height ?? Number.parseFloat(p.name)) || undefined;
     const at = rc.layer ? processes.filter((p) => Math.abs((layerOf(p) ?? 0) - rc.layer!) < 0.001) : [];
+    // On an existing project's own settings, a recipe brings its enchantments and layer height.
+    if (keepsFile) {
+      setPlan({ ...plan, combo: rc.id, material: rc.material, recipes: [...rc.enchantments], layer: rc.layer || undefined });
+      return;
+    }
     const proc = at.find((p) => ["standard", "optimal", "balanced"].includes(p.quality ?? "")) ?? at[0];
     setPlan({ ...plan, combo: rc.id, material: rc.material, recipes: [...rc.enchantments], process: proc?.name ?? plan.process, layer: rc.layer && !proc ? rc.layer : undefined });
   };
@@ -216,8 +260,6 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     return { list: def ? [def, ...list.filter((x) => x !== def)] : list, def: def?.value ?? "" };
   };
 
-  // Transmogrify: an existing project to rewrite for this printer, and which slot each of its filaments goes to.
-  const [source, setSource] = useState<Source | null>(null);
   const [tmap, setTmap] = useState<string[]>([]);
   useEffect(() => {
     if (!props.initialSource) return;
@@ -404,9 +446,10 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       // The process as its own named preset. Ticked: added to the slicer first, so the project's matches it.
       const recipeIns = [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))];
       const castNotes: string[] = [];
-      if (alsoCast && recipeIns.length) {
+      const fromFileIn = source && keep && !plainFile ? { path: source.path, keep, remap: remap ?? [] } : undefined;
+      if (alsoCast && (recipeIns.length || fromFileIn)) {
         try {
-          const done = await api.recipePresetsCast(s.id, account, pp, [{ id: "print-setup", name: procName, full_name: procName, base: proc, values: Object.assign({}, ...recipeIns.map((r) => r.values)) }]);
+          const done = await api.recipePresetsCast(s.id, account, pp, [{ id: "print-setup", name: procName, full_name: procName, base: proc, values: Object.assign({}, ...recipeIns.map((r) => r.values)), ...(fromFileIn ? { from_file: fromFileIn } : {}) }]);
           castNotes.push(done.cast ? `Added the process “${procName}” to ${s.name}.` : done.skipped.length ? `${s.name} already has a process called “${procName}” that SpoolBook didn't make or that was changed there, so it was left alone.` : `“${procName}” was already in ${s.name}.`);
         } catch (e) {
           castNotes.push(`The process wasn't added to ${s.name}: ${errText(e)}`);
@@ -421,14 +464,15 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output, launch);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, [...(plan.layer ? [{ id: "layer", name: `${plan.layer} mm layers`, values: { layer_height: String(plan.layer) } }] : []), ...picked.map((r) => ({ id: r.id, name: r.name, values: valuesOf(r) }))], source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output, launch, keep);
+      const withProc = keepsFile ? "its own print settings" : keep ? `${proc} and the model's changes` : proc;
       const bits = [
         props.output && !launch
-          ? `Wrote ${res.file.split(/[\\/]/).pop()} for ${c.nickname} with ${proc}, without opening a slicer.`
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} for ${c.nickname} with ${withProc}, without opening a slicer.`
           : props.output
-          ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${proc}. When you save it there, the Vault offers to keep it as a revision.`
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} in the model's work folder and opened it in ${s.name} with ${withProc}. When you save it there, the Vault offers to keep it as a revision.`
           : source
-          ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
+          ? `Wrote ${res.file.split(/[\\/]/).pop()} next to the original and opened it in ${s.name} with ${withProc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}. The original is unchanged.`
           : `Opened in ${s.name} with ${proc}${picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""}.`,
       ];
       for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
@@ -519,7 +563,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
         <section className="print-step print-open-panel" aria-label="Open">
           <div className="print-summary small">
             {source && <>✦ {source.path.split(/[\\/]/).pop()} → </>}
-            <b>{c.nickname}</b> · {process || "no process"}
+            <b>{c.nickname}</b> · {keepsFile ? "the file's own print settings" : process || "no process"}{keep === "changes" ? " + the model's changes" : ""}
             {plan.layer ? ` at ${plan.layer.toFixed(2)} mm` : ""}
             {picked.length ? ` + ${picked.map((r) => r.name).join(" + ")}` : ""} · {inProject.length} filament{inProject.length === 1 ? "" : "s"}
             {supportSlot ? ` · interface in ${labelOf(supportSlot.f, supportSlot.slot)}` : ""}
@@ -609,14 +653,27 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           <>
             {!processes.length && !loadError && <div className="notice small">{preferred.name} has no process presets for {printerPreset || c.model}. Check the printer's Slicers card, or pick another printer.</div>}
             <label className="field">
-              <span className="small muted">{preferred.name}'s own, for {printerPreset || c.model}</span>
-              <select value={process} onChange={(e) => setPlan({ ...plan, process: e.target.value, combo: undefined, layer: undefined })}>
-                {processes.map((p) => (
-                  <option key={p.name}>{p.name}</option>
-                ))}
-              </select>
+              <span className="small muted">{fromFile ? "Start with" : `${preferred.name}'s own, for ${printerPreset || c.model}`}</span>
+              {fromFile ? (
+                <select value={keepsFile ? "" : process} onChange={(e) => setPlan({ ...plan, process: e.target.value || undefined, combo: undefined, layer: undefined })}>
+                  <option value="">The file's own settings: {fileProcess || "unnamed process"}{fileChanges?.length ? ` + ${fileChanges.length} change${fileChanges.length === 1 ? "" : "s"}` : ""}</option>
+                  <optgroup label={`${preferred.name}'s own, for ${printerPreset || c.model}`}>
+                    {processes.map((p) => (
+                      <option key={p.name} value={p.name}>{p.name}</option>
+                    ))}
+                  </optgroup>
+                </select>
+              ) : (
+                <select value={process} onChange={(e) => setPlan({ ...plan, process: e.target.value, combo: undefined, layer: undefined })}>
+                  {processes.map((p) => (
+                    <option key={p.name}>{p.name}</option>
+                  ))}
+                </select>
+              )}
             </label>
-            {plan.layer && <div className="small muted">{preferred.name} has no {plan.layer.toFixed(2)} mm process for this printer, so the project uses {process} with the layer height set to {plan.layer.toFixed(2)} mm.</div>}
+            {fromFile && source && <FileSettings info={source.info} keepsFile={keepsFile} carry={carry} onCarry={setCarry} printer={c.nickname} />}
+            {plan.layer && keepsFile && <div className="small muted">The recipe sets the layer height to {plan.layer.toFixed(2)} mm, over the file's own{source?.info.layer_height ? ` (${source.info.layer_height} mm)` : ""}.</div>}
+            {plan.layer && !keepsFile && <div className="small muted">{preferred.name} has no {plan.layer.toFixed(2)} mm process for this printer, so the project uses {process} with the layer height set to {plan.layer.toFixed(2)} mm.</div>}
             {combos.length > 0 && (
               <>
                 <div className="small muted" style={{ margin: "8px 0 4px" }}>Or start from one of your recipes:</div>
@@ -654,7 +711,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
                 ))}
               </>
             )}
-            {(picked.length > 0 || !!plan.layer) && (
+            {(picked.length > 0 || !!plan.layer || (!!keep && !plainFile)) && (
               <label className="field print-proc-name">
                 <span className="small muted">
                   Process name in the project{plan.procName ? "" : " (made from your picks)"}

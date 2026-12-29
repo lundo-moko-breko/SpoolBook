@@ -1938,6 +1938,11 @@ button.live-slot:disabled { cursor: default; }
 .print-transmog .transmog-map td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
 .print-transmog .transmog-map td:first-child { white-space: nowrap; }
 .print-transmog .transmog-map select { max-width: 100%; }
+.print-step { min-width: 0; }
+.print-step .field select { max-width: 100%; min-width: 0; }
+.file-settings { display: grid; gap: 4px; margin: 4px 0 8px; overflow-wrap: anywhere; }
+.file-settings summary { cursor: pointer; }
+.file-settings ul { margin: 4px 0; padding-left: 18px; }
 .print-transmog { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .print-transmog .transmog-map thead, .print-transmog .transmog-map td:nth-child(2) { display: none; }
@@ -1963,7 +1968,7 @@ button.live-slot:disabled { cursor: default; }
 }
 @media (max-width: 640px) {
   .print-launch > .print-open-panel { order: 99; top: auto; bottom: 0; }
-  .print-launch { display: flex; flex-direction: column; }
+  .print-launch { display: flex; flex-direction: column; align-items: stretch; }
   .print-open-panel .print-open-check { display: none; }
 }
 .print-support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 6px; }
