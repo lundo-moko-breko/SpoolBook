@@ -218,6 +218,29 @@ pub fn open_copy(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<P
     Ok(dest)
 }
 
+/// Where a joined computer keeps its own copy of the Hub's file `rel`, and whether
+/// to fetch it: a copy that was saved here is never replaced, an untouched one is.
+pub fn place(root: &Path, a: &Artifact, rel: &str) -> Result<(PathBuf, bool)> {
+    let d = dir(root, a);
+    fs::create_dir_all(&d).map_err(|e| format!("Couldn't make the folder for working copies: {e}"))?;
+    if let Some((name, e)) = book(&d).into_iter().find(|(n, e)| e.from == rel && d.join(n).is_file()) {
+        let p = d.join(name);
+        let same = sha_file(&p).map(|(_, h)| h == e.sha256).unwrap_or(false);
+        return Ok((p, same));
+    }
+    Ok((d.join(free_name(&d, rel.rsplit('/').next().unwrap_or(rel))), true))
+}
+
+/// Notes the copy just fetched to where [`place`] said.
+pub fn placed(root: &Path, a: &Artifact, rel: &str, copy: &Path, note: &str) -> Result<()> {
+    let d = dir(root, a);
+    let name = copy.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let (_, sha256) = sha_file(copy)?;
+    let mut b = book(&d);
+    b.insert(name, Entry { from: rel.into(), sha256, note: note.into(), ..Default::default() });
+    save_book(&d, &b)
+}
+
 /// `name.3mf`, else `name (2).3mf`…
 fn free_name(d: &Path, name: &str) -> String {
     if !d.join(name).exists() {

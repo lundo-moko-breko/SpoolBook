@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { printerCode } from "../printerCode";
 import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicePlateStats, SliceStatus, SlicerInfo, StoredRecord, VaultWork } from "../types";
-import { inHub } from "../api";
+import { inHub, onJoinedComputer } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
@@ -40,6 +40,8 @@ function branchFor(a: Artifact, w: VaultWork): string {
 export function WorkCopies(props: {
   a: Artifact;
   slicer?: SlicerInfo;
+  /** This computer gets its library from a Hub. */
+  joined?: boolean;
   stamp: number;
   onSaved: (r: StoredRecord<Artifact>, note: string) => void;
   onPrint: (path: string, work: boolean) => void;
@@ -76,36 +78,39 @@ export function WorkCopies(props: {
   };
   /** What can be done with a copy, the likely one first. */
   const modes = (w: VaultWork): Mode[] => {
+    // The Hub's own copies are looked after there; this computer can only keep one.
+    if (props.joined && !w.here) return w.kind === "project" && !a.link && w.changed ? ["keep"] : [];
     const fromRev = !a.link && !!w.from && !!a.revisions?.some((r) => r.file === w.from);
     if (w.kind !== "project" || a.link) return ["discard"];
     if (!w.changed) return fromRev ? ["discard"] : ["keep", "discard"];
-    return fromRev ? ["keep", "overwrite", "discard"] : ["keep", "discard"];
+    return fromRev && !w.here ? ["keep", "overwrite", "discard"] : ["keep", "discard"];
   };
   const modeLabel = (m: Mode, w: VaultWork) => (m === "keep" ? "Keep as new revision" : m === "overwrite" ? `Overwrite ${w.from}` : "Throw away");
   return (
     <div className="card vault-work">
       <h3>Working copies</h3>
-      <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision or overwrite the one it came from.</p>
+      <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision{props.joined ? ": SpoolBook sends it to the Hub" : " or overwrite the one it came from"}.</p>
       <table className="vault-table">
         <tbody>
           {work.map((w) => {
             const ms = modes(w);
             const m = ms.includes(choice[w.file]) ? choice[w.file] : ms[0];
             return (
-              <tr key={w.file}>
+              <tr key={`${w.here ? "here" : ""}/${w.file}`}>
                 <td>
                   <b>{w.file}</b>{" "}
+                  {props.joined && <><span className="tag">{w.here ? "On this computer" : "On the Hub"}</span>{" "}</>}
                   {w.kind === "sliced" ? <span className="tag">Sliced</span> : w.changed ? <span className="tag vault-changed">Changed</span> : <span className="tag">Not saved yet</span>}
                   <div className="muted small">{w.note || (w.from ? `From ${w.from}${w.rev ? ` (${w.rev})` : ""}` : "")}</div>
                 </td>
                 <td className="muted small vault-meta">{size(w.size)}</td>
                 <td className="vault-actions">
-                  {w.kind === "sliced" && <button className="btn small-btn primary" onClick={() => props.onPrint(w.file, true)}>Print…</button>}
-                  {w.kind !== "sliced" && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
-                  {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id))}>Open again</button>}
-                  {w.kind === "project" && props.onSlice && <button className="btn small-btn" onClick={() => props.onSlice!(w.file)}>Slice…</button>}
-                  <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file))}>Show</button>
-                  <span className="vault-do">
+                  {w.kind === "sliced" && !w.here && <button className="btn small-btn primary" onClick={() => props.onPrint(w.file, true)}>Print…</button>}
+                  {w.kind !== "sliced" && !w.here && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
+                  {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id, w.here))}>{props.joined && !w.here ? `Open in ${props.slicer.name}` : "Open again"}</button>}
+                  {w.kind === "project" && !w.here && props.onSlice && <button className="btn small-btn" onClick={() => props.onSlice!(w.file)}>Slice…</button>}
+                  {(!props.joined || w.here) && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, undefined, w.here))}>Show</button>}
+                  {ms.length > 0 && <span className="vault-do">
                     {ms.length > 1 ? (
                       <select className="area-filter" aria-label={`What to do with ${w.file}`} value={m} onChange={(e) => setChoice({ ...choice, [w.file]: e.target.value as Mode })}>
                         {ms.map((x) => <option key={x} value={x}>{modeLabel(x, w)}</option>)}
@@ -114,7 +119,7 @@ export function WorkCopies(props: {
                     <button className={`btn small-btn ${m === "discard" ? "" : "primary"}`} onClick={() => setActing({ w, mode: m })}>
                       {ms.length > 1 ? "Go…" : `${modeLabel(m, w)}…`}
                     </button>
-                  </span>
+                  </span>}
                 </td>
               </tr>
             );
@@ -152,10 +157,10 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
     setBusy(true);
     setError(null);
     try {
-      if (mode === "keep") props.onDone(await api.vaultWorkKeep(a.id, w.file, branch.trim(), notes.trim()), "Kept as the newest revision. The one before it stays, and the working copy is gone.");
+      if (mode === "keep") props.onDone(await api.vaultWorkKeep(a.id, w.file, branch.trim(), notes.trim(), w.here), "Kept as the newest revision. The one before it stays, and the working copy is gone.");
       else if (mode === "overwrite") props.onDone(await api.vaultWorkOverwrite(a.id, w.file, notes.trim()), `${w.from} now holds your changes. The file it replaced is in the model's .spoolbook/trash folder for 30 days.`);
       else {
-        await api.vaultWorkDiscard(a.id, w.file);
+        await api.vaultWorkDiscard(a.id, w.file, w.here);
         props.onDone(null, "");
       }
     } catch (e) {
@@ -387,7 +392,8 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
     setBusy(true);
     setError(null);
     try {
-      if (!inHub) {
+      // The file is on the Hub when this is a phone, or a computer connected to it.
+      if (!inHub && !(await onJoinedComputer())) {
         setGo({ entry, file: await api.vaultPath(props.artifact, props.path, props.work) });
       } else {
         const job = await api.vaultSlicedQueue(entry.id, props.artifact, props.path, props.work);

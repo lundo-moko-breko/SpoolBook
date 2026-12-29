@@ -103,7 +103,7 @@ test("splits Hub-capable-later items from truly hidden items", () => {
   ]) {
     assert.equal(hubModeFor(name)?.route, "later", `Expected ${name} to be 'later'`);
   }
-  for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "vaultOpen", "setLibrary", "renameLibrary", "vaultPath", "networkSettingsSave"]) {
+  for (const name of ["pair", "hubInfo", "forgetHub", "mediaReveal", "setLibrary", "renameLibrary", "vaultPath", "networkSettingsSave"]) {
     assert.equal(hubModeFor(name)?.route, "hidden", `Expected ${name} to be 'hidden'`);
   }
 });

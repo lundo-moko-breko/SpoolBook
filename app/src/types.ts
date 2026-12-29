@@ -1656,6 +1656,8 @@ export interface VaultWork {
   size: number;
   note: string;
   kind: "project" | "sliced" | "model";
+  /** On a computer connected to a Hub: a copy on this computer, not one on the Hub. */
+  here?: boolean;
 }
 export interface VaultMesh {
   data: string;

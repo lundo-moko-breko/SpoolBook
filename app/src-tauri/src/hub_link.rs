@@ -471,6 +471,107 @@ pub(crate) async fn hub_link_save(state: State<'_, Arc<AppState>>, path: String,
     .await
 }
 
+// ---- Models from the Hub, open in a slicer on this computer ----
+
+/// Where this computer keeps its copies of a model's files, laid out like the
+/// Vault's own working copies, so the same code looks after them.
+fn copies_of(state: &AppState, id: &str) -> Reply<(std::path::PathBuf, spoolbook_vault::Artifact)> {
+    let j = saved(state).ok_or_else(not_joined)?;
+    let plain = |s: &str| !s.is_empty() && !s.starts_with('.') && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
+    if !plain(id) || !plain(&j.library_id) {
+        return Err(other("That isn't a model in the Vault."));
+    }
+    let base = match j.cache_folder.filter(|d| !d.is_empty()) {
+        Some(d) if !Path::new(&d).is_dir() => return Err(other(format!("The folder for working copies isn't there: {d}. Check that its drive is connected."))),
+        Some(d) => Path::new(&d).join("SpoolBook working copies"),
+        None => state.index_dir.parent().unwrap_or(&state.index_dir).join("working-copies"),
+    };
+    let model = serde_json::from_value(serde_json::json!({ "id": id, "title": id, "category": "", "store": "", "folder": id })).map_err(other)?;
+    Ok((base.join(j.library_id), model))
+}
+
+fn in_url(s: &str) -> String {
+    s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+
+/// Gets the Hub's file unless a copy saved here is still waiting, with `fetch`
+/// writing it to the path given.
+fn copy_here(state: &AppState, id: &str, path: &str, work: bool, fetch: impl FnOnce(&Path) -> Reply<()>) -> Reply<std::path::PathBuf> {
+    let (root, a) = copies_of(state, id)?;
+    let name = path.rsplit(['/', '\\']).next().unwrap_or_default().to_ascii_lowercase();
+    // Only what a slicer opens, never a program.
+    if ![".3mf", ".stl", ".step", ".stp", ".obj"].iter().any(|e| name.ends_with(e)) || name.starts_with('.') {
+        return Err(other("A slicer can't open that file."));
+    }
+    let (rel, note) = if work { (format!("{}/{path}", spoolbook_vault::work::WORK), "From a working copy on the Hub") } else { (path.to_string(), "") };
+    let (dest, get) = spoolbook_vault::work::place(&root, &a, &rel).map_err(other)?;
+    if get {
+        fetch(&dest)?;
+        spoolbook_vault::work::placed(&root, &a, &rel, &dest, note).map_err(other)?;
+    }
+    Ok(dest)
+}
+
+/// Opens a model's file from the Hub in a slicer on this computer.
+#[tauri::command]
+pub(crate) async fn hub_copy_open(state: State<'_, Arc<AppState>>, id: String, path: String, work: bool, slicer: String) -> Reply<()> {
+    off(&state, move |s| {
+        if crate::slicers::app_path(s, &slicer).is_none() {
+            return Err(other(format!("{} isn't on this computer. Set where it is in Device Settings › Slicers.", crate::slicers::name_of(&slicer))));
+        }
+        let from = format!("/api/vault/file?artifact={}&path={}&work={work}", in_url(&id), in_url(&path));
+        let copy = copy_here(s, &id, &path, work, |dest| {
+            ask(s, FILE_TIME, |a, urls, token| {
+                let (_, mut r) = link::file(a, urls, token, &from, None)?;
+                save_beside(dest, &mut r)
+            })
+        })?;
+        crate::slicers::launch(s, &slicer, Some(&copy)).map_err(other)
+    })
+    .await
+}
+
+fn copy_path(state: &AppState, id: &str, file: &str) -> Reply<std::path::PathBuf> {
+    let (root, a) = copies_of(state, id)?;
+    spoolbook_vault::work::path(&root, &a, file).map_err(other)
+}
+
+/// Opens a copy on this computer again, or shows it in Finder/Explorer (no slicer).
+#[tauri::command]
+pub(crate) async fn hub_copy_again(state: State<'_, Arc<AppState>>, id: String, file: String, slicer: Option<String>) -> Reply<()> {
+    off(&state, move |s| {
+        let p = copy_path(s, &id, &file)?;
+        match slicer.as_deref() {
+            Some(app) => crate::slicers::launch(s, app, Some(&p)),
+            None => crate::vault::reveal(&p),
+        }
+        .map_err(other)
+    })
+    .await
+}
+
+/// The copies of a model's files on this computer.
+#[tauri::command]
+pub(crate) async fn hub_copy_list(state: State<'_, Arc<AppState>>, id: String) -> Reply<Vec<spoolbook_vault::work::Work>> {
+    off(&state, move |s| copies_of(s, &id).map(|(root, a)| spoolbook_vault::work::list(&root, &a))).await
+}
+
+/// Where a copy is on this computer, to send it to the Hub as a new revision.
+#[tauri::command]
+pub(crate) async fn hub_copy_path(state: State<'_, Arc<AppState>>, id: String, file: String) -> Reply<String> {
+    off(&state, move |s| copy_path(s, &id, &file).map(|p| p.display().to_string())).await
+}
+
+/// Throws away a copy on this computer.
+#[tauri::command]
+pub(crate) async fn hub_copy_discard(state: State<'_, Arc<AppState>>, id: String, file: String) -> Reply<()> {
+    off(&state, move |s| {
+        let (root, a) = copies_of(s, &id)?;
+        spoolbook_vault::work::discard(&root, &a, &file).map_err(other)
+    })
+    .await
+}
+
 const FILE_TIME: Duration = Duration::from_secs(1800);
 
 fn cut_off(e: impl std::fmt::Display) -> Error {
@@ -526,6 +627,55 @@ mod tests {
         save_beside(&dest, &mut &b"whole"[..]).unwrap();
         assert_eq!(std::fs::read(&dest).unwrap(), b"whole");
         assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1, "nothing left behind");
+    }
+
+    #[test]
+    fn copies_of_hub_models_keep_what_was_saved_here() {
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let put = |text: &'static str| move |p: &Path| std::fs::write(p, text).map_err(other);
+        assert!(copy_here(&state, "bin", "bin.3mf", false, put("x")).is_err(), "only while joined");
+        let j = Joined { token: "t".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib1".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
+        switch_to(&state, &j).unwrap();
+        let list = || {
+            let (root, a) = copies_of(&state, "bin").unwrap();
+            spoolbook_vault::work::list(&root, &a)
+        };
+
+        let p = copy_here(&state, "bin", "bin.3mf", false, put("first")).unwrap();
+        assert!(p.starts_with(dir.path().join("data")));
+        assert_eq!((list().len(), list()[0].changed, list()[0].from.as_str()), (1, false, "bin.3mf"));
+        // Not touched here: the Hub may have a newer one.
+        assert_eq!(copy_here(&state, "bin", "bin.3mf", false, put("second")).unwrap(), p);
+        assert_eq!(std::fs::read(&p).unwrap(), b"second");
+        // Saved in the slicer: never replaced.
+        std::fs::write(&p, "mine").unwrap();
+        assert!(list()[0].changed);
+        assert_eq!(copy_here(&state, "bin", "bin.3mf", false, |_| panic!("fetched over a saved copy")).unwrap(), p);
+        assert_eq!(std::fs::read(&p).unwrap(), b"mine");
+        // Same name from elsewhere in the model, and from the Hub's working copies.
+        assert_ne!(copy_here(&state, "bin", "parts/bin.3mf", false, put("part")).unwrap(), p);
+        copy_here(&state, "bin", "bin.3mf", true, put("work")).unwrap();
+        assert_eq!(list().len(), 3);
+        // A download that failed isn't listed.
+        assert!(copy_here(&state, "bin", "other.3mf", false, |_| Err(other("cut off"))).is_err());
+        assert_eq!(list().len(), 3);
+
+        for bad in ["run.command", "../bin.exe", ".3mf", ""] {
+            assert!(copy_here(&state, "bin", bad, false, put("x")).is_err(), "{bad}");
+        }
+        for bad in ["..", "a/b", ""] {
+            assert!(copy_here(&state, bad, "bin.3mf", false, put("x")).is_err(), "{bad}");
+        }
+        assert!(copy_path(&state, "bin", "../bin.3mf").is_err());
+
+        // A folder chosen for working copies is used, and must be there.
+        let chosen = dir.path().join("Chosen");
+        std::fs::create_dir_all(&chosen).unwrap();
+        set_folders(&state, Folders { cache_folder: Some(chosen.display().to_string()), ..Default::default() }).unwrap();
+        assert!(copy_here(&state, "bin", "bin.3mf", false, put("x")).unwrap().starts_with(&chosen));
+        std::fs::remove_dir_all(&chosen).unwrap();
+        assert!(copy_here(&state, "bin", "bin.3mf", false, put("x")).is_err());
     }
 
     #[test]

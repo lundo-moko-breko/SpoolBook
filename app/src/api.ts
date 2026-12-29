@@ -188,7 +188,7 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 let joined: Promise<boolean> | null = null;
 const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
 /** Whether this window shows a Hub on another computer. */
-export const onJoinedComputer = async () => inTauri && (await isJoined());
+export const onJoinedComputer = async () => (inTauri ? await isJoined() : !inHub && !inDemo && previewHubLink.mode === "hub");
 const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
 
 /** Something from the Hub this computer joined, with the errors a phone would get. */
@@ -1376,6 +1376,10 @@ export const api = {
   },
   /** Opens a model's file (or its folder) in its own app, in Finder/Explorer, or in a slicer (desktop). */
   async vaultOpen(id: string, how: "open" | "reveal" | "slicer", path?: string, slicer?: string): Promise<void> {
+    if (how === "slicer" && path && slicer && (await onJoinedComputer())) {
+      if (inTauri) await fromHub("hub_copy_open", { id, path, work: false, slicer });
+      return;
+    }
     if (remote) return vcall("vault_open", { id, how, path: path ?? null, slicer: slicer ?? null });
   },
   async vaultRefresh(id: string): Promise<StoredRecord<Artifact>> {
@@ -1488,10 +1492,23 @@ export const api = {
   /** Working copies in the model's work folder: opened in a slicer, or new projects. */
   async vaultWork(id: string): Promise<VaultWork[]> {
     if (inDemo) return [];
+    if (inTauri && (await isJoined())) {
+      // The copies on this computer still show while the Hub is away.
+      const [mine, hubs] = await Promise.all([fromHub<VaultWork[]>("hub_copy_list", { id }), vcall<VaultWork[]>("vault_work", { id }).catch(() => [])]);
+      return [...mine.map((w) => ({ ...w, here: true })), ...hubs];
+    }
     if (remote) return vcall("vault_work", { id });
+    if (id === "swing-bin" && previewHubLink.mode === "hub") return [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: null, changed: true, size: 3_500_000, note: "", kind: "project", here: true }, { file: "swing-bin_AC-KobraS1M.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "Set up for Big One", kind: "project" }];
     return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
   },
-  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string, here = false): Promise<StoredRecord<Artifact>> {
+    if (inTauri && here) {
+      const path = await fromHub<string>("hub_copy_path", { id, file });
+      const kept = await vcall<StoredRecord<Artifact>>("vault_revision", { id, path, branch, notes });
+      // It's in the Vault now, so a copy that can't be removed doesn't make this fail.
+      await fromHub("hub_copy_discard", { id, file }).catch(() => {});
+      return kept;
+    }
     return vcall("vault_work_keep", { id, file, branch, notes });
   },
   /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
@@ -1674,11 +1691,15 @@ export const api = {
   async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_trash_restore", { id, path: file });
   },
-  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+  async vaultWorkDiscard(id: string, file: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_discard", { id, file });
     if (remote) return vcall("vault_work_discard", { id, file });
   },
   /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
-  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+  async vaultWorkOpen(id: string, file: string, slicer?: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_again", { id, file, slicer: slicer ?? null });
+    // A copy on the Hub, from a computer connected to it: get it, then open it here.
+    if (inTauri && slicer && (await isJoined())) return fromHub("hub_copy_open", { id, path: file, work: true, slicer });
     if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
   },
   /** A file's full path on this computer (kept, or a working copy). */

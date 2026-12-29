@@ -718,6 +718,8 @@ fn router(shared: Arc<Shared>) -> Router {
         .route("/camera/{id}/stream/open", get(stream_open))
         // A sliced file kept with a model, in pieces, for the G-code preview.
         .route("/api/sliced", get(sliced_bytes))
+        // A Vault file, for a joined computer to open in its own slicer.
+        .route("/api/vault/file", get(vault_file_bytes))
         // An exported timelapse video (.m4v), streamed in chunks with Range support.
         .route("/api/media/video", get(media_video_bytes))
         // Short-lived signed media download URL (pictures and clips; paired devices only).
@@ -987,6 +989,61 @@ pub(crate) async fn media_download_bytes(
         .header(header::CACHE_CONTROL, "no-store")
         .body(Body::from_stream(ChunkStream(rx)))
         .unwrap_or_else(|_| fail(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't stream the file."))
+}
+
+/// A model's file, whole. Only for joined computers: they open it in a slicer of
+/// their own. The app says where it is, and refuses files that aren't the model's.
+pub(crate) async fn vault_file_bytes(State(s): State<Arc<Shared>>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<SlicedQuery>) -> Response {
+    let Some(token) = bearer(&headers) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "vault_file", None, "missing_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
+    };
+    let Some(device) = s.devices.lock().unwrap().check(token) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "vault_file", None, "invalid_token");
+        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub, or was removed.");
+    };
+    if device.kind.as_deref() != Some("computer") {
+        s.emit_denied(StatusCode::FORBIDDEN, "vault_file", Some(&device), "device_kind_not_allowed");
+        return fail(StatusCode::FORBIDDEN, "That can only be done on a computer connected to the Hub.");
+    }
+    let dispatch = s.dispatch.clone();
+    let found = tokio::task::spawn_blocking(move || {
+        let at = dispatch("vault_path", json!({ "id": q.artifact, "path": q.path, "work": q.work })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
+        let gone = || fail(StatusCode::NOT_FOUND, "That file isn't there any more. Use Check files on the Hub's computer to update the list.");
+        let file = std::fs::File::open(at.as_str().unwrap_or_default()).map_err(|_| gone())?;
+        match file.metadata() {
+            Ok(m) if m.is_file() => Ok((file, m.len())),
+            _ => Err(gone()),
+        }
+    })
+    .await;
+    let (mut file, size) = match found {
+        Ok(Ok(f)) => f,
+        Ok(Err(r)) => return r,
+        Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
+    };
+    let (tx, rx) = tokio::sync::mpsc::channel::<Result<Vec<u8>, std::io::Error>>(4);
+    tokio::task::spawn_blocking(move || {
+        let mut buf = vec![0u8; 64 * 1024];
+        loop {
+            let next = match file.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => Ok(buf[..n].to_vec()),
+                Err(e) => Err(e),
+            };
+            let stop = next.is_err();
+            if tx.blocking_send(next).is_err() || stop {
+                break;
+            }
+        }
+    });
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "application/octet-stream")
+        .header(header::CONTENT_LENGTH, size.to_string())
+        .header(header::CACHE_CONTROL, "no-store")
+        .body(Body::from_stream(ChunkStream(rx)))
+        .unwrap_or_else(|_| fail(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't send the file."))
 }
 
 #[derive(Deserialize)]
@@ -1548,6 +1605,44 @@ mod tests {
         assert_eq!(sliced_bytes(State(s.clone()), ask(&token, None), q("parts/secret.stl")).await.status(), StatusCode::BAD_REQUEST);
         assert_eq!(sliced_bytes(State(s.clone()), ask(&familiar, None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(sliced_bytes(State(s.clone()), ask("nope", None), q("sliced/bin_BL-A1.gcode.3mf")).await.status(), StatusCode::UNAUTHORIZED);
+        hub.stop();
+    }
+
+    #[tokio::test]
+    async fn only_joined_computers_get_vault_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("bin.3mf");
+        let payload: Vec<u8> = (0..=255u8).cycle().take(150_000).collect();
+        std::fs::write(&file, &payload).unwrap();
+        let (at, folder) = (file.to_string_lossy().into_owned(), dir.path().to_string_lossy().into_owned());
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(move |cmd, args| match (cmd, args["path"].as_str()) {
+            ("vault_path", Some("bin.3mf")) => Ok(json!(at)),
+            ("vault_path", Some("parts")) => Ok(json!(folder)),
+            ("vault_path", Some("gone.3mf")) => Ok(json!("/nowhere/gone.3mf")),
+            _ => Err("That file isn't shared.".into()),
+        });
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test".into(), library_id: "lib1".into(), address: None, other_addresses: Vec::new(), bridge_port: None }, &ca, dispatch, assets).await.unwrap();
+        let s = hub.shared.clone();
+        let add = |name: &str, kind: Option<&str>| s.devices.lock().unwrap().add(name, kind).unwrap().1;
+        let (computer, phone, familiar) = (add("Laptop", Some("computer")), add("iPhone", None), add("Mini", Some("familiar")));
+        let ask = |t: &str, path: &str| {
+            let mut h = HeaderMap::new();
+            h.insert(header::AUTHORIZATION, format!("Bearer {t}").parse().unwrap());
+            vault_file_bytes(State(s.clone()), h, axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work: false }))
+        };
+        let r = ask(&computer, "bin.3mf").await;
+        assert_eq!(r.status(), StatusCode::OK);
+        assert_eq!(r.headers()[header::CONTENT_LENGTH], "150000");
+        assert_eq!(axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap().as_ref(), &payload[..]);
+        assert_eq!(ask(&computer, "../secret").await.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(ask(&computer, "gone.3mf").await.status(), StatusCode::NOT_FOUND);
+        assert_eq!(ask(&computer, "parts").await.status(), StatusCode::NOT_FOUND);
+        for t in [&phone, &familiar] {
+            assert_eq!(ask(t, "bin.3mf").await.status(), StatusCode::FORBIDDEN);
+        }
+        assert_eq!(ask("nope", "bin.3mf").await.status(), StatusCode::UNAUTHORIZED);
         hub.stop();
     }
 

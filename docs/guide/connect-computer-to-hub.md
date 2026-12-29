@@ -54,6 +54,16 @@ Nothing is saved until you click **Connect** on the **Ready to connect** screen,
 
 Open **Device Settings › Hub connection**, click **Disconnect**, and confirm in the dialog. Disconnecting returns this computer to the local library folder it used before (and restarts its own Hub if it was hosting one before), or to the library chooser if it had none. Nothing is deleted on the Hub or on this computer.
 
+## Open a Vault model in a slicer
+
+On a joined computer, a model opens in the slicer on that computer:
+
+1. Open the model in the **Vault** and click **Open in** followed by your slicer's name, for example OrcaSlicer. SpoolBook gets the file from the Hub, so a big one takes a moment.
+2. Change it and save in the slicer as usual. The copy shows up under **Working copies**, marked **On this computer**.
+3. To keep your changes, choose **Keep as new revision**. SpoolBook sends the file to the Hub, and every computer sees it. The revision before it stays.
+
+A copy you saved is never replaced: opening the same model again opens your copy until you keep it or throw it away. If the button isn't there, choose where the slicer is in **Device Settings › Slicers**.
+
 ## What a joined computer can't do yet
 
 A joined computer shows your spools, filaments, printers, locations, labels, models, and pictures from the Hub, and what you change is saved there. **Device Settings** stay about this computer.
@@ -62,7 +72,7 @@ You can also add models and files to the **Vault**, start a print, or add one to
 
 These still have to be done on the Hub's computer:
 
-- Removing models from the **Vault**, linking a folder without copying it, and opening a model in a slicer.
+- Removing models from the **Vault**, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
 - Everything in **Trash**.
 - Setting up printer connections. (**Find on my network** works: the Hub looks for printers, and you link or add them here. Turning it on and hiding a printer is done on the Hub's computer.)
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.
