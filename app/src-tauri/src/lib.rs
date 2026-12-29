@@ -545,6 +545,45 @@ fn save_record(
     res
 }
 
+/// The library's shared settings another device may change: how filament is
+/// tracked, prints, labels, Lore, recipes and presets. Everything else under
+/// `settings/` (the Hub, notifications, printer search, sensors, the model
+/// store) belongs to the Hub's own computer, also what is added later.
+const DEVICE_SETTINGS: &[&str] = &["camera-watch", "labels", "lore", "preset-pairs", "presets", "prints", "recipes", "stash", "vault-columns"];
+
+const OWNERS_SETTING: &str = "Change this on the computer that runs the Hub.";
+
+/// Whether a path is in the settings folder; disks may not tell capitals apart.
+fn in_settings(path: &str) -> bool {
+    path.trim_start_matches('/').split('/').next().is_some_and(|p| p.eq_ignore_ascii_case("settings"))
+}
+
+/// Puts the address the library has now into label settings from another device.
+fn keep_label_address(state: &AppState, record: &mut Value) -> CmdResult<()> {
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
+    let now = lib.list_records(RecordKind::Setting).map_err(err)?.0.into_iter().find(|r| r.path == "settings/labels.json").and_then(|r| r.record.get("address").cloned());
+    if let Some(obj) = record.as_object_mut() {
+        match now {
+            Some(a) => obj.insert("address".into(), a),
+            None => obj.remove("address"),
+        };
+    }
+    Ok(())
+}
+
+/// Refuses a phone's or joined computer's save of a setting that isn't theirs
+/// to change, whatever kind or path it comes with.
+fn device_may_save(kind: RecordKind, record: &Value, path: Option<&str>) -> CmdResult<()> {
+    let setting = kind == RecordKind::Setting;
+    if !setting && !path.is_some_and(in_settings) {
+        return Ok(());
+    }
+    let id = record.get("id").and_then(Value::as_str).unwrap_or("");
+    let own = setting && DEVICE_SETTINGS.contains(&id) && path.is_none_or(|p| p == format!("settings/{id}.json"));
+    if own { Ok(()) } else { Err(OWNERS_SETTING.into()) }
+}
+
 fn save_now(
     state: &AppState,
     kind: RecordKind,
@@ -565,6 +604,13 @@ fn save_now(
             .unwrap_or(false);
         if let Some(obj) = record.as_object_mut() {
             obj.insert("phone_media_delete".into(), Value::Bool(cur));
+        }
+    }
+    if device.is_some() {
+        device_may_save(kind, &record, path.as_deref())?;
+        // The Hub answers on the labels' address, so only its computer sets that.
+        if kind == RecordKind::Setting && record.get("id").and_then(Value::as_str) == Some("labels") {
+            keep_label_address(state, &mut record)?;
         }
     }
     if kind == RecordKind::Print {
@@ -637,6 +683,9 @@ fn delete_record(state: State<'_, Arc<AppState>>, path: String, version: String)
 fn delete_now(state: &AppState, path: String, version: String, device: Option<&Value>) -> CmdResult<()> {
     if device.is_some() && path.trim_start_matches('/') == "settings/camera-watch.json" {
         return Err("Only the computer that keeps the library can delete camera watch settings.".into());
+    }
+    if device.is_some() && in_settings(&path) {
+        return Err(OWNERS_SETTING.into());
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
@@ -1550,6 +1599,44 @@ mod tests {
         // Only a timelapse of this library, and only allowed choices.
         for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
             assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn devices_change_only_the_settings_that_are_theirs() {
+        let (_dir, state) = test_app();
+        for (id, extra) in [("hub", json!({ "host_name": "Desk A1" })), ("notifications", json!({})), ("labels", json!({ "address": "workshop.local" })), ("stash", json!({ "inventory": "spools" }))] {
+            let mut r = extra;
+            r["id"] = json!(id);
+            dispatch(&state, "save_record", json!({ "kind": "setting", "record": r })).unwrap();
+        }
+        let get = |id: &str| {
+            let all = dispatch(&state, "list_records", json!({ "kind": "setting" })).unwrap();
+            all["records"].as_array().unwrap().iter().find(|r| r["record"]["id"] == id).cloned().unwrap()
+        };
+        for kind in [Value::Null, json!("computer")] {
+            let dev = json!({ "id": "p1", "name": "Desk B2", "kind": kind });
+            let save = |k: &str, record: Value, path: Option<&str>, version: Value| dispatch(&state, "save_record", json!({ "_device": dev, "kind": k, "record": record, "path": path, "version": version }));
+            for id in ["hub", "Hub", "notifications", "network", "sensors", "models", "familiar-x", "new-one", ""] {
+                assert!(save("setting", json!({ "id": id }), None, Value::Null).unwrap_err().contains("runs the Hub"), "{id}");
+            }
+            // Another id, kind or spelling doesn't get around it.
+            let v = get("hub")["version"].clone();
+            for (k, id, path) in [("setting", "stash", "settings/hub.json"), ("label", "abcdef", "settings/hub.json"), ("setting", "hub", "Settings/hub.json"), ("place", "stash", "SETTINGS/stash.json")] {
+                assert!(save(k, json!({ "id": id, "name": "x" }), Some(path), v.clone()).is_err(), "{k} {id} {path}");
+            }
+            let many = dispatch(&state, "save_records", json!({ "_device": dev, "items": [{ "kind": "setting", "record": { "id": "hub" } }] })).unwrap();
+            assert!(many[0]["error"].as_str().unwrap().contains("runs the Hub"));
+            assert!(dispatch(&state, "delete_record", json!({ "_device": dev, "path": "settings/hub.json", "version": v })).unwrap_err().contains("runs the Hub"));
+            assert_eq!(get("hub")["record"]["host_name"], "Desk A1");
+
+            // What is theirs still works, without the labels' address.
+            let s = get("stash");
+            save("setting", json!({ "id": "stash", "inventory": "colors" }), s["path"].as_str(), s["version"].clone()).unwrap();
+            assert_eq!(get("stash")["record"]["inventory"], "colors");
+            let l = get("labels");
+            save("setting", json!({ "id": "labels", "address": "elsewhere.local", "layout": "a" }), l["path"].as_str(), l["version"].clone()).unwrap();
+            assert_eq!((&get("labels")["record"]["address"], &get("labels")["record"]["layout"]), (&json!("workshop.local"), &json!("a")));
         }
     }
 
