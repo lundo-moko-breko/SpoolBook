@@ -540,6 +540,7 @@ mod tests {
             s.hub_enabled = true;
         })
         .unwrap();
+        crate::open_library(&folder.display().to_string(), &state.index_dir).unwrap();
         crate::status_now(&state);
         assert_eq!(view(&state, None).mode, "folder");
         let own = state.library.read().unwrap().as_ref().unwrap().info.id.clone();

@@ -669,6 +669,13 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
             _ => "printing",
         }
     };
+    // Before the first layer the printer sends the new job with figures that aren't its own
+    // (seen on a Kobra S1 Max: 100 %, 0 min left and 1266 min printing through leveling and the vibration check).
+    // Heating up, the time left is right already; the time printing stays wrong into the first layer.
+    let no_layer = num(p("curr_layer")).unwrap_or(0.0) <= 0.0;
+    let preparing = state == "printing" && (matches!(status, Some(4 | 5 | 6 | 9 | 10)) || is_preparing(pstate));
+    let left_over = state != "complete" && no_layer && num(p("progress")).is_some_and(|x| x >= 100.0);
+    let unstarted = preparing || left_over;
     // The stage: the job's own state, else the last print report's.
     let raw_stage = Some(pstate).filter(|s| !s.is_empty()).or_else(|| r.get("stage").and_then(Value::as_str).filter(|_| project.is_some()));
     let stage = if project.is_none() { None } else { raw_stage.map(stage_label) };
@@ -678,6 +685,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         (Some(5), _) | (_, "checking") => Some("Checking the file…".to_string()),
         (Some(6), _) | (_, "preheating") => Some("Heating up…".to_string()),
         (Some(9), _) | (_, "auto_leveling") => Some("Levelling the bed…".to_string()),
+        (Some(10), _) | (_, "vibrating") => Some("Checking for vibration…".to_string()),
         _ => None,
     };
     let t = |k: &str| r.get("tempature").and_then(|x| x.get(k)).or_else(|| info.pointer(&format!("/temp/{k}")));
@@ -721,12 +729,13 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
         state: state.into(),
         message,
         file: p("display_filename").or(p("filename")).and_then(Value::as_str).filter(|f| !f.is_empty()).map(base_name),
-        progress: num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)),
-        layer: num(p("curr_layer")).map(|x| x as u32),
+        progress: if unstarted { Some(0.0) } else { num(p("progress")).map(|x| (x / 100.0).clamp(0.0, 1.0)) },
+        // 0, not unknown: a per-layer timelapse waits for the first layer.
+        layer: num(p("curr_layer")).map(|x| if unstarted { 0 } else { x as u32 }),
         layers: num(p("total_layers")).map(|x| x as u32).filter(|x| *x > 0),
-        elapsed_s: num(p("print_time")).map(|m| m * 60.0),
-        remaining_s: num(p("remain_time")).map(|m| m * 60.0),
-        used_mm: num(p("supplies_usage")),
+        elapsed_s: num(p("print_time")).map(|m| m * 60.0).filter(|_| !unstarted && !(no_layer && state != "complete")),
+        remaining_s: num(p("remain_time")).map(|m| m * 60.0).filter(|s| !unstarted || (!left_over && *s > 0.0)),
+        used_mm: num(p("supplies_usage")).filter(|_| !unstarted),
         used_g: None,
         total_g: None,
         temps,
@@ -750,6 +759,12 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
     }
 }
 
+/// The job's states before it starts printing. (Flow calibration comes after the first lines,
+/// with figures that are the job's own.)
+fn is_preparing(state: &str) -> bool {
+    matches!(state, "downloading" | "checking" | "preheating" | "heating" | "auto_leveling" | "leveling" | "vibration_compensation" | "resonance" | "vibrating")
+}
+
 /// The printer's word for a stage, in plain words. Unknown ones are tidied up as they are.
 pub fn stage_label(raw: &str) -> String {
     match raw {
@@ -758,7 +773,7 @@ pub fn stage_label(raw: &str) -> String {
         "preheating" | "heating" => "Heating up".into(),
         "auto_leveling" | "leveling" => "Bed leveling".into(),
         "flow_calibration" | "flow_calibrating" => "Flow calibration".into(),
-        "vibration_compensation" | "resonance" => "Resonance compensation".into(),
+        "vibration_compensation" | "resonance" | "vibrating" => "Resonance compensation".into(),
         "printing" => "Printing".into(),
         "paused" | "pausing" => "Paused".into(),
         "resuming" => "Resuming".into(),
@@ -1163,6 +1178,71 @@ mod tests {
         assert_eq!(l.active_slot, Some(1));
         assert_eq!(l.temps[0].target, Some(220.0));
         assert_eq!(l.job_id.as_deref(), Some("-1"));
+    }
+
+    #[test]
+    fn hides_figures_that_are_not_the_new_jobs() {
+        let live = |project: Value| {
+            let mut r = Map::new();
+            r.insert("info".into(), json!({"state": "busy", "project": project}));
+            live_from(&r)
+        };
+        // As a Kobra S1 Max sent it while leveling the bed for a 2 h 46 min print.
+        let leveling = json!({"remain_time": 0, "curr_layer": 0, "total_layers": 209, "supplies_usage": 0, "print_time": 1266, "progress": 100,
+            "state": "auto_leveling", "print_status": 9, "filename": "Bottom.gcode", "pause": 0, "task_id": -1});
+        let l = live(leveling.clone());
+        assert_eq!((l.state.as_str(), l.stage.as_deref()), ("printing", Some("Bed leveling")));
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, None));
+
+        // Nothing printed yet, whatever the state says.
+        for (state, pause) in [("vibrating", 0), ("printing", 0), ("paused", 1)] {
+            let mut p = leveling.clone();
+            p["state"] = json!(state);
+            p["print_status"] = json!(1);
+            p["pause"] = json!(pause);
+            let l = live(p);
+            assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, None), "{state}");
+        }
+
+        // Heating up, the time left is right already; the time printing isn't.
+        let mut p = leveling.clone();
+        p["state"] = json!("preheating");
+        p["print_status"] = json!(6);
+        p["progress"] = json!(0);
+        p["remain_time"] = json!(165);
+        let l = live(p);
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, Some(9900.0)));
+
+        // Its first layer.
+        let mut p = leveling.clone();
+        p["state"] = json!("printing");
+        p["print_status"] = json!(1);
+        p["progress"] = json!(0);
+        p["remain_time"] = json!(165);
+        let l = live(p);
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(0.0), None, Some(9900.0)));
+
+        // Flow calibration, a minute into it.
+        let l = live(json!({"remain_time": 165, "curr_layer": 0, "total_layers": 209, "supplies_usage": 298, "print_time": 1, "progress": 0, "state": "flow_calibrating", "print_status": 11}));
+        assert_eq!((l.state.as_str(), l.stage.as_deref(), l.remaining_s, l.used_mm), ("printing", Some("Flow calibration"), Some(9900.0), Some(298.0)));
+
+        // The layer and filament of the print before don't count either.
+        let mut p = leveling.clone();
+        p["curr_layer"] = json!(46);
+        p["supplies_usage"] = json!(4969);
+        let l = live(p);
+        assert_eq!((l.progress, l.layer, l.used_mm), (Some(0.0), Some(0), None));
+
+        // Stopped before it began: nothing was printed.
+        let mut p = leveling.clone();
+        p["state"] = json!("stoped");
+        p["print_status"] = json!(3);
+        let l = live(p);
+        assert_eq!((l.state.as_str(), l.progress), ("cancelled", Some(0.0)));
+
+        // The end of a real print keeps its figures.
+        let l = live(json!({"remain_time": 0, "curr_layer": 209, "total_layers": 209, "print_time": 170, "progress": 100, "state": "printing", "print_status": 1}));
+        assert_eq!((l.progress, l.elapsed_s, l.remaining_s), (Some(1.0), Some(10200.0), Some(0.0)));
     }
 
     #[test]

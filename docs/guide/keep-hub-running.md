@@ -48,6 +48,7 @@ Your library, paired phones, and paired computers stay as they are. After removi
 
 - Reminders inside SpoolBook about low spools, maintenance, reordering and spools open too long are only worked out while a SpoolBook window is open on a computer.
 - It starts when you *sign in* to this computer, not when the computer is switched on.
+- If your library is on a network or cloud drive, the Hub waits until that drive is connected, then starts by itself. Until then, the card shows that the library can't be found.
 - A sleeping computer cannot answer phones or other computers. Turn on **Keep this computer awake while it's the Hub** in **Hub Settings › Overview** if needed.
 - macOS may tell you that SpoolBook was added to your login items. If you turn it off there, or under startup apps on Windows, it no longer starts when you sign in.
 - On Linux, it needs a desktop you sign in to.
