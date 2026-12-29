@@ -372,7 +372,7 @@ mod tests {
         assert_eq!(num(&spool(), "remaining_g"), Some(950.0));
     }
 
-    /// Big Max on Dec 28: the record said 100 % from the print before, then the printer
+    /// As a Kobra S1 Max did: the record said 100 % from the print before, then the printer
     /// restarted in its first layer and came back idle.
     #[test]
     fn a_restart_mid_print_takes_only_what_was_printed() {
