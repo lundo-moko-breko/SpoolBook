@@ -561,12 +561,12 @@ export const api = {
         ? call("get_status")
         : Promise.resolve({
             library:
-              previewHubLink.mode === "none"
+              previewHubLink.mode === "none" || previewLibraryAway
                 ? null
                 : previewHubLink.mode === "hub"
                   ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
                   : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
-            library_error: null,
+            library_error: previewLibraryAway ? "Folder not found: ~/NAS/SpoolBook_Library. If it is on a network or cloud drive, check that the drive is connected." : null,
             lore_dir: "(preview)",
             device_id: "preview",
           }),
@@ -2767,6 +2767,8 @@ let previewHubCert: HubCert = (() => {
   }
 })();
 
+/** `?preview_library_away`: the library folder can't be reached. */
+const previewLibraryAway = !remote && !inDemo && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_library_away");
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
 /** A pretend move of the library, for the browser preview. */
 // Browser preview: ?preview_background=off | running | keychain | restart | stopped | unsupported

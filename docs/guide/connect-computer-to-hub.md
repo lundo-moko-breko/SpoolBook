@@ -19,7 +19,7 @@ Each pairing link works once and expires after 10 minutes.
 ## 2. Start connecting on the second computer
 
 - During first-time setup in **Set up SpoolBook**, choose **Join an existing system**.
-- If SpoolBook is already set up on this computer, open **Device Settings › Hub connection** and click **Connect to a Hub instead** (or **Connect to a Hub…** if no library is open yet). You can also reopen the guided flow with **Open setup wizard…**.
+- If SpoolBook is already set up on this computer, open **Device Settings › Hub connection** and click **Connect to a Hub instead** (or **Connect to a Hub…** if no library is open yet). You can also reopen the guided flow with **Open setup wizard…**. (**Hub Settings** are about a Hub on this computer. The note at the top of **Overview** and **Library** there takes you to the right page.)
 
 This option is only for the desktop app on another computer — not phones, the demo, or a browser tab opened from the Hub.
 

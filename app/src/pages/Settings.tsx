@@ -33,7 +33,7 @@ import HelpTab from "../components/lore/Help";
 import PageHelpLink from "../components/PageHelpLink";
 import { HELP_LINK_TARGETS } from "../helpTargets";
 import LibraryTab from "./Library";
-import type { HubLink } from "../hubLink.pure";
+import { canShowDesktopHubConnect, type HubLink } from "../hubLink.pure";
 import type { DonateStatus, Status } from "../types";
 import { allZones, deviceZone, setTimeZone, showWhen, timeZone } from "../time";
 import { readShowMonitor, writeShowMonitor } from "../homeMonitor.pure";
@@ -195,6 +195,15 @@ export default function SettingsPage(props: {
   const areaSub = areaInfo.subtitle({ inHub, isPhone });
   const readOnlyHub = activeArea === "hub" && hubUnreachable;
 
+  // Hub Settings are about a Hub on this computer. Joining another one is a setting of this computer.
+  const hubHere = !!ws.hubRecord?.running && ws.hubRecord.host_device === ws.status?.device_id;
+  const joinNote = canShowDesktopHubConnect({ inHub, inDemo, isPhone }) && !joined && !hubHere && !ws.status?.library_error ? (
+    <div className="notice hub-join-note" role="note">
+      Is your Hub on another computer? Join it in this computer's own settings.{" "}
+      <button type="button" className="linkish" onClick={() => setPageId("hub-connection")}>Device Settings › Hub connection</button>
+    </div>
+  ) : null;
+
   const renderContent = () => {
     switch (pageId) {
       case "look-and-layout":
@@ -299,6 +308,7 @@ export default function SettingsPage(props: {
                 </button>
               </div>
             )}
+            {joinNote}
             <HubSettings section="overview" />
             {isHubHost && canShowBackgroundHubCard({ onComputer, inHub, inDemo, isPhone, joined }) && (
               <div style={{ marginTop: 16 }}>
@@ -336,13 +346,16 @@ export default function SettingsPage(props: {
         );
       case "hub-library":
         return (
-          <LibraryTab
-            section="hub"
-            onChanged={props.onChanged}
-            hubLink={props.hubLink}
-            onHubLinkChanged={props.onHubLinkChanged}
-            onOpenWizard={props.onOpenWizard}
-          />
+          <>
+            {joinNote}
+            <LibraryTab
+              section="hub"
+              onChanged={props.onChanged}
+              hubLink={props.hubLink}
+              onHubLinkChanged={props.onHubLinkChanged}
+              onOpenWizard={props.onOpenWizard}
+            />
+          </>
         );
       case "what-to-track":
         return <HubTrackingSettings />;

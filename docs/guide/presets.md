@@ -40,7 +40,7 @@ Inside the workbench, switch between **Temperatures**, **Flow**, **Cooling**, **
 
 ### Cast and Pull
 
-- **Cast what needs it**: writes new and out-of-date presets into your slicers in one go, after making a backup. Pick a scope: **Filaments in stock**, **Only what's loaded**, or **Ones I pick**. Written presets are named like `SB · PineSpool PETG @Maple 0.4`.
+- **Cast what needs it**: writes new and out-of-date presets into your slicers in one go, after making a backup. Pick a scope: **Filaments in stock**, **Only what's loaded**, or **Ones I pick**. Written presets are named like `SB · Generic PETG @Maple 0.4`.
 - **Pull**: on **Print setup › Slicers**, finds presets you made in a slicer and saves them in your library so every computer has them. Use **Bring changes back** later if you edit one in the slicer.
 - **New project**: on a printer, opens its slicer with an empty plate set to that printer, a quality, and a preset for each loaded spool with its color. Nothing in the slicer's own folders changes. To adapt an existing `.3mf` project made for another printer, see [How to fit a project to another printer](fit-project-to-printer.md).
 

@@ -101,6 +101,18 @@ export default function LibraryTab(props: {
     }
   };
 
+  const tryAgain = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await onChanged(await api.status());
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const checkHubAgain = async () => {
     setError(null);
     setCheckingHub(true);
@@ -183,7 +195,19 @@ export default function LibraryTab(props: {
     <>
       <div>
         {joined && <div className="notice">{joined}</div>}
-        {status?.library_error && <div className="notice error">{status.library_error}</div>}
+        {status?.library_error && (
+          <div className="notice error" role="alert">
+            <strong>SpoolBook can't reach your library folder</strong>
+            <div style={{ marginTop: 4 }}>{status.library_error}</div>
+            <div className="small" style={{ marginTop: 4 }}>Your library is still set up on this computer. SpoolBook opens it by itself when the folder is back.</div>
+            <div className="actions" style={{ marginTop: 8 }}>
+              <button type="button" className="btn" disabled={busy} onClick={tryAgain}>{busy ? "Checking…" : "Try again"}</button>
+              {showHub && desktopConnect && (
+                <button type="button" className="btn" onClick={() => ws.go("settings", "hub-connection")}>Connect to a Hub instead</button>
+              )}
+            </div>
+          </div>
+        )}
 
         {showConnect && desktopConnect && (
           <div className="lib-mode-bar">
@@ -373,7 +397,7 @@ export default function LibraryTab(props: {
           </>
         ) : showHub && !inDesktopHubMode ? (
           <>
-            <p>
+            {!status?.library_error && <p>
               SpoolBook keeps <strong>your</strong> filaments, printers and calibration in a folder you choose. For one
               or two computers without a Hub, a folder in iCloud Drive, OneDrive, Google Drive or Dropbox syncs on its
               own. If you plan to turn on the Hub for phones or other computers, put the folder on this computer or on a
@@ -383,16 +407,17 @@ export default function LibraryTab(props: {
                 heading={HELP_LINK_TARGETS.cloudOrHub.heading}
                 label="Cloud folder or Hub?"
               />
-            </p>
+            </p>}
             <div className="actions" style={{ flexDirection: "column", alignItems: "flex-start", gap: 10 }}>
               <div>
-                <button className="btn primary" disabled={busy || isPreview} onClick={() => choose("existing")}>Use my existing library…</button>
+                <button className="btn primary" disabled={busy || isPreview} onClick={() => choose("existing")}>{status?.library_error ? "Choose the folder again…" : "Use my existing library…"}</button>
                 <div className="small muted" style={{ marginTop: 4 }}>The SpoolBook_Library folder on your NAS or cloud drive, the same one your other computers use.</div>
               </div>
-              <div>
+              {/* Not while the folder is only away: a new, empty library is never what's wanted then. */}
+              {!status?.library_error && <div>
                 <button className="btn" disabled={busy || isPreview} onClick={() => choose("new")}>Start a new library…</button>
                 <div className="small muted" style={{ marginTop: 4 }}>An empty folder.</div>
-              </div>
+              </div>}
               {section === "all" && desktopConnect && (
                 <div>
                   <button type="button" className="btn" disabled={busy} onClick={() => setConnectOpen((v) => !v)}>
