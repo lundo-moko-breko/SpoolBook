@@ -1219,6 +1219,11 @@ fn plate_path(id: &str, key: &str) -> String {
     format!("watching/plates/{}/{key}.jpg", safe_key(id))
 }
 
+/// What the watcher last wrote about a printer.
+pub(crate) fn printer_state(state: &AppState, id: &str) -> Option<PrinterState> {
+    read_json(state, &state_path(id))
+}
+
 fn status_now(state: &AppState) -> CmdResult<Value> {
     let (s, _) = load_settings(state)?;
     let device = crate::vault::device(state);

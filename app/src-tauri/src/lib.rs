@@ -8,6 +8,7 @@ mod media;
 mod notifications;
 mod sensors;
 mod network;
+mod runs;
 mod scrying;
 mod tester;
 mod lanes;
@@ -1170,6 +1171,7 @@ fn start_background(host: &Host, hub_on: bool) {
     watchers::start(host.clone());
     watching::start(host.clone());
     notifications::start(host.clone());
+    runs::start(host.clone());
     hub_cert::start(host.clone());
     let h = host.clone();
     std::thread::spawn(move || loop {
