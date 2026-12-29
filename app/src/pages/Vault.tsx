@@ -89,8 +89,6 @@ import {
   loadVaultTreeState,
   locationFieldsOf,
   modelsUnder,
-  RECENT_LIMIT,
-  recentlyAddedIds,
   recentlyEditedIds,
   sameLocation,
   serializeVaultTreeState,
@@ -100,6 +98,8 @@ import {
   type BranchFields,
   type VaultTreeShortcut,
 } from "../vaultTree.pure";
+import { fitStartOf, loadVaultViewPrefs, recentlyAddedFor, saveVaultViewPrefs, type VaultSideTab, type VaultViewPrefs } from "../vaultViewPrefs.pure";
+import VaultTools from "../components/VaultTools";
 import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 import { splitDescriptionLinks } from "../vaultDesc.pure";
 
@@ -271,6 +271,11 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [adding, setAdding] = useState<string | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
+  const [viewPrefs, setViewPrefs] = useState<VaultViewPrefs>(() => loadVaultViewPrefs(typeof window !== "undefined" ? window.localStorage : null));
+  /** The open model that Tools › Fit this model was picked for. */
+  const [fitAsked, setFitAsked] = useState<string | null>(null);
+  /** What to know about a file on its way into Add model. */
+  const [addNote, setAddNote] = useState<string | null>(null);
   const [localPreview, setLocalPreview] = useState<GcodeSource | null>(null);
   // The page a downloaded model came from, kept as its source.
   const [fromPage, setFromPage] = useState<string | null>(null);
@@ -280,6 +285,7 @@ export default function VaultPage(props: { focus?: string | null }) {
       if (d?.ok) {
         setOpenId(null);
         setFromPage(d.page || null);
+        setAddNote(d.note || null);
         setAdding(d.path);
       }
     };
@@ -375,6 +381,9 @@ export default function VaultPage(props: { focus?: string | null }) {
   useEffect(() => {
     saveModelTreeOpen(modelTreeOpen, typeof window !== "undefined" ? window.localStorage : null);
   }, [modelTreeOpen]);
+  useEffect(() => {
+    saveVaultViewPrefs(viewPrefs, typeof window !== "undefined" ? window.localStorage : null);
+  }, [viewPrefs]);
   useEffect(() => {
     saveVaultViewMode(viewMode, typeof window !== "undefined" ? window.localStorage : null);
   }, [viewMode]);
@@ -483,8 +492,9 @@ export default function VaultPage(props: { focus?: string | null }) {
       ? "all"
       : treeState.shortcut;
   const branchIds = useMemo(() => (activeBranch ? modelsUnder(treeNodes, activeBranch) : null), [treeNodes, activeBranch]);
-  const recentIds = useMemo(() => (activeShortcut === "recent" ? recentlyAddedIds(models, RECENT_LIMIT) : null), [models, activeShortcut]);
-  const editedIds = useMemo(() => recentlyEditedIds(models, RECENT_LIMIT), [models]);
+  const addedIds = useMemo(() => recentlyAddedFor(models, viewPrefs.added), [models, viewPrefs.added]);
+  const recentIds = activeShortcut === "recent" ? addedIds : null;
+  const editedIds = useMemo(() => recentlyEditedIds(models, viewPrefs.edited), [models, viewPrefs.edited]);
   const breadcrumb = useMemo(() => (activeBranch ? treeTrail(treeNodes, activeBranch) : []), [treeNodes, activeBranch]);
 
   const toggleExpand = useCallback((key: string) => {
@@ -733,6 +743,16 @@ export default function VaultPage(props: { focus?: string | null }) {
   );
 
   const isModelOpen = Boolean(openId);
+  const setPanelOpen = (on: boolean) => (isModelOpen ? setModelTreeOpen(on) : setTreeState((prev) => ({ ...prev, open: on })));
+  const showTab = (tab: VaultSideTab) => {
+    setViewPrefs((p) => ({ ...p, tab }));
+    if (!mobileTreeOpen) setPanelOpen(true);
+  };
+  const canFitOpen = Boolean(open && store && !inDemo && canMove && fitStartOf(open.record) && (!open.record.link || open.record.link.paths[store.device]));
+  const fitFile = async () => {
+    const path = await api.pick3mf();
+    if (path) ws.go("presets", `fit:${path}`);
+  };
   const startColumnResize = (e: React.PointerEvent<HTMLDivElement>, key: VaultColumnKey) => {
     if (isPhone) return;
     e.preventDefault();
@@ -918,20 +938,11 @@ export default function VaultPage(props: { focus?: string | null }) {
         <PageHelpLink slug="vault-and-models" />
           <button
             type="button"
-            className={`btn vault-tree-toggle-desk${treeState.open ? " active" : ""}`}
-            aria-pressed={treeState.open}
-            onClick={() => setTreeState((prev) => ({ ...prev, open: !prev.open }))}
-            title={treeState.open ? "Hide folders panel" : "Show folders panel"}
-          >
-            Folders
-          </button>
-          <button
-            type="button"
             className="btn vault-tree-toggle-mob"
             aria-expanded={mobileTreeOpen}
             onClick={() => setMobileTreeOpen(true)}
           >
-            Folders
+            Folders and tools
           </button>
           <div className="vault-view-toggle" role="group" aria-label="Vault view">
             <button
@@ -971,38 +982,37 @@ export default function VaultPage(props: { focus?: string | null }) {
               + Add model
             </button>
           )}
-          {desktop && (
-            <button className="btn" disabled={!ws.status?.library} onClick={() => setWatching(true)} title="Folders that bring new models in on their own">
-              Watchers
-            </button>
-          )}
-          <label className="btn" title="See a sliced file (.gcode.3mf or .gcode) layer by layer, from this device">
-            Preview G-code…
-            <input
-              type="file"
-              accept=".gcode,.gco,.3mf,.gcode.3mf"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
-              }}
-            />
-          </label>
         </div>
       )}
-      {!isModelOpen && localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
+      {localPreview && <GcodeViewer source={localPreview} onClose={() => setLocalPreview(null)} />}
       <div className="vault-layout">
         <VaultTree
           nodes={treeNodes}
           totalCount={list.length}
           reviewCount={toReview}
-          recentCount={Math.min(RECENT_LIMIT, list.length)}
+          recentCount={addedIds.size}
           editedCount={editedIds.length}
           expanded={expandedSet}
           selected={activeBranch}
           activeModelId={openId}
           shortcut={activeShortcut}
+          tab={viewPrefs.tab}
+          onTab={showTab}
+          onHide={() => setPanelOpen(false)}
+          tools={
+            <VaultTools
+              prefs={viewPrefs}
+              onPrefs={setViewPrefs}
+              onPreview={(f) => {
+                setMobileTreeOpen(false);
+                setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
+              }}
+              onFitFile={desktop ? fitFile : undefined}
+              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked(open.record.id); } } : undefined}
+              onWatchers={desktop ? () => { setMobileTreeOpen(false); setWatching(true); } : undefined}
+              watchersOff={!ws.status?.library}
+            />
+          }
           desktopOpen={isModelOpen ? modelTreeOpen : treeState.open}
           mobileOpen={mobileTreeOpen}
           canMove={canMove}
@@ -1029,8 +1039,8 @@ export default function VaultPage(props: { focus?: string | null }) {
                 moveError={moveError}
                 onClearMoveError={() => setMoveError(null)}
                 onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
-                treeOpen={modelTreeOpen}
-                onToggleTree={() => setModelTreeOpen((v) => !v)}
+                fitAsked={fitAsked === open.record.id}
+                onFitTaken={() => setFitAsked(null)}
                 mobileTreeOpen={mobileTreeOpen}
                 onOpenMobileTree={() => setMobileTreeOpen(true)}
                 onBack={() => setOpenId(null)}
@@ -1045,14 +1055,6 @@ export default function VaultPage(props: { focus?: string | null }) {
             <div className="vault-model-main">
               <div className="page-head">
                 <button className="btn" onClick={() => setOpenId(null)}>‹ Vault</button>
-                <button
-                  type="button"
-                  className={`btn vault-tree-toggle-desk${modelTreeOpen ? " active" : ""}`}
-                  aria-pressed={modelTreeOpen}
-                  onClick={() => setModelTreeOpen((v) => !v)}
-                >
-                  Folders
-                </button>
                 <h1>{list.find((r) => r.record.id === openId)?.record.title ?? "Loading model…"}</h1>
               </div>
               <div className="grid-wrap vault-view">
@@ -1310,11 +1312,14 @@ export default function VaultPage(props: { focus?: string | null }) {
           vaultValues={vaultValues}
           start={typeof adding === "string" ? adding : null}
           startUrl={fromPage}
+          note={addNote}
           onClose={() => {
+            setAddNote(null);
             setAdding(null);
             setFromPage(null);
           }}
           onAdded={(r) => {
+            setAddNote(null);
             setAdding(null);
             setFromPage(null);
             onSaved(r);
@@ -1500,7 +1505,7 @@ function DetailsFields(props: {
 
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
+function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; note?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
   const [path, setPath] = useState<string | null>(props.start);
   const [look, setLook] = useState<VaultInspect | null>(null);
   /** Starting from just a name, with no file. */
@@ -1588,6 +1593,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
         <CloseX />
         <h2>{blank ? "New empty model" : "Add a model to the Vault"}</h2>
+        {props.note && <div className="notice">{props.note}</div>}
         {!look && !blank && (
           <>
             <p className="muted">A .3mf project, an STL, STEP or OBJ, a whole folder (a kit with many parts, pictures and guides) or a .zip. The original stays where it is.</p>
@@ -1701,8 +1707,9 @@ function ArtifactView(props: {
   moveError?: string | null;
   onClearMoveError?: () => void;
   onMoveTo?: () => void;
-  treeOpen?: boolean;
-  onToggleTree?: () => void;
+  /** Fit to a printer was picked under Tools. */
+  fitAsked?: boolean;
+  onFitTaken?: () => void;
   mobileTreeOpen?: boolean;
   onOpenMobileTree?: () => void;
   onBack: () => void;
@@ -1836,6 +1843,13 @@ function ArtifactView(props: {
   const useSlicer = slicers.find((s) => s.id === slicer) ?? slicers.find((s) => s.id === "orcaslicer") ?? slicers[0];
 
   const here = !a.link || !!a.link.paths[props.store.device];
+  const { fitAsked, onFitTaken } = props;
+  useEffect(() => {
+    if (!fitAsked) return;
+    onFitTaken?.();
+    const start = fitStartOf(a);
+    if (start) setFitting(start);
+  }, [fitAsked]); // eslint-disable-line react-hooks/exhaustive-deps
   const images = a.files.filter((f) => f.role === "image");
   const projects = a.files.filter((f) => ROLE_ORDER.includes(f.role)).sort((x, y) => ROLE_ORDER.indexOf(x.role) - ROLE_ORDER.indexOf(y.role) || x.path.localeCompare(y.path));
   const docs = a.files.filter((f) => f.role === "doc");
@@ -1890,17 +1904,6 @@ function ArtifactView(props: {
     <>
       <div className="page-head">
         <button className="btn" onClick={props.onBack}>‹ Vault</button>
-        {props.onToggleTree && (
-          <button
-            type="button"
-            className={`btn vault-tree-toggle-desk${props.treeOpen ? " active" : ""}`}
-            aria-pressed={Boolean(props.treeOpen)}
-            onClick={props.onToggleTree}
-            title={props.treeOpen ? "Hide folders panel" : "Show folders panel"}
-          >
-            Folders
-          </button>
-        )}
         {props.onOpenMobileTree && (
           <button
             type="button"
@@ -1908,7 +1911,7 @@ function ArtifactView(props: {
             aria-expanded={Boolean(props.mobileTreeOpen)}
             onClick={props.onOpenMobileTree}
           >
-            Folders
+            Folders and tools
           </button>
         )}
         <h1>{a.title}</h1>
@@ -2048,9 +2051,7 @@ function ArtifactView(props: {
           onPreview={here ? preview : undefined}
           onEdit={here ? setEditingFile : undefined}
           onFit={desktop && here ? (printer) => {
-            const base = a.files.find((f) => f.role === "base");
-            if (base) setFitting({ from: base.path, printer });
-            else setFitting({ parts: (a.parts ?? []).map((p) => p.path).filter((p) => /\.(stl|obj|3mf|step|stp)$/i.test(p)), printer });
+            setFitting({ ...(fitStartOf(a) ?? { parts: [] }), printer });
           } : undefined}
         />
 

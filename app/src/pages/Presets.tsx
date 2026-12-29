@@ -79,7 +79,7 @@ export default function PresetsPage(props: { focus?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [view, setViewRaw] = useState<View>(() => (MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
+  const [view, setViewRaw] = useState<View>(() => (props.focus?.startsWith("fit:") ? "print" : MAIN.includes(lsGet(VIEW_KEY) as View) ? (lsGet(VIEW_KEY) as View) : "print"));
   const [check, setCheckRaw] = useState<CheckView>(() => (["added", "mine", "slicers", "standards"].includes(lsGet(CHECK_KEY)) ? (lsGet(CHECK_KEY) as CheckView) : "added"));
   const setCheck = (c: CheckView) => { setCheckRaw(c); lsSet(CHECK_KEY, c); };
   const [bench, setBench] = useState<BenchTarget | null>(null);
@@ -214,7 +214,7 @@ export default function PresetsPage(props: { focus?: string }) {
             <FilamentsList fil={fil} slicers={orca} search={search} onOpen={openBench} onMake={() => setView("tune")} onCast={() => setView("cast")} onAttune={(id) => { setAttuneFor(id); setView("attune"); }} />
           </>
         )}
-        {view === "print" && <PrintLauncher />}
+        {view === "print" && <PrintLauncher initialSource={props.focus?.startsWith("fit:") ? props.focus.slice(4) : undefined} />}
         {view === "attune" && attuneFor && <AttuneView reagent={attuneFor} />}
         {view === "recipes" && <RecipesView slicers={castable} />}
         {view === "check" && check === "added" && <SlicerAdded />}

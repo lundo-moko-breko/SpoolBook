@@ -9,7 +9,6 @@ import {
   loadVaultTreeState,
   locationFieldsOf,
   modelsUnder,
-  recentlyAddedIds,
   recentlyEditedIds,
   sameLocation,
   serializeVaultTreeState,
@@ -134,22 +133,6 @@ test("treeTrail returns ancestor chain for breadcrumbs and collectBranchKeys exc
   assert.ok(branches.has("personal/home-and-decor"));
   assert.ok(branches.has("personal/home-and-decor/organization"));
   assert.ok(!branches.has("personal/home-and-decor/organization/model:a"));
-});
-
-test("recentlyAddedIds returns newest 20 by created_at descending", () => {
-  const models = Array.from({ length: 25 }, (_, i) =>
-    makeModel({
-      id: `m${String(i + 1).padStart(2, "0")}`,
-      title: `Model ${i + 1}`,
-      created_at: `2026-01-${String(i + 1).padStart(2, "0")}T12:00:00Z`,
-    }),
-  );
-  const recent = recentlyAddedIds(models);
-  assert.equal(recent.size, 20);
-  assert.ok(recent.has("m25"));
-  assert.ok(recent.has("m06"));
-  assert.ok(!recent.has("m05"));
-  assert.ok(!recent.has("m01"));
 });
 
 test("recentlyEditedIds lists changed models, newest change first, without ones only added", () => {
