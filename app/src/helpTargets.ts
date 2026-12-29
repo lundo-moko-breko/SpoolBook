@@ -12,6 +12,7 @@ export const HELP_LINK_TARGETS = {
   cloudOrHub: { label: "Cloud folder or Hub", slug: "where-files-live", heading: "cloud-folder-or-hub" },
   moveLibrary: { label: "Move your library", slug: "move-library" },
   myFilaments: { label: "My filaments", slug: "filaments-and-spools" },
+  bulkAdd: { label: "Bulk add spools", slug: "filaments-and-spools", heading: "adding-filaments-and-spools" },
   editSpools: { label: "Edit spools", slug: "filaments-and-spools", heading: "edit-spools" },
   scanStation: { label: "Scan station", slug: "filaments-and-spools", heading: "scan-station" },
   myPrinters: { label: "My printers", slug: "printers-and-monitor", heading: "my-printers" },
