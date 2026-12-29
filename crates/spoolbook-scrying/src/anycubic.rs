@@ -669,7 +669,7 @@ pub fn live_from(r: &Map<String, Value>) -> Live {
     // Fans: the fan report, else the figures in `info`.
     let f = |k: &str| num(r.get("fan").and_then(|x| x.get(k))).or_else(|| num(info.get(k)));
     let mut fans = Vec::new();
-    for (k, id, name, settable) in [("fan_speed_pct", "part", "Part cooling", true), ("aux_fan_speed_pct", "aux", "Aux", true), ("box_fan_level", "box", "Chamber", false)] {
+    for (k, id, name, settable) in [("fan_speed_pct", "part", "Part cooling", true), ("aux_fan_speed_pct", "aux", "Aux", true), ("box_fan_level", "box", "Chamber", true)] {
         if let Some(v) = f(k) {
             fans.push(Fan { id: id.into(), name: name.into(), pct: v.clamp(0.0, 100.0), settable });
         }
@@ -806,14 +806,20 @@ pub fn ace_feeders(m: Option<&Value>) -> Vec<Feeder> {
         .collect()
 }
 
-/// Sets one fan: `part` or `aux`, 0 to 100 %.
+/// Sets one fan: `part`, `aux` or `box` (the chamber fan), 0 to 100 %.
 pub fn set_fan(w: &Watch, fan: &str, pct: u32) -> Result<(), String> {
+    w.command("fan", "setSpeed", fan_data(fan, pct)?, Duration::from_secs(10)).map(|_| ())
+}
+
+/// What `fan/setSpeed` carries: exactly one fan per message.
+fn fan_data(fan: &str, pct: u32) -> Result<Value, String> {
     let key = match fan {
         "part" => "fan_speed_pct",
         "aux" => "aux_fan_speed_pct",
+        "box" => "box_fan_level",
         _ => return Err("SpoolBook can't set that fan on this printer.".into()),
     };
-    w.command("fan", "setSpeed", json!({ key: pct.min(100) }), Duration::from_secs(10)).map(|_| ())
+    Ok(json!({ key: pct.min(100) }))
 }
 
 /// ACE slots: 4 per box, numbered across boxes from 0.
@@ -1154,7 +1160,10 @@ mod tests {
         let mut r = Map::new();
         r.insert("fan".into(), json!({"fan_speed_pct": 100, "aux_fan_speed_pct": 0, "box_fan_level": 0}));
         let l = live_from(&r);
-        assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, false)]);
+        assert_eq!(l.fans.iter().map(|f| (f.id.as_str(), f.pct, f.settable)).collect::<Vec<_>>(), [("part", 100.0, true), ("aux", 0.0, true), ("box", 0.0, true)]);
+        assert_eq!(fan_data("box", 40), Ok(json!({"box_fan_level": 40})));
+        assert_eq!(fan_data("aux", 140), Ok(json!({"aux_fan_speed_pct": 100})));
+        assert!(fan_data("hotend", 40).is_err());
     }
 
     #[test]

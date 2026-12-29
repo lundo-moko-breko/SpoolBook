@@ -2276,8 +2276,10 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .mon-axis { font-size: 13px; fill: var(--ink-3); }
 .mon-under { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
 
-.mon-fans { display: flex; flex-direction: column; gap: 6px; }
-.mon-fan { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(60px, 2fr) 3.2em auto; align-items: center; gap: 8px; }
+/* One grid for every fan, so bars and percents line up with or without a Set button. */
+.mon-fans { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(60px, 2fr) 3.2em auto; align-items: center; gap: 6px 8px; }
+.mon-fans > :not(.mon-fan) { grid-column: 1 / -1; }
+.mon-fan { display: contents; }
 .mon-fan-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mon-fan > b { text-align: right; font-variant-numeric: tabular-nums; }
 .mon-meter { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
