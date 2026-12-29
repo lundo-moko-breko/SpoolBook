@@ -99,10 +99,13 @@ fn settle_these(state: &AppState, open: Vec<StoredRecord>, live: &[LiveEntry], n
         let had = num(&p.record, "progress").unwrap_or(0.0);
         let seen_lately = time(text(&p.record, "last_seen_printing")).is_some_and(|t| now - t < chrono::TimeDelta::minutes(1));
         let seen = p.record.get("seen_printing") == Some(&Value::Bool(true));
-        if busy(&e.live) && (!seen || progress - had >= 0.05 || !seen_lately) {
+        // The newest word counts, also a lower one: at the start some printers still say how far
+        // the print before got. Nothing at all isn't news.
+        let far = if progress > 0.0 { progress } else { had };
+        if busy(&e.live) && (!seen || (far - had).abs() >= 0.05 || !seen_lately) {
             let mut r = p.record.clone();
             r["seen_printing"] = json!(true);
-            r["progress"] = json!(progress.max(had));
+            r["progress"] = json!(far);
             r["last_seen_printing"] = json!(iso(now));
             let _ = save_now(state, RecordKind::Print, r, Some(p.path), Some(p.version), None);
         }
@@ -324,6 +327,10 @@ mod tests {
         let now = at("2026-12-22T10:10:00Z");
         assert!(!settle_these(&state, prints(), &[entry(Live { progress: Some(0.5), ..live("printing") })], now));
         assert_eq!((prints()[0].record["seen_printing"].clone(), prints()[0].record["progress"].clone()), (json!(true), json!(0.5)));
+        for (says, kept) in [(1.0, 1.0), (0.0, 1.0), (0.1, 0.1), (0.5, 0.5)] {
+            settle_these(&state, prints(), &[entry(Live { progress: Some(says), ..live("printing") })], now);
+            assert_eq!(prints()[0].record["progress"].as_f64(), Some(kept));
+        }
         assert_eq!(spool().get("remaining_g"), None);
 
         let stale = prints();

@@ -136,6 +136,8 @@ struct Conn {
     camera_key: Option<String>,
     last: Option<(Instant, Live, Option<LiveNeeds>, String)>,
     thumb: Option<(String, Option<String>)>,
+    /// The file SpoolBook last sent, by the name it was given, and the slicer's time for it (seconds).
+    sent: Option<(String, f64)>,
 }
 
 type Conns = Mutex<HashMap<String, Arc<Mutex<Conn>>>>;
@@ -274,6 +276,7 @@ fn read_one(w: &Watched) -> LiveEntry {
         }
     } else if w.route.kind == "anycubic" {
         let mut live = lan_watch(&mut c, &host).live(Duration::ZERO);
+        add_estimate(&mut live, c.sent.as_ref());
         // LAN Mode's own camera is a video stream SpoolBook can't show yet; with
         // Rinkhals on the printer, its Moonraker serves the camera instead.
         if live.online && !live.camera {
@@ -305,6 +308,13 @@ fn read_one(w: &Watched) -> LiveEntry {
     remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), needs, at.clone()));
     LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at, ended: None, plate_watch: None }
+}
+
+/// Until the printer has its own figure for a print just sent, the slicer's stands in for the time left.
+fn add_estimate(live: &mut Live, sent: Option<&(String, f64)>) {
+    if live.state == "printing" && live.remaining_s.is_none() && live.progress.unwrap_or(0.0) <= 0.0 {
+        live.remaining_s = sent.filter(|(name, _)| live.file.as_deref() == Some(name.as_str())).map(|(_, s)| *s);
+    }
 }
 
 /// Folds LAN Mode's readings into a Moonraker reading of the same printer.
@@ -1206,6 +1216,7 @@ pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
             return Err(e);
         }
     };
+    c.lock().unwrap().sent = info.time_s.map(|t| (name.clone(), t));
     let mut dry_problem = None;
     if let Some(d) = &a.dry {
         let mut boxes: Vec<u32> = a.map.iter().map(|m| m.slot / 4).collect();
@@ -1646,6 +1657,20 @@ mod tests {
         assert_eq!(super::ticket_downs_printer(&open_maint, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&resolved, "p1"), None);
         assert_eq!(super::ticket_downs_printer(&other, "p1"), None);
+    }
+
+    #[test]
+    fn the_slicers_time_stands_in_until_the_printer_has_one() {
+        let sent = ("Bottom.gcode".to_string(), 9948.0);
+        let live = |file: &str, progress: f64, remaining_s: Option<f64>| spoolbook_scrying::Live { online: true, state: "printing".into(), file: Some(file.into()), progress: Some(progress), remaining_s, ..Default::default() };
+        let left = |mut l: spoolbook_scrying::Live| {
+            super::add_estimate(&mut l, Some(&sent));
+            l.remaining_s
+        };
+        assert_eq!(left(live("Bottom.gcode", 0.0, None)), Some(9948.0));
+        assert_eq!(left(live("Bottom.gcode", 0.0, Some(9900.0))), Some(9900.0), "the printer's own");
+        assert_eq!(left(live("Bottom.gcode", 0.3, None)), None, "well under way");
+        assert_eq!(left(live("Other.gcode", 0.0, None)), None, "another file");
     }
 
     #[test]
