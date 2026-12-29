@@ -107,7 +107,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Transmogrify: projects from other printers",
-        summary: "Take a .3mf set up for someone else's printer and rewrite it for yours, in the Orca-family slicer you use. Models, plates, painted colors and the project's own print settings stay, each filament moves to the slot you pick, and Compare settings lets you choose values side by side.",
+        summary: "Take a .3mf set up for someone else's printer and rewrite it for yours, in the Orca-family slicer you use. Models, plates, painted colors and the project's own print settings stay, each filament moves to the slot you pick, and Compare settings lets you choose values side by side. Preview the plates on your printer's bed first, then open the project in your slicer, save it as a file or add it to the Vault.",
         since: "0.3.0",
         more: { href: "/transmogrify", label: "How Transmogrify works" },
       },
@@ -178,7 +178,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Folder tree, categories and list columns",
-        summary: "Browse your Vault's folder tree beside the grid or an open model, drag models to move folders with undo, filter by categories, genre or scale, and resize, choose and save custom list columns.",
+        summary: "Browse your Vault's folder tree beside the grid or an open model, jump to what you added or edited last, drag models to move folders with undo, filter by categories, genre or scale, and resize, choose and save custom list columns.",
         since: "0.4.0",
       },
       {
@@ -217,7 +217,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Join from other computers",
-        summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes. Add models to the Vault and start prints there too, without typing printer access codes again. Other devices can't change the Hub's own setup.",
+        summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes. Open Vault models in that computer's own slicer, with a backup on the Hub each time you save, and start prints there too, without typing printer access codes again. Other devices can't change the Hub's own setup.",
         since: "0.5.0",
       },
       {
