@@ -817,3 +817,46 @@ fn a_model_starts_from_just_a_name_and_fills_up_later() {
     assert_eq!(c.cover.as_deref(), Some("idea.png"));
     assert!(root.join(&c.folder).join(THUMB).is_file());
 }
+
+#[test]
+fn a_working_copy_saved_again_shows_as_changed() {
+    let tmp = tempfile::tempdir().unwrap();
+    let a = Artifact { id: "m".into(), folder: "personal/other/m".into(), ..Default::default() };
+    let d = work::dir(tmp.path(), &a);
+    fs::create_dir_all(&d).unwrap();
+    let f = d.join("m.3mf");
+    fs::write(&f, b"one").unwrap();
+    let at = |secs: u64| {
+        let t = std::time::SystemTime::now() - std::time::Duration::from_secs(secs);
+        fs::File::options().write(true).open(&f).unwrap().set_modified(t).unwrap();
+    };
+    at(60);
+    let (_, sha) = sha_file(&f).unwrap();
+    fs::write(d.join("work.json"), format!(r#"{{"m.3mf":{{"from":"m.3mf","sha256":"{sha}"}}}}"#)).unwrap();
+    assert!(!work::list(tmp.path(), &a)[0].changed);
+    assert!(!work::list(tmp.path(), &a)[0].changed);
+    // Same size, saved later.
+    fs::write(&f, b"two").unwrap();
+    at(30);
+    assert!(work::list(tmp.path(), &a)[0].changed);
+}
+
+#[test]
+fn a_picture_gets_a_small_one_made_once() {
+    let tmp = tempfile::tempdir().unwrap();
+    let mut big = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(1200, 600).write_to(&mut big, image::ImageFormat::Png).unwrap();
+    let a = Artifact {
+        id: "m".into(),
+        folder: "personal/other/m".into(),
+        files: vec![FileEntry { path: "images/a.png".into(), role: "image".into(), sha256: "ab".repeat(32), ..Default::default() }],
+        ..Default::default()
+    };
+    let p = tmp.path().join(&a.folder).join("images/a.png");
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(&p, big.into_inner()).unwrap();
+    let small = part_thumb(tmp.path(), &a, "d", "images/a.png").unwrap().unwrap();
+    assert_eq!(image::load_from_memory(&small).unwrap().width(), 240);
+    fs::remove_file(&p).unwrap();
+    assert_eq!(part_thumb(tmp.path(), &a, "d", "images/a.png").unwrap().unwrap(), small);
+}

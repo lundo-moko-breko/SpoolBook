@@ -660,6 +660,21 @@ impl Index {
         Ok((records, problems))
     }
 
+    /// The first record of `kind` with this id, as [`Index::list`] orders them.
+    pub fn find(&self, kind: RecordKind, id: &str) -> Result<Option<StoredRecord>> {
+        let conn = self.conn.lock().unwrap();
+        let mut stmt = conn
+            .prepare_cached("SELECT path, version, json FROM records WHERE kind = ?1 AND id = ?2 ORDER BY path LIMIT 1")
+            .map_err(db_err)?;
+        let mut rows = stmt.query(params![kind.as_str(), id]).map_err(db_err)?;
+        let Some(r) = rows.next().map_err(db_err)? else { return Ok(None) };
+        let path: String = r.get(0).map_err(db_err)?;
+        let version: String = r.get(1).map_err(db_err)?;
+        let json: String = r.get(2).map_err(db_err)?;
+        let record = serde_json::from_str(&json).map_err(|source| Error::Json { path: path.clone(), source })?;
+        Ok(Some(StoredRecord { path, version, record }))
+    }
+
     /// Inserts or updates a single record in the index, bumps `gen`, and clears
     /// any problem entry for its path.
     pub fn put(&self, kind: RecordKind, rec: &StoredRecord, size: u64, mtime: u128) -> Result<()> {
@@ -757,7 +772,12 @@ mod tests {
         lib.save_record(RecordKind::Spool, sample_spool("sp-1", "Black"), None, None, "dev1").unwrap();
 
         let idx = Index::open(&db_path, &lib.info.id).unwrap();
+        let find = |lib: &Library, id: &str| lib.find_record(RecordKind::Place, id).unwrap().map(|r| r.record);
+        let without = find(&lib, "shelf-a");
         let stats = lib.attach_index(idx).unwrap();
+        assert!(without.is_some());
+        assert_eq!(find(&lib, "shelf-a"), without);
+        assert_eq!(find(&lib, "sp-1"), None);
         assert_eq!(stats.listed, 2);
         assert_eq!(stats.reread, 2);
         assert_eq!(lib.list_records(RecordKind::Place).unwrap().0.len(), 1);

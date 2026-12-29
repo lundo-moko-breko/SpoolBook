@@ -32,8 +32,16 @@ pub struct Library {
     /// had. Listing a kind re-reads only files that changed since, which
     /// matters on a network share where every read is a round trip.
     cache: Mutex<HashMap<String, Cached>>,
+    /// Other small files read by [`Library::read_listed`], the same way.
+    files: Mutex<HashMap<String, CachedFile>>,
     #[cfg(feature = "index")]
     index: Option<crate::index::Index>,
+}
+
+struct CachedFile {
+    size: u64,
+    modified: u128,
+    bytes: std::sync::Arc<[u8]>,
 }
 
 struct Cached {
@@ -61,6 +69,7 @@ impl Library {
                     store,
                     info,
                     cache: Mutex::new(HashMap::new()),
+                    files: Mutex::new(HashMap::new()),
                     #[cfg(feature = "index")]
                     index: None,
                 })
@@ -87,6 +96,7 @@ impl Library {
                     store,
                     info,
                     cache: Mutex::new(HashMap::new()),
+                    files: Mutex::new(HashMap::new()),
                     #[cfg(feature = "index")]
                     index: None,
                 })
@@ -723,6 +733,37 @@ impl Library {
             }
             Err(e) => Err(e),
         }
+    }
+
+    /// One record by its id, without reading all the others of its kind.
+    pub fn find_record(&self, kind: RecordKind, id: &str) -> Result<Option<StoredRecord>> {
+        #[cfg(feature = "index")]
+        if let Some(idx) = &self.index {
+            return idx.find(kind, id);
+        }
+        Ok(self.list_records(kind)?.0.into_iter().find(|r| r.record.get("id").and_then(Value::as_str) == Some(id)))
+    }
+
+    /// A small file the store just listed (a picture's notes, say), read again
+    /// only when its size or date changed since the last time.
+    pub fn read_listed(&self, e: &crate::store::Entry) -> Result<Option<std::sync::Arc<[u8]>>> {
+        if let Some(m) = e.modified {
+            if let Some(c) = self.files.lock().unwrap().get(&e.path) {
+                if c.size == e.size && c.modified == m {
+                    return Ok(Some(c.bytes.clone()));
+                }
+            }
+        }
+        let Some(bytes) = self.store.read(&e.path)? else {
+            self.files.lock().unwrap().remove(&e.path);
+            return Ok(None);
+        };
+        let bytes: std::sync::Arc<[u8]> = bytes.into();
+        // Only what was read whole, as with records.
+        if let Some(modified) = e.modified.filter(|_| bytes.len() as u64 == e.size) {
+            self.files.lock().unwrap().insert(e.path.clone(), CachedFile { size: e.size, modified, bytes: bytes.clone() });
+        }
+        Ok(Some(bytes))
     }
 
     /// Drops a record from the read cache, so the next list reads the file.
