@@ -62,6 +62,11 @@ const CAMERA_VIEWERS: usize = 3;
 /// and saving files stay on the computer.
 pub const ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
+/// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
+/// link works for a phone or a computer, and the device says itself which it
+/// is, so nothing here may change a setting, delete, or start a printer.
+pub const COMPUTER_ALLOWED: &[&str] = &["printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view", "vault_project_mesh", "media_timelapse_analyse"];
+
 /// Commands a paired Familiar (a helper computer or board near the printers)
 /// may run: it only reports what it hears.
 pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
@@ -822,7 +827,8 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     }
     let slicer = device.kind.as_deref() == Some("slicer");
     let allowed = if familiar { FAMILIAR_ALLOWED } else if viewer { VIEWER_ALLOWED } else if slicer { SLICER_ALLOWED } else { ALLOWED };
-    if !allowed.contains(&cmd.as_str()) {
+    let computer = device.kind.as_deref() == Some("computer") && COMPUTER_ALLOWED.contains(&cmd.as_str());
+    if !computer && !allowed.contains(&cmd.as_str()) {
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "command_not_allowed");
         return fail(
             StatusCode::FORBIDDEN,
@@ -1644,6 +1650,21 @@ mod tests {
         assert_eq!(call(State(s.clone()), Path("familiar_report".into()), h.clone(), None).await.status(), StatusCode::FORBIDDEN);
         assert_eq!(hub.devices()[1].kind.as_deref(), Some("familiar"));
         hub.revoke(&hub.devices()[1].id.clone()).unwrap();
+
+        // A joined computer sees more than a phone, but manages no more.
+        let (_, joined) = s.devices.lock().unwrap().add("Office", Some("computer")).unwrap();
+        let mut jh = HeaderMap::new();
+        jh.insert(header::AUTHORIZATION, format!("Bearer {joined}").parse().unwrap());
+        for cmd in COMPUTER_ALLOWED {
+            assert!(!ALLOWED.contains(cmd), "{cmd} is listed twice");
+            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), jh.clone(), None).await.status(), StatusCode::OK, "{cmd}");
+            assert_eq!(call(State(s.clone()), Path(cmd.to_string()), h.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
+        }
+        for cmd in ["printer_print_start", "trash_empty", "notifications_save", "set_library", "background_hub_quit"] {
+            assert_eq!(call(State(s.clone()), Path(cmd.into()), jh.clone(), None).await.status(), StatusCode::FORBIDDEN, "{cmd}");
+        }
+        let office = hub.devices().iter().find(|d| d.kind.as_deref() == Some("computer")).unwrap().id.clone();
+        hub.revoke(&office).unwrap();
 
         // A wall screen's link carries its key after the #, and it may only watch.
         let link = hub.add_viewer("Garage TV").unwrap();

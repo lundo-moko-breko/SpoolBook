@@ -61,7 +61,7 @@ A joined computer shows your spools, filaments, printers, locations, labels, mod
 These still have to be done on the Hub's computer:
 
 - Starting a print or adding one to a printer's queue.
-- Adding or removing models and files in the **Vault**, looking at a model's plates in 3D, and opening a model in a slicer.
+- Adding or removing models and files in the **Vault**, and opening a model in a slicer.
 - Everything in **Trash**.
 - Setting up printer connections, and finding printers on your network.
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.

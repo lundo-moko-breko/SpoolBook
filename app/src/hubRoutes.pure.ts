@@ -23,6 +23,9 @@ const HUB = new Set([
   "vault_watchers", "vault_work", "vault_work_keep", "watch_feedback", "watch_frame", "watch_plate",
   "watch_plate_check", "watch_plate_save", "watch_printer", "watch_settings", "watch_status", "watch_test",
   "watch_test_result",
+  // Only for a joined computer, not for phones (COMPUTER_ALLOWED in the Hub).
+  "printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view",
+  "vault_project_mesh", "media_timelapse_analyse",
 ]);
 
 /** About this computer itself: its slicers, permissions, updates and its connection to the Hub. */
