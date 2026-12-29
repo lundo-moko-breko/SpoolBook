@@ -1426,6 +1426,7 @@ pub fn run() {
             slicers::slicer_set_switches,
             slicers::slicer_open,
             presets::slicer_open_project,
+            presets::slicer_compare_project,
             presets::slicer_connections,
             presets::project_read,
             presets::calibration_project,

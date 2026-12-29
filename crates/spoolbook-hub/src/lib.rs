@@ -64,7 +64,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
+pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "slicer_compare_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
 /// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
 /// link works for a phone or a computer, and the device says itself which it
@@ -1860,16 +1860,16 @@ mod tests {
             Ok(("multipart/x-mixed-replace; boundary=frame".into(), Box::new(Cam(rx)) as Box<dyn std::io::Read + Send>))
         }));
         let port = hub.info.bridge_port.unwrap();
-        let (key, _) = hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
+        let (key, _) = hub.add_slicer("desk-a1", "OrcaSlicer").unwrap();
         let get = |path: String| format!("GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").into_bytes();
         let ask = |v: &str, k: &str, printer: &str| {
             let req = get(format!("/camera/{printer}/stream/open?t={k}&v={v}"));
             tokio::task::spawn_blocking(move || http(port, req))
         };
-        assert_eq!(ask("a1", &key, "lil-panda").await.unwrap(), (200, r#"{"open":false}"#.into()));
+        assert_eq!(ask("a1", &key, "desk-a1").await.unwrap(), (200, r#"{"open":false}"#.into()));
 
         tx.send(b"--frame".to_vec()).unwrap();
-        let req = get(format!("/camera/lil-panda/stream?t={key}&v=a1"));
+        let req = get(format!("/camera/desk-a1/stream?t={key}&v=a1"));
         let watching = tokio::task::spawn_blocking(move || {
             let mut c = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
             c.write_all(&req).unwrap();
@@ -1879,17 +1879,17 @@ mod tests {
         })
         .await
         .unwrap();
-        assert_eq!(ask("a1", &key, "lil-panda").await.unwrap().1, r#"{"open":true}"#);
-        assert_eq!(ask("b2", &key, "lil-panda").await.unwrap().1, r#"{"open":false}"#);
+        assert_eq!(ask("a1", &key, "desk-a1").await.unwrap().1, r#"{"open":true}"#);
+        assert_eq!(ask("b2", &key, "desk-a1").await.unwrap().1, r#"{"open":false}"#);
         // The same rules as the stream itself.
-        assert_eq!(ask("a1", "nope", "lil-panda").await.unwrap().0, 401);
-        assert_eq!(ask("a1", &key, "big-max").await.unwrap().0, 403);
+        assert_eq!(ask("a1", "nope", "desk-a1").await.unwrap().0, 401);
+        assert_eq!(ask("a1", &key, "big-one").await.unwrap().0, 403);
 
         // The camera ends: the page hears its stream is gone.
         drop(tx);
         let mut open = true;
         for _ in 0..50 {
-            open = ask("a1", &key, "lil-panda").await.unwrap().1.contains("true");
+            open = ask("a1", &key, "desk-a1").await.unwrap().1.contains("true");
             if !open {
                 break;
             }
@@ -1915,17 +1915,17 @@ mod tests {
             .await
             .unwrap();
         let port = hub.info.bridge_port.unwrap();
-        let (key, urls) = hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
-        assert_eq!(urls[0], format!("http://127.0.0.1:{port}/p/lil-panda"));
+        let (key, urls) = hub.add_slicer("desk-a1", "OrcaSlicer").unwrap();
+        assert_eq!(urls[0], format!("http://127.0.0.1:{port}/p/desk-a1"));
         let get = |path: &str, key: &str| format!("GET {path} HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nConnection: close\r\n\r\n").into_bytes();
         let k = key.clone();
-        let (status, body) = tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", &k))).await.unwrap();
+        let (status, body) = tokio::task::spawn_blocking(move || http(port, get("/p/desk-a1/api/version", &k))).await.unwrap();
         assert_eq!(status, 200);
         assert!(body.contains("\"text\":\"OctoPrint"), "{body}");
-        // The key is for Lil Panda only, and a wrong key gets nothing.
+        // The key is for Desk A1 only, and a wrong key gets nothing.
         let k = key.clone();
-        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/big-max/api/version", &k))).await.unwrap().0, 403);
-        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", "nope"))).await.unwrap().0, 403);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/big-one/api/version", &k))).await.unwrap().0, 403);
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/desk-a1/api/version", "nope"))).await.unwrap().0, 403);
 
         // An upload like a slicer's: print, path, plateindex, then the file.
         let b = "XyZboundary";
@@ -1934,22 +1934,22 @@ mod tests {
             form += &format!("--{b}\r\nContent-Disposition: form-data; name=\"{n}\"\r\n\r\n{v}\r\n");
         }
         form += &format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"../Cube.gcode.3mf\"\r\nContent-Type: application/octet-stream\r\n\r\nPK-data\r\n--{b}--\r\n");
-        let req = format!("POST /p/lil-panda/api/files/local HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
+        let req = format!("POST /p/desk-a1/api/files/local HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: multipart/form-data; boundary={b}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{form}", form.len());
         let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
         assert_eq!(status, 201, "{body}");
-        let queue = dir.path().join("bridge/lil-panda");
+        let queue = dir.path().join("bridge/desk-a1");
         let waiting = std::fs::read_dir(&queue).unwrap().next().unwrap().unwrap().path();
         assert_eq!(std::fs::read(waiting.join("Cube.gcode.3mf")).unwrap(), b"PK-data");
         let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
         assert_eq!((meta["print"].clone(), meta["plate"].clone(), meta["from"].clone()), (json!(true), json!(2), json!("OrcaSlicer")));
-        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_bridge_received" && a["id"] == "lil-panda"));
+        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_bridge_received" && a["id"] == "desk-a1"));
 
         // The printer's page can run its own printer's commands only, over plain HTTP.
         let call = |cmd: &str, body: &str, key: &str| format!("POST /api/call/{cmd} HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).into_bytes();
         let k = key.clone();
-        let ok = call("printer_queue", r#"{"id":"lil-panda"}"#, &k);
+        let ok = call("printer_queue", r#"{"id":"desk-a1"}"#, &k);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, ok)).await.unwrap().0, 200);
-        let other = call("printer_job", r#"{"id":"big-max","action":"stop"}"#, &k);
+        let other = call("printer_job", r#"{"id":"big-one","action":"stop"}"#, &k);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, other)).await.unwrap().0, 403);
         let spool = call("save_record", r#"{"kind":"spool","record":{}}"#, &k);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, spool)).await.unwrap().0, 403);
@@ -1962,8 +1962,8 @@ mod tests {
         let req = call("printers_live", "{}", &phone);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 403);
         // A new key replaces the old one.
-        hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
-        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/lil-panda/api/version", &key))).await.unwrap().0, 403);
+        hub.add_slicer("desk-a1", "OrcaSlicer").unwrap();
+        assert_eq!(tokio::task::spawn_blocking(move || http(port, get("/p/desk-a1/api/version", &key))).await.unwrap().0, 403);
         hub.stop();
     }
 
@@ -1985,22 +1985,22 @@ mod tests {
             .await
             .unwrap();
         let port = hub.info.bridge_port.unwrap();
-        let (key, _) = hub.add_slicer("big-max", "OrcaSlicer").unwrap();
+        let (key, _) = hub.add_slicer("big-one", "OrcaSlicer").unwrap();
         let get = |path: &str, key: &str| format!("GET {path} HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nConnection: close\r\n\r\n").into_bytes();
         // At the root (the key names the printer) and under the printer's path.
-        for path in ["/server/info", "/p/big-max/server/info"] {
+        for path in ["/server/info", "/p/big-one/server/info"] {
             let req = get(path, &key);
             let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
             assert_eq!(status, 200, "{path}");
             assert!(body.contains("\"klippy_state\":\"ready\""), "{body}");
         }
-        let req = get("/p/lil-panda/server/info", &key);
+        let req = get("/p/desk-a1/server/info", &key);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 403);
         let req = get("/server/database/item?namespace=lane_data", &key);
         let (status, body) = tokio::task::spawn_blocking(move || http(port, req)).await.unwrap();
         assert_eq!(status, 200);
         assert!(body.contains("\"lane1\""), "{body}");
-        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_lanes" && a["id"] == "big-max"));
+        assert!(seen.lock().unwrap().iter().any(|(c, a)| c == "printer_lanes" && a["id"] == "big-one"));
         let req = get("/server/database/item?namespace=other", &key);
         assert_eq!(tokio::task::spawn_blocking(move || http(port, req)).await.unwrap().0, 404);
 
@@ -2014,7 +2014,7 @@ mod tests {
         let req = format!("POST /printer/print/start HTTP/1.1\r\nHost: x\r\nX-Api-Key: {key}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{start}", start.len());
         let (status, body) = tokio::task::spawn_blocking(move || http(port, req.into_bytes())).await.unwrap();
         assert_eq!(status, 200, "{body}");
-        let waiting = std::fs::read_dir(dir.path().join("bridge/big-max")).unwrap().next().unwrap().unwrap().path();
+        let waiting = std::fs::read_dir(dir.path().join("bridge/big-one")).unwrap().next().unwrap().unwrap().path();
         let meta: Value = serde_json::from_slice(&std::fs::read(waiting.join("job.json")).unwrap()).unwrap();
         assert_eq!(meta["print"], json!(true));
         // G-code commands aren't run.

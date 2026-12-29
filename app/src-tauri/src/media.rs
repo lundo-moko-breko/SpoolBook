@@ -2654,7 +2654,7 @@ mod tests {
             schema: 1,
             kind: "picture".into(),
             role: "finished".into(),
-            companion: "big-max".into(),
+            companion: "big-one".into(),
             job: Some("42".into()),
             file: Some("benchy.gcode".into()),
             status: "complete".into(),
@@ -2662,7 +2662,7 @@ mod tests {
             plate: Some("objects".into()),
             print_id: None,
             model_id: Some("benchy".into()),
-            picture: Some("media/big-max/2026/20261221-183000-finished.jpg".into()),
+            picture: Some("media/big-one/2026/20261221-183000-finished.jpg".into()),
             reason: None,
             reason_detail: None,
             late: false,
@@ -2674,7 +2674,7 @@ mod tests {
         assert_eq!(raw["schema"], 1);
         assert_eq!(raw["kind"], "picture");
         assert_eq!(raw["role"], "finished");
-        assert_eq!(raw["companion"], "big-max");
+        assert_eq!(raw["companion"], "big-one");
         assert_eq!(raw["job"], "42");
         assert_eq!(raw["file"], "benchy.gcode");
         assert_eq!(raw["status"], "complete");
@@ -2682,7 +2682,7 @@ mod tests {
         assert_eq!(raw["plate"], "objects");
         assert!(raw["print_id"].is_null());
         assert_eq!(raw["model_id"], "benchy");
-        assert_eq!(raw["picture"], "media/big-max/2026/20261221-183000-finished.jpg");
+        assert_eq!(raw["picture"], "media/big-one/2026/20261221-183000-finished.jpg");
         assert!(raw.get("reason").is_none());
         let back: MediaSidecar = serde_json::from_slice(&bytes).unwrap();
         assert_eq!(back, sc);
@@ -2926,7 +2926,7 @@ mod tests {
         let (_dir, lib) = temp_lib();
         let path = save_finished_missing_in(
             &lib,
-            "big-max",
+            "big-one",
             Some("77".into()),
             Some("vase.gcode".into()),
             "error",
@@ -2943,8 +2943,8 @@ mod tests {
         assert_eq!(raw["status"], "failed");
 
         let print_val = json!({
-            "id": "big-max-77",
-            "companion": "big-max",
+            "id": "big-one-77",
+            "companion": "big-one",
             "job": "77",
             "status": "failed",
             "end": "2026-12-22T09:15:00Z",
@@ -2952,7 +2952,7 @@ mod tests {
         });
         assert!(on_print_saved(&lib, &print_val));
 
-        let items = for_print_in(&lib, "big-max-77").unwrap();
+        let items = for_print_in(&lib, "big-one-77").unwrap();
         assert_eq!(items.len(), 1);
         assert!(items[0].path.is_none());
         assert_eq!(items[0].reason.as_deref(), Some("camera_failed"));

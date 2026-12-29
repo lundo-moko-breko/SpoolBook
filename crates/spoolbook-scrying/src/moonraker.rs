@@ -363,6 +363,9 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
     let st = ps.get("state").and_then(Value::as_str).unwrap_or("standby");
     l.state = match st {
         "printing" | "paused" | "complete" | "cancelled" | "error" => st.to_string(),
+        // Not Klipper's own words, in the middle of a print (Rinkhals says "flow_cali").
+        "flow_cali" => "printing".to_string(),
+        s if s != "standby" && status.pointer("/virtual_sdcard/is_active").and_then(Value::as_bool) == Some(true) => "printing".to_string(),
         _ => "idle".to_string(),
     };
     l.message = ps.get("message").and_then(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
@@ -383,7 +386,8 @@ pub fn parse(status: &Value, info: Option<&Value>, meta: Option<&Value>) -> Live
         l.thumbnail = meta.and_then(best_thumbnail).is_some();
         if active {
             let elapsed = l.elapsed_s.unwrap_or(0.0);
-            let est = meta.and_then(|m| f(m, "/estimated_time")).filter(|e| *e > 0.0);
+            // Rinkhals gives no metadata for a file until it has printed, but says the slicer's total itself.
+            let est = meta.and_then(|m| f(m, "/estimated_time")).filter(|e| *e > 0.0).or_else(|| f(status, "/virtual_sdcard/total_time").filter(|e| *e > 0.0));
             l.remaining_s = match (est, l.progress) {
                 (Some(e), Some(p)) => Some((e * (1.0 - p)).max(0.0)),
                 (Some(e), None) => Some((e - elapsed).max(0.0)),
@@ -883,6 +887,19 @@ mod tests {
         let l = parse(&printing(), None, None);
         // 1800 s for a quarter: 5400 s to go.
         assert_eq!(l.remaining_s, Some(5400.0));
+    }
+
+    #[test]
+    fn a_new_print_without_metadata_uses_the_printers_total() {
+        let l = parse(&json!({
+            "print_stats": { "state": "printing", "filename": "a.gcode", "print_duration": 0, "info": { "current_layer": 0, "total_layer": 209 } },
+            "virtual_sdcard": { "progress": 0, "total_time": 9948 }
+        }), None, None);
+        assert_eq!((l.progress, l.remaining_s), (Some(0.0), Some(9948.0)));
+        for (state, active, is) in [("flow_cali", true, "printing"), ("something_new", true, "printing"), ("something_new", false, "idle"), ("standby", true, "idle")] {
+            let l = parse(&json!({ "print_stats": { "state": state, "filename": "a.gcode" }, "virtual_sdcard": { "is_active": active } }), None, None);
+            assert_eq!(l.state, is, "{state}");
+        }
     }
 
     #[test]

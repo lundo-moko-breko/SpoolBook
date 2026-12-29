@@ -38,7 +38,7 @@ const HERE = new Set([
   "hub_link_joined", "hub_link_status", "keep_awake_get", "keep_awake_set", "library_look", "os_open_settings",
   "os_permissions", "portal_go", "portal_open", "portal_sites", "preset_cast", "preset_cast_plan", "preset_pull",
   "presets_scan", "project_read", "recipe_presets", "recipe_presets_cast", "save_file", "slicer_accounts",
-  "slicer_added", "slicer_bases", "slicer_connections", "slicer_list", "slicer_open", "slicer_open_project",
+  "slicer_added", "slicer_bases", "slicer_compare_project", "slicer_connections", "slicer_list", "slicer_open", "slicer_open_project",
   "slicer_put_back", "slicer_set_path", "slicer_set_switches", "slicer_standards", "slicer_take_out",
   "standard_pair", "tester_check", "tester_remove", "tester_reports", "tester_send", "update_check", "update_install", "update_set", "update_status", "vault_recent_projects",
 ]);
