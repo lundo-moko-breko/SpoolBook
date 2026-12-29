@@ -51,6 +51,10 @@ An Android app is planned.
 
 When the phone changes something, the desktop app updates right away. The library is also read again when the window comes back to the front.
 
+## What other devices can change
+
+A paired phone or a connected computer can change your spools, filaments, places, prints, labels and models, and how you keep track of filament. How the Hub itself runs stays with the computer that runs it: its address and ports, paired devices, notifications, sensors, and where models are kept.
+
 ## Related guides
 
 - [How to connect another computer to your Hub](connect-computer-to-hub.md) — Pair a second desktop computer with your Hub

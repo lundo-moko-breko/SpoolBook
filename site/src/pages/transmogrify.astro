@@ -1,0 +1,132 @@
+---
+import "../styles/deep.css";
+import Base from "../layouts/Base.astro";
+import GitHubButton from "../components/GitHubButton.astro";
+import DonateBand from "../components/DonateBand.astro";
+import ThemeScreen from "../components/ThemeScreen.astro";
+import { RELEASE } from "../links";
+---
+<Base
+  title="Transmogrify: fit a .3mf project to your printer | SpoolBook"
+  description="How SpoolBook rewrites a .3mf project made for another printer or Orca-family slicer: what stays, what changes, how filaments map to your slots and what it warns about."
+  path="/transmogrify"
+>
+  <div class="deep">
+    <section class="section">
+      <div class="wrap">
+        <h1>Transmogrify a project for your printer</h1>
+        <p class="lead">
+          You find a great model, download the .3mf, and it's set up for a printer you don't own. The shapes are fine. The printer, the print settings and the filament slots are all someone else's. Transmogrify writes a copy that's set up for your printer, your slicer and the spools you have loaded.
+        </p>
+        <ThemeScreen
+          name="transmogrify"
+          focus="start"
+          alt="Transmogrify in SpoolBook: three filaments from a Bambu Lab A1 project matched to slots on an Anycubic Kobra S1 Max, with notes on what to check"
+          eager
+        />
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>How you use it</h2>
+        <ol class="deep-steps">
+          <li>In <strong>Print setup</strong>, choose <strong>Existing project (.3mf)</strong> and pick the file.</li>
+          <li>Choose your printer. SpoolBook lists the filaments the model uses and suggests a slot for each: same material first, then the closest color. Change any of them.</li>
+          <li>Pick a process for your printer, and any <a href="/enchantments">Enchantments</a> you want on top.</li>
+          <li>Open it in your slicer. The new file is saved next to the original, with your printer's name in the file name.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="note-grid">
+          <div class="note-band">
+            <h2>What stays</h2>
+            <ul class="deep-list">
+              <li>Every model, plate and modifier</li>
+              <li>Painted colors, supports and seams</li>
+              <li>Settings changed on a single object or part</li>
+              <li>Where each object sits from the middle of its plate, even when your bed is a different size</li>
+              <li>The original file, exactly as it was</li>
+            </ul>
+          </div>
+          <div class="note-band">
+            <h2>What changes</h2>
+            <ul class="deep-list">
+              <li>The printer, and the process you picked for it</li>
+              <li>The filaments: yours, with presets for your printer</li>
+              <li>Which slot each part and painted face prints from</li>
+              <li>Which slicer the project is marked for</li>
+              <li>Anything already sliced for the old printer is left out, so its G-code can't end up on yours</li>
+            </ul>
+          </div>
+        </div>
+        <p style="margin-top: 22px;">
+          One thing to know: the project's own overall print settings don't come along, because they were chosen for the other printer. If its maker used extra walls or a special infill, add that back with an enchantment or in the slicer.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Colors land in the right slots</h2>
+        <p>
+          A multicolor project stores its colors as numbers: this part is filament 1, this painted face is filament 3. On your printer, number 3 might be a completely different spool.
+        </p>
+        <p>
+          SpoolBook keeps your slots as they are and moves the model to them. If the dragon's red was filament 3 and your red is in slot 2, every part and painted face that used 3 now uses 2. Filament 2 in the project is slot 2 on the printer. Filaments that are listed in the project but never used are skipped.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>It tells you what to check</h2>
+        <p>Some things can't be converted without a decision from you. SpoolBook points them out:</p>
+        <ul class="deep-list">
+          <li>An object is bigger than your printer's build space.</li>
+          <li>The project uses more filaments than you have slots, so some will share a color.</li>
+          <li>It was made for a different nozzle size.</li>
+          <li>A filament changes material, such as PLA to PETG.</li>
+          <li>Two materials on the plate want different bed temperatures.</li>
+          <li>An object has its own temperature or cooling settings, made for the old material.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Between slicers</h2>
+        <p>
+          OrcaSlicer, Bambu Studio, Creality Print and Anycubic Slicer Next are close relatives, but each marks its projects as its own and has its own names for printers and processes. SpoolBook looks up the matching printer and process in the slicer you choose, and marks the new project so that slicer opens it as one of its own.
+        </p>
+        <p>
+          It works with projects saved by slicers in that Orca family. PrusaSlicer projects aren't supported yet.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Starting from an STL, OBJ or STEP file</h2>
+        <p>
+          These files are only shapes, with no printer in them. Add one to the <a href="/features#vault">Vault</a> and SpoolBook can put its parts on a plate in a new .3mf, set up for the printer you pick with your filaments. The file you added stays in the model's folder.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Get SpoolBook">
+      <div class="wrap">
+        <div class="cta-strip">
+          <GitHubButton label="Get it on GitHub" />
+          <a class="btn" href="/download">Download v{RELEASE}</a>
+          <a class="btn" href="/enchantments">Next: Enchantments</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <DonateBand />
+</Base>

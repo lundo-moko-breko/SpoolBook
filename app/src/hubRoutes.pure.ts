@@ -10,7 +10,7 @@ const HUB = new Set([
   "media_download_token", "media_export_cancel", "media_export_status", "media_for_model", "media_for_print",
   "media_list", "media_picture", "media_snapshot", "media_timelapse", "media_timelapse_control",
   "media_timelapse_export", "media_timelapse_live", "media_timelapse_trim", "media_video", "notifications_log",
-  "notifications_phone_info", "printer_camera", "printer_dry", "printer_fan", "printer_history", "printer_job",
+  "notifications_phone_info", "printer_bed_cleared", "printer_camera", "printer_dry", "printer_fan", "printer_history", "printer_job",
   "printer_light", "printer_queue", "printer_queue_remove", "printer_queue_save", "printer_queue_start",
   "printer_thumbnail", "printer_trend", "printer_watch_info", "printers_live", "read_label", "rescan_library",
   "save_record", "save_records", "sensor_readings", "vault_file_delete", "vault_file_edit", "vault_found",
@@ -24,7 +24,7 @@ const HUB = new Set([
   "watch_plate_check", "watch_plate_save", "watch_printer", "watch_settings", "watch_status", "watch_test",
   "watch_test_result",
   // Only for a joined computer, not for phones (COMPUTER_ALLOWED in the Hub).
-  "printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view",
+  "network_settings", "network_scan", "network_finds", "printer_camera_health", "printer_plate_watch", "printer_lanes", "vault_project_view",
   "vault_project_mesh", "media_timelapse_analyse", "vault_new",
   // These take a file, which goes to the Hub first.
   "vault_inspect", "vault_add", "vault_revision", "vault_add_files", "printer_print_info", "printer_print_start",

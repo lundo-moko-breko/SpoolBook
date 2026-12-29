@@ -456,7 +456,14 @@ const PAGES = [
   { name: "hub-settings-track", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('What to track')") },
   { name: "hub-settings-vault", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Vault')") },
   { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },
-  { name: "hub-settings-plates", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plates and pictures')") },
+  { name: "hub-settings-plates", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plates and pictures')");
+    // The rule is saved in the library and stays chosen.
+    const rule = p.locator("label:has-text('Back to Idle') select");
+    await rule.selectOption("either");
+    await p.waitForTimeout(200);
+    if ((await rule.inputValue()) !== "either" || (await rule.isDisabled())) throw new Error("the finished rule wasn't kept");
+  } },
   { name: "hub-settings-plugins", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plug-ins')") },
   { name: "hub-settings-plugins-open", nav: "Hub Settings", then: async (p) => {
     await p.click(".settings-nav-item:has-text('Plug-ins')");
@@ -633,6 +640,38 @@ const runComputer = async () => {
       if (wide) problems.push(`computer / ${at}: something spills out of the card`);
       if (shots) await card.screenshot({ path: join(shots, `computer-bg-${state}.png`) });
     }
+    // Own certificate card in Hub Settings > Advanced services.
+    const checkCertCard = async (label, queryStr, afterOpen) => {
+      at = `own certificate, ${label}`;
+      await page.goto(queryStr ? `${url}?${queryStr}` : url);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      await page.locator(".settings-nav-item", { hasText: "Advanced services" }).first().click();
+      const card = page.locator(".hub-cert-card");
+      await card.waitFor({ state: "visible" });
+      if (afterOpen) await afterOpen(card);
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => {
+        const el = document.querySelector(".hub-cert-card");
+        if (!el) return true;
+        const r = el.getBoundingClientRect();
+        return [...el.querySelectorAll("*")].some((x) => {
+          const b = x.getBoundingClientRect();
+          return b.width > 0 && b.right > r.right + 1;
+        });
+      });
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-cert-${label}.png`) });
+    };
+    await checkCertCard("set", "preview_cert=set", async (card) => {
+      await card.locator(".hub-cert-addr-item").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("broken", "preview_cert=broken", async (card) => {
+      await card.locator(".notice.error").first().waitFor({ state: "visible" });
+    });
+    await checkCertCard("add-form", "", async (card) => {
+      await card.locator("button:has-text('Add a certificate')").click();
+      await card.locator(".hub-cert-form").waitFor({ state: "visible" });
+    });
   } catch (e) {
     problems.push(`computer: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {

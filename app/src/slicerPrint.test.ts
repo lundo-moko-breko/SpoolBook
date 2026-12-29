@@ -170,6 +170,14 @@ describe("evaluateSlicerPrint", () => {
     assert.equal(res.action, "auto_start");
   });
 
+  it("never auto-starts on a print that is over only because time passed", () => {
+    const start = (cleared: boolean) =>
+      evaluateSlicerPrint({ job: makeJob(), live: makeLive({ ended: { state: "complete", at: "2026-12-23T09:00:00Z", over: true, cleared } }), printer: basePrinter, mode: "auto" });
+    assert.equal(start(false).action, "open_sheet");
+    assert.equal(start(false).reason, "The plate may not be clear");
+    assert.equal(start(true).action, "auto_start");
+  });
+
   it("opens sheet with reason when plate may not be clear", () => {
     const res = evaluateSlicerPrint({
       job: makeJob(),

@@ -152,7 +152,7 @@ export function usableSlotsFor(live: Pick<Live, "control" | "slots">): LiveSlot[
   return live.slots.filter((s) => bambu || s.unit !== "External spool");
 }
 
-export function isPlateClearForPrint(live: Pick<Live, "state" | "plate_watch">): { clear: boolean; reason?: string } {
+export function isPlateClearForPrint(live: Pick<Live, "state" | "plate_watch" | "ended">): { clear: boolean; reason?: string } {
   if (live.state === "printing" || live.state === "paused") {
     return { clear: false, reason: "The printer is busy" };
   }
@@ -168,7 +168,8 @@ export function isPlateClearForPrint(live: Pick<Live, "state" | "plate_watch">):
     }
     return { clear: false, reason: "The plate may not be clear" };
   }
-  if (live.plate_watch?.state === "objects") {
+  // Idle only because time passed: the print can still be on the plate.
+  if (live.plate_watch?.state === "objects" || (live.ended && !live.ended.cleared)) {
     return { clear: false, reason: "The plate may not be clear" };
   }
   return { clear: true };
@@ -185,7 +186,7 @@ export interface SlicerPrintDecision {
  * Decides what to do when a fresh job arrives from a slicer in the Device tab.
  * - Upload (`job.print === false`): opens the Start print sheet without auto-starting.
  * - Print (`job.print === true`):
- *   - If idle (or plate_watch === "clear"), fits the printer, online, not in maintenance,
+ *   - If the plate is clear (idle, and the last print was cleared or the plate check says so), fits the printer, online, not in maintenance,
  *     and every filament maps unambiguously:
  *       - mode === "auto": start immediately without showing the sheet.
  *       - mode === "ask": open the sheet immediately with "Start print" focused.

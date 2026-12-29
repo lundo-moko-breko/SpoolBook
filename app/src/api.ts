@@ -187,6 +187,8 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 /** Whether this computer gets its library from a Hub. Asked once, then kept up to date by connecting and disconnecting. */
 let joined: Promise<boolean> | null = null;
 const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
+/** Whether this window shows a Hub on another computer. */
+export const onJoinedComputer = async () => inTauri && (await isJoined());
 const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
 
 /** Something from the Hub this computer joined, with the errors a phone would get. */
@@ -832,7 +834,10 @@ export const api = {
   /** Every printer with live status set up, read now (on a phone: through the Hub). */
   async printersLive(): Promise<LiveEntry[]> {
     if (inDemo && demoBackend) return demoBackend.printersLive();
-    if (remote) return call("printers_live");
+    if (remote) {
+      const list = await call<LiveEntry[]>("printers_live");
+      return list.map((e) => (e.ended ? { ...e, live: { ...e.live, ended: e.ended, plate_watch: e.plate_watch } } : e));
+    }
     return previewLive();
   },
   /** Switches a printer's light; answers the new state. */
@@ -1824,6 +1829,11 @@ export const api = {
   async cameraHealth(id: string): Promise<CameraHealth | null> {
     if (remote) return call("printer_camera_health", { id });
     return { connected: true, viewers: 1, fps: 12, last_frame_age_ms: 120, fails: 0, last_error: null };
+  },
+  /** "Bed cleared", for every device. Nothing is sent to the printer. */
+  async printerBedCleared(id: string): Promise<boolean> {
+    if (remote) return call("printer_bed_cleared", { id });
+    return true;
   },
   async plateWatch(id: string): Promise<PlateWatch | null> {
     if (remote) return call("printer_plate_watch", { id });

@@ -3,18 +3,15 @@
 // Starting a print saves a print record with the plan: which slot (and so which
 // spool) feeds each of the file's filaments, and the grams the slicer worked
 // out for each. When the printer reports the print over, the computer that
-// keeps the library takes the grams off those spools: all of them for a
+// keeps the library (runs.rs, also without a window) takes the grams off those spools: all of them for a
 // finished print, the share it got through for a stopped or failed one, and
 // nothing when it stopped before any filament came out. Each spool keeps a
 // note of what each print took, so a correction later moves the right grams.
 
 import { api } from "./api";
-import type { LiveEntry, SpoolRecord, StoredRecord } from "./types";
-import { loadPrints, type PrintRec, type PrintRecord, type PrintStatus } from "./prints";
-import { resolveEndTime, type ResolvedEndTime } from "./printRuns.pure";
+import type { SpoolRecord, StoredRecord } from "./types";
+import { loadPrints, type PrintRec, type PrintRecord } from "./prints";
 import { slugify } from "./util";
-
-export { resolveEndTime, type ResolvedEndTime } from "./printRuns.pure";
 
 /** One of the file's filaments and where it came from. */
 export interface RunSlot {
@@ -89,34 +86,6 @@ export async function recordStart(
   return id;
 }
 
-/** How a print ended, read from what the printer says now. Undefined: not over yet. */
-export function endOf(r: PrintRecord & RunFields, e: LiveEntry, now = Date.now()): { status: PrintStatus; share: number } | undefined {
-  const l = e.live;
-  if (!l.online) return undefined;
-  const progress = Math.max(r.progress ?? 0, l.progress ?? 0);
-  const plannedM = r.plan.reduce((s, p) => s + (p.planned_m ?? 0), 0);
-  const byLength = (mm?: number) => (mm && plannedM ? Math.min(1, mm / 1000 / plannedM) : undefined);
-  if (l.state === "printing" || l.state === "paused") return undefined;
-  // Until this print has been seen running, an ended state belongs to the job before it
-  // (Bambu printers keep showing FINISH or FAILED until the next print begins).
-  const ended = l.state === "complete" || l.state === "cancelled" || l.state === "error";
-  if (ended && !r.seen_printing) return now - Date.parse(r.start) > 30 * 60_000 ? { status: "error", share: 0 } : undefined;
-  if (l.state === "complete") return { status: "completed", share: 1 };
-  if (l.state === "cancelled" || l.state === "error") {
-    return { status: l.state === "error" ? "error" : "cancelled", share: byLength(l.used_mm) ?? progress };
-  }
-  // Idle: over if it was seen printing (the printer may already have cleared the job).
-  if (r.seen_printing) {
-    const last = l.last_job;
-    if (last?.status === "completed") return { status: "completed", share: 1 };
-    if (last && last.status) return { status: last.status === "cancelled" ? "cancelled" : "error", share: byLength(last.used_mm) ?? progress };
-    return progress >= 0.99 ? { status: "completed", share: 1 } : { status: "cancelled", share: progress };
-  }
-  // Never started: after half an hour of idle, it stopped before printing.
-  if (now - Date.parse(r.start) > 30 * 60_000) return { status: "error", share: 0 };
-  return undefined;
-}
-
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Takes `g` grams off a spool (or puts them back when negative), noting it under the print. */
@@ -129,36 +98,6 @@ async function takeFrom(s: StoredRecord<SpoolRecord>, print: string, g: number):
   if (start !== undefined) next.remaining_g = Math.max(0, round1(start - g));
   if (!r.opened && g > 0) next.opened = new Date().toISOString().slice(0, 10);
   await api.saveRecord("spool", next, s.path, s.version);
-}
-
-/** Settles one print: status, grams per slot, and the spools. */
-export async function settle(
-  p: PrintRec,
-  end: { status: PrintStatus; share: number },
-  spools: StoredRecord<SpoolRecord>[],
-  timing?: ResolvedEndTime,
-): Promise<void> {
-  const r = p.record as PrintRecord & RunFields;
-  const share = Math.max(0, Math.min(1, end.share));
-  const plan = r.plan.map((s) => ({ ...s, used_g: s.planned_g !== undefined ? round1(s.planned_g * share) : undefined }));
-  // The print record first: if that fails (someone else settled it), the spools stay as they are.
-  const total = plan.reduce((t, s) => t + (s.used_g ?? 0), 0);
-  const next: PrintRecord & RunFields = {
-    ...r,
-    status: end.status,
-    end: timing?.end ?? new Date().toISOString(),
-    ...(timing?.end_estimated ? { end_estimated: true } : {}),
-    plan,
-    settled: true,
-    progress: share,
-    used_g: round1(total),
-  };
-  await api.saveRecord("print", next, p.path, p.version);
-  for (const s of plan) {
-    if (!s.spool || !s.used_g) continue;
-    const sp = spools.find((x) => x.record.id === s.spool);
-    if (sp) await takeFrom(sp, r.id, s.used_g).catch(() => {});
-  }
 }
 
 /**
@@ -182,54 +121,4 @@ export async function regram(p: PrintRec, grams: number | undefined, spools: Sto
   }
   const fresh = (await loadPrints()).find((x) => x.record.id === r.id) ?? p;
   await api.saveRecord("print", { ...fresh.record, plan } as PrintRecord, fresh.path, fresh.version);
-}
-
-/**
- * Looks at the open prints started from SpoolBook and settles the ones that are
- * over. Runs on the computer that keeps the library (not on phones). Answers
- * whether anything changed.
- */
-export async function watchRuns(spools: StoredRecord<SpoolRecord>[]): Promise<boolean> {
-  const open = (await loadPrints()).filter((p) => isRun(p.record) && !(p.record as RunFields).settled);
-  if (!open.length) return false;
-  const [live, watch] = await Promise.all([
-    api.printersLive(),
-    api.watchStatus().catch(() => null),
-  ]);
-  let changed = false;
-  const nowMs = Date.now();
-  for (const p of open) {
-    const r = p.record as PrintRecord & RunFields;
-    const e = live.find((x) => x.id === r.companion);
-    if (!e) continue;
-    const end = endOf(r, e, nowMs);
-    if (end) {
-      const ws = watch?.printers.find((x) => x.id === r.companion)?.state;
-      const timing = resolveEndTime(r, e, ws, nowMs);
-      await settle(p, end, spools, timing).catch(() => {});
-      changed = true;
-      continue;
-    }
-    const l = e.live;
-    const printing = l.state === "printing" || l.state === "paused";
-    const progress = l.progress ?? 0;
-    const lastSeenMs = r.last_seen_printing ? Date.parse(r.last_seen_printing) : NaN;
-    const seenStale = !Number.isFinite(lastSeenMs) || nowMs - lastSeenMs >= 60_000;
-    if (printing && (!r.seen_printing || progress - (r.progress ?? 0) >= 0.05 || seenStale)) {
-      await api
-        .saveRecord(
-          "print",
-          {
-            ...r,
-            seen_printing: true,
-            progress: Math.max(progress, r.progress ?? 0),
-            last_seen_printing: new Date(nowMs).toISOString(),
-          } as PrintRecord,
-          p.path,
-          p.version,
-        )
-        .catch(() => {});
-    }
-  }
-  return changed;
 }

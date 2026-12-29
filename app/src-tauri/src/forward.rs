@@ -360,6 +360,7 @@ mod tests {
             hub_error: Mutex::new(None),
             hub_stage: Mutex::new(None),
             hub_cert_error: Mutex::new(None),
+            finished: Default::default(),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),

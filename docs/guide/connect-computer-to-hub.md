@@ -64,7 +64,7 @@ These still have to be done on the Hub's computer:
 
 - Removing models from the **Vault**, linking a folder without copying it, and opening a model in a slicer.
 - Everything in **Trash**.
-- Setting up printer connections, and finding printers on your network.
+- Setting up printer connections. (**Find on my network** works: the Hub looks for printers, and you link or add them here. Turning it on and hiding a printer is done on the Hub's computer.)
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.
 - Renaming or moving the library.
 

@@ -33,6 +33,18 @@ SpoolBook can watch your printer cameras locally for spaghetti or detached print
 - Turn it on and adjust alert sensitivity in **Hub Settings › Watching prints**; draw a per-printer watch area from the **Camera watch** box on **Printer monitor** (**Set a watch area**).
 - Optionally enable **Pause the print when sure** so SpoolBook pauses a print automatically when a failure is detected with high confidence (on printers SpoolBook can pause: Anycubic LAN Mode, Bambu LAN with Developer Mode, or Klipper).
 
+## Finished, and back to Idle
+
+When a print ends, the printer shows **Finished** or **Cancelled** for a while, then **Idle** with when the last print ended. Choose when in **Hub Settings › Plates and pictures**, under **After a print ends**. It is the same on every computer and phone:
+
+- **When the camera sees an empty plate**: needs the empty-plate check below. Printers without it use the time you set.
+- **After a set time**: from 10 minutes to 4 hours, or until the next print.
+- **Whichever comes first**.
+
+**Bed cleared** on the printer's page does it right away, for everyone. Nothing is sent to the printer.
+
+Time alone never counts as an empty plate. If prints from your slicer start by themselves, SpoolBook asks first until the camera sees an empty plate or someone presses **Bed cleared**.
+
 ## Empty-plate check and finished pictures
 
 In **Hub Settings › Plates and pictures**, you can turn on:

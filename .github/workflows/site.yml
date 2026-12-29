@@ -6,11 +6,13 @@ on:
     paths:
       - "site/**"
       - "docs/guide/**"
+      - "app/src/recipes.pure.ts"
       - ".github/workflows/site.yml"
   pull_request:
     paths:
       - "site/**"
       - "docs/guide/**"
+      - "app/src/recipes.pure.ts"
       - ".github/workflows/site.yml"
 
 permissions:

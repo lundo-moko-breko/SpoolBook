@@ -1,10 +1,11 @@
+import { FINISHED_DEFAULT, noteCleared, settleEnds, type SeenEnds } from "../finishedRule.pure";
 import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
 import type { SpinDir } from "../feedInk.pure";
 import { loadPrints } from "../prints";
 import DemoCameraCanvas from "@demo-camera";
-import { api, bridgePrinter, hubToken, inDemo, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
 import { qrSvgPath } from "../labels";
 import type { CameraHealth, PlateWatch, QueuedJob, Companion, Feed, Live, LiveEntry, LiveSlot, LiveTimelapseStatus, PrinterJob, SlotMap } from "../types";
 import TimelapsePlayer from "../components/TimelapsePlayer";
@@ -31,6 +32,7 @@ import { useFold, useLayout, useWide, type SectionId } from "../monitorLayout";
 import { portal } from "../components/portal";
 import { amountLeft, lowPct } from "../tools/smart";
 import { channelsOf, gearLabel, nozzleOnHead, wearWarning } from "../gear";
+import { useCameraStream } from "../cameraStream";
 import { WatchAlertCard, WatchBoxBody, WatchSummary, alertLabel, openAlert, useWatch } from "../components/CameraWatch";
 import { nextStyle, saveOverlayPrefs, STYLE_LABEL, useOverlayPrefs, type OverlayPrefs, type OverlayStyle } from "../overlay";
 import { useLoreContext } from "../loreContext";
@@ -176,12 +178,15 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
       const plates: Record<string, PlateWatch | null> = {};
       await Promise.all(
         raw
-          .filter((e) => e.live.state === "complete" || e.live.state === "cancelled")
+          .filter((e) => !e.ended && (e.live.state === "complete" || e.live.state === "cancelled"))
           .map(async (e) => {
             plates[e.id] = await api.plateWatch(e.id).catch(() => null);
           }),
       );
-      setList(settle(raw, deviceWorkflow().finished_min, Date.now(), plates));
+      const before = seenEnds();
+      const now = settleEnds(raw, before, { ...FINISHED_DEFAULT, minutes: deviceWorkflow().finished_min }, Date.now(), plates);
+      if (now.seen !== before) keepSeenEnds(now.seen);
+      setList(now.list);
       setAt(Date.now());
       setError(null);
     } catch (e) {
@@ -193,69 +198,27 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
 
 const ENDED_KEY = "spoolbook.printers.ended";
 
-/**
- * Printers (Klipper especially) keep saying "complete" until the next print
- * starts, which leaves the monitor saying Finished for days. This notes when
- * each print was first seen ending (per device) and, after `minutes`, shows
- * the printer as idle with the last print kept in `ended`.
- */
-export function settle(list: LiveEntry[], minutes: number, now = Date.now(), plates?: Record<string, PlateWatch | null>): LiveEntry[] {
-  let seen: Record<string, { key: string; at: string; ack?: boolean }> = {};
+function seenEnds(): SeenEnds {
   try {
-    seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
+    return JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}") as SeenEnds;
   } catch {
-    /* start fresh */
+    return {};
   }
-  let changed = false;
-  const out = list.map((e) => {
-    const st = e.live.state;
-    if (st !== "complete" && st !== "cancelled") {
-      if ((st === "printing" || st === "paused") && seen[e.id]) {
-        delete seen[e.id];
-        changed = true;
-      }
-      return e;
-    }
-    const key = `${st}|${e.live.file ?? ""}`;
-    if (seen[e.id]?.key !== key) {
-      seen[e.id] = { key, at: e.at || new Date(now).toISOString() };
-      changed = true;
-    }
-    const pw = plates?.[e.id] ?? undefined;
-    const ended = { state: st, at: pw?.ended_at ?? seen[e.id].at, file: e.live.file };
-    let old: boolean;
-    if (seen[e.id].ack) {
-      old = true;
-    } else if (pw?.state === "clear") {
-      old = true;
-    } else if (pw?.state === "objects" || pw?.state === "waiting") {
-      old = false;
-    } else {
-      old = minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
-    }
-    return { ...e, live: { ...e.live, ended, plate_watch: pw, ...(old ? { state: "idle" as const } : {}) } };
-  });
-  if (changed) {
-    try {
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    } catch {
-      /* private mode */
-    }
-  }
-  return out;
 }
 
-/** "Bed cleared": shows the printer as idle now, on this device. Nothing is sent to the printer. */
-export function acknowledgeEnded(id: string) {
+function keepSeenEnds(seen: SeenEnds) {
   try {
-    const seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
-    if (seen[id]) {
-      seen[id].ack = true;
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    }
+    localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
   } catch {
     /* private mode */
   }
+}
+
+/** "Bed cleared": idle here at once, and on every other device through the Hub. Nothing is sent to the printer. */
+export function acknowledgeEnded(id: string) {
+  keepSeenEnds(noteCleared(seenEnds(), id));
+  // An older Hub doesn't know this; then it counts on this device only.
+  api.printerBedCleared(id).catch(() => {});
 }
 
 /** "finished 2 h ago" for a printer back to idle after a print. */
@@ -610,6 +573,13 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   const l = entry.live;
   // What the picture area shows. The camera if there is one, else the file's picture.
   const [view, setView] = useState<"camera" | "file" | "off">(() => (l.camera ? "camera" : l.thumbnail ? "file" : "off"));
+  // Opened before SpoolBook had reached the printer (it just started): show the camera once
+  // there is one, unless something else was picked.
+  const picked = useRef(false);
+  const pickView = (v: typeof view) => { picked.current = true; setView(v); };
+  useEffect(() => {
+    if (l.camera && !picked.current) setView("camera");
+  }, [l.camera]);
   const [img, setImg] = useState<string | null>(null);
   const [imgError, setImgError] = useState<string | null>(null);
   const [lightError, setLightError] = useState<string | null>(null);
@@ -628,26 +598,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
   // The camera. On a phone through the Hub it's the printer's live stream (a continuous
   // MJPEG feed the Hub passes on); anywhere else, or if the stream won't start, a new
   // picture as soon as the last one has arrived. Nothing runs while the page is hidden.
-  const [streamOk, setStreamOk] = useState(true);
-  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
-  const [seenN, setSeenN] = useState(0);
-  useEffect(() => {
-    const f = () => {
-      const v = document.visibilityState === "visible";
-      setSeen(v);
-      if (v) setSeenN((n) => n + 1);
-    };
-    document.addEventListener("visibilitychange", f);
-    return () => document.removeEventListener("visibilitychange", f);
-  }, []);
-  // A printer with no stream is asked again now and then (a camera that was off may be on).
-  useEffect(() => {
-    if (streamOk) return;
-    const t = setTimeout(() => setStreamOk(true), 60000);
-    return () => clearTimeout(t);
-  }, [streamOk]);
-  const streaming = inHub && view === "camera" && streamOk && seen;
-  const streamUrl = streaming ? `/camera/${encodeURIComponent(entry.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  const { url: streamUrl, streaming, failed: streamFailed } = useCameraStream(entry.id, inHub && !inDemo && view === "camera");
   const shown = streamUrl ?? img;
   usePoll(async () => {
     try {
@@ -656,7 +607,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
     } catch (e) {
       setImgError(String(e).replace(/^Error: /, ""));
     }
-  }, 400, !inDemo && view === "camera" && !(inHub && streamOk), [entry.id]);
+  }, 400, !inDemo && view === "camera" && !streaming, [entry.id]);
 
   const [cleared, setCleared] = useState(false);
   const [spoolOpen, setSpoolOpen] = useState<string | null>(null);
@@ -1287,7 +1238,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
           ) : inDemo && view === "camera" && l.camera ? (
             <DemoCameraCanvas printerId={entry.id} nickname={entry.nickname} live={l} />
           ) : shown ? (
-            <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && setStreamOk(false)} />
+            <img src={shown} alt={view === "camera" ? `${entry.nickname} camera` : fileName(l.file)} onError={() => streamUrl && streamFailed()} />
           ) : (
             <span className="live-picture-note">{imgError ?? (view === "camera" ? "Starting the camera…" : "Loading the picture…")}</span>
           )}
@@ -1297,9 +1248,9 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
         <WatchAlertCard printer={entry.id} />
         <div className="live-picture-row">
         <div className="seg live-picture-pick" role="tablist" aria-label="Picture">
-          {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => setView("camera")}>Camera</button>}
-          {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => setView("file")}>File picture</button>}
-          <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => setView("off")}>Off</button>
+          {l.camera && <button role="tab" aria-selected={view === "camera"} className={view === "camera" ? "on" : ""} onClick={() => pickView("camera")}>Camera</button>}
+          {l.file && <button role="tab" aria-selected={view === "file"} className={view === "file" ? "on" : ""} onClick={() => pickView("file")}>File picture</button>}
+          <button role="tab" aria-selected={view === "off"} className={view === "off" ? "on" : ""} onClick={() => pickView("off")}>Off</button>
         </div>
         {view === "camera" && l.camera && <SavePictureBtn printer={entry.id} />}
         {(shown || (inDemo && view === "camera" && l.camera)) && view !== "off" && (
@@ -1378,7 +1329,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="small muted">
               {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
                 ? "Plate not cleared yet."
-                : "Back to Idle on its own after the time set in Device Settings › Scanning and labels."}
+                : "Back to Idle on its own, by the rule in Hub Settings › Plates and pictures."}
             </span>
           </div>
         )}
@@ -1755,25 +1706,7 @@ function WallTile(props: {
   const l = e.live;
   const [img, setImg] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [streamOk, setStreamOk] = useState(true);
-  const [seen, setSeen] = useState(() => document.visibilityState === "visible");
-  const [seenN, setSeenN] = useState(0);
-  useEffect(() => {
-    const f = () => {
-      const v = document.visibilityState === "visible";
-      setSeen(v);
-      if (v) setSeenN((n) => n + 1);
-    };
-    document.addEventListener("visibilitychange", f);
-    return () => document.removeEventListener("visibilitychange", f);
-  }, []);
-  useEffect(() => {
-    if (streamOk) return;
-    const t = setTimeout(() => setStreamOk(true), 60000);
-    return () => clearTimeout(t);
-  }, [streamOk]);
-  const streaming = props.live && streamOk && seen && l.online;
-  const url = streaming ? `/camera/${encodeURIComponent(e.id)}/stream?t=${encodeURIComponent(hubToken() ?? "")}&n=${seenN}` : null;
+  const { url, streaming, failed: streamFailed } = useCameraStream(e.id, props.live && l.online);
   usePoll(async () => {
     try {
       setImg(await within(api.printerCamera(e.id), 8000));
@@ -1804,7 +1737,7 @@ function WallTile(props: {
       {inDemo && l.online ? (
         <DemoCameraCanvas printerId={e.id} nickname={e.nickname} live={l} compact={props.compact} />
       ) : pic ? (
-        <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && setStreamOk(false)} />
+        <img src={pic} alt={`${e.nickname} camera`} draggable={false} onError={() => url && streamFailed()} />
       ) : (
         <span className="wall-note">{!l.online ? (offlineStatusNote(e, inHub) ?? "Not connected") : problem ?? "Starting the camera…"}</span>
       )}

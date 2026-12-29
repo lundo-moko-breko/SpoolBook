@@ -65,7 +65,7 @@ export interface DeviceWorkflow {
   trusted: boolean;
   /** Phones: open on Home or straight on Scan. */
   start: "home" | "scan";
-  /** Minutes a printer shows "Finished" or "Cancelled" before it counts as idle again. 0 = until the next print. */
+  /** Before 0.5.0; now a library setting (finishedRule.pure.ts). Still used with an older Hub, and carried over once. Minutes a printer shows "Finished" or "Cancelled" before it counts as idle again. 0 = until the next print. */
   finished_min: number;
   /** Template pickers also list templates that don't fit the sheet, greyed out. */
   unfit_templates: boolean;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api, inHub } from "../api";
-import type { StashSettings } from "../types";
+import type { FinishedRule, StashSettings } from "../types";
+import { finishedRule } from "../finishedRule.pure";
 import { useWorkshop } from "../workshop";
 import { OVERLAY_ITEMS, OVERLAY_PRESETS, saveOverlayPrefs, useOverlayPrefs, type OverlayStyle } from "../overlay";
 import { saveDeviceWorkflow, useDeviceWorkflow, type LibraryWorkflow, type WeighMode } from "../workflow";
@@ -111,7 +112,7 @@ export function HubTrackingSettings() {
   );
 }
 
-/** Device Settings › Scanning and labels: per-device scan behavior, label templates, and Finished timer. */
+/** Device Settings › Scanning and labels: per-device scan behavior and label templates. */
 export function DeviceScanningSettings() {
   const dev = useDeviceWorkflow();
   return (
@@ -134,17 +135,6 @@ export function DeviceScanningSettings() {
           <option value={180}>3 minutes</option>
           <option value={600}>10 minutes</option>
         </select>
-      </label>
-      <label className="field wf-num">
-        A printer shows Finished or Cancelled for
-        <select value={dev.finished_min} onChange={(e) => saveDeviceWorkflow({ finished_min: Number(e.target.value) })}>
-          <option value={10}>10 minutes</option>
-          <option value={30}>30 minutes</option>
-          <option value={60}>1 hour</option>
-          <option value={240}>4 hours</option>
-          <option value={0}>Until the next print</option>
-        </select>
-        <span className="small muted">Then it shows Idle, with when the last print ended.</span>
       </label>
       <label className="check wf-check">
         <input type="checkbox" checked={dev.unfit_templates} onChange={(e) => saveDeviceWorkflow({ unfit_templates: e.target.checked })} />
@@ -255,3 +245,56 @@ export function CameraOverlaySettings() {
     </section>
   );
 }
+
+/** Hub Settings › Plates and pictures: when a finished print goes back to Idle, for every device. */
+export function FinishedRuleSettings() {
+  const ws = useWorkshop();
+  const f = finishedRule(ws.stashSettings?.record);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async (patch: Partial<FinishedRule>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const s = ws.stashSettings;
+      const record: StashSettings = { ...(s?.record ?? {}), id: "stash", finished: { ...f, ...patch } };
+      ws.patchRecord("setting", await api.saveRecord("setting", record, s?.path, s?.version));
+    } catch (e) {
+      setError(String(e).replace(/^Error: /, ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="wf-section">
+      <h3>After a print ends <span className="scope-badge library">Whole library</span></h3>
+      <div className="small muted">When a printer goes from Finished or Cancelled back to Idle, on every computer and phone. <b>Bed cleared</b> on the printer's page does it right away.</div>
+      {error && <div className="notice error">{error}</div>}
+      <label className="field wf-num">
+        Back to Idle
+        <select className="wide" value={f.rule} disabled={busy} onChange={(e) => save({ rule: e.target.value as FinishedRule["rule"] })}>
+          <option value="picture">When the camera sees an empty plate</option>
+          <option value="time">After a set time</option>
+          <option value="either">Whichever comes first</option>
+        </select>
+        {f.rule !== "time" && <span className="small muted">Needs the empty-plate check. Printers without it use the time below.</span>}
+      </label>
+      <label className="field wf-num">
+        {f.rule === "picture" ? "Time for printers without the plate check" : "Time"}
+        <select value={f.minutes} disabled={busy} onChange={(e) => save({ minutes: Number(e.target.value) })}>
+          {FINISHED_MINUTES.some((m) => m.value === f.minutes) ? null : <option value={f.minutes}>{f.minutes} minutes</option>}
+          {FINISHED_MINUTES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+        </select>
+        <span className="small muted">Time alone never counts as an empty plate: a print from your slicer still waits for you.</span>
+      </label>
+    </section>
+  );
+}
+
+const FINISHED_MINUTES = [
+  { value: 10, label: "10 minutes" },
+  { value: 30, label: "30 minutes" },
+  { value: 60, label: "1 hour" },
+  { value: 240, label: "4 hours" },
+  { value: 0, label: "Until the next print" },
+];
