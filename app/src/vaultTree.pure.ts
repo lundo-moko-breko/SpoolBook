@@ -224,16 +224,6 @@ export function collectBranchKeys(nodes: TreeNode[]): Set<string> {
   return out;
 }
 
-/** Return the newest `limit` model IDs ordered by `created_at` descending. */
-export function recentlyAddedIds(models: Artifact[], limit = RECENT_LIMIT): Set<string> {
-  const sorted = [...models].sort((a, b) => {
-    const cmp = (b.created_at ?? "").localeCompare(a.created_at ?? "");
-    if (cmp !== 0) return cmp;
-    return (a.title ?? "").localeCompare(b.title ?? "");
-  });
-  return new Set(sorted.slice(0, limit).map((m) => m.id));
-}
-
 /** Saves this soon after a model was added are part of adding it, not an edit. */
 const ADDING_MS = 60_000;
 
