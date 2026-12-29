@@ -5,6 +5,7 @@ mod finished;
 mod forward;
 mod ble;
 mod media;
+mod notices;
 mod notifications;
 mod sensors;
 mod network;

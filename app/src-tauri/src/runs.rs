@@ -4,7 +4,8 @@
 //!
 //! This used to run in the window, so a Hub without one left prints open. It
 //! runs where the printers are watched. Two computers on one library can't both
-//! do it: the print record is saved first, and only one of them gets to.
+//! do it: the print record is saved first, and only one of them gets to. The
+//! same look raises the printers' notices (`notices.rs`).
 
 use std::time::Duration;
 
@@ -25,11 +26,19 @@ const JUST_NOW: chrono::TimeDelta = chrono::TimeDelta::minutes(2);
 const NEVER_STARTED: chrono::TimeDelta = chrono::TimeDelta::minutes(30);
 
 pub(crate) fn start(host: Host) {
-    std::thread::spawn(move || loop {
-        std::thread::sleep(EVERY);
-        let state = host.state();
-        if settle_ended(state, Utc::now()).unwrap_or(false) {
-            host.emit("library-changed", "print_ended");
+    std::thread::spawn(move || {
+        let mut active = crate::notices::Active::new();
+        loop {
+            std::thread::sleep(EVERY);
+            let state = host.state();
+            // Reads nothing while no library is open here (also on a joined computer).
+            let Ok(live) = crate::scrying::live_now(state) else { continue };
+            let now = Utc::now();
+            let closed = settle_ended(state, &live, now).unwrap_or(false);
+            let news = crate::notices::raise(state, &live, &mut active, now).unwrap_or(false);
+            if closed || news {
+                host.emit("library-changed", "print_ended");
+            }
         }
     });
 }
@@ -69,13 +78,12 @@ fn records(state: &AppState, kind: RecordKind) -> CmdResult<Vec<StoredRecord>> {
 }
 
 /// Whether a print was closed.
-fn settle_ended(state: &AppState, now: DateTime<Utc>) -> CmdResult<bool> {
+fn settle_ended(state: &AppState, live: &[LiveEntry], now: DateTime<Utc>) -> CmdResult<bool> {
     let open: Vec<StoredRecord> = records(state, RecordKind::Print)?.into_iter().filter(|p| is_open(&p.record)).collect();
     if open.is_empty() {
         return Ok(false);
     }
-    let live = crate::scrying::live_now(state)?;
-    Ok(settle_these(state, open, &live, now))
+    Ok(settle_these(state, open, live, now))
 }
 
 fn settle_these(state: &AppState, open: Vec<StoredRecord>, live: &[LiveEntry], now: DateTime<Utc>) -> bool {

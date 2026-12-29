@@ -20,17 +20,17 @@ use crate::{AppState, CmdResult};
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Ended {
     /// `complete` or `cancelled`.
-    state: String,
-    at: String,
+    pub(crate) state: String,
+    pub(crate) at: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    file: Option<String>,
+    pub(crate) file: Option<String>,
     /// The rule says it is over: show Idle.
-    over: bool,
+    pub(crate) over: bool,
     /// Someone or the plate check said the plate is empty. Time alone never does.
-    cleared: bool,
+    pub(crate) cleared: bool,
     /// It was over before SpoolBook first looked, so `at` is only when it looked.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
-    unseen: bool,
+    pub(crate) unseen: bool,
 }
 
 /// What is remembered about a printer between looks and restarts.
