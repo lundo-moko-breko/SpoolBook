@@ -3,14 +3,13 @@ import type * as ThreeNS from "three";
 import { api } from "../api";
 import {
   bedCenter,
-  colorForIndex,
+  buildMeshColorBuckets,
   colorForObject,
   decodeBase64Bytes,
   decodeBase64Floats,
   legendEntries,
   plateLabel,
   plateObjects,
-  remapPaintColor,
   slicerLabel,
   transformToMatrix4Elements,
 } from "../projectView";
@@ -260,6 +259,11 @@ export default function ProjectViewer(props: {
   useEffect(() => {
     if (!view) return;
     const objs = plateObjects(view, activePlate);
+    const budgetById = new Map<string, number>();
+    for (const o of objs) {
+      const prev = budgetById.get(o.id) ?? 0;
+      if (o.triangles > prev) budgetById.set(o.id, o.triangles);
+    }
     const missing = [...new Set(objs.map((o) => o.id).filter((id) => !meshCacheRef.current.has(id)))];
     if (missing.length === 0) {
       setLoadingPlate(false);
@@ -271,7 +275,14 @@ export default function ProjectViewer(props: {
     setError(null);
     Promise.all(
       missing.map(async (objectId) => {
-        const m = await (loadRef.current ? loadRef.current.mesh(objectId) : api.vaultProjectMesh(props.id ?? "", props.path, props.work, objectId));
+        const objTris = budgetById.get(objectId) ?? 0;
+        if (view.thinned && objTris === 0) {
+          return [objectId, { floats: new Float32Array(0) } as CachedMesh] as const;
+        }
+        const budget = view.thinned && objTris > 0 ? objTris : undefined;
+        const m = await (loadRef.current
+          ? loadRef.current.mesh(objectId)
+          : api.vaultProjectMesh(props.id ?? "", props.path, props.work, objectId, budget));
         const cached: CachedMesh = {
           floats: decodeBase64Floats(m.data),
           colors: m.colors ? decodeBase64Bytes(m.colors) : undefined,
@@ -348,49 +359,8 @@ export default function ProjectViewer(props: {
       if (!cached || cached.floats.length === 0) continue;
       mat4.set(...transformToMatrix4Elements(obj.transform));
       const partHex = colorForObject(view, obj);
-      const colors = cached.colors;
-      if (!colors || colors.length === 0) {
-        addPart(cached.floats.slice(), partHex, mat4);
-        continue;
-      }
-
-      const triCount = Math.floor(cached.floats.length / 9);
-      const hexBySlot = new Map<number, string>();
-      const buckets = new Map<string, number[]>();
-      for (let t = 0; t < triCount; t++) {
-        const raw = colors[t] ?? 0;
-        let hex: string;
-        if (raw === 0) {
-          hex = partHex;
-        } else {
-          let resolved = hexBySlot.get(raw);
-          if (resolved === undefined) {
-            const slot = remapPaintColor(raw, view.paintRemap);
-            resolved = colorForIndex(view, slot);
-            hexBySlot.set(raw, resolved);
-          }
-          hex = resolved;
-        }
-        let arr = buckets.get(hex);
-        if (!arr) {
-          arr = [];
-          buckets.set(hex, arr);
-        }
-        const base = t * 9;
-        arr.push(
-          cached.floats[base], cached.floats[base + 1], cached.floats[base + 2],
-          cached.floats[base + 3], cached.floats[base + 4], cached.floats[base + 5],
-          cached.floats[base + 6], cached.floats[base + 7], cached.floats[base + 8],
-        );
-      }
-
-      if (buckets.size === 1) {
-        const [onlyHex] = buckets.keys();
-        addPart(cached.floats.slice(), onlyHex, mat4);
-      } else {
-        for (const [hex, coords] of buckets) {
-          addPart(new Float32Array(coords), hex, mat4);
-        }
+      for (const bucket of buildMeshColorBuckets(cached.floats, partHex, cached.colors, view)) {
+        addPart(bucket.coords, bucket.hex, mat4);
       }
     }
   }, [view, activePlate, plateTick]);

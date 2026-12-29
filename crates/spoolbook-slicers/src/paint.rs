@@ -43,8 +43,110 @@
 /// Prevents damaged or adversarial paint strings from exhausting time or memory.
 pub const MAX_PAINT_DEPTH: usize = 16;
 
-/// Maximum number of sub-triangles emitted for a single base mesh triangle.
-pub const MAX_SPLIT_TRIS_PER_FACE: usize = 16_384;
+/// Triangle-count deltas per split depth `0..=MAX_PAINT_DEPTH`.
+///
+/// `deltas[0]` is the unsplit base triangle count (`1` per face). For each
+/// split node at depth `d` (`d < MAX_PAINT_DEPTH`) with `sides` in `1..=3`
+/// (`sides + 1` children), expanding it at level `d + 1` adds `sides` net
+/// triangles (`deltas[d + 1] += sides`). The prefix sum `deltas[0..=L]` is the
+/// exact triangle count when splitting stops at `max_depth = L`.
+pub type LevelDeltas = [usize; MAX_PAINT_DEPTH + 1];
+
+/// Result of choosing the deepest paint split level that fits a triangle budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PaintLevelPlan {
+    /// Deepest split level (`0..=MAX_PAINT_DEPTH`) to expand.
+    pub max_depth: usize,
+    /// Exact triangle count produced by splitting at `max_depth` (before any
+    /// base-mesh drop thinning).
+    pub split_tris: usize,
+    /// Exact triangle count returned after any base-mesh drop thinning.
+    pub final_tris: usize,
+    /// True if paint splitting was coarsened below full detail.
+    pub coarsened: bool,
+    /// True if the unsplit base mesh itself exceeded `budget` and must be
+    /// thinned by dropping triangles.
+    pub drop_thinned: bool,
+}
+
+/// Chooses the deepest split level at which the mesh fits `budget`.
+///
+/// - If full paint splitting fits `budget`, returns `max_depth = MAX_PAINT_DEPTH`
+///   with `coarsened = false` and `drop_thinned = false`.
+/// - If the unsplit base mesh (`deltas[0]`) fits `budget` but full splitting
+///   exceeds it, returns the deepest level `L` whose triangle count fits
+///   `budget` (`coarsened = true`, `drop_thinned = false`), preserving 100% of
+///   the mesh surface with no holes.
+/// - Only if the unsplit base mesh itself exceeds `budget` does it set
+///   `drop_thinned = true` (at `max_depth = 0`, keeping each original triangle's
+///   majority painted color by area).
+pub fn choose_paint_level(deltas: &LevelDeltas, budget: usize) -> PaintLevelPlan {
+    let mut counts = [0usize; MAX_PAINT_DEPTH + 1];
+    let mut running = 0usize;
+    for (d, &delta) in deltas.iter().enumerate() {
+        running = running.saturating_add(delta);
+        counts[d] = running;
+    }
+    let base_tris = counts[0];
+    let full_tris = counts[MAX_PAINT_DEPTH];
+
+    if budget == 0 {
+        return if base_tris == 0 {
+            PaintLevelPlan {
+                max_depth: MAX_PAINT_DEPTH,
+                split_tris: 0,
+                final_tris: 0,
+                coarsened: false,
+                drop_thinned: false,
+            }
+        } else {
+            PaintLevelPlan {
+                max_depth: 0,
+                split_tris: base_tris,
+                final_tris: 0,
+                coarsened: full_tris > base_tris,
+                drop_thinned: true,
+            }
+        };
+    }
+
+    if full_tris <= budget {
+        return PaintLevelPlan {
+            max_depth: MAX_PAINT_DEPTH,
+            split_tris: full_tris,
+            final_tris: full_tris,
+            coarsened: false,
+            drop_thinned: false,
+        };
+    }
+
+    if base_tris <= budget {
+        let mut best = 0usize;
+        for (d, &c) in counts.iter().enumerate() {
+            if c <= budget {
+                best = d;
+            } else {
+                break;
+            }
+        }
+        return PaintLevelPlan {
+            max_depth: best,
+            split_tris: counts[best],
+            final_tris: counts[best],
+            coarsened: true,
+            drop_thinned: false,
+        };
+    }
+
+    let step = base_tris.div_ceil(budget);
+    PaintLevelPlan {
+        max_depth: 0,
+        split_tris: base_tris,
+        final_tris: base_tris.div_ceil(step),
+        coarsened: full_tris > base_tris,
+        drop_thinned: true,
+    }
+}
 
 /// Converts an ASCII hex byte into its 4-bit nibble value (`0..=15`).
 #[inline]
@@ -146,11 +248,70 @@ fn mid(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     ]
 }
 
+/// Consumes the children of a collapsed split node at `depth`, accumulating
+/// each leaf's exact fractional area (`weight` starts at `1 << 32` at the
+/// collapsed root, so even `MAX_PAINT_DEPTH = 16` levels of `1/4` splits stay
+/// exact integers >= 1) into `area_by_color` (`0..=32`, where `0` counts as a
+/// color). Validates the entire subtree so damaged paint still rolls back.
+fn collapse_children(
+    sides: u8,
+    reader: &mut NibbleReader<'_>,
+    depth: usize,
+    weight: u64,
+    area_by_color: &mut [u64; 33],
+) -> Result<(), ()> {
+    match sides {
+        1 => {
+            // 1-side split: child 1 (area 1/2), child 0 (area 1/2).
+            let half = weight >> 1;
+            collapse_node(reader, depth + 1, half, area_by_color)?;
+            collapse_node(reader, depth + 1, half, area_by_color)?;
+        }
+        2 => {
+            // 2-side split serialized order: child 2 [p1, p2, m20] (area 1/2),
+            // child 1 [m01, p1, m20] (area 1/4), child 0 [p0, m01, m20] (area 1/4).
+            let half = weight >> 1;
+            let quarter = weight >> 2;
+            collapse_node(reader, depth + 1, half, area_by_color)?;
+            collapse_node(reader, depth + 1, quarter, area_by_color)?;
+            collapse_node(reader, depth + 1, quarter, area_by_color)?;
+        }
+        3 => {
+            // 3-side split: all 4 children have area 1/4.
+            let quarter = weight >> 2;
+            for _ in 0..4 {
+                collapse_node(reader, depth + 1, quarter, area_by_color)?;
+            }
+        }
+        _ => return Err(()),
+    }
+    Ok(())
+}
+
+fn collapse_node(
+    reader: &mut NibbleReader<'_>,
+    depth: usize,
+    weight: u64,
+    area_by_color: &mut [u64; 33],
+) -> Result<(), ()> {
+    let code = reader.next().ok_or(())?;
+    let sides = code & 0b11;
+    if sides == 0 {
+        let state = decode_leaf_state(code, || reader.next()).ok_or(())?;
+        area_by_color[state.min(32)] += weight;
+        return Ok(());
+    }
+    if !split_code_valid(code) || depth >= MAX_PAINT_DEPTH {
+        return Err(());
+    }
+    collapse_children(sides, reader, depth, weight, area_by_color)
+}
+
 fn split_rec(
     verts: [[f32; 3]; 3],
     reader: &mut NibbleReader<'_>,
     depth: usize,
-    start_len: usize,
+    max_depth: usize,
     out_tris: &mut Vec<[[f32; 3]; 3]>,
     out_colors: &mut Vec<u8>,
 ) -> Result<(), ()> {
@@ -158,15 +319,27 @@ fn split_rec(
     let sides = code & 0b11;
     if sides == 0 {
         let state = decode_leaf_state(code, || reader.next()).ok_or(())?;
-        if out_tris.len() - start_len >= MAX_SPLIT_TRIS_PER_FACE {
-            return Err(());
-        }
         out_tris.push(verts);
         out_colors.push(state.min(u8::MAX as usize) as u8);
         return Ok(());
     }
     if !split_code_valid(code) || depth >= MAX_PAINT_DEPTH {
         return Err(());
+    }
+    if depth >= max_depth {
+        let mut area_by_color = [0u64; 33];
+        collapse_children(sides, reader, depth, 1u64 << 32, &mut area_by_color)?;
+        let mut best_color = 0u8;
+        let mut best_area = 0u64;
+        for (c, &area) in area_by_color.iter().enumerate() {
+            if area > best_area {
+                best_area = area;
+                best_color = c as u8;
+            }
+        }
+        out_tris.push(verts);
+        out_colors.push(best_color);
+        return Ok(());
     }
     let special = if sides == 3 { 0 } else { (code >> 2) as usize };
     let p0 = verts[special];
@@ -179,7 +352,7 @@ fn split_rec(
             let children = [[p0, p1, m12], [m12, p2, p0]];
             // Children are serialized from highest index down to 0.
             for child in children.into_iter().rev() {
-                split_rec(child, reader, depth + 1, start_len, out_tris, out_colors)?;
+                split_rec(child, reader, depth + 1, max_depth, out_tris, out_colors)?;
             }
         }
         2 => {
@@ -187,7 +360,7 @@ fn split_rec(
             let m20 = mid(p2, p0);
             let children = [[p0, m01, m20], [m01, p1, m20], [p1, p2, m20]];
             for child in children.into_iter().rev() {
-                split_rec(child, reader, depth + 1, start_len, out_tris, out_colors)?;
+                split_rec(child, reader, depth + 1, max_depth, out_tris, out_colors)?;
             }
         }
         3 => {
@@ -201,7 +374,7 @@ fn split_rec(
                 [m01, m12, m20],
             ];
             for child in children.into_iter().rev() {
-                split_rec(child, reader, depth + 1, start_len, out_tris, out_colors)?;
+                split_rec(child, reader, depth + 1, max_depth, out_tris, out_colors)?;
             }
         }
         _ => return Err(()),
@@ -210,14 +383,18 @@ fn split_rec(
 }
 
 /// Splits one triangle according to its `paint_color` / `slic3rpe:mmu_segmentation`
-/// string, appending the resulting triangles to `out_tris` and each triangle's
-/// 1-based color slot (`0` = part's own filament) to `out_colors`.
+/// string up to `max_depth` (`0..=MAX_PAINT_DEPTH`), appending the resulting
+/// triangles to `out_tris` and each triangle's 1-based color slot (`0` = part's
+/// own filament) to `out_colors`.
 ///
-/// On empty, damaged, truncated, over-deep, or oversized paint text, rolls back
-/// any partial output for this face and emits the original triangle with color `0`.
-pub fn split_triangle(
+/// Any split node at `depth >= max_depth` stays whole and takes the color
+/// covering most of its area (`0` counts as a color). On empty, damaged,
+/// truncated, or over-deep paint text, rolls back any partial output for this
+/// face and emits the original triangle with color `0`.
+pub fn split_triangle_max_depth(
     verts: [[f32; 3]; 3],
     paint: &str,
+    max_depth: usize,
     out_tris: &mut Vec<[[f32; 3]; 3]>,
     out_colors: &mut Vec<u8>,
 ) {
@@ -232,10 +409,9 @@ pub fn split_triangle(
         out_colors.push(0);
         return;
     };
+    let cap = max_depth.min(MAX_PAINT_DEPTH);
     let start_len = out_tris.len();
-    if split_rec(verts, &mut reader, 0, start_len, out_tris, out_colors).is_ok()
-        && reader.is_empty()
-    {
+    if split_rec(verts, &mut reader, 0, cap, out_tris, out_colors).is_ok() && reader.is_empty() {
         return;
     }
     out_tris.truncate(start_len);
@@ -244,20 +420,26 @@ pub fn split_triangle(
     out_colors.push(0);
 }
 
-fn inspect_rec(
+/// Splits one triangle to full paint depth (`MAX_PAINT_DEPTH`).
+pub fn split_triangle(
+    verts: [[f32; 3]; 3],
+    paint: &str,
+    out_tris: &mut Vec<[[f32; 3]; 3]>,
+    out_colors: &mut Vec<u8>,
+) {
+    split_triangle_max_depth(verts, paint, MAX_PAINT_DEPTH, out_tris, out_colors);
+}
+
+fn inspect_levels_rec(
     reader: &mut NibbleReader<'_>,
     depth: usize,
-    count: &mut usize,
+    face_deltas: &mut LevelDeltas,
     colors: &mut Vec<u8>,
 ) -> Result<(), ()> {
     let code = reader.next().ok_or(())?;
     let sides = code & 0b11;
     if sides == 0 {
         let state = decode_leaf_state(code, || reader.next()).ok_or(())?;
-        if *count >= MAX_SPLIT_TRIS_PER_FACE {
-            return Err(());
-        }
-        *count += 1;
         if state > 0 {
             let c = state.min(u8::MAX as usize) as u8;
             if !colors.contains(&c) {
@@ -269,32 +451,48 @@ fn inspect_rec(
     if !split_code_valid(code) || depth >= MAX_PAINT_DEPTH {
         return Err(());
     }
+    face_deltas[depth + 1] = face_deltas[depth + 1].saturating_add(sides as usize);
     for _ in 0..=(sides as usize) {
-        inspect_rec(reader, depth + 1, count, colors)?;
+        inspect_levels_rec(reader, depth + 1, face_deltas, colors)?;
     }
     Ok(())
 }
 
-/// Counts the post-split triangles for one painted face without computing
-/// geometry, and appends any valid non-zero leaf color indices to `used_colors`.
-/// Returns `1` (without modifying `used_colors`) on empty or damaged paint text,
-/// matching [`split_triangle`].
-pub fn inspect_paint(paint: &str, used_colors: &mut Vec<u8>) -> usize {
+/// Counts per-depth triangle-count deltas for one painted face without building
+/// geometry, adding them into `deltas`, and appends every valid non-zero leaf
+/// color index to `used_colors` (even colors that may be coarsened out at
+/// shallower depths). On empty or damaged paint text, records only the base
+/// triangle (`deltas[0] += 1`) without modifying `used_colors`.
+pub fn inspect_paint_levels(paint: &str, deltas: &mut LevelDeltas, used_colors: &mut Vec<u8>) {
+    deltas[0] = deltas[0].saturating_add(1);
     let trimmed = paint.trim();
     if trimmed.is_empty() {
-        return 1;
+        return;
     }
     let Some(mut reader) = NibbleReader::new(trimmed) else {
-        return 1;
+        return;
     };
     let start_colors = used_colors.len();
-    let mut count = 0usize;
-    if inspect_rec(&mut reader, 0, &mut count, used_colors).is_ok() && reader.is_empty() {
-        count.max(1)
+    let mut face_deltas: LevelDeltas = [0; MAX_PAINT_DEPTH + 1];
+    if inspect_levels_rec(&mut reader, 0, &mut face_deltas, used_colors).is_ok()
+        && reader.is_empty()
+    {
+        for d in 1..=MAX_PAINT_DEPTH {
+            deltas[d] = deltas[d].saturating_add(face_deltas[d]);
+        }
     } else {
         used_colors.truncate(start_colors);
-        1
     }
+}
+
+/// Counts the full-depth post-split triangles for one painted face without
+/// computing geometry, and appends any valid non-zero leaf color indices to
+/// `used_colors`. Returns `1` (without modifying `used_colors`) on empty or
+/// damaged paint text, matching [`split_triangle`].
+pub fn inspect_paint(paint: &str, used_colors: &mut Vec<u8>) -> usize {
+    let mut deltas: LevelDeltas = [0; MAX_PAINT_DEPTH + 1];
+    inspect_paint_levels(paint, &mut deltas, used_colors);
+    deltas.iter().fold(0usize, |acc, &d| acc.saturating_add(d))
 }
 
 #[cfg(test)]
@@ -437,5 +635,147 @@ mod tests {
         let (t_ok, c_ok) = run(&ok_deep);
         assert_eq!(t_ok.len(), MAX_PAINT_DEPTH + 1);
         assert_eq!(c_ok.len(), MAX_PAINT_DEPTH + 1);
+    }
+
+    fn tri_area(t: [[f32; 3]; 3]) -> f64 {
+        let ax = (t[1][0] - t[0][0]) as f64;
+        let ay = (t[1][1] - t[0][1]) as f64;
+        let az = (t[1][2] - t[0][2]) as f64;
+        let bx = (t[2][0] - t[0][0]) as f64;
+        let by = (t[2][1] - t[0][1]) as f64;
+        let bz = (t[2][2] - t[0][2]) as f64;
+        let cx = ay * bz - az * by;
+        let cy = az * bx - ax * bz;
+        let cz = ax * by - ay * bx;
+        0.5 * (cx * cx + cy * cy + cz * cz).sqrt()
+    }
+
+    fn encode_full_3side(depth: usize, leaf_fn: &mut impl FnMut(usize) -> u8) -> String {
+        fn build(
+            depth: usize,
+            idx: &mut usize,
+            out: &mut Vec<u8>,
+            leaf_fn: &mut impl FnMut(usize) -> u8,
+        ) {
+            if depth == 0 {
+                let c = leaf_fn(*idx);
+                *idx += 1;
+                encode_leaf_state(c as usize, out);
+                return;
+            }
+            out.push(3);
+            for _ in 0..4 {
+                build(depth - 1, idx, out, leaf_fn);
+            }
+        }
+        let mut nibbles = Vec::new();
+        let mut idx = 0usize;
+        build(depth, &mut idx, &mut nibbles, leaf_fn);
+        nibbles.reverse();
+        nibbles
+            .into_iter()
+            .map(|n| char::from_digit(n as u32, 16).unwrap().to_ascii_uppercase())
+            .collect()
+    }
+
+    #[test]
+    fn coarsening_picks_majority_color_by_area_not_triangle_count_and_counts_zero() {
+        // 2-side split (code '2'):
+        // - child 2 (area 1/2): single leaf of color 3 ("0C")
+        // - child 1 (area 1/4): 3-side split into 4 leaves of color 1 ("44443")
+        // - child 0 (area 1/4): 3-side split into 4 leaves of color 2 ("88883")
+        // By triangle count: color 1 has 4 tris, color 2 has 4 tris, color 3 has only 1 tri.
+        // By area: color 3 has 1/2 > 1/4 = color 1 = color 2, so collapsing to depth 0 MUST pick color 3.
+        let paint = "88883444430C2";
+        let mut full_t = Vec::new();
+        let mut full_c = Vec::new();
+        split_triangle_max_depth(BASE, paint, MAX_PAINT_DEPTH, &mut full_t, &mut full_c);
+        assert_eq!(full_t.len(), 9);
+        assert_eq!(full_c, vec![3, 1, 1, 1, 1, 2, 2, 2, 2]);
+
+        let mut coarse_t = Vec::new();
+        let mut coarse_c = Vec::new();
+        split_triangle_max_depth(BASE, paint, 0, &mut coarse_t, &mut coarse_c);
+        assert_eq!(coarse_t, vec![BASE]);
+        assert_eq!(coarse_c, vec![3]);
+
+        // Same geometry, but child 2 (area 1/2) is unpainted (color 0):
+        // 0 MUST count as a color and win over 4 tris of color 1 and 4 tris of color 2.
+        let paint_zero = "888834444302";
+        let mut z_t = Vec::new();
+        let mut z_c = Vec::new();
+        split_triangle_max_depth(BASE, paint_zero, 0, &mut z_t, &mut z_c);
+        assert_eq!(z_t, vec![BASE]);
+        assert_eq!(z_c, vec![0]);
+
+        // Depth 1 expands the 2-side split into 3 children and collapses child 1 -> 1, child 0 -> 2.
+        let mut d1_t = Vec::new();
+        let mut d1_c = Vec::new();
+        split_triangle_max_depth(BASE, paint, 1, &mut d1_t, &mut d1_c);
+        assert_eq!(d1_t.len(), 3);
+        assert_eq!(d1_c, vec![3, 1, 2]);
+
+        // Total area is identical across depth 0, depth 1, and full depth.
+        let a_base = tri_area(BASE);
+        let a_d1: f64 = d1_t.iter().map(|&t| tri_area(t)).sum();
+        let a_full: f64 = full_t.iter().map(|&t| tri_area(t)).sum();
+        assert!((a_d1 - a_base).abs() < 1e-4);
+        assert!((a_full - a_base).abs() < 1e-4);
+    }
+
+    #[test]
+    fn single_face_over_16384_pieces_keeps_colors_and_matches_level_counts() {
+        // Full 8-level 3-side split on a single face = 4^8 = 65,536 pieces (> 16,384).
+        // First half get color 2, second half get color 1 (with 1 leaf color 5 so
+        // color 2 has strictly more area: 32,768 vs 32,767 vs 1).
+        let paint = encode_full_3side(8, &mut |i| {
+            if i == 65_535 {
+                5
+            } else if i < 32_768 {
+                2
+            } else {
+                1
+            }
+        });
+
+        let mut deltas: LevelDeltas = [0; MAX_PAINT_DEPTH + 1];
+        let mut used = Vec::new();
+        inspect_paint_levels(&paint, &mut deltas, &mut used);
+        used.sort_unstable();
+        assert_eq!(used, vec![1, 2, 5]);
+
+        // Prefix sum at every level d in 0..=8 equals 4^d and matches split_triangle_max_depth.
+        for d in 0..=8 {
+            let expected = 1usize << (2 * d);
+            let plan = choose_paint_level(&deltas, expected);
+            assert_eq!(plan.max_depth, if d == 8 { MAX_PAINT_DEPTH } else { d });
+            assert_eq!(plan.final_tris, expected);
+            assert_eq!(plan.coarsened, d < 8);
+            assert!(!plan.drop_thinned);
+
+            if d <= 5 {
+                let mut t = Vec::new();
+                let mut c = Vec::new();
+                split_triangle_max_depth(BASE, &paint, plan.max_depth, &mut t, &mut c);
+                assert_eq!(t.len(), expected);
+                assert!(c.iter().any(|&x| x != 0), "face must never be unpainted at depth {d}");
+            }
+        }
+
+        // Full depth (65,536 pieces) keeps all colors instead of failing at 16,384.
+        let mut full_t = Vec::new();
+        let mut full_c = Vec::new();
+        split_triangle_max_depth(BASE, &paint, MAX_PAINT_DEPTH, &mut full_t, &mut full_c);
+        assert_eq!(full_t.len(), 65_536);
+        assert!(full_c.contains(&1));
+        assert!(full_c.contains(&2));
+        assert!(full_c.contains(&5));
+
+        // Coarsening to depth 0 picks color 2 (area 32,768 / 65,536 > 32,767 / 65,536).
+        let mut d0_t = Vec::new();
+        let mut d0_c = Vec::new();
+        split_triangle_max_depth(BASE, &paint, 0, &mut d0_t, &mut d0_c);
+        assert_eq!(d0_t.len(), 1);
+        assert_eq!(d0_c, vec![2]);
     }
 }

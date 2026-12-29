@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_FILAMENT_COLOR,
   bedCenter,
+  buildMeshColorBuckets,
   colorEntryForIndex,
   colorForIndex,
   colorForObject,
@@ -232,4 +233,37 @@ test("mixed color entry shows 'Mix of 1 and 3' and keeps its blended color and c
   assert.equal(remapPaintColor(3, fitted.paintRemap), 2);
   assert.deepEqual(fitted.objects[0].painted_colors, [2, 5]);
   assert.equal(legendEntries(fitted, 1).find((e) => e.index === 5)?.label, "Mix of 1 and 3");
+});
+
+test("buildMeshColorBuckets never mutates cached Float32Array coordinates across transforms", () => {
+  const original = [0, 0, 0, 10, 0, 0, 0, 10, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  const cached = new Float32Array(original);
+
+  // Unpainted path: returned coords must be a fresh copy.
+  const plain = buildMeshColorBuckets(cached, "#FF0000", undefined, sampleView);
+  assert.equal(plain.length, 1);
+  assert.equal(plain[0].hex, "#FF0000");
+  assert.notEqual(plain[0].coords.buffer, cached.buffer);
+  plain[0].coords[0] = 999;
+  assert.deepEqual([...cached], original);
+
+  // Single painted color path: returned coords must also be a fresh copy.
+  const single = buildMeshColorBuckets(cached, "#FF0000", new Uint8Array([2, 2]), sampleView);
+  assert.equal(single.length, 1);
+  assert.equal(single[0].hex, "#00FF00");
+  assert.notEqual(single[0].coords.buffer, cached.buffer);
+  single[0].coords[3] = -500;
+  assert.deepEqual([...cached], original);
+
+  // Multi-color path with paintRemap: separates buckets cleanly and never touches cached.
+  const remappedView: ProjectView = { ...sampleView, paintRemap: [2, 1] };
+  const multi = buildMeshColorBuckets(cached, "#123456", new Uint8Array([0, 1]), remappedView);
+  assert.equal(multi.length, 2);
+  assert.equal(multi[0].hex, "#123456");
+  assert.deepEqual([...multi[0].coords], original.slice(0, 9));
+  assert.equal(multi[1].hex, "#00FF00");
+  assert.deepEqual([...multi[1].coords], original.slice(9, 18));
+  multi[0].coords[1] = 123;
+  multi[1].coords[1] = 456;
+  assert.deepEqual([...cached], original);
 });

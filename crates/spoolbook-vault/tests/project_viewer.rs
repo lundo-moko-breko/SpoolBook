@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-use spoolbook_vault::project::{bed_from_area, project_mesh, project_view, OBJECT_TRI_BUDGET};
+use spoolbook_vault::project::{
+    bed_from_area, project_mesh, project_view, project_view_with_budgets, OBJECT_TRI_BUDGET,
+};
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -292,15 +294,208 @@ fn thinning_preserves_each_triangles_color_and_two_instances_share_mesh() {
     assert_eq!(view.objects[0].painted_colors, vec![1, 2]);
     assert_eq!(view.objects[1].painted_colors, vec![1, 2]);
 
-    // Budget 8 -> step = ceil(16 / 8) = 2 -> keeps indices 0, 2, 4, ..., 14.
+    // Budget 8 sits between base (4) and full (16): coarsens to 4 whole triangles with zero holes.
     let full = project_mesh(&p, &view.objects[0].id, 100).unwrap();
-    let full_colors = full.colors.as_ref().unwrap();
-    let thinned = project_mesh(&p, &view.objects[0].id, 8).unwrap();
-    let thinned_colors = thinned.colors.as_ref().unwrap();
-    assert_eq!(thinned.tris.len(), 8);
-    assert_eq!(thinned_colors.len(), 8);
-    for (i, &c) in thinned_colors.iter().enumerate() {
-        assert_eq!(c, full_colors[i * 2]);
-        assert_eq!(thinned.tris[i], full.tris[i * 2]);
+    let coarsened = project_mesh(&p, &view.objects[0].id, 8).unwrap();
+    assert_eq!(coarsened.tris.len(), 4);
+    assert_eq!(coarsened.colors.as_deref(), Some(&[1u8, 1, 1, 1][..]));
+    assert!((total_area(&coarsened.tris) - total_area(&full.tris)).abs() < 1e-3);
+
+    // Budget 2 is below base (4): drop-thins the 4 base triangles to 2 while keeping each triangle's color.
+    let thinned = project_mesh(&p, &view.objects[0].id, 2).unwrap();
+    assert_eq!(thinned.tris.len(), 2);
+    assert_eq!(thinned.colors.as_deref(), Some(&[1u8, 1][..]));
+}
+
+fn total_area(tris: &[[[f32; 3]; 3]]) -> f64 {
+    tris.iter()
+        .map(|t| {
+            let ax = (t[1][0] - t[0][0]) as f64;
+            let ay = (t[1][1] - t[0][1]) as f64;
+            let az = (t[1][2] - t[0][2]) as f64;
+            let bx = (t[2][0] - t[0][0]) as f64;
+            let by = (t[2][1] - t[0][1]) as f64;
+            let bz = (t[2][2] - t[0][2]) as f64;
+            let cx = ay * bz - az * by;
+            let cy = az * bx - ax * bz;
+            let cz = ax * by - ay * bx;
+            0.5 * (cx * cx + cy * cy + cz * cz).sqrt()
+        })
+        .sum()
+}
+
+fn encode_full_3side(depth: usize, leaf_fn: &mut impl FnMut(usize) -> u8) -> String {
+    fn build(
+        depth: usize,
+        idx: &mut usize,
+        out: &mut Vec<u8>,
+        leaf_fn: &mut impl FnMut(usize) -> u8,
+    ) {
+        if depth == 0 {
+            let c = leaf_fn(*idx);
+            *idx += 1;
+            spoolbook_slicers::paint::encode_leaf_state(c as usize, out);
+            return;
+        }
+        out.push(3);
+        for _ in 0..4 {
+            build(depth - 1, idx, out, leaf_fn);
+        }
     }
+    let mut nibbles = Vec::new();
+    let mut idx = 0usize;
+    build(depth, &mut idx, &mut nibbles, leaf_fn);
+    nibbles.reverse();
+    nibbles
+        .into_iter()
+        .map(|n| char::from_digit(n as u32, 16).unwrap().to_ascii_uppercase())
+        .collect()
+}
+
+#[test]
+fn coarsening_preserves_total_area_keeps_painted_colors_and_agrees_with_view() {
+    // 4 base triangles, each 3-level 3-side split -> 4 * 64 = 256 full tris.
+    // One tiny leaf uses color 5 so it disappears at depth 1 (16 tris), yet
+    // painted_colors must still list 5.
+    let paint = encode_full_3side(3, &mut |i| {
+        if i == 63 {
+            5
+        } else if i < 32 {
+            2
+        } else {
+            1
+        }
+    });
+    let mut tri_xml = String::new();
+    for _ in 0..4 {
+        tri_xml.push_str(&format!(
+            r#"<triangle v1="0" v2="1" v3="2" paint_color="{paint}"/>"#
+        ));
+    }
+    let model = format!(
+        r#"<model><metadata name="Application">OrcaSlicer-2.5.0</metadata>
+<resources><object id="1" name="CoarsePart" type="model"><mesh>
+<vertices><vertex x="0" y="0" z="0"/><vertex x="20" y="0" z="0"/><vertex x="0" y="15" z="0"/></vertices>
+<triangles>{tri_xml}</triangles></mesh></object></resources>
+<build><item objectid="1" printable="1"/></build></model>"#,
+    );
+    let (_dir, p) = write_temp_3mf(&[("3D/3dmodel.model", model.as_bytes())]);
+
+    // Full detail: 256 triangles, not thinned.
+    let full_view = project_view_with_budgets(&p, 500, 1000).unwrap();
+    assert!(!full_view.thinned);
+    assert_eq!(full_view.objects[0].triangles, 256);
+    assert_eq!(full_view.objects[0].painted_colors, vec![1, 2, 5]);
+    let full_mesh = project_mesh(&p, &full_view.objects[0].id, 500).unwrap();
+    assert_eq!(full_mesh.tris.len(), 256);
+
+    // Budget 40 sits between depth 1 (16 tris) and depth 2 (64 tris).
+    let coarse_view = project_view_with_budgets(&p, 40, 1000).unwrap();
+    assert!(coarse_view.thinned);
+    assert_eq!(coarse_view.objects[0].triangles, 16);
+    assert_eq!(coarse_view.objects[0].painted_colors, vec![1, 2, 5]);
+
+    let coarse_mesh = project_mesh(&p, &coarse_view.objects[0].id, 40).unwrap();
+    assert_eq!(coarse_mesh.tris.len(), coarse_view.objects[0].triangles as usize);
+    // Total surface area is identical before and after coarsening (no holes).
+    assert!((total_area(&coarse_mesh.tris) - total_area(&full_mesh.tris)).abs() < 1e-3);
+}
+
+#[test]
+fn single_face_over_16384_pieces_keeps_its_colors() {
+    // 8-level 3-side split = 65,536 pieces on a single face (> 16,384).
+    let paint = encode_full_3side(8, &mut |i| if i < 40_000 { 2 } else { 1 });
+    let model = format!(
+        r#"<model><metadata name="Application">OrcaSlicer-2.5.0</metadata>
+<resources><object id="1" name="BigPlate" type="model"><mesh>
+<vertices><vertex x="0" y="0" z="0"/><vertex x="100" y="0" z="0"/><vertex x="0" y="100" z="0"/></vertices>
+<triangles><triangle v1="0" v2="1" v3="2" paint_color="{paint}"/></triangles></mesh></object></resources>
+<build><item objectid="1" printable="1"/></build></model>"#,
+    );
+    let (_dir, p) = write_temp_3mf(&[("3D/3dmodel.model", model.as_bytes())]);
+
+    // Under default OBJECT_TRI_BUDGET (150_000), 65,536 pieces fit in full.
+    let view = project_view(&p).unwrap();
+    assert!(!view.thinned);
+    assert_eq!(view.objects[0].triangles, 65_536);
+    assert_eq!(view.objects[0].painted_colors, vec![1, 2]);
+    let mesh = project_mesh(&p, &view.objects[0].id, OBJECT_TRI_BUDGET).unwrap();
+    assert_eq!(mesh.tris.len(), 65_536);
+    let colors = mesh.colors.as_ref().expect("face must remain painted");
+    assert!(colors.contains(&1) && colors.contains(&2));
+
+    // Under a tighter budget (1000), coarsens to depth 4 (256 tris) and keeps colors.
+    let coarse_view = project_view_with_budgets(&p, 1000, 10_000).unwrap();
+    assert!(coarse_view.thinned);
+    assert_eq!(coarse_view.objects[0].triangles, 256);
+    let coarse_mesh = project_mesh(&p, &coarse_view.objects[0].id, 1000).unwrap();
+    assert_eq!(coarse_mesh.tris.len(), 256);
+    let c_colors = coarse_mesh.colors.as_ref().expect("coarsened face must remain painted");
+    assert!(c_colors.contains(&1) && c_colors.contains(&2));
+    assert!((total_area(&coarse_mesh.tris) - total_area(&mesh.tris)).abs() < 1e-2);
+}
+
+#[test]
+fn coarsening_picks_majority_color_by_area_not_triangle_count() {
+    // Face 0: 2-side split where child 2 (area 1/2) is color 3, child 1 (area 1/4) is
+    // 4 tris of color 1, child 0 (area 1/4) is 4 tris of color 2.
+    // Face 1: same, except child 2 (area 1/2) is color 0 (unpainted).
+    let model = r#"<model><metadata name="Application">OrcaSlicer-2.5.0</metadata>
+<resources><object id="1" name="AreaWins" type="model"><mesh>
+<vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/></vertices>
+<triangles>
+<triangle v1="0" v2="1" v3="2" paint_color="88883444430C2"/>
+<triangle v1="0" v2="1" v3="2" paint_color="888834444302"/>
+</triangles></mesh></object></resources>
+<build><item objectid="1" printable="1"/></build></model>"#;
+    let (_dir, p) = write_temp_3mf(&[("3D/3dmodel.model", model.as_bytes())]);
+
+    // Full detail has 9 + 9 = 18 triangles. Budget 2 forces level 0 (2 whole triangles).
+    let view = project_view_with_budgets(&p, 2, 100).unwrap();
+    assert!(view.thinned);
+    assert_eq!(view.objects[0].triangles, 2);
+    let mesh = project_mesh(&p, &view.objects[0].id, 2).unwrap();
+    assert_eq!(mesh.tris.len(), 2);
+    assert_eq!(mesh.colors.as_deref(), Some(&[3u8, 0][..]));
+}
+
+#[test]
+fn file_tri_budget_coarsens_paint_and_matches_project_mesh() {
+    // Two objects, each with 4 base tris and 3-level 3-side split (256 full tris each).
+    let paint = encode_full_3side(3, &mut |i| if i < 32 { 2 } else { 1 });
+    let mut tri_xml = String::new();
+    for _ in 0..4 {
+        tri_xml.push_str(&format!(
+            r#"<triangle v1="0" v2="1" v3="2" paint_color="{paint}"/>"#
+        ));
+    }
+    let model = format!(
+        r#"<model><metadata name="Application">OrcaSlicer-2.5.0</metadata>
+<resources>
+<object id="1" name="First" type="model"><mesh>
+<vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/></vertices>
+<triangles>{tri_xml}</triangles></mesh></object>
+<object id="2" name="Second" type="model"><mesh>
+<vertices><vertex x="0" y="0" z="0"/><vertex x="10" y="0" z="0"/><vertex x="0" y="10" z="0"/></vertices>
+<triangles>{tri_xml}</triangles></mesh></object>
+</resources>
+<build>
+<item objectid="1" printable="1"/>
+<item objectid="2" printable="1"/>
+</build></model>"#,
+    );
+    let (_dir, p) = write_temp_3mf(&[("3D/3dmodel.model", model.as_bytes())]);
+
+    // object_budget = 300 (fits 256), file_budget = 330 -> First gets 256, Second has remaining = 74
+    // -> Second coarsens to depth 2 (64 tris, no holes).
+    let view = project_view_with_budgets(&p, 300, 330).unwrap();
+    assert!(view.thinned);
+    assert_eq!(view.objects[0].triangles, 256);
+    assert_eq!(view.objects[1].triangles, 64);
+
+    let m1 = project_mesh(&p, &view.objects[0].id, 300).unwrap();
+    let m2 = project_mesh(&p, &view.objects[1].id, 74).unwrap();
+    assert_eq!(m1.tris.len(), view.objects[0].triangles as usize);
+    assert_eq!(m2.tris.len(), view.objects[1].triangles as usize);
+    assert!((total_area(&m2.tris) - total_area(&m1.tris)).abs() < 1e-3);
 }

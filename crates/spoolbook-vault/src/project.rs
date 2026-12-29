@@ -387,7 +387,7 @@ struct LeafMesh {
     mesh_id: String,
     part_id: Option<String>,
     transform: Xf,
-    raw_tris: usize,
+    level_deltas: spoolbook_slicers::paint::LevelDeltas,
     painted_colors: Vec<u8>,
     mesh_name: Option<String>,
     basemat_key: Option<(String, String, u32)>,
@@ -432,25 +432,29 @@ fn collect_leaves(
                     .as_ref()
                     .map(|(p, idx)| (key.0.clone(), p.clone(), *idx)),
             };
-            let (post_split_tris, painted_colors) = if tri_paint.is_empty() {
-                (tris.len(), Vec::new())
+            let mut level_deltas: spoolbook_slicers::paint::LevelDeltas =
+                [0; spoolbook_slicers::paint::MAX_PAINT_DEPTH + 1];
+            let mut painted_colors = Vec::new();
+            if tri_paint.is_empty() {
+                level_deltas[0] = tris.len();
             } else {
-                let mut extra = 0usize;
-                let mut used = Vec::new();
+                level_deltas[0] = tris.len().saturating_sub(tri_paint.len());
                 for (_, p) in tri_paint {
-                    let n = spoolbook_slicers::paint::inspect_paint(p, &mut used);
-                    extra = extra.saturating_add(n.saturating_sub(1));
+                    spoolbook_slicers::paint::inspect_paint_levels(
+                        p,
+                        &mut level_deltas,
+                        &mut painted_colors,
+                    );
                 }
-                used.sort_unstable();
-                (tris.len().saturating_add(extra), used)
-            };
+                painted_colors.sort_unstable();
+            }
             out.push(LeafMesh {
                 id,
                 model_file: key.0.clone(),
                 mesh_id: key.1.clone(),
                 part_id,
                 transform: *m,
-                raw_tris: post_split_tris,
+                level_deltas,
                 painted_colors,
                 mesh_name: name.clone(),
                 basemat_key,
@@ -519,6 +523,15 @@ fn bbox_bed(objs: &HashMap<(String, String), Obj>, leaves: &[LeafMesh]) -> Bed {
 /// Parses a `.3mf` project into plates, bed geometry, filament list, and object
 /// placements (without returning triangle arrays — call `project_mesh` per object).
 pub fn project_view(path: &Path) -> Result<ProjectView, String> {
+    project_view_with_budgets(path, OBJECT_TRI_BUDGET, FILE_TRI_BUDGET)
+}
+
+/// Same as [`project_view`], with explicit per-object and per-file triangle budgets.
+pub fn project_view_with_budgets(
+    path: &Path,
+    object_budget: usize,
+    file_budget: usize,
+) -> Result<ProjectView, String> {
     let entries = read_zip_entries_filtered(path, want_project_entry)?;
 
     let mut objs: HashMap<(String, String), Obj> = HashMap::new();
@@ -562,7 +575,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                     mesh_id: l.mesh_id.clone(),
                     part_id: l.part_id.clone(),
                     transform: l.transform,
-                    raw_tris: l.raw_tris,
+                    level_deltas: l.level_deltas,
                     painted_colors: l.painted_colors.clone(),
                     mesh_name: l.mesh_name.clone(),
                     basemat_key: l.basemat_key.clone(),
@@ -668,19 +681,13 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                 .or_else(|| root_obj_name.clone())
                 .unwrap_or_else(|| format!("Object {root_oid}"));
 
-            let remaining = FILE_TRI_BUDGET.saturating_sub(total_tris);
-            let eff_budget = OBJECT_TRI_BUDGET.min(remaining);
-            let after_tris = if leaf.raw_tris > eff_budget && eff_budget > 0 {
+            let remaining = file_budget.saturating_sub(total_tris);
+            let eff_budget = object_budget.min(remaining);
+            let plan = spoolbook_slicers::paint::choose_paint_level(&leaf.level_deltas, eff_budget);
+            if plan.coarsened || plan.drop_thinned {
                 thinned = true;
-                let step = leaf.raw_tris.div_ceil(eff_budget);
-                leaf.raw_tris.div_ceil(step)
-            } else if eff_budget == 0 && leaf.raw_tris > 0 {
-                thinned = true;
-                0
-            } else {
-                leaf.raw_tris
-            };
-            total_tris = total_tris.saturating_add(after_tris);
+            }
+            total_tris = total_tris.saturating_add(plan.final_tris);
 
             objects.push(ViewObject {
                 id: leaf.id,
@@ -688,7 +695,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                 plate: plate_idx,
                 filament,
                 transform: xf,
-                triangles: after_tris as u32,
+                triangles: plan.final_tris as u32,
                 painted_colors: leaf.painted_colors,
             });
         }
@@ -753,15 +760,30 @@ pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Proje
         });
     }
 
-    let mut out_tris = Vec::with_capacity(tris.len());
-    let mut out_colors = Vec::with_capacity(tris.len());
+    let mut level_deltas: spoolbook_slicers::paint::LevelDeltas =
+        [0; spoolbook_slicers::paint::MAX_PAINT_DEPTH + 1];
+    level_deltas[0] = tris.len().saturating_sub(tri_paint.len());
+    let mut unused_colors = Vec::new();
+    for (_, paint) in tri_paint {
+        spoolbook_slicers::paint::inspect_paint_levels(paint, &mut level_deltas, &mut unused_colors);
+    }
+    let plan = spoolbook_slicers::paint::choose_paint_level(&level_deltas, eff_budget);
+
+    let mut out_tris = Vec::with_capacity(plan.split_tris);
+    let mut out_colors = Vec::with_capacity(plan.split_tris);
     let mut pi = 0usize;
     for (idx, t) in tris.iter().enumerate() {
         let v = [verts[t[0] as usize], verts[t[1] as usize], verts[t[2] as usize]];
         if let Some((tidx, paint)) = tri_paint.get(pi) {
             if *tidx == idx {
                 pi += 1;
-                spoolbook_slicers::paint::split_triangle(v, paint, &mut out_tris, &mut out_colors);
+                spoolbook_slicers::paint::split_triangle_max_depth(
+                    v,
+                    paint,
+                    plan.max_depth,
+                    &mut out_tris,
+                    &mut out_colors,
+                );
                 continue;
             }
         }
@@ -769,10 +791,17 @@ pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Proje
         out_colors.push(0);
     }
     let any_painted = out_colors.iter().any(|&c| c != 0);
-    let (thinned_tris, thinned_colors, _) =
-        thin_tris_with_colors(out_tris, any_painted.then_some(out_colors), eff_budget);
-    Ok(ProjectMesh {
-        tris: thinned_tris,
-        colors: thinned_colors,
-    })
+    if plan.drop_thinned {
+        let (thinned_tris, thinned_colors, _) =
+            thin_tris_with_colors(out_tris, any_painted.then_some(out_colors), eff_budget);
+        Ok(ProjectMesh {
+            tris: thinned_tris,
+            colors: thinned_colors,
+        })
+    } else {
+        Ok(ProjectMesh {
+            tris: out_tris,
+            colors: any_painted.then_some(out_colors),
+        })
+    }
 }

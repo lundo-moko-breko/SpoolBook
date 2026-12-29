@@ -254,3 +254,65 @@ export function decodeBase64Bytes(data: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return bytes;
 }
+
+export interface MeshColorBucket {
+  hex: string;
+  coords: Float32Array;
+}
+
+/**
+ * Groups a cached mesh's triangle coordinates into per-color buckets, always
+ * returning freshly allocated `Float32Array` buffers so downstream transforms
+ * (such as `BufferGeometry.applyMatrix4`) never mutate cached coordinates.
+ */
+export function buildMeshColorBuckets(
+  floats: Float32Array,
+  partHex: string,
+  colors: Uint8Array | undefined,
+  view: ProjectView,
+): MeshColorBucket[] {
+  if (floats.length === 0) return [];
+  if (!colors || colors.length === 0) {
+    return [{ hex: partHex, coords: floats.slice() }];
+  }
+
+  const triCount = Math.floor(floats.length / 9);
+  const hexBySlot = new Map<number, string>();
+  const buckets = new Map<string, number[]>();
+  for (let t = 0; t < triCount; t++) {
+    const raw = colors[t] ?? 0;
+    let hex: string;
+    if (raw === 0) {
+      hex = partHex;
+    } else {
+      let resolved = hexBySlot.get(raw);
+      if (resolved === undefined) {
+        const slot = remapPaintColor(raw, view.paintRemap);
+        resolved = colorForIndex(view, slot);
+        hexBySlot.set(raw, resolved);
+      }
+      hex = resolved;
+    }
+    let arr = buckets.get(hex);
+    if (!arr) {
+      arr = [];
+      buckets.set(hex, arr);
+    }
+    const base = t * 9;
+    arr.push(
+      floats[base], floats[base + 1], floats[base + 2],
+      floats[base + 3], floats[base + 4], floats[base + 5],
+      floats[base + 6], floats[base + 7], floats[base + 8],
+    );
+  }
+
+  if (buckets.size === 1) {
+    const [onlyHex] = buckets.keys();
+    return [{ hex: onlyHex, coords: floats.slice() }];
+  }
+  const out: MeshColorBucket[] = [];
+  for (const [hex, coords] of buckets) {
+    out.push({ hex, coords: new Float32Array(coords) });
+  }
+  return out;
+}
