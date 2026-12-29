@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use spoolbook_vault::project::{project_mesh, project_view, OBJECT_TRI_BUDGET};
+use spoolbook_vault::project::{bed_from_area, project_mesh, project_view, OBJECT_TRI_BUDGET};
 
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -139,4 +139,12 @@ fn zip_safety_skips_traversal_and_oversized_entries() {
     assert!(project_mesh(&p, "/abs/escape.model#1", OBJECT_TRI_BUDGET).is_err());
     // Oversized entry was skipped, so it's not found
     assert!(project_mesh(&p, "3D/Objects/oversized.model#1", OBJECT_TRI_BUDGET).is_err());
+}
+
+#[test]
+fn bed_comes_from_a_presets_printable_area() {
+    let bed = bed_from_area(&serde_json::json!(["-5x0", "345x0", "345x320", "-5x320"])).unwrap();
+    assert_eq!((bed.width, bed.depth, bed.origin), (350.0, 320.0, [-5.0, 0.0]));
+    assert!(bed_from_area(&serde_json::json!(["0x0", "1x0"])).is_none());
+    assert!(bed_from_area(&serde_json::json!("0x0")).is_none());
 }

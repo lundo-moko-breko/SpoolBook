@@ -156,53 +156,53 @@ struct ProjectSettings {
     filaments: Vec<ViewFilament>,
 }
 
+/// A printer's bed from a preset's `printable_area`: ["0x0", "256x0", "256x256", "0x256"].
+pub fn bed_from_area(area: &serde_json::Value) -> Option<Bed> {
+    let arr = area.as_array()?;
+    let mut shape = Vec::new();
+    for item in arr {
+        let Some(s) = item.as_str() else { continue };
+        let Some((xs, ys)) = s.split_once('x').or_else(|| s.split_once('X')) else {
+            continue;
+        };
+        let (Ok(x), Ok(y)) = (xs.trim().parse::<f32>(), ys.trim().parse::<f32>()) else {
+            continue;
+        };
+        if x.is_finite() && y.is_finite() {
+            shape.push([x, y]);
+        }
+    }
+    if shape.len() < 3 {
+        return None;
+    }
+    let (mut min_x, mut max_x) = (f32::MAX, f32::MIN);
+    let (mut min_y, mut max_y) = (f32::MAX, f32::MIN);
+    for p in &shape {
+        min_x = min_x.min(p[0]);
+        max_x = max_x.max(p[0]);
+        min_y = min_y.min(p[1]);
+        max_y = max_y.max(p[1]);
+    }
+    let width = max_x - min_x;
+    let depth = max_y - min_y;
+    if width > 0.0 && depth > 0.0 && width.is_finite() && depth.is_finite() {
+        Some(Bed {
+            width,
+            depth,
+            origin: [min_x, min_y],
+            shape,
+        })
+    } else {
+        None
+    }
+}
+
 fn parse_project_settings(text: &str) -> ProjectSettings {
     let Ok(v) = serde_json::from_str::<serde_json::Value>(text) else {
         return ProjectSettings::default();
     };
 
-    // Bed from `printable_area`: ["0x0", "256x0", "256x256", "0x256"]
-    let bed = v
-        .get("printable_area")
-        .and_then(|a| a.as_array())
-        .and_then(|arr| {
-            let mut shape = Vec::new();
-            for item in arr {
-                let Some(s) = item.as_str() else { continue };
-                let Some((xs, ys)) = s.split_once('x').or_else(|| s.split_once('X')) else {
-                    continue;
-                };
-                let (Ok(x), Ok(y)) = (xs.trim().parse::<f32>(), ys.trim().parse::<f32>()) else {
-                    continue;
-                };
-                if x.is_finite() && y.is_finite() {
-                    shape.push([x, y]);
-                }
-            }
-            if shape.len() < 3 {
-                return None;
-            }
-            let (mut min_x, mut max_x) = (f32::MAX, f32::MIN);
-            let (mut min_y, mut max_y) = (f32::MAX, f32::MIN);
-            for p in &shape {
-                min_x = min_x.min(p[0]);
-                max_x = max_x.max(p[0]);
-                min_y = min_y.min(p[1]);
-                max_y = max_y.max(p[1]);
-            }
-            let width = max_x - min_x;
-            let depth = max_y - min_y;
-            if width > 0.0 && depth > 0.0 && width.is_finite() && depth.is_finite() {
-                Some(Bed {
-                    width,
-                    depth,
-                    origin: [min_x, min_y],
-                    shape,
-                })
-            } else {
-                None
-            }
-        });
+    let bed = v.get("printable_area").and_then(bed_from_area);
 
     let str_vec = |key: &str| -> Vec<String> {
         v.get(key)
