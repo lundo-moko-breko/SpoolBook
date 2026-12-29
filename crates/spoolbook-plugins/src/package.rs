@@ -183,9 +183,8 @@ fn filament(m: &Manifest, path: &str, bytes: &[u8]) -> Result<(), String> {
             return Err(format!("needs a {need}"));
         }
     }
-    if !v.get("sources").and_then(Value::as_array).is_some_and(|a| !a.is_empty()) {
-        return Err("needs \"sources\": where the values come from".into());
-    }
+    let sources = v.get("sources").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or("needs \"sources\": where the values come from")?;
+    sources.iter().try_for_each(source)?;
     if v.contains_key("variant_of") {
         return Err("\"variant_of\" is for your own filaments; write all the values here".into());
     }
@@ -197,16 +196,16 @@ fn filament(m: &Manifest, path: &str, bytes: &[u8]) -> Result<(), String> {
                     return Err(format!("{k} must be text"));
                 }
             }
-            "traits" | "sources" => {}
-            "colors" => {
-                let named = |c: &Value| c.get("name").is_some_and(Value::is_string);
-                if !x.as_array().is_some_and(|a| a.iter().all(named)) {
-                    return Err("colors must be a list, and each needs a name".into());
+            "sources" => {}
+            "traits" => words(k, x)?,
+            "colors" => x.as_array().ok_or("colors must be a list")?.iter().try_for_each(color)?,
+            "support_role" => {
+                if !x.as_object().is_some_and(|o| o.iter().all(|(k, v)| k == "support" && v.is_boolean())) {
+                    return Err("support_role must be { \"support\": true } or left out".into());
                 }
             }
             "needs_enclosure" | "abrasive" | "soluble" if x.is_boolean() => {}
             "needs_enclosure" | "abrasive" | "soluble" => return Err(format!("{k} must be true or false")),
-            "support_role" => {}
             "schema" => number(k, x, 1.0, 1.0)?,
             "diameter" => number(k, x, 1.0, 5.0)?,
             "density" => number(k, x, 0.3, 10.0)?,
@@ -223,6 +222,59 @@ fn filament(m: &Manifest, path: &str, bytes: &[u8]) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Where the values come from. Lore shows these, so each must be what it expects.
+fn source(v: &Value) -> Result<(), String> {
+    let o = v.as_object().ok_or("each of \"sources\" must hold \"kind\" and \"name\"")?;
+    for need in ["kind", "name"] {
+        if !o.contains_key(need) {
+            return Err(format!("each of \"sources\" needs a {need}"));
+        }
+    }
+    for (k, x) in o {
+        if !["kind", "name", "url", "ref", "retrieved", "license", "note", "date", "file"].contains(&k.as_str()) {
+            return Err(format!("sources: {k} isn't something a pack can set"));
+        }
+        let s = x.as_str().filter(|s| !s.trim().is_empty() && s.len() <= 1000).ok_or_else(|| format!("sources: {k} must be text"))?;
+        if k == "url" && !url::Url::parse(s).is_ok_and(|u| u.scheme() == "https" && u.username().is_empty()) {
+            return Err("sources: url must be an https:// link".into());
+        }
+    }
+    Ok(())
+}
+
+/// A color. Barcodes and store numbers aren't taken: with them, a pack could
+/// claim someone else's spool when it is scanned.
+fn color(v: &Value) -> Result<(), String> {
+    let o = v.as_object().ok_or("each color must hold a name")?;
+    if !o.get("name").and_then(Value::as_str).is_some_and(|n| !n.trim().is_empty()) {
+        return Err("each color needs a name".into());
+    }
+    let hex = |x: &Value| x.as_str().is_some_and(|h| h.len() == 7 && h.starts_with('#') && h[1..].bytes().all(|b| b.is_ascii_hexdigit()));
+    for (k, x) in o {
+        let good = match k.as_str() {
+            "name" => x.as_str().is_some_and(|n| n.len() <= 200),
+            "hex" => hex(x),
+            "hexes" => x.as_array().is_some_and(|a| a.len() <= 20 && a.iter().all(hex)),
+            "pattern" => matches!(x.as_str(), Some("split" | "gradient")),
+            "td" => number("td", x, 0.0, 100.0).is_ok(),
+            "traits" => words(k, x).is_ok(),
+            "discontinued" => x.is_boolean(),
+            _ => return Err(format!("colors: {k} isn't something a pack can set")),
+        };
+        if !good {
+            return Err(format!("colors: {k} isn't right"));
+        }
+    }
+    Ok(())
+}
+
+fn words(name: &str, v: &Value) -> Result<(), String> {
+    if v.as_array().is_some_and(|a| a.iter().all(|w| w.as_str().is_some_and(|w| w.len() <= 100))) {
+        return Ok(());
+    }
+    Err(format!("{name} must be a list of words"))
 }
 
 /// The hottest nozzle and bed any maker asks for, for the everyday materials

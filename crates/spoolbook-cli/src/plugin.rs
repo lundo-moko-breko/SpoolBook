@@ -17,6 +17,10 @@ pub const USAGE: &str = "  spoolbook plugin check <plug-in folder>
   spoolbook plugin list <plugins folder> <out folder> --serial <number> [--was <published plugins.json>]
   spoolbook plugin verify <plugins.json with its .sig>";
 
+/// Our own plug-ins with code. Nobody else's go in the list until the system
+/// shuts the engine in, not only JavaScript (SPEC §6h, Next).
+const OUR_CODE: &[&str] = &["print-webhook", "weekly-summary"];
+
 pub fn run(args: &[String]) -> Result<(), String> {
     let dir = |i: usize| args.get(i).filter(|a| !a.starts_with("--")).map(PathBuf::from);
     match (args.first().map(String::as_str), dir(1)) {
@@ -206,6 +210,10 @@ fn list(dir: &Path, out: &Path, serial: u64, was: Option<&Path>) -> Result<(), S
     std::fs::create_dir_all(out).map_err(|e| e.to_string())?;
     let mut entries = Vec::new();
     for (id, p) in open_all(dir)? {
+        if p.code().is_some() && !OUR_CODE.contains(&id.as_str()) {
+            println!("LEFT OUT  {} has code and isn't ours. It can be listed once the system shuts plug-ins in (docs/PLUGINS.md)\n", p.manifest.name);
+            continue;
+        }
         let packed = p.pack()?;
         let e = Entry::new(&p, &packed);
         let published = old.iter().flat_map(|o| &o.plugins).find(|x| x.manifest.id == id);
@@ -226,8 +234,20 @@ fn list(dir: &Path, out: &Path, serial: u64, was: Option<&Path>) -> Result<(), S
     for w in &withdrawn {
         println!("WITHDRAWN  {} up to {}: {}\n", w.id, w.up_to.as_deref().unwrap_or("every version"), w.why);
     }
+    for w in old.iter().flat_map(|o| &o.withdrawn).filter(|w| !still(w, &withdrawn)) {
+        println!("LOOK: {} was withdrawn up to {}, and this list withdraws less of it. People could run it again. ({})\n", w.id, w.up_to.as_deref().unwrap_or("every version"), w.why);
+    }
     let json = serde_json::to_vec(&List::new(serial, entries, withdrawn)).map_err(|e| e.to_string())?;
     std::fs::write(out.join(FILE), json).map_err(|e| e.to_string())
+}
+
+/// Whether all that was withdrawn still is.
+fn still(was: &Withdrawn, now: &[Withdrawn]) -> bool {
+    now.iter().filter(|w| w.id == was.id).any(|w| match (&was.up_to, &w.up_to) {
+        (_, None) => true,
+        (None, Some(_)) => false,
+        (Some(a), Some(b)) => version(a) <= version(b),
+    })
 }
 
 /// Checks a signed list the way the app will, with the key inside the app.
@@ -266,7 +286,7 @@ mod tests {
             let at = d.path().join(plugin);
             std::fs::create_dir_all(at.join("reagents")).unwrap();
             let m = serde_json::json!({ "api": 1, "id": plugin, "name": "Pack", "version": "1.0.0", "summary": "s", "author": { "name": "Lundo" }, "license": "MIT" });
-            let f = serde_json::json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "name": "x" }] });
+            let f = serde_json::json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "kind": "data_sheet", "name": "x" }] });
             for (name, text) in [("plugin.json".to_string(), m.to_string()), ("README.md".into(), "x".into()), ("LICENSE".into(), "x".into()), (format!("reagents/{id}.json"), f.to_string())] {
                 std::fs::write(at.join(name), text).unwrap();
             }
@@ -279,6 +299,32 @@ mod tests {
         open_all(d.path()).unwrap();
         put("esun-two", "esun-two-zzz");
         assert!(open_all(d.path()).unwrap_err().contains("is in esun too"));
+    }
+
+    #[test]
+    fn a_withdrawal_that_shrinks_is_noticed() {
+        let w = |id: &str, up_to: Option<&str>| Withdrawn { id: id.into(), up_to: up_to.map(String::from), why: "x".into() };
+        assert!(still(&w("a", Some("1.9.0")), &[w("b", None), w("a", Some("1.10.0"))]));
+        assert!(still(&w("a", Some("1.0.0")), &[w("a", None)]) && still(&w("a", None), &[w("a", None)]));
+        assert!(!still(&w("a", Some("1.10.0")), &[w("a", Some("1.9.0"))]));
+        assert!(!still(&w("a", None), &[w("a", Some("9.0.0"))]));
+        assert!(!still(&w("a", None), &[w("b", None)]));
+    }
+
+    #[test]
+    fn code_of_others_is_not_listed_yet() {
+        let (d, out) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        copy("weekly-summary", d.path());
+        copy("weekly-summary", &d.path().join("x"));
+        std::fs::rename(d.path().join("x/weekly-summary"), d.path().join("their-own")).unwrap();
+        std::fs::remove_dir(d.path().join("x")).unwrap();
+        let file = d.path().join("their-own/plugin.json");
+        std::fs::write(&file, std::fs::read_to_string(&file).unwrap().replace("weekly-summary", "their-own")).unwrap();
+        std::fs::write(d.path().join("withdrawn.json"), "[]").unwrap();
+        list(d.path(), out.path(), 1, None).unwrap();
+        let l: List = serde_json::from_slice(&std::fs::read(out.path().join(FILE)).unwrap()).unwrap();
+        assert_eq!(l.plugins.iter().map(|e| e.manifest.id.as_str()).collect::<Vec<_>>(), ["weekly-summary"]);
+        assert!(!out.path().join("their-own-1.0.0.sbplugin").exists());
     }
 
     #[test]

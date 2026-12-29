@@ -107,7 +107,7 @@ Prices, notes, clients, addresses and codes are never handed out.
 
 Put each filament in `reagents/<id>.json`, in the same form as [SpoolBook's own](../lore/core). Its `id` starts with your plug-in's id and a dash. It needs `brand`, `name`, `family`, and `sources` that say where the values come from. Use facts from the maker's data sheet; don't copy text or pictures.
 
-A pack only adds filaments. One whose `id` SpoolBook or the person already has is refused by the check, and skipped by the app. Every value must be a number a printer could use: `flow_ratio` 0.5 to 1.5, `fan` 0 to 100, and temperatures that fit the material. `variant_of` isn't allowed.
+A pack only adds filaments. One whose `id` SpoolBook or the person already has is refused by the check, and skipped by the app. Every value must be a number a printer could use: `flow_ratio` 0.5 to 1.5, `fan` 0 to 100, and temperatures that fit the material. `variant_of`, barcodes and store numbers aren't allowed. Each source needs a `kind` (like `data_sheet`) and a `name`, and its `url` must be an https link.
 
 If a filament belongs in every SpoolBook, an open filament database is a better home: see [CONTRIBUTING.md](../CONTRIBUTING.md#filament-data).
 
@@ -172,7 +172,7 @@ What it can't do at all: a plug-in you allow to read your prints *and* connect t
 
 ## For the maintainer
 
-- **Don't list other people's plug-ins until the system shuts the engine in** (SPEC §6h, Next). Packs of filaments or Enchantments have no code, so they can go in.
+- **Don't list other people's plug-ins until the system shuts the engine in** (SPEC §6h, Next). `plugin list` leaves them out and says so. Packs of filaments or Enchantments have no code, so they can go in.
 - Read all of `main.js` and `plugin.json`. The check's summary on the pull request shows what it asks for, what's new, and code that looks hidden. The summary also says when a pull request touches anything outside `plugins/<id>/`. Look at the files yourself too: a pull request can change the check.
 - After merging, on the Mac with the update key: `DRY_RUN=1 scripts/publish-plugins.sh` to look, then `scripts/publish-plugins.sh`.
 - To call one back: add it to `plugins/withdrawn.json`, merge, publish. If it's bad, take its folder away too.

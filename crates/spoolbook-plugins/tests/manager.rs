@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 use spoolbook_data::{Incoming, Read};
+use spoolbook_plugins::list::{Entry, List, Withdrawn};
 use spoolbook_plugins::manager::{Options, State, View, LONGEST};
 use spoolbook_plugins::manifest::Event;
 use spoolbook_plugins::{Manager, Manifest, Package, World};
@@ -376,7 +377,7 @@ fn a_file_that_can_not_be_read_any_more_leaves_no_password_for_another() {
 }
 
 fn filaments(plugin: &str, id: &str, more: Value) -> Result<Package, Vec<String>> {
-    let mut f = json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "name": "data sheet" }] });
+    let mut f = json!({ "id": id, "brand": "b", "name": "n", "family": "PETG", "sources": [{ "kind": "data_sheet", "name": "b PETG", "url": "https://example.com/x.pdf" }] });
     f.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
     let m = json!({ "api": 1, "id": plugin, "name": "Pack", "version": "1.0.0", "summary": "s", "author": { "name": "Lundo" }, "license": "MIT" });
     Package::check(BTreeMap::from([
@@ -389,7 +390,7 @@ fn filaments(plugin: &str, id: &str, more: Value) -> Result<Package, Vec<String>
 
 #[test]
 fn a_filament_s_values_have_to_make_sense() {
-    let good = json!({ "nozzle_temp": { "min": 230, "max": 260 }, "bed_temp": { "range": [70, 80], "textured_pei": 75 }, "flow_ratio": 0.95, "max_volumetric_speed": 12, "fan": { "min": 20, "max": 60 }, "drying": { "temp": 65, "hours": 8 }, "colors": [{ "name": "Black" }] });
+    let good = json!({ "nozzle_temp": { "min": 230, "max": 260 }, "bed_temp": { "range": [70, 80], "textured_pei": 75 }, "flow_ratio": 0.95, "max_volumetric_speed": 12, "fan": { "min": 20, "max": 60 }, "drying": { "temp": 65, "hours": 8 }, "traits": ["matte"], "support_role": { "support": false }, "colors": [{ "name": "Black", "hex": "#101010" }] });
     filaments("sunlu", "sunlu-petg-new", good).unwrap();
     for bad in [
         json!({ "nozzle_temp": { "max": 400 } }),
@@ -406,6 +407,18 @@ fn a_filament_s_values_have_to_make_sense() {
         json!({ "chamber_temp": null }),
         json!({ "variant_of": "esun-petg-basic" }),
         json!({ "start_gcode": "M104 S400" }),
+        json!({ "sources": [null] }),
+        json!({ "sources": [{ "name": "x" }] }),
+        json!({ "sources": [{ "kind": {}, "name": "x" }] }),
+        json!({ "sources": [{ "kind": "x", "name": "x", "url": "javascript:alert(1)" }] }),
+        json!({ "sources": [{ "kind": "x", "name": "x", "url": "http://example.com/" }] }),
+        json!({ "traits": "matte" }),
+        json!({ "traits": [null] }),
+        json!({ "support_role": null }),
+        json!({ "support_role": { "support": "yes" } }),
+        json!({ "colors": [null] }),
+        json!({ "colors": [{ "name": "Black", "hex": 0 }] }),
+        json!({ "colors": [{ "name": "Black", "packages": [{ "gtin": "0123456789012" }] }] }),
     ] {
         assert!(filaments("sunlu", "sunlu-petg-new", bad.clone()).is_err(), "{bad}");
     }
@@ -530,21 +543,59 @@ fn an_update_asks_for_what_is_new() {
     assert!(b.m.install_file(&f, &o.sha256, &BTreeSet::new()).unwrap_err().contains("changed"));
 }
 
+/// Where the list is published, with a key of its own.
+struct Github {
+    keys: minisign::KeyPair,
+    public: String,
+    home: String,
+    files: Arc<Mutex<HashMap<String, Vec<u8>>>>,
+}
+
+fn b64(s: String) -> String {
+    use base64::Engine;
+    base64::engine::general_purpose::STANDARD.encode(s)
+}
+
+impl Github {
+    fn new() -> Github {
+        let keys = minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).unwrap();
+        let files: Arc<Mutex<HashMap<String, Vec<u8>>>> = Default::default();
+        let there = files.clone();
+        let home = serve(move |p| there.lock().unwrap().get(p.trim_start_matches('/')).cloned());
+        Github { public: b64(keys.pk.to_box().unwrap().to_string()), keys, home, files }
+    }
+
+    fn publish(&self, l: &List) {
+        let bytes = serde_json::to_vec(l).unwrap();
+        let sig = minisign::sign(None, &self.keys.sk, &bytes[..], None, None).unwrap().to_string();
+        self.files.lock().unwrap().extend([("plugins.json".to_string(), bytes), ("plugins.json.sig".into(), b64(sig).into_bytes())]);
+    }
+}
+
+#[test]
+fn withdrawing_stops_one_that_never_stops_asking() {
+    let hub = Github::new();
+    let dir = tempfile::tempdir().unwrap();
+    let world = Arc::new(Pretend::default());
+    let b = Bench { m: open(dir.path(), world.clone(), &hub.public, &hub.home), dir, world };
+    b.install(&package("1.0.0", json!({}), NAGS)).unwrap();
+    b.says("x");
+    hub.publish(&List::new(1, vec![], vec![Withdrawn { id: "test-one".into(), up_to: None, why: "It never stops.".into() }]));
+    b.m.update_list().unwrap();
+    assert_eq!(b.view().state, State::Problem);
+    // What it keeps would be written again within a moment.
+    let memory = b.dir.path().join("plugins/test-one/memory.json");
+    std::thread::sleep(Duration::from_millis(200));
+    let _ = std::fs::remove_file(&memory);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(!memory.exists());
+}
+
 #[test]
 fn the_checked_list() {
-    use base64::Engine;
-    use spoolbook_plugins::list::{Entry, List, Withdrawn};
-    let b64 = |s: String| base64::engine::general_purpose::STANDARD.encode(s);
-    let keys = minisign::KeyPair::generate_unencrypted_keypair(minisign::KeyAlgorithm::Ed25519).unwrap();
-    let public = b64(keys.pk.to_box().unwrap().to_string());
-    let files: Arc<Mutex<HashMap<String, Vec<u8>>>> = Default::default();
-    let there = files.clone();
-    let home = serve(move |p| there.lock().unwrap().get(p.trim_start_matches('/')).cloned());
-    let publish = |l: &List| {
-        let bytes = serde_json::to_vec(l).unwrap();
-        let sig = minisign::sign(None, &keys.sk, &bytes[..], None, None).unwrap().to_string();
-        files.lock().unwrap().extend([("plugins.json".to_string(), bytes), ("plugins.json.sig".into(), b64(sig).into_bytes())]);
-    };
+    let hub = Github::new();
+    let (public, home, files) = (hub.public.clone(), hub.home.clone(), hub.files.clone());
+    let publish = |l: &List| hub.publish(l);
     let dir = tempfile::tempdir().unwrap();
     let world = Arc::new(Pretend::default());
     let m = open(dir.path(), world.clone(), &public, &home);
