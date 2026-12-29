@@ -21,7 +21,7 @@ Under **2. Process**, **Start with** defaults to **The file's own settings**. Wi
 
 If you pick one of the new printer's own processes from the menu instead, SpoolBook shows a tick box underneath ("Bring the … settings changed for this model"), ticked by default. "Changed for this model" means the specific print settings the project's author adjusted away from the slicer's standard process for this model — such as extra walls, a brim, or custom supports. Leaving it ticked brings only those model overrides onto the new printer's process; unticking it uses the printer's process plain.
 
-If the file has no model changes, or if it doesn't list which settings were changed, SpoolBook tells you below the menu and lets you inspect the list before opening.
+You can open the list of changed settings below the menu before you decide. If nothing was changed for this model, or the file doesn't say what was changed, SpoolBook tells you there instead.
 
 ## What changes and why
 
@@ -31,7 +31,7 @@ When fitting a project to a new printer, SpoolBook adjusts anything that would b
 - Settings that belong to the old printer — such as arc fitting, exclude object, height slowdown, timelapse mode, and G-code comment options — use the new printer's own values instead when moving to a different printer.
 - Filament and printer tweaks saved inside the file stay behind. Each slot uses your chosen filament preset, and the new printer uses its own machine preset.
 - Post-processing scripts are never carried over, because a script embedded in a `.3mf` file can run programs on your computer. Add a script back in the slicer only if it is yours.
-- Between Orca-family slicers (such as Bambu Studio, OrcaSlicer, and Anycubic Slicer Next), SpoolBook translates shared setting names where it can. If a setting uses a choice the target slicer doesn't have, SpoolBook leaves it out and notes it so you can set it in the slicer.
+- Between Orca-family slicers (such as Bambu Studio, OrcaSlicer, and Anycubic Slicer Next), SpoolBook translates shared setting names where it can. If a setting uses a choice the target slicer doesn't have, SpoolBook leaves it out. When that setting was changed for the model, it tells you, so you can set it in the slicer.
 - Filament-number settings (such as a support interface filament) follow your new slot mapping automatically.
 
 ## Enchantments and matching filaments to slots
