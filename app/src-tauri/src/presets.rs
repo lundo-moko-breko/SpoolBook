@@ -1196,6 +1196,52 @@ pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
     sl::project::read_project(&bytes)
 }
 
+/// A .3mf on this computer for the plate viewer, with the bed of the printer it's being fitted to.
+#[derive(Serialize)]
+pub struct FileView {
+    #[serde(flatten)]
+    view: spoolbook_vault::project::ProjectView,
+    /// None when the slicer's preset doesn't say.
+    fit_bed: Option<spoolbook_vault::project::Bed>,
+}
+
+fn viewable(path: &str) -> CmdResult<&std::path::Path> {
+    if !path.to_ascii_lowercase().ends_with(".3mf") {
+        return Err("Only .3mf projects can be opened in the project viewer.".into());
+    }
+    Ok(std::path::Path::new(path))
+}
+
+/// The plates of a .3mf anywhere on this computer (Transmogrify's preview). Only reads it.
+#[tauri::command]
+pub async fn project_file_view(app: tauri::AppHandle, path: String, slicer: String, account: String, printer: String) -> CmdResult<FileView> {
+    use tauri::Manager;
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<Arc<AppState>>();
+        let view = spoolbook_vault::project::project_view(viewable(&path)?)?;
+        let machine = index(&state, &slicer, Some(&account))?.resolve("machine", &printer);
+        let fit_bed = machine.as_ref().and_then(|m| m.get("printable_area")).and_then(spoolbook_vault::project::bed_from_area);
+        Ok(FileView { view, fit_bed })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// One object of that .3mf: nine little-endian floats per triangle, base64.
+#[tauri::command]
+pub async fn project_file_mesh(path: String, object_id: String) -> CmdResult<Value> {
+    use base64::Engine;
+    tauri::async_runtime::spawn_blocking(move || {
+        let tris = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
+        Ok(serde_json::json!({
+            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&tris)),
+            "triangles": tris.len(),
+        }))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// A file name next to the original that doesn't exist yet:
 /// "Dragon · transmogrified for Big One.3mf", then "… 2.3mf"…
 fn transmogrified_path(source: &std::path::Path, printer: &str) -> PathBuf {

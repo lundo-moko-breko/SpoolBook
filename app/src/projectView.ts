@@ -69,6 +69,29 @@ export function bedCenter(bed: ProjectBed): [number, number] {
   return [bed.origin[0] + bed.width / 2, bed.origin[1] + bed.depth / 2];
 }
 
+/**
+ * The project as Transmogrify would write it: each object keeps its place from
+ * the middle of its plate on the new bed, and old filament N is slot `remap[N - 1]`.
+ */
+export function fitProjectView(view: ProjectView, to: { bed?: ProjectBed | null; remap: number[]; slots: Omit<ProjectViewFilament, "index">[] }): ProjectView {
+  const bed = to.bed ?? view.bed;
+  const [ox, oy] = bedCenter(view.bed);
+  const [nx, ny] = bedCenter(bed);
+  return {
+    ...view,
+    bed,
+    filaments: to.slots.map((s, i) => ({ ...s, index: i + 1 })),
+    objects: view.objects.map((o) => {
+      const transform = [...o.transform];
+      transform[9] += nx - ox;
+      transform[10] += ny - oy;
+      // No filament of its own prints with the first one.
+      const old = o.filament ?? 1;
+      return { ...o, transform, filament: to.remap[old - 1] ?? old };
+    }),
+  };
+}
+
 /** Human-friendly label for the detected slicer. */
 export function slicerLabel(slicer: string | null): string {
   if (slicer === "bambu-studio") return "Bambu Studio";

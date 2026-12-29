@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -554,6 +554,38 @@ async function previewLive(): Promise<LiveEntry[]> {
     out.push({ id: c.id, nickname: c.nickname, kind: route.kind, host: route.host ?? c.network?.ip, live: previewLiveOne(route.host, route.host === "idle"), at: new Date().toISOString() });
   }
   return out;
+}
+
+/** A sample project for the 3D viewer in the browser preview. */
+function previewProjectView(): ProjectView {
+  return {
+    bed: { width: 256, depth: 256, origin: [0, 0], shape: [[0, 0], [256, 0], [256, 256], [0, 256]] },
+    plates: [
+      { index: 1, name: "Main Body", offset: [0, 0] },
+      { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
+    ],
+    objects: [
+      { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
+      { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
+    ],
+    filaments: [
+      { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
+      { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
+    ],
+    slicer: "bambu-studio",
+    thinned: false,
+  };
+}
+function previewProjectMesh(objectId: string): ProjectMesh {
+  const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
+  const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
+  const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
+  const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
+  const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
+  const bytes = new Uint8Array(new Float32Array(f).buffer);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return { data: btoa(bin), triangles: 12 };
 }
 
 export const api = {
@@ -1749,23 +1781,7 @@ export const api = {
       return call("vault_project_view", { id, path, work });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    return {
-      bed: { width: 256, depth: 256, origin: [0, 0], shape: [[0, 0], [256, 0], [256, 256], [0, 256]] },
-      plates: [
-        { index: 1, name: "Main Body", offset: [0, 0] },
-        { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
-      ],
-      objects: [
-        { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
-        { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
-      ],
-      filaments: [
-        { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
-        { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
-      ],
-      slicer: "bambu-studio",
-      thinned: false,
-    };
+    return previewProjectView();
   },
   /** One object's triangles in object space for the .3mf project viewer (desktop-only). */
   async vaultProjectMesh(id: string, path: string, work = false, objectId: string, budget?: number): Promise<ProjectMesh> {
@@ -1773,15 +1789,7 @@ export const api = {
       return call("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
-    const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
-    const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
-    const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
-    const f = [...q(p[0], p[3], p[2], p[1]), ...q(p[4], p[5], p[6], p[7]), ...q(p[0], p[1], p[5], p[4]), ...q(p[1], p[2], p[6], p[5]), ...q(p[2], p[3], p[7], p[6]), ...q(p[3], p[0], p[4], p[7])];
-    const bytes = new Uint8Array(new Float32Array(f).buffer);
-    let bin = "";
-    for (const b of bytes) bin += String.fromCharCode(b);
-    return { data: btoa(bin), triangles: 12 };
+    return previewProjectMesh(objectId);
   },
   /** A small drawn picture of one part. */
   async vaultPartThumb(id: string, path: string): Promise<string | null> {
@@ -2300,6 +2308,16 @@ export const api = {
       filament_changes: [[{ key: "nozzle_temperature", value: "225" }], [], [], []],
       printer_changes: [],
     };
+  },
+  /** The plates of a .3mf on this computer, and the bed of the printer it's being fitted to. Writes nothing. */
+  async projectFileView(path: string, slicer: string, account: string, printer: string): Promise<ProjectView & { fit_bed?: ProjectBed | null }> {
+    if (remote) return call("project_file_view", { path, slicer, account, printer });
+    return { ...previewProjectView(), fit_bed: { width: 350, depth: 350, origin: [0, 0], shape: [[0, 0], [350, 0], [350, 350], [0, 350]] } };
+  },
+  /** One object of that .3mf, for the plate viewer. */
+  async projectFileMesh(path: string, objectId: string): Promise<ProjectMesh> {
+    if (remote) return call("project_file_mesh", { path, objectId });
+    return previewProjectMesh(objectId);
   },
   /** Picks a .3mf project to transmogrify. */
   async pick3mf(): Promise<string | null> {

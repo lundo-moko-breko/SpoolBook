@@ -6,6 +6,8 @@ import { guessPrinter } from "../printerPreset";
 import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
+import ProjectViewer from "./ProjectViewer";
+import { fitProjectView } from "../projectView";
 import { setSiteDownload } from "../siteDownloads";
 import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
@@ -108,6 +110,8 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   /** Settings picked one by one in Compare. */
   const [picks, setPicks] = useState<ComparePicks>({});
   const [comparing, setComparing] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [bedKnown, setBedKnown] = useState(true);
   const setSource = (s: Source | null) => {
     setSourceRaw(s);
     setPicks({});
@@ -408,6 +412,11 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   // so empty slots before the last filled one stay as placeholders.
   const lastFilled = active.reduce((n, x, i) => (contents(x.f, x.slot) ? i : n), -1);
   const order = active.slice(0, lastFilled + 1).map((x) => slotKey(x.f, x.slot));
+  /** The project's filaments as the printer's slots hold them, for the preview. */
+  const previewSlots = active.slice(0, lastFilled + 1).map((x) => {
+    const s = newSlots.find((n) => n.key === slotKey(x.f, x.slot));
+    return { color: s?.hex ?? "#808080", kind: s?.material || null, name: s ? `${s.label}: ${s.name}` : `${labelOf(x.f, x.slot)}: empty` };
+  });
   const remap = source ? map.map((k) => Math.max(1, order.indexOf(k) + 1)) : undefined;
   // Slicer extruder numbers start at 1; 0 = the object's own filament.
   const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
@@ -633,6 +642,11 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
                 {busy === "save" ? "Saving…" : inHub ? "Save and slice" : "Save to the Vault only"}
               </button>
             )}
+            {source && !inHub && preferred && (
+              <button className="btn" disabled={!!busy || !printerPreset} onClick={() => setPreviewing(true)} title={`See the plates on ${c.nickname}'s bed, in the colors of the slots you picked`}>
+                Preview the plates…
+              </button>
+            )}
             {source && !props.output && !inHub && slicers[0] && (
               <>
                 <button className="btn" disabled={!!busy || !process || !!blocked} onClick={() => open(slicers[0], false, true)} title="Writes the fitted project, then opens Add model in the Vault with it">
@@ -652,6 +666,26 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
             </span>
           </label>}
         </section>
+        {previewing && source && preferred && (
+          <ProjectViewer
+            path={source.path}
+            title={`Preview on ${c.nickname}`}
+            note={[
+              bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`,
+              source.info.painted ? "painted colors aren't shown: each part has the color of its own filament" : "",
+            ].filter(Boolean).join(" · ")}
+            load={{
+              view: async () => {
+                const accounts = await api.slicerAccounts(preferred.id);
+                const { fit_bed, ...view } = await api.projectFileView(source.path, preferred.id, accounts[0]?.folder ?? "default", printerPreset);
+                setBedKnown(!!fit_bed);
+                return fitProjectView(view, { bed: fit_bed, remap: remap ?? [], slots: previewSlots });
+              },
+              mesh: (id) => api.projectFileMesh(source.path, id),
+            }}
+            onClose={() => setPreviewing(false)}
+          />
+        )}
         {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
         {source && <PageHelpLink slug="fit-project-to-printer" label="How fitting a project to another printer works" />}
 

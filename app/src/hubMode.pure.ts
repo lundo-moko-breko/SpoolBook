@@ -264,6 +264,8 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   slicerOpenProject: { route: "here", command: "slicer_open_project", reason: "Opens a 3MF project in a local slicer on this computer (also in ALLOWED)." },
   slicerCompareProject: { route: "here", command: "slicer_compare_project", reason: "Compares a local 3MF project with this computer's slicer presets (also in ALLOWED)." },
   projectRead: { route: "here", command: "project_read", reason: "Reads a local 3MF project on this computer (also in ALLOWED for Hub files)." },
+  projectFileView: { route: "here", command: "project_file_view", reason: "Reads the plates of a local 3MF project on this computer for the preview; not in ALLOWED." },
+  projectFileMesh: { route: "here", command: "project_file_mesh", reason: "Reads one object of a local 3MF project on this computer for the preview; not in ALLOWED." },
   calibrationProject: { route: "here", command: "calibration_project", reason: "Not in ALLOWED; generates a calibration 3MF on this computer." },
   slicerAccounts: { route: "here", command: "slicer_accounts", reason: "Reads local slicer account folders on this computer (also in ALLOWED)." },
   slicerBases: { route: "here", command: "slicer_bases", reason: "Not in ALLOWED; reads base preset profiles from this computer's local slicers." },
