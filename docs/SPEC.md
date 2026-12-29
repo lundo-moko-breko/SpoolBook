@@ -1715,7 +1715,49 @@ Next:
 - **Shutting the engine in with the system (needed before other people's plug-ins with code are listed).** A hole in the JavaScript engine must not reach the person's files or SpoolBook's passwords. A small program of its own instead of SpoolBook itself, signed without any keychain rights, that gives up everything before it reads any code: a sandbox profile on macOS, seccomp and Landlock on Linux, a restricted token and a job on Windows. A test on each system tries to open a file, connect, start a program and read the keychain from inside, and has to fail. Whether the keychain answers the engine today isn't tested.
 - **Choosing the computer (Lundo, 2026-12-28; plan).** Each plug-in's box gets "Runs on": the Hub or a Familiar. The plug-in's program starts there, its messages go to the Hub over the Familiar's paired connection, and the Hub still checks and answers all of them, so what it may do and what gets saved is decided in one place. The format needs no change: a plug-in never learns or chooses which computer it is on. Its web requests are then made from that computer, so it can reach what only that computer reaches; the Familiar applies the same address rules. One computer runs a plug-in at a time, with a lease like the other shared jobs (§6c).
 - **Moving without losing anything (plan).** The Hub keeps the settings, what was allowed, and the plug-in's memory, so changing "Runs on" moves only the program. For a second Hub (planned separately), these are copied between the two paired Hubs, passwords over that encrypted connection from keychain to keychain. They are never put in the library folder: anyone who can write there could otherwise install code. A signed package is fetched again; one from a file is sent along with its checksum.
+- **A page of its own in the sidebar (Lundo, 2026-12-29; plan, not in the first version).** See "Plug-in pages" below.
 - Managing plug-ins from a paired phone or computer; themes as plug-ins; Spoolman and Tailscale as built-in boxes with an off switch.
+
+### Plug-in pages (Lundo, 2026-12-29; plan)
+
+A plug-in can bring a page of its own, opened from an icon in the sidebar. Lundo's example is an app like Layerling behind an icon.
+
+**What people see**
+
+- A **Plug-ins** group in the sidebar, only there when a plug-in has a page. It folds, and its items can be moved and hidden per device like the others.
+- Showing a page is a line of its own under "What it may do" ("Show a page in the sidebar"), with the maker's reason. It can be refused at install and switched off later; the rest of the plug-in keeps working. Off, removed or withdrawn, the icon goes too.
+- SpoolBook draws a bar above the page with the plug-in's icon and name, and a menu to its settings. The page can't cover the bar or fill the screen, so it can't pass itself off as SpoolBook asking for a password.
+
+**Two kinds**
+
+1. **A page in the package:** the plug-in's own HTML, scripts, styles and pictures in a `page/` folder, readable source like `main.js`. For things made for SpoolBook.
+2. **An app that runs somewhere else,** like a self-hosted Layerling: the plug-in names a setting that holds its address, and SpoolBook shows that address. The app stays unmodified, is credited, and gets **no data at all** from SpoolBook. Handing it a model is a separate step a person takes, through the files and shared folder already planned for Layerling (§6). SpoolBook doesn't install or run containers for it.
+
+**Keeping a page apart**
+
+- It sits in a sandboxed frame with an origin of its own: no access to SpoolBook's page, storage, sign-in or commands, no pop-ups, and no moving the main window elsewhere.
+- A page from the package loads only its own files. Its content policy blocks every connection, and SpoolBook's own policy lets the frame show nothing but that page, so it can't send data out by going to another address.
+- Its only way to data is a message to SpoolBook. The Hub answers it exactly like a request from `main.js`: same topics, same permission lines, same limits (`crates/spoolbook-data`). A page never gets more than its plug-in has. Passwords in its settings aren't given to a page.
+- **To prove before it ships,** on every system: a test page tries the desktop app's commands, the iPhone app's bridge (some of its calls don't check today that they come from the main page), SpoolBook's storage, a web request, WebRTC and going to another address. Each has to fail. If WebRTC can't be blocked everywhere, a page that reads data counts as one that can send it, and the install question says so.
+
+**Phones and joined computers**
+
+- The Hub hands out the page over its paired connection, so phones, tablets and joined computers show the same one. On a phone it's under More. Withdrawing it on the Hub stops it for all of them.
+- The page has to fit a phone. SpoolBook tells it the size and the theme's colors.
+- What a page shows is what its plug-in may read, which can be more than the person looking may see. So each page has "Who can open it", at first only people who can manage the Hub, and a request also needs the rights of the person who is looking.
+- An outside app is opened by the device itself, so it has to be reachable from there. A plain `http://` app can't be shown inside the Hub's secure page, and some apps refuse to be framed. Then the icon opens it in the browser instead.
+
+**The system sandbox**
+
+A page runs in the web view, which the system already shuts in, and not in the plug-in engine. So it neither needs nor replaces the sandbox around the engine. Pages do count as code: other people's aren't listed until the engine's sandbox is built *and* the tests above pass, and `plugin list` has to look for `page/` as well as `main.js`. An address-only plug-in has no code, but it is reviewed as one that shows an outside website.
+
+**The format can take it**
+
+- Pages come with `"api": 2`. Today's SpoolBook already answers a higher number with "This plug-in needs a newer SpoolBook", and leaves such plug-ins out of the list without losing the others.
+- `"api": 1` plug-ins stay valid and unchanged. Nothing in today's format has to be reserved or renamed.
+- A sketch: `"pages": [{ "id": "main", "label": "Bench scale", "why": "…", "show": "page/index.html" }]`, or `"setting": "address"` instead of `show`.
+
+**Order:** the engine's sandbox, then pages for our own plug-ins, then other people's, then outside apps. Outside apps could come earlier, because they get no data.
 
 ## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
 
