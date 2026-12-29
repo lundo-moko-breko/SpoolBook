@@ -313,6 +313,7 @@ test("bold UI labels in docs/guide/*.md match strings in app/src (outside docume
     "camera watch is paused or sensitivity is too low",
     "cloud drive still syncing",
     "two computers edited the same record offline",
+    "drive not connected",
     "folder moved or renamed",
     "destination not enabled",
     "quiet hours active",

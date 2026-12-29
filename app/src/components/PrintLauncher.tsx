@@ -16,6 +16,7 @@ import { gearLabel, gearOf, installedPlate } from "../gear";
 import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
 import { defaultMap, fileName, FileSettings, nearestProcess, processName, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import CompareSettings from "./CompareSettings";
+import PageHelpLink from "./PageHelpLink";
 import Spool from "./Spool";
 
 /** What you plan for one slot: a spool, a filament (no spool picked), or nothing. Unset = what's loaded. */
@@ -634,6 +635,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           </label>}
         </section>
         {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
+        {source && <PageHelpLink slug="fit-project-to-printer" label="How fitting a project to another printer works" />}
 
       <section className="print-step">
         <h3>2. Process</h3>

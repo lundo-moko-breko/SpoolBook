@@ -1134,7 +1134,7 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
     { label: "Brand preset", detail: row.donor ? `${row.donor.preset}, from ${row.donor.slicer_name}` : row.how === "brand" ? "The base is the brand's own" : "None found", n: count("brand"), on: !!row.donor || row.how === "brand" },
     { label: "Library data", detail: "Temperatures, max flow, density, price, color", n: count("library"), on: count("library") > 0 },
     { label: "Style", detail: styleLabel(row.style || "balanced"), n: count("style"), on: count("style") > 0 },
-    { label: "Calibration", detail: "Coming next: test prints for this printer", on: false },
+    { label: "Calibration", detail: count("attuned") ? "Measured with Attune" : "None yet. Attune this filament to add it", n: count("attuned"), on: count("attuned") > 0 },
     ...(inp.inherited ? [{ label: "Main's changes", detail: "This variant builds on Main", n: count("main"), on: count("main") > 0 }] : []),
     { label: "Your changes", detail: count("yours") ? "Set by you" : "None yet", n: count("yours"), on: count("yours") > 0 },
   ] : [];
@@ -1253,7 +1253,6 @@ function Workbench(props: { target: BenchTarget; pick: Pick; fil: Fil; slicers: 
             Cast to {sl}
           </button>
           <IncludeColor onChange={refresh} />
-          <button className="btn" disabled title="Coming next" style={{ marginTop: 6 }}>Calibrate…</button>
           {variant && saved && mainSaved && (
             <label className="check small" style={{ marginTop: 10, display: "flex" }} title="When on, this variant is Main plus its own changes, so edits to Main flow through.">
               <input type="checkbox" checked={!saved.record.detached} disabled={busy} onChange={(e) => setFollow(e.target.checked)} />

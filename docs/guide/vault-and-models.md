@@ -5,7 +5,7 @@ order: 40
 
 # Vault, 3D viewer, model sites, and trash
 
-**Vault** organizes your 3D models and sliced plates right from a folder on your computer or NAS, with a built-in 3D viewer so you can inspect files before slicing or printing.
+**Vault** organizes your 3D models, multi-part kits, project revisions, and sliced plates right from a folder on your computer or NAS, with a built-in 3D viewer.
 
 ![Vault showing models as pictures, with folders on the left and tags to filter by on top](/help/screens/help-vault.webp)
 
@@ -15,13 +15,44 @@ order: 40
 - Browse models in **Grid** or sortable **List** view, and filter by ownership, category, subcategory, or search terms.
 - Drag and drop models onto category branches in the tree to organize them.
 
+## Models with several parts
+
+When a model folder contains multiple STL, 3MF, or STEP parts, open the model to use the parts browser:
+
+- Folders fold and expand, and **Find a part** filters by name. Switch between **Pictures** and **List** views.
+- Tick one or more parts and click Edit part… (or Edit N parts…) to set how many to print, a group name, material, color, print status (**To print**, **Printed**, **Failed**, or **Done**), supports, or notes.
+- For STEP files (`.step` / `.stp`), SpoolBook converts them locally to cached STL meshes with the bundled `spoolbook-step` helper. Use **Rebuild mesh** if you want to regenerate a part's mesh.
+- Tick the parts you want to print and click **New project for a printer** to pick a printer, assign a loaded filament slot to each part when more than one slot is loaded, lay out the quantities in rows on a plate, and open the new project in your slicer.
+
+## Adding files to a model
+
+Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked model stays in your own folder, so add files to it there.
+
+## Working copies and revisions
+
+Opening a kept `.3mf` project in a slicer always opens a working copy, so your saved revision never changes on its own.
+
+- When you save changes in the slicer, SpoolBook marks the working copy as **Changed** and lets you choose what to do with it:
+  - **Keep as new revision**: saves your work as the next revision. Pick a **Branch** (such as `main` or a printer code) and add **What changed** notes. The previous revision stays safely renamed with its revision number.
+  - **Overwrite**: replaces the kept file it came from. The older copy moves to `.spoolbook/trash` for 30 days.
+  - **Throw away**: deletes the working copy, with the changes in it. The kept file isn't touched.
+- Copies someone is working on at another computer show under **Open on other computers**. See [Connect a computer to a Hub](connect-computer-to-hub.md) for how these backups work.
+- Click a kept file to rename it, add a label or notes, set its status (**Tested**, **Good**, **Failed**, or **Archived**), star it with **Use this one first**, or delete it to `.spoolbook/trash` (kept for 30 days; the newest revision on `main` cannot be deleted).
+
+## Slicing and starting a print
+
+- Click **Slice…** on a project to slice a copy with your configured slicer CLI. Choose **Every plate** or **One plate**, decide whether to stop on warnings or allow mixed filament temperatures, or click **Change filaments first…** before slicing.
+- Finished `.gcode.3mf` plates appear under **Ready to print**, grouped by printer. If you edit and keep a newer project revision after slicing, SpoolBook flags the old plate with **Older revision** so you know to slice again.
+- Click **Print…** on any ready plate to send it to a compatible printer. On a phone, SpoolBook queues the print through your Hub and opens the start options.
+
 ## Built-in 3D and G-code viewer
 
 Click any `.3mf`, `.stl`, `.step`, or sliced plate file in the Vault to inspect it in 3D:
 
 - Orbit, pan, and zoom around the model or build plate.
 - For sliced `.gcode.3mf` plates, scrub through layers and inspect filament assignments.
-- STEP files (`.step` / `.stp`) are converted locally to cached STL meshes by the bundled `spoolbook-step` helper.
+
+To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a project to another printer](fit-project-to-printer.md).
 
 ## Model sites
 

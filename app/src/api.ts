@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -188,7 +188,7 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 let joined: Promise<boolean> | null = null;
 const isJoined = () => (joined ??= import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("hub_link_joined")).catch((e) => ((joined = null), Promise.reject(e))));
 /** Whether this window shows a Hub on another computer. */
-export const onJoinedComputer = async () => inTauri && (await isJoined());
+export const onJoinedComputer = async () => (inTauri ? await isJoined() : !inHub && !inDemo && previewHubLink.mode === "hub");
 const noteJoined = (l: HubLink): HubLink => ((joined = Promise.resolve(l.mode === "hub")), l);
 
 /** Something from the Hub this computer joined, with the errors a phone would get. */
@@ -352,6 +352,9 @@ async function seedMem() {
 export const isPreview = !remote;
 /** On the computer (the desktop app, or the browser preview), not a phone or demo. */
 export const onComputer = !inHub && !inDemo;
+const previewDrafts: VaultDraft[] = [
+  { device: "d2", computer: "Workshop Laptop", file: "swing-bin.3mf", from: "swing-bin.3mf", size: 3_600_000, at: "2026-12-12T18:42:00Z", mine: false },
+];
 let previewHb: HomebridgeStatus["settings"] = null;
 const PREVIEW_SENSORS: SensorNow[] = [
   { id: "homebridge:0E:AA:7", name: "Garage Sensor", maker: "Meross", model: "MS100", temperature_c: 18.4, humidity_pct: 41, battery_low: false },
@@ -459,7 +462,7 @@ function previewLiveOne(host = "", idle = false): Live {
     ],
     active_slot: 1, camera: true, thumbnail: false, model: "Anycubic Kobra S1 Max", firmware: "v0.12.0", control: "anycubic",
     options: [{ name: "Bed leveling", on: true }, { name: "Resonance compensation", on: true }, { name: "Flow calibration", on: false }, { name: "Timelapse", on: true }, { name: "AI failure detection", on: true }],
-    fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0 }],
+    fans: [{ id: "part", name: "Part cooling", pct: 100, settable: true }, { id: "aux", name: "Aux", pct: 30, settable: true }, { id: "box", name: "Chamber", pct: 0, settable: true }],
     feeders: [{ unit: "ACE", id: 0, temp: 41, humidity: 18, drying: { target: 55, remain_min: 130 }, can_dry: true }],
     ...(host === "h2d" ? {
       model: "Bambu Lab H2D", control: "bambu", options: undefined, feeders: undefined, active_slot: 4, nozzle_slots: [3, 4], active_nozzle: 2,
@@ -561,12 +564,12 @@ export const api = {
         ? call("get_status")
         : Promise.resolve({
             library:
-              previewHubLink.mode === "none"
+              previewHubLink.mode === "none" || previewLibraryAway
                 ? null
                 : previewHubLink.mode === "hub"
                   ? { path: previewHubLink.address ?? "(hub)", name: previewHubLink.library_name ?? "Workshop Library", id: "hub-preview" }
                   : { path: previewHubLink.kept_folder ?? "(browser preview)", name: previewName, id: "preview" },
-            library_error: null,
+            library_error: previewLibraryAway ? "Folder not found: ~/NAS/SpoolBook_Library. If it is on a network or cloud drive, check that the drive is connected." : null,
             lore_dir: "(preview)",
             device_id: "preview",
           }),
@@ -1376,6 +1379,10 @@ export const api = {
   },
   /** Opens a model's file (or its folder) in its own app, in Finder/Explorer, or in a slicer (desktop). */
   async vaultOpen(id: string, how: "open" | "reveal" | "slicer", path?: string, slicer?: string): Promise<void> {
+    if (how === "slicer" && path && slicer && (await onJoinedComputer())) {
+      if (inTauri) await fromHub("hub_copy_open", { id, path, work: false, slicer });
+      return;
+    }
     if (remote) return vcall("vault_open", { id, how, path: path ?? null, slicer: slicer ?? null });
   },
   async vaultRefresh(id: string): Promise<StoredRecord<Artifact>> {
@@ -1488,10 +1495,23 @@ export const api = {
   /** Working copies in the model's work folder: opened in a slicer, or new projects. */
   async vaultWork(id: string): Promise<VaultWork[]> {
     if (inDemo) return [];
+    if (inTauri && (await isJoined())) {
+      // The copies on this computer still show while the Hub is away.
+      const [mine, hubs] = await Promise.all([fromHub<VaultWork[]>("hub_copy_list", { id }), vcall<VaultWork[]>("vault_work", { id }).catch(() => [])]);
+      return [...mine.map((w) => ({ ...w, here: true })), ...hubs];
+    }
     if (remote) return vcall("vault_work", { id });
+    if (id === "swing-bin" && previewHubLink.mode === "hub") return [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: null, changed: true, size: 3_500_000, note: "", kind: "project", here: true, backed_up: true }, { file: "swing-bin_AC-KobraS1M.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "Set up for Big One", kind: "project" }];
     return id === "swing-bin" ? [{ file: "swing-bin.3mf", from: "swing-bin.3mf", rev: "r2", changed: true, size: 3_500_000, note: "", kind: "project" }, { file: "swing-bin_AC-KobraS1M.gcode.3mf", from: "", rev: null, changed: true, size: 2_100_000, note: "", kind: "sliced" }] : [];
   },
-  async vaultWorkKeep(id: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+  async vaultWorkKeep(id: string, file: string, branch: string, notes: string, here = false): Promise<StoredRecord<Artifact>> {
+    if (inTauri && here) {
+      const path = await fromHub<string>("hub_copy_path", { id, file });
+      const kept = await vcall<StoredRecord<Artifact>>("vault_revision", { id, path, branch, notes });
+      // It's in the Vault now, so a copy that can't be removed doesn't make this fail.
+      await fromHub("hub_copy_discard", { id, file }).catch(() => {});
+      return kept;
+    }
     return vcall("vault_work_keep", { id, file, branch, notes });
   },
   /** Puts a working copy over the revision it came from (the old file goes to the model's trash). */
@@ -1674,12 +1694,36 @@ export const api = {
   async vaultTrashRestore(id: string, file: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_trash_restore", { id, path: file });
   },
-  async vaultWorkDiscard(id: string, file: string): Promise<void> {
+  async vaultWorkDiscard(id: string, file: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_discard", { id, file });
     if (remote) return vcall("vault_work_discard", { id, file });
   },
   /** Opens a working copy again in a slicer, or shows it in Finder/Explorer (no slicer). */
-  async vaultWorkOpen(id: string, file: string, slicer?: string): Promise<void> {
+  async vaultWorkOpen(id: string, file: string, slicer?: string, here = false): Promise<void> {
+    if (inTauri && here) return fromHub("hub_copy_again", { id, file, slicer: slicer ?? null });
+    // A copy on the Hub, from a computer connected to it: get it, then open it here.
+    if (inTauri && slicer && (await isJoined())) return fromHub("hub_copy_open", { id, path: file, work: true, slicer });
     if (remote) return vcall("vault_work_open", { id, file, slicer: slicer ?? null });
+  },
+  /** On a computer connected to a Hub: changed copies here that aren't a revision yet. */
+  async vaultUnsent(): Promise<{ id: string; file: string; backed_up: boolean }[]> {
+    if (!(await onJoinedComputer())) return [];
+    return inTauri ? fromHub("hub_copy_unsent", {}) : [{ id: "swing-bin", file: "swing-bin.3mf", backed_up: true }];
+  },
+  /** Backups on the Hub of a model's working copies on the computers connected to it. */
+  async vaultDrafts(id: string): Promise<VaultDraft[]> {
+    if (inTauri) return vcall("vault_drafts", { id });
+    if (inHub || inDemo || id !== "swing-bin") return [];
+    const here = (await onJoinedComputer()) ? [{ ...previewDrafts[0], device: "d1", computer: "This computer", mine: true }] : [];
+    return [...here, ...previewDrafts];
+  },
+  /** Makes such a backup the newest revision. The copy on that computer stays. */
+  async vaultDraftKeep(id: string, device: string, file: string, branch: string, notes: string): Promise<StoredRecord<Artifact>> {
+    return vcall("vault_draft_keep", { id, device, file, branch, notes });
+  },
+  /** Throws such a backup away: only on the Hub's computer. */
+  async vaultDraftDiscard(id: string, device: string, file: string): Promise<void> {
+    return vcall("vault_draft_discard", { id, device, file });
   },
   /** A file's full path on this computer (kept, or a working copy). */
   async vaultPath(id: string, path: string, work = false): Promise<string> {
@@ -2767,6 +2811,8 @@ let previewHubCert: HubCert = (() => {
   }
 })();
 
+/** `?preview_library_away`: the library folder can't be reached. */
+const previewLibraryAway = !remote && !inDemo && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_library_away");
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
 /** A pretend move of the library, for the browser preview. */
 // Browser preview: ?preview_background=off | running | keychain | restart | stopped | unsupported

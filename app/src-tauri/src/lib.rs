@@ -332,7 +332,7 @@ fn status_of(state: &AppState, library_error: Option<String>) -> Status {
 fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     let p = Path::new(path);
     if !p.is_dir() {
-        return Err(format!("Folder not found: {path}. Is your cloud drive signed in and synced?"));
+        return Err(format!("Folder not found: {path}. If it is on a network or cloud drive, check that the drive is connected."));
     }
     let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "SpoolBook Library".into());
     let mut lib = Library::open_or_create(Box::new(FolderStore::new(p)), &name).map_err(err)?;
@@ -375,12 +375,17 @@ pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<
     if let Some(dir) = state.settings_path.parent() {
         std::fs::create_dir_all(dir).map_err(err)?;
     }
-    std::fs::write(&state.settings_path, to_pretty(settings).map_err(err)?).map_err(err)
+    // In one step, so a crash or a full disk can't leave half a file behind.
+    let tmp = state.settings_path.with_extension("json.tmp");
+    std::fs::write(&tmp, to_pretty(settings).map_err(err)?).map_err(err)?;
+    std::fs::rename(&tmp, &state.settings_path).map_err(err)
 }
 
 #[tauri::command]
-fn get_status(state: State<'_, Arc<AppState>>) -> Status {
-    status_now(&state)
+async fn get_status(state: State<'_, Arc<AppState>>) -> CmdResult<Status> {
+    // On a thread of its own: a network drive that is going away can take long to answer.
+    let state = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || status_now(&state)).await.map_err(err)
 }
 
 fn status_now(state: &AppState) -> Status {
@@ -1212,15 +1217,23 @@ fn find_lore_dir(resources: Option<PathBuf>) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lore")
 }
 
+/// This computer's settings. A file that can't be read is kept beside the new one, so
+/// the library folder and the rest in it can still be looked up.
+fn read_settings(path: &Path) -> Settings {
+    let Ok(bytes) = std::fs::read(path) else { return Settings::default() };
+    serde_json::from_slice(&bytes).unwrap_or_else(|e| {
+        eprintln!("settings can't be read ({}): {e}; starting with new ones", path.display());
+        let _ = std::fs::copy(path, path.with_extension("json.unreadable"));
+        Settings::default()
+    })
+}
+
 /// Everything SpoolBook knows while it runs, from this computer's settings.
 /// Also says whether the Hub is switched on.
 fn build_state(config_dir: PathBuf, data_dir: PathBuf, resources: Option<PathBuf>) -> (AppState, bool) {
     let index_dir = data_dir.join("index");
     let settings_path = config_dir.join("settings.json");
-    let mut settings: Settings = std::fs::read(&settings_path)
-        .ok()
-        .and_then(|b| serde_json::from_slice(&b).ok())
-        .unwrap_or_default();
+    let mut settings = read_settings(&settings_path);
     forward::install_identity_loader();
     let forwarder = Arc::new(spoolbook_forward::Forwarder::open(
         &data_dir,
@@ -1274,6 +1287,7 @@ fn start_background(host: &Host, hub_on: bool) {
     notifications::start(host.clone());
     runs::start(host.clone());
     hub_cert::start(host.clone());
+    hub_link::start_backups(host.clone());
     let h = host.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -1404,6 +1418,12 @@ pub fn run() {
             hub_link::hub_link_joined,
             hub_link::hub_link_bytes,
             hub_link::hub_link_save,
+            hub_link::hub_copy_open,
+            hub_link::hub_copy_again,
+            hub_link::hub_copy_list,
+            hub_link::hub_copy_path,
+            hub_link::hub_copy_unsent,
+            hub_link::hub_copy_discard,
             hub_status,
             hub_set_enabled,
             hub_pair,
@@ -1662,6 +1682,21 @@ mod tests {
         for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
             assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn settings_that_cannot_be_read_are_kept() {
+        let (dir, state) = test_app();
+        let path = dir.path().join("settings.json");
+        assert!(read_settings(&path).library_path.is_none(), "no file yet");
+        let kept = Settings { library_path: Some("somewhere".into()), device_id: "d1".into(), ..Default::default() };
+        save_settings(&state, &kept).unwrap();
+        assert_eq!(read_settings(&path).library_path.as_deref(), Some("somewhere"));
+        assert!(!dir.path().join("settings.json.tmp").exists());
+
+        std::fs::write(&path, "{ \"library_path\": \"some").unwrap();
+        assert!(read_settings(&path).library_path.is_none());
+        assert_eq!(std::fs::read_to_string(dir.path().join("settings.json.unreadable")).unwrap(), "{ \"library_path\": \"some");
     }
 
     #[test]

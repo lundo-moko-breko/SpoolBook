@@ -1,6 +1,6 @@
 import PageHelpLink from "../components/PageHelpLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api, bridgePrinter, inDemo, inHub, wallLink } from "../api";
+import { api, bridgePrinter, inDemo, inHub, onJoinedComputer, wallLink } from "../api";
 import { useBack } from "../phoneBack";
 import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
@@ -13,7 +13,7 @@ import { isProject3mf } from "../projectView";
 import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
 import { fileSource } from "../gcodeView/zip";
 import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
-import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, WorkCopies } from "../components/VaultWork";
+import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, UnsentCopies, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { printerCode } from "../printerCode";
 import { showWhen } from "../time";
@@ -1058,6 +1058,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         ) : (
         <div className="grid-wrap vault-wrap vault-main">
           {error && <div className="notice error">{error}</div>}
+          {desktop && <UnsentCopies titleOf={(id) => list.find((r) => r.record.id === id)?.record.title} onOpen={setOpenId} />}
           {moveError && (
             <div className="notice error vault-move-error">
               <span>{moveError}</span>
@@ -1705,6 +1706,33 @@ function ArtifactView(props: {
     [ws.prints, a, linkedPrintIds, artifactStems],
   );
   // Slicing here: the dialog, and the slice the page follows (it keeps going when the dialog closes).
+  // A problem is said at the top of the page, which may be scrolled away from the button that caused it.
+  const sayRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (error) sayRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
+  // Connected to a Hub: the model's folder is on another computer, and a slicer gets a copy from there.
+  const [joined, setJoined] = useState(false);
+  useEffect(() => {
+    onJoinedComputer().then(setJoined).catch(() => {});
+  }, []);
+  const [opening, setOpening] = useState<string | null>(null);
+  const openInSlicer = (path: string, slicer: SlicerInfo) => {
+    if (opening) return;
+    setOpening(path);
+    run(async () => {
+      if (joined) setNote(`Getting ${path} from the Hub…`);
+      try {
+        await api.vaultOpen(a.id, "slicer", path, slicer.id);
+      } catch (e) {
+        setNote(null);
+        throw e;
+      }
+      setWorkStamp(Date.now());
+    }, joined
+      ? `Opened a copy of ${path} in ${slicer.name}. Save there as usual: the copy shows up under Working copies, where you can keep it as a new revision on the Hub.`
+      : `Opened a working copy of ${path} in ${slicer.name}. Save there as usual: it shows up under Working copies, and ${path} stays as it is.`).finally(() => setOpening(null));
+  };
   const [slicing, setSlicing] = useState<{ path: string; work: boolean } | null>(null);
   const [sheetFor, setSheetFor] = useState<string | null>(null);
   const [sliceJob, setSliceJob] = useState<string | null>(null);
@@ -1856,12 +1884,13 @@ function ArtifactView(props: {
           Print history ({printHistoryCount})
         </button>
         {props.onMoveTo && <button className="btn" onClick={props.onMoveTo}>Move to…</button>}
-        {desktop && here && <button className="btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
+        {desktop && here && !joined && <button className="btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
         {desktop && <button className="btn" onClick={() => setEditing(true)}>Edit details</button>}
         {!desktop && <button className="btn" onClick={() => setEditing(true)}>Edit</button>}
       </div>
       <div className="grid-wrap vault-view">
-        {error && <div className="notice error">{error}</div>}
+        <div ref={sayRef} style={{ scrollMarginTop: 90 }} />
+        {error && <div className="notice error" role="alert">{error}</div>}
         {props.moveError && (
           <div className="notice error vault-move-error">
             <span>{props.moveError}</span>
@@ -1894,7 +1923,7 @@ function ArtifactView(props: {
         {!here && (
           <div className="notice">
             This model is linked to a folder on another computer{a.link ? ` (${Object.values(a.link.paths)[0]})` : ""}.{" "}
-            {desktop && (
+            {desktop && !joined && (
               <button className="linkish" onClick={async () => { const p = await api.pickAnyFolder(`Where is ${a.title} on this computer?`); if (p) save(() => api.vaultLocate(a.id, p), "Found it."); }}>
                 Locate it on this computer
               </button>
@@ -1906,7 +1935,7 @@ function ArtifactView(props: {
             <div>
               <b>This model is empty.</b>{" "}
               {desktop
-                ? "Add a .3mf project, parts or pictures here. Or put files in its folder yourself, then choose Check files."
+                ? joined ? "Add a .3mf project, parts or pictures here." : "Add a .3mf project, parts or pictures here. Or put files in its folder yourself, then choose Check files."
                 : "Add files to it in SpoolBook on a computer."}
             </div>
             {desktop && (
@@ -1914,8 +1943,8 @@ function ArtifactView(props: {
                 <button className="btn small-btn primary" onClick={() => setRevising(true)}>+ Add a project…</button>
                 <button className="btn small-btn" onClick={() => setAddingFiles("part")}>+ Add parts…</button>
                 <button className="btn small-btn" onClick={() => setAddingFiles("image")}>+ Add pictures…</button>
-                <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>
-                <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>
+                {!joined && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "reveal"))}>Show folder</button>}
+                {!joined && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
               </div>
             )}
           </div>
@@ -2010,7 +2039,7 @@ function ArtifactView(props: {
                         <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
                           {desktop && here && useSlicer && (
-                            <button className="btn small-btn" onClick={() => run(async () => { await api.vaultOpen(a.id, "slicer", f.path, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f.path} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f.path} stays as it is.`)}>Open in {useSlicer.name}</button>
+                            <button className="btn small-btn" disabled={!!opening} onClick={() => openInSlicer(f.path, useSlicer)}>{opening === f.path ? "Opening…" : `Open in ${useSlicer.name}`}</button>
                           )}
                           {desktop && here && !a.link && (
                             <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Rename…</button>
@@ -2031,6 +2060,7 @@ function ArtifactView(props: {
           <WorkCopies
             a={a}
             slicer={useSlicer}
+            joined={joined}
             stamp={workStamp}
             onSaved={(r, msg) => { props.onSaved(r); setNote(msg); }}
             onPrint={(path, work) => setPrinting({ path, work })}
@@ -2064,7 +2094,7 @@ function ArtifactView(props: {
             canOpen={here}
             canEdit={true}
             onView={(p) => here && setViewing({ path: p.path, title: p.name })}
-            onShow={(p) => desktop && here && run(() => api.vaultOpen(a.id, "reveal", p.path))}
+            onShow={(p) => desktop && here && !joined && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}
             onProject={(ps) => setFitting({ parts: ps.map((p) => p.path) })}
             onAdd={desktop && !a.link ? () => setAddingFiles("part") : undefined}
@@ -2088,7 +2118,7 @@ function ArtifactView(props: {
               <div key={f.path} className="vault-doc">
                 <span>{f.label || f.path.split("/").pop()}{f.notes ? <span className="muted small"> · {f.notes}</span> : null}</span>
                 <span className="muted small">{size(f.size)}</span>
-                {desktop && here && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
+                {desktop && here && !joined && <button className="btn small-btn" onClick={() => run(() => api.vaultOpen(a.id, "open", f.path))}>Open</button>}
                 {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
               </div>
             ))}
@@ -2118,7 +2148,7 @@ function ArtifactView(props: {
             </tbody>
           </table>
           <RecentlyDeleted a={a} stamp={a.updated_at ?? ""} onRestored={(r) => { props.onSaved(r); setNote("Restored."); }} onError={setError} />
-          {desktop && here && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
+          {desktop && here && !joined && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
         </details>
 
         {desktop && (
@@ -2143,11 +2173,11 @@ function ArtifactView(props: {
           path={sheetFor}
           onClose={() => setSheetFor(null)}
           tools={{
-            openIn: desktop && here && useSlicer ? { name: useSlicer.name, go: () => { const f = sheetFor; setSheetFor(null); run(async () => { await api.vaultOpen(a.id, "slicer", f, useSlicer.id); setWorkStamp(Date.now()); }, `Opened a working copy of ${f} in ${useSlicer.name}. Save there as usual: it shows up under Working copies, and ${f} stays as it is.`); } } : undefined,
+            openIn: desktop && here && useSlicer ? { name: useSlicer.name, go: () => { const f = sheetFor; setSheetFor(null); openInSlicer(f, useSlicer); } } : undefined,
             slice: here && !a.link ? () => { setSlice(sliceJob ? slice : null); setSlicing({ path: sheetFor, work: false }); } : undefined,
             fit: here ? () => { setFitting({ from: sheetFor }); setSheetFor(null); } : undefined,
             view: here ? () => setViewing({ path: sheetFor, title: a.title }) : undefined,
-            show: desktop && here ? () => run(() => api.vaultOpen(a.id, "reveal", sheetFor)) : undefined,
+            show: desktop && here && !joined ? () => run(() => api.vaultOpen(a.id, "reveal", sheetFor)) : undefined,
             edit: here ? () => setEditingFile(sheetFor) : undefined,
             printSliced: here ? (p) => { setSheetFor(null); setPrinting({ path: p, work: false }); } : undefined,
             previewSliced: here ? (p) => preview(p, false) : undefined,
@@ -2395,9 +2425,17 @@ function PrintPicturesSection(props: {
   const extraItems = [...nonSnapItems.slice(rowCapacity), ...snapItems];
   const toLoad = expanded ? [...nonSnapItems, ...snapItems] : firstRowItems;
 
+  const gone = useRef(false);
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+    };
+  }, []);
+
   // Lazy-load only visible thumbnails while collapsed; load the rest when expanded.
   useEffect(() => {
-    let dead = false;
+    // Not stopped by a redraw: each picture is asked for once, so it would stay blank.
     const pending = toLoad.filter((m) => m.path && !requestedRef.current.has(m.path));
     if (!pending.length) return;
     for (const m of pending) requestedRef.current.add(m.path!);
@@ -2407,15 +2445,12 @@ function PrintPicturesSection(props: {
         if (!m.path || !thumbPath) continue;
         try {
           const u = await api.mediaPicture(thumbPath);
-          if (!dead) setUrls((prev) => ({ ...prev, [m.path!]: u }));
+          if (!gone.current) setUrls((prev) => ({ ...prev, [m.path!]: u }));
         } catch {
           /* best-effort */
         }
       }
     })();
-    return () => {
-      dead = true;
-    };
   }, [toLoad]);
 
   useEffect(() => {

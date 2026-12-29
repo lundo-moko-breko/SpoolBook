@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { printerCode } from "../printerCode";
-import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicePlateStats, SliceStatus, SlicerInfo, StoredRecord, VaultWork } from "../types";
-import { inHub } from "../api";
+import type { Artifact, LiveEntry, QueuedJob, SlicedFile, SlicePlateStats, SliceStatus, SlicerInfo, StoredRecord, VaultDraft, VaultWork } from "../types";
+import { inHub, onJoinedComputer } from "../api";
 import { duration } from "../pages/Monitor";
 import { fitsPrinter, printerName } from "../printFit";
 import { useWorkshop } from "../workshop";
@@ -40,6 +40,8 @@ function branchFor(a: Artifact, w: VaultWork): string {
 export function WorkCopies(props: {
   a: Artifact;
   slicer?: SlicerInfo;
+  /** This computer gets its library from a Hub. */
+  joined?: boolean;
   stamp: number;
   onSaved: (r: StoredRecord<Artifact>, note: string) => void;
   onPrint: (path: string, work: boolean) => void;
@@ -49,10 +51,13 @@ export function WorkCopies(props: {
 }) {
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
-  const [acting, setActing] = useState<{ w: VaultWork; mode: Mode } | null>(null);
+  const [drafts, setDrafts] = useState<VaultDraft[] | null>(null);
+  const [acting, setActing] = useState<{ w: VaultWork; mode: Mode; draft?: VaultDraft } | null>(null);
   const [choice, setChoice] = useState<Record<string, Mode>>({});
   const load = useCallback(() => {
     api.vaultWork(a.id).then(setWork).catch(() => {});
+    // Not known while the Hub is away.
+    api.vaultDrafts(a.id).then(setDrafts).catch(() => setDrafts(null));
   }, [a.id]);
   useEffect(() => {
     load();
@@ -65,7 +70,11 @@ export function WorkCopies(props: {
     };
   }, [load, props.stamp]);
 
-  if (!work.length) return null;
+  const others = (drafts ?? []).filter((d) => !d.mine);
+  const mine = work.filter((w) => w.here && w.changed && w.kind === "project");
+  /** The Hub has this copy's changes. A backup that was used or thrown away elsewhere is gone there. */
+  const safe = (w: VaultWork) => !!w.backed_up && (!drafts || drafts.some((d) => d.mine && d.file === w.file));
+  if (!work.length && !others.length) return null;
   const run = async (f: () => Promise<unknown>) => {
     try {
       await f();
@@ -76,36 +85,51 @@ export function WorkCopies(props: {
   };
   /** What can be done with a copy, the likely one first. */
   const modes = (w: VaultWork): Mode[] => {
+    // The Hub's own copies are looked after there; this computer can only keep one.
+    if (props.joined && !w.here) return w.kind === "project" && !a.link && w.changed ? ["keep"] : [];
     const fromRev = !a.link && !!w.from && !!a.revisions?.some((r) => r.file === w.from);
     if (w.kind !== "project" || a.link) return ["discard"];
     if (!w.changed) return fromRev ? ["discard"] : ["keep", "discard"];
-    return fromRev ? ["keep", "overwrite", "discard"] : ["keep", "discard"];
+    return fromRev && !w.here ? ["keep", "overwrite", "discard"] : ["keep", "discard"];
   };
   const modeLabel = (m: Mode, w: VaultWork) => (m === "keep" ? "Keep as new revision" : m === "overwrite" ? `Overwrite ${w.from}` : "Throw away");
   return (
     <div className="card vault-work">
       <h3>Working copies</h3>
-      <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision or overwrite the one it came from.</p>
-      <table className="vault-table">
+      <p className="muted small">The Vault opens a copy, so the kept files never change on their own. When you like a copy, keep it as a new revision{props.joined ? ": SpoolBook sends it to the Hub" : " or overwrite the one it came from"}.</p>
+      {mine.length > 0 && (
+        <div className="notice" role="note">
+          <b>Your changes aren't a revision yet.</b>{" "}
+          {mine.every(safe)
+            ? "The Hub has a backup of them, in case something happens to this computer."
+            : mine.some((w) => w.backed_up && !safe(w))
+              ? "The Hub's backup was kept as a revision or thrown away on another computer. SpoolBook makes a new one when you save again."
+              : "The Hub gets a backup soon after you save."}{" "}
+          When you're done, choose <b>Keep as new revision</b>.
+        </div>
+      )}
+      {work.length > 0 && <table className="vault-table">
         <tbody>
           {work.map((w) => {
             const ms = modes(w);
             const m = ms.includes(choice[w.file]) ? choice[w.file] : ms[0];
             return (
-              <tr key={w.file}>
+              <tr key={`${w.here ? "here" : ""}/${w.file}`}>
                 <td>
                   <b>{w.file}</b>{" "}
+                  {props.joined && <><span className="tag">{w.here ? "On this computer" : "On the Hub"}</span>{" "}</>}
                   {w.kind === "sliced" ? <span className="tag">Sliced</span> : w.changed ? <span className="tag vault-changed">Changed</span> : <span className="tag">Not saved yet</span>}
+                  {mine.includes(w) && <>{" "}<span className="tag">{safe(w) ? "Backed up" : "Not backed up"}</span></>}
                   <div className="muted small">{w.note || (w.from ? `From ${w.from}${w.rev ? ` (${w.rev})` : ""}` : "")}</div>
                 </td>
                 <td className="muted small vault-meta">{size(w.size)}</td>
                 <td className="vault-actions">
-                  {w.kind === "sliced" && <button className="btn small-btn primary" onClick={() => props.onPrint(w.file, true)}>Print…</button>}
-                  {w.kind !== "sliced" && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
-                  {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id))}>Open again</button>}
-                  {w.kind === "project" && props.onSlice && <button className="btn small-btn" onClick={() => props.onSlice!(w.file)}>Slice…</button>}
-                  <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file))}>Show</button>
-                  <span className="vault-do">
+                  {w.kind === "sliced" && !w.here && <button className="btn small-btn primary" onClick={() => props.onPrint(w.file, true)}>Print…</button>}
+                  {w.kind !== "sliced" && !w.here && <button className="btn small-btn" onClick={() => props.onView(w.file)}>3D</button>}
+                  {w.kind === "project" && props.slicer && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, props.slicer!.id, w.here))}>{props.joined && !w.here ? `Open in ${props.slicer.name}` : "Open again"}</button>}
+                  {w.kind === "project" && !w.here && props.onSlice && <button className="btn small-btn" onClick={() => props.onSlice!(w.file)}>Slice…</button>}
+                  {(!props.joined || w.here) && <button className="btn small-btn" onClick={() => run(() => api.vaultWorkOpen(a.id, w.file, undefined, w.here))}>Show</button>}
+                  {ms.length > 0 && <span className="vault-do">
                     {ms.length > 1 ? (
                       <select className="area-filter" aria-label={`What to do with ${w.file}`} value={m} onChange={(e) => setChoice({ ...choice, [w.file]: e.target.value as Mode })}>
                         {ms.map((x) => <option key={x} value={x}>{modeLabel(x, w)}</option>)}
@@ -114,17 +138,44 @@ export function WorkCopies(props: {
                     <button className={`btn small-btn ${m === "discard" ? "" : "primary"}`} onClick={() => setActing({ w, mode: m })}>
                       {ms.length > 1 ? "Go…" : `${modeLabel(m, w)}…`}
                     </button>
-                  </span>
+                  </span>}
                 </td>
               </tr>
             );
           })}
         </tbody>
-      </table>
+      </table>}
+      {others.length > 0 && (
+        <>
+          <h4>Open on other computers</h4>
+          <p className="muted small">These are backups of copies someone is still working on. Keep one as a new revision if its computer has a problem or isn't at hand.</p>
+          <table className="vault-table">
+            <tbody>
+              {others.map((d) => {
+                const w: VaultWork = { file: d.file, from: d.from, rev: null, changed: true, size: d.size, note: "", kind: "project" };
+                return (
+                  <tr key={`${d.device}/${d.file}`}>
+                    <td>
+                      <b>{d.file}</b> <span className="tag">Open on {d.computer || "another computer"}</span>
+                      <div className="muted small">Backed up {new Date(d.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}{d.from ? ` · From ${d.from}` : ""}</div>
+                    </td>
+                    <td className="muted small vault-meta">{size(d.size)}</td>
+                    <td className="vault-actions">
+                      {!props.joined && <button className="btn small-btn" onClick={() => setActing({ w, mode: "discard", draft: d })}>Throw away…</button>}
+                      {!a.link && <button className="btn small-btn" onClick={() => setActing({ w, mode: "keep", draft: d })}>Keep as new revision…</button>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
+      )}
       {acting && (
         <WorkAction
           a={a}
           w={acting.w}
+          draft={acting.draft}
           mode={acting.mode}
           onClose={() => setActing(null)}
           onDone={(r, msg) => {
@@ -138,10 +189,38 @@ export function WorkCopies(props: {
   );
 }
 
+/** On a computer connected to a Hub: which models have changes here that aren't a revision yet. */
+export function UnsentCopies(props: { titleOf: (id: string) => string | undefined; onOpen: (id: string) => void }) {
+  const [list, setList] = useState<{ id: string; file: string; backed_up: boolean }[]>([]);
+  useEffect(() => {
+    const load = () => api.vaultUnsent().then(setList).catch(() => {});
+    load();
+    const t = window.setInterval(() => document.visibilityState === "visible" && load(), 15000);
+    window.addEventListener("focus", load);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("focus", load);
+    };
+  }, []);
+  if (!list.length) return null;
+  const ids = [...new Set(list.map((w) => w.id))];
+  return (
+    <div className="notice" role="note">
+      <b>{list.length === 1 ? "A changed working copy on this computer isn't a revision yet." : `${list.length} changed working copies on this computer aren't revisions yet.`}</b>{" "}
+      {list.every((w) => w.backed_up) ? "The Hub has a backup." : "Not everything is backed up to the Hub yet."}{" "}
+      When you're done, open the model and keep {list.length === 1 ? "it" : "them"} as a new revision:{" "}
+      {ids.map((id, i) => {
+        const title = props.titleOf(id);
+        return <span key={id}>{i > 0 && ", "}{title ? <button type="button" className="linkish" onClick={() => props.onOpen(id)}>{title}</button> : `${id} (no longer in the Vault)`}</span>;
+      })}
+    </div>
+  );
+}
+
 type Mode = "keep" | "overwrite" | "discard";
 
-function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () => void; onDone: (r: StoredRecord<Artifact> | null, msg: string) => void }) {
-  const { a, w, mode } = props;
+function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; draft?: VaultDraft; onClose: () => void; onDone: (r: StoredRecord<Artifact> | null, msg: string) => void }) {
+  const { a, w, mode, draft } = props;
   const branches = [...new Set(["main", ...Object.keys(a.branches ?? {})])];
   const [branch, setBranch] = useState(() => branchFor(a, w));
   const [notes, setNotes] = useState("");
@@ -152,10 +231,14 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
     setBusy(true);
     setError(null);
     try {
-      if (mode === "keep") props.onDone(await api.vaultWorkKeep(a.id, w.file, branch.trim(), notes.trim()), "Kept as the newest revision. The one before it stays, and the working copy is gone.");
+      if (draft && mode === "keep") props.onDone(await api.vaultDraftKeep(a.id, draft.device, w.file, branch.trim(), notes.trim()), `Kept the backup from ${draft.computer} as the newest revision. The copy on that computer stays as it is.`);
+      else if (draft) {
+        await api.vaultDraftDiscard(a.id, draft.device, w.file);
+        props.onDone(null, "");
+      } else if (mode === "keep") props.onDone(await api.vaultWorkKeep(a.id, w.file, branch.trim(), notes.trim(), w.here), "Kept as the newest revision. The one before it stays, and the working copy is gone.");
       else if (mode === "overwrite") props.onDone(await api.vaultWorkOverwrite(a.id, w.file, notes.trim()), `${w.from} now holds your changes. The file it replaced is in the model's .spoolbook/trash folder for 30 days.`);
       else {
-        await api.vaultWorkDiscard(a.id, w.file);
+        await api.vaultWorkDiscard(a.id, w.file, w.here);
         props.onDone(null, "");
       }
     } catch (e) {
@@ -175,7 +258,9 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; onClose: () 
             Your changes replace {w.from}{rev ? ` (revision ${rev.id})` : ""} in place, for every computer that uses this model store. No new revision is made; the revision notes that it was changed. The old file goes to the model's .spoolbook/trash folder and stays there for 30 days.
           </div>
         )}
-        {mode === "discard" && <p>The working copy is deleted{w.changed && w.kind === "project" ? ", with the changes you saved in it" : ""}. Kept files aren't touched.</p>}
+        {draft && mode === "keep" && <p className="muted">This is the last backup from {draft.computer}, from {new Date(draft.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Anything saved there after that isn't in it. The copy on {draft.computer} stays as it is.</p>}
+        {draft && mode === "discard" && <p>The backup on the Hub is deleted. The copy on {draft.computer} isn't touched, and it's backed up again the next time it's saved there.</p>}
+        {!draft && mode === "discard" && <p>The working copy is deleted{w.changed && w.kind === "project" ? ", with the changes you saved in it" : ""}. Kept files aren't touched.</p>}
         {error && <div className="notice error">{error}</div>}
         {mode !== "discard" && (
           <div className="form-grid">
@@ -387,7 +472,8 @@ export function PrintSliced(props: { artifact: string; path: string; work?: bool
     setBusy(true);
     setError(null);
     try {
-      if (!inHub) {
+      // The file is on the Hub when this is a phone, or a computer connected to it.
+      if (!inHub && !(await onJoinedComputer())) {
         setGo({ entry, file: await api.vaultPath(props.artifact, props.path, props.work) });
       } else {
         const job = await api.vaultSlicedQueue(entry.id, props.artifact, props.path, props.work);

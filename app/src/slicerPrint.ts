@@ -229,15 +229,50 @@ export function evaluateSlicerPrint(opts: {
   return { action: "open_sheet", focusStart: true, map: mapped.map };
 }
 
-/** Queue row status: "ready" when saved choices or automatic exact mapping cover all filaments. */
-export function queueStatusLabel(job: QueuedJob, usableSlots: LiveSlot[]): "ready" | "needs slots" {
+/**
+ * The sent file whose Start print card should open on the slicer's Device page, if any.
+ * The slicer often opens this page only after sending, so the file can already be waiting
+ * at the first look (`before` is null): the newest one whose card hasn't been
+ * closed on this device yet counts too. `justOpened` says so; such a file is never started by itself.
+ */
+export function sentJobToShow(
+  queue: QueuedJob[],
+  before: ReadonlySet<string> | null,
+  shown: ReadonlySet<string>,
+): { job: QueuedJob; justOpened: boolean } | undefined {
+  const open = queue.filter((j) => !j.choices);
+  const job = before ? open.find((j) => !before.has(j.job)) : open.filter((j) => !shown.has(j.job)).at(-1);
+  return job && { job, justOpened: !before };
+}
+
+export type NextQueuedStep =
+  | { action: "start" }
+  | { action: "open_sheet"; focusStart: boolean; reason?: string };
+
+/**
+ * What the queue's start button does with a waiting file. Only a file whose slots and
+ * options were chosen on the Start print card starts straight away. Any other file shows
+ * the card first, even when every filament matches a loaded slot.
+ */
+export function nextQueuedStep(job: QueuedJob, live: Live, printer: Companion): NextQueuedStep {
   if (job.choices) {
-    const allLoaded =
-      job.choices.args.map.length > 0 &&
-      job.choices.args.map.every((m) => usableSlots.some((s) => s.index === m.slot && s.status === "loaded"));
-    return allLoaded ? "ready" : "needs slots";
+    const empty = job.choices.args.map.find((m) => !live.slots.some((s) => s.index === m.slot && s.status === "loaded"));
+    // A slot it needs is empty now: check it on the card.
+    return empty ? { action: "open_sheet", focusStart: false, reason: `Slot ${empty.slot + 1} is empty` } : { action: "start" };
   }
-  return autoMapFilaments(job.file.filaments, usableSlots).exact ? "ready" : "needs slots";
+  const fit = fitOf(job.file, printer);
+  if (!fit.ok) return { action: "open_sheet", focusStart: false, reason: fit.text };
+  const mapped = autoMapFilaments(job.file.filaments, usableSlotsFor(live));
+  return { action: "open_sheet", focusStart: mapped.exact, reason: mapped.reason };
+}
+
+/** Queue row status: "ready" only once the Start print card's choices are saved and their slots are loaded. */
+export function queueStatusLabel(job: QueuedJob, usableSlots: LiveSlot[]): "ready" | "needs slots" | "not set up" {
+  if (!job.choices) return "not set up";
+  const allLoaded =
+    job.choices.args.map.length > 0 &&
+    job.choices.args.map.every((m) => usableSlots.some((s) => s.index === m.slot && s.status === "loaded"));
+  return allLoaded ? "ready" : "needs slots";
 }
 
 /** Label for the queue's primary start button, honouring camera plate_watch === "clear". */
@@ -252,7 +287,7 @@ export function nextPrintButtonLabel(opts: {
     if (opts.plateWatchState === "clear") {
       return opts.hasReadyNext ? "Start next" : "Set up next…";
     }
-    return "Plate cleared, start next";
+    return opts.hasReadyNext ? "Plate cleared, start next" : "Plate cleared, set up next…";
   }
   return opts.hasReadyNext ? "Start next" : "Set up next…";
 }

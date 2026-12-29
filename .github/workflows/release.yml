@@ -58,6 +58,9 @@ jobs:
           - os: ubuntu-22.04
             bundles: appimage,deb
             target: x86_64-unknown-linux-gnu
+          - os: ubuntu-22.04-arm
+            bundles: appimage,deb
+            target: aarch64-unknown-linux-gnu
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -99,7 +102,7 @@ jobs:
             **Downloads**
             - **Mac** (Apple silicon and Intel): the `.dmg`. It is signed and notarized by Apple, so it opens normally. It is added a little after the others.
             - **Windows**: the `-setup.exe` (or the `.msi`). These builds are not signed yet, so Windows SmartScreen may say "Windows protected your PC" from an unknown publisher. Choose **More info**, then **Run anyway**.
-            - **Linux**: the `.AppImage` (make it executable, then run it) or the `.deb`.
+            - **Linux** (Intel/AMD and ARM64): the `.AppImage` (make it executable, then run it) or the `.deb`.
 
             The iPhone app is not available as a download yet.
       # GitHub signs a record that these exact files came from this workflow and tag.

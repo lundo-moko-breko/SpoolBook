@@ -258,6 +258,16 @@ export default function App() {
     }
   }, [reload]);
 
+  // The library folder can't be reached (a network drive that isn't connected yet): look again
+  // now and then, and open it as soon as it is there.
+  useEffect(() => {
+    if (!status?.library_error || inHub || inDemo) return;
+    const t = window.setInterval(() => {
+      api.status().then((s) => { if (s.library || !s.library_error) start(false); }).catch(() => {});
+    }, 10000);
+    return () => window.clearInterval(t);
+  }, [status?.library_error, start]);
+
   const refreshHubLink = useCallback(async (): Promise<HubLinkState | null> => {
     if (inHub || inDemo || phone) return null;
     if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) {
@@ -745,7 +755,7 @@ export default function App() {
                 <span className="lib-ok">●</span> Library: <b>{status.library.name}</b>
               </button>
             ) : (
-              <span className="lib-none">No library folder yet</span>
+              <span className="lib-none">{status?.library_error ? "Can't reach your library folder" : "No library folder yet"}</span>
             )}
           </div>
         </aside>

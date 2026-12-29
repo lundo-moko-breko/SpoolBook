@@ -350,11 +350,11 @@ pub fn call(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, cmd: &str, arg
     each(urls, |u| a.post(&format!("{u}/api/call/{cmd}")).set("Authorization", &format!("Bearer {token}")).send_json(args.clone()))?.into_json().map_err(other)
 }
 
-/// The files a joined computer may fetch: videos, sliced files and downloads
+/// The files a joined computer may fetch: videos, Vault files and downloads
 /// the Hub just signed. Never another command, and never another server.
 fn is_file_path(path: &str) -> bool {
     let plain = !path.contains("..") && !path.contains('#') && !path.chars().any(|c| c.is_control() || c == ' ' || c == '\\');
-    plain && ["/api/media/video?", "/api/media/download/", "/api/sliced?"].iter().any(|p| path.starts_with(p))
+    plain && ["/api/media/video?", "/api/media/download/", "/api/sliced?", "/api/vault/file?"].iter().any(|p| path.starts_with(p))
 }
 
 /// A file from the Hub, or the part of it from the first to the last byte
