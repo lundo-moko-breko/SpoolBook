@@ -144,7 +144,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Spool use and Lore",
-        summary: "Takes the grams off the right spools after a print — even when the Hub runs without a window — and keeps everything in Lore: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes and CSV/PDF reports.",
+        summary: "Takes the grams off the right spools after a print, even when the Hub runs without a window, and keeps everything in Lore: Print log with finished pictures, trouble tickets, alert history, maintenance reminders, private notes and CSV/PDF reports.",
         since: "0.4.0",
       },
       {
@@ -217,7 +217,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Join from other computers",
-        summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes — and add models to the Vault or start prints — without retyping printer access codes. Other devices can't change the Hub's own setup.",
+        summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes. Add models to the Vault and start prints there too, without typing printer access codes again. Other devices can't change the Hub's own setup.",
         since: "0.5.0",
       },
       {
@@ -232,7 +232,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       {
         title: "Built-in Help book and credits",
-        summary: "Read step-by-step offline Help guides right inside SpoolBook — covering setup, joining a Hub, fitting projects to another printer, cameras, notifications and reverse proxies — alongside credits for everything SpoolBook ships.",
+        summary: "Read step-by-step offline Help guides right inside SpoolBook, from setup and joining a Hub to fitting projects to another printer, cameras and notifications. Credits list everything SpoolBook ships.",
         since: "0.5.0",
         more: { href: "/help", label: "Read the help guides" },
       },
