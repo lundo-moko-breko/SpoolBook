@@ -644,6 +644,9 @@ The artifact viewer shows the plates in 3D, using the companion's real bed (Orca
 - **Compare view:** two imbuements side by side, such as the same revision on the A1 Mini and the SPARKX i8, or two revisions on the same printer.
 - Simple layout edits (move, rotate on the plate, auto-center, basic grid) saved into the imbuement.
 - Thumbnails come from the `.3mf` where available, so the Vault grid loads fast.
+- **Transmogrify preview** (built): **Preview the plates…** in Print setup shows an existing `.3mf` on the chosen printer's bed, in the colors of the slots its filaments move to, before anything is written.
+- **Painting** (Lundo, 2026-12-29; planned, not started): first, show a model's painted colors in the viewer, which today draws each part in one color. Then painting tools that supplement OrcaSlicer's rather than replace them. Maybe eventually, wrap a texture around a model and turn it into a painting scheme for the filaments at hand.
+- **Color mixing** (Lundo, 2026-12-29; planned with painting, not started): show what a model could look like from a few mixed filaments. On a four-color printer, that is cyan, yellow and magenta with white, black or gray in the fourth slot, shown side by side so the best fourth filament is easy to pick. SpoolBook could also suggest good, easy mixes from the filaments already loaded. The previews would build on what the catalog keeps for each filament: its measured color (see Accurate colors) and its HueForge TD, how far light passes through it (see Filament specs).
 
 Built with three.js in the app's web view, which loads STL and 3MF natively.
 
@@ -655,7 +658,7 @@ Built with three.js in the app's web view, which loads STL and 3MF natively.
 
 #### Limits
 
-- SpoolBook places objects simply (centered or basic grid). Packing, support painting and per-object modifiers stay in the slicer.
+- SpoolBook places objects simply (centered or basic grid). Packing, support painting and per-object modifiers stay in the slicer (color painting tools are planned, see Plate viewer).
 - Mesh editing (like adding text) happens in the slicer or CAD tool. SpoolBook versions the results.
 - Model files can be large. The Vault lives in the synced library folder by default, with an option to keep `blobs/` in a separate local or synced folder.
 - The Vault deliberately **does not use git internally**, because git repositories inside iCloud, OneDrive or Google Drive folders corrupt easily. Its own one-file-per-revision layout syncs safely.

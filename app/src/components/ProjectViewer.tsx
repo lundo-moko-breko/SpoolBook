@@ -11,7 +11,7 @@ import {
   transformToMatrix4Elements,
   usedFilamentIndices,
 } from "../projectView";
-import type { ProjectView } from "../types";
+import type { ProjectMesh, ProjectView } from "../types";
 import CloseX from "./CloseX";
 
 type SceneHandles = {
@@ -26,13 +26,19 @@ type SceneHandles = {
  * filament, filament legend, and lazy per-plate mesh loading.
  */
 export default function ProjectViewer(props: {
-  id: string;
+  /** The Vault model it's in; none with `load`. */
+  id?: string;
   path: string;
   work?: boolean;
   title: string;
+  /** Where the project comes from when it isn't a Vault file. */
+  load?: { view: () => Promise<ProjectView>; mesh: (objectId: string) => Promise<ProjectMesh> };
+  /** What the picture leaves out. */
+  note?: string;
   onClose: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const loadRef = useRef(props.load);
   const [view, setView] = useState<ProjectView | null>(null);
   const [activePlate, setActivePlate] = useState<number>(1);
   const [loadingPlate, setLoadingPlate] = useState(false);
@@ -50,8 +56,7 @@ export default function ProjectViewer(props: {
     setView(null);
     setError(null);
     meshCacheRef.current.clear();
-    api
-      .vaultProjectView(props.id, props.path, props.work)
+    (loadRef.current ? loadRef.current.view() : api.vaultProjectView(props.id ?? "", props.path, props.work))
       .then((v) => {
         if (gone) return;
         setView(v);
@@ -256,7 +261,7 @@ export default function ProjectViewer(props: {
     setError(null);
     Promise.all(
       missing.map(async (objectId) => {
-        const m = await api.vaultProjectMesh(props.id, props.path, props.work, objectId);
+        const m = await (loadRef.current ? loadRef.current.mesh(objectId) : api.vaultProjectMesh(props.id ?? "", props.path, props.work, objectId));
         return [objectId, decodeBase64Floats(m.data)] as const;
       }),
     )
@@ -338,7 +343,7 @@ export default function ProjectViewer(props: {
     return counts;
   }, [view]);
 
-  const name = props.path.split("/").pop() ?? props.path;
+  const name = props.path.split(/[\\/]/).pop() ?? props.path;
   return (
     <div className="overlay center" onClick={props.onClose}>
       <div className="modal model-viewer project-viewer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D project view of ${name}`}>
@@ -346,7 +351,7 @@ export default function ProjectViewer(props: {
         <div className="model-viewer-head project-viewer-head">
           <h2>{props.title}</h2>
           <span className="muted small vault-path project-viewer-file">{name}</span>
-          {view && <span className="tag project-viewer-slicer">{slicerLabel(view.slicer)}</span>}
+          {view && !props.load && <span className="tag project-viewer-slicer">{slicerLabel(view.slicer)}</span>}
           <span style={{ flex: 1 }} />
           <div className="project-viewer-actions">
             <button className="btn small-btn" onClick={() => reset.current()} disabled={!view}>Reset view</button>
@@ -405,6 +410,7 @@ export default function ProjectViewer(props: {
           <div className="muted small model-viewer-foot project-viewer-foot">
             Bed {Math.round(view.bed.width)} × {Math.round(view.bed.depth)} mm · {activeObjs.length} {activeObjs.length === 1 ? "object" : "objects"} · {activeTris.toLocaleString()} triangles
             {view.thinned ? " · simplified for the viewer (the file itself is unchanged)" : ""}
+            {props.note ? ` · ${props.note}` : ""}
             <span className="project-viewer-hint"> · drag to turn, scroll to zoom, right-drag to move</span>
           </div>
         )}

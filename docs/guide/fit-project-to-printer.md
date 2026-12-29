@@ -48,6 +48,10 @@ Before opening the slicer, click **Compare settings…** under **2. Process** to
 - By default, **Compare settings** lists only where the new project differs from the file. Tick **Also show where only the printer's process differs** to see everything else, or use **Find a setting** to filter by name.
 - Click a value in **The file** or **The printer's process** to pick it for that setting. Hand-picked values win over enchantments too. Click the same value again to undo it, click **Undo all picks** to clear all of them, and click **Done** when ready.
 
+## Preview the plates
+
+Click **Preview the plates…** before you open or save the project to see it in 3D: every plate on the new printer's bed, with each part in the color of the slot it moves to. Nothing is written. Painted colors aren't shown, because each part has one color in this view, and supports and layers appear only after slicing. The preview is on computers only.
+
 ## What to check in the slicer before printing
 
 SpoolBook warns you about mismatches it can spot, but always preview the sliced plate before printing:
