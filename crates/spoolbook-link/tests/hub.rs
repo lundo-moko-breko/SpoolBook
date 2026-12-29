@@ -173,3 +173,50 @@ async fn sends_a_file_and_never_a_path() {
     .await;
     hub.stop();
 }
+
+/// Who answers at `name` to a program that trusts only `root`.
+fn answers(port: u16, name: &str, root: &str) -> bool {
+    use rustls::pki_types::{pem::PemObject, CertificateDer, ServerName};
+    let mut roots = rustls::RootCertStore::empty();
+    roots.add(CertificateDer::from_pem_slice(root.as_bytes()).unwrap()).unwrap();
+    let config = rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider())).with_safe_default_protocol_versions().unwrap().with_root_certificates(roots).with_no_client_auth();
+    let mut c = rustls::ClientConnection::new(Arc::new(config), ServerName::try_from(name.to_string()).unwrap()).unwrap();
+    let mut tcp = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+    while c.is_handshaking() {
+        if c.complete_io(&mut tcp).is_err() {
+            return false;
+        }
+    }
+    true
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_own_certificate_never_locks_out_joined_computers() {
+    let data = tempfile::tempdir().unwrap();
+    let (ca, theirs) = (Ca::generate("Test").unwrap(), Ca::generate("A public authority").unwrap());
+    let hub = hub(data.path(), &ca).await;
+    let link = parse_link(&hub.new_pairing().url).unwrap();
+    let joined = off(move || join(&link, check(&link).unwrap(), "Desk A1", "computer").unwrap()).await;
+
+    // It covers the name the computer uses, too.
+    let (chain, key) = theirs.leaf(&["prints.example.com".into(), "localhost".into()], &[]).unwrap();
+    hub.set_own_cert(Some(spoolbook_hub::OwnCert::check(&chain, &key).unwrap()));
+    let info = hub.own_cert().unwrap();
+    assert_eq!((info.kept_by_hub, info.expired), (vec!["localhost".to_string()], false));
+
+    let (port, ours, public) = (hub.info.port, ca.cert_pem.clone(), theirs.cert_pem.clone());
+    off(move || {
+        assert!(answers(port, "prints.example.com", &public));
+        assert!(!answers(port, "prints.example.com", &ours));
+        assert!(answers(port, "localhost", &ours));
+        assert!(!answers(port, "localhost", &public));
+        let mut urls = joined.urls.clone();
+        assert_eq!(status(&agent(&joined.ca_pem).unwrap(), &mut urls, &joined.token).unwrap()["paired"], true);
+    })
+    .await;
+
+    hub.set_own_cert(None);
+    let (port, public) = (hub.info.port, theirs.cert_pem);
+    assert!(!off(move || answers(port, "prints.example.com", &public)).await);
+    hub.stop();
+}

@@ -58,6 +58,7 @@ mod keep_awake {
     }
 }
 mod host;
+mod hub_cert;
 mod hub_link;
 mod hub_ports;
 mod library_move;
@@ -195,6 +196,9 @@ pub(crate) struct Settings {
     /// The Hub this computer joined, when its library comes from one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) joined_hub: Option<hub_link::Saved>,
+    /// The person's own certificate for the Hub.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) hub_cert: Option<hub_cert::Saved>,
 }
 
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize)]
@@ -215,6 +219,8 @@ pub(crate) struct AppState {
     hub_error: Mutex<Option<String>>,
     /// What a starting Hub is waiting on, shown while it starts.
     hub_stage: Mutex<Option<String>>,
+    /// Why the person's own certificate isn't used.
+    hub_cert_error: Mutex<Option<String>>,
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
@@ -247,6 +253,7 @@ impl AppState {
             hub: Mutex::new(None),
             hub_error: Mutex::new(None),
             hub_stage: Mutex::new(None),
+            hub_cert_error: Mutex::new(None),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),
@@ -938,6 +945,9 @@ async fn start_hub(host: &Host, take_over: bool) -> CmdResult<()> {
     hub.set_audit(Some(std::sync::Arc::new(move |ev| fwd.submit(ev))));
     hub.set_notify_pic(Some(std::sync::Arc::new(notifications::take_picture_by_token)));
     *host.state().hub.lock().unwrap() = Some(hub);
+    // After the Hub is up: the keychain may ask first, and phones shouldn't wait for that.
+    let state = host.shared();
+    std::thread::spawn(move || hub_cert::load(&state));
     #[cfg(desktop)]
     {
         let _ = keep_awake::sync_state(host.state());
@@ -1122,6 +1132,7 @@ fn build_state(config_dir: PathBuf, data_dir: PathBuf, resources: Option<PathBuf
         hub: Mutex::new(None),
         hub_error: Mutex::new(None),
         hub_stage: Mutex::new(None),
+        hub_cert_error: Mutex::new(None),
         sensor_poll: Mutex::new(None),
         sensor_error: Mutex::new(None),
         last_homebridge_sensors: Mutex::new(Vec::new()),
@@ -1153,6 +1164,7 @@ fn start_background(host: &Host, hub_on: bool) {
     watchers::start(host.clone());
     watching::start(host.clone());
     notifications::start(host.clone());
+    hub_cert::start(host.clone());
     let h = host.clone();
     std::thread::spawn(move || loop {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -1248,6 +1260,10 @@ pub fn run() {
             background::background_hub_remove,
             #[cfg(desktop)]
             background::background_hub_quit,
+            hub_cert::hub_cert_status,
+            hub_cert::hub_cert_check,
+            hub_cert::hub_cert_set,
+            hub_cert::hub_cert_remove,
             library_move::library_move_check,
             library_move::library_move_start,
             library_move::library_move_status,

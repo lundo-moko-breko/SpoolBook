@@ -5336,6 +5336,7 @@ dependencies = [
  "tempfile",
  "time",
  "tokio",
+ "x509-parser",
 ]
 
 [[package]]

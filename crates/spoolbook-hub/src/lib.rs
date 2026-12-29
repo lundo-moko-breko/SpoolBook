@@ -14,6 +14,7 @@ mod bridge;
 pub mod ports;
 mod certs;
 mod devices;
+mod own_cert;
 mod uploads;
 
 use std::collections::{BTreeMap, HashMap};
@@ -35,6 +36,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use spoolbook_forward::{Category, LogEvent, Severity};
 
+pub use own_cert::{OwnCert, OwnCertInfo};
 pub use uploads::{FILE_COMMANDS, FILE_GONE};
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
@@ -208,6 +210,7 @@ impl Shared {
 }
 
 pub struct Hub {
+    certs: Arc<own_cert::Resolver>,
     shared: Arc<Shared>,
     handle: axum_server::Handle,
     announce: Option<Announcer>,
@@ -457,9 +460,10 @@ impl Hub {
         let (cert_pem, key_pem) = ca.leaf(&names, &ips)?;
         #[cfg(test)]
         let leaf_pem = cert_pem.clone();
-        let config = axum_server::tls_rustls::RustlsConfig::from_pem(cert_pem.into_bytes(), key_pem.into_bytes())
-            .await
-            .map_err(|e| format!("Couldn't set up HTTPS: {e}"))?;
+        let certs = Arc::new(own_cert::Resolver::new(&cert_pem, &key_pem, &names)?);
+        let mut tls = rustls::ServerConfig::builder().with_no_client_auth().with_cert_resolver(certs.clone());
+        tls.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+        let config = axum_server::tls_rustls::RustlsConfig::from_config(Arc::new(tls));
 
         let listener = ports::hub(opts.port, rules.hub_chosen).await?;
         let port = listener.local_addr().map_err(|e| e.to_string())?.port();
@@ -549,7 +553,7 @@ impl Hub {
         let props: HashMap<String, String> = [("id".to_string(), opts.library_id.clone()), ("name".to_string(), opts.library_name.clone())].into();
         let announce = Announcer::start(&opts.library_name, &host, &ips, port, props);
 
-        Ok(Hub { shared, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port, also_ports } })
+        Ok(Hub { shared, certs, handle, announce, info: HubInfo { port, host, pair_url, urls, bridge_port, also_ports } })
     }
 
     pub fn stop(self) {
@@ -579,6 +583,21 @@ impl Hub {
         // The CA's fingerprint, so a Familiar can trust the Hub's certificate.
         let ca = certs::fingerprint(&self.shared.ca_pem).map(|f| format!("&ca={f}")).unwrap_or_default();
         Pairing { url: format!("{}/pair#{secret}{alt}{ca}", self.info.pair_url), expires_in_s: PAIRING_TTL.as_secs() }
+    }
+
+    /// Uses the person's own certificate from the next connection on, for the
+    /// names in it that the Hub doesn't use itself. None: only the Hub's.
+    pub fn set_own_cert(&self, own: Option<OwnCert>) {
+        self.certs.set(own);
+    }
+
+    pub fn own_cert(&self) -> Option<OwnCertInfo> {
+        self.certs.info()
+    }
+
+    /// What it would do here, before it is used.
+    pub fn own_cert_info(&self, own: &OwnCert) -> OwnCertInfo {
+        self.certs.info_of(own)
     }
 
     pub fn devices(&self) -> Vec<Device> {
