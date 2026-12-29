@@ -375,6 +375,7 @@ pub async fn update_install(app: AppHandle, version: String) -> Result<(), Strin
         n.error = Some(e.clone());
         return Err(e);
     }
+    crate::background::show_next_start(&app.state::<std::sync::Arc<crate::AppState>>());
     app.request_restart();
     Ok(())
 }

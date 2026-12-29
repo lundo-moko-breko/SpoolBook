@@ -832,6 +832,12 @@ fn run(t: Target, sh: Arc<Mutex<Shared>>) {
 /// Connects once and waits for the first full report: for trying settings before they're saved.
 /// Returns what the printer says and its certificate fingerprint (to pin).
 pub fn test(t: &Target) -> Result<(Live, String), String> {
+    first_report(t).map(|(report, fp)| (live_from(&report), fp))
+}
+
+/// The first full report as the printer sent it, and its certificate fingerprint.
+/// It holds serials and file names: hide those before showing it.
+pub fn first_report(t: &Target) -> Result<(Value, String), String> {
     let (mut s, fp) = mqtt_open(t, Duration::from_secs(8))?;
     let until = Instant::now() + Duration::from_secs(10);
     let mut report = Value::Object(Map::new());
@@ -845,7 +851,7 @@ pub fn test(t: &Target) -> Result<(Live, String), String> {
                             // pushall's answer is the full one: it names the state.
                             if report.pointer("/print/gcode_state").is_some() {
                                 let _ = s.write_all(&[0xE0, 0]);
-                                return Ok((live_from(&report), fp));
+                                return Ok((report, fp));
                             }
                         }
                     }

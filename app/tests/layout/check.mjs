@@ -1,6 +1,8 @@
 // Layout check: opens the main pages at phone and tablet sizes and fails when
 // anything spills off the right edge of the screen. The smallest size is the
 // iPhone Duo's outer screen (373 x 644), the size the phone layout is built for.
+// It also opens every page in a small window on a computer and fails when the end of
+// a page can't be scrolled to.
 //
 //   cd app && node tests/layout/check.mjs            # check only
 //   cd app && node tests/layout/check.mjs shots/     # also save screenshots there
@@ -33,6 +35,17 @@ const PAGES = [
   { name: "shopping", nav: "Shopping" },
   { name: "monitor", nav: "Printer monitor" },
   { name: "monitor-printer", nav: "Printer monitor", then: (p) => p.click(".live-mini >> nth=0") },
+  { name: "printer-check", nav: "My printers", then: async (p) => {
+    await p.click(".pcard >> nth=1");
+    await p.click("button:text-is('Edit') >> nth=0");
+    await p.click("button:has-text('Check my printer')");
+    await p.fill(".printer-check input", "192.168.1.50");
+    await p.click("button:text-is('Check the printer')");
+    await p.click(".check-part summary >> nth=0");
+    await p.waitForTimeout(150);
+    const wide = await p.evaluate(() => { const m = document.querySelector(".printer-check"); return m.scrollWidth > m.clientWidth + 1; });
+    if (wide) throw new Error("the printer check is wider than its dialog");
+  } },
   { name: "camera-full", nav: "Printer monitor", then: async (p) => {
     await p.click(".live-mini >> nth=0");
     await p.click("button[aria-label='Full screen']");
@@ -542,7 +555,7 @@ const runSize = async (size) => {
       }
       // Close a dialog the step opened, so the next page can be reached.
       const cancel = page.locator(".overlay .modal-foot button", { hasText: "Cancel" });
-      if (await cancel.count()) await cancel.first().click();
+      if (await cancel.count()) await cancel.last().click();
       // Every dialog still open (one may sit on another).
       const x = page.locator(".overlay .modal-x");
       for (let i = 0; i < 4 && (await x.count()); i++) await x.last().click();
@@ -559,6 +572,69 @@ const runSize = async (size) => {
   } catch (e) {
     if (shots) await page.screenshot({ path: join(shots, `${size.name}-stopped.png`) }).catch(() => {});
     problems.push(`${size.name}: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
+  } finally {
+    await context.close();
+  }
+};
+
+/**
+ * A small window on a computer: every page and settings page must be readable to
+ * its end. A page that is taller than the window with nothing to scroll is cut off.
+ */
+const runComputer = async () => {
+  let at = "start";
+  const context = await browser.newContext({ viewport: { width: 1000, height: 560 }, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const check = async (name) => {
+    at = name;
+    await page.waitForTimeout(250);
+    const cut = await page.evaluate(() => {
+      const main = document.querySelector(".main");
+      const more = main.scrollHeight - main.clientHeight;
+      return more > 1 && !/auto|scroll/.test(getComputedStyle(main).overflowY) ? more : 0;
+    });
+    const from = await page.evaluate(() => document.querySelector(".main").scrollTop);
+    if (from > 0) problems.push(`computer / ${name}: opens ${from} px down the page`);
+    if (cut) problems.push(`computer / ${name}: the last ${cut} px can't be scrolled to`);
+    await page.evaluate(() => { const main = document.querySelector(".main"); main.scrollTop = main.scrollHeight; });
+    if (shots) await page.screenshot({ path: join(shots, `computer-${name.replace(/\W+/g, "-")}.png`) });
+  };
+  try {
+    await page.goto(url);
+    await page.waitForSelector(".sidebar .nav-btn");
+    for (const nav of await page.locator(".sidebar .nav-btn").allInnerTexts()) {
+      const label = nav.split("\n")[0].trim();
+      await page.locator(".sidebar .nav-btn", { hasText: label }).first().click();
+      await check(label);
+      const items = page.locator(".settings-nav-item");
+      for (let i = 0; i < (await items.count()); i++) {
+        const name = (await items.nth(i).innerText()).split("\n")[0].trim();
+        // Already open, and checked above.
+        if (await items.nth(i).evaluate((b) => b.classList.contains("on"))) continue;
+        await items.nth(i).click();
+        await check(`${label} > ${name}`);
+        if (await page.locator(".help-back-btn").count()) {
+          await page.click(".help-book-link:has-text('Where your files live')");
+          await check(`${label} > ${name} > a long guide`);
+          await page.click(".help-back-btn");
+          await items.first().waitFor();
+        }
+      }
+    }
+    // The card for a Hub without a window is only on the Hub's own computer.
+    for (const state of ["running", "keychain", "restart", "stopped", "unsupported"]) {
+      at = `background Hub, ${state}`;
+      await page.goto(`${url}?preview_background=${state}`);
+      await page.locator(".sidebar .nav-btn", { hasText: "Hub Settings" }).first().click();
+      const card = page.locator(".bg-hub-card");
+      await card.scrollIntoViewIfNeeded();
+      const wide = await page.evaluate(() => [...document.querySelectorAll(".bg-hub-card *")].some((x) => x.getBoundingClientRect().right > document.querySelector(".bg-hub-card").getBoundingClientRect().right + 1));
+      if (wide) problems.push(`computer / ${at}: something spills out of the card`);
+      if (shots) await card.screenshot({ path: join(shots, `computer-bg-${state}.png`) });
+    }
+  } catch (e) {
+    problems.push(`computer: stopped at ${at}: ${e.message.split("\n").slice(0, 3).join(" ")}`);
   } finally {
     await context.close();
   }
@@ -628,7 +704,7 @@ const DEMO_PAGES = [
 
 try {
   for (let i = 0; i < SIZES.length; i += CONCURRENCY) {
-    await Promise.all(SIZES.slice(i, i + CONCURRENCY).map(runSize));
+    await Promise.all([...SIZES.slice(i, i + CONCURRENCY).map(runSize), ...(i ? [] : [runComputer()])]);
   }
   // Rotate-and-compare: portrait -> landscape -> portrait on Home must leave no overflow and match original width.
   const rotCtx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });

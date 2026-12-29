@@ -1,7 +1,7 @@
 //! Links that leave the app (Donate, stores, sources): they open in the
 //! person's own browser, never in a SpoolBook window.
 
-use tauri::{webview::NewWindowResponse, App, Url, WebviewWindowBuilder};
+use tauri::{webview::NewWindowResponse, AppHandle, Url, WebviewWindowBuilder};
 
 /// Only web pages with a real host leave the app.
 fn may_open(url: &Url) -> bool {
@@ -34,7 +34,7 @@ fn open_in_browser(url: &Url) {
 
 /// Makes the main window from `tauri.conf.json` (`"create": false` there): only a window built
 /// in code can say what happens to links that ask for a new window. Without this they do nothing.
-pub fn build_main_window(app: &App) -> tauri::Result<()> {
+pub fn build_main_window(app: &AppHandle) -> tauri::Result<()> {
     let Some(conf) = app.config().app.windows.iter().find(|w| w.label == "main") else {
         return Ok(());
     };

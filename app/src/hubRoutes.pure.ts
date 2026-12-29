@@ -34,7 +34,7 @@ const HERE = new Set([
   "presets_scan", "project_read", "recipe_presets", "recipe_presets_cast", "save_file", "slicer_accounts",
   "slicer_added", "slicer_bases", "slicer_connections", "slicer_list", "slicer_open", "slicer_open_project",
   "slicer_put_back", "slicer_set_path", "slicer_set_switches", "slicer_standards", "slicer_take_out",
-  "standard_pair", "update_check", "update_install", "update_set", "update_status", "vault_recent_projects",
+  "standard_pair", "tester_check", "tester_remove", "tester_reports", "tester_send", "update_check", "update_install", "update_set", "update_status", "vault_recent_projects",
 ]);
 
 export type HubRoute = "hub" | "here" | "refused";

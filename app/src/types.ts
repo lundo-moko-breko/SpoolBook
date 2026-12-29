@@ -860,6 +860,25 @@ export interface HubStatus {
   other_addresses?: string[];
 }
 
+/** The Hub running without a window on this computer (Hub Settings › Overview, desktop only). */
+export interface BackgroundHub {
+  /** False where it can't be set up; `why_not` says why, in words for people. */
+  supported: boolean;
+  why_not?: string;
+  /** Set up to start when this person signs in to the computer. */
+  installed: boolean;
+  running: boolean;
+  /** Running, but the system is asking for permission to read SpoolBook's saved keys. */
+  waiting?: "keychain";
+  /** The version that is running, and whether a restart is needed because the app is newer. */
+  version?: string;
+  needs_restart?: boolean;
+  /** Why it isn't running although it is set up. */
+  error?: string;
+  /** The file with its messages. */
+  log?: string;
+}
+
 /** A temperature/humidity sensor, as Homebridge lists it now. */
 export interface SensorNow {
   id: string;

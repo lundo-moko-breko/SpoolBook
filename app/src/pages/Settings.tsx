@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   CameraOverlaySettings,
   DeviceScanningSettings,
@@ -20,7 +20,9 @@ import { NetworkSettingsCard } from "../components/NetworkFinds";
 import HubSettings from "../components/HubSettings";
 import PlugIns from "../components/PlugIns";
 import NotificationSettings from "../components/NotificationSettings";
+import { BackgroundHubCard } from "../components/BackgroundHubCard";
 import OsPermissions, { KeepAwakeCard } from "../components/OsPermissions";
+import { canShowBackgroundHubCard } from "../backgroundHub.pure";
 import { UpdateSettings } from "../components/Updates";
 import SlicerSettings from "../components/SlicerSettings";
 import ServicePortsSettings from "../components/ServicePortsSettings";
@@ -143,6 +145,10 @@ export default function SettingsPage(props: {
     }
     ws.go("settings", next);
   };
+
+  useLayoutEffect(() => {
+    document.querySelector(".main")?.scrollTo({ top: 0 });
+  }, [pageId]);
 
   const cur = getSettingsPage(pageId);
   const activeArea: SettingsArea = cur.area;
@@ -292,6 +298,11 @@ export default function SettingsPage(props: {
               </div>
             )}
             <HubSettings section="overview" />
+            {isHubHost && canShowBackgroundHubCard({ onComputer, inHub, inDemo, isPhone, joined }) && (
+              <div style={{ marginTop: 16 }}>
+                <BackgroundHubCard hubOn={!!ws.hubRecord?.running} />
+              </div>
+            )}
             {isHubHost && (
               <div style={{ marginTop: 16 }}>
                 <KeepAwakeCard />

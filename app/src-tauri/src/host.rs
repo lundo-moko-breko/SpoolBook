@@ -133,6 +133,9 @@ mod tests {
         assert!(first.is_some());
         assert!(lock(&path).is_none(), "a second one must not get it");
         drop(first);
-        assert!(lock(&path).is_some(), "free again once the first one ends");
+        // Another test may be starting a program right now, which has a copy of
+        // the open file for a moment.
+        let free = (0..40).any(|_| lock(&path).is_some() || { std::thread::sleep(std::time::Duration::from_millis(50)); false });
+        assert!(free, "free again once the first one ends");
     }
 }

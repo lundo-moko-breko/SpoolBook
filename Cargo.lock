@@ -5389,6 +5389,7 @@ dependencies = [
  "spoolbook-hub",
  "spoolbook-link",
  "spoolbook-plugins",
+ "spoolbook-probe",
  "spoolbook-scrying",
  "spoolbook-secrets",
  "spoolbook-sensors",
@@ -5546,6 +5547,18 @@ dependencies = [
  "ureq",
  "url",
  "zip",
+]
+
+[[package]]
+name = "spoolbook-probe"
+version = "0.4.2"
+dependencies = [
+ "base64 0.22.1",
+ "ring",
+ "serde",
+ "serde_json",
+ "spoolbook-scrying",
+ "ureq",
 ]
 
 [[package]]

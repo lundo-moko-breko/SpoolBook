@@ -1,9 +1,10 @@
 import { demoBackend } from "@demo-backend";
+import type { CheckReport, SentReport } from "./tester.pure";
 import type { RangeSource } from "./gcodeView/zip";
 import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -221,6 +222,19 @@ async function hubBytes(path: string, from?: number, to?: number): Promise<{ siz
   const b = await fromHub<ArrayBuffer>("hub_link_bytes", { path, from: from ?? null, to: to ?? null });
   const v = new DataView(b);
   return { size: v.getUint32(0, true) + v.getUint32(4, true) * 2 ** 32, bytes: new Uint8Array(b, 8) };
+}
+
+/** A made-up check, for the browser preview. */
+function previewCheck(maker: string, model: string): CheckReport {
+  return {
+    format: 1, app: "0.5.0", os: "macos", maker, model, family: "moonraker", supported: true,
+    live: { online: true, state: "printing", progress: 0.42, temps: [{ name: "nozzle", actual: 214.8, target: 215 }, { name: "bed", actual: 60.1, target: 60 }], slots: [{ index: 0, status: "loaded", material: "PLA" }, { index: 1, status: "empty" }], camera: false },
+    sections: [
+      { id: "ports", title: "Ways to connect that are open", ok: true, data: [{ port: 80, usual_use: "Web page" }, { port: 7125, usual_use: "Moonraker" }] },
+      { id: "moonraker-info", title: "Klipper: version and state", ok: true, data: { status: 200, body: { result: { state: "ready", hostname: "(hidden)", software_version: "v0.12.0-85-gd785b396" } } } },
+      { id: "moonraker-cameras", title: "Moonraker: cameras", ok: false, data: "No readable answer." },
+    ],
+  };
 }
 
 const remote = inTauri || inHub;
@@ -587,6 +601,27 @@ export const api = {
     if (inTauri) return call("library_move_stop");
     if (previewMove && (await this.libraryMoveStatus()).state === "copying") previewMove.stopped = Date.now();
     return this.libraryMoveStatus();
+  },
+
+  // ---- The Hub in the background (desktop only) ----
+  async backgroundHubStatus(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_status");
+    if (inHub || inDemo) return { supported: false, installed: false, running: false };
+    return previewBackgroundHub;
+  },
+  /** Sets it up to start at sign-in, and starts it. Turns the Hub on if it is off. */
+  async backgroundHubInstall(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_install");
+    return (previewBackgroundHub = { supported: true, installed: true, running: true, version: "0.5.0", log: "~/Library/Logs/SpoolBook/hub.log" });
+  },
+  async backgroundHubRestart(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_restart");
+    return this.backgroundHubInstall();
+  },
+  /** Stops it and no longer starts it at sign-in. The library and paired devices stay. */
+  async backgroundHubRemove(): Promise<BackgroundHub> {
+    if (inTauri) return call("background_hub_remove");
+    return (previewBackgroundHub = { supported: true, installed: false, running: false });
   },
 
   /** Read-only check of a folder before opening or creating a library there. */
@@ -1798,6 +1833,26 @@ export const api = {
     if (!host.trim() || !serial.trim()) throw new Error("Type the printer's address and serial number first.");
     return { live: await previewLiveOne(host), pin: "preview" };
   },
+  // ---- Printer check (desktop only): see tester.pure.ts ----
+  /** Asks a printer read-only questions; private details are hidden in the answer. */
+  async testerCheck(args: { id?: string; host: string; maker: string; model: string; kind: string; serial?: string; code?: string; hide: string[] }): Promise<CheckReport> {
+    if (inTauri) return call("tester_check", { args });
+    if (inHub || inDemo) throw new Error("Printer check works in SpoolBook on a computer.");
+    return previewCheck(args.maker, args.model);
+  },
+  /** Sends a report, exactly as given, to SpoolBook's private inbox. */
+  async testerSend(report: unknown): Promise<SentReport> {
+    if (inTauri) return call("tester_send", { report });
+    throw new Error("Sending works in SpoolBook on a computer.");
+  },
+  async testerReports(refresh = false): Promise<SentReport[]> {
+    if (inTauri) return call("tester_reports", { refresh });
+    return inHub || inDemo ? [] : [{ id: "0123456789abcdef", at: "2026-12-20T18:00:00Z", printer: "Sovol SV08", status: "try_this", message: "Temperatures should show now. Please check again.", version: "0.5.1", changed: "2026-12-22T18:00:00Z" }];
+  },
+  /** Deletes a sent report from the inbox. */
+  async testerRemove(id: string): Promise<void> {
+    if (inTauri) return call("tester_remove", { id });
+  },
   /** Saves (or with "" forgets) a Bambu printer's access code in this computer's keychain. */
   async printerBambuCode(id: string, code: string): Promise<boolean> {
     if (remote && !inHub) return call("printer_bambu_code", { id, code });
@@ -2643,6 +2698,18 @@ let previewHubPorts: HubPorts = {
 
 const previewHubLinkParam = !remote && !inDemo && typeof location !== "undefined" ? new URLSearchParams(location.search).get("preview_hub_link") : null;
 /** A pretend move of the library, for the browser preview. */
+// Browser preview: ?preview_background=off | running | keychain | restart | stopped | unsupported
+let previewBackgroundHub: BackgroundHub = (() => {
+  const on: BackgroundHub = { supported: true, installed: true, running: true, version: "0.5.0", log: "~/Library/Logs/SpoolBook/hub.log" };
+  switch (typeof location === "undefined" ? null : new URLSearchParams(location.search).get("preview_background")) {
+    case "running": return on;
+    case "keychain": return { ...on, waiting: "keychain" as const };
+    case "restart": return { ...on, version: "0.4.2", needs_restart: true };
+    case "stopped": return { ...on, running: false, version: undefined, error: "It stopped shortly after it started." };
+    case "unsupported": return { supported: false, why_not: "This copy of SpoolBook runs from a disk image. Move it to Applications first.", installed: false, running: false };
+    default: return { supported: true, installed: false, running: false };
+  }
+})();
 let previewMove: { at: number; to: string; from: string; stopped?: number } | null = null;
 let previewHubLink: HubLink = (() => {
   switch (previewHubLinkParam) {

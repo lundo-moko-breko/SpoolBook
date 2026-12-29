@@ -25,3 +25,4 @@ keystore.properties
 android/keystore.properties
 *.p12
 *.mobileprovision
+printer-reports/

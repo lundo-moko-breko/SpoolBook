@@ -1211,7 +1211,8 @@ The **Hub** is the Sanctum's first version (§7), built on the same core.
 
 - Nothing listens or broadcasts unless Hub mode is on. LAN only by default; every request needs a paired device token; tokens and the certificate key live in the OS keychain.
 - **Discovery:** a Hub announces a ZeroConf (DNS-SD) service carrying its library's name and id. Each Hub takes its own host name from its library (e.g. `lundos-workshop.local`); a custom DNS name (e.g. on a UDM router) can override it for labels. Phones get the exact address from the pairing QR.
-- **Without a window** (0.5.0, first step built): the desktop program started with `--service` runs the Hub and all the background work with no window, from the same settings folder. Only one program per computer does that work (`background.lock` in the settings folder); an app opened beside the service leaves it to the service. Still to come: installing it from the app, and the window using the service as its Hub.
+- **Without a window** (0.5.0, first step built): the desktop program started with `--service` runs the Hub and all the background work with no window, from the same settings folder. Only one program per computer does that work (`background.lock` in the settings folder); an app opened beside the service leaves it to the service. This is for a computer that never opens the window (a server, a NAS).
+- **Keep the Hub running** (0.5.0, Mac first; `background.rs`): the app itself stays on when its window closes, and starts without one at sign-in (`--background`, from `~/Library/LaunchAgents/app.spoolbook.hub.plist`; that file being there is the switch). One program with one copy of the settings, so nothing can undo the other's changes, and desktop notifications keep working. It only stays while this computer has its Hub on and hasn't joined another. Closing the window or Quit (⌘Q) leaves it on and out of the Dock; opening SpoolBook brings the window back; **Quit and Stop the Hub** (⌥⌘Q) ends it, and so does shutting down. The system starts it again after a crash (only when it started it), not after it was quit. After an update the window opens again. macOS is told not to slow it down; the computer may still go to sleep. A copy on a disk image can't be set up. Windows and Linux: still to come.
 - **Joining from another computer** (0.5.0, built): the same one-time link phones use. The Hub's certificate must match the fingerprint in the link before the code is sent, and only that certificate is trusted afterwards. The token stays in the keychain and never reaches the pages. While joined, no library folder is open on that computer and it can't be a Hub; disconnecting goes back to the folder from before. A joined computer may do what a phone may (its device kind is `computer`). Every page asks the Hub: `app/src/hubRoutes.pure.ts` says which commands go to the Hub and which are about this computer, and any other command is refused, so nothing reaches the closed library by accident. Videos, sliced files and downloads come over the same pinned connection (`hub_link_bytes`, `hub_link_save`). Hub Settings leaves out what only the Hub's own computer can set. Not yet from a joined computer: starting prints, adding models to the Vault, Trash, sensors, notifications and slicer presets that need the library. `crates/spoolbook-link`, `app/src-tauri/src/hub_link.rs`.
 - **A cloud folder or a Hub** (0.5.0): a library in iCloud Drive, OneDrive, Google Drive or Dropbox suits a small setup without a Hub. With a Hub, the other computers join it and nobody else opens the folder. One computer with its Hub on for a phone may keep its library in a cloud folder. SpoolBook tells which cloud drive a folder is in from its path (`crates/spoolbook-core/src/cloud.rs`; `library_look`, `get_status`) and explains it; it never blocks.
 - **Moving the library** (0.5.0, built, screens to come): `library_move_check`, `_start`, `_status`, `_stop`. Every file is copied into a hidden folder in the new place, read back and compared by SHA-256, Trash and the Vault inside the library included. Then writing pauses for a moment, the last changes are copied, the copies are put in place with `library.json` last, and this computer switches. Any failure before that leaves everything as it was. The library keeps its id, so phones, labels and joined computers keep working. The old folder keeps all its files; its `library.json` becomes `library.moved.json` with where it went, so a computer that opens it is told instead of writing there, and one that had it open closes it. Refused while a timelapse is recorded or its video made, and from a computer that doesn't run the library's Hub. A SpoolBook older than 0.5.0 that has the old folder open doesn't notice, so other computers should be updated or closed first. `crates/spoolbook-core/src/moving.rs`, `app/src-tauri/src/library_move.rs`.
@@ -1701,6 +1702,48 @@ Next:
 - **Choosing the computer (Lundo, 2026-12-28; plan).** Each plug-in's box gets "Runs on": the Hub or a Familiar. The plug-in's program starts there, its messages go to the Hub over the Familiar's paired connection, and the Hub still checks and answers all of them, so what it may do and what gets saved is decided in one place. The format needs no change: a plug-in never learns or chooses which computer it is on. Its web requests are then made from that computer, so it can reach what only that computer reaches; the Familiar applies the same address rules. One computer runs a plug-in at a time, with a lease like the other shared jobs (§6c).
 - **Moving without losing anything (plan).** The Hub keeps the settings, what was allowed, and the plug-in's memory, so changing "Runs on" moves only the program. For a second Hub (planned separately), these are copied between the two paired Hubs, passwords over that encrypted connection from keychain to keychain. They are never put in the library folder: anyone who can write there could otherwise install code. A signed package is fetched again; one from a file is sent along with its checksum.
 - Managing plug-ins from a paired phone or computer; themes as plug-ins; Spoolman and Tailscale as built-in boxes with an off switch.
+
+## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
+
+SpoolBook has been tried on a handful of printers and knows of hundreds. People with the others should be able to try theirs, send back what a fix needs, and hear when there's something new to test. All of it is opt in, and they see everything they share.
+
+**How it goes round**
+
+1. **Check.** Printers › Edit › Check my printer… asks the printer read-only questions, whatever its maker (`spoolbook-probe`).
+2. **Look.** The person sees what SpoolBook understood, marks it right or wrong, and reads the whole report. Private details are hidden before they see it, and each part can be left out.
+3. **Send.** Only on Send, to a private inbox on spoolbook.net (`inbox/`). No account; the app keeps a key for that one report.
+4. **Sort.** New reports are grouped by printer, connection and SpoolBook version, and compared with those already known.
+5. **Fix.** The answers in the report become a test, the connection is changed until it reads them, and the maintainer reviews it like any other change.
+6. **Tell.** The report gets an answer. The sender's SpoolBook asks for news every few hours and shows a notification. Then back to 1.
+
+A printer joins the tested list (`TESTED` in `app/src/tester.pure.ts`) once a tester says it reads right.
+
+### Step 1: check, report, inbox, answers (built)
+
+Steps 1 to 3 and 6 above, `scripts/printer-reports.mjs` to read and answer, and the guide "Try a printer nobody has tested". Rules:
+
+- The check never sends a command that moves, heats, starts, stops or takes control. It asks only the address typed, and only on the person's own network.
+- Hiding happens twice: by the field's name and by what the value looks like. When unsure, it hides.
+- Not offered to phones or through the Hub: it reaches into the computer's network.
+
+### Step 2: sorting by itself (planned)
+
+A daily job reads what's new, groups it, and writes up each group: which printer, what's wrong, which fix it needs. For a clear case it prepares the test and a draft pull request. It never merges, publishes or answers a tester by itself.
+
+What a report says comes from a stranger: the job reads it as data, runs with no access beyond the inbox and a draft pull request, and checks again for private details before anything from a report goes into the public code.
+
+### Step 3: small fixes without waiting for a release (planned, after plug-ins)
+
+A connection becomes a plug-in (§6h): a file that says what to ask a printer and how to read the answer, run apart from SpoolBook, limited to that printer's address. So one printer's fix can go out by itself.
+
+- **Test fixes** are signed like every plug-in, and offered only to people who sent a report for that printer and turned on "Try test fixes". SpoolBook asks before installing one.
+- **Going back** is one press, and a bad one can be withdrawn for everyone.
+- When testers say it's right, it goes to everyone with that printer, then into SpoolBook.
+- **Open connections:** the Hub holds the WebSocket or MQTT connection, only to an address the plug-in's file names or the person typed, and hands each message to the plug-in as an event. Each run has a time limit.
+- **Live state** is a new checked kind of data in `crates/spoolbook-data`, tied to a printer the person picked.
+- **Printer commands** are their own permission, apart from reading.
+- **Test versions** sit in a separate `testing` list inside the same signed list, with a plain version number higher than the released one.
+- Test fixes read only. One that starts, pauses or stops prints needs its own yes from the person, each time, and more than one tester.
 
 ## 7. Sanctum: the optional server
 

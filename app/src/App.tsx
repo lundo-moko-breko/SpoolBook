@@ -1,11 +1,12 @@
 import { setCustomLayouts, type Layout } from "./labels";
 import { DOCK_QUERY } from "./dock";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, hubToken, inDemo, inHub, isPreview, NotPaired, onComputer, onHubLink, wallLink } from "./api";
 import PairPage from "./pages/Pair";
 import PhoneBack from "./components/PhoneBack";
 import RunWatcher from "./components/RunWatcher";
 import NoticeWatcher from "./components/NoticeWatcher";
+import TesterWatcher from "./components/TesterWatcher";
 import DonatePrompt from "./components/DonatePrompt";
 import { currentModelFolderEnv, ModelFolderPromptModal, notifyVaultStoreChanged } from "./components/ModelFolderPrompt";
 import { shouldPromptAfterOpenLibrary } from "./modelFolderReminder.pure";
@@ -58,6 +59,10 @@ const phone = typeof matchMedia !== "undefined" && matchMedia(DOCK_QUERY).matche
 
 export default function App() {
   const [page, setPage] = useState<Page>(wallLink ? "monitor" : labelLink ? "scan" : (inHub || inDemo) && phone ? (deviceWorkflow().start === "scan" ? "tool" : "home") : "my-printers");
+  // A new page starts at its top, not where the last one was scrolled to.
+  useLayoutEffect(() => {
+    document.querySelector(".main")?.scrollTo({ top: 0 });
+  }, [page]);
   const [focus, setFocus] = useState<string | undefined>(() => (wallLink ? WALL : !labelLink && inHub && phone && deviceWorkflow().start === "scan" ? "look" : undefined));
   const [loreTab, setLoreTabState] = useState<LoreTab>(() => savedLoreTab());
   const setLoreTab = useCallback((t: LoreTab) => {
@@ -618,6 +623,7 @@ export default function App() {
       <LoreContextProvider>
         <RunWatcher />
         <NoticeWatcher />
+        <TesterWatcher />
         <ShoppingOfflineSync
           ready={offlineCopyReady && !pairing && !error}
           data={{

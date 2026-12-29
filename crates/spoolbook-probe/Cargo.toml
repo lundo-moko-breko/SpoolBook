@@ -1,0 +1,15 @@
+[package]
+name = "spoolbook-probe"
+description = "Asks an untested printer read-only questions and makes a report with private details hidden"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+spoolbook-scrying = { path = "../spoolbook-scrying" }
+ureq = { version = "2", default-features = false, features = ["json"] }
+base64 = "0.22"
+ring = "0.17"

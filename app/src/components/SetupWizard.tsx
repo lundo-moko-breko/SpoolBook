@@ -105,6 +105,24 @@ export default function SetupWizard(props: {
   const [newWriting, setNewWriting] = useState(false);
   const [newCompleted, setNewCompleted] = useState<NewSystemWriteStep[]>([]);
   const [newFailed, setNewFailed] = useState<{ step: NewSystemWriteStep; label: string; error: string } | null>(null);
+  const [newBgWarning, setNewBgWarning] = useState<string | null>(null);
+  const [newDoneStatus, setNewDoneStatus] = useState<Status | undefined>(undefined);
+  const [bgHubSupported, setBgHubSupported] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .backgroundHubStatus()
+      .then((res) => {
+        if (alive) setBgHubSupported(Boolean(res.supported));
+      })
+      .catch(() => {
+        if (alive) setBgHubSupported(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Join write progress & partial-failure retry state
   const [joinWriting, setJoinWriting] = useState(false);
@@ -248,6 +266,7 @@ export default function SetupWizard(props: {
   const finishNewSystem = async () => {
     setNewWriting(true);
     setNewFailed(null);
+    setNewBgWarning(null);
     const result = await runNewSystemSetup(
       state,
       {
@@ -256,6 +275,7 @@ export default function SetupWizard(props: {
         vaultStoreSet: (loc, p) => api.vaultStoreSet(loc, p),
         saveStashSettings: (rec) => api.saveRecord("setting", rec),
         hubSetEnabled: (en) => api.hubSetEnabled(en),
+        backgroundHubInstall: () => api.backgroundHubInstall(),
       },
       newCompleted,
     );
@@ -267,6 +287,11 @@ export default function SetupWizard(props: {
         label: result.failedStepLabel ?? "Setup step",
         error: result.error ?? "Something went wrong.",
       });
+      return;
+    }
+    if (result.backgroundHubWarning) {
+      setNewDoneStatus(result.status);
+      setNewBgWarning(result.backgroundHubWarning);
       return;
     }
     await props.onNewSystemDone(result.status);
@@ -710,7 +735,7 @@ export default function SetupWizard(props: {
                           onChange={() => {
                             setStepError(null);
                             invalidateNewFrom("hub");
-                            setState((s) => ({ ...s, enableHub: false }));
+                            setState((s) => ({ ...s, enableHub: false, keepHubRunning: false }));
                           }}
                         />
                         <span>
@@ -759,6 +784,19 @@ export default function SetupWizard(props: {
                         </div>
                       </div>
                     )}
+                    {state.enableHub && bgHubSupported && (
+                      <label className="check" style={{ marginTop: 12 }}>
+                        <input
+                          type="checkbox"
+                          checked={state.keepHubRunning}
+                          onChange={(e) => {
+                            invalidateNewFrom("background_hub");
+                            setState((s) => ({ ...s, keepHubRunning: e.target.checked }));
+                          }}
+                        />
+                        <span>{copy.newShare.keepHubRunningLabel}</span>
+                      </label>
+                    )}
                     {state.existingLibraryName && !state.enableHub && (
                       <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
                         {copy.newShare.existingOffHint}
@@ -773,7 +811,7 @@ export default function SetupWizard(props: {
                         checked={state.enableHub}
                         onChange={(e) => {
                           invalidateNewFrom("hub");
-                          setState((s) => ({ ...s, enableHub: e.target.checked }));
+                          setState((s) => ({ ...s, enableHub: e.target.checked, keepHubRunning: e.target.checked ? s.keepHubRunning : false }));
                         }}
                       />
                       <span>
@@ -781,6 +819,19 @@ export default function SetupWizard(props: {
                         <span className="small muted">{copy.newShare.toggleLine}</span>
                       </span>
                     </label>
+                    {state.enableHub && bgHubSupported && (
+                      <label className="check" style={{ marginTop: 12 }}>
+                        <input
+                          type="checkbox"
+                          checked={state.keepHubRunning}
+                          onChange={(e) => {
+                            invalidateNewFrom("background_hub");
+                            setState((s) => ({ ...s, keepHubRunning: e.target.checked }));
+                          }}
+                        />
+                        <span>{copy.newShare.keepHubRunningLabel}</span>
+                      </label>
+                    )}
                     {state.existingLibraryName && !state.enableHub && (
                       <p className="small muted" style={{ marginTop: 12, marginBottom: 0 }}>
                         {copy.newShare.existingOffHint}
@@ -832,6 +883,11 @@ export default function SetupWizard(props: {
               {newFailed && (
                 <div className="notice error" role="alert" style={{ marginTop: 12, marginBottom: 0 }}>
                   <strong>{newFailed.label} failed:</strong> {newFailed.error}
+                </div>
+              )}
+              {newBgWarning && (
+                <div className="notice" role="status" style={{ marginTop: 12, marginBottom: 0 }}>
+                  {newBgWarning}
                 </div>
               )}
             </div>
@@ -1156,15 +1212,23 @@ export default function SetupWizard(props: {
                     type="button"
                     className="btn primary"
                     disabled={newWriting}
-                    onClick={finishNewSystem}
+                    onClick={() => {
+                      if (newBgWarning) {
+                        void props.onNewSystemDone(newDoneStatus);
+                      } else {
+                        void finishNewSystem();
+                      }
+                    }}
                   >
-                    {newWriting
-                      ? copy.newFinish.creatingBtn
-                      : newFailed
-                        ? copy.newFinish.retryBtn
-                        : state.existingLibraryName
-                          ? copy.newFinish.openExistingBtn
-                          : copy.newFinish.createBtn}
+                    {newBgWarning
+                      ? copy.joinDone.finishBtn
+                      : newWriting
+                        ? copy.newFinish.creatingBtn
+                        : newFailed
+                          ? copy.newFinish.retryBtn
+                          : state.existingLibraryName
+                            ? copy.newFinish.openExistingBtn
+                            : copy.newFinish.createBtn}
                   </button>
                 )}
 

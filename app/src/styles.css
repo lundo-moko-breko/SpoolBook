@@ -100,7 +100,8 @@ a { color: var(--accent); }
 .sidebar-foot .lib-ok { color: var(--good); }
 .sidebar-foot .lib-none { color: var(--warn); }
 
-.main { min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+/* Pages with a scrolling part of their own fit in here; the others scroll as a whole. */
+.main { min-width: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden auto; }
 .page-head {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--panel);
@@ -9062,6 +9063,23 @@ html.in-demo.monitor-fullscreen .main {
 .plugin-offer { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .plugin-readme summary { cursor: pointer; font-weight: 600; }
 
+/* Printer check: trying a printer nobody has tried yet */
+.check-offer { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 4px 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.check-offer > span { flex: 1 1 220px; }
+.printer-check { width: min(640px, 100%); }
+.printer-check h3 { margin: 16px 0 4px; font-size: 15px; }
+.check-readings { display: grid; gap: 6px; margin: 8px 0 12px; }
+.check-reading { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.check-reading > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.check-marks { display: flex; gap: 6px; flex: none; }
+.check-parts { display: grid; gap: 4px; margin-bottom: 10px; }
+.check-part { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.check-part.off { opacity: 0.55; }
+.check-part summary { cursor: pointer; }
+.check-part pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11px; max-height: 30vh; overflow: auto; margin: 6px 0 0; user-select: text; -webkit-user-select: text; }
+.check-sent { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 6px; }
+.check-sent li { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.check-sent li > div { min-width: 0; overflow-wrap: anywhere; }
 /* Cloud folder vs Hub choice (Setup Wizard + Hub Settings › Library) */
 .cloud-choice-grid {
   display: grid;
@@ -9185,4 +9203,15 @@ html.in-demo.monitor-fullscreen .main {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
+}
+
+.bg-hub-meta {
+  margin-top: 6px;
+  word-break: break-word;
+}
+.bg-hub-card .page-help-link {
+  margin-left: 0;
+}
+.bg-hub-card .os-perm-label {
+  font-weight: 500;
 }
