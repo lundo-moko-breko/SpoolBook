@@ -3,6 +3,7 @@ import { api } from "../api";
 import { settingText } from "../settingText.pure";
 import { baseMaterial } from "../supports";
 import { labelOf } from "../recipes";
+import { mixAt, shareWords, usedWithMixes, type PlacedMix } from "../mixing/mix";
 import type { FileSetting, ProjectInfo, StandardPreset } from "../types";
 
 /** A slot of the new printer that an old filament can go to. */
@@ -89,7 +90,7 @@ export function FileSettings(props: { info: ProjectInfo; keepsFile: boolean; car
 
 /** Old slot to new: same material first, then the nearest color. */
 export function defaultMap(info: ProjectInfo, slots: NewSlot[]): string[] {
-  const used = usedOf(info);
+  const used = usedWithMixes(info);
   const picks = info.filaments.map((_, i) => {
     if (!used[i]) return "";
     const mat = baseMaterial(info.types[i] ?? "");
@@ -148,12 +149,15 @@ export function StartFrom(props: { source: Source | null; onSource: (s: Source |
 }
 
 /** The project's filaments mapped to this printer's slots, and what won't carry over. */
-export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (m: string[]) => void; slots: NewSlot[]; printer: string; nozzle?: number; oneTemp?: boolean }) {
+export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (m: string[]) => void; slots: NewSlot[]; printer: string; nozzle?: number; oneTemp?: boolean; mixes: { placed: PlacedMix[]; single: number[]; left: number[] }; mixSlicer: string; mixUnknown?: boolean; slotOf: (n: number) => NewSlot | undefined }) {
   const { info } = props.source;
   const [showUnused, setShowUnused] = useState(false);
   const bySlot = new Map(props.slots.map((s) => [s.key, s]));
-  const used = usedOf(info);
-  const usedIdx = info.filaments.map((_, i) => i).filter((i) => used[i]);
+  const { placed, single, left } = props.mixes;
+  // Mixes that stay mixes have no slot of their own: the filaments in them do.
+  const kept = [...placed.map((p) => p.from), ...single];
+  const used = kept.length ? usedWithMixes(info) : usedOf(info);
+  const usedIdx = info.filaments.map((_, i) => i).filter((i) => used[i] && !kept.includes(i + 1));
   const unusedIdx = info.filaments.map((_, i) => i).filter((i) => !used[i]);
   const usedTargets = [...new Set(usedIdx.map((i) => props.map[i]).filter(Boolean))].map((k) => bySlot.get(k)).filter((s): s is NewSlot => !!s);
   const warns: string[] = [];
@@ -173,6 +177,13 @@ export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (
     else if (beds.length > 1)
       warns.push(`Mixed materials (${list}): they share a bed at ${lo}–${hi} °C, so set the plate's bed to about ${Math.round((lo + hi) / 2)} °C. They also bond poorly to each other inside one part.`);
   }
+  for (const p of placed) {
+    const kinds = [...new Set(p.components.map((n) => baseMaterial(props.slotOf(n)?.material ?? "")).filter(Boolean))];
+    if (kinds.length > 1) warns.push(`Mixed filament ${p.from} would mix ${kinds.join(" and ")}, and the slicer only mixes filaments of one material. Pick slots with the same material for the filaments in it.`);
+  }
+  if (left.length)
+    warns.push(`${left.length === 1 ? `Filament ${left[0]} is a mix` : `Filaments ${left.join(", ")} are mixes`} that can't be kept for ${props.mixSlicer}, so ${left.length === 1 ? "it prints" : "each prints"} in the one filament you pick here. Mixes carry over to OrcaSlicer 2.5.0 and newer and Bambu Studio 2.5.3 and newer${info.filaments.length > 9 ? ", up to 17 filaments in all" : ""}.`);
+  if (placed.length && props.mixUnknown) warns.push(`This project has mixed filaments, and SpoolBook can't tell which version of ${props.mixSlicer} you have. OrcaSlicer needs 2.5.0 or newer for them, and Bambu Studio 2.5.3.`);
   const tempKeys = info.object_settings.filter((k) => /temperature|fan|cooling|bed/i.test(k));
   const swaps = usedIdx
     .map((i) => ({ i, to: bySlot.get(props.map[i]) }))
@@ -198,6 +209,23 @@ export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (
       </td>
     </tr>
   );
+  const mixRow = (n: number) => {
+    const old = mixAt(info, n - 1)!;
+    const now = placed.find((p) => p.from === n);
+    const one = now ? undefined : bySlot.get(props.map[old.components[0] - 1]);
+    return (
+      <tr key={n}>
+        <td>
+          <span className="swatch-dot" style={{ background: info.colors[n - 1] ?? "#808080" }} /> <b>{n}</b> Mix of {old.components.join(" + ")} ({old.gradient ? "fades with height" : shareWords(old.shares)})
+        </td>
+        <td className="muted">→</td>
+        <td>
+          <span className="swatch-dot" style={{ background: now?.color ?? one?.hex ?? "transparent" }} />{" "}
+          {now ? `${now.components.map((c) => props.slotOf(c)?.label ?? c).join(" + ")} (${now.gradient ? "fades with height" : shareWords(now.shares)})` : `${one?.label}: ${one?.name}, because every filament in the mix goes there`}
+        </td>
+      </tr>
+    );
+  };
   return (
     <section className="print-step print-transmog">
       <h3>Transmogrify {fileName(props.source.path)}</h3>
@@ -218,6 +246,7 @@ export function TransmogrifyMap(props: { source: Source; map: string[]; onMap: (
           </thead>
           <tbody>
             {usedIdx.map(row)}
+            {[...kept].sort((a, b) => a - b).map(mixRow)}
             {showUnused && unusedIdx.map(row)}
           </tbody>
         </table>

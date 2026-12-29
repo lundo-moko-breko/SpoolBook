@@ -428,8 +428,8 @@ function previewPresetScan(): SlicerPresets[] {
     });
 }
 let previewSlicers: SlicerInfo[] = [
-  { id: "bambu-studio", name: "Bambu Studio", family: "orca", path: "/Applications/BambuStudio.app", custom: false, missing: false, version: "2.4.0.70", presets: "~/Library/Application Support/BambuStudio" },
-  { id: "orcaslicer", name: "OrcaSlicer", family: "orca", path: "/Applications/OrcaSlicer.app", custom: false, missing: false, version: "2.3.1", presets: "~/Library/Application Support/OrcaSlicer" },
+  { id: "bambu-studio", name: "Bambu Studio", family: "orca", path: "/Applications/BambuStudio.app", custom: false, missing: false, version: "02.08.04.61", presets: "~/Library/Application Support/BambuStudio" },
+  { id: "orcaslicer", name: "OrcaSlicer", family: "orca", path: "/Applications/OrcaSlicer.app", custom: false, missing: false, version: "2.5.4", presets: "~/Library/Application Support/OrcaSlicer" },
   { id: "anycubic-slicer-next", name: "Anycubic Slicer Next", family: "orca", path: "/Applications/AnycubicSlicerNext.app", custom: false, missing: false, version: "1.3.7", presets: "~/Library/Application Support/AnycubicSlicerNext" },
   { id: "creality-print", name: "Creality Print", family: "orca", path: "/Applications/CrealityPrint.app", custom: false, missing: false, version: "7.3.0", presets: null },
   { id: "elegoo-slicer", name: "ElegooSlicer", family: "orca", path: null, custom: false, missing: false, version: null, presets: null },
@@ -2265,8 +2265,8 @@ export const api = {
    * that .3mf is rewritten for this printer into a NEW file next to it, with
    * one filament per slot of the original, in the original's order.
    */
-  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true, keep?: KeepSettings, picks?: ComparePicks): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
-    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open, keep: keep ?? null, picks: picks ?? null });
+  async slicerOpenProject(slicer: string, account: string, printer: string, process: string, slots: { filament: FilamentIn | null; color: string }[], title: string, recipes?: RecipeIn[], source?: string, processName?: string, bedType?: string, remap?: number[], connection?: string, output?: string, open = true, keep?: KeepSettings, picks?: ComparePicks, mixes?: { from: number; color: string }[]): Promise<{ file: string; skipped: string[]; warnings?: string[] }> {
+    if (remote) return call("slicer_open_project", { slicer, account, printer, process, slots, title, recipes: recipes?.length ? recipes : null, source: source ?? null, processName: processName ?? null, bedType: bedType ?? null, remap: remap?.length ? remap : null, connection: connection || null, output: output ?? null, open, keep: keep ?? null, picks: picks ?? null, mixes: mixes?.length ? mixes : null });
     if (output) return { file: output, skipped: [] };
     if (source) return { file: source.replace(/\.3mf$/i, ` · transmogrified for ${title}.3mf`), skipped: [], warnings: ["Dragon (300 × 10 × 50 mm) is bigger than this printer's 256 × 256 × 256 mm build space: scale or split it in the slicer."] };
     return { file: `projects/${title.toLowerCase().replace(/\W+/g, "-")}.3mf`, skipped: [] };
@@ -2294,18 +2294,19 @@ export const api = {
       printer: "Bambu Lab A1 0.4 nozzle",
       process: "0.20mm Standard @BBL A1",
       nozzle: 0.4,
-      filaments: ["Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1", "Generic PETG @BBL A1"],
-      colors: ["#FFFFFF", "#C8312B", "#1B1B1B", "#2F9B4B"],
-      types: ["PLA", "PLA", "PETG", "PETG"],
+      filaments: ["Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1", "Bambu PETG HF @BBL A1", "Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"],
+      colors: ["#FFFFFF", "#C8312B", "#1B1B1B", "#2F9B4B", "#E08A7C"],
+      types: ["PLA", "PLA", "PETG", "PETG", "PLA"],
       objects: [{ name: "Dragon", size: [120, 80, 95] }, { name: "Stand", size: [90, 90, 12] }],
       plates: 2,
       painted: true,
       object_settings: ["wall_loops", "nozzle_temperature"],
-      used: [true, true, true, false],
+      used: [true, true, true, false, true],
+      mixes: [{ number: 5, components: [1, 2], shares: [0.4, 0.6], gradient: false }],
       has_process: true,
       layer_height: 0.2,
       process_changes: [{ key: "wall_loops", value: "4" }, { key: "sparse_infill_density", value: "25%" }, { key: "sparse_infill_pattern", value: "gyroid" }, { key: "enable_support", value: "1" }],
-      filament_changes: [[{ key: "nozzle_temperature", value: "225" }], [], [], []],
+      filament_changes: [[{ key: "nozzle_temperature", value: "225" }], [], [], [], []],
       printer_changes: [],
     };
   },

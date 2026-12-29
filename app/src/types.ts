@@ -1601,6 +1601,19 @@ export interface ProjectInfo {
   filament_changes?: FileSetting[][];
   /** Printer settings changed in the project. These stay behind too. */
   printer_changes?: string[];
+  /** Its mixed filaments: each is one of the slots above. */
+  mixes?: ProjectMix[];
+}
+
+/** A mixed filament in a project (OrcaSlicer 2.5, Bambu Studio 2.5.3 and newer). */
+export interface ProjectMix {
+  /** Its filament number, from 1. */
+  number: number;
+  /** The filament numbers it's made of, and each one's share (adding up to 1). */
+  components: number[];
+  shares: number[];
+  /** The shares change with height. */
+  gradient: boolean;
 }
 
 /** One slot as OrcaSlicer's filament Sync reads it (Moonraker lane_data). */
