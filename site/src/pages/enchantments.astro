@@ -1,0 +1,143 @@
+---
+import "../styles/deep.css";
+import Base from "../layouts/Base.astro";
+import GitHubButton from "../components/GitHubButton.astro";
+import DonateBand from "../components/DonateBand.astro";
+import ThemeScreen from "../components/ThemeScreen.astro";
+import { RELEASE } from "../links";
+// The app's own list, so this page can't drift from what SpoolBook ships.
+import { RECIPE_GROUPS, STARTER_RECIPES } from "../../../app/src/recipes.pure.ts";
+
+const groups = RECIPE_GROUPS.map((name) => ({
+  name,
+  items: STARTER_RECIPES.filter((e) => e.group === name),
+})).filter((g) => g.items.length > 0);
+---
+<Base
+  title="Enchantments: stackable print settings | SpoolBook"
+  description="Enchantments are small bundles of slicer settings with one job. Stack them, save the stack as a recipe, and use it on every printer and Orca-family slicer you own."
+  path="/enchantments"
+>
+  <div class="deep">
+    <section class="section">
+      <div class="wrap">
+        <h1>Enchantments: print settings you can stack</h1>
+        <p class="lead">
+          You worked out the settings for supports that snap off cleanly. Then you want them on another printer, or together with ironing, and you're copying numbers between profiles again. An enchantment keeps those few settings together under a name, so you can add them to any print.
+        </p>
+        <ThemeScreen
+          name="enchantment-lab"
+          focus="start"
+          alt="The Enchantments lab: a 0.20 mm base for PETG with easy support removal, good ironing and mouse ears stacked, and a list of every setting and where it came from"
+          eager
+        />
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Three simple pieces</h2>
+        <ul class="deep-list">
+          <li><strong>The base</strong> is your slicer's own process for your printer, at the layer height you want.</li>
+          <li><strong>An enchantment</strong> changes a handful of settings for one job, such as Good ironing or Strong parts.</li>
+          <li><strong>A recipe</strong> is a base with enchantments on top, saved under a name. "PETG brackets" could be a 0.20 mm base with Strong parts and Mouse ears.</li>
+        </ul>
+        <p style="margin-top: 18px;">
+          SpoolBook lists every setting the recipe changes and which enchantment it came from, so nothing is hidden.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>One recipe, every printer</h2>
+        <p>
+          A fast printer and a slow one shouldn't share the same speed. So an enchantment can say "70% of whatever this printer normally does", written <code>*0.7</code>, instead of a fixed number. Accurate walls does that with the outer wall:
+        </p>
+        <table class="deep-table">
+          <caption>Example speeds, to show the idea</caption>
+          <thead>
+            <tr><th scope="col">Printer</th><th scope="col">Its own outer wall</th><th scope="col">With Accurate walls</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A fast one</td><td>200 mm/s</td><td>140 mm/s</td></tr>
+            <tr><td>A slower one</td><td>60 mm/s</td><td>42 mm/s</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Some enchantments also adjust for the material. Easy support removal leaves a 0.25 mm gap above the supports, and 0.3 mm for PETG, which sticks to itself more. If one printer needs something different, tune the enchantment for that printer only.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>It warns you when they clash</h2>
+        <p>Slicers can quietly ignore a setting that doesn't fit with another one. SpoolBook checks the stack first:</p>
+        <ul class="deep-list">
+          <li>When two enchantments change the same setting, it says which one wins. Move them up or down to choose.</li>
+          <li>Combinations that can't work are stopped. Vase mode prints a single wall, so it can't go with supports or ironing.</li>
+          <li>Settings that need a partner are pointed out, like a precise outer wall, which needs the inner walls printed first.</li>
+          <li>If a recipe needs a second filament, it names your printers that only have one slot.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Use it once, or everywhere</h2>
+        <p>
+          Pick enchantments in <strong>Print setup</strong> and they go into that one project. Or mark a recipe <strong>In every slicer</strong>, and <strong>Cast to all slicers</strong> writes it as a normal process preset for each of your printers, in each Orca-family slicer you've turned on. Presets you've changed in the slicer yourself are left alone.
+        </p>
+        <p>
+          They work with <a href="/transmogrify">Transmogrify</a> too: take a project made for another printer, and add your own recipe while it's being set up for yours.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="list">
+      <div class="wrap">
+        <h2>{STARTER_RECIPES.length} to start with</h2>
+        <p>
+          These come with SpoolBook. They're starting points, so change any of them, reset them later, or make your own.
+        </p>
+        {groups.map((g) => (
+          <>
+            <h3 style="margin-top: 34px;">{g.name}</h3>
+            <ul class="feature-list">
+              {g.items.map((e) => (
+                <li class="feature-item">
+                  <div class="feature-item-head"><h4 style="margin: 0;">{e.name}</h4></div>
+                  <p>{e.about}</p>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="note-band">
+          <h2>Sharing is planned</h2>
+          <p>
+            A recipe is small, readable and not tied to one printer, which makes it a good thing to swap. Sharing them with other people isn't in SpoolBook yet, but it's on the list.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Get SpoolBook">
+      <div class="wrap">
+        <div class="cta-strip">
+          <GitHubButton label="Get it on GitHub" />
+          <a class="btn" href="/download">Download v{RELEASE}</a>
+          <a class="btn" href="/transmogrify">Next: Transmogrify</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <DonateBand />
+</Base>

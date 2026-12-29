@@ -43,6 +43,7 @@ import { RELEASE } from "../links";
                 )}
               </div>
               <p>{item.summary}</p>
+              {item.more && <p><a href={item.more.href}>{item.more.label}</a></p>}
             </li>
           ))}
         </ul>

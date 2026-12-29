@@ -8,8 +8,9 @@ interface Props {
   alt: string;
   eager?: boolean;
   phone?: boolean;
-  /** Which side of a desktop screen to zoom in on, instead of showing all of it. "top" is for phones. */
-  focus?: "left" | "right" | "top";
+  /** Which side of a desktop screen to zoom in on, instead of showing all of it. "top" is for phones. "start" is for
+   *  pictures with no sidebar: whole on their own, cropped from the left in a row or on a phone. */
+  focus?: "left" | "right" | "top" | "start";
 }
 
 const { name, alt, eager = false, phone = false, focus } = Astro.props;

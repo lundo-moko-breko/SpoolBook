@@ -486,6 +486,18 @@ main {
   }
 }
 
+.feature-row .screen-frame.focus-start img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 0 0;
+}
+@media (max-width: 640px) {
+  .screen-frame.focus-start img {
+    aspect-ratio: 4 / 3;
+    object-position: 0 0;
+  }
+}
+
 .screen-frame.phone-frame.focus-top img {
   aspect-ratio: 1;
   object-fit: cover;

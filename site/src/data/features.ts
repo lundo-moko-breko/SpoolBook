@@ -8,6 +8,8 @@ export type ScreenId =
   | "vault"
   | "vault-model-3d"
   | "print-setup"
+  | "transmogrify"
+  | "enchantment-lab"
   | "lore-print-log"
   | "locations"
   | "phone-home"
@@ -18,6 +20,8 @@ export interface FeatureItem {
   title: string;
   summary: string;
   since: string;
+  /** A page that explains it in depth. */
+  more?: { href: string; label: string };
 }
 
 export interface FeatureGroup {
@@ -102,9 +106,21 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.3.0",
       },
       {
-        title: "Print setup, Enchantments and Transmogrify",
-        summary: "Choose a printer, process, build plate, filament for each slot and quick Enchantments (including bed adhesion brims, mouse ears, fuzzy skin and draft shields). Transmogrify adapts an existing .3mf for another printer, mapping only the filaments the model uses.",
-        since: "0.4.0",
+        title: "Transmogrify: projects from other printers",
+        summary: "Take a .3mf set up for someone else's printer and rewrite it for yours, in the Orca-family slicer you use. Models, plates and painted colors stay, each filament moves to the slot you pick, and SpoolBook points out what needs a second look.",
+        since: "0.3.0",
+        more: { href: "/transmogrify", label: "How Transmogrify works" },
+      },
+      {
+        title: "Enchantments and recipes",
+        summary: "Add ironing, easy supports, a brim or stronger parts to any process as named bundles of settings. Stack them, save the stack as a recipe, and use it on every printer you own.",
+        since: "0.3.0",
+        more: { href: "/enchantments", label: "How Enchantments work" },
+      },
+      {
+        title: "Print setup",
+        summary: "Choose a printer, process, build plate and the filament in each slot, then open a ready project in your slicer. SpoolBook warns when a filament doesn't suit the plate or the feeder.",
+        since: "0.3.0",
       },
       {
         title: "Print from SpoolBook",
