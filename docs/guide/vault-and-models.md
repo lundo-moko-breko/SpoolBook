@@ -23,6 +23,8 @@ Click any `.3mf`, `.stl`, `.step`, or sliced plate file in the Vault to inspect 
 - For sliced `.gcode.3mf` plates, scrub through layers and inspect filament assignments.
 - STEP files (`.step` / `.stp`) are converted locally to cached STL meshes by the bundled `spoolbook-step` helper.
 
+To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a project to another printer](fit-project-to-printer.md).
+
 ## Model sites
 
 **Model sites** opens MakerWorld, Printables, Thingiverse, Thangs, Cults3D, MyMiniFactory, or any pasted model link in its own SpoolBook window (or sheet in the iPhone app). When you download a model there, SpoolBook catches the file, sends it to your Vault, and keeps the model's page as its source so the designer gets credit.

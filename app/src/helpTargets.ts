@@ -17,6 +17,7 @@ export const HELP_LINK_TARGETS = {
   myPrinters: { label: "My printers", slug: "printers-and-monitor", heading: "my-printers" },
   printerMonitor: { label: "Printer monitor", slug: "printers-and-monitor", heading: "printer-monitor" },
   presets: { label: "Print setup", slug: "presets" },
+  fitProjectToPrinter: { label: "Print setup › Start from › Existing project (.3mf)…", slug: "fit-project-to-printer" },
   vault: { label: "Vault", slug: "vault-and-models" },
   modelSites: { label: "Model sites", slug: "vault-and-models", heading: "model-sites" },
   trash: { label: "Trash", slug: "vault-and-models", heading: "trash" },

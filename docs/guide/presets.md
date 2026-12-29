@@ -32,6 +32,8 @@ The editor shows where every value came from, with a Reset for each.
 
 **New project** on a printer opens its slicer with an empty plate set to that printer, a quality, and a preset for each loaded spool, with its color. Nothing in the slicer's own folders changes. The project is marked the way the slicer marks its own and points each preset back to the slicer's built-in one, so the slicer keeps your printer selected rather than asking for it again.
 
+To adapt an existing `.3mf` project made for another printer, see [How to fit a project to another printer](fit-project-to-printer.md).
+
 ## Pull
 
 **Pull** on the **Slicers** tab finds presets you made in a slicer and keeps them in your library, so they're on every computer. Use **Bring changes back** when you update a preset in the slicer later.
