@@ -206,6 +206,52 @@ fn text(cfg: &Map<String, Value>, key: &str, slot: Option<usize>) -> String {
     }
 }
 
+/// One setting where the file, the printer's own process and the result aren't all the same.
+#[derive(Clone, Debug, PartialEq, serde::Serialize)]
+pub struct CompareRow {
+    pub key: String,
+    /// The file's value, as this slicer and printer would take it. None: it can't come along.
+    pub file: Option<String>,
+    /// The printer's own process. None: the slicer's default, which the process doesn't list.
+    pub printer: Option<String>,
+    pub result: Option<String>,
+    /// Whether the file lists it as changed for the model.
+    pub changed: bool,
+}
+
+/// "0.20" and "0.2" are the same setting; "50%" and "50" aren't.
+fn same_text(a: &str, b: &str) -> bool {
+    a == b
+        || match (a.trim_end_matches('%').parse::<f64>(), b.trim_end_matches('%').parse::<f64>()) {
+            (Ok(x), Ok(y)) => x == y && a.ends_with('%') == b.ends_with('%'),
+            _ => false,
+        }
+}
+
+/// The file's settings (`file`, from [`kept_process`] with everything kept)
+/// beside the printer's process and the result. `touched` are the settings
+/// enchantments change: those show even when the process doesn't list them.
+pub fn compare(cfg: &Map<String, Value>, file: &Map<String, Value>, base: &Map<String, Value>, result: &Map<String, Value>, touched: &[&str]) -> Vec<CompareRow> {
+    let changes = process_changes(cfg).unwrap_or_default();
+    let base = crate::settings_of(base);
+    let mut keys: Vec<&String> = file.keys().chain(base.keys()).chain(result.keys()).filter(|k| !k.starts_with("compatible_") && !k.starts_with("print_extruder_") && *k != "print_settings_id").collect();
+    keys.sort();
+    keys.dedup();
+    let show = |m: &Map<String, Value>, k: &str| m.contains_key(k).then(|| text(m, k, None));
+    keys.into_iter()
+        .filter_map(|k| {
+            let changed = changes.contains(k);
+            let row = CompareRow { key: k.clone(), file: show(file, k), printer: show(&base, k), result: show(result, k), changed };
+            let known = changed || touched.contains(&k.as_str()) || (row.file.is_some() && row.printer.is_some());
+            let differ = |a: &Option<String>, b: &Option<String>| match (a, b) {
+                (Some(a), Some(b)) => !same_text(a, b),
+                (a, b) => a != b,
+            };
+            (known && (differ(&row.file, &row.result) || differ(&row.printer, &row.result))).then_some(row)
+        })
+        .collect()
+}
+
 pub(crate) fn process_settings(cfg: &Map<String, Value>) -> Option<Vec<FileSetting>> {
     Some(process_changes(cfg)?.into_iter().map(|key| FileSetting { value: text(cfg, &key, None), key }).collect())
 }
@@ -498,6 +544,24 @@ mod tests {
     fn only_the_models_changes() {
         let k = kept_process(&file(), Keep::Changes, &base(), &machine(), &[]);
         assert_eq!(k.values.keys().collect::<std::collections::BTreeSet<_>>().into_iter().collect::<Vec<_>>(), ["sparse_infill_density", "wall_loops"]);
+    }
+
+    #[test]
+    fn compares_file_printer_and_result() {
+        let (f, b) = (file(), base());
+        let all = kept_process(&f, Keep::All, &b, &machine(), &[]).values;
+        let mut result = b.clone();
+        result.extend(kept_process(&f, Keep::Changes, &b, &machine(), &[]).values);
+        result.insert("ironing_type".into(), json!("top"));
+        let rows = compare(&f, &all, &b, &result, &["ironing_type"]);
+        let row = |k: &str| rows.iter().find(|r| r.key == k);
+        let s = |x: &str| Some(x.to_string());
+        assert_eq!(row("wall_loops"), Some(&CompareRow { key: "wall_loops".into(), file: s("5"), printer: s("2"), result: s("5"), changed: true }));
+        assert_eq!(row("layer_height"), Some(&CompareRow { key: "layer_height".into(), file: s("0.16"), printer: s("0.2"), result: s("0.2"), changed: false }));
+        assert_eq!(row("ironing_type").unwrap().printer, None);
+        // The same everywhere, or only the slicer's default against the file's: not worth a row.
+        assert!(row("ensure_vertical_shell_thickness").is_none() && row("support_filament").is_none());
+        assert!(same_text("0.20", "0.2") && !same_text("50%", "50"));
     }
 
     #[test]

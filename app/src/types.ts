@@ -1172,7 +1172,7 @@ export interface RecipeIn {
   /** The process to build on instead of the printer's default. */
   base?: string;
   /** Print setup with an existing project: its own settings go on the base first. */
-  from_file?: { path: string; keep: KeepSettings; remap: number[] };
+  from_file?: { path: string; keep?: KeepSettings; remap: number[]; picks?: ComparePicks };
 }
 
 export interface RecipePresetRow {
@@ -1561,6 +1561,21 @@ export interface InOutDone {
 /** How much of an existing project's own process to keep: everything, or only what was changed for the model. */
 export type KeepSettings = "all" | "changes";
 export interface FileSetting { key: string; value: string }
+
+/** Compare: which side a setting is taken from, over everything else. */
+export type ComparePicks = Record<string, "file" | "printer">;
+/** One setting where the file, the printer's process and the new project aren't all the same. */
+export interface CompareRow {
+  key: string;
+  /** null: it can't come along to this printer. */
+  file: string | null;
+  /** null: the slicer's default. */
+  printer: string | null;
+  result: string | null;
+  /** Changed for this model, as the file says. */
+  changed: boolean;
+}
+export interface ProjectCompare { rows: CompareRow[]; notes: string[] }
 
 /** What an existing .3mf project holds (Transmogrify). */
 export interface ProjectInfo {

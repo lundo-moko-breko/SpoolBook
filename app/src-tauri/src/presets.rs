@@ -873,20 +873,147 @@ pub struct RecipeIn {
 #[derive(Deserialize)]
 pub struct FromFile {
     path: String,
-    keep: Keep,
+    #[serde(default)]
+    keep: Option<Keep>,
     #[serde(default)]
     remap: Vec<usize>,
+    #[serde(default)]
+    picks: Picks,
 }
 
-/// The project's own process settings for this printer, to go over `process`.
-fn kept_settings(original: &[u8], keep: Keep, process: &str, base: &Map<String, Value>, machine: &Map<String, Value>, remap: &[usize]) -> CmdResult<Kept> {
-    let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
-    // The slicer's own process, unchanged: it's named in the project, not copied.
-    let plain = sl::kept::process_changes(&cfg).is_some_and(|c| c.is_empty()) && cfg.get("print_settings_id").and_then(Value::as_str) == Some(process);
-    if plain {
-        return Ok(Kept::default());
+/// Compare's picks: which side a setting comes from, over everything else.
+pub type Picks = BTreeMap<String, Side>;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    /// The project being fitted.
+    File,
+    /// The printer's own process.
+    Printer,
+}
+
+/// A process being fitted to a printer: the printer's own (`base`, named
+/// `process`), and where the project's filaments go.
+struct Fit<'a> {
+    process: &'a str,
+    base: &'a Map<String, Value>,
+    machine: &'a Map<String, Value>,
+    remap: &'a [usize],
+}
+
+impl Fit<'_> {
+    /// The project's own process settings, to go over the printer's.
+    fn kept(&self, original: &[u8], keep: Keep) -> CmdResult<Kept> {
+        let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
+        // The slicer's own process, unchanged: it's named in the project, not copied.
+        let plain = sl::kept::process_changes(&cfg).is_some_and(|c| c.is_empty()) && cfg.get("print_settings_id").and_then(Value::as_str) == Some(self.process);
+        if plain {
+            return Ok(Kept::default());
+        }
+        Ok(sl::kept::kept_process(&cfg, keep, self.base, self.machine, self.remap))
     }
-    Ok(sl::kept::kept_process(&cfg, keep, base, machine, remap))
+
+    /// Puts each picked setting on its side's value.
+    fn pick(&self, original: &[u8], picks: &Picks, to: &mut Map<String, Value>) -> CmdResult<()> {
+        if picks.is_empty() {
+            return Ok(());
+        }
+        let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
+        let file = sl::kept::kept_process(&cfg, Keep::All, self.base, self.machine, self.remap).values;
+        for (k, side) in picks {
+            let (from, own) = match side {
+                Side::File => (&file, false),
+                Side::Printer => (self.base, true),
+            };
+            match from.get(k) {
+                Some(v) => {
+                    to.insert(k.clone(), v.clone());
+                }
+                // Not in the printer's process: the slicer's default.
+                None if own => {
+                    to.remove(k);
+                }
+                None => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// The process as the project gets it, and what to tell the user: the
+    /// project's own settings first, enchantments over those in order (later
+    /// ones win), then Compare's picks, then settings that need each other.
+    fn apply(&self, original: Option<&[u8]>, keep: Option<Keep>, recipes: &[RecipeIn], picks: &Picks) -> CmdResult<(Map<String, Value>, Vec<String>)> {
+        let mut out = self.base.clone();
+        let mut notes = Vec::new();
+        if let (Some(keep), Some(orig)) = (keep, original) {
+            let kept = self.kept(orig, keep)?;
+            out.extend(kept.values);
+            notes = kept.notes;
+        }
+        let under = out.clone();
+        for r in recipes {
+            for (k, v) in &r.values {
+                if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
+                    continue;
+                }
+                if let Some(x) = sl::recipe_value(v, under.get(k)) {
+                    out.insert(k.clone(), x);
+                }
+            }
+        }
+        if let Some(orig) = original {
+            self.pick(orig, picks, &mut out)?;
+        }
+        let mut warnings = setting_rules(&mut out);
+        warnings.extend(notes);
+        Ok((out, warnings))
+    }
+}
+
+/// `project_compare`'s arguments: what Print setup would open, without writing it.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CompareIn {
+    slicer: String,
+    account: String,
+    printer: String,
+    process: String,
+    pub(crate) source: String,
+    #[serde(default)]
+    recipes: Vec<RecipeIn>,
+    #[serde(default)]
+    remap: Vec<usize>,
+    #[serde(default)]
+    keep: Option<Keep>,
+    #[serde(default)]
+    picks: Picks,
+}
+
+#[derive(Serialize)]
+pub struct CompareOut {
+    rows: Vec<sl::kept::CompareRow>,
+    notes: Vec<String>,
+}
+
+/// The project's own settings beside the printer's process and what the new
+/// project would get. Writes nothing.
+#[tauri::command]
+pub fn slicer_compare_project(state: State<'_, Arc<AppState>>, args: CompareIn) -> CmdResult<CompareOut> {
+    compare_now(&state, args)
+}
+
+fn compare_now(state: &AppState, a: CompareIn) -> CmdResult<CompareOut> {
+    let original = std::fs::read(&a.source).map_err(|e| format!("Couldn't open {}: {e}", a.source))?;
+    let cfg = sl::project::project_settings(&original).ok_or("That project has no slicer settings to compare.")?;
+    let ix = index(state, &a.slicer, Some(&a.account))?;
+    let machine = ix.resolve("machine", &a.printer).ok_or_else(|| format!("{} has no printer preset called “{}”.", slicers::name_of(&a.slicer), a.printer))?;
+    let base = ix.resolve("process", &a.process).ok_or_else(|| format!("{} has no process preset called “{}”.", slicers::name_of(&a.slicer), a.process))?;
+    let fit = Fit { process: &a.process, base: &base, machine: &machine, remap: &a.remap };
+    let (result, notes) = fit.apply(Some(&original), a.keep, &a.recipes, &a.picks)?;
+    let file = sl::kept::kept_process(&cfg, Keep::All, &base, &machine, &a.remap).values;
+    let touched: Vec<&str> = a.recipes.iter().flat_map(|r| r.values.keys().map(String::as_str)).chain(a.picks.keys().map(String::as_str)).collect();
+    Ok(CompareOut { rows: sl::kept::compare(&cfg, &file, &base, &result, &touched), notes })
 }
 
 #[derive(Serialize)]
@@ -938,11 +1065,17 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
             });
             continue;
         };
+        let own = current.clone();
         let mut values = Map::new();
+        let mut picked = None;
         if let Some(f) = &r.from_file {
             let original = std::fs::read(&f.path).map_err(|e| format!("Couldn't open {}: {e}", f.path))?;
             let machine = ix.resolve("machine", printer).unwrap_or_default();
-            values = kept_settings(&original, f.keep, &base_name, &current, &machine, &f.remap)?.values;
+            let fit = Fit { process: &base_name, base: &current, machine: &machine, remap: &f.remap };
+            if let Some(keep) = f.keep {
+                values = fit.kept(&original, keep)?.values;
+            }
+            picked = Some((original, machine));
             current.extend(values.clone());
         }
         let mut left_out = Vec::new();
@@ -960,12 +1093,17 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         if let (Some(l), None) = (r.layer, &at_layer) {
             values.entry("layer_height".to_string()).or_insert_with(|| Value::String(format!("{l}")));
         }
+        // Compare's picks go over everything else, as on open.
+        if let (Some(f), Some((original, machine))) = (&r.from_file, &picked) {
+            let fit = Fit { process: &base_name, base: &own, machine, remap: &f.remap };
+            fit.pick(original, &f.picks, &mut values)?;
+        }
         // Settings that need each other, as on open, so the cast matches the project.
-        let mut merged = current.clone();
+        let mut merged = own.clone();
         merged.extend(values.clone());
         if !setting_rules(&mut merged).is_empty() {
             for (k, v) in merged {
-                if current.get(&k) != Some(&v) && !values.contains_key(&k) {
+                if own.get(&k) != Some(&v) && !values.contains_key(&k) {
                     values.insert(k, v);
                 }
             }
@@ -1108,8 +1246,8 @@ fn connections_now(state: &AppState, slicer: String, account: String, printer: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>) -> CmdResult<StarterDone> {
-    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep })
+pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>, picks: Option<Picks>) -> CmdResult<StarterDone> {
+    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks: picks.unwrap_or_default() })
 }
 
 /// `slicer_open_project`'s arguments, as a phone sends them to the Hub.
@@ -1141,10 +1279,13 @@ pub(crate) struct OpenProject {
     /// With `source`: how much of the project's own process to keep.
     #[serde(default)]
     keep: Option<Keep>,
+    /// With `source`: settings picked in Compare.
+    #[serde(default)]
+    picks: Picks,
 }
 
 pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<StarterDone> {
-    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep } = a;
+    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks } = a;
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1203,31 +1344,10 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
         let settings = ix.resolve("filament", &generic).unwrap_or_default();
         out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: "#808080".into() });
     }
-    // Recipes (enchantments) go over the process, in order; later ones win.
     let recipes = recipes.unwrap_or_default();
-    let mut proc_ = proc_;
-    let base_proc = proc_.clone();
-    // An existing project's own settings go on first, and enchantments work from those.
-    let mut kept_notes = Vec::new();
-    if let (Some(keep), Some(orig)) = (keep, &original) {
-        let kept = kept_settings(orig, keep, &process, &base_proc, &machine, remap.as_deref().unwrap_or(&[]))?;
-        proc_.extend(kept.values);
-        kept_notes = kept.notes;
-    }
-    let under = proc_.clone();
-    for r in &recipes {
-        for (k, v) in &r.values {
-            if v.is_null() || v.as_str().is_some_and(|t| t.trim().is_empty()) {
-                continue;
-            }
-            if let Some(x) = sl::recipe_value(v, under.get(k)) {
-                proc_.insert(k.clone(), x);
-            }
-        }
-    }
-    // Settings that need each other (spec: enchantment rules): fix what the slicer would ignore.
-    let mut warnings = setting_rules(&mut proc_);
-    warnings.extend(kept_notes);
+    let base_proc = proc_;
+    let fit = Fit { process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
+    let (proc_, mut warnings) = fit.apply(original.as_deref(), keep, &recipes, &picks)?;
     let changed = proc_ != base_proc;
     let proc_name = match process_name.filter(|n| !n.trim().is_empty() && changed) {
         Some(n) => n.trim().to_string(),
@@ -1683,6 +1803,13 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdRe
         "standard_pair" => go(args, |a: Pair| pair_now(state, a.from_slicer, a.kind, a.name, a.to_slicer, a.printer)),
         "slicer_connections" => go(args, |a: Conn| connections_now(state, a.slicer, a.account, a.printer)),
         "project_read" => go(args, |a: Path_| crate::vault::in_store(state, &a.path).and_then(|_| project_read(a.path))),
+        "slicer_compare_project" => {
+            #[derive(Deserialize)]
+            struct In {
+                args: CompareIn,
+            }
+            go(args, |a: In| crate::vault::in_store(state, &a.args.source).and_then(|_| compare_now(state, a.args)))
+        }
         "slicer_open_project" => go(args, |mut a: OpenProject| {
             let out = a.output.clone().ok_or("A phone can only save the project to the Vault.")?;
             crate::vault::in_store(state, &out)?;
@@ -1734,6 +1861,19 @@ mod keep_tests {
         assert_eq!((&more["wall_loops"], &more["layer_height"], &more["support_style"]), (&json!("6"), &json!("0.16"), &json!("snug")));
         let (changes, _) = fit("changes.3mf", Some("changes"), json!([]));
         assert_eq!((&changes["layer_height"], &changes["enable_support"], &changes["support_type"]), (&json!("0.2"), &json!("1"), &json!("normal(auto)")));
+        // Compare says the same, and its picks win over enchantments.
+        let args = |picks: Value| json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
+            "source": src, "keep": "all", "remap": [2, 1, 1, 1, 1], "recipes": [{ "id": "x", "name": "X", "values": { "wall_loops": "6" } }], "picks": picks });
+        let rows = |picks: Value| compare_now(&state, serde_json::from_value(args(picks)).unwrap()).unwrap().rows;
+        let of = |rows: &[sl::kept::CompareRow], k: &str| rows.iter().find(|r| r.key == k).map(|r| (r.file.clone(), r.printer.clone(), r.result.clone()));
+        let s = |x: &str| Some(x.to_string());
+        let before_picks = rows(json!({}));
+        eprintln!("{} rows", before_picks.len());
+        assert_eq!(of(&before_picks, "wall_loops"), Some((s("2"), s("2"), s("6"))));
+        assert_eq!(of(&before_picks, "layer_height"), Some((s("0.08"), s("0.2"), s("0.08"))));
+        let after = rows(json!({ "wall_loops": "file", "layer_height": "printer" }));
+        assert_eq!(of(&after, "layer_height"), Some((s("0.08"), s("0.2"), s("0.2"))));
+        assert_eq!(of(&after, "wall_loops"), None);
         let (none, _) = fit("none.3mf", None, json!([]));
         assert_eq!((&none["layer_height"], &none["enable_support"]), (&json!("0.2"), &json!("0")));
         assert_eq!(std::fs::read(&src).unwrap(), before);

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { settingText } from "../settingText.pure";
 import { baseMaterial } from "../supports";
 import { labelOf } from "../recipes";
 import type { FileSetting, ProjectInfo, StandardPreset } from "../types";
@@ -16,7 +17,7 @@ export const usedOf = (info: ProjectInfo) => info.filaments.map((_, i) => info.u
 
 export type Source = { path: string; info: ProjectInfo };
 
-const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p;
+export const fileName = (p: string) => p.split(/[\\/]/).pop() ?? p;
 
 function rgb(hex?: string): [number, number, number] | null {
   const h = (hex ?? "").replace("#", "");
@@ -41,8 +42,7 @@ export function nearestProcess(list: StandardPreset[], info: ProjectInfo): Stand
   return [...list].sort((a, b) => away(a) - away(b) || rank(a) - rank(b))[0];
 }
 
-const SWITCH = /^(enable|detect|only|precise|exclude|is)_/;
-const settingText = (s: FileSetting) => `${labelOf(s.key)}: ${SWITCH.test(s.key) && /^[01]$/.test(s.value) ? (s.value === "1" ? "yes" : "no") : s.value === "" ? "empty" : s.value.length > 40 ? `${s.value.slice(0, 40)}…` : s.value}`;
+const settingLine = (s: FileSetting) => `${labelOf(s.key)}: ${settingText(s.key, s.value)}`;
 
 /** What of the file's own print settings comes along, and what stays behind. */
 export function FileSettings(props: { info: ProjectInfo; keepsFile: boolean; carry: boolean; onCarry: (v: boolean) => void; printer: string }) {
@@ -72,14 +72,14 @@ export function FileSettings(props: { info: ProjectInfo; keepsFile: boolean; car
           <summary>{props.keepsFile || props.carry ? `See the ${count}` : `See the ${count} (left out)`}</summary>
           <ul>
             {changes!.map((s) => (
-              <li key={s.key}>{settingText(s)}</li>
+              <li key={s.key}>{settingLine(s)}</li>
             ))}
           </ul>
         </details>
       )}
       {behind.map(({ list, i }) => (
         <div key={i} className="warn-text">
-          ⚠ Filament {i + 1} ({info.filaments[i] || info.types[i]}) had its own {list.slice(0, 6).map(settingText).join(", ")}{list.length > 6 ? ` and ${list.length - 6} more` : ""}. Your slot's preset is used instead.
+          ⚠ Filament {i + 1} ({info.filaments[i] || info.types[i]}) had its own {list.slice(0, 6).map(settingLine).join(", ")}{list.length > 6 ? ` and ${list.length - 6} more` : ""}. Your slot's preset is used instead.
         </div>
       ))}
       {printer.length > 0 && <div className="warn-text">⚠ Printer settings changed in the file stay behind: {printer.slice(0, 6).map(labelOf).join(", ")}{printer.length > 6 ? "…" : ""}.</div>}
