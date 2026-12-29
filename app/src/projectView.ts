@@ -40,11 +40,45 @@ export function plateObjects(view: ProjectView, plateIndex: number): ProjectView
   return view.objects.filter((o) => o.plate === plateIndex);
 }
 
+/** True when a color entry represents a mixed filament made from two or more filaments. */
+export function isMixedColorEntry(entry: ProjectViewFilament): boolean {
+  return (entry.filaments?.length ?? 0) > 1;
+}
+
+/** Human-readable legend label for a mixed color entry (e.g. "Mix of 1 and 3"). */
+export function mixColorLabel(filaments: readonly number[]): string {
+  if (filaments.length === 0) return "Mix";
+  if (filaments.length === 1) return `Filament ${filaments[0]}`;
+  if (filaments.length === 2) return `Mix of ${filaments[0]} and ${filaments[1]}`;
+  return `Mix of ${filaments.slice(0, -1).join(", ")}, and ${filaments[filaments.length - 1]}`;
+}
+
+/** Resolves a 1-based color entry, returning an "Unknown color <n>" entry in neutral gray if missing. */
+export function colorEntryForIndex(view: ProjectView, index: number): ProjectViewFilament & { unknown?: boolean } {
+  const exact = view.filaments.find((f) => f.index === index);
+  if (exact) return exact;
+  return {
+    index,
+    color: DEFAULT_FILAMENT_COLOR,
+    kind: null,
+    name: `Unknown color ${index}`,
+    filaments: [index],
+    unknown: true,
+  };
+}
+
+/** Hex colour for a 1-based color entry (unknown numbers render in neutral gray, never filament 1). */
+export function colorForIndex(view: ProjectView, index: number): string {
+  const exact = view.filaments.find((f) => f.index === index);
+  return exact?.color || DEFAULT_FILAMENT_COLOR;
+}
+
 /** Resolves the filament assigned to an object (1-based index), or the first/default filament. */
 export function filamentForObject(view: ProjectView, obj: ProjectViewObject): ProjectViewFilament | null {
   if (obj.filament != null) {
     const exact = view.filaments.find((f) => f.index === obj.filament);
     if (exact) return exact;
+    return colorEntryForIndex(view, obj.filament);
   }
   return view.filaments[0] ?? null;
 }
@@ -54,14 +88,73 @@ export function colorForObject(view: ProjectView, obj: ProjectViewObject): strin
   return filamentForObject(view, obj)?.color || DEFAULT_FILAMENT_COLOR;
 }
 
-/** 1-based filament indices used by at least one object on the active plate. */
+/** Remaps a painted triangle color index (0 = part's own filament, 1.. = color entry). */
+export function remapPaintColor(colorIndex: number, remap?: readonly number[]): number {
+  if (colorIndex <= 0) return 0;
+  if (!remap || remap.length === 0) return colorIndex;
+  return remap[colorIndex - 1] ?? colorIndex;
+}
+
+/** 1-based color indices used by at least one object or painted face on the active plate. */
 export function usedFilamentIndices(view: ProjectView, plateIndex: number): Set<number> {
   const used = new Set<number>();
   for (const obj of plateObjects(view, plateIndex)) {
     const f = filamentForObject(view, obj);
     if (f) used.add(f.index);
+    for (const c of obj.painted_colors ?? []) {
+      if (c > 0) used.add(c);
+    }
   }
   return used;
+}
+
+export interface ProjectLegendEntry extends ProjectViewFilament {
+  used: boolean;
+  label: string | null;
+  mixed: boolean;
+  unknown: boolean;
+}
+
+/**
+ * Legend entries for the active plate: all declared filaments/mixes in order,
+ * plus any unknown painted or assigned color numbers referenced by the project.
+ */
+export function legendEntries(view: ProjectView, plateIndex: number): ProjectLegendEntry[] {
+  const used = usedFilamentIndices(view, plateIndex);
+  const known = new Set<number>();
+  const out: ProjectLegendEntry[] = [];
+  for (const f of view.filaments) {
+    known.add(f.index);
+    const mixed = isMixedColorEntry(f);
+    out.push({
+      ...f,
+      used: used.has(f.index),
+      label: mixed ? mixColorLabel(f.filaments!) : f.name,
+      mixed,
+      unknown: false,
+    });
+  }
+  const extras = new Set<number>();
+  for (const o of view.objects) {
+    if (o.filament != null && !known.has(o.filament)) extras.add(o.filament);
+    for (const c of o.painted_colors ?? []) {
+      if (c > 0 && !known.has(c)) extras.add(c);
+    }
+  }
+  for (const idx of [...extras].sort((a, b) => a - b)) {
+    out.push({
+      index: idx,
+      color: DEFAULT_FILAMENT_COLOR,
+      kind: null,
+      name: `Unknown color ${idx}`,
+      filaments: [idx],
+      used: used.has(idx),
+      label: `Unknown color ${idx}`,
+      mixed: false,
+      unknown: true,
+    });
+  }
+  return out;
 }
 
 /** Center `[cx, cy]` of the build plate in bed coordinates. */
@@ -72,22 +165,64 @@ export function bedCenter(bed: ProjectBed): [number, number] {
 /**
  * The project as Transmogrify would write it: each object keeps its place from
  * the middle of its plate on the new bed, and old filament N is slot `remap[N - 1]`.
+ * Painted color numbers follow the same remap (matching `remap_paint`), while
+ * mixed color entries keep their blended color and component list untouched.
  */
-export function fitProjectView(view: ProjectView, to: { bed?: ProjectBed | null; remap: number[]; slots: Omit<ProjectViewFilament, "index">[] }): ProjectView {
+export function fitProjectView(
+  view: ProjectView,
+  to: { bed?: ProjectBed | null; remap: number[]; slots: Omit<ProjectViewFilament, "index">[] },
+): ProjectView {
   const bed = to.bed ?? view.bed;
   const [ox, oy] = bedCenter(view.bed);
   const [nx, ny] = bedCenter(bed);
+
+  const filaments: ProjectViewFilament[] = to.slots.map((s, i) => ({
+    ...s,
+    index: i + 1,
+    filaments: s.filaments ?? [i + 1],
+  }));
+
+  // Build effective color remap: normal slots follow `to.remap`, while mix
+  // entries keep their blended color and component list and are never remapped
+  // onto a regular slot.
+  const maxOrigIndex = Math.max(
+    to.remap.length,
+    ...view.filaments.map((f) => f.index),
+  );
+  const effectiveRemap: number[] = Array.from({ length: maxOrigIndex }, (_, i) => to.remap[i] ?? i + 1);
+  let nextSlotIndex = filaments.length + 1;
+  for (const f of view.filaments) {
+    if (!isMixedColorEntry(f)) continue;
+    // Keep the mix's own index when it doesn't collide with a regular slot,
+    // otherwise place it after the regular slots.
+    const mixIndex = f.index >= nextSlotIndex ? f.index : nextSlotIndex;
+    nextSlotIndex = mixIndex + 1;
+    effectiveRemap[f.index - 1] = mixIndex;
+    filaments.push({
+      ...f,
+      index: mixIndex,
+      filaments: [...f.filaments!],
+    });
+  }
+
   return {
     ...view,
     bed,
-    filaments: to.slots.map((s, i) => ({ ...s, index: i + 1 })),
+    filaments,
+    paintRemap: effectiveRemap,
     objects: view.objects.map((o) => {
       const transform = [...o.transform];
       transform[9] += nx - ox;
       transform[10] += ny - oy;
       // No filament of its own prints with the first one.
       const old = o.filament ?? 1;
-      return { ...o, transform, filament: to.remap[old - 1] ?? old };
+      const filament = remapPaintColor(old, effectiveRemap);
+      const painted_colors = o.painted_colors?.length
+        ? [...new Set(o.painted_colors.map((c) => remapPaintColor(c, effectiveRemap)).filter((c) => c > 0))].sort((a, b) => a - b)
+        : o.painted_colors;
+      return painted_colors !== undefined
+        ? { ...o, transform, filament, painted_colors }
+        : { ...o, transform, filament };
     }),
   };
 }
@@ -110,4 +245,12 @@ export function decodeBase64Floats(data: string): Float32Array {
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return new Float32Array(bytes.buffer, 0, Math.floor(bytes.length / 4));
+}
+
+/** Decodes a base64 string of per-triangle color bytes into a Uint8Array. */
+export function decodeBase64Bytes(data: string): Uint8Array {
+  const bin = atob(data);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
 }

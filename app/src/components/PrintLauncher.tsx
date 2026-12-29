@@ -670,10 +670,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           <ProjectViewer
             path={source.path}
             title={`Preview on ${c.nickname}`}
-            note={[
-              bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`,
-              source.info.painted ? "painted colors aren't shown: each part has the color of its own filament" : "",
-            ].filter(Boolean).join(" · ")}
+            note={bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`}
             load={{
               view: async () => {
                 const accounts = await api.slicerAccounts(preferred.id);
