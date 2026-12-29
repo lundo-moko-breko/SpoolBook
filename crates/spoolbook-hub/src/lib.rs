@@ -140,6 +140,8 @@ struct Shared {
     audit: Mutex<Option<Audit>>,
     notify_pic: Mutex<Option<NotifyPic>>,
     viewers: Mutex<std::collections::HashMap<String, usize>>,
+    /// Open camera streams by the id the page gave each (see [`stream_open`]).
+    streams: Mutex<std::collections::HashMap<String, usize>>,
     pairing: Mutex<Option<(String, Instant)>>,
     ca_pem: String,
     #[cfg(test)]
@@ -461,6 +463,7 @@ impl Hub {
             audit: Mutex::new(None),
             notify_pic: Mutex::new(None),
             viewers: Mutex::new(std::collections::HashMap::new()),
+            streams: Mutex::new(std::collections::HashMap::new()),
             pairing: Mutex::new(None),
             ca_pem: ca.cert_pem.clone(),
             #[cfg(test)]
@@ -680,6 +683,7 @@ fn router(shared: Arc<Shared>) -> Router {
         // A model downloaded in the iPhone app's Model sites sheet, on its way to the Vault.
         .route("/api/upload", post(upload).layer(axum::extract::DefaultBodyLimit::max(UPLOAD_MAX)))
         .route("/camera/{id}/stream", get(camera_stream))
+        .route("/camera/{id}/stream/open", get(stream_open))
         // A sliced file kept with a model, in pieces, for the G-code preview.
         .route("/api/sliced", get(sliced_bytes))
         // An exported timelapse video (.m4v), streamed in chunks with Range support.
@@ -1240,40 +1244,70 @@ pub(crate) struct StreamQuery {
     /// An <img> can't send headers, so the pairing token comes in the address.
     #[serde(default)]
     pub(crate) t: String,
+    /// The page's own id for this stream, so it can ask later if the stream is still open.
+    #[serde(default)]
+    v: String,
 }
 
 /// Counts a viewer of one printer's camera, and takes it off again when the stream ends.
 struct Viewer {
     shared: Arc<Shared>,
     id: String,
+    /// The page's id for the stream, if it gave one.
+    stream: Option<String>,
 }
 impl Drop for Viewer {
     fn drop(&mut self) {
-        let mut v = self.shared.viewers.lock().unwrap();
-        if let Some(n) = v.get_mut(&self.id) {
-            *n = n.saturating_sub(1);
-            if *n == 0 {
-                v.remove(&self.id);
-            }
+        one_less(&mut self.shared.viewers.lock().unwrap(), &self.id);
+        if let Some(v) = &self.stream {
+            one_less(&mut self.shared.streams.lock().unwrap(), v);
         }
     }
+}
+
+fn one_less(counts: &mut std::collections::HashMap<String, usize>, key: &str) {
+    if let Some(n) = counts.get_mut(key) {
+        *n = n.saturating_sub(1);
+        if *n == 0 {
+            counts.remove(key);
+        }
+    }
+}
+
+/// Whether this key may watch this printer's camera.
+fn may_watch(s: &Shared, id: &str, q: &StreamQuery) -> Result<(), Response> {
+    let token = if q.t.is_empty() { None } else { Some(q.t.as_str()) };
+    let Some(device) = token.and_then(|t| s.devices.lock().unwrap().check(t)) else {
+        s.emit_denied(StatusCode::UNAUTHORIZED, "camera_stream", None, "invalid_or_missing_token");
+        return Err(fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub."));
+    };
+    if device.kind.as_deref() == Some("familiar") {
+        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "device_kind_not_allowed");
+        return Err(fail(StatusCode::FORBIDDEN, "A Familiar can only report readings."));
+    }
+    if device.kind.as_deref() == Some("slicer") && device.printer.as_deref() != Some(id) {
+        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "slicer_wrong_printer");
+        return Err(fail(StatusCode::FORBIDDEN, "This slicer key belongs to another printer."));
+    }
+    Ok(())
+}
+
+/// Whether the stream a page opened as `v` is still running. A browser doesn't tell a page
+/// when a camera stream in an `<img>` ends (the last picture just stays), so the page asks,
+/// and opens a new one if this Hub was restarted or the stream ended.
+pub(crate) async fn stream_open(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
+    if let Err(r) = may_watch(&s, &id, &q) {
+        return r;
+    }
+    let open = s.streams.lock().unwrap().contains_key(&q.v);
+    ([(header::CACHE_CONTROL, "no-store")], Json(json!({ "open": open }))).into_response()
 }
 
 /// A printer's live camera, passed straight through (no re-encoding) to a paired phone.
 /// Only printers the app knows can be asked for, and only by paired devices.
 pub(crate) async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<StreamQuery>) -> Response {
-    let token = if q.t.is_empty() { None } else { Some(q.t.as_str()) };
-    let Some(device) = token.and_then(|t| s.devices.lock().unwrap().check(t)) else {
-        s.emit_denied(StatusCode::UNAUTHORIZED, "camera_stream", None, "invalid_or_missing_token");
-        return fail(StatusCode::UNAUTHORIZED, "This device isn't paired with the Hub.");
-    };
-    if device.kind.as_deref() == Some("familiar") {
-        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "device_kind_not_allowed");
-        return fail(StatusCode::FORBIDDEN, "A Familiar can only report readings.");
-    }
-    if device.kind.as_deref() == Some("slicer") && device.printer.as_deref() != Some(id.as_str()) {
-        s.emit_denied(StatusCode::FORBIDDEN, "camera_stream", Some(&device), "slicer_wrong_printer");
-        return fail(StatusCode::FORBIDDEN, "This slicer key belongs to another printer.");
+    if let Err(r) = may_watch(&s, &id, &q) {
+        return r;
     }
     let Some(open) = s.camera.lock().unwrap().clone() else {
         return fail(StatusCode::NOT_FOUND, "This Hub has no camera streaming.");
@@ -1286,7 +1320,11 @@ pub(crate) async fn camera_stream(State(s): State<Arc<Shared>>, Path(id): Path<S
         }
         *n += 1;
     }
-    let viewer = Viewer { shared: s.clone(), id: id.clone() };
+    let stream = Some(q.v).filter(|v| !v.is_empty() && v.len() <= 64);
+    if let Some(v) = &stream {
+        *s.streams.lock().unwrap().entry(v.clone()).or_insert(0) += 1;
+    }
+    let viewer = Viewer { shared: s.clone(), id: id.clone(), stream };
     let pid = id.clone();
     let opened = tokio::task::spawn_blocking(move || open(&pid)).await;
     let (mime, mut reader) = match opened {
@@ -1713,6 +1751,72 @@ mod tests {
         c.read_to_string(&mut out).unwrap();
         let status = out.split(' ').nth(1).and_then(|s| s.parse().ok()).unwrap_or(0);
         (status, out.split("\r\n\r\n").nth(1).unwrap_or("").to_string())
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_page_can_ask_if_its_camera_stream_is_still_open() {
+        use std::io::Write;
+        let dir = tempfile::tempdir().unwrap();
+        let ca = Ca::generate("Test").unwrap();
+        let dispatch: Dispatch = Arc::new(|_, _| Ok(json!([])));
+        let assets: Assets = Arc::new(|_| None);
+        let hub = Hub::start(Options { port: 0, data_dir: dir.path().into(), library_name: "Test Shop".into(), library_id: "lib1".into(), address: None, other_addresses: Vec::new(), bridge_port: Some(0) }, &ca, dispatch, assets)
+            .await
+            .unwrap();
+        // A camera that sends whatever the test gives it, and ends when the test hangs up.
+        struct Cam(std::sync::mpsc::Receiver<Vec<u8>>);
+        impl std::io::Read for Cam {
+            fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
+                let Ok(b) = self.0.recv() else { return Ok(0) };
+                out[..b.len()].copy_from_slice(&b);
+                Ok(b.len())
+            }
+        }
+        let (tx, rx) = std::sync::mpsc::channel::<Vec<u8>>();
+        let cam = Mutex::new(Some(rx));
+        hub.set_camera(Arc::new(move |_| {
+            let rx = cam.lock().unwrap().take().ok_or("busy")?;
+            Ok(("multipart/x-mixed-replace; boundary=frame".into(), Box::new(Cam(rx)) as Box<dyn std::io::Read + Send>))
+        }));
+        let port = hub.info.bridge_port.unwrap();
+        let (key, _) = hub.add_slicer("lil-panda", "OrcaSlicer").unwrap();
+        let get = |path: String| format!("GET {path} HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n").into_bytes();
+        let ask = |v: &str, k: &str, printer: &str| {
+            let req = get(format!("/camera/{printer}/stream/open?t={k}&v={v}"));
+            tokio::task::spawn_blocking(move || http(port, req))
+        };
+        assert_eq!(ask("a1", &key, "lil-panda").await.unwrap(), (200, r#"{"open":false}"#.into()));
+
+        tx.send(b"--frame".to_vec()).unwrap();
+        let req = get(format!("/camera/lil-panda/stream?t={key}&v=a1"));
+        let watching = tokio::task::spawn_blocking(move || {
+            let mut c = std::net::TcpStream::connect(("127.0.0.1", port)).unwrap();
+            c.write_all(&req).unwrap();
+            let mut first = [0u8; 16];
+            c.read_exact(&mut first).unwrap();
+            c
+        })
+        .await
+        .unwrap();
+        assert_eq!(ask("a1", &key, "lil-panda").await.unwrap().1, r#"{"open":true}"#);
+        assert_eq!(ask("b2", &key, "lil-panda").await.unwrap().1, r#"{"open":false}"#);
+        // The same rules as the stream itself.
+        assert_eq!(ask("a1", "nope", "lil-panda").await.unwrap().0, 401);
+        assert_eq!(ask("a1", &key, "big-max").await.unwrap().0, 403);
+
+        // The camera ends: the page hears its stream is gone.
+        drop(tx);
+        let mut open = true;
+        for _ in 0..50 {
+            open = ask("a1", &key, "lil-panda").await.unwrap().1.contains("true");
+            if !open {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        assert!(!open);
+        drop(watching);
+        hub.stop();
     }
 
     #[tokio::test(flavor = "multi_thread")]

@@ -112,6 +112,7 @@ pub(crate) fn router(shared: Arc<Shared>) -> Router {
         .route("/api/hub", get(crate::hub_info))
         .route("/api/call/{cmd}", post(call_plain))
         .route("/camera/{id}/stream", get(camera_plain))
+        .route("/camera/{id}/stream/open", get(camera_open_plain))
         .fallback(get(crate::asset))
         .with_state(shared)
 }
@@ -137,6 +138,13 @@ async fn camera_plain(State(s): State<Arc<Shared>>, Path(id): Path<String>, q: Q
         return r;
     }
     crate::camera_stream(State(s), Path(id), q).await
+}
+
+async fn camera_open_plain(State(s): State<Arc<Shared>>, Path(id): Path<String>, q: Query<crate::StreamQuery>) -> Response {
+    if let Err(r) = only_slicers(&s, Some(q.t.as_str()).filter(|t| !t.is_empty())) {
+        return r;
+    }
+    crate::stream_open(State(s), Path(id), q).await
 }
 
 #[derive(Deserialize, Default)]
