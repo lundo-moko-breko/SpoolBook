@@ -328,6 +328,33 @@ fn open_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
     Ok(lib)
 }
 
+/// Opens a library that was chosen before. Never starts a new one: a network drive that
+/// isn't connected can leave an empty folder in its place.
+fn reopen_library(path: &str, index_dir: &Path) -> CmdResult<Library> {
+    let p = Path::new(path);
+    if p.is_dir() && !p.join("library.json").is_file() && spoolbook_core::moving::moved(p).is_none() {
+        return Err(format!("There is no library in {path} right now. If it is on a network or cloud drive, check that the drive is connected."));
+    }
+    open_library(path, index_dir)
+}
+
+/// Waits until the library can be opened: at sign-in a network drive is often connected
+/// later than SpoolBook starts. False: the Hub was turned off or started meanwhile.
+fn wait_for_library(state: &AppState, pause: impl Fn()) -> bool {
+    loop {
+        let Some(e) = status_now(state).library_error else { return true };
+        *state.hub_error.lock().unwrap() = Some(format!("{e} The Hub starts by itself when the library is there."));
+        pause();
+        let wanted = {
+            let s = state.settings.lock().unwrap();
+            s.hub_enabled && s.joined_hub.is_none()
+        };
+        if !wanted || state.hub.lock().unwrap().is_some() {
+            return false;
+        }
+    }
+}
+
 pub(crate) fn save_settings(state: &AppState, settings: &Settings) -> CmdResult<()> {
     if let Some(dir) = state.settings_path.parent() {
         std::fs::create_dir_all(dir).map_err(err)?;
@@ -353,7 +380,7 @@ fn status_now(state: &AppState) -> Status {
     }
     if state.library.read().unwrap().is_none() {
         if let Some(path) = path {
-            match open_library(&path, &state.index_dir) {
+            match reopen_library(&path, &state.index_dir) {
                 Ok(lib) => *state.library.write().unwrap() = Some(lib),
                 Err(e) => error = Some(e),
             }
@@ -1236,13 +1263,17 @@ fn start_background(host: &Host, hub_on: bool) {
     if hub_on {
         // Start the Hub once the library is open, without holding up the window.
         let h = host.clone();
-        tauri::async_runtime::spawn(async move {
-            status_now(h.state());
-            if let Err(e) = start_hub(&h, false).await {
+        std::thread::spawn(move || {
+            if !wait_for_library(h.state(), || std::thread::sleep(std::time::Duration::from_secs(10))) {
+                return;
+            }
+            h.state().ble.notify();
+            let started = tauri::async_runtime::block_on(start_hub(&h, false));
+            if let Err(e) = &started {
                 // Settings shows it; a service has only its log.
                 eprintln!("The Hub didn't start: {e}");
-                *h.state().hub_error.lock().unwrap() = Some(e);
             }
+            *h.state().hub_error.lock().unwrap() = started.err();
         });
     }
 }
@@ -1600,6 +1631,46 @@ mod tests {
         for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
             assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
         }
+    }
+
+    #[test]
+    fn the_hub_waits_for_a_library_on_a_drive_that_is_not_there_yet() {
+        let (dir, state) = test_app();
+        let share = dir.path().join("share");
+        std::fs::create_dir_all(&share).unwrap();
+        let path = share.to_string_lossy().into_owned();
+        let id = open_library(&path, &state.index_dir).unwrap().info.id;
+        let away = dir.path().join("away");
+        std::fs::rename(&share, &away).unwrap();
+        let start = || {
+            *state.library.write().unwrap() = None;
+            let mut s = state.settings.lock().unwrap();
+            s.library_path = Some(path.clone());
+            s.hub_enabled = true;
+        };
+        start();
+        let turn = std::cell::Cell::new(0);
+        let there = wait_for_library(&state, || {
+            turn.set(turn.get() + 1);
+            assert!(state.hub_error.lock().unwrap().as_deref().unwrap().contains("starts by itself"));
+            match turn.get() {
+                // The drive's place is there first, still empty: no new library in it.
+                1 => std::fs::create_dir(&share).unwrap(),
+                2 => {
+                    assert_eq!(std::fs::read_dir(&share).unwrap().count(), 0);
+                    std::fs::remove_dir(&share).unwrap();
+                    std::fs::rename(&away, &share).unwrap();
+                }
+                n => panic!("still waiting after {n} turns"),
+            }
+        });
+        assert!(there);
+        assert_eq!(state.library.read().unwrap().as_ref().unwrap().info.id, id);
+
+        // Turned off while waiting.
+        std::fs::rename(&share, &away).unwrap();
+        start();
+        assert!(!wait_for_library(&state, || state.settings.lock().unwrap().hub_enabled = false));
     }
 
     #[test]
