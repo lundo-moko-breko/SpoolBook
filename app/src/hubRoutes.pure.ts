@@ -10,7 +10,7 @@ const HUB = new Set([
   "media_download_token", "media_export_cancel", "media_export_status", "media_for_model", "media_for_print",
   "media_list", "media_picture", "media_snapshot", "media_timelapse", "media_timelapse_control",
   "media_timelapse_export", "media_timelapse_live", "media_timelapse_trim", "media_video", "notifications_log",
-  "notifications_phone_info", "printer_camera", "printer_dry", "printer_fan", "printer_history", "printer_job",
+  "notifications_phone_info", "printer_bed_cleared", "printer_camera", "printer_dry", "printer_fan", "printer_history", "printer_job",
   "printer_light", "printer_queue", "printer_queue_remove", "printer_queue_save", "printer_queue_start",
   "printer_thumbnail", "printer_trend", "printer_watch_info", "printers_live", "read_label", "rescan_library",
   "save_record", "save_records", "sensor_readings", "vault_file_delete", "vault_file_edit", "vault_found",

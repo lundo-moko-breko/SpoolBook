@@ -1790,6 +1790,7 @@ button.live-slot:disabled { cursor: default; }
 .wf-check > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wf-radios { display: flex; flex-direction: column; gap: 6px; }
 .wf-num input, .wf-num select { max-width: 200px; }
+.wf-num select.wide { max-width: min(320px, 100%); }
 .wf-presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .wf-presets .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; height: auto; padding: 10px 12px; }
 .tpl-kinds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 8px; }

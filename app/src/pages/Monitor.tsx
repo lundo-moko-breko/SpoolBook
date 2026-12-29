@@ -1,3 +1,4 @@
+import { FINISHED_DEFAULT, noteCleared, settleEnds, type SeenEnds } from "../finishedRule.pure";
 import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FeedMap, type FeedGroup } from "../components/FeedMap";
@@ -176,12 +177,15 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
       const plates: Record<string, PlateWatch | null> = {};
       await Promise.all(
         raw
-          .filter((e) => e.live.state === "complete" || e.live.state === "cancelled")
+          .filter((e) => !e.ended && (e.live.state === "complete" || e.live.state === "cancelled"))
           .map(async (e) => {
             plates[e.id] = await api.plateWatch(e.id).catch(() => null);
           }),
       );
-      setList(settle(raw, deviceWorkflow().finished_min, Date.now(), plates));
+      const before = seenEnds();
+      const now = settleEnds(raw, before, { ...FINISHED_DEFAULT, minutes: deviceWorkflow().finished_min }, Date.now(), plates);
+      if (now.seen !== before) keepSeenEnds(now.seen);
+      setList(now.list);
       setAt(Date.now());
       setError(null);
     } catch (e) {
@@ -193,69 +197,27 @@ export function useLive(on = true): { list: LiveEntry[] | null; error: string | 
 
 const ENDED_KEY = "spoolbook.printers.ended";
 
-/**
- * Printers (Klipper especially) keep saying "complete" until the next print
- * starts, which leaves the monitor saying Finished for days. This notes when
- * each print was first seen ending (per device) and, after `minutes`, shows
- * the printer as idle with the last print kept in `ended`.
- */
-export function settle(list: LiveEntry[], minutes: number, now = Date.now(), plates?: Record<string, PlateWatch | null>): LiveEntry[] {
-  let seen: Record<string, { key: string; at: string; ack?: boolean }> = {};
+function seenEnds(): SeenEnds {
   try {
-    seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
+    return JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}") as SeenEnds;
   } catch {
-    /* start fresh */
+    return {};
   }
-  let changed = false;
-  const out = list.map((e) => {
-    const st = e.live.state;
-    if (st !== "complete" && st !== "cancelled") {
-      if ((st === "printing" || st === "paused") && seen[e.id]) {
-        delete seen[e.id];
-        changed = true;
-      }
-      return e;
-    }
-    const key = `${st}|${e.live.file ?? ""}`;
-    if (seen[e.id]?.key !== key) {
-      seen[e.id] = { key, at: e.at || new Date(now).toISOString() };
-      changed = true;
-    }
-    const pw = plates?.[e.id] ?? undefined;
-    const ended = { state: st, at: pw?.ended_at ?? seen[e.id].at, file: e.live.file };
-    let old: boolean;
-    if (seen[e.id].ack) {
-      old = true;
-    } else if (pw?.state === "clear") {
-      old = true;
-    } else if (pw?.state === "objects" || pw?.state === "waiting") {
-      old = false;
-    } else {
-      old = minutes > 0 && now - Date.parse(ended.at) > minutes * 60000;
-    }
-    return { ...e, live: { ...e.live, ended, plate_watch: pw, ...(old ? { state: "idle" as const } : {}) } };
-  });
-  if (changed) {
-    try {
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    } catch {
-      /* private mode */
-    }
-  }
-  return out;
 }
 
-/** "Bed cleared": shows the printer as idle now, on this device. Nothing is sent to the printer. */
-export function acknowledgeEnded(id: string) {
+function keepSeenEnds(seen: SeenEnds) {
   try {
-    const seen = JSON.parse(localStorage.getItem(ENDED_KEY) ?? "{}");
-    if (seen[id]) {
-      seen[id].ack = true;
-      localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
-    }
+    localStorage.setItem(ENDED_KEY, JSON.stringify(seen));
   } catch {
     /* private mode */
   }
+}
+
+/** "Bed cleared": idle here at once, and on every other device through the Hub. Nothing is sent to the printer. */
+export function acknowledgeEnded(id: string) {
+  keepSeenEnds(noteCleared(seenEnds(), id));
+  // An older Hub doesn't know this; then it counts on this device only.
+  api.printerBedCleared(id).catch(() => {});
 }
 
 /** "finished 2 h ago" for a printer back to idle after a print. */
@@ -1378,7 +1340,7 @@ function Detail(props: { entry: LiveEntry; printer: Companion; onSaved: () => vo
             <span className="small muted">
               {l.plate_watch?.state === "objects" || l.plate_watch?.state === "waiting"
                 ? "Plate not cleared yet."
-                : "Back to Idle on its own after the time set in Device Settings › Scanning and labels."}
+                : "Back to Idle on its own, by the rule in Hub Settings › Plates and pictures."}
             </span>
           </div>
         )}

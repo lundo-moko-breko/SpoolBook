@@ -151,9 +151,9 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     area: "device",
     group: "appearance",
     name: "Scanning and labels",
-    description: "Where this device is, scan suggestions, beep, trusted scan, label templates, and Finished timer.",
+    description: "Where this device is, scan suggestions, beep, trusted scan, and label templates.",
     oldTabs: [],
-    searchWords: ["scan", "here", "location", "beep", "sound", "trusted", "chain", "templates", "finished", "starts on"],
+    searchWords: ["scan", "here", "location", "beep", "sound", "trusted", "chain", "templates", "starts on"],
     visible: () => true,
   },
   {
@@ -321,9 +321,9 @@ export const SETTINGS_PAGES: readonly SettingsPageDef[] = [
     area: "hub",
     group: "printing",
     name: "Plates and pictures",
-    description: "Empty-plate check, finished print picture, wait time per printer, and timelapses.",
+    description: "When a finished print goes back to Idle, empty-plate check, finished print picture, wait time per printer, and timelapses.",
     oldTabs: [],
-    searchWords: ["plate check", "empty plate", "finished picture", "timelapse", "video", "quality", "fps", "speed", "length", "ease"],
+    searchWords: ["finished", "idle", "bed cleared", "plate check", "empty plate", "finished picture", "timelapse", "video", "quality", "fps", "speed", "length", "ease"],
     visible: (ctx) => !ctx.inDemo && !ctx.inHub && ctx.hasLibrary,
   },
 

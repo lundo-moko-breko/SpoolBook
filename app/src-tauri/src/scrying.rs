@@ -226,6 +226,11 @@ pub struct LiveEntry {
     pub needs: Option<LiveNeeds>,
     /// When the printer was read (UTC).
     pub at: String,
+    /// How the last print ended, by the library's rule (`finished.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ended: Option<crate::finished::Ended>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub plate_watch: Option<crate::watching::PlateWatch>,
 }
 
 fn read_one(w: &Watched) -> LiveEntry {
@@ -238,6 +243,8 @@ fn read_one(w: &Watched) -> LiveEntry {
             live: Live::offline("No address yet. Add it in the printer's Live status settings, or link it in Find on my network."),
             needs: Some(LiveNeeds::NeedsAddress),
             at: now_rfc3339(),
+            ended: None,
+            plate_watch: None,
         };
     };
     let c = conn(&w.id);
@@ -255,6 +262,8 @@ fn read_one(w: &Watched) -> LiveEntry {
                 live: live.clone(),
                 needs: *needs,
                 at: at.clone(),
+                ended: None,
+                plate_watch: None,
             };
         }
     }
@@ -295,7 +304,7 @@ fn read_one(w: &Watched) -> LiveEntry {
     let at = now_rfc3339();
     remember(&w.id, &live);
     c.last = Some((Instant::now(), live.clone(), needs, at.clone()));
-    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at }
+    LiveEntry { id: w.id.clone(), nickname: w.nickname.clone(), kind: w.route.kind.clone(), host: Some(host), live, needs, at, ended: None, plate_watch: None }
 }
 
 /// Folds LAN Mode's readings into a Moonraker reading of the same printer.
@@ -412,10 +421,11 @@ pub(crate) fn cached_observations() -> Vec<(Option<String>, bool, Option<String>
 
 pub fn live_now(state: &AppState) -> CmdResult<Vec<LiveEntry>> {
     let list = watched(state)?;
-    let out: Vec<LiveEntry> = std::thread::scope(|s| {
+    let mut out: Vec<LiveEntry> = std::thread::scope(|s| {
         let handles: Vec<_> = list.iter().map(|w| s.spawn(move || read_one(w))).collect();
         handles.into_iter().map(|h| h.join().unwrap()).collect()
     });
+    crate::finished::note(state, &mut out);
     Ok(out)
 }
 
@@ -1571,6 +1581,7 @@ pub fn dispatch(state: &AppState, cmd: &str, args: Value) -> Option<CmdResult<Va
     let to = |v: Result<Value, serde_json::Error>| v.map_err(crate::err);
     Some(match cmd {
         "printers_live" => live_now(state).and_then(|v| to(serde_json::to_value(v))),
+        "printer_bed_cleared" => serde_json::from_value::<IdArgs>(args).map_err(parse).map(|a| Value::Bool(crate::finished::bed_cleared(state, &a.id))),
         "printer_lanes" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| crate::lanes::lanes_now(state, &a.id)),
         "printer_camera" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| camera_now(state, &a.id)).map(Value::String),
         "printer_camera_health" => serde_json::from_value::<IdArgs>(args).map_err(parse).and_then(|a| to(serde_json::to_value(camera_health_now(state, &a.id)))),

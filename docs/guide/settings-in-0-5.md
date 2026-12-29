@@ -21,7 +21,7 @@ Use the table below to find where each old Settings tab lives now.
 | Help | **Device Settings › Help** |
 | Devices | **Hub Settings › Overview**, **Paired devices**, and **Familiars** |
 | Library | **Hub Settings › Library** (and **Device Settings › Hub connection**) |
-| Workflow | **Hub Settings › What to track** (and **Device Settings › Scanning and labels**) |
+| Workflow | **Hub Settings › What to track** (and **Device Settings › Scanning and labels**; how long a printer shows Finished: **Hub Settings › Plates and pictures**) |
 | Models | **Hub Settings › Vault** |
 | Connections | **Hub Settings › Finding printers** |
 | Cameras | **Hub Settings › Watching prints** and **Plates and pictures** (and **Device Settings › Camera view**) |

@@ -1,6 +1,7 @@
 //! Tauri shell: thin commands over `spoolbook-core`. All real logic lives in
 //! the core crate so it stays testable without a window.
 
+mod finished;
 mod forward;
 mod ble;
 mod media;
@@ -221,6 +222,8 @@ pub(crate) struct AppState {
     hub_stage: Mutex<Option<String>>,
     /// Why the person's own certificate isn't used.
     hub_cert_error: Mutex<Option<String>>,
+    /// Prints that ended, for the Finished rule.
+    finished: Mutex<finished::Memory>,
     /// When sensors were last checked, and the last problem.
     sensor_poll: Mutex<Option<std::time::Instant>>,
     sensor_error: Mutex<Option<String>>,
@@ -254,6 +257,7 @@ impl AppState {
             hub_error: Mutex::new(None),
             hub_stage: Mutex::new(None),
             hub_cert_error: Mutex::new(None),
+            finished: Default::default(),
             sensor_poll: Mutex::new(None),
             sensor_error: Mutex::new(None),
             last_homebridge_sensors: Mutex::new(Vec::new()),
@@ -1133,6 +1137,7 @@ fn build_state(config_dir: PathBuf, data_dir: PathBuf, resources: Option<PathBuf
         hub_error: Mutex::new(None),
         hub_stage: Mutex::new(None),
         hub_cert_error: Mutex::new(None),
+        finished: Default::default(),
         sensor_poll: Mutex::new(None),
         sensor_error: Mutex::new(None),
         last_homebridge_sensors: Mutex::new(Vec::new()),
@@ -1360,6 +1365,7 @@ pub fn run() {
             portals::portal_go,
             portals::portal_sites,
             scrying::printers_live,
+            finished::printer_bed_cleared,
             scrying::printer_camera,
             scrying::printer_camera_health,
             watching::printer_plate_watch,

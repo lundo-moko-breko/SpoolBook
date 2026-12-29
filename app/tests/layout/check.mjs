@@ -456,7 +456,14 @@ const PAGES = [
   { name: "hub-settings-track", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('What to track')") },
   { name: "hub-settings-vault", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Vault')") },
   { name: "hub-settings-watching", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Watching prints')") },
-  { name: "hub-settings-plates", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plates and pictures')") },
+  { name: "hub-settings-plates", nav: "Hub Settings", then: async (p) => {
+    await p.click(".settings-nav-item:has-text('Plates and pictures')");
+    // The rule is saved in the library and stays chosen.
+    const rule = p.locator("label:has-text('Back to Idle') select");
+    await rule.selectOption("either");
+    await p.waitForTimeout(200);
+    if ((await rule.inputValue()) !== "either" || (await rule.isDisabled())) throw new Error("the finished rule wasn't kept");
+  } },
   { name: "hub-settings-plugins", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Plug-ins')") },
   { name: "hub-settings-sensors", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Sensors')") },
   { name: "hub-settings-notifications", nav: "Hub Settings", then: (p) => p.click(".settings-nav-item:has-text('Notifications')") },

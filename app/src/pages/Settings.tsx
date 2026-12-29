@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   CameraOverlaySettings,
   DeviceScanningSettings,
+  FinishedRuleSettings,
   HubTrackingSettings,
 } from "../components/WorkflowSettings";
 import VaultSettings from "../components/VaultSettings";
@@ -351,7 +352,12 @@ export default function SettingsPage(props: {
       case "watching-prints":
         return inDemo ? null : <CameraWatchSettings section="watching" />;
       case "plates-and-pictures":
-        return inDemo ? null : <CameraWatchSettings section="plates" />;
+        return inDemo ? null : (
+          <>
+            <FinishedRuleSettings />
+            <CameraWatchSettings section="plates" />
+          </>
+        );
       case "plugins":
         return (
           <>

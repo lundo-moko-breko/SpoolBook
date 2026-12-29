@@ -125,7 +125,7 @@ export function planNotices(i: NoticeInputs, now = Date.now()): NoticePlan {
   for (const e of i.live) {
     const l = e.live;
     const name = e.nickname || nick(e.id);
-    if (l.ended) {
+    if (l.ended && !l.ended.unseen) {
       const done = l.ended.state === "complete";
       const file = l.ended.file ?? l.file;
       // A print that ended is news once: the key is the printer, file and day.

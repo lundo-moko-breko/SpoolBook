@@ -464,6 +464,8 @@ export interface StashSettings {
   low_pct?: number;
   /** Workflow preferences: what this library tracks (see workflow.ts). */
   workflow?: Partial<import("./workflow").LibraryWorkflow>;
+  /** When a print that ended goes back to Idle (finishedRule.pure.ts). */
+  finished?: Partial<FinishedRule>;
   /** Set to true when the user clicks "Not now" on the gentle level move-up suggestion. */
   level_nudge_dismissed?: boolean;
   [k: string]: unknown;
@@ -1345,10 +1347,10 @@ export interface Live {
   problem?: string;
   /**
    * Set by the app, not the printer: the last print ended (finished or
-   * cancelled) and when SpoolBook first saw that. Once it is older than the
-   * device's "finished" time, `state` reads idle and this keeps the news.
+   * cancelled) and when SpoolBook first saw that. Once the library's rule says
+   * it is over, `state` reads idle in the monitor and this keeps the news.
    */
-  ended?: { state: "complete" | "cancelled"; at: string; file?: string };
+  ended?: EndedPrint;
   /** The printer's own id for the current job. */
   job_id?: string;
   /** How the last job ended, where the printer still says (Anycubic LAN Mode). */
@@ -1459,6 +1461,29 @@ export interface LiveEntry {
   live: Live;
   needs?: LiveNeeds;
   at: string;
+  /** How the last print ended, worked out where the printers are read. An older Hub leaves it out. */
+  ended?: EndedPrint;
+  plate_watch?: PlateWatch;
+}
+
+export interface EndedPrint {
+  state: "complete" | "cancelled";
+  at: string;
+  file?: string;
+  /** The library's rule says it is over: show Idle. */
+  over?: boolean;
+  /** Someone or the plate check said the plate is empty. Time alone never does. */
+  cleared?: boolean;
+  /** It was over before SpoolBook first looked, so `at` isn't when it ended. */
+  unseen?: boolean;
+}
+
+/** When a print that ended goes back to Idle; the same for the whole library. */
+export interface FinishedRule {
+  /** `picture`: the plate check decides, and time does for a printer without one. */
+  rule: "time" | "picture" | "either";
+  /** 0: until the next print. */
+  minutes: number;
 }
 
 export interface CameraHealth {

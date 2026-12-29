@@ -78,6 +78,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   printerJob: { route: "hub", command: "printer_job", reason: "In Hub ALLOWED; pauses, resumes, or stops a print through the Hub." },
   printerCamera: { route: "hub", command: "printer_camera", reason: "In Hub ALLOWED; fetches a live camera frame from the Hub." },
   cameraHealth: { route: "hub", command: "printer_camera_health", reason: "The Hub answers this for joined computers only (COMPUTER_ALLOWED)." },
+  printerBedCleared: { route: "hub", command: "printer_bed_cleared", reason: "In Hub ALLOWED; one note for every device." },
   plateWatch: { route: "hub", command: "printer_plate_watch", reason: "The Hub answers this for joined computers only (COMPUTER_ALLOWED)." },
   printerWatchInfo: { route: "hub", command: "printer_watch_info", reason: "In Hub ALLOWED; returns per-printer camera watch info from the Hub." },
   printerThumbnail: { route: "hub", command: "printer_thumbnail", reason: "In Hub ALLOWED; fetches the active job's thumbnail from the Hub." },
