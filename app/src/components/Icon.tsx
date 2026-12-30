@@ -6,7 +6,7 @@ const PATHS: Record<string, string> = {
   flask: "M9.5 3h5M10.5 3v5.6l-4.4 7.1a3.6 3.6 0 0 0 3.1 5.3h5.6a3.6 3.6 0 0 0 3.1-5.3l-4.4-7.1V3M7.7 14.5h8.6",
   // Bulk add: a treasure chest.
   chest: "M3.5 10.5A4.5 4.5 0 0 1 8 6h8a4.5 4.5 0 0 1 4.5 4.5V20h-17zM3.5 12.5h17M10.8 11.2h2.4v3.2h-2.4z",
-  // Edit spools: a quill.
+  // Spools: a quill.
   quill: "M20 3.5c-6.5.8-11 5.2-12.8 11.6L6 20.5M20 3.5c-.9 5.4-4.4 9.4-9.7 11.3M8.8 13.2l4.2.9",
   // Scan station: a crystal ball.
   // Printer monitor: a scrying mirror.

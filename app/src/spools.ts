@@ -355,6 +355,35 @@ export const stored = (places: Places, s: SpoolRec, place: string | null, dried?
     ? patched(s, { ...leaving(s.record, places, dried), location: { place }, moved: today() })
     : patched(s, { ...leaving(s.record, places, dried), moved: today() }, ["location"]);
 
+/** What to change on several spools at once. Blank means leave it. */
+export interface BulkChange {
+  price?: number;
+  store?: string;
+  purchased?: string;
+  lot?: string;
+  opened?: string;
+  dried?: string;
+  driedNow?: boolean;
+  /** A place's id, or null for the shelf. */
+  put?: string | null;
+  usedUp?: boolean;
+}
+
+/** One spool's part of a change to several, ready to save. */
+export function bulkChanged(places: Places, s: SpoolRec, c: BulkChange): SaveItem {
+  const { driedNow: dry, put, usedUp, ...plain } = c;
+  const patch: Partial<SpoolRecord> = Object.fromEntries(Object.entries(plain).filter(([, v]) => v !== undefined && v !== ""));
+  if (dry) Object.assign(patch, driedNow());
+  // A picked day has no time of day: an older drying's moment must not stay beside it.
+  const drop: (keyof SpoolRecord)[] = patch.dried && !dry ? ["dried_at"] : [];
+  if (usedUp && !s.record.emptied) {
+    return patched(s, { opened: s.record.opened ?? today(), ...patch, emptied: today(), remaining_g: 0 }, [...drop, "location"]);
+  }
+  const first = patched(s, patch, drop);
+  if (put === undefined || s.record.emptied) return first;
+  return stored(places, { ...s, record: first.record as SpoolRecord }, put, patch.dried ? false : undefined);
+}
+
 /** Takes a spool out of a printer: back into the box it came from (a docked box), else the shelf. */
 export const unloadSpool = (s: SpoolRec) =>
   s.record.location?.box ? updateSpool(s, { location: { place: s.record.location.box }, moved: today() }) : updateSpool(s, { moved: today() }, ["location"]);

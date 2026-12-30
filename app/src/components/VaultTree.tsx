@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import SidePanel from "./SidePanel";
 import type { VaultSideTab } from "../vaultViewPrefs.pure";
 import type { TreeNode, VaultTreeShortcut } from "../vaultTree.pure";
 import { BRANCH_EXPANDABLE_ATTR, BRANCH_KEY_ATTR } from "../vaultDrag.pure";
@@ -264,70 +265,8 @@ export default function VaultTree(props: VaultTreeProps) {
       );
     });
 
-  const tabRefs = useRef(new Map<VaultSideTab, HTMLButtonElement>());
-  const onTabKey = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    const next = tab === "folders" ? "tools" : "folders";
-    onTab(next);
-    tabRefs.current.get(next)?.focus();
-  };
-
-  // Put away: the tabs stay at the edge, standing up. Phones have a button for the drawer instead.
-  if (!desktopOpen && !mobileOpen)
-    return (
-      <div className="vault-rail" role="group" aria-label="Vault side panel">
-        {SIDE_TABS.map((t) => (
-          <button key={t.id} type="button" className="vault-rail-tab" aria-expanded={false} title={`Show ${t.label.toLowerCase()}`} onClick={() => onTab(t.id)}>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </div>
-    );
-
   return (
-    <>
-      {mobileOpen && (
-        <div className="vault-tree-backdrop" aria-hidden="true" onClick={onCloseMobile} />
-      )}
-      <aside
-        className={`vault-tree-panel${desktopOpen ? " desk-open" : ""}${mobileOpen ? " mobile-open" : ""}`}
-        aria-label="Vault side panel"
-      >
-        <div className="vault-tree-head">
-          <div className="vault-tabs" role="tablist" aria-label="Vault side panel" onKeyDown={onTabKey}>
-            {SIDE_TABS.map((t) => (
-              <button
-                key={t.id}
-                ref={(el) => {
-                  if (el) tabRefs.current.set(t.id, el);
-                  else tabRefs.current.delete(t.id);
-                }}
-                type="button"
-                role="tab"
-                id={`vault-tab-${t.id}`}
-                aria-controls="vault-side-body"
-                aria-selected={tab === t.id}
-                tabIndex={tab === t.id ? 0 : -1}
-                className={`vault-tab${tab === t.id ? " on" : ""}`}
-                onClick={() => onTab(t.id)}
-              >
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </div>
-          {mobileOpen ? (
-            <button type="button" className="modal-x vault-tree-close" onClick={onCloseMobile} aria-label="Close the side panel">
-              ×
-            </button>
-          ) : (
-            <button type="button" className="vault-side-hide" onClick={onHide} aria-label="Hide the side panel" title="Hide the side panel">
-              ‹
-            </button>
-          )}
-        </div>
-
-        <div id="vault-side-body" className="vault-side-body" role="tabpanel" aria-labelledby={`vault-tab-${tab}`}>
+    <SidePanel name="Vault" id="vault" tabs={SIDE_TABS} tab={tab} onTab={onTab} onHide={onHide} desktopOpen={desktopOpen} mobileOpen={mobileOpen} onCloseMobile={onCloseMobile}>
         {tab === "tools" ? tools : (<>
         <div className="vault-tree-shortcuts" role="group" aria-label="Vault shortcuts">
           <button
@@ -374,8 +313,6 @@ export default function VaultTree(props: VaultTreeProps) {
           <div className="vault-tree-empty muted small">No folders yet.</div>
         )}
         </>)}
-        </div>
-      </aside>
-    </>
+    </SidePanel>
   );
 }
