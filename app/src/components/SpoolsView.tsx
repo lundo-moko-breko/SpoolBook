@@ -289,7 +289,7 @@ export default function SpoolsView(props: {
         {asking ? (
           <div className="edit-delete-ask">
             <span className="small">
-              Delete {n === 1 ? "this spool" : `these ${n} spools`} as if never added? Their labels go back to blank. This can't be undone. (Finished with them? Use Used up instead.)
+              Delete {n === 1 ? "this spool" : `these ${n} spools`} as if never added? {hidden > 0 && <b>{hidden === n ? (n === 1 ? "It isn't" : "None of them are") : `${hidden} of them ${hidden === 1 ? "isn't" : "aren't"}`} in the list right now, because of your search or filters. </b>}Their labels go back to blank. This can't be undone. (Finished with them? Use Used up instead.)
             </span>
             <span className="edit-actions">
               <button type="button" className="btn danger" disabled={off} onClick={remove}>Delete</button>
