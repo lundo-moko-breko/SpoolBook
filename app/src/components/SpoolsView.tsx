@@ -10,6 +10,7 @@ import { bulkChanged, deleteSpool, placeUse, today, type BulkChange, type SpoolR
 import { bySpoolColumn, columnsFor, togglePick, type SortKeys, type SpoolColumn, type SpoolSort } from "../spoolFilter.pure";
 import { spoolAlerts } from "../notices";
 import CloseX from "./CloseX";
+import DateInput from "./DateInput";
 import LabelPrinter from "./LabelPrinter";
 import Spool from "./Spool";
 import SpoolDetail from "./SpoolDetail";
@@ -276,11 +277,11 @@ export default function SpoolsView(props: {
             {putOptions.map((p) => <option key={p.id} value={p.id} disabled={p.full}>{p.label}{p.full ? " (not enough room)" : ""}</option>)}
           </select>
         </label>
-        <label className="field">Dried on<input type="date" value={draft.dried} onChange={(e) => set("dried", e.target.value)} /></label>
-        <label className="field">Opened on<input type="date" value={draft.opened} onChange={(e) => set("opened", e.target.value)} /></label>
+        <label className="field">Dried on<DateInput value={draft.dried} onChange={(x) => set("dried", x)} /></label>
+        <label className="field">Opened on<DateInput value={draft.opened} onChange={(x) => set("opened", x)} /></label>
         <label className="field">Price paid ({ws.currency})<input type="number" inputMode="decimal" min={0} step="any" value={draft.price} onChange={(e) => set("price", e.target.value)} /></label>
         <label className="field">Bought from<StoreInput value={draft.store} onChange={(x) => set("store", x)} /></label>
-        <label className="field">Bought on<input type="date" value={draft.purchased} onChange={(e) => set("purchased", e.target.value)} /></label>
+        <label className="field">Bought on<DateInput value={draft.purchased} onChange={(x) => set("purchased", x)} /></label>
         <label className="field">Lot or batch<input value={draft.lot} onChange={(e) => set("lot", e.target.value)} /></label>
         <label className="check sv-usedup"><input type="checkbox" checked={draft.usedUp} onChange={(e) => set("usedUp", e.target.checked)} /> Mark used up</label>
       </div>

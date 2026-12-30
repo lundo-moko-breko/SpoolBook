@@ -226,6 +226,12 @@ a { color: var(--accent); }
   padding: 7px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; color: var(--ink);
 }
 .field.wide { grid-column: 1 / -1; }
+/* A date with a × to take it away: phones can't empty the box themselves. */
+.date-input { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+.date-input input { flex: 1 1 auto; min-width: 0; }
+.date-clear { flex: none; width: 28px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink-2); font-size: 18px; line-height: 1; cursor: pointer; }
+.date-clear:hover { background: var(--hover, rgba(0,0,0,.06)); color: var(--ink); }
+@media (pointer: coarse) { .date-clear { width: 44px; min-height: 44px; } }
 .field .from { font-size: 11px; color: var(--ink-3); }
 /* The window-style close: top right, top left on a Mac; stays put while the dialog scrolls. */
 .modal-x { position: sticky; top: 0; float: right; z-index: 2; width: 28px; height: 28px; margin: -10px -12px 4px 8px; border: 1px solid var(--line, rgba(0,0,0,.12)); border-radius: 50%; background: var(--panel); color: var(--muted, inherit); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }

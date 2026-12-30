@@ -32,6 +32,7 @@ import { addPack, findPack, packSummary } from "../packs";
 import { PackCard, PackEditor } from "../components/Packs";
 import { assignLabel, describeTarget, findBarcode, isSpent, labelOf, newLabels, parseLabelText, parseScan, showCode } from "../labels";
 import { planSensorMove, sensorLast4 } from "../sensors.pure";
+import DateInput from "../components/DateInput";
 import { StoreInput } from "../components/StoreInput";
 
 
@@ -681,7 +682,7 @@ export default function ScanPage(props: { bulk?: boolean; initial?: string; star
                     <label>Bought from<StoreInput value={sticky.store} onChange={(x) => setSticky("store", x)} placeholder="–" /></label>
                     <label>
                       Bought on
-                      <input type="date" value={sticky.purchased} onChange={(e) => setSticky("purchased", e.target.value)} />
+                      <DateInput value={sticky.purchased} onChange={(x) => setSticky("purchased", x)} />
                     </label>
                     <label>Lot or batch<input value={sticky.lot} onChange={(e) => setSticky("lot", e.target.value)} placeholder="–" /></label>
                     <label>

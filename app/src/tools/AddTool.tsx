@@ -26,6 +26,7 @@ import { ColorInputs } from "../components/OwnColors";
 import { AREA_KINDS, defaultShelf, here } from "../sites";
 import { useWorkshop, type Workshop } from "../workshop";
 import { Flow, ScanWindow, type Scanned } from "./Flow";
+import DateInput from "../components/DateInput";
 import { StoreInput } from "../components/StoreInput";
 
 /** Batch options, remembered for next time. */
@@ -1333,7 +1334,7 @@ function DetailsForm(props: { ws: Workshop; value: Sticky; onChange: (s: Sticky)
       <label>Price each ({props.ws.currency})<input type="number" inputMode="decimal" min={0} step="any" value={v.price} onChange={(e) => set("price", e.target.value)} placeholder="–" /></label>
       {v.price && priceCheck(props.ws, Number(v.price), 1000) && <span className="small warn-text">{priceCheck(props.ws, Number(v.price), 1000)}</span>}
       <label>Bought from<StoreInput value={v.store} onChange={(x) => set("store", x)} placeholder="–" /></label>
-      <label>Bought on<input type="date" value={v.purchased} onChange={(e) => set("purchased", e.target.value)} /></label>
+      <label>Bought on<DateInput value={v.purchased} onChange={(x) => set("purchased", x)} /></label>
       <label>Lot or batch<input value={v.lot} onChange={(e) => set("lot", e.target.value)} placeholder="–" /></label>
     </div>
   );
