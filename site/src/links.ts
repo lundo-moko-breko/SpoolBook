@@ -2,7 +2,7 @@ export const SITE_URL = "https://spoolbook.net";
 export const GITHUB = "https://github.com/lundo-moko-breko/SpoolBook";
 export const DONATE = "/donate";
 export const KOFI = "https://ko-fi.com/lundo";
-export const RELEASE = "0.4.2";
+export const RELEASE = "0.5.0";
 
 export const RELEASE_TAG = `v${RELEASE}`;
 export const RELEASE_URL = `${GITHUB}/releases/tag/${RELEASE_TAG}`;
@@ -50,16 +50,30 @@ export const DOWNLOADS: DownloadOption[] = [
   },
   {
     platform: "linux",
-    label: "Linux AppImage (.AppImage)",
+    label: "AppImage, Intel/AMD",
     detail: "Make it executable and run it.",
     file: `SpoolBook_${RELEASE}_amd64.AppImage`,
     url: releaseAsset(`SpoolBook_${RELEASE}_amd64.AppImage`),
   },
   {
     platform: "linux",
-    label: "Linux Debian/Ubuntu (.deb)",
+    label: "Debian/Ubuntu (.deb), Intel/AMD",
     detail: "64-bit package for Debian and Ubuntu.",
     file: `SpoolBook_${RELEASE}_amd64.deb`,
     url: releaseAsset(`SpoolBook_${RELEASE}_amd64.deb`),
+  },
+  {
+    platform: "linux",
+    label: "AppImage, Arm",
+    detail: "Make it executable and run it.",
+    file: `SpoolBook_${RELEASE}_aarch64.AppImage`,
+    url: releaseAsset(`SpoolBook_${RELEASE}_aarch64.AppImage`),
+  },
+  {
+    platform: "linux",
+    label: "Debian/Ubuntu (.deb), Arm",
+    detail: "64-bit package for Debian and Ubuntu.",
+    file: `SpoolBook_${RELEASE}_arm64.deb`,
+    url: releaseAsset(`SpoolBook_${RELEASE}_arm64.deb`),
   },
 ];

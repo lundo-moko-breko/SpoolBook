@@ -1,14 +1,14 @@
 {
   "lockHashes": {
-    "cargoLock": "a753a1e68d478799",
+    "cargoLock": "c66bc7f4ae16fcb6",
     "stepCargoLock": "d93c5a9b79b4733a",
     "appPackageLock": "c1c7a03b0fc806ef"
   },
   "stats": {
-    "totalPackages": 691,
-    "rustPackages": 654,
+    "totalPackages": 698,
+    "rustPackages": 661,
     "npmPackages": 37,
-    "uniqueLicenseTexts": 369
+    "uniqueLicenseTexts": 371
   },
   "audit": {
     "missingLicenseExpr": [],
@@ -740,6 +740,23 @@
       ],
       "authors": [
         "Daniel Reiter Horn <danielrh@dropbox.com>"
+      ]
+    },
+    {
+      "name": "allocator-api2",
+      "version": "0.2.22",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "MIT OR Apache-2.0",
+      "url": "https://github.com/zakarumych/allocator-api2",
+      "licenseTextIds": [
+        "lic-85ad950cce87",
+        "lic-30fefc3a7d6a"
+      ],
+      "authors": [
+        "Zakarum <zaq.dev@icloud.com>"
       ]
     },
     {
@@ -1721,6 +1738,23 @@
       ]
     },
     {
+      "name": "cmov",
+      "version": "0.5.4",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "Apache-2.0 OR MIT",
+      "url": "https://github.com/RustCrypto/utils",
+      "licenseTextIds": [
+        "lic-283ea6cc2997",
+        "lic-a1aa15c3898d"
+      ],
+      "authors": [
+        "RustCrypto Developers"
+      ]
+    },
+    {
       "name": "codepage-437",
       "version": "0.1.0",
       "ecosystem": "rust",
@@ -2133,6 +2167,23 @@
       ],
       "authors": [
         "Matt Mastracci <matthew@mastracci.com>"
+      ]
+    },
+    {
+      "name": "ctutils",
+      "version": "0.4.9",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "Apache-2.0 OR MIT",
+      "url": "https://github.com/RustCrypto/utils",
+      "licenseTextIds": [
+        "lic-283ea6cc2997",
+        "lic-44924708b169"
+      ],
+      "authors": [
+        "RustCrypto Developers"
       ]
     },
     {
@@ -7097,6 +7148,23 @@
       ]
     },
     {
+      "name": "relative-path",
+      "version": "2.1.0",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "MIT OR Apache-2.0",
+      "url": "https://github.com/udoprog/relative-path",
+      "licenseTextIds": [
+        "lic-954f335b8baf",
+        "lic-14435fbcd271"
+      ],
+      "authors": [
+        "John-John Tedro <udoprog@tedro.se>"
+      ]
+    },
+    {
       "name": "reqwest",
       "version": "0.13.5",
       "ecosystem": "rust",
@@ -7142,6 +7210,56 @@
         "lic-edb9c6dbff46",
         "lic-473867fcf89f",
         "lic-07414b6c33f3"
+      ]
+    },
+    {
+      "name": "rquickjs",
+      "version": "0.15.0",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/DelSkayn/rquickjs",
+      "licenseTextIds": [
+        "lic-225be4f22753"
+      ],
+      "authors": [
+        "Mees Delzenne <mees.delzenne@gmail.com>",
+        "K. <kayo@illumium.org>"
+      ]
+    },
+    {
+      "name": "rquickjs-core",
+      "version": "0.15.0",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/DelSkayn/rquickjs",
+      "licenseTextIds": [
+        "lic-5f628e73f781"
+      ],
+      "authors": [
+        "Mees Delzenne <mees.delzenne@gmail.com>",
+        "K. <kayo@illumium.org>"
+      ]
+    },
+    {
+      "name": "rquickjs-sys",
+      "version": "0.15.0",
+      "ecosystem": "rust",
+      "scopes": [
+        "app"
+      ],
+      "license": "MIT",
+      "url": "https://github.com/DelSkayn/rquickjs",
+      "licenseTextIds": [
+        "lic-5f628e73f781"
+      ],
+      "authors": [
+        "Mees Delzenne <mees.delzenne@gmail.com>"
       ]
     },
     {
@@ -10825,7 +10943,7 @@
     },
     {
       "name": "zbus",
-      "version": "5.19.1",
+      "version": "5.19.2",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10841,7 +10959,7 @@
     },
     {
       "name": "zbus",
-      "version": "6.9.0",
+      "version": "6.11.0",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10874,7 +10992,7 @@
     },
     {
       "name": "zbus_macros",
-      "version": "5.19.1",
+      "version": "5.19.2",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10891,7 +11009,7 @@
     },
     {
       "name": "zbus_macros",
-      "version": "6.9.0",
+      "version": "6.11.0",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10940,7 +11058,7 @@
     },
     {
       "name": "zbus_utils",
-      "version": "6.2.0",
+      "version": "6.2.1",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10951,7 +11069,7 @@
         "lic-a0e7d0739e03"
       ],
       "authors": [
-        "Zeeshan Ali Khan <zeeshanak@gnome.org>",
+        "Zeeshan Ali Khan <zeenix@z-gala.xyz>",
         "turbocooler <turbocooler@cocaine.ninja>"
       ]
     },
@@ -11148,7 +11266,7 @@
     },
     {
       "name": "zocket",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11177,7 +11295,7 @@
     },
     {
       "name": "zruntime",
-      "version": "0.2.5",
+      "version": "0.3.1",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11185,10 +11303,10 @@
       "license": "MIT",
       "url": "https://github.com/z-galaxy/zruntime",
       "licenseTextIds": [
-        "lic-23671245a853"
+        "lic-df1c0d0eeb09"
       ],
       "authors": [
-        "Zeeshan Ali Khan <zeeshanak@gnome.org>"
+        "Zeeshan Ali Khan <zeenix@z-gala.xyz>"
       ]
     },
     {
@@ -11238,7 +11356,7 @@
     },
     {
       "name": "zvariant",
-      "version": "5.15.1",
+      "version": "5.15.2",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11303,7 +11421,7 @@
     },
     {
       "name": "zvariant_utils",
-      "version": "4.2.0",
+      "version": "4.2.1",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11386,14 +11504,14 @@
       "text": "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nIn jurisdictions that recognize copyright laws, the author or authors\nof this software dedicate any and all copyright interest in the\nsoftware to the public domain. We make this dedication for the benefit\nof the public at large and to the detriment of our heirs and\nsuccessors. We intend this dedication to be an overt act of\nrelinquishment in perpetuity of all present and future rights to this\nsoftware under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR\nOTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,\nARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\nOTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to <http://unlicense.org/>"
     },
     {
-      "id": "lic-65314a6c9668",
-      "title": "This project is dual-licensed under the Unlicense and MIT licenses.",
-      "text": "This project is dual-licensed under the Unlicense and MIT licenses.\n\nYou may use this code under the terms of either license."
-    },
-    {
       "id": "lic-14435fbcd271",
       "title": "Copyright (c) 2014 The Rust Project Developers",
       "text": "Copyright (c) 2014 The Rust Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+    },
+    {
+      "id": "lic-65314a6c9668",
+      "title": "This project is dual-licensed under the Unlicense and MIT licenses.",
+      "text": "This project is dual-licensed under the Unlicense and MIT licenses.\n\nYou may use this code under the terms of either license."
     },
     {
       "id": "lic-154c1af2b38e",
@@ -11811,6 +11929,11 @@
       "text": "Copyright 2023 The Fuchsia Authors\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
     },
     {
+      "id": "lic-a1aa15c3898d",
+      "title": "Copyright (c) 2022-2026 The RustCrypto Project Developers",
+      "text": "Copyright (c) 2022-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+    },
+    {
       "id": "lic-ac9859ce4e9a",
       "title": "MIT License",
       "text": "MIT License\n\nCopyright 2013-2014 RAD Game Tools and Valve Software\nCopyright 2010-2014 Rich Geldreich and Tenacious Software LLC\nCopyright (c) 2017 Frommi\nCopyright (c) 2017-2024 oyvindln\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
@@ -12031,14 +12154,14 @@
       "text": "Licensed under the Apache License, Version 2.0\n<LICENSE-APACHE or\nhttp://www.apache.org/licenses/LICENSE-2.0> or the MIT\nlicense <LICENSE-MIT or http://opensource.org/licenses/MIT>,\nat your option. All files in the project carrying such\nnotice may not be copied, modified, or distributed except\naccording to those terms."
     },
     {
+      "id": "lic-225be4f22753",
+      "title": "MIT License",
+      "text": "MIT License\n\nCopyright (c) 2020 Mees Delzenne\nCopyright (c) 2025 Rquickjs Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+    },
+    {
       "id": "lic-22a38b277ed6",
       "title": "The MIT License (MIT)",
       "text": "The MIT License (MIT)\nCopyright © 2017 Nicolas Froidure\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the “Software”), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE."
-    },
-    {
-      "id": "lic-23671245a853",
-      "title": "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors",
-      "text": "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n\nThe broadcast channel (`src/broadcast.rs`), its tests (`src/tests/broadcast.rs`) and its\nbenchmark (`benches/broadcast.rs`) come from the async-broadcast crate\n(https://github.com/smol-rs/async-broadcast), under the license above and this notice:\n\nCopyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan"
     },
     {
       "id": "lic-2491974314fb",
@@ -12244,6 +12367,11 @@
       "id": "lic-4428cd87371a",
       "title": "Copyright (c) 2016--2023",
       "text": "Copyright (c) 2016--2023\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+    },
+    {
+      "id": "lic-44924708b169",
+      "title": "Copyright (c) 2025-2026 The RustCrypto Project Developers",
+      "text": "Copyright (c) 2025-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
     },
     {
       "id": "lic-4592fdb8ac55",
@@ -12711,11 +12839,6 @@
       "text": "Copyright (c) 2013-2014 The Rust Project Developers.\nCopyright (c) 2015-2020 The rust-hex Developers\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
     },
     {
-      "id": "lic-a1aa15c3898d",
-      "title": "Copyright (c) 2022-2026 The RustCrypto Project Developers",
-      "text": "Copyright (c) 2022-2026 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
-    },
-    {
       "id": "lic-a1fff3442978",
       "title": "// Copyright 2015-2016 Brian Smith.",
       "text": "// Copyright 2015-2016 Brian Smith.\n//\n// Permission to use, copy, modify, and/or distribute this software for any\n// purpose with or without fee is hereby granted, provided that the above\n// copyright notice and this permission notice appear in all copies.\n//\n// THE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHORS DISCLAIM ALL WARRANTIES\n// WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\n// MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR\n// ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\n// WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\n// ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\n// OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE."
@@ -13019,6 +13142,11 @@
       "id": "lic-dec912e37f88",
       "title": "Copyright (c) 2021-2026 RustCrypto Developers",
       "text": "Copyright (c) 2021-2026 RustCrypto Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+    },
+    {
+      "id": "lic-df1c0d0eeb09",
+      "title": "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors",
+      "text": "Copyright (c) 2026 Zeeshan Ali Khan & zruntime contributors\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE.\n\nThe broadcast channel (`src/broadcast/` and `src/sync/broadcast.rs`), its tests\n(`src/tests/broadcast.rs`) and its benchmark (`benches/broadcast.rs`) come from the\nasync-broadcast crate (https://github.com/smol-rs/async-broadcast), under the license above and\nthis notice:\n\nCopyright (c) 2020 Yoshua Wuyts, Stjepan Glavina & Zeeshan Ali Khan"
     },
     {
       "id": "lic-dfa7fbad0178",

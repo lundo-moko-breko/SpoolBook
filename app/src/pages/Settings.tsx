@@ -12,14 +12,14 @@ import Icon from "../components/Icon";
 import { NAV } from "../nav";
 import { THEMES, useAppearance, useNavPrefs, type Mode } from "../theme";
 import HerePicker from "../components/HerePicker";
-import { AllSensors, FamiliarList, HomebridgeSettings } from "../components/Sensors";
+import { AllSensors, FamiliarList } from "../components/Sensors";
 import { api, bridgePrinter, inDemo, inHub, inTauri, onComputer, wallLink } from "../api";
 import { native } from "../native";
 import { DOCK_QUERY } from "../dock";
 import { canShowDonateUi, DONATE_URL } from "../donate";
 import { NetworkSettingsCard } from "../components/NetworkFinds";
 import HubSettings from "../components/HubSettings";
-import LogForwardingSettings from "../components/LogForwardingSettings";
+import PlugIns from "../components/PlugIns";
 import NotificationSettings from "../components/NotificationSettings";
 import { BackgroundHubCard } from "../components/BackgroundHubCard";
 import OsPermissions, { KeepAwakeCard } from "../components/OsPermissions";
@@ -373,14 +373,7 @@ export default function SettingsPage(props: {
           </>
         );
       case "plugins":
-        return (
-          <>
-            <h2>Homebridge</h2>
-            <HomebridgeSettings onSensors={() => setPageId("sensors")} />
-            <h2>Log forwarding</h2>
-            <LogForwardingSettings />
-          </>
-        );
+        return <PlugIns onSensors={() => setPageId("sensors")} />;
       case "sensors":
         return inDemo ? null : <AllSensors />;
       case "hub-notifications":

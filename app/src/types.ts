@@ -1119,6 +1119,8 @@ export interface Recipe {
   values: Record<string, string>;
   /** Per printer (companion id): settings over the recipe's own on that printer. */
   tuned?: Record<string, Record<string, string>>;
+  /** The plug-in it came with. */
+  from?: string;
   /** Made by you (not one of SpoolBook's starters). */
   mine?: boolean;
   /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */

@@ -23,7 +23,6 @@ import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
-import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
 import Icon from "./components/Icon";
 import { NAV } from "./nav";
@@ -37,6 +36,7 @@ import { HubAwayBanner } from "./components/HubConnect";
 import SetupWizard from "./components/SetupWizard";
 import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
 import { shouldShowSetupWizard } from "./setupWizard.pure";
+import { pluginsApi } from "./plugins.api";
 import { canShowHubSettings, getSettingsPage, resolveSettingsPageId } from "./settingsPages.pure";
 import HerePicker from "./components/HerePicker";
 import FieldNav from "./components/FieldNav";
@@ -424,6 +424,12 @@ export default function App() {
           setLoreTab(f);
           setPage("lore");
           setFocus(undefined);
+        } else if (p === "edit-spools") {
+          // Now the Spools view of My filaments.
+          nextPage = "my-filaments";
+          nextFocus = f ? `spools:${f}` : "spools";
+          setPage(nextPage);
+          setFocus(nextFocus);
         } else {
           setPage(p);
           setFocus(f);
@@ -461,7 +467,7 @@ export default function App() {
       const st = e.state as { page?: Page; loreTab?: LoreTab; focus?: string } | null;
       if (st?.page) {
         if (st.loreTab) setLoreTab(st.loreTab);
-        setPage(st.page);
+        setPage(st.page === "edit-spools" ? "my-filaments" : st.page);
         setFocus(st.focus);
         return;
       }
@@ -480,6 +486,25 @@ export default function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [setLoreTab]);
+
+  // A plug-in's file opened in Finder or Explorer: to the page that asks about it.
+  useEffect(() => {
+    if (!("__TAURI_INTERNALS__" in window)) return;
+    const look = () =>
+      pluginsApi.opened(false).then(
+        (file) => {
+          if (!file) return;
+          setPage("settings");
+          setFocus("plugins");
+        },
+        (e) => setError(String(e)),
+      );
+    const off = pluginsApi.onOpened(look);
+    off.then(look);
+    return () => {
+      off.then((f) => f());
+    };
+  }, []);
 
   // A model downloaded in a model site's window: to the Vault's Add model.
   useEffect(() => {
@@ -783,7 +808,6 @@ export default function App() {
           {page === "presets" && (inDemo ? (<><div className="page-head"><h1>Print setup</h1></div><div className="grid-wrap"><p className="muted">Not in the demo.</p></div></>) : <PresetsPage key={focus ?? ""} focus={focus} />)}
           {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}
           {page === "bulk-add" && <ScanPage key="bulk" bulk />}
-          {page === "edit-spools" && <EditSpoolsPage from={focus} />}
           {(page === "settings" || page === "library") && (
             <SettingsPage
               tab={page === "library" ? "library" : focus}
@@ -845,7 +869,7 @@ export default function App() {
             ["home", "Home", "tower"],
             ["tool", "Scan", "orb"],
             ["monitor", "Printers", "anvil"],
-            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
+            ["my-filaments", "Filaments", "flask"],
             // Big phones and tablets have room for two more.
             ["vault", "Vault", "vault", true],
             ["sites", "Model sites", "portal", true],

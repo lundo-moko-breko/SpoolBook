@@ -13,7 +13,7 @@ export const HELP_LINK_TARGETS = {
   moveLibrary: { label: "Move your library", slug: "move-library" },
   myFilaments: { label: "My filaments", slug: "filaments-and-spools" },
   bulkAdd: { label: "Bulk add spools", slug: "filaments-and-spools", heading: "adding-filaments-and-spools" },
-  editSpools: { label: "Edit spools", slug: "filaments-and-spools", heading: "edit-spools" },
+  editSpools: { label: "Change several spools", slug: "filaments-and-spools", heading: "change-several-spools-at-once" },
   scanStation: { label: "Scan station", slug: "filaments-and-spools", heading: "scan-station" },
   myPrinters: { label: "My printers", slug: "printers-and-monitor", heading: "my-printers" },
   printerMonitor: { label: "Printer monitor", slug: "printers-and-monitor", heading: "printer-monitor" },
