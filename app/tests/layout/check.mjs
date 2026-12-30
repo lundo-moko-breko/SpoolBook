@@ -414,6 +414,19 @@ const PAGES = [
     });
     if (!scrolls) throw new Error("the Media page doesn't scroll");
   } },
+  // Phones and tablets: the Help book sits in the top bar beside the page name, never in a row of its own.
+  ...["My printers", "My filaments", "Printer monitor", "Media", "Trash", "Print setup", "Lore", "Labels"].map((nav) => ({
+    name: `help-book-${nav.toLowerCase().replace(" ", "-")}`, nav, then: async (p) => {
+      const bad = await p.evaluate(() => {
+        const seen = [...document.querySelectorAll(".page-help-book")].filter((e) => e.getBoundingClientRect().width);
+        if (seen.length !== 1) return `${seen.length} help books show`;
+        const inBar = !!seen[0].closest(".phone-bar");
+        if (inBar !== document.documentElement.classList.contains("dock")) return "the help book is in the wrong place";
+        const name = document.querySelector(".phone-title");
+        return inBar && name.scrollWidth > name.clientWidth + 1 ? "the page name is cut short" : null;
+      });
+      if (bad) throw new Error(bad);
+    } })),
   { name: "media-lightbox", nav: "Media", then: async (p) => {
     await p.waitForSelector(".media-card");
     await p.click(".media-card >> nth=0");

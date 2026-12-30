@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { docked } from "../dock";
 import { openHelp } from "../guides";
 import { useWorkshop } from "../workshop";
 
@@ -12,9 +15,22 @@ function BookIcon() {
   );
 }
 
+/** The spot beside the page name in the top bar on phones and tablets, or null on a computer. */
+function useTopBarSpot() {
+  const [spot, setSpot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const find = () => setSpot(docked() ? document.getElementById("phone-help") : null);
+    find();
+    window.addEventListener("spoolbook-dock", find);
+    return () => window.removeEventListener("spoolbook-dock", find);
+  }, []);
+  return spot;
+}
+
 /**
  * The way into Device Settings › Help from a page, using `openHelp(...)`.
- * Next to a page title it is a small book with a tip on hover. With a `label` it is a
+ * Next to a page title it is a small book with a tip on hover; on phones and tablets it
+ * sits in the top bar, which is where the page is named there. With a `label` it is a
  * text link, for places inside a page where the words say which guide opens.
  */
 export default function PageHelpLink(props: {
@@ -24,6 +40,7 @@ export default function PageHelpLink(props: {
   onBeforeOpen?: () => void;
 }) {
   const ws = useWorkshop();
+  const spot = useTopBarSpot();
   const open = () => {
     props.onBeforeOpen?.();
     openHelp(ws, props.slug, props.heading);
@@ -31,10 +48,11 @@ export default function PageHelpLink(props: {
   if (props.label) {
     return <button type="button" className="linkish small page-help-link" onClick={open}>{props.label}</button>;
   }
-  return (
+  const book = (
     <button type="button" className="page-help-book" aria-label="What does this page do? Go to Help" onClick={open}>
       <BookIcon />
       <span className="page-help-tip" aria-hidden="true"><b>What does this page do?</b>Go to Help…</span>
     </button>
   );
+  return spot ? createPortal(book, spot) : book;
 }

@@ -883,7 +883,7 @@ html.dock .phone-bar {
 html.dock .phone-menu { all: unset; cursor: pointer; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); }
 html.dock .phone-menu:active { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 html.dock .phone-bar img { border-radius: 6px; }
-html.dock .phone-title { font-weight: 700; font-size: 17px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dock .phone-title { font-weight: 700; font-size: 17px; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.dock .sidebar {
   position: fixed; inset: 0 auto 0 0; width: min(300px, 84vw); z-index: 50; transform: translateX(-105%);
   transition: transform 0.2s ease; box-shadow: var(--shadow); padding-top: max(18px, env(safe-area-inset-top));
@@ -8894,6 +8894,16 @@ html.in-demo.monitor-fullscreen .main {
 .page-help-book:focus-visible .page-help-tip { display: block; }
 @media (hover: hover) { .page-help-book:hover .page-help-tip { display: block; } }
 @media (pointer: coarse) { .page-help-book { min-width: 44px; min-height: 40px; justify-content: center; } }
+/* Phones and tablets: the book sits beside the page name in the top bar. */
+html.dock .page-head .page-help-book, html.dock .lore-bar .page-help-book { display: none; }
+#phone-help { display: flex; flex: none; margin-left: -6px; }
+#phone-help .page-help-tip { left: 50%; transform: translateX(-50%); }
+/* A page's own top row goes away when the top bar already says all of it. */
+html.dock .page-head:not(:has(> :not(h1, .page-help-book))) { display: none; }
+@media (max-width: 599px) {
+  html.dock .page-head:not(:has(> :not(h1, .muted, .page-help-book))), .media-page > .page-head { display: none; }
+  html.dock .media-page { padding-top: 12px; }
+}
 .page-title-row { display: flex; align-items: center; }
 .lore-bar { display: flex; align-items: center; }
 .lore-bar .page-help-tip { left: auto; right: 0; }

@@ -694,6 +694,7 @@ export default function App() {
             </button>
             {bell(44)}
             <span className="phone-title">{title}</span>
+            <span id="phone-help" />
             <span className="phone-bar-gap" />
             {!colorsOnly && <HerePicker compact />}
             <HubLink compact />
