@@ -162,15 +162,44 @@ export function bedCenter(bed: ProjectBed): [number, number] {
   return [bed.origin[0] + bed.width / 2, bed.origin[1] + bed.depth / 2];
 }
 
+/** 1-based color indices used on the active plate, including component filaments of any used mix. */
+export function usedFilamentsWithMixes(view: ProjectView, plateIndex: number): Set<number> {
+  const used = new Set<number>();
+  for (const obj of plateObjects(view, plateIndex)) {
+    if (obj.filament) used.add(obj.filament);
+    for (const p of obj.painted_colors ?? []) {
+      if (p > 0) used.add(p);
+    }
+  }
+  for (const f of view.filaments) {
+    if (used.has(f.index) && isMixedColorEntry(f)) {
+      for (const c of f.filaments ?? []) used.add(c);
+    }
+  }
+  if (used.size === 0) {
+    for (const f of view.filaments) used.add(f.index);
+  }
+  return used;
+}
+
 /**
  * The project as Transmogrify would write it: each object keeps its place from
  * the middle of its plate on the new bed, and old filament N is slot `remap[N - 1]`.
- * Painted color numbers follow the same remap (matching `remap_paint`), while
- * mixed color entries keep their blended color and component list untouched.
+ *
+ * When `to.mixes` is provided (even `[]`), those placed mixes are appended after
+ * `to.slots` with their `filaments`, `shares`, `gradient`, and `color`, and
+ * `to.remap` is used as-is for objects, `painted_colors`, and `paintRemap`.
+ * Only when `to.mixes` is omitted do old mixed entries from `view.filaments`
+ * stay untouched for backward compatibility.
  */
 export function fitProjectView(
   view: ProjectView,
-  to: { bed?: ProjectBed | null; remap: number[]; slots: Omit<ProjectViewFilament, "index">[] },
+  to: {
+    bed?: ProjectBed | null;
+    remap: number[];
+    slots: Omit<ProjectViewFilament, "index">[];
+    mixes?: Omit<ProjectViewFilament, "index">[];
+  },
 ): ProjectView {
   const bed = to.bed ?? view.bed;
   const [ox, oy] = bedCenter(view.bed);
@@ -182,27 +211,36 @@ export function fitProjectView(
     filaments: s.filaments ?? [i + 1],
   }));
 
-  // Build effective color remap: normal slots follow `to.remap`, while mix
-  // entries keep their blended color and component list and are never remapped
-  // onto a regular slot.
   const maxOrigIndex = Math.max(
     to.remap.length,
     ...view.filaments.map((f) => f.index),
   );
   const effectiveRemap: number[] = Array.from({ length: maxOrigIndex }, (_, i) => to.remap[i] ?? i + 1);
-  let nextSlotIndex = filaments.length + 1;
-  for (const f of view.filaments) {
-    if (!isMixedColorEntry(f)) continue;
-    // Keep the mix's own index when it doesn't collide with a regular slot,
-    // otherwise place it after the regular slots.
-    const mixIndex = f.index >= nextSlotIndex ? f.index : nextSlotIndex;
-    nextSlotIndex = mixIndex + 1;
-    effectiveRemap[f.index - 1] = mixIndex;
-    filaments.push({
-      ...f,
-      index: mixIndex,
-      filaments: [...f.filaments!],
-    });
+
+  if (to.mixes !== undefined) {
+    for (const m of to.mixes) {
+      const mixIndex = filaments.length + 1;
+      filaments.push({
+        ...m,
+        index: mixIndex,
+        ...(m.filaments ? { filaments: [...m.filaments] } : {}),
+        ...(m.shares ? { shares: [...m.shares] } : {}),
+      });
+    }
+  } else {
+    // Legacy callers that pass no `mixes`: keep old mix entries untouched.
+    let nextSlotIndex = filaments.length + 1;
+    for (const f of view.filaments) {
+      if (!isMixedColorEntry(f)) continue;
+      const mixIndex = f.index >= nextSlotIndex ? f.index : nextSlotIndex;
+      nextSlotIndex = mixIndex + 1;
+      effectiveRemap[f.index - 1] = mixIndex;
+      filaments.push({
+        ...f,
+        index: mixIndex,
+        filaments: [...f.filaments!],
+      });
+    }
   }
 
   return {

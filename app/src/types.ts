@@ -1712,7 +1712,11 @@ export interface ProjectViewObject {
   filament: number | null;
   transform: number[];
   triangles: number;
-  /** 1-based color slots painted on this object's faces (empty/omitted when unpainted). */
+  /**
+   * 1-based color slots painted on this object's faces (empty/omitted when unpainted).
+   * Always already in this `ProjectView`'s own filament numbering (already remapped by
+   * `fitProjectView`); never apply `ProjectView.paintRemap` to these values.
+   */
   painted_colors?: number[];
 }
 export interface ProjectViewFilament {
@@ -1734,7 +1738,11 @@ export interface ProjectView {
   filaments: ProjectViewFilament[];
   slicer: string | null;
   thinned: boolean;
-  /** Optional 1-based color remap applied by Transmogrify preview to painted triangles. */
+  /**
+   * Optional 1-based color remap applied to raw mesh color bytes (`ProjectMesh.colors`)
+   * when previewing a fitted project. Applies only to raw mesh bytes, never to
+   * `ProjectViewObject.painted_colors` (which are already remapped).
+   */
   paintRemap?: number[];
 }
 export interface ProjectMesh {
