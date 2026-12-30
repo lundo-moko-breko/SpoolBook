@@ -19,7 +19,7 @@ pub const USAGE: &str = "  spoolbook plugin check <plug-in folder>
 
 /// Our own plug-ins with code. Nobody else's go in the list until the system
 /// shuts the engine in, not only JavaScript (SPEC §6h, Next).
-const OUR_CODE: &[&str] = &["print-webhook", "weekly-summary"];
+const OUR_CODE: &[&str] = &["low-filament-list", "print-finished-note", "print-webhook", "weekly-summary"];
 
 pub fn run(args: &[String]) -> Result<(), String> {
     let dir = |i: usize| args.get(i).filter(|a| !a.starts_with("--")).map(PathBuf::from);

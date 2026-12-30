@@ -4,7 +4,7 @@ A plug-in adds something to SpoolBook: a connection to another program, a sensor
 
 **Only want to share your Enchantments?** SpoolBook makes the files for you: **Print setup › Enchantments › Share…**
 
-Copy one of these to start: [print-webhook](../plugins/print-webhook) or [weekly-summary](../plugins/weekly-summary).
+Copy one of these to start: [print-webhook](../plugins/print-webhook), [weekly-summary](../plugins/weekly-summary), [low-filament-list](../plugins/low-filament-list) or [print-finished-note](../plugins/print-finished-note).
 
 ## The files
 
@@ -67,8 +67,9 @@ Everything else is in `spoolbook`:
 
 ```js
 spoolbook.settings.address            // what the person filled in
+spoolbook.read("spools")                                          // omit options when not needed
 spoolbook.read("prints", { since: "2026-12-01T00:00:00Z" })
-spoolbook.write("notices", { key: "low", title: "Black PETG is low" })
+spoolbook.write("notices", { key: "low", title: "Black PETG is low" })  // level defaults to "info"
 spoolbook.fetch(url, { method: "POST", headers: {}, body: "" })   // { status, headers, body }
 spoolbook.memory.set({ last: 5 })     // kept until next time, 256 KB
 spoolbook.memory.get()                // null the first time
@@ -89,10 +90,10 @@ The same shapes will be used for SpoolBook's API. Fields that aren't known are l
 
 | | Fields |
 | --- | --- |
-| `spools` | `id` `filament` `color` `hex` `weight_g` `spool_weight_g` `remaining_g` `added` `opened` `dried` `used_up` `location` (`printer` `feed` `slot` or `place`) |
+| `spools` | `id` `filament` (ID; read `filaments` for display names) `color` `hex` `weight_g` `spool_weight_g` `remaining_g` (may be omitted when unknown) `added` `opened` `dried` `used_up` `location` (`printer` `feed` `slot` or `place` IDs) |
 | `filaments` | Those you own: `id` `brand` `name` `family` `material` `diameter` `density` `nozzle_temp` `bed_temp` `chamber_temp` `drying` |
 | `printers` | `id` `name` `brand` `model`, and now: `online` `state` `progress` `layer` `layers` `elapsed_s` `remaining_s` `temps` |
-| `prints` | The newest 500, or those after `{ since }`: `id` `printer` `file` `status` `verdict` `start` `end` `used_g` |
+| `prints` | The newest 500, or those after `{ since }`: `id` `printer` (ID; read `printers` for its name) `file` (no separate model name) `status` `verdict` `start` `end` (no duration field; compute from `start` and `end`) `used_g` |
 | `sensors` | Readings of the last `{ days }` (1 to 31): `sensor` `at` `temperature_c` `humidity_pct` |
 | `places` | `id` `name` `kind` `slots` `storage` `humidity_pct` |
 
@@ -104,7 +105,7 @@ Prices, notes, clients, addresses and codes are never handed out.
 | --- | --- |
 | `spools.weight` | `{ spool, remaining_g }`: filament left, without the spool itself |
 | `sensors.readings` | `[{ sensor, name, temperature_c, humidity_pct }]`: your own sensors. People link them to a place under Sensors |
-| `notices` | `{ key, title, text, level }`: a message. `level` is `info` or `warning`. The same `key` replaces the last one. 20 at a time, and 30 an hour |
+| `notices` | `{ key, title, text, level }`: a message. `title` is one line of up to 100 characters, `text` up to 500: longer ones are refused. `level` is `info` (when left out) or `warning`. The same `key` replaces the last one. 20 at a time, and 30 an hour |
 
 ## Filaments
 
@@ -143,6 +144,8 @@ With [Rust](https://rustup.rs) and this repository:
 cargo run -p spoolbook-cli -- plugin check my-plugin   # says everything that's wrong
 cargo run -p spoolbook-cli -- plugin pack my-plugin    # makes my-plugin-1.0.0.sbplugin
 ```
+
+`plugin check` validates `plugin.json`, required permissions for `events`, folder contents, file sizes, and banned names (such as "SpoolBook" in `name`). It never runs `main.js`, so runtime issues like undeclared `spoolbook.fetch(...)` hosts or endless loops are caught by SpoolBook when the plug-in runs, not by the checker.
 
 Without them, zip the files themselves (not their folder) and change `.zip` to `.sbplugin`.
 

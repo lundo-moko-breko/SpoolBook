@@ -1,4 +1,4 @@
-//! The two plug-ins that come with the repository, run for real. Submitted ones
+//! The plug-ins that come with the repository, run for real. Submitted ones
 //! are only ever checked, never run.
 
 use std::io::{BufRead, BufReader, Read as _, Write as _};
@@ -15,8 +15,23 @@ use spoolbook_plugins::{Manager, Manifest, Package, World};
 struct Prints(Mutex<Vec<String>>);
 
 impl World for Prints {
-    fn read(&self, _: Read, _: &Value) -> Result<Value, String> {
-        Ok(json!([{ "status": "completed", "used_g": 12.6 }, { "status": "error", "used_g": 3 }, { "status": "printing" }]))
+    fn read(&self, what: Read, _: &Value) -> Result<Value, String> {
+        Ok(match what {
+            Read::Spools => {
+                let mut l = vec![
+                    json!({ "id": "a", "filament": "acme-petg", "color": "Black", "remaining_g": 90.4 }),
+                    json!({ "id": "b", "filament": "gone", "remaining_g": 12 }),
+                    json!({ "id": "c", "filament": "acme-petg", "color": "Red" }),
+                    json!({ "id": "d", "filament": "acme-petg", "color": "Blue", "remaining_g": 0, "used_up": "2026-12-01" }),
+                    json!({ "id": "e", "filament": "acme-petg", "color": "White", "remaining_g": 800 }),
+                ];
+                l.extend((0..40).map(|i| json!({ "id": format!("s{i}"), "filament": "acme-petg", "color": "Green", "remaining_g": 300 + i })));
+                Value::Array(l)
+            }
+            Read::Filaments => json!([{ "id": "acme-petg", "brand": "Acme", "name": "PETG" }]),
+            Read::Printers => json!([{ "id": "p1", "name": "Desk" }]),
+            _ => json!([{ "status": "completed", "used_g": 12.6 }, { "status": "error", "used_g": 3 }, { "status": "printing" }]),
+        })
     }
     fn write(&self, _: &Manifest, what: Incoming) -> Result<String, String> {
         self.0.lock().unwrap().push(format!("{what:?}"));
@@ -45,6 +60,33 @@ fn weekly_summary() {
     let dir = tempfile::tempdir().unwrap();
     let m = install(dir.path(), "weekly-summary");
     assert_eq!(m.act("weekly-summary", "now").unwrap(), "2 prints, 1 finished, 16 g of filament.");
+}
+
+#[test]
+fn low_filament_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let m = install(dir.path(), "low-filament-list");
+    let id = "low-filament-list";
+    // Emptiest first; not the used up one, nor the one nobody knows about.
+    assert_eq!(m.act(id, "now").unwrap(), "gone: 12 g\nAcme PETG, Black: 90 g");
+    m.set(id, Map::from_iter([("threshold_g".to_string(), json!(5))])).unwrap();
+    assert_eq!(m.act(id, "now").unwrap(), "No spool has 5 g or less left.");
+    // A long list has to fit in a message.
+    m.set(id, Map::from_iter([("threshold_g".to_string(), json!(500))])).unwrap();
+    let all = m.act(id, "now").unwrap();
+    assert!(all.len() < 300 && all.starts_with("gone: 12 g\n") && all.ends_with(" more"), "{all}");
+}
+
+#[test]
+fn print_finished_note() {
+    let dir = tempfile::tempdir().unwrap();
+    let m = install(dir.path(), "print-finished-note");
+    let last = || m.act("print-finished-note", "last").unwrap();
+    assert_eq!(last(), "No print has ended since this was turned on.");
+    m.event(Event::PrintEnded, &json!({ "printer": "p1", "file": "cube.3mf", "start": "2026-12-01T10:00:00Z", "end": "2026-12-01T11:05:00Z", "used_g": 12.6, "status": "completed" }), None);
+    assert_eq!(last(), "Desk, cube.3mf, 1 h 5 min, 13 g, completed");
+    m.event(Event::PrintEnded, &json!({ "printer": "old", "status": "error" }), None);
+    assert_eq!(last(), "old, error");
 }
 
 #[test]

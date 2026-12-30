@@ -146,6 +146,25 @@ pub struct TimelapseSidecar {
     pub reason: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason_detail: Option<String>,
+    /// True when closed to `"stopped"` automatically because recording went stale (e.g. app restart),
+    /// distinguishing an interrupted recording from a user-initiated Stop.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub stale_closed: bool,
+    /// Last recorded layer number, persisted so restart recovery can resume layer pacing cleanly.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_layer: Option<u32>,
+    /// Light mode (`"whole_print"`, `"per_frame"`, `"none"`) active when the timelapse started.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_mode: Option<String>,
+    /// Printer light state captured before SpoolBook changed it for this timelapse.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_original: Option<bool>,
+    /// True when the user manually switched the printer light during this timelapse.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub light_overridden: bool,
+    /// Rolling steady-burst mean luma history used for deflicker gain across restarts.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub kept_ys: Vec<f64>,
 }
 
 /// Response returned by `media_timelapse` and `media_timelapse_analyse`.
@@ -338,7 +357,7 @@ pub(crate) fn validate_timelapse_folder(path: &str) -> CmdResult<()> {
     Ok(())
 }
 
-fn safe_segment(s: &str) -> String {
+pub(crate) fn safe_segment(s: &str) -> String {
     let out: String = s
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
@@ -370,7 +389,7 @@ pub(crate) fn parse_rfc3339_secs(t: &str) -> Option<i64> {
     Some(days * 86400 + hms[0] * 3600 + hms[1] * 60 + hms[2])
 }
 
-fn unix_secs_to_rfc3339(secs: i64) -> String {
+pub(crate) fn unix_secs_to_rfc3339(secs: i64) -> String {
     let days = secs.div_euclid(86_400);
     let sod = secs.rem_euclid(86_400);
     let hh = sod / 3600;
@@ -439,7 +458,10 @@ fn close_stale_recording_timelapse_in(
         Some("completed") | Some("complete") => "complete".into(),
         Some("cancelled") | Some("canceled") => "cancelled".into(),
         Some("failed") | Some("error") => "failed".into(),
-        _ => "stopped".into(),
+        _ => {
+            sc.stale_closed = true;
+            "stopped".into()
+        }
     };
     let _ = save_timelapse_sidecar_in(lib, sidecar_path, sc);
 }
@@ -1014,6 +1036,12 @@ pub(crate) fn save_timelapse_missing_in(
         trim: None,
         reason: Some(reason.to_string()),
         reason_detail: reason_detail.filter(|s| !s.is_empty()),
+        stale_closed: false,
+        last_layer: None,
+        light_mode: None,
+        light_original: None,
+        light_overridden: false,
+        kept_ys: Vec::new(),
     };
     sidecar.print_id = find_matching_timelapse_print_id(lib, &sidecar);
     save_timelapse_sidecar_in(lib, &sidecar_path, &sidecar)?;
@@ -2855,6 +2883,12 @@ mod tests {
             trim: None,
             reason: None,
             reason_detail: None,
+            stale_closed: false,
+            last_layer: None,
+            light_mode: None,
+            light_original: None,
+            light_overridden: false,
+            kept_ys: Vec::new(),
         };
         save_timelapse_sidecar_in(&lib, &sc_path, &sc).unwrap();
         let back: TimelapseSidecar = serde_json::from_slice(&lib.store().read(&sc_path).unwrap().unwrap()).unwrap();
@@ -3314,6 +3348,12 @@ mod tests {
             trim: None,
             reason: None,
             reason_detail: None,
+            stale_closed: false,
+            last_layer: None,
+            light_mode: None,
+            light_original: None,
+            light_overridden: false,
+            kept_ys: Vec::new(),
         };
         save_timelapse_sidecar_in(&lib, &tl_sc_path, &tl_sc).unwrap();
 
@@ -3423,6 +3463,12 @@ mod tests {
             trim: None,
             reason: None,
             reason_detail: None,
+            stale_closed: false,
+            last_layer: None,
+            light_mode: None,
+            light_original: None,
+            light_overridden: false,
+            kept_ys: Vec::new(),
         };
         save_timelapse_sidecar_in(&lib, &sc_path, &sc).unwrap();
 
@@ -3489,6 +3535,12 @@ mod tests {
             trim: None,
             reason: None,
             reason_detail: None,
+            stale_closed: false,
+            last_layer: None,
+            light_mode: None,
+            light_original: None,
+            light_overridden: false,
+            kept_ys: Vec::new(),
         };
         save_timelapse_sidecar_in(&lib, &sc_path1, &sc1).unwrap();
 
