@@ -9,10 +9,11 @@ import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlaye
 import { isRun } from "../printRuns";
 import ModelViewer from "../components/ModelViewer";
 import ProjectViewer from "../components/ProjectViewer";
+import View3dButton from "../components/View3dButton";
 import { isProject3mf } from "../projectView";
 import GcodeViewer, { type GcodeSource } from "../components/GcodeViewer";
 import { fileSource } from "../gcodeView/zip";
-import { AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
+import { viewable, AddFiles, EditParts, PartsBrowser } from "../components/VaultParts";
 import { EditFile, fileStatusLabel, FitToPrinter, PrintSliced, ReadyToPrint, RecentlyDeleted, SliceDialog, UnsentCopies, WorkCopies } from "../components/VaultWork";
 import { useWorkshop } from "../workshop";
 import { printerCode } from "../printerCode";
@@ -2074,7 +2075,12 @@ function ArtifactView(props: {
                     const r = revOf(f.path);
                     return (
                       <tr key={f.path}>
-                        <td><button className="linkish vault-name" onClick={() => setSheetFor(f.path)} title="Details, plates and tools"><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b></button>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></td>
+                        <td>
+                          <div className="vault-project">
+                            {here && viewable(f.path) && <View3dButton name={f.label || f.path} onClick={() => setViewing({ path: f.path, title: a.title })} />}
+                            <div className="vault-project-text"><button className="linkish vault-name" onClick={() => setSheetFor(f.path)} title="Details, plates and tools"><b>{f.favorite ? "★ " : ""}{f.label || f.path}</b></button>{f.label && <span className="muted small"> {f.path}</span>}{f.status && <span className={`tag vault-fstatus fs-${f.status}`}>{fileStatusLabel(f.status)}</span>}<div className="muted small">{f.role === "base" ? "Newest on main" : f.role === "variant" ? `Newest on ${r?.branch ?? "its branch"}` : "Kept revision"}{r?.notes ? ` · ${r.notes}` : ""}</div></div>
+                          </div>
+                        </td>
                         <td className="muted small vault-meta">{r ? `${r.id} · ${showWhen(r.created_at)}` : ""}</td>
                         <td className="muted small vault-meta">{size(f.size)}</td>
                         <td className="vault-actions">
