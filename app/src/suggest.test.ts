@@ -28,14 +28,25 @@ test("hexToLab matches standard D65 CIE L*a*b* reference values", () => {
 
 test("deltaE2000 matches Sharma, Wu & Dalal (2005) Table 1 test pairs", () => {
   assert.equal(deltaE2000([50, 0, 0], [50, 0, 0]), 0);
-  // Pair 1: 2.0425
-  assert.ok(Math.abs(deltaE2000([50.0, 2.6772, -79.7751], [50.0, 0.0, -82.7485]) - 2.0425) < 0.001);
-  // Pair 2: 2.8615
-  assert.ok(Math.abs(deltaE2000([50.0, 3.1571, -77.2803], [50.0, 0.0, -82.7485]) - 2.8615) < 0.001);
-  // Pair 17: 27.1492
-  assert.ok(Math.abs(deltaE2000([50.0, 2.5, 0.0], [73.0, 25.0, -18.0]) - 27.1492) < 0.001);
-  // Pair 25: 1.2644
-  assert.ok(Math.abs(deltaE2000([60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387]) - 1.2644) < 0.001);
+  const cases: readonly [readonly [number, number, number], readonly [number, number, number], number, number][] = [
+    [[50.0, 2.6772, -79.7751], [50.0, 0.0, -82.7485], 2.0425, 1],
+    [[50.0, 3.1571, -77.2803], [50.0, 0.0, -82.7485], 2.8615, 2],
+    // Pairs 9-16: hue wrap-around and mean hue boundary cases
+    [[50.0, 2.49, -0.001], [50.0, -2.49, 0.0009], 7.1792, 9],
+    [[50.0, 2.49, -0.001], [50.0, -2.49, 0.001], 7.1792, 10],
+    [[50.0, 2.49, -0.001], [50.0, -2.49, 0.0011], 7.2195, 11],
+    [[50.0, 2.49, -0.001], [50.0, -2.49, 0.0012], 7.2195, 12],
+    [[50.0, -0.001, 2.49], [50.0, 0.0009, -2.49], 4.8045, 13],
+    [[50.0, -0.001, 2.49], [50.0, 0.001, -2.49], 4.8045, 14],
+    [[50.0, -0.001, 2.49], [50.0, 0.0011, -2.49], 4.7461, 15],
+    [[50.0, 2.5, 0.0], [50.0, 0.0, -2.5], 4.3065, 16],
+    [[50.0, 2.5, 0.0], [73.0, 25.0, -18.0], 27.1492, 17],
+    [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644, 25],
+  ];
+  for (const [a, b, expected, pair] of cases) {
+    const got = deltaE2000(a, b);
+    assert.ok(Math.abs(got - expected) < 0.001, `Pair ${pair}: got ${got}, want ${expected}`);
+  }
 });
 
 test("filters out missing hex, multicolor, duplicate colors, and incompatible materials", () => {
@@ -88,6 +99,73 @@ test("different materials only or one slot produces no mixes", () => {
   ];
   assert.equal(hasMixableSlots(dupOnly), false);
   assert.deepEqual(suggestMixes(dupOnly), []);
+});
+
+test("refuses incompatible material variants and mixes only finish/marketing folds", () => {
+  const incompatiblePairs: readonly [string, string][] = [
+    ["PLA", "PLA-CF"],
+    ["PLA", "PLA-AERO"],
+    ["PETG", "PETG-GF"],
+    ["PA6", "PA12"],
+  ];
+  for (const [a, b] of incompatiblePairs) {
+    const slots: LoadedSlot[] = [
+      { slot: 1, name: `Red ${a}`, material: a, hex: "#CC2222" },
+      { slot: 2, name: `Blue ${b}`, material: b, hex: "#1155CC" },
+    ];
+    assert.equal(hasMixableSlots(slots), false, `${a} + ${b} should not mix`);
+    assert.deepEqual(suggestMixes(slots), [], `${a} + ${b} should produce no mixes`);
+  }
+
+  const compatiblePairs: readonly [string, string][] = [
+    ["PLA", "PLA Matte"],
+    ["PLA", "PLA+"],
+    ["PLA Basic", "PLA Silk"],
+  ];
+  for (const [a, b] of compatiblePairs) {
+    const slots: LoadedSlot[] = [
+      { slot: 1, name: `Red ${a}`, material: a, hex: "#CC2222" },
+      { slot: 2, name: `Blue ${b}`, material: b, hex: "#1155CC" },
+    ];
+    assert.equal(hasMixableSlots(slots), true, `${a} + ${b} should mix`);
+    assert.ok(suggestMixes(slots).length >= 1, `${a} + ${b} should produce mixes`);
+  }
+});
+
+test("excludes support filaments by tag or by name when untagged", () => {
+  const base: LoadedSlot = { slot: 1, name: "White PLA", material: "PLA", hex: "#F5F5F5" };
+
+  // Excluded by "support" trait tag even without "support" in the name.
+  const byTag: LoadedSlot[] = [
+    base,
+    { slot: 2, name: "Breakaway Interface", material: "PLA", hex: "#2244CC", traits: ["support"] },
+  ];
+  assert.equal(hasMixableSlots(byTag), false);
+  assert.equal(eligibleSlots(byTag).length, 1);
+
+  // Excluded by explicit support flag (support_role / soluble).
+  const byFlag: LoadedSlot[] = [
+    base,
+    { slot: 2, name: "Natural", material: "PLA", hex: "#E8DEC8", support: true },
+  ];
+  assert.equal(hasMixableSlots(byFlag), false);
+  assert.equal(eligibleSlots(byFlag).length, 1);
+
+  // Excluded by name when no tags are present (e.g. "Support for PLA").
+  const byName: LoadedSlot[] = [
+    base,
+    { slot: 2, name: "Support for PLA", material: "PLA", hex: "#D8E8D8" },
+  ];
+  assert.equal(hasMixableSlots(byName), false);
+  assert.equal(eligibleSlots(byName).length, 1);
+
+  // Excluded by filamentName when color name is plain and no tags are present.
+  const byFilamentName: LoadedSlot[] = [
+    base,
+    { slot: 2, name: "White", material: "PLA", hex: "#2244CC", filamentName: "Support for PLA" },
+  ];
+  assert.equal(hasMixableSlots(byFilamentName), false);
+  assert.equal(eligibleSlots(byFilamentName).length, 1);
 });
 
 test("shares are in 5% steps, >= 20%, sum to 100%, use blend() in slot order, and are deterministic", () => {

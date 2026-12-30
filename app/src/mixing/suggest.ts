@@ -9,7 +9,6 @@
 // - Perceptual distance: CIEDE2000 (kL = kC = kH = 1), Sharma, Wu & Dalal (2005)
 //   https://hajim.rochester.edu/ece/sites/gsharma/papers/CIEDE2000CRNAFeb05.pdf
 
-import { baseMaterial } from "../supports.ts";
 import { blend } from "./mix.ts";
 
 export type Lab = readonly [number, number, number];
@@ -19,7 +18,7 @@ export interface LoadedSlot {
   slot: number;
   /** Display name of the loaded filament / spool. */
   name: string;
-  /** Raw material string (e.g. "PLA Matte", "PETG"). Normalized via baseMaterial(). */
+  /** Raw material string (e.g. "PLA Matte", "PLA-CF", "PETG"). Normalized via mixMaterial(). */
   material: string;
   /** Primary sRGB hex color (e.g. "#C82829"). */
   hex: string;
@@ -29,6 +28,12 @@ export interface LoadedSlot {
   hexes?: readonly string[];
   /** Explicit multicolor flag (e.g. from colors.ts multiHexes/isMulticolor). */
   multicolor?: boolean;
+  /** Explicit support-filament flag (e.g. from reagent.support_role or soluble). */
+  support?: boolean;
+  /** Optional filament traits/tags (e.g. from reagent.traits). A "support" tag excludes the slot. */
+  traits?: readonly string[];
+  /** Optional filament line name (e.g. "Support for PLA"), checked when no tags are present. */
+  filamentName?: string;
   /** Optional slot label such as "AMS 1 · A2" or "Slot 2". */
   slotLabel?: string;
 }
@@ -74,6 +79,8 @@ export const CLEAR_DISTANCE = 12;
 export const FAR_DISTANCE = 15;
 
 const MULTICOLOR_RE = /rainbow|multi|dual|tri[- ]?colou?r|gradient|cmyk|chameleon|galaxy/i;
+const SUPPORT_RE = /\bsupport\b/i;
+const FINISH_WORD_RE = /(^|[\s-]+)(?:basic|matte|silk)(?=$|[\s-]+)/gi;
 const HEX6_RE = /^#?[0-9a-f]{6}$/i;
 
 // 2-filament splits in 5% steps, each >= 20%, summing to 100%.
@@ -232,11 +239,39 @@ function isSlotMulticolor(slot: LoadedSlot): boolean {
 }
 
 /**
+ * Normalize a filament material string for mixing.
+ * Folds only finish or marketing words (+, Basic, Matte, Silk) while keeping
+ * type modifiers (e.g. -CF, -GF, -AERO, 6, 12) distinct so incompatible
+ * filaments are never mixed.
+ */
+export function mixMaterial(raw?: string | null): string {
+  if (!raw) return "";
+  return raw
+    .replace(/\+/g, " ")
+    .replace(FINISH_WORD_RE, "$1")
+    .replace(/--+/g, "-")
+    .replace(/^[-\s]+|[-\s]+$/g, "")
+    .replace(/\s+/g, " ")
+    .toUpperCase();
+}
+
+function isSlotSupport(slot: LoadedSlot): boolean {
+  if (slot.support) return true;
+  const traits = slot.traits ?? [];
+  if (traits.some((t) => SUPPORT_RE.test(t))) return true;
+  if (traits.length === 0) {
+    if (SUPPORT_RE.test(slot.name)) return true;
+    if (slot.filamentName && SUPPORT_RE.test(slot.filamentName)) return true;
+  }
+  return false;
+}
+
+/**
  * Filter loaded slots down to mixable candidates:
  * - sorted by ascending slot number
- * - must have a real 6-digit hex and a recognized base material
- * - excludes multicolor filaments
- * - deduplicates identical colors within the same base material (keeps lowest slot)
+ * - must have a real 6-digit hex and a non-empty material
+ * - excludes multicolor and support filaments
+ * - deduplicates identical colors within the same material (keeps lowest slot)
  */
 export function eligibleSlots(slots: readonly LoadedSlot[]): EligibleSlot[] {
   const sorted = [...slots].sort((a, b) => a.slot - b.slot);
@@ -248,7 +283,8 @@ export function eligibleSlots(slots: readonly LoadedSlot[]): EligibleSlot[] {
     const hex = normalizeHex(s.hex);
     if (!hex) continue;
     if (isSlotMulticolor(s)) continue;
-    const material = baseMaterial(s.material);
+    if (isSlotSupport(s)) continue;
+    const material = mixMaterial(s.material);
     if (!material) continue;
     const dedupKey = `${material}|${hex}`;
     if (seen.has(dedupKey)) continue;

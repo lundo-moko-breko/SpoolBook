@@ -3,7 +3,6 @@ import type { Companion } from "../types";
 import { useWorkshop } from "../workshop";
 import { feedsOf, isAt, slotLabel, spoolColor } from "../spools";
 import { colorHex, isMulticolor, multiHexes } from "../colors";
-import { materialOf } from "../supports";
 import { mixSupport, shareWords } from "../mixing/mix";
 import {
   closestMix,
@@ -13,6 +12,14 @@ import {
   type SuggestedMix,
 } from "../mixing/suggest";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
+
+const OTHER_MIX_RE = /snapmaker|creality|prusa/i;
+const isOtherMixSlicer = (s: { id: string; name: string }) =>
+  OTHER_MIX_RE.test(s.id) || OTHER_MIX_RE.test(s.name);
+const isCoreMixSlicer = (s: { id: string }) =>
+  s.id === "orcaslicer" || s.id === "bambu-studio";
+const slicerLabel = (s: { name: string; version: string | null }) =>
+  `${s.name}${s.version ? ` ${s.version}` : ""}`;
 
 function MixCard(props: { mix: SuggestedMix; showMaterial: boolean }) {
   const { mix, showMaterial } = props;
@@ -74,7 +81,10 @@ export default function SuggestedMixes(props: { companion: Companion }) {
         const hex = colorHex(col) ?? "";
         const hexes = multiHexes(col) ?? undefined;
         const multicolor = Boolean(hexes || isMulticolor(col.name));
-        const mat = materialOf(r);
+        const mat = r?.material || r?.family || "";
+        const support = Boolean(r?.support_role || r?.soluble);
+        const traits = r?.traits;
+        const filamentName = r?.name;
         const label = slotLabel(c, f.id, i) || (f.slots > 1 ? `Slot ${i}` : f.name);
         const name = s.record.color || col.name;
 
@@ -86,9 +96,14 @@ export default function SuggestedMixes(props: { companion: Companion }) {
           colorName: col.name,
           hexes,
           multicolor,
+          support,
+          traits,
+          filamentName,
           slotLabel: label,
         });
-        parts.push(`${globalSlot}|${name}|${mat}|${hex}|${multicolor ? 1 : 0}|${label}`);
+        parts.push(
+          `${globalSlot}|${name}|${mat}|${hex}|${multicolor ? 1 : 0}|${support ? 1 : 0}|${(traits ?? []).join(",")}|${filamentName ?? ""}|${label}`,
+        );
       }
     }
     return { slots: out, slotKey: parts.join(";") };
@@ -117,11 +132,20 @@ export default function SuggestedMixes(props: { companion: Companion }) {
       return "Printing mixed filaments requires OrcaSlicer 2.5+ or Bambu Studio 2.5.3+ (slicer version not known here).";
     }
     const results = list.map((s) => ({ s, sup: mixSupport(s) }));
-    if (results.some((r) => r.sup === "yes")) return null;
-    const unsupported = results.find((r) => r.sup === "no");
-    if (unsupported) {
-      const label = `${unsupported.s.name}${unsupported.s.version ? ` ${unsupported.s.version}` : ""}`;
-      return `${label} can't print mixed filaments — requires OrcaSlicer 2.5+ or Bambu Studio 2.5.3+.`;
+    const supported = results.filter((r) => r.sup === "yes");
+    if (supported.length > 0) {
+      if (supported.length === results.length) return null;
+      return `Use ${slicerLabel(supported[0].s)} for mixed filaments.`;
+    }
+    if (results.some((r) => isOtherMixSlicer(r.s))) {
+      return "SpoolBook's mixes are for OrcaSlicer 2.5+ or Bambu Studio 2.5.3+.";
+    }
+    const oldCore = results.find((r) => r.sup === "no" && isCoreMixSlicer(r.s));
+    if (oldCore) {
+      return `${slicerLabel(oldCore.s)} can't print mixed filaments: requires OrcaSlicer 2.5+ or Bambu Studio 2.5.3+.`;
+    }
+    if (results.some((r) => r.sup === "no")) {
+      return "SpoolBook's mixes are for OrcaSlicer 2.5+ or Bambu Studio 2.5.3+.";
     }
     return "Printing mixed filaments requires OrcaSlicer 2.5+ or Bambu Studio 2.5.3+ (installed slicer version not known).";
   }, [c, allSlicers]);
@@ -147,7 +171,7 @@ export default function SuggestedMixes(props: { companion: Companion }) {
 
       <div className="suggested-mixes-body">
         <p className="muted small suggested-mixes-note">
-          These colors are estimates — real filament pigments, layer height, and lighting will change the printed result.
+          These colors are estimates: real filament pigments, layer height, and lighting will change the printed result.
         </p>
         {slicerNote && <p className="small warn-text suggested-mixes-note">{slicerNote}</p>}
 
