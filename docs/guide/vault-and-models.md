@@ -75,7 +75,7 @@ To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a 
 
 ## Model sites
 
-**Model sites** opens MakerWorld, Printables, Thingiverse, Thangs, Cults3D, MyMiniFactory, or any pasted model link in its own SpoolBook window (or sheet in the iPhone app). When you download a model there, SpoolBook catches the file, sends it to your Vault, and keeps the model's page as its source so the designer gets credit.
+**Model sites** opens MakerWorld, Printables, Thingiverse, Thangs, Cults3D, MyMiniFactory, or any pasted model link in its own SpoolBook window (or sheet in the iPhone app). When you download a model there, SpoolBook catches the file, sends it to your Vault, and keeps the model's page as its source so the designer gets credit. On a computer, the **Back**, **Forward** and **Reload** buttons are in the window's bottom left corner.
 
 ## Trash
 

@@ -115,6 +115,8 @@ pub fn portal_open(app: AppHandle, args: OpenArgs) -> CmdResult<()> {
         .title(format!("{name} · SpoolBook"))
         .inner_size(1200.0, 860.0)
         .min_inner_size(480.0, 400.0)
+        // Back, forward and reload, in the window itself.
+        .initialization_script(include_str!("portal_bar.js"))
         // Links that open a new window open here instead.
         .on_new_window(move |u, _| {
             if let Some(w) = nav_app.get_webview_window(&nav_label) {
