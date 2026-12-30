@@ -430,7 +430,7 @@ input[type="color"] { width: 36px; height: 34px; padding: 2px; border: 1px solid
 .mf { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 .mf-head { flex-wrap: nowrap; padding-top: 12px; padding-bottom: 12px; }
 .mf-head .search { flex: 1 1 120px; min-width: 0; max-width: 480px; margin-left: auto; }
-.mf-head .btn, .mf-head .seg, .mf-head h1, .mf-head .page-help-link { flex: none; white-space: nowrap; }
+.mf-head .btn, .mf-head .seg, .mf-head h1, .mf-head .page-help-book { flex: none; white-space: nowrap; }
 html.dock .main:has(> .mf) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); overflow: hidden; }
 html.dock .mf-head { padding: 8px 12px; gap: 8px; }
 html.dock .mf-head .search { max-width: none; margin-left: 0; }
@@ -8842,6 +8842,48 @@ html.in-demo.monitor-fullscreen .main {
   color: var(--muted);
 }
 .page-help-link:hover { color: var(--accent); }
+
+/* The book beside a page title: opens Help, with a tip on hover */
+.page-help-book {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.page-head > h1 + .page-help-book { margin-left: -8px; }
+.page-help-book:hover, .page-help-book:focus-visible { color: var(--accent); background: var(--accent-soft); }
+.page-help-tip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 40;
+  display: none;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink-2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.page-help-tip b { display: block; color: var(--ink); }
+.page-help-book:focus-visible .page-help-tip { display: block; }
+@media (hover: hover) { .page-help-book:hover .page-help-tip { display: block; } }
+@media (pointer: coarse) { .page-help-book { min-width: 44px; min-height: 40px; justify-content: center; } }
+.page-title-row { display: flex; align-items: center; }
+.lore-bar { display: flex; align-items: center; }
+.lore-bar .page-help-tip { left: auto; right: 0; }
+.lore-bar .lore-tabs { min-width: 0; padding-right: 4px; }
 
 .help-book {
   display: flex;

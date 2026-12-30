@@ -631,7 +631,7 @@ export default function MyFilamentsPage(props: { focus?: string }) {
     <div className={`mf${phone ? " phone" : ""}`} ref={page}>
       <div className="page-head mf-head">
         <h1>My filaments</h1>
-        {width >= 1000 && <PageHelpLink slug="filaments-and-spools" />}
+        <PageHelpLink slug="filaments-and-spools" />
         {!phone && owned.length > 0 && viewSwitch}
         {owned.length > 0 && (
           <input
