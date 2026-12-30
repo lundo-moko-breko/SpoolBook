@@ -1806,7 +1806,7 @@ A sketch of the format:
 - Workflows that set each other off are stopped after a few rounds, and each has a limit on runs per hour.
 - Every run is in a log: what started it, what was checked, what it did. "Try it" shows what would happen without doing it.
 
-**Workflows** (proposed; not decided yet): first a plain list, **When / Only if / Then**. It is saved as steps with ids, where an "if" step can hold two lists of its own (then, otherwise). The list view makes only simple ones at first. A flow chart can later show and edit the same workflows, without converting them. The Vault's pipelines (§6f, "automation pipelines") use this too and don't become a second system.
+**Workflows** (decided, Lundo, 2026-12-30): first a plain list, **When / Only if / Then**. It is saved as steps with ids, where an "if" step can hold two lists of its own (then, otherwise). The list view makes only simple ones at first. A flow chart comes later, for branches, waiting and longer chains. It shows and edits the same workflows, without converting them. The Vault's pipelines (§6f, "automation pipelines") use this too and don't become a second system.
 
 **Checked against today's format:** nothing has to change now.
 
@@ -1816,6 +1816,15 @@ A sketch of the format:
 - One cost: when a plug-in moves to a higher number, people on an older SpoolBook aren't offered its updates until they update SpoolBook. Withdrawing it still reaches them.
 
 **Order:** SpoolBook's own readings, events and actions first, with the list view. Then readings and events from plug-ins, then functions, and printer commands last. Other people's plug-ins with code still wait for the system sandbox.
+
+### Our own plug-ins next: home automation (Lundo, 2026-12-30; plan)
+
+Once the plug-in system is out and settled, SpoolBook gets more plug-ins of its own, starting with other home automation systems. They are made like anyone's, in `plugins/`, so they also show makers how it's done and where the format falls short.
+
+- **Home Assistant** first. Reading its temperature and humidity sensors needs only its web address and a token, which today's format can do. Other kinds of sensors, and switching things on and off, need offered readings and functions (above).
+- **MQTT** (Zigbee2MQTT, ESPHome, Tasmota) needs a connection that stays open, which plug-ins don't have yet. The Hub would hold it, as planned for printer connections in §6i, step 3.
+- **Others,** such as openHAB, Hubitat or Homey, by what people ask for. Each one's current interface and terms are checked before it is built.
+- Homebridge stays built in for now, with its box on the Plug-ins page.
 
 ## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
 
