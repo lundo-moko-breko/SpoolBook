@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { VaultMesh } from "../types";
-import CloseX from "./CloseX";
+import CloseX, { overlayClass } from "./CloseX";
 
 /**
  * A 3D look at one model file (STL, OBJ or .3mf) from the Vault. Drag to turn,
@@ -10,6 +10,7 @@ import CloseX from "./CloseX";
  */
 export default function ModelViewer(props: { id: string; path: string; work?: boolean; title: string; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
   const [mesh, setMesh] = useState<VaultMesh | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [wire, setWire] = useState(false);
@@ -135,9 +136,9 @@ export default function ModelViewer(props: { id: string; path: string; work?: bo
 
   const name = props.path.split("/").pop() ?? props.path;
   return (
-    <div className="overlay center" onClick={props.onClose}>
+    <div className={overlayClass(full)} onClick={props.onClose}>
       <div className="modal model-viewer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D view of ${name}`}>
-        <CloseX />
+        <CloseX full={full} onFull={setFull} />
         <div className="model-viewer-head">
           <h2>{props.title}</h2>
           <span className="muted small vault-path">{name}</span>

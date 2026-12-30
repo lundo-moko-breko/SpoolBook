@@ -15,7 +15,7 @@ import {
 } from "../projectView";
 import { addColorLight } from "../viewerLight";
 import type { ProjectMesh, ProjectView } from "../types";
-import CloseX from "./CloseX";
+import CloseX, { overlayClass } from "./CloseX";
 import ColorPreview from "./ColorPreview";
 
 type SceneHandles = {
@@ -49,6 +49,7 @@ export default function ProjectViewer(props: {
 }) {
   const box = useRef<HTMLDivElement>(null);
   const loadRef = useRef(props.load);
+  const [full, setFull] = useState(false);
   const [view, setView] = useState<ProjectView | null>(null);
   const [activePlate, setActivePlate] = useState<number>(1);
   const [loadingPlate, setLoadingPlate] = useState(false);
@@ -384,9 +385,9 @@ export default function ProjectViewer(props: {
 
   const name = props.path.split(/[\\/]/).pop() ?? props.path;
   return (
-    <div className="overlay center" onClick={props.onClose}>
+    <div className={overlayClass(full)} onClick={props.onClose}>
       <div className={`modal model-viewer project-viewer${tryColors ? " trying" : ""}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D project view of ${name}`}>
-        <CloseX />
+        <CloseX full={full} onFull={setFull} />
         <div className="model-viewer-head project-viewer-head">
           <h2>{props.title}</h2>
           <span className="muted small vault-path project-viewer-file">{name}</span>

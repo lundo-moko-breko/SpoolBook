@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { labelOf } from "../recipes";
 import { settingText } from "../settingText.pure";
 import type { CompareRow, ComparePicks, ProjectCompare } from "../types";
-import CloseX from "./CloseX";
+import CloseX, { overlayClass } from "./CloseX";
 import { portal } from "./portal";
 
 type Side = "file" | "printer";
@@ -19,6 +19,7 @@ export default function CompareSettings(props: {
   process: string;
   onClose: () => void;
 }) {
+  const [full, setFull] = useState(false);
   const [data, setData] = useState<ProjectCompare | null>(null);
   const [error, setError] = useState("");
   const [find, setFind] = useState("");
@@ -85,9 +86,9 @@ export default function CompareSettings(props: {
     );
   };
   return portal(
-    <div className="overlay center" onClick={props.onClose}>
+    <div className={overlayClass(full)} onClick={props.onClose}>
       <div className="modal compare-modal" onClick={(e) => e.stopPropagation()}>
-        <CloseX />
+        <CloseX full={full} onFull={setFull} />
         <h2>Compare settings</h2>
         <p className="muted small">What the new project gets, beside {props.file}'s own settings and {props.process || "the printer's process"}. Click a value to use it for that setting. Click it again to undo.</p>
         {error && <div className="notice error">{error}</div>}

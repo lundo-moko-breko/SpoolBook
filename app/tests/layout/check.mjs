@@ -472,6 +472,31 @@ const PAGES = [
     await p.waitForSelector(".color-preview-row.mix");
     await tryColorsFits(p);
   } },
+  { name: "try-colors-window", nav: "Vault", then: async (p) => {
+    await openTryColors(p);
+    await p.click("button:has-text('Play with colors')");
+    const button = p.locator(".project-viewer .modal-full");
+    // A phone's dialogs fill the screen already, so the button isn't there.
+    if (!(await button.isVisible())) return;
+    const size = () => p.evaluate(() => {
+      const r = (q) => document.querySelector(q).getBoundingClientRect();
+      const m = r(".project-viewer"), o = r(".overlay"), c = r(".color-preview-canvas canvas");
+      return { fills: Math.abs(m.width - o.width) < 1 && Math.abs(m.height - o.height) < 1, canvas: c.width * c.height };
+    });
+    await p.waitForTimeout(300); // the picture is resized a moment after its box
+    const before = await size();
+    await button.click();
+    await p.waitForTimeout(300);
+    const after = await size();
+    if (before.fills || !after.fills) throw new Error("the 3D viewer doesn't fill the window");
+    if (after.canvas < before.canvas) throw new Error("the model got smaller when the viewer filled the window");
+    await tryColorsFits(p);
+    // Esc goes back to the sheet, with the colors kept, and doesn't close it.
+    await p.keyboard.press("Escape");
+    if ((await size()).fills || !(await p.locator(".color-preview-row").count())) throw new Error("Esc didn't go back to the sheet");
+    await button.click();
+    await p.waitForTimeout(300);
+  } },
   { name: "vault-gcode-plates", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");
     await p.click(".vault-card:has-text('Swing Bin')");
