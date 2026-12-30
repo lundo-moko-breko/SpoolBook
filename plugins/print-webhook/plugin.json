@@ -1,0 +1,39 @@
+{
+  "api": 1,
+  "id": "print-webhook",
+  "name": "Print webhook",
+  "version": "1.0.0",
+  "summary": "Tells another program, like Home Assistant or Node-RED, when a print ends.",
+  "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
+  "license": "MIT",
+  "access": [{ "read": "prints", "why": "To know when a print ends, and what to send." }],
+  "network": [{ "setting": "address", "why": "This is where the message goes." }],
+  "events": ["print.ended"],
+  "actions": [{ "id": "test", "label": "Send a test" }],
+  "settings": [
+    {
+      "key": "address",
+      "label": "Address",
+      "type": "url",
+      "required": true,
+      "placeholder": "http://192.168.1.20:8123/api/webhook/print",
+      "help": "Where to send the message."
+    },
+    {
+      "key": "token",
+      "label": "Token",
+      "type": "password",
+      "help": "Only if the other program asks for one. Sent as \"Authorization: Bearer\"."
+    },
+    {
+      "key": "when",
+      "label": "Send for",
+      "type": "choice",
+      "default": "all",
+      "choices": [
+        { "value": "all", "label": "Every print" },
+        { "value": "failed", "label": "Prints that failed or were stopped" }
+      ]
+    }
+  ]
+}

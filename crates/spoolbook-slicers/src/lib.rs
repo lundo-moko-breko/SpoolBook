@@ -25,6 +25,7 @@ pub const KINDS: [&str; 3] = ["filament", "process", "machine"];
 /// Pull and written fresh on Cast.
 pub mod kept;
 pub mod opc;
+pub mod paint;
 pub mod project;
 pub mod sliced;
 

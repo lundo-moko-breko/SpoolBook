@@ -17,6 +17,10 @@ SpoolBook's catalog is built from open databases. Corrections to brand and color
 
 SpoolBook picks those changes up in its weekly catalog refresh. Please don't submit machine-generated data to any of them.
 
+## Plug-ins
+
+Made a plug-in, or a pack of filaments or Enchantments? [docs/PLUGINS.md](docs/PLUGINS.md) says how to make one, try it and submit it. A plug-in keeps its own open source license.
+
 ## Code
 
 See [Building from source](README.md#building-from-source). Before opening a pull request:

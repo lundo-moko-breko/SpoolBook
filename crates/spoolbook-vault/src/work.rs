@@ -584,6 +584,31 @@ pub fn parts_project_with_meshes(
     extruders: &std::collections::HashMap<String, u32>,
     resolved_meshes: &std::collections::HashMap<String, PathBuf>,
 ) -> Result<PathBuf> {
+    parts_project_with_limits(
+        root,
+        a,
+        device,
+        parts,
+        center,
+        filaments,
+        extruders,
+        resolved_meshes,
+        crate::mesh::ReadLimits::default(),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn parts_project_with_limits(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
+    resolved_meshes: &std::collections::HashMap<String, PathBuf>,
+    limits: crate::mesh::ReadLimits,
+) -> Result<PathBuf> {
     use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
     if parts.is_empty() {
         return Err("Pick at least one part.".into());
@@ -608,7 +633,13 @@ pub fn parts_project_with_meshes(
             }
             crate::file_path(a, root, device, rel)?
         };
-        let (tris, _) = crate::mesh::read_any(&p, usize::MAX)?;
+        let label = if part.name.trim().is_empty() {
+            rel.as_str()
+        } else {
+            part.name.as_str()
+        };
+        let (tris, _) = crate::mesh::read_any_with_limits(&p, usize::MAX, limits)
+            .map_err(|e| format!("Couldn't use {label}: {e}"))?;
         // Shared corners once each, so the project stays small.
         let mut index: std::collections::HashMap<[u32; 3], u32> = std::collections::HashMap::new();
         let mut vertices: Vec<[f64; 3]> = Vec::new();

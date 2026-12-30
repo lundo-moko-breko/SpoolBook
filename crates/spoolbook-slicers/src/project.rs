@@ -1036,13 +1036,15 @@ pub(crate) fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
     }
 }
 
-/// The filament numbers in a painted-faces string (PrusaSlicer's and Orca's
-/// triangle-selector format): hex nibbles read from the end; a nibble whose
-/// low two bits are 0 is a leaf whose state is its top two bits, 3 meaning
-/// "the next nibble plus 3". Other nibbles split the triangle and their
-/// children follow. State 0 is the object's own filament.
+/// The filament numbers in a painted-faces string (PrusaSlicer's, Orca's, and
+/// Bambu Studio's triangle-selector format): hex nibbles read from the end; a
+/// nibble whose low two bits are 0 is a leaf whose state is its top two bits,
+/// 3 (`0xC`) meaning zero or more `0xF` continuation nibbles followed by a
+/// digit `d < 0xF` for `d + 15 * (# of 0xF) + 3` up to `MAX_PAINT_STATE`.
+/// Other nibbles split the triangle and their children follow. State 0 is
+/// the object's own filament.
 pub fn paint_states(s: &str) -> Vec<usize> {
-    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let nib: Vec<u8> = s.bytes().rev().filter_map(crate::paint::hex_nibble).collect();
     let mut out = Vec::new();
     let mut i = 0;
     while i < nib.len() {
@@ -1051,13 +1053,15 @@ pub fn paint_states(s: &str) -> Vec<usize> {
         if code & 0b11 != 0 {
             continue;
         }
-        let mut state = (code >> 2) as usize;
-        if state == 3 {
-            if let Some(&n) = nib.get(i) {
-                state = n as usize + 3;
+        let Some(state) = crate::paint::decode_leaf_state(code, || {
+            let v = nib.get(i).copied();
+            if v.is_some() {
                 i += 1;
             }
-        }
+            v
+        }) else {
+            break;
+        };
         if state > 0 && !out.contains(&state) {
             out.push(state);
         }
@@ -1270,9 +1274,10 @@ fn renumbered(remap: &[usize], n: usize) -> usize {
 }
 
 /// A painted-faces string with its filament numbers changed (format as in
-/// [`paint_states`]; splits are kept, leaves re-encoded).
+/// [`paint_states`]; splits are kept, leaves re-encoded up to
+/// [`crate::paint::MAX_PAINT_STATE`]).
 pub fn remap_paint(s: &str, remap: &[usize]) -> String {
-    let nib: Vec<u8> = s.chars().rev().filter_map(|c| c.to_digit(16).map(|d| d as u8)).collect();
+    let nib: Vec<u8> = s.bytes().rev().filter_map(crate::paint::hex_nibble).collect();
     let mut out: Vec<u8> = Vec::with_capacity(nib.len() + 4);
     let mut i = 0;
     while i < nib.len() {
@@ -1282,26 +1287,19 @@ pub fn remap_paint(s: &str, remap: &[usize]) -> String {
             out.push(code);
             continue;
         }
-        let mut state = (code >> 2) as usize;
-        if state == 3 {
-            match nib.get(i) {
-                Some(&n) => {
-                    state = n as usize + 3;
-                    i += 1;
-                }
-                None => {
-                    out.push(code);
-                    continue;
-                }
+        let start = i;
+        let Some(state) = crate::paint::decode_leaf_state(code, || {
+            let v = nib.get(i).copied();
+            if v.is_some() {
+                i += 1;
             }
-        }
-        let new = renumbered(remap, state).min(18);
-        if new < 3 {
-            out.push((new as u8) << 2);
-        } else {
-            out.push(0b1100);
-            out.push((new - 3) as u8);
-        }
+            v
+        }) else {
+            out.push(code);
+            out.extend_from_slice(&nib[start..i]);
+            continue;
+        };
+        crate::paint::encode_leaf_state(renumbered(remap, state), &mut out);
     }
     out.iter().rev().map(|d| char::from_digit(*d as u32, 16).unwrap_or('0').to_ascii_uppercase()).collect()
 }
@@ -1447,11 +1445,25 @@ mod transmogrify_tests {
     fn paint_strings_name_their_filaments() {
         assert_eq!(paint_states("8"), [2]);
         assert_eq!(paint_states("4"), [1]);
-        // State 3 and up: "C", then the next nibble (strings are read from the end).
+        // State 3..=17: "C", then (state - 3) (strings are read from the end).
         assert_eq!(paint_states("0C"), [3]);
         assert_eq!(paint_states("1C"), [4]);
-        // A split triangle ("3": three children), then leaves 1, 2 and 0.
+        assert_eq!(paint_states("EC"), [17]);
+        // State 18..=32: "C", then "F", then (state - 18).
+        assert_eq!(paint_states("0FC"), [18]);
+        assert_eq!(paint_states("1FC"), [19]);
+        assert_eq!(paint_states("EFC"), [32]);
+        // States past 32: multiple "F" continuation nibbles.
+        assert_eq!(paint_states("0FFC"), [33]);
+        assert_eq!(paint_states("4FFC"), [37]);
+        assert_eq!(paint_states("EFFC"), [47]);
+        assert_eq!(paint_states("0FFFC"), [48]);
+        // A split triangle ("3": four children), then leaves 1, 2 and 0.
         assert_eq!(paint_states("0843"), [1, 2]);
+        // Extended states inside a 3-side split (4 children: 17, 18, 19, 32).
+        assert_eq!(paint_states("EFC1FC0FCEC3"), [17, 18, 19, 32]);
+        // Multi-F states inside a 3-side split (4 children: 32, 33, 37, 48).
+        assert_eq!(paint_states("0FFFC4FFC0FFCEFC3"), [32, 33, 37, 48]);
     }
 
     #[test]
@@ -1471,6 +1483,47 @@ mod transmogrify_tests {
         assert_eq!(paint_states(&remap_paint("0843", &[3, 1])), [3, 1]);
         // 4 -> 1 shrinks a long leaf.
         assert_eq!(remap_paint("1C", &[1, 2, 3, 1]), "4");
+        // Extended states 17, 18, 19, 32: whole triangles and inside a split.
+        let mut map: Vec<usize> = (1..=32).collect();
+        map[0] = 17;
+        map[1] = 18;
+        map[2] = 19;
+        map[3] = 32;
+        assert_eq!(remap_paint("4", &map), "EC");
+        assert_eq!(remap_paint("8", &map), "0FC");
+        assert_eq!(remap_paint("0C", &map), "1FC");
+        assert_eq!(remap_paint("1C", &map), "EFC");
+        // Round-trip identity on 17, 18, 19, 32.
+        let id: Vec<usize> = (1..=32).collect();
+        assert_eq!(remap_paint("EC", &id), "EC");
+        assert_eq!(remap_paint("0FC", &id), "0FC");
+        assert_eq!(remap_paint("1FC", &id), "1FC");
+        assert_eq!(remap_paint("EFC", &id), "EFC");
+        // Inside a 3-side split (4 leaves: 17, 18, 19, 32 -> 32, 19, 18, 17).
+        let mut swap: Vec<usize> = (1..=32).collect();
+        swap[16] = 32;
+        swap[17] = 19;
+        swap[18] = 18;
+        swap[31] = 17;
+        let remapped = remap_paint("EFC1FC0FCEC3", &swap);
+        assert_eq!(remapped, "EC0FC1FCEFC3");
+        assert_eq!(paint_states(&remapped), [32, 19, 18, 17]);
+        // Remapping from and to numbers > 32, including inside a split triangle.
+        let mut wide: Vec<usize> = (1..=60).collect();
+        wide[0] = 33;   // 1 -> 33 ("0FFC")
+        wide[1] = 48;   // 2 -> 48 ("0FFFC")
+        wide[32] = 2;   // 33 -> 2 ("8")
+        wide[36] = 47;  // 37 -> 47 ("EFFC")
+        wide[47] = 37;  // 48 -> 37 ("4FFC")
+        assert_eq!(remap_paint("4", &wide), "0FFC");
+        assert_eq!(remap_paint("8", &wide), "0FFFC");
+        assert_eq!(remap_paint("0FFC", &wide), "8");
+        assert_eq!(remap_paint("4FFC", &wide), "EFFC");
+        // 3-side split: [1, 33, 37, 48] -> [33, 2, 47, 37].
+        let split_in = "0FFFC4FFC0FFC43";
+        let split_out = remap_paint(split_in, &wide);
+        assert_eq!(split_out, "4FFCEFFC80FFC3");
+        assert_eq!(paint_states(&split_out), [33, 2, 47, 37]);
     }
 
     #[test]

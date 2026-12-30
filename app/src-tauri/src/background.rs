@@ -299,6 +299,17 @@ pub(crate) fn show_next_start(state: &AppState, show: bool) {
     }
 }
 
+/// Windows lets only the program someone just opened bring a window to the front.
+#[cfg(any(not(target_os = "macos"), test))]
+pub(crate) fn let_it_come_forward() {
+    #[cfg(windows)]
+    {
+        use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
+        // SAFETY: takes no pointers; failing only leaves the window behind others.
+        let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    }
+}
+
 /// Asks a SpoolBook that is running without a window to show it. False when
 /// there is none, or it doesn't answer (it crashed and left its mark).
 #[cfg(any(not(target_os = "macos"), test))]
@@ -307,13 +318,7 @@ pub(crate) fn hand_over(config_dir: &Path) -> bool {
     if !without.is_file() {
         return false;
     }
-    // Windows lets only the program someone just opened bring a window to the front.
-    #[cfg(windows)]
-    {
-        use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
-        // SAFETY: takes no pointers; failing only leaves the window behind others.
-        let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
-    }
+    let_it_come_forward();
     if std::fs::write(&show, b"").is_err() {
         return false;
     }

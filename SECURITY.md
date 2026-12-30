@@ -15,4 +15,5 @@ Of most interest:
 - the Hub: pairing, its certificate, access to the library
 - anything that could leak credentials or personal data
 - updates: anything that could get SpoolBook to install something we didn't sign ([how updates are protected](docs/UPDATES.md))
+- plug-ins: anything that lets one read, change or reach more than the person allowed, or gets one into the checked list without our signature ([how that works](docs/PLUGINS.md#how-it-is-kept-safe))
 - writing to NFC tags or slicer folders

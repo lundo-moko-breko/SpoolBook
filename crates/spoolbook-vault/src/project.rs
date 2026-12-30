@@ -1,7 +1,7 @@
 //! `.3mf` project viewer (phase A): plates, real bed size, per-object/part
 //! filament assignments, and lazy per-object mesh loading.
 //!
-//! Reads only XML/JSON and mesh data from the archive through the shared
+//! Streams `.model` XML and reads settings from the archive through the shared
 //! hardened zip reader in `crate::mesh`.
 
 use std::collections::HashMap;
@@ -10,8 +10,9 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::mesh::{
-    apply, attr, parse_model, read_zip_entries_filtered, safe_zip_entry_name, then, thin_tris, Obj,
-    Tri, Xf,
+    apply, attr, parse_model_stream, read_entry_to_string, safe_zip_entry_name, stream_zip_entries,
+    then, thin_tris, thin_tris_with_colors, ModelParseMode, ModelStreamMeta, Obj, ReadLimits, Tri,
+    Xf,
 };
 
 /// Default per-object triangle budget for the project viewer.
@@ -54,6 +55,9 @@ pub struct ViewObject {
     pub filament: Option<u32>,
     pub transform: [f32; 12],
     pub triangles: u32,
+    /// Distinct non-zero painted color slot numbers used on this object's faces.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub painted_colors: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -62,6 +66,16 @@ pub struct ViewFilament {
     pub color: String,
     pub kind: Option<String>,
     pub name: Option<String>,
+    /// One filament number for a normal slot, or two or more for a mixed slot.
+    pub filaments: Vec<u32>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ProjectMesh {
+    pub tris: Vec<Tri>,
+    /// Per-triangle painted color slot (`0` = part's own filament).
+    /// `None` when nothing in this object is painted.
+    pub colors: Option<Vec<u8>>,
 }
 
 fn want_project_entry(name: &str) -> bool {
@@ -87,67 +101,6 @@ fn unescape_xml(s: &str) -> String {
         .replace("&gt;", ">")
         .replace("&quot;", "\"")
         .replace("&apos;", "'")
-}
-
-/// Detects `"bambu-studio"` or `"orcaslicer"` from `<metadata name="Application">`.
-fn parse_slicer(model_xml: &str) -> Option<String> {
-    for chunk in model_xml.split("<metadata ").skip(1) {
-        let Some(gt) = chunk.find('>') else { continue };
-        let head = format!(" {}", &chunk[..gt]);
-        if attr(&head, "name") == Some("Application") {
-            let rest = &chunk[gt + 1..];
-            let val = rest
-                .find("</metadata>")
-                .map(|e| &rest[..e])
-                .unwrap_or("")
-                .trim()
-                .to_ascii_lowercase();
-            if val.contains("orcaslicer") || val.contains("orca slicer") {
-                return Some("orcaslicer".into());
-            }
-            if val.contains("bambustudio") || val.contains("bambu studio") {
-                return Some("bambu-studio".into());
-            }
-            return None;
-        }
-    }
-    None
-}
-
-/// Parses `<basematerials id="...">` blocks in a `.model` file for plain 3MF colour fallback.
-fn parse_basematerials(
-    file: &str,
-    xml: &str,
-    filaments: &mut Vec<ViewFilament>,
-    map: &mut HashMap<(String, String, u32), u32>,
-) {
-    for chunk in xml.split("<basematerials ").skip(1) {
-        let Some(gt) = chunk.find('>') else { continue };
-        let head = format!(" {}", &chunk[..gt]);
-        let Some(mat_id) = attr(&head, "id") else {
-            continue;
-        };
-        let body = &chunk[gt + 1..chunk.find("</basematerials>").unwrap_or(chunk.len())];
-        for (idx, base) in body.split("<base ").skip(1).enumerate() {
-            let end = base.find("/>").or_else(|| base.find('>')).unwrap_or(base.len());
-            let tag = format!(" {}", &base[..end]);
-            let Some(color) = attr(&tag, "displaycolor").and_then(normalize_hex_color) else {
-                continue;
-            };
-            let name = attr(&tag, "name")
-                .map(unescape_xml)
-                .map(|s| s.trim().to_string())
-                .filter(|s| !s.is_empty());
-            let f_index = (filaments.len() + 1) as u32;
-            filaments.push(ViewFilament {
-                index: f_index,
-                color,
-                kind: None,
-                name,
-            });
-            map.insert((file.to_string(), mat_id.to_string(), idx as u32), f_index);
-        }
-    }
 }
 
 #[derive(Default)]
@@ -218,20 +171,47 @@ fn parse_project_settings(text: &str) -> ProjectSettings {
     let colors = str_vec("filament_colour");
     let types = str_vec("filament_type");
     let names = str_vec("filament_settings_id");
-    let count = colors.len().max(types.len()).max(names.len());
+    let is_mixed = str_vec("filament_is_mixed");
+    let mixed_components = str_vec("filament_mixed_components");
+    let count = colors
+        .len()
+        .max(types.len())
+        .max(names.len())
+        .max(is_mixed.len())
+        .max(mixed_components.len());
     let mut filaments = Vec::with_capacity(count);
     for i in 0..count {
+        let index = (i + 1) as u32;
         let color = colors
             .get(i)
             .and_then(|c| normalize_hex_color(c))
             .unwrap_or_else(|| DEFAULT_FILAMENT_COLOR.to_string());
         let kind = types.get(i).filter(|s| !s.is_empty()).cloned();
         let name = names.get(i).filter(|s| !s.is_empty()).cloned();
+        let mix = is_mixed
+            .get(i)
+            .map(|s| s == "1" || s.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let comps: Vec<u32> = if mix {
+            mixed_components
+                .get(i)
+                .map(|s| {
+                    s.split([',', ';'])
+                        .filter_map(|p| p.trim().parse::<u32>().ok())
+                        .filter(|&n| n > 0)
+                        .collect()
+                })
+                .unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        let filaments_list = if comps.is_empty() { vec![index] } else { comps };
         filaments.push(ViewFilament {
-            index: (i + 1) as u32,
+            index,
             color,
             kind,
             name,
+            filaments: filaments_list,
         });
     }
 
@@ -256,7 +236,10 @@ struct RawPlate {
 
 fn meta_value(xml: &str, key: &str) -> Option<String> {
     for chunk in xml.split("<metadata ").skip(1) {
-        let end = chunk.find("/>").or_else(|| chunk.find('>')).unwrap_or(chunk.len());
+        let end = chunk
+            .find("/>")
+            .or_else(|| chunk.find('>'))
+            .unwrap_or(chunk.len());
         let tag = format!(" {}", &chunk[..end]);
         if attr(&tag, "key") == Some(key) {
             return attr(&tag, "value").map(str::to_string);
@@ -277,10 +260,16 @@ fn parse_model_settings(xml: &str) -> ModelSettings {
         let body = &chunk[gt + 1..chunk.find("</object>").unwrap_or(chunk.len())];
         let own_end = body.find("<part ").unwrap_or(body.len());
         let own = &body[..own_end];
-        if let Some(n) = meta_value(own, "name").map(|s| unescape_xml(&s)).filter(|s| !s.trim().is_empty()) {
+        if let Some(n) = meta_value(own, "name")
+            .map(|s| unescape_xml(&s))
+            .filter(|s| !s.trim().is_empty())
+        {
             out.object_name.insert(oid.to_string(), n);
         }
-        if let Some(e) = meta_value(own, "extruder").and_then(|s| s.parse::<u32>().ok()).filter(|&n| n > 0) {
+        if let Some(e) = meta_value(own, "extruder")
+            .and_then(|s| s.parse::<u32>().ok())
+            .filter(|&n| n > 0)
+        {
             out.object_extruder.insert(oid.to_string(), e);
         }
         for part in body.split("<part ").skip(1) {
@@ -290,11 +279,18 @@ fn parse_model_settings(xml: &str) -> ModelSettings {
                 continue;
             };
             let pbody = &part[pgt + 1..part.find("</part>").unwrap_or(part.len())];
-            if let Some(n) = meta_value(pbody, "name").map(|s| unescape_xml(&s)).filter(|s| !s.trim().is_empty()) {
+            if let Some(n) = meta_value(pbody, "name")
+                .map(|s| unescape_xml(&s))
+                .filter(|s| !s.trim().is_empty())
+            {
                 out.part_name.insert((oid.to_string(), pid.to_string()), n);
             }
-            if let Some(e) = meta_value(pbody, "extruder").and_then(|s| s.parse::<u32>().ok()).filter(|&n| n > 0) {
-                out.part_extruder.insert((oid.to_string(), pid.to_string()), e);
+            if let Some(e) = meta_value(pbody, "extruder")
+                .and_then(|s| s.parse::<u32>().ok())
+                .filter(|&n| n > 0)
+            {
+                out.part_extruder
+                    .insert((oid.to_string(), pid.to_string()), e);
             }
         }
     }
@@ -330,7 +326,12 @@ fn parse_model_settings(xml: &str) -> ModelSettings {
 }
 
 /// Plate grid offset matching Bambu Studio / OrcaSlicer's layout (`cols = ceil(sqrt(count))`).
-fn plate_offset(plate_index_1based: u32, plate_count: usize, bed_width: f32, bed_depth: f32) -> [f32; 2] {
+fn plate_offset(
+    plate_index_1based: u32,
+    plate_count: usize,
+    bed_width: f32,
+    bed_depth: f32,
+) -> [f32; 2] {
     let i = plate_index_1based.saturating_sub(1) as usize;
     let v = (plate_count.max(1) as f64).sqrt();
     let r = v.round();
@@ -346,7 +347,8 @@ struct LeafMesh {
     mesh_id: String,
     part_id: Option<String>,
     transform: Xf,
-    raw_tris: usize,
+    level_deltas: spoolbook_slicers::paint::LevelDeltas,
+    painted_colors: Vec<u8>,
     mesh_name: Option<String>,
     basemat_key: Option<(String, String, u32)>,
 }
@@ -366,13 +368,32 @@ fn collect_leaves(
     match objs.get(key) {
         Some(Obj::Mesh {
             tris,
+            tri_paint,
+            summary,
             name,
             pid,
             pindex,
             tri_mat,
             ..
         }) => {
-            if tris.is_empty() {
+            let (tri_count, level_deltas, painted_colors) = if let Some(s) = summary {
+                (s.tri_count, s.level_deltas, s.painted_colors.clone())
+            } else {
+                let mut deltas: spoolbook_slicers::paint::LevelDeltas =
+                    [0; spoolbook_slicers::paint::MAX_PAINT_DEPTH + 1];
+                let mut colors = Vec::new();
+                if tri_paint.is_empty() {
+                    deltas[0] = tris.len();
+                } else {
+                    deltas[0] = tris.len().saturating_sub(tri_paint.len());
+                    for (_, p) in tri_paint.iter() {
+                        spoolbook_slicers::paint::inspect_paint_levels(p, &mut deltas, &mut colors);
+                    }
+                    colors.sort_unstable();
+                }
+                (tris.len(), deltas, colors)
+            };
+            if tri_count == 0 {
                 return;
             }
             let (id, part_id) = if via_component {
@@ -395,7 +416,8 @@ fn collect_leaves(
                 mesh_id: key.1.clone(),
                 part_id,
                 transform: *m,
-                raw_tris: tris.len(),
+                level_deltas,
+                painted_colors,
                 mesh_name: name.clone(),
                 basemat_key,
             });
@@ -421,7 +443,9 @@ fn bbox_bed(objs: &HashMap<(String, String), Obj>, leaves: &[LeafMesh]) -> Bed {
     let (mut min_x, mut max_x) = (f32::MAX, f32::MIN);
     let (mut min_y, mut max_y) = (f32::MAX, f32::MIN);
     for leaf in leaves {
-        if let Some(Obj::Mesh { verts, .. }) = objs.get(&(leaf.model_file.clone(), leaf.mesh_id.clone())) {
+        if let Some(Obj::Mesh { verts, .. }) =
+            objs.get(&(leaf.model_file.clone(), leaf.mesh_id.clone()))
+        {
             for v in verts {
                 let p = apply(&leaf.transform, *v);
                 if p[0].is_finite() && p[1].is_finite() {
@@ -463,7 +487,27 @@ fn bbox_bed(objs: &HashMap<(String, String), Obj>, leaves: &[LeafMesh]) -> Bed {
 /// Parses a `.3mf` project into plates, bed geometry, filament list, and object
 /// placements (without returning triangle arrays — call `project_mesh` per object).
 pub fn project_view(path: &Path) -> Result<ProjectView, String> {
-    let entries = read_zip_entries_filtered(path, want_project_entry)?;
+    project_view_with_budgets(path, OBJECT_TRI_BUDGET, FILE_TRI_BUDGET)
+}
+
+/// Same as [`project_view`], with explicit per-object and per-file triangle budgets.
+pub fn project_view_with_budgets(
+    path: &Path,
+    object_budget: usize,
+    file_budget: usize,
+) -> Result<ProjectView, String> {
+    project_view_with_limits(path, object_budget, file_budget, ReadLimits::default())
+}
+
+pub(crate) fn project_view_with_limits(
+    path: &Path,
+    object_budget: usize,
+    file_budget: usize,
+    limits: ReadLimits,
+) -> Result<ProjectView, String> {
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut z =
+        zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
 
     let mut objs: HashMap<(String, String), Obj> = HashMap::new();
     let mut items: Vec<(String, String, Xf)> = Vec::new();
@@ -472,32 +516,71 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
     let mut model_cfg = ModelSettings::default();
     let mut basemat_filaments: Vec<ViewFilament> = Vec::new();
     let mut basemat_map: HashMap<(String, String, u32), u32> = HashMap::new();
+    let mut file_triangles = 0usize;
 
-    for (name, bytes) in &entries {
-        let Ok(text) = std::str::from_utf8(bytes) else {
-            continue;
-        };
+    let _large_guard = stream_zip_entries(&mut z, limits, want_project_entry, |name, reader| {
         let lower = name.to_ascii_lowercase();
         if lower.ends_with(".model") {
-            let its = parse_model(name, text, &mut objs);
-            parse_basematerials(name, text, &mut basemat_filaments, &mut basemat_map);
+            let mut meta = ModelStreamMeta {
+                capture_slicer: lower == "3d/3dmodel.model",
+                capture_basematerials: true,
+                ..Default::default()
+            };
+            let its = parse_model_stream(
+                name,
+                reader,
+                ModelParseMode::Summary,
+                limits,
+                &mut file_triangles,
+                &mut objs,
+                Some(&mut meta),
+            )?;
+            for (mat_id, idx, raw_color, raw_name) in meta.basematerials {
+                let Some(color) = normalize_hex_color(&raw_color) else {
+                    continue;
+                };
+                let bm_name = raw_name
+                    .map(|s| unescape_xml(&s))
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty());
+                let f_index = (basemat_filaments.len() + 1) as u32;
+                basemat_filaments.push(ViewFilament {
+                    index: f_index,
+                    color,
+                    kind: None,
+                    name: bm_name,
+                    filaments: vec![f_index],
+                });
+                basemat_map.insert((name.to_string(), mat_id, idx), f_index);
+            }
             if lower == "3d/3dmodel.model" {
                 items = its;
-                slicer = parse_slicer(text);
+                slicer = meta.slicer;
             }
         } else if lower == "metadata/project_settings.config" {
-            settings = parse_project_settings(text);
+            let text = read_entry_to_string(reader)?;
+            settings = parse_project_settings(&text);
         } else if lower == "metadata/model_settings.config" {
-            model_cfg = parse_model_settings(text);
+            let text = read_entry_to_string(reader)?;
+            model_cfg = parse_model_settings(&text);
         }
-    }
+        Ok(())
+    })?;
 
     // Collect all leaves first so plain 3MF can compute a bounding-box bed.
     let mut item_leaves: Vec<(String, Vec<LeafMesh>)> = Vec::new();
     let mut all_leaves: Vec<LeafMesh> = Vec::new();
     for (file, oid, xf) in &items {
         let mut leaves = Vec::new();
-        collect_leaves(&objs, &(file.clone(), oid.clone()), oid, xf, 0, false, &mut leaves);
+        collect_leaves(
+            &objs,
+            &(file.clone(), oid.clone()),
+            oid,
+            xf,
+            0,
+            false,
+            &mut leaves,
+        );
         if !leaves.is_empty() {
             for l in &leaves {
                 all_leaves.push(LeafMesh {
@@ -506,7 +589,8 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                     mesh_id: l.mesh_id.clone(),
                     part_id: l.part_id.clone(),
                     transform: l.transform,
-                    raw_tris: l.raw_tris,
+                    level_deltas: l.level_deltas,
+                    painted_colors: l.painted_colors.clone(),
                     mesh_name: l.mesh_name.clone(),
                     basemat_key: l.basemat_key.clone(),
                 });
@@ -545,7 +629,10 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
     let mut oid_plate_queue: HashMap<String, Vec<u32>> = HashMap::new();
     for rp in &model_cfg.plates {
         for oid in &rp.object_ids {
-            oid_plate_queue.entry(oid.clone()).or_default().push(rp.index);
+            oid_plate_queue
+                .entry(oid.clone())
+                .or_default()
+                .push(rp.index);
         }
     }
     let plate_offsets: HashMap<u32, [f32; 2]> = plates.iter().map(|p| (p.index, p.offset)).collect();
@@ -563,6 +650,7 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
             color: DEFAULT_FILAMENT_COLOR.to_string(),
             kind: None,
             name: Some("Default".into()),
+            filaments: vec![1],
         }]
     };
 
@@ -592,11 +680,18 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
             let filament = leaf
                 .part_id
                 .as_ref()
-                .and_then(|pid| model_cfg.part_extruder.get(&(root_oid.clone(), pid.clone())).copied())
+                .and_then(|pid| {
+                    model_cfg
+                        .part_extruder
+                        .get(&(root_oid.clone(), pid.clone()))
+                        .copied()
+                })
                 .or_else(|| model_cfg.object_extruder.get(&root_oid).copied())
                 .or_else(|| {
                     if use_basemat {
-                        leaf.basemat_key.as_ref().and_then(|k| basemat_map.get(k).copied())
+                        leaf.basemat_key
+                            .as_ref()
+                            .and_then(|k| basemat_map.get(k).copied())
                     } else {
                         None
                     }
@@ -605,24 +700,23 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
             let name = leaf
                 .part_id
                 .as_ref()
-                .and_then(|pid| model_cfg.part_name.get(&(root_oid.clone(), pid.clone())).cloned())
+                .and_then(|pid| {
+                    model_cfg
+                        .part_name
+                        .get(&(root_oid.clone(), pid.clone()))
+                        .cloned()
+                })
                 .or(leaf.mesh_name)
                 .or_else(|| root_obj_name.clone())
                 .unwrap_or_else(|| format!("Object {root_oid}"));
 
-            let remaining = FILE_TRI_BUDGET.saturating_sub(total_tris);
-            let eff_budget = OBJECT_TRI_BUDGET.min(remaining);
-            let after_tris = if leaf.raw_tris > eff_budget && eff_budget > 0 {
+            let remaining = file_budget.saturating_sub(total_tris);
+            let eff_budget = object_budget.min(remaining);
+            let plan = spoolbook_slicers::paint::choose_paint_level(&leaf.level_deltas, eff_budget);
+            if plan.coarsened || plan.drop_thinned {
                 thinned = true;
-                let step = leaf.raw_tris.div_ceil(eff_budget);
-                leaf.raw_tris.div_ceil(step)
-            } else if eff_budget == 0 && leaf.raw_tris > 0 {
-                thinned = true;
-                0
-            } else {
-                leaf.raw_tris
-            };
-            total_tris = total_tris.saturating_add(after_tris);
+            }
+            total_tris = total_tris.saturating_add(plan.final_tris);
 
             objects.push(ViewObject {
                 id: leaf.id,
@@ -630,7 +724,8 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
                 plate: plate_idx,
                 filament,
                 transform: xf,
-                triangles: after_tris as u32,
+                triangles: plan.final_tris as u32,
+                painted_colors: leaf.painted_colors,
             });
         }
     }
@@ -645,9 +740,21 @@ pub fn project_view(path: &Path) -> Result<ProjectView, String> {
     })
 }
 
-/// Returns one object's triangles in object space, thinned to `budget`.
+/// Returns one object's triangles in object space (splitting painted faces),
+/// simplified to at most `budget` while preserving each triangle's painted color.
+/// A part whose own mesh is over budget can come out a little below the count
+/// `project_view` gives.
 /// `object_id` has the form `"<model path>#<object id>[/<part id>]"`.
-pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Vec<Tri>, String> {
+pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<ProjectMesh, String> {
+    project_mesh_with_limits(path, object_id, budget, ReadLimits::default())
+}
+
+pub(crate) fn project_mesh_with_limits(
+    path: &Path,
+    object_id: &str,
+    budget: usize,
+    limits: ReadLimits,
+) -> Result<ProjectMesh, String> {
     let Some((raw_model_path, id_part)) = object_id.split_once('#') else {
         return Err("Invalid object id.".into());
     };
@@ -659,32 +766,132 @@ pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<Vec<T
         return Err("Invalid object id.".into());
     }
 
+    let file = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut z =
+        zip::ZipArchive::new(file).map_err(|_| "That .3mf couldn't be read.".to_string())?;
+
     let target_lower = clean_model_path.to_ascii_lowercase();
-    let entries = read_zip_entries_filtered(path, |n| n.to_ascii_lowercase() == target_lower)?;
     let mut objs: HashMap<(String, String), Obj> = HashMap::new();
-    for (name, bytes) in &entries {
-        if let Ok(text) = std::str::from_utf8(bytes) {
-            parse_model(name, text, &mut objs);
-        }
-    }
+    let mut file_triangles = 0usize;
+    let _large_guard = stream_zip_entries(
+        &mut z,
+        limits,
+        |n| n.to_ascii_lowercase() == target_lower,
+        |name, reader| {
+            parse_model_stream(
+                name,
+                reader,
+                ModelParseMode::Full {
+                    only_object_id: Some(mesh_id),
+                    keep_paint: true,
+                },
+                limits,
+                &mut file_triangles,
+                &mut objs,
+                None,
+            )?;
+            Ok(())
+        },
+    )?;
 
     let found = objs
         .iter()
         .find(|((f, id), _)| f.eq_ignore_ascii_case(&clean_model_path) && id == mesh_id)
-        .map(|(_, obj)| obj);
+        .map(|(k, _)| k.clone());
 
-    let Some(Obj::Mesh { verts, tris, .. }) = found else {
+    let Some(found_key) = found else {
         return Err(format!("Object {object_id} not found in .3mf."));
     };
+    let Some(Obj::Mesh {
+        verts,
+        tris,
+        tri_paint,
+        ..
+    }) = objs.remove(&found_key)
+    else {
+        return Err(format!("Object {object_id} not found in .3mf."));
+    };
+    drop(objs);
 
-    let raw: Vec<Tri> = tris
-        .iter()
-        .map(|t| [verts[t[0] as usize], verts[t[1] as usize], verts[t[2] as usize]])
-        .collect();
-    if raw.is_empty() {
+    if tris.is_empty() {
         return Err(format!("Object {object_id} has no triangles."));
     }
-    let eff_budget = if budget == 0 { OBJECT_TRI_BUDGET } else { budget };
-    let (thinned_tris, _) = thin_tris(raw, eff_budget);
-    Ok(thinned_tris)
+    let eff_budget = if budget == 0 {
+        OBJECT_TRI_BUDGET
+    } else {
+        budget
+    };
+    if tri_paint.is_empty() {
+        let raw: Vec<Tri> = tris
+            .iter()
+            .map(|t| {
+                [
+                    verts[t[0] as usize],
+                    verts[t[1] as usize],
+                    verts[t[2] as usize],
+                ]
+            })
+            .collect();
+        drop(verts);
+        drop(tris);
+        let (thinned_tris, _) = thin_tris(raw, eff_budget);
+        return Ok(ProjectMesh {
+            tris: thinned_tris,
+            colors: None,
+        });
+    }
+
+    let mut level_deltas: spoolbook_slicers::paint::LevelDeltas =
+        [0; spoolbook_slicers::paint::MAX_PAINT_DEPTH + 1];
+    level_deltas[0] = tris.len().saturating_sub(tri_paint.len());
+    let mut unused_colors = Vec::new();
+    for (_, paint) in tri_paint.iter() {
+        spoolbook_slicers::paint::inspect_paint_levels(paint, &mut level_deltas, &mut unused_colors);
+    }
+    let plan = spoolbook_slicers::paint::choose_paint_level(&level_deltas, eff_budget);
+
+    let mut out_tris = Vec::with_capacity(plan.split_tris);
+    let mut out_colors = Vec::with_capacity(plan.split_tris);
+    let mut pi = 0usize;
+    for (idx, t) in tris.iter().enumerate() {
+        let v = [
+            verts[t[0] as usize],
+            verts[t[1] as usize],
+            verts[t[2] as usize],
+        ];
+        if let Some((tidx, paint)) = tri_paint.get(pi) {
+            if tidx == idx {
+                pi += 1;
+                spoolbook_slicers::paint::split_triangle_max_depth(
+                    v,
+                    paint,
+                    plan.max_depth,
+                    &mut out_tris,
+                    &mut out_colors,
+                );
+                continue;
+            }
+        }
+        out_tris.push(v);
+        out_colors.push(0);
+    }
+    // Free source mesh & paint buffer before simplifying to minimize peak memory.
+    drop(verts);
+    drop(tris);
+    drop(tri_paint);
+
+    let any_painted = out_colors.iter().any(|&c| c != 0);
+    if plan.drop_thinned {
+        let (thinned_tris, thinned_colors, _) =
+            thin_tris_with_colors(out_tris, any_painted.then_some(out_colors), eff_budget);
+        Ok(ProjectMesh {
+            tris: thinned_tris,
+            colors: thinned_colors,
+        })
+    } else {
+        Ok(ProjectMesh {
+            tris: out_tris,
+            colors: any_painted.then_some(out_colors),
+        })
+    }
 }
