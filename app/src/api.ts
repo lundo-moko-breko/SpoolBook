@@ -594,6 +594,39 @@ function previewProjectMesh(objectId: string): ProjectMesh {
   return { data: btoa(bin), triangles: 12, colors: btoa(colBin) };
 }
 
+/** A painted egg in cyan, magenta, yellow, black, white and their mixes, for Try colors in the browser preview. */
+function previewEggView(): ProjectView {
+  const own = (index: number, color: string, name: string) => ({ index, color, kind: "PLA", name, filaments: [index] });
+  const mix = (index: number, color: string, filaments: number[], shares: number[]) => ({ index, color, kind: "PLA", name: null, filaments, shares });
+  return {
+    ...previewProjectView(),
+    plates: [{ index: 1, name: "Painted egg", offset: [0, 0] }],
+    objects: [{ id: "egg", name: "Painted egg", plate: 1, filament: 5, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 128, 128, 0], triangles: 4800, painted_colors: [1, 2, 3, 4, 6, 7, 8, 9] }],
+    filaments: [
+      own(1, "#00A3E0", "PLA Cyan"), own(2, "#E0218A", "PLA Magenta"), own(3, "#FFDD00", "PLA Yellow"), own(4, "#1A1A1A", "PLA Black"), own(5, "#F5F5F5", "PLA White"),
+      mix(6, "#12729A", [1, 4], [0.7, 0.3]), mix(7, "#EE78BF", [2, 5], [0.5, 0.5]), mix(8, "#F49F67", [2, 3, 5], [0.34, 0.33, 0.33]), mix(9, "#7ED6F1", [1, 5], [0.4, 0.6]),
+    ],
+  };
+}
+function previewEggMesh(rings = 40, around = 60): ProjectMesh {
+  const at = (i: number, j: number) => {
+    const t = (i / rings) * Math.PI, a = (j / around) * 2 * Math.PI;
+    const r = 34 * Math.sin(t) * (1 + 0.18 * Math.cos(t / 1.2));
+    return [r * Math.cos(a), r * Math.sin(a), 48 * (1 - Math.cos(t))];
+  };
+  const bands = [5, 9, 1, 6, 4, 7, 2, 8, 3, 5];
+  const f: number[] = [], colors: number[] = [];
+  for (let i = 0; i < rings; i++) for (let j = 0; j < around; j++) {
+    const [a, b, c, d] = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)];
+    f.push(...a, ...b, ...c, ...a, ...c, ...d);
+    // Bands that go up and down a little, like a painted egg.
+    const band = bands[Math.min(9, Math.max(0, Math.floor((i / rings) * 10 + 0.5 * Math.sin((j / around) * 12 * Math.PI))))];
+    colors.push(band, band);
+  }
+  const text = (bytes: Uint8Array) => { let s = ""; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+  return { data: text(new Uint8Array(new Float32Array(f).buffer)), triangles: colors.length, colors: text(new Uint8Array(colors)) };
+}
+
 export const api = {
   status: (): Promise<Status> =>
     inDemo && demoBackend
@@ -1787,7 +1820,7 @@ export const api = {
       return call("vault_project_view", { id, path, work });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    return previewProjectView();
+    return path.endsWith("_tall.3mf") ? previewEggView() : previewProjectView();
   },
   /** One object's triangles in object space for the .3mf project viewer (desktop-only). */
   async vaultProjectMesh(id: string, path: string, work = false, objectId: string, budget?: number): Promise<ProjectMesh> {
@@ -1795,7 +1828,7 @@ export const api = {
       return call("vault_project_mesh", { id, path, work, objectId, budget: budget ?? null });
     }
     if (inHub) throw new Error("The .3mf project viewer is only available in the desktop app.");
-    return previewProjectMesh(objectId);
+    return objectId === "egg" ? previewEggMesh() : previewProjectMesh(objectId);
   },
   /** A small drawn picture of one part. */
   async vaultPartThumb(id: string, path: string): Promise<string | null> {

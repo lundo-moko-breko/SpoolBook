@@ -13,6 +13,7 @@ import {
   slicerLabel,
   transformToMatrix4Elements,
 } from "../projectView";
+import { addColorLight } from "../viewerLight";
 import type { ProjectMesh, ProjectView } from "../types";
 import CloseX from "./CloseX";
 import ColorPreview from "./ColorPreview";
@@ -185,19 +186,11 @@ export default function ProjectViewer(props: {
       const objectsGroup = new THREE.Group();
       scene.add(objectsGroup);
 
-      // Lighting: hemisphere + key + fill for clear multi-colour shading.
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x444466, 1.45));
-      const key = new THREE.DirectionalLight(0xffffff, 1.25);
-      key.position.set(span * 0.9, -span * 1.1, span * 1.8);
-      scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffffff, 0.5);
-      fill.position.set(-span * 1.1, span * 0.9, span * 0.8);
-      scene.add(fill);
-
       const w = el.clientWidth || 640;
       const h = el.clientHeight || 420;
       const camera = new THREE.PerspectiveCamera(35, w / h, Math.max(span / 500, 0.5), span * 40);
       camera.up.set(0, 0, 1);
+      addColorLight(THREE, scene, camera);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -335,8 +328,8 @@ export default function ProjectViewer(props: {
       if (!mat) {
         mat = new THREE.MeshStandardMaterial({
           color: new THREE.Color(hex),
-          roughness: 0.55,
-          metalness: 0.05,
+          roughness: 0.9,
+          metalness: 0,
           wireframe: wireRef.current,
         });
         matByHex.set(key, mat);
@@ -392,7 +385,7 @@ export default function ProjectViewer(props: {
   const name = props.path.split(/[\\/]/).pop() ?? props.path;
   return (
     <div className="overlay center" onClick={props.onClose}>
-      <div className="modal model-viewer project-viewer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D project view of ${name}`}>
+      <div className={`modal model-viewer project-viewer${tryColors ? " trying" : ""}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`3D project view of ${name}`}>
         <CloseX />
         <div className="model-viewer-head project-viewer-head">
           <h2>{props.title}</h2>
@@ -401,8 +394,10 @@ export default function ProjectViewer(props: {
           <span style={{ flex: 1 }} />
           <div className="project-viewer-actions">
             <button className={`btn small-btn ${tryColors ? "on" : ""}`} aria-pressed={tryColors} onClick={() => setTryColors(!tryColors)} disabled={!view || loadingPlate}>Try colors</button>
-            <button className="btn small-btn" onClick={() => reset.current()} disabled={!view}>Reset view</button>
-            <button className={`btn small-btn ${wire ? "on" : ""}`} aria-pressed={wire} onClick={() => setWire(!wire)} disabled={!view}>Wireframe</button>
+            {!tryColors && <>
+              <button className="btn small-btn" onClick={() => reset.current()} disabled={!view}>Reset view</button>
+              <button className={`btn small-btn ${wire ? "on" : ""}`} aria-pressed={wire} onClick={() => setWire(!wire)} disabled={!view}>Wireframe</button>
+            </>}
             <button className="btn small-btn" onClick={props.onClose}>Close</button>
           </div>
         </div>
@@ -433,6 +428,7 @@ export default function ProjectViewer(props: {
             view={view}
             activePlate={activePlate}
             meshes={meshCacheRef.current}
+            loaded={plateTick}
             onClose={() => setTryColors(false)}
           />
         )}
@@ -445,7 +441,7 @@ export default function ProjectViewer(props: {
           {error && <div className="model-viewer-msg notice error">{error}</div>}
         </div>
 
-        {view && legend.length > 0 && (
+        {view && !tryColors && legend.length > 0 && (
           <div className="project-viewer-legend" aria-label="Filaments">
             {legend.map((f) => (
               <div key={f.index} className={`project-viewer-fil ${f.used ? "used" : "unused"}`} title={f.label ?? f.name ?? `Filament ${f.index}`}>

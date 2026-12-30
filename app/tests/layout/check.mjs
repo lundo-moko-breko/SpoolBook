@@ -35,6 +35,32 @@ async function showMine(p, view) {
   if (drawer) await p.click(".mf-filter-btn");
   await p.click(`:is(.mf-head, .mf-side) .seg button:text-is('${view}')`);
 }
+/** The sample project with cyan, magenta, yellow and mixes. */
+async function openTryColors(p) {
+  await p.click("button:has-text('‹ Vault')");
+  await p.click(".vault-card:has-text('Swing Bin')");
+  await p.click(".view3d-btn[aria-label*='tall']");
+  await p.click(".project-viewer button:has-text('Try colors')");
+  await p.waitForSelector(".color-preview-canvas canvas");
+}
+/** Nothing cut off at the side, the model big enough to see, and every control reachable. */
+async function tryColorsFits(p) {
+  const wrong = await p.evaluate(() => {
+    const m = document.querySelector(".project-viewer"), c = document.querySelector(".color-preview-canvas canvas").getBoundingClientRect();
+    if (m.scrollWidth > m.clientWidth + 1) return "wider than its dialog";
+    if (c.height > innerHeight) return "the pictures don't fit on the screen together";
+    for (let e = document.querySelector(".color-preview-canvas-wrap"); e && e !== m; e = e.parentElement)
+      if (e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY === "hidden") return `${e.className} cuts something off`;
+    if (c.height < 200 || c.width < 200) return `the model is only ${Math.round(c.width)} × ${Math.round(c.height)}`;
+    const last = [...document.querySelectorAll(".color-preview-row")].at(-1);
+    if (!last) return "";
+    last.scrollIntoView({ block: "end" });
+    const r = last.getBoundingClientRect();
+    document.querySelector(".color-preview-row").scrollIntoView({ block: "center" });
+    return r.bottom > innerHeight + 1 || r.top < 0 ? "the last filament can't be reached" : "";
+  });
+  if (wrong) throw new Error(`Try colors: ${wrong}`);
+}
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
@@ -433,6 +459,18 @@ const PAGES = [
     await p.click(".vault-card:has-text('Swing Bin')");
     await p.click(".vault-table button:has-text('3D') >> nth=0");
     await p.waitForSelector(".model-viewer-foot");
+  } },
+  { name: "try-colors-compare", nav: "Vault", then: async (p) => {
+    await openTryColors(p);
+    await p.waitForSelector(".color-preview-label:has-text('Gray')");
+    await p.locator(".color-preview-canvas-wrap").scrollIntoViewIfNeeded();
+    await tryColorsFits(p);
+  } },
+  { name: "try-colors-play", nav: "Vault", then: async (p) => {
+    await openTryColors(p);
+    await p.click("button:has-text('Play with colors')");
+    await p.waitForSelector(".color-preview-row.mix");
+    await tryColorsFits(p);
   } },
   { name: "vault-gcode-plates", nav: "Vault", then: async (p) => {
     await p.click("button:has-text('‹ Vault')");

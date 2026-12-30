@@ -18,6 +18,7 @@ import {
   plateObjects,
   transformToMatrix4Elements,
 } from "../projectView";
+import { addColorLight } from "../viewerLight";
 import type { ProjectView, ProjectViewFilament, Reagent, SpoolRecord } from "../types";
 
 export interface CachedPreviewMesh {
@@ -57,9 +58,11 @@ export default function ColorPreview(props: {
   view: ProjectView;
   activePlate: number;
   meshes: Map<string, CachedPreviewMesh>;
+  /** Goes up when a plate's meshes have been read: `meshes` itself stays the same object. */
+  loaded: number;
   onClose: () => void;
 }) {
-  const { view, activePlate, meshes, onClose } = props;
+  const { view, activePlate, meshes, loaded, onClose } = props;
   const detected = useMemo(() => detectCmykSlots(view), [view]);
   const [step, setStep] = useState<"compare" | "play">(() => (detected ? "compare" : "play"));
 
@@ -276,13 +279,6 @@ export default function ColorPreview(props: {
 
       const scene = new THREE.Scene();
       scene.background = bgColor;
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 0.95));
-      const key = new THREE.DirectionalLight(0xffffff, 0.95);
-      key.position.set(1.2, -1.0, 1.8);
-      scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffffff, 0.45);
-      fill.position.set(-1.5, 1.2, 1.0);
-      scene.add(fill);
 
       const group = new THREE.Group();
       scene.add(group);
@@ -297,8 +293,8 @@ export default function ColorPreview(props: {
         if (!m) {
           m = new THREE.MeshStandardMaterial({
             color: new THREE.Color(fallbackHex),
-            roughness: 0.55,
-            metalness: 0.05,
+            roughness: 0.9,
+            metalness: 0,
           });
           mats.set(filamentIndex, m);
         }
@@ -335,6 +331,7 @@ export default function ColorPreview(props: {
 
       const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 5000);
       camera.up.set(0, 0, 1);
+      addColorLight(THREE, scene, camera);
       camera.position.set(target.x + radius * 1.4, target.y - radius * 2.1, target.z + radius * 1.3);
 
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -448,7 +445,7 @@ export default function ColorPreview(props: {
       gone = true;
       cleanup();
     };
-  }, [view, activePlate, plateObjs, meshes]);
+  }, [view, activePlate, plateObjs, meshes, loaded]);
 
   const sortedSpoolsFor = (targetKind: string | null) => {
     const k = (targetKind ?? "").toUpperCase();
