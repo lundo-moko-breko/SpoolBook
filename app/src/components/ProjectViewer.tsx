@@ -15,6 +15,7 @@ import {
 } from "../projectView";
 import type { ProjectMesh, ProjectView } from "../types";
 import CloseX from "./CloseX";
+import ColorPreview from "./ColorPreview";
 
 type SceneHandles = {
   THREE: typeof ThreeNS;
@@ -53,6 +54,7 @@ export default function ProjectViewer(props: {
   const [plateTick, setPlateTick] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [wire, setWire] = useState(false);
+  const [tryColors, setTryColors] = useState(false);
   const wireRef = useRef(false);
   const reset = useRef<() => void>(() => {});
   const sceneRef = useRef<SceneHandles | null>(null);
@@ -396,6 +398,7 @@ export default function ProjectViewer(props: {
           {view && !props.load && <span className="tag project-viewer-slicer">{slicerLabel(view.slicer)}</span>}
           <span style={{ flex: 1 }} />
           <div className="project-viewer-actions">
+            <button className={`btn small-btn ${tryColors ? "on" : ""}`} aria-pressed={tryColors} onClick={() => setTryColors(!tryColors)} disabled={!view || loadingPlate}>Try colors</button>
             <button className="btn small-btn" onClick={() => reset.current()} disabled={!view}>Reset view</button>
             <button className={`btn small-btn ${wire ? "on" : ""}`} aria-pressed={wire} onClick={() => setWire(!wire)} disabled={!view}>Wireframe</button>
             <button className="btn small-btn" onClick={props.onClose}>Close</button>
@@ -423,7 +426,15 @@ export default function ProjectViewer(props: {
           </div>
         )}
 
-        <div className="model-viewer-stage project-viewer-stage" ref={box}>
+        {view && tryColors && (
+          <ColorPreview
+            view={view}
+            activePlate={activePlate}
+            meshes={meshCacheRef.current}
+            onClose={() => setTryColors(false)}
+          />
+        )}
+        <div className="model-viewer-stage project-viewer-stage" ref={box} style={tryColors ? { display: "none" } : undefined}>
           {(!view || loadingPlate) && !error && (
             <div className="model-viewer-msg project-viewer-loading muted">
               {!view ? "Reading the project…" : `Loading plate ${activePlate}…`}

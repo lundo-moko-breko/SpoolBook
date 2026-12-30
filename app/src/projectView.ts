@@ -256,50 +256,57 @@ export function decodeBase64Bytes(data: string): Uint8Array {
 }
 
 export interface MeshColorBucket {
+  /** 1-based filament number after paintRemap (or the part's own filament). */
+  filament: number;
   hex: string;
   coords: Float32Array;
 }
 
 /**
- * Groups a cached mesh's triangle coordinates into per-color buckets, always
- * returning freshly allocated `Float32Array` buffers so downstream transforms
- * (such as `BufferGeometry.applyMatrix4`) never mutate cached coordinates.
+ * Groups a cached mesh's triangle coordinates by 1-based filament number (never
+ * by hex color, so two filaments sharing a color stay apart), always returning
+ * freshly allocated `Float32Array` buffers so downstream transforms (such as
+ * `BufferGeometry.applyMatrix4`) never mutate cached coordinates.
  */
 export function buildMeshColorBuckets(
   floats: Float32Array,
   partHex: string,
   colors: Uint8Array | undefined,
   view: ProjectView,
+  partFilament = 0,
 ): MeshColorBucket[] {
   if (floats.length === 0) return [];
   if (!colors || colors.length === 0) {
-    return [{ hex: partHex, coords: floats.slice() }];
+    return [{ filament: partFilament, hex: partHex, coords: floats.slice() }];
   }
 
   const triCount = Math.floor(floats.length / 9);
-  const hexBySlot = new Map<number, string>();
-  const buckets = new Map<string, number[]>();
+  const slotByRaw = new Map<number, { slot: number; hex: string }>();
+  const buckets = new Map<number, { hex: string; coords: number[] }>();
   for (let t = 0; t < triCount; t++) {
     const raw = colors[t] ?? 0;
+    let slot: number;
     let hex: string;
     if (raw === 0) {
+      slot = partFilament;
       hex = partHex;
     } else {
-      let resolved = hexBySlot.get(raw);
+      let resolved = slotByRaw.get(raw);
       if (resolved === undefined) {
-        const slot = remapPaintColor(raw, view.paintRemap);
-        resolved = colorForIndex(view, slot);
-        hexBySlot.set(raw, resolved);
+        const mapped = remapPaintColor(raw, view.paintRemap);
+        resolved = { slot: mapped, hex: colorForIndex(view, mapped) };
+        slotByRaw.set(raw, resolved);
       }
-      hex = resolved;
+      slot = resolved.slot;
+      hex = resolved.hex;
     }
-    let arr = buckets.get(hex);
-    if (!arr) {
-      arr = [];
-      buckets.set(hex, arr);
+    let entry = buckets.get(slot);
+    if (!entry) {
+      entry = { hex, coords: [] };
+      buckets.set(slot, entry);
     }
     const base = t * 9;
-    arr.push(
+    entry.coords.push(
       floats[base], floats[base + 1], floats[base + 2],
       floats[base + 3], floats[base + 4], floats[base + 5],
       floats[base + 6], floats[base + 7], floats[base + 8],
@@ -307,12 +314,12 @@ export function buildMeshColorBuckets(
   }
 
   if (buckets.size === 1) {
-    const [onlyHex] = buckets.keys();
-    return [{ hex: onlyHex, coords: floats.slice() }];
+    const [[onlySlot, onlyEntry]] = buckets.entries();
+    return [{ filament: onlySlot, hex: onlyEntry.hex, coords: floats.slice() }];
   }
   const out: MeshColorBucket[] = [];
-  for (const [hex, coords] of buckets) {
-    out.push({ hex, coords: new Float32Array(coords) });
+  for (const [filament, entry] of buckets) {
+    out.push({ filament, hex: entry.hex, coords: new Float32Array(entry.coords) });
   }
   return out;
 }

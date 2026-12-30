@@ -146,3 +146,103 @@ export function previewColors(view: Pick<ProjectView, "filaments">, changes: Pre
 
   return { colors, gradients, reblended, notes };
 }
+
+import { deltaE2000, hexToLab } from "./suggest.ts";
+
+export const FOURTH_WHITE_HEX = "#FFFFFF";
+export const FOURTH_BLACK_HEX = "#1A1A1A";
+export const FOURTH_GRAY_HEX = "#808080";
+
+const CMY_TARGETS = {
+  cyan: hexToLab("#00AEEF"),
+  magenta: hexToLab("#EC008C"),
+  yellow: hexToLab("#FFF200"),
+  black: hexToLab("#111111"),
+  white: hexToLab("#FFFFFF"),
+} as const;
+
+export interface DetectedCmykSlots {
+  cyan: number;
+  magenta: number;
+  yellow: number;
+  /** Default 4th slot to try out (White, Black, Gray). */
+  fourth: number;
+  hasBlack: boolean;
+  hasWhite: boolean;
+  /** True when the project has both black and white, so the user should pick which slot to try out. */
+  needsChoice: boolean;
+}
+
+/**
+ * Find cyan, magenta, yellow, and a fourth slot by Lab color distance (never by name).
+ * Returns `null` when the project does not have clear C, M, Y plus at least one other base filament.
+ */
+export function detectCmykSlots(view: Pick<ProjectView, "filaments">): DetectedCmykSlots | null {
+  const base = view.filaments.filter((f) => !isMix(f));
+  if (base.length < 4) return null;
+
+  const used = new Set<number>();
+  const pickNearest = (target: readonly [number, number, number], maxDeltaE: number): number | null => {
+    let best: number | null = null;
+    let bestD = Infinity;
+    for (const f of base) {
+      if (used.has(f.index)) continue;
+      const d = deltaE2000(hexToLab(normalizeHex(f.color)), target);
+      if (d < bestD && d <= maxDeltaE) {
+        bestD = d;
+        best = f.index;
+      }
+    }
+    return best;
+  };
+
+  const cyan = pickNearest(CMY_TARGETS.cyan, 28);
+  if (cyan === null) return null;
+  used.add(cyan);
+
+  const magenta = pickNearest(CMY_TARGETS.magenta, 28);
+  if (magenta === null) return null;
+  used.add(magenta);
+
+  const yellow = pickNearest(CMY_TARGETS.yellow, 28);
+  if (yellow === null) return null;
+  used.add(yellow);
+
+  const remaining = base.filter((f) => !used.has(f.index));
+  if (remaining.length === 0) return null;
+
+  const blackCandidate = remaining.find((f) => deltaE2000(hexToLab(normalizeHex(f.color)), CMY_TARGETS.black) <= 30);
+  const whiteCandidate = remaining.find((f) => deltaE2000(hexToLab(normalizeHex(f.color)), CMY_TARGETS.white) <= 25);
+  const hasBlack = Boolean(blackCandidate);
+  const hasWhite = Boolean(whiteCandidate);
+  const fourth = whiteCandidate?.index ?? blackCandidate?.index ?? remaining[0].index;
+
+  return {
+    cyan,
+    magenta,
+    yellow,
+    fourth,
+    hasBlack,
+    hasWhite,
+    needsChoice: hasBlack && hasWhite,
+  };
+}
+
+export interface ComparisonVariant {
+  id: "original" | "white" | "black" | "gray";
+  label: string;
+  result: PreviewResult;
+}
+
+/** Build the four side-by-side comparison variants for a chosen fourth slot. */
+export function comparisonVariants(
+  view: Pick<ProjectView, "filaments">,
+  fourthSlot: number,
+): ComparisonVariant[] {
+  return [
+    { id: "original", label: "As in the file", result: previewColors(view, {}) },
+    { id: "white", label: "White", result: previewColors(view, { colors: { [fourthSlot]: FOURTH_WHITE_HEX } }) },
+    { id: "black", label: "Black", result: previewColors(view, { colors: { [fourthSlot]: FOURTH_BLACK_HEX } }) },
+    { id: "gray", label: "Gray", result: previewColors(view, { colors: { [fourthSlot]: FOURTH_GRAY_HEX } }) },
+  ];
+}
