@@ -1414,6 +1414,13 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     }
     let mixes = sl::mixed::place(&old, remap.as_deref().unwrap_or(&[]), real, &mixes)?;
     sl::mixed::add_slots(&mut out, &mixes);
+    let target = slicers::project_app(state, &slicer);
+    // Past its limit a slicer drops painted colors without a word.
+    let last = remap.iter().flatten().copied().max().unwrap_or(0).max(out.len());
+    let most = sl::mixed::most_filaments(&slicer, target.version());
+    if original.is_some() && last > most {
+        return Err(format!("{} can only use {most} filaments and mixes in a project, and this one would have {last}. Nothing was written.", slicers::name_of(&slicer)));
+    }
     let recipes = recipes.unwrap_or_default();
     let base_proc = proc_;
     let fit = Fit { process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
@@ -1462,7 +1469,6 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
             }
         }
     }
-    let target = slicers::project_app(state, &slicer);
     let file = match (&source, &original) {
         (Some(src), Some(orig)) => {
             // Always a new file next to the original; the original is only read.

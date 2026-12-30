@@ -269,7 +269,7 @@ pub(crate) fn printer_settings(cfg: &Map<String, Value>, filaments: usize) -> Ve
 }
 
 /// The filament-number settings: 0 is "the object's own", others follow the slots.
-fn is_filament_no(key: &str) -> bool {
+pub(crate) fn is_filament_no(key: &str) -> bool {
     key.ends_with("_filament") || key.ends_with("_filament_id")
 }
 
