@@ -3,13 +3,13 @@ import { api, inHub } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
-import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
+import { type LoadedRecipes, clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
 import ProjectViewer from "./ProjectViewer";
 import { fitProjectView } from "../projectView";
 import { setSiteDownload } from "../siteDownloads";
-import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
@@ -17,6 +17,7 @@ import PrinterPick from "./PrinterPick";
 import { connectionWords, pickConnection } from "../slicerConnection";
 import { gearLabel, gearOf, installedPlate } from "../gear";
 import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
+import { mixSupport, placeMixes, usedWithMixes } from "../mixing/mix";
 import { defaultMap, fileName, FileSettings, nearestProcess, processName, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import CompareSettings from "./CompareSettings";
 import PageHelpLink from "./PageHelpLink";
@@ -217,7 +218,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   };
 
   // Recipes from the Enchantments tab.
-  const [recipeSettings, setRecipeSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
+  const [recipeSettings, setRecipeSettings] = useState<LoadedRecipes | undefined>();
   useEffect(() => {
     loadRecipeSettings().then(setRecipeSettings).catch(() => {});
   }, []);
@@ -335,7 +336,14 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   // A map from another printer or plan falls back to the best match.
   const map = source ? (tmap.length === source.info.filaments.length && tmap.every((k) => newSlots.some((s) => s.key === k)) ? tmap : defaultMap(source.info, newSlots)) : [];
   // The filaments this print really uses: all of the plan, or what a transmogrified project's used slots map to.
-  const usedKeys = source ? new Set(map.filter((_, i) => usedOf(source.info)[i])) : null;
+  const keepsMixes = (s?: SlicerInfo) => mixSupport(s) !== "no";
+  const usedFor = (s?: SlicerInfo) => {
+    if (!source) return [];
+    if (!keepsMixes(s)) return usedOf(source.info);
+    // A mix that's kept prints from the slots of the filaments in it, not one of its own.
+    return usedWithMixes(source.info).map((u, i) => u && !source.info.mixes?.some((m) => m.number === i + 1));
+  };
+  const usedKeys = source ? new Set(map.filter((_, i) => usedFor(preferred)[i])) : null;
   const inPlay = usedKeys ? inProject.filter((x) => usedKeys.has(slotKey(x.f, x.slot)) || slotKey(x.f, x.slot) === plan.support?.slot) : inProject;
   /** The part's material: the recipe's, else the first slot that isn't printing the interface. */
   const mainMaterial = plan.material ? baseMaterial(plan.material) : materialOf(reagentOf(inPlay.find((x) => slotKey(x.f, x.slot) !== plan.support?.slot)?.what!.reagent ?? ""));
@@ -417,7 +425,10 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     const s = newSlots.find((n) => n.key === slotKey(x.f, x.slot));
     return { color: s?.hex ?? "#808080", kind: s?.material || null, name: s ? `${s.label}: ${s.name}` : `${labelOf(x.f, x.slot)}: empty` };
   });
-  const remap = source ? map.map((k) => Math.max(1, order.indexOf(k) + 1)) : undefined;
+  const slotNumbers = map.map((k) => Math.max(1, order.indexOf(k) + 1));
+  const mixesFor = (s?: SlicerInfo) => (source ? placeMixes(source.info, slotNumbers, previewSlots.map((x) => x.color), keepsMixes(s)) : { remap: slotNumbers, placed: [], single: [], left: [] });
+  const mixes = mixesFor(preferred);
+  const remap = source ? mixes.remap : undefined;
   // Slicer extruder numbers start at 1; 0 = the object's own filament.
   const supportNo = supportKey ? order.indexOf(supportKey) + 1 : 0;
   /** What goes over the process: the recipe's layer height, then each enchantment as this slicer writes it. */
@@ -466,7 +477,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       const byKey = new Map(withKeys.map((x) => [x.key, x]));
       // Transmogrify: the model's parts and paint move to the slot each old filament maps to;
       // a slot always keeps its own filament.
-      if (source && map.some((k, i) => usedOf(source.info)[i] && !byKey.has(k))) throw new Error("Each filament the project uses needs a slot with a filament SpoolBook can build a preset for.");
+      if (source && map.some((k, i) => usedFor(s)[i] && !byKey.has(k))) throw new Error("Each filament the project uses needs a slot with a filament SpoolBook can build a preset for.");
       const slots = order.map((k) => {
         const x = byKey.get(k);
         if (!x) return { filament: null, color: "#808080" };
@@ -474,8 +485,9 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       });
       // The process as its own named preset. Ticked: added to the slicer first, so the project's matches it.
       const recipeIns = recipeInsFor(s.id);
+      const own = mixesFor(s);
       const castNotes: string[] = [];
-      const fromFileIn = source && ((keep && !plainFile) || pickCount) ? { path: source.path, ...(keep ? { keep } : {}), remap: remap ?? [], picks } : undefined;
+      const fromFileIn = source && ((keep && !plainFile) || pickCount) ? { path: source.path, ...(keep ? { keep } : {}), remap: own.remap, picks } : undefined;
       if (alsoCast && (recipeIns.length || fromFileIn)) {
         try {
           const done = await api.recipePresetsCast(s.id, account, pp, [{ id: "print-setup", name: procName, full_name: procName, base: proc, values: Object.assign({}, ...recipeIns.map((r) => r.values)), ...(fromFileIn ? { from_file: fromFileIn } : {}) }]);
@@ -493,7 +505,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           castNotes.push(`The filament presets weren't added to ${s.name}: ${errText(e)}`);
         }
       }
-      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, recipeIns, source?.path, procName, orcaBed(plate), remap, connFor(s.id).name, props.output, launch, keep, pickCount ? picks : undefined);
+      const res = await api.slicerOpenProject(s.id, account, pp, proc, slots, c.nickname, recipeIns, source?.path, procName, orcaBed(plate), source ? own.remap : undefined, connFor(s.id).name, props.output, launch, keep, pickCount ? picks : undefined, own.placed.map((p) => ({ from: p.from, color: p.color })));
       const withProc = keepsFile ? "its own print settings" : keep ? `${proc} and the model's changes` : proc;
       const bits = [
         props.output && !launch
@@ -508,6 +520,8 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       ];
       for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
       bits.push(...castNotes);
+      if (own.placed.length) bits.push(`${own.placed.length === 1 ? "The mixed filament is" : `The ${own.placed.length} mixed filaments are`} kept, made from your slots.`);
+      if (own.left.length) bits.push(`⚠ Mixed filament${own.left.length === 1 ? "" : "s"} ${own.left.join(", ")} can't be kept for ${s.name}, so ${own.left.length === 1 ? "it prints" : "each prints"} in one of your filaments instead.`);
       if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
         const w = supportSlot.what!;
@@ -670,23 +684,20 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           <ProjectViewer
             path={source.path}
             title={`Preview on ${c.nickname}`}
-            note={[
-              bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`,
-              source.info.painted ? "painted colors aren't shown: each part has the color of its own filament" : "",
-            ].filter(Boolean).join(" · ")}
+            note={bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`}
             load={{
               view: async () => {
                 const accounts = await api.slicerAccounts(preferred.id);
                 const { fit_bed, ...view } = await api.projectFileView(source.path, preferred.id, accounts[0]?.folder ?? "default", printerPreset);
                 setBedKnown(!!fit_bed);
-                return fitProjectView(view, { bed: fit_bed, remap: remap ?? [], slots: previewSlots });
+                return fitProjectView(view, { bed: fit_bed, remap: remap ?? [], slots: [...previewSlots, ...mixes.placed.map((p) => ({ color: p.color, kind: null, name: `Mix of ${p.components.map((n) => active[n - 1]).map((x) => labelOf(x.f, x.slot)).join(" + ")}` }))] });
               },
               mesh: (id) => api.projectFileMesh(source.path, id),
             }}
             onClose={() => setPreviewing(false)}
           />
         )}
-        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} />}
+        {source && <TransmogrifyMap source={source} map={map} onMap={setTmap} slots={newSlots} printer={c.nickname} nozzle={nozzle} oneTemp={!mixed.ok} mixes={mixes} mixSlicer={preferred?.name ?? "this slicer"} mixUnknown={mixSupport(preferred) === "unknown"} slotOf={(n) => newSlots.find((x) => x.key === order[n - 1])} />}
         {source && <PageHelpLink slug="fit-project-to-printer" label="How fitting a project to another printer works" />}
 
       <section className="print-step">

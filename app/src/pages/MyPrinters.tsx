@@ -8,6 +8,7 @@ import { controlTier, fmt } from "../util";
 import { useWorkshop } from "../workshop";
 import PrinterForm from "../components/PrinterForm";
 import LoadedSpools, { LoadedStrip } from "../components/LoadedSpools";
+import SuggestedMixes from "../components/SuggestedMixes";
 import LabelPrinter from "../components/LabelPrinter";
 import PrinterPicture, { PictureControls } from "../components/PrinterPicture";
 import { FavStar } from "../components/PrinterPick";
@@ -448,7 +449,12 @@ export default function MyPrintersPage(props: { focus?: string }) {
               {layout.order.filter((id) => !layout.hidden.includes(id)).map((id) => {
                 switch (id) {
                   case "loaded":
-                    return ws.colorsOnly ? null : <LoadedSpools key={id} companion={c} />;
+                    return ws.colorsOnly ? null : (
+                      <div key={id}>
+                        <LoadedSpools companion={c} />
+                        <SuggestedMixes companion={c} />
+                      </div>
+                    );
                   case "gear":
                     return <GearCard key={id} rec={open} cat={cat} onSaved={(saved) => ws.patchRecord("companion", saved)} />;
                   case "slicers":

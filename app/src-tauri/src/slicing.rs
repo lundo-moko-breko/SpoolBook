@@ -394,7 +394,7 @@ pub(crate) fn cli_safe_config(cfg: &mut serde_json::Map<String, serde_json::Valu
 }
 
 /// Applies `cli_safe_config` to a project file in place (the slice's copy).
-fn make_cli_safe(project: &Path) -> Vec<String> {
+pub(crate) fn make_cli_safe(project: &Path) -> Vec<String> {
     use spoolbook_slicers::project::{unzip, zip_deflated, zip_names};
     const CFG: &str = "Metadata/project_settings.config";
     let Ok(bytes) = std::fs::read(project) else { return Vec::new() };

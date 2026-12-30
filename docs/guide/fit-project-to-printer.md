@@ -33,6 +33,7 @@ When fitting a project to a new printer, SpoolBook adjusts anything that would b
 - Post-processing scripts are never carried over, because a script embedded in a `.3mf` file can run programs on your computer. Add a script back in the slicer only if it is yours.
 - Between Orca-family slicers (such as Bambu Studio, OrcaSlicer, and Anycubic Slicer Next), SpoolBook translates shared setting names where it can. If a setting uses a choice the target slicer doesn't have, SpoolBook leaves it out. When that setting was changed for the model, it tells you, so you can set it in the slicer.
 - Filament-number settings (such as a support interface filament) follow your new slot mapping automatically.
+- Mixed filaments stay mixed. A mix is made again from the slots its filaments move to, in the same shares, and it still fades with height if it did before. This needs OrcaSlicer 2.5.0 or newer, or Bambu Studio 2.5.3 or newer; for other slicers, you pick one filament to print it in.
 
 ## Enchantments and matching filaments to slots
 
@@ -50,7 +51,7 @@ Before opening the slicer, click **Compare settings…** under **2. Process** to
 
 ## Preview the plates
 
-Click **Preview the plates…** before you open or save the project to see it in 3D: every plate on the new printer's bed, with each part in the color of the slot it moves to. Nothing is written. Painted colors aren't shown, because each part has one color in this view, and supports and layers appear only after slicing. The preview is on computers only.
+Click **Preview the plates…** before you open or save the project to see it in 3D: every plate on the new printer's bed, with each part and painted face in the color of the slot it moves to. Mixed filament colors keep their blended color in the preview. Nothing is written, and supports and layers appear only after slicing. The preview is on computers only.
 
 ## What to check in the slicer before printing
 

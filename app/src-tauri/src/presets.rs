@@ -1191,9 +1191,19 @@ pub struct StarterDone {
 /// What an existing project holds (Transmogrify, spec §6): its printer,
 /// process, filament slots, objects and plates.
 #[tauri::command]
-pub fn project_read(path: String) -> CmdResult<sl::project::ProjectInfo> {
+pub fn project_read(path: String) -> CmdResult<ProjectRead> {
     let bytes = std::fs::read(&path).map_err(|e| format!("Couldn't open {path}: {e}"))?;
-    sl::project::read_project(&bytes)
+    let info = sl::project::read_project(&bytes)?;
+    let mixes = sl::project::project_settings(&bytes).map(|c| sl::mixed::mixes(&c)).unwrap_or_default();
+    Ok(ProjectRead { info, mixes })
+}
+
+/// An existing project, and the mixed filaments in it.
+#[derive(Serialize)]
+pub struct ProjectRead {
+    #[serde(flatten)]
+    info: sl::project::ProjectInfo,
+    mixes: Vec<sl::mixed::Mix>,
 }
 
 /// A .3mf on this computer for the plate viewer, with the bed of the printer it's being fitted to.
@@ -1232,11 +1242,15 @@ pub async fn project_file_view(app: tauri::AppHandle, path: String, slicer: Stri
 pub async fn project_file_mesh(path: String, object_id: String) -> CmdResult<Value> {
     use base64::Engine;
     tauri::async_runtime::spawn_blocking(move || {
-        let tris = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
-        Ok(serde_json::json!({
-            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&tris)),
-            "triangles": tris.len(),
-        }))
+        let mesh = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
+        let mut out = serde_json::json!({
+            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&mesh.tris)),
+            "triangles": mesh.tris.len(),
+        });
+        if let Some(colors) = mesh.colors {
+            out["colors"] = serde_json::json!(base64::engine::general_purpose::STANDARD.encode(colors));
+        }
+        Ok(out)
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1292,8 +1306,8 @@ fn connections_now(state: &AppState, slicer: String, account: String, printer: S
 /// slicer. Nothing in the slicer's own folders is written.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
-pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>, picks: Option<Picks>) -> CmdResult<StarterDone> {
-    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks: picks.unwrap_or_default() })
+pub fn slicer_open_project(state: State<'_, Arc<AppState>>, slicer: String, account: String, printer: String, process: String, slots: Vec<StarterSlot>, title: String, recipes: Option<Vec<RecipeIn>>, source: Option<String>, process_name: Option<String>, bed_type: Option<String>, remap: Option<Vec<usize>>, connection: Option<String>, output: Option<String>, open: Option<bool>, keep: Option<Keep>, picks: Option<Picks>, mixes: Option<Vec<sl::mixed::KeepMix>>) -> CmdResult<StarterDone> {
+    open_project_now(&state, OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks: picks.unwrap_or_default(), mixes: mixes.unwrap_or_default() })
 }
 
 /// `slicer_open_project`'s arguments, as a phone sends them to the Hub.
@@ -1328,10 +1342,13 @@ pub(crate) struct OpenProject {
     /// With `source`: settings picked in Compare.
     #[serde(default)]
     picks: Picks,
+    /// With `source`: its mixed filaments to keep, numbered after `slots`.
+    #[serde(default)]
+    mixes: Vec<sl::mixed::KeepMix>,
 }
 
 pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<StarterDone> {
-    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks } = a;
+    let OpenProject { slicer, account, printer, process, slots, title, recipes, source, process_name, bed_type, remap, connection, output, open, keep, picks, mixes } = a;
     // Transmogrify: read the original first, so a bad file stops before anything is built.
     let original = match &source {
         Some(p) => Some(std::fs::read(p).map_err(|e| format!("Couldn't open {p}: {e}"))?),
@@ -1390,10 +1407,28 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
         let settings = ix.resolve("filament", &generic).unwrap_or_default();
         out.push(sl::project::Slot { preset: ix.project_preset("filament", &generic, &generic, settings), color: "#808080".into() });
     }
+    let old = original.as_deref().and_then(sl::project::project_settings).unwrap_or_default();
+    let real = out.len();
+    if !mixes.is_empty() && real != slots.len() {
+        return Err("The project's mixed filaments need a filament preset in every slot, and this slicer has none for one of them.".into());
+    }
+    let mixes = sl::mixed::place(&old, remap.as_deref().unwrap_or(&[]), real, &mixes)?;
+    sl::mixed::add_slots(&mut out, &mixes);
     let recipes = recipes.unwrap_or_default();
     let base_proc = proc_;
     let fit = Fit { process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
-    let (proc_, mut warnings) = fit.apply(original.as_deref(), keep, &recipes, &picks)?;
+    let (mut proc_, mut warnings) = fit.apply(original.as_deref(), keep, &recipes, &picks)?;
+    if !mixes.is_empty() {
+        let is_on = |m: &Map<String, Value>, k: &str| m.get(k).is_some_and(|v| matches!(v.as_str().or_else(|| v.get(0).and_then(Value::as_str)), Some("1" | "true")));
+        // How the mixes are layered is part of how they look, so it comes along with them.
+        let k = "enable_mixed_color_sublayer";
+        if is_on(&old, k) != is_on(&proc_, k) && !picks.contains_key(k) {
+            proc_.insert(k.into(), Value::String(if is_on(&old, k) { "1" } else { "0" }.into()));
+        }
+        if !is_on(&proc_, "enable_prime_tower") {
+            warnings.push("Mixed filaments change filament on almost every layer, and the prime tower is off. Turn it on in the slicer, or colors can smear into each other.".into());
+        }
+    }
     let changed = proc_ != base_proc;
     let proc_name = match process_name.filter(|n| !n.trim().is_empty() && changed) {
         Some(n) => n.trim().to_string(),
@@ -1412,6 +1447,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
         proc_preset.different.clear();
     }
     let mut config = sl::project::project_config(&ix.project_preset("machine", &machine_name, &machine_name, machine), &proc_preset, &out);
+    sl::mixed::write(&mut config, real, &mixes);
     // The build plate picked in Print setup: the filaments' bed temperatures for it apply.
     if let Some(b) = bed_type.filter(|b| !b.trim().is_empty()) {
         config.insert("curr_bed_type".into(), Value::String(b));
@@ -1923,5 +1959,45 @@ mod keep_tests {
         let (none, _) = fit("none.3mf", None, json!([]));
         assert_eq!((&none["layer_height"], &none["enable_support"]), (&json!("0.2"), &json!("0")));
         assert_eq!(std::fs::read(&src).unwrap(), before);
+    }
+
+    /// A project with a mixed filament fitted to another printer, start to end.
+    /// Not in CI, like the one above. SPOOLBOOK_MIX_OUT says where to leave the file, ready to slice.
+    #[test]
+    fn a_mixed_filament_moves_with_the_project() {
+        let (Some(out), Some(_)) = (std::env::var_os("SPOOLBOOK_MIX_OUT").map(PathBuf::from), std::env::var_os("XDG_CONFIG_HOME")) else { return };
+        let _ = std::fs::remove_file(&out);
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("lib")).unwrap();
+        let lib = spoolbook_core::library::Library::open_or_create(Box::new(spoolbook_core::store::FolderStore::new(&tmp.path().join("lib"))), "Test").unwrap();
+        let state = AppState::for_test(lib, tmp.path().to_path_buf());
+        // A 20 mm cube in filament 3, a mix of 1 and 2.
+        let c = |i: usize| [(i & 1) as f64 * 20.0, (i >> 1 & 1) as f64 * 20.0, (i >> 2) as f64 * 20.0];
+        let faces = [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]];
+        let cube = sl::project::TestObject {
+            mesh: sl::project::Mesh { name: "Cube".into(), vertices: (0..8).map(c).collect(), triangles: faces.to_vec() },
+            settings: vec![("extruder".into(), "3".into())],
+        };
+        let old = json!({ "filament_settings_id": ["a", "b", "a"], "filament_colour": ["#0086D6", "#FFFF00", "#79EB2C"], "filament_type": ["PLA", "PLA", "PLA"],
+            "filament_is_mixed": ["0", "0", "1"], "filament_mixed_components": ["", "", "1,2"], "filament_mixed_sublayer_ratios": ["", "", "0.3300,0.6700"], "enable_mixed_color_sublayer": "0" });
+        let target = sl::project::Target { app: "OrcaSlicer-2.5.4".into(), client: None };
+        let src = tmp.path().join("mix.3mf");
+        std::fs::write(&src, sl::project::test_3mf(&target, "mix", old.as_object().unwrap(), &[cube])).unwrap();
+        let read = project_read(src.display().to_string()).unwrap();
+        assert_eq!((read.info.used, read.mixes[0].components.clone()), (vec![false, false, true], vec![1, 2]));
+        // Cyan is in slot 3 and yellow in slot 1, so the mix is filament 4.
+        let slot = |color: &str| json!({ "filament": null, "color": color });
+        let args = json!({ "slicer": "orcaslicer", "account": "default", "printer": "Anycubic Kobra S1 Max 0.4 nozzle", "process": "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle",
+            "slots": [slot("#FFFF00"), slot("#FFFFFF"), slot("#0086D6")], "title": "Big One", "source": src, "remap": [3, 1, 4], "output": out, "open": false,
+            "mixes": [{ "from": 3, "color": "#7AE92B" }] });
+        let done = open_project_now(&state, serde_json::from_value(args).unwrap()).unwrap();
+        let bytes = std::fs::read(&done.file).unwrap();
+        let cfg = sl::project::project_settings(&bytes).unwrap();
+        assert_eq!(cfg["filament_is_mixed"], json!(["0", "0", "0", "1"]));
+        assert_eq!(cfg["filament_mixed_components"][3], "3,1");
+        assert_eq!((cfg["filament_settings_id"].as_array().unwrap().len(), &cfg["filament_colour"][3]), (4, &json!("#7AE92B")));
+        assert_eq!(cfg["inherits_group"].as_array().unwrap().len(), 6);
+        assert_eq!(sl::project::read_project(&bytes).unwrap().used, vec![false, false, false, true]);
+        crate::slicing::make_cli_safe(std::path::Path::new(&done.file));
     }
 }
