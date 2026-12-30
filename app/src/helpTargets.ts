@@ -39,6 +39,5 @@ export const HELP_LINK_TARGETS = {
   useOwnCertificate: { label: "Hub Settings › Advanced services", slug: "use-own-certificate" },
   reverseProxy: { label: "Hub Settings › Advanced services", slug: "reverse-proxy" },
   plugins: { label: "Hub Settings › Plug-ins", slug: "plug-ins" },
-  tryColors: { label: "Try colors", slug: "vault-and-models", heading: "try-colors-on-a-project" },
   credits: { label: "Credits", slug: "credits" },
 } as const satisfies Record<string, HelpTarget>;

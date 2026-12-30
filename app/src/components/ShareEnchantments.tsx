@@ -20,7 +20,7 @@ export default function ShareEnchantments(props: { list: Enchantment[]; onClose:
       const { strToU8, zipSync } = await import("fflate");
       const bytes = zipSync(Object.fromEntries(Object.entries(pack.files).map(([k, v]) => [k, strToU8(v)])));
       const file = `${pack.id}-1.0.0.sbplugin`;
-      if (await api.saveFile(file, bytes, { name: "SpoolBook plug-in", extensions: ["sbplugin"] })) setSaid(`Saved ${file}. Add it on the Hub computer under Hub Settings › Plug-ins › Install from a file.`);
+      if (await api.saveFile(file, bytes, { name: "SpoolBook plug-in", extensions: ["sbplugin"] })) setSaid(`Saved ${file}. Others add it on their Hub's computer, under Hub Settings › Plug-ins › Install from a file.`);
     } catch (e) {
       setSaid(String(e).replace(/^Error: /, ""));
     }
