@@ -23,7 +23,6 @@ import { filamentCount, repairOrphanSpools } from "./spools";
 import MyPrintersPage from "./pages/MyPrinters";
 import MonitorPage, { WALL } from "./pages/Monitor";
 import ScanPage, { type Mode as ScanMode } from "./pages/Scan";
-import EditSpoolsPage from "./pages/EditSpools";
 import SettingsPage from "./pages/Settings";
 import Icon from "./components/Icon";
 import { NAV } from "./nav";
@@ -425,6 +424,12 @@ export default function App() {
           setLoreTab(f);
           setPage("lore");
           setFocus(undefined);
+        } else if (p === "edit-spools") {
+          // Now the Spools view of My filaments.
+          nextPage = "my-filaments";
+          nextFocus = f ? `spools:${f}` : "spools";
+          setPage(nextPage);
+          setFocus(nextFocus);
         } else {
           setPage(p);
           setFocus(f);
@@ -462,7 +467,7 @@ export default function App() {
       const st = e.state as { page?: Page; loreTab?: LoreTab; focus?: string } | null;
       if (st?.page) {
         if (st.loreTab) setLoreTab(st.loreTab);
-        setPage(st.page);
+        setPage(st.page === "edit-spools" ? "my-filaments" : st.page);
         setFocus(st.focus);
         return;
       }
@@ -803,7 +808,6 @@ export default function App() {
           {page === "presets" && (inDemo ? (<><div className="page-head"><h1>Print setup</h1></div><div className="grid-wrap"><p className="muted">Not in the demo.</p></div></>) : <PresetsPage key={focus ?? ""} focus={focus} />)}
           {page === "scan" && <ScanPage key={`scan-${focus ?? ""}`} initial={labelLink} startMode={focus as ScanMode | undefined} />}
           {page === "bulk-add" && <ScanPage key="bulk" bulk />}
-          {page === "edit-spools" && <EditSpoolsPage from={focus} />}
           {(page === "settings" || page === "library") && (
             <SettingsPage
               tab={page === "library" ? "library" : focus}
@@ -865,7 +869,7 @@ export default function App() {
             ["home", "Home", "tower"],
             ["tool", "Scan", "orb"],
             ["monitor", "Printers", "anvil"],
-            [colorsOnly ? "my-filaments" : "edit-spools", colorsOnly ? "Filaments" : "Spools", colorsOnly ? "flask" : "quill"],
+            ["my-filaments", "Filaments", "flask"],
             // Big phones and tablets have room for two more.
             ["vault", "Vault", "vault", true],
             ["sites", "Model sites", "portal", true],

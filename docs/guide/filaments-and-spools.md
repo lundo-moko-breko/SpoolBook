@@ -26,19 +26,35 @@ Suppose a box of six rolls arrives from the same store and you want them all on 
 5. If **Link a QR label to each** is ticked, scan a blank SpoolBook QR sticker to link it right away.
 6. Repeat for the rest of the box. When you finish, check **This batch** and print QR stickers for any unlabelled rolls in one sheet.
 
-## Edit spools
+## Finding filaments and spools
 
-Open **Edit spools** under **Tools** to update shared details across many spools at once — store, price, purchase date, lot, opened date, dried date, location, or used-up status. Remaining grams are updated per spool (when you weigh a roll or when a connected printer finishes a print), not in bulk here.
+**My filaments** has two views, with a switch at the top:
 
-### Worked example: Edit spools
+- **Filaments** groups what you own by material. Pick one to see its colors, spools, prices and presets.
+- **Spools** lists every spool on its own line. Click a column's name to sort by it. Wider windows show more columns.
+
+The search box looks through both. The side panel has two tabs:
+
+- **Filters** narrows either view to spools that are loaded, running low or sealed, or by material, place or color. **Used up** is there in the Spools view. The number beside each filter is how many spools you'd see.
+- **Tools** has bulk add, product pages, locations and labels, and lets you group filaments by brand, color or place instead.
+
+On a phone or a small tablet, tap **Filters** to slide the panel out. On a phone, the switch between Filaments and Spools is there too, and **Large** gives the spool list bigger rows with each spool's label code.
+
+## Change several spools at once
+
+Tick spools in the **Spools** view to change them together: price, store, purchase date, lot, opened date, dried date, location, or used up. On a phone, tap **Select** first to get the tick boxes. On a computer, hold Shift to tick everything in between. Remaining grams are updated per spool (when you weigh a roll or when a connected printer finishes a print), not in bulk here.
+
+### Worked example: Change several spools
 
 Suppose you just dried four PETG spools and moved them into a sealed tote:
 
-1. Open **Edit spools** under **Tools**.
-2. Use the search box, area filter, and **Where** filter (**Anywhere**, your default shelf, a place, or a printer) to narrow the list. Tick **Include used up** only if you need finished rolls.
+1. Open **My filaments** and switch to **Spools**.
+2. Pick **PETG** under **Filters**, or search for the spools.
 3. Tick the four spools you dried.
-4. Leave every field you do not want to change blank. Fill in only **Dried on** (today's date) and **Put them** (your sealed tote). You can also update **Price paid**, **Bought from**, **Bought on**, **Lot or batch**, **Opened on**, or tick **Mark used up**.
-5. Click the apply button to update all four spools at once. An **Undo** button appears right after if you need to revert. Use **Delete selected…** only for mistakes — it deletes permanently.
+4. Click **Dried today** (**Dried** on a phone or tablet).
+5. Under **Put them**, pick your sealed tote and click **Apply**. On a phone or tablet, tap **Move…** and pick the tote.
+
+An **Undo** button appears after each change. Use **Delete…** only for mistakes, because it deletes permanently.
 
 Adjust the running-low threshold in **Hub Settings › What to track** so low colors appear automatically on **Shopping**.
 
