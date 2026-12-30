@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "print-finished-note",
+  "name": "Print finished note",
+  "version": "1.0.0",
+  "summary": "Logs one line with printer, file, time and grams whenever a print ends.",
+  "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
+  "license": "MIT",
+  "access": [
+    { "read": "prints", "why": "To read the printer, file, time and grams when a print ends." }
+  ],
+  "events": ["print.ended"],
+  "actions": [{ "id": "last", "label": "Show last print" }]
+}

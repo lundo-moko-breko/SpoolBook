@@ -1,0 +1,26 @@
+{
+  "api": 1,
+  "id": "low-filament-list",
+  "name": "Low filament list",
+  "version": "1.0.0",
+  "summary": "Puts a weekly message on your Notifications page listing spools below a chosen weight.",
+  "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
+  "license": "MIT",
+  "access": [
+    { "read": "spools", "why": "To check how much filament is left on each spool." },
+    { "write": "notices", "why": "To post the weekly list of low spools." }
+  ],
+  "every_minutes": 60,
+  "actions": [{ "id": "now", "label": "Check spools now" }],
+  "settings": [
+    {
+      "key": "threshold_g",
+      "label": "Low weight (g)",
+      "type": "number",
+      "default": 200,
+      "min": 1,
+      "max": 5000,
+      "help": "Spools with this many grams left or less are included in the list."
+    }
+  ]
+}
