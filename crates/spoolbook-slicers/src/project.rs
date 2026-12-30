@@ -860,6 +860,13 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
     if on("enable_prime_tower") && num("wipe_tower_filament") > 0 {
         used_no.insert(num("wipe_tower_filament"));
     }
+    // OrcaSlicer 2.5's filament for walls, infill and surfaces: 0 is the
+    // object's own. (Older slicers' names default to 1, which says nothing.)
+    for k in cfg.keys().filter(|k| k.ends_with("_filament_id")) {
+        if num(k) > 0 {
+            used_no.insert(num(k));
+        }
+    }
     let models: Vec<&String> = names
         .iter()
         .filter(|n| n.starts_with("3D/") && n.ends_with(".model"))
@@ -995,7 +1002,7 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
                     }
                 } else if k == "enable_support" && (v == "1" || v == "true") {
                     supports_on = true;
-                } else if matches!(k, "wall_filament" | "sparse_infill_filament" | "solid_infill_filament") && n > 0 {
+                } else if kept::is_filament_no(k) && n > 0 {
                     used_no.insert(n);
                 }
             }
@@ -1329,7 +1336,6 @@ fn renumber_paint(model: &str, remap: &[usize]) -> String {
 /// Settings files (model_settings.config, layer changes): filament numbers
 /// of objects, parts, ranges and tool changes renumbered.
 fn renumber_settings(text: &str, remap: &[usize]) -> String {
-    const KEYS: [&str; 6] = ["extruder", "wall_filament", "sparse_infill_filament", "solid_infill_filament", "support_filament", "support_interface_filament"];
     let swap = |line: &str, name: &str| -> String {
         let pat = format!(" {name}=\"");
         let Some(i) = line.find(&pat) else { return line.to_string() };
@@ -1343,7 +1349,7 @@ fn renumber_settings(text: &str, remap: &[usize]) -> String {
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {
         let l = line.trim_start();
-        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| KEYS.contains(&k)) {
+        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| k == "extruder" || kept::is_filament_no(k)) {
             swap(line, "value")
         } else if l.starts_with("<layer") || l.starts_with("<code") {
             swap(line, "extruder")
@@ -1473,6 +1479,23 @@ mod transmogrify_tests {
         let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D", "E"], "enable_support": "0", "support_filament": "5" })).unwrap();
         let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
         assert_eq!(read_project(&z).unwrap().used, [false, false, true, false, false]);
+    }
+
+    #[test]
+    fn walls_infill_and_surfaces_with_their_own_filament() {
+        let keys = ["outer_wall_filament_id", "inner_wall_filament_id", "sparse_infill_filament_id", "internal_solid_filament_id", "top_surface_filament_id", "bottom_surface_filament_id", "wall_filament"];
+        for k in keys {
+            let line = format!("<metadata key=\"{k}\" value=\"2\"/>\n");
+            assert_eq!(renumber_settings(&line, &[1, 4]), line.replace("\"2\"", "\"4\""));
+            // 0 is the object's own.
+            let own = line.replace("\"2\"", "\"0\"");
+            assert_eq!(renumber_settings(&own, &[3, 4]), own);
+        }
+        let model = r#"<model><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/></vertices></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"1\"/>\n<metadata key=\"top_surface_filament_id\" value=\"3\"/>\n</object>\n</config>";
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D"], "outer_wall_filament_id": "4", "inner_wall_filament_id": "0" })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
+        assert_eq!(read_project(&z).unwrap().used, [true, false, true, true]);
     }
 
     #[test]
