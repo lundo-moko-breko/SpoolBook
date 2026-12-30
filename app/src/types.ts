@@ -1722,6 +1722,10 @@ export interface ProjectViewFilament {
   name: string | null;
   /** 1-based filament numbers behind this color entry: `[index]` for a normal filament, multiple for a mix. */
   filaments?: number[];
+  /** Each component's share (adding up to 1), for a mixed slot. */
+  shares?: number[];
+  /** True when a mixed slot's shares change with height. */
+  gradient?: boolean;
 }
 export interface ProjectView {
   bed: ProjectBed;
