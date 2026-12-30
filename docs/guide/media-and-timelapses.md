@@ -11,7 +11,7 @@ order: 50
 
 - **Finished-print pictures:** Captured automatically when a monitored print finishes (configure in **Hub Settings › Plates and pictures**).
 - **Manual snapshots:** Taken from **Printer monitor** while watching a print.
-- **Timelapses:** Captured either one frame per layer (**Steady (one per layer)**) or **Every N seconds** (configured per printer in **Hub Settings › Plates and pictures**). By default, SpoolBook also builds an H.264 `.m4v` video automatically when a timelapse finishes using your **Quality**, **Speed**, **Length**, **Ease speed**, **Curve**, and **Hold at the end** defaults, while keeping every original JPEG frame so you can trim or re-export anytime.
+- **Timelapses:** Captured either one frame per layer (**Steady (one per layer)**) or **Every N seconds** (configured per printer in **Hub Settings › Plates and pictures**). By default, SpoolBook also builds an H.264 `.m4v` video automatically when a timelapse finishes using your **Quality**, **Speed**, **Length**, **Ease speed**, **Curve**, and **Hold at the end** defaults, while keeping every original JPEG frame so you can trim or re-export anytime. If SpoolBook restarts during a print, it picks up the same timelapse where it left off and counts the time away as a single gap; if the print already finished while SpoolBook was closed, it closes the timelapse cleanly with the print's outcome.
 
 ## Browsing and managing media
 
