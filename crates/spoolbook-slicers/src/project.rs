@@ -1004,11 +1004,11 @@ pub(crate) fn one_of(cfg: &Map<String, Value>, k: &str) -> String {
     }
 }
 
-/// The filament numbers in a painted-faces string (PrusaSlicer's and Orca's
-/// triangle-selector format): hex nibbles read from the end; a nibble whose
-/// low two bits are 0 is a leaf whose state is its top two bits, 3 meaning
-/// "the next nibble plus 3" (3..=17), or when that next nibble is 15 (0xF),
-/// one more nibble follows and the state is that nibble plus 18 (18..=32).
+/// The filament numbers in a painted-faces string (PrusaSlicer's, Orca's, and
+/// Bambu Studio's triangle-selector format): hex nibbles read from the end; a
+/// nibble whose low two bits are 0 is a leaf whose state is its top two bits,
+/// 3 (`0xC`) meaning zero or more `0xF` continuation nibbles followed by a
+/// digit `d < 0xF` for `d + 15 * (# of 0xF) + 3` up to `MAX_PAINT_STATE`.
 /// Other nibbles split the triangle and their children follow. State 0 is
 /// the object's own filament.
 pub fn paint_states(s: &str) -> Vec<usize> {
@@ -1238,8 +1238,8 @@ fn renumbered(remap: &[usize], n: usize) -> usize {
 }
 
 /// A painted-faces string with its filament numbers changed (format as in
-/// [`paint_states`]; splits are kept, leaves re-encoded up to Orca's 32-slot
-/// limit).
+/// [`paint_states`]; splits are kept, leaves re-encoded up to
+/// [`crate::paint::MAX_PAINT_STATE`]).
 pub fn remap_paint(s: &str, remap: &[usize]) -> String {
     let nib: Vec<u8> = s.bytes().rev().filter_map(crate::paint::hex_nibble).collect();
     let mut out: Vec<u8> = Vec::with_capacity(nib.len() + 4);
@@ -1413,10 +1413,17 @@ mod transmogrify_tests {
         assert_eq!(paint_states("0FC"), [18]);
         assert_eq!(paint_states("1FC"), [19]);
         assert_eq!(paint_states("EFC"), [32]);
+        // States past 32: multiple "F" continuation nibbles.
+        assert_eq!(paint_states("0FFC"), [33]);
+        assert_eq!(paint_states("4FFC"), [37]);
+        assert_eq!(paint_states("EFFC"), [47]);
+        assert_eq!(paint_states("0FFFC"), [48]);
         // A split triangle ("3": four children), then leaves 1, 2 and 0.
         assert_eq!(paint_states("0843"), [1, 2]);
         // Extended states inside a 3-side split (4 children: 17, 18, 19, 32).
         assert_eq!(paint_states("EFC1FC0FCEC3"), [17, 18, 19, 32]);
+        // Multi-F states inside a 3-side split (4 children: 32, 33, 37, 48).
+        assert_eq!(paint_states("0FFFC4FFC0FFCEFC3"), [32, 33, 37, 48]);
     }
 
     #[test]
@@ -1461,6 +1468,22 @@ mod transmogrify_tests {
         let remapped = remap_paint("EFC1FC0FCEC3", &swap);
         assert_eq!(remapped, "EC0FC1FCEFC3");
         assert_eq!(paint_states(&remapped), [32, 19, 18, 17]);
+        // Remapping from and to numbers > 32, including inside a split triangle.
+        let mut wide: Vec<usize> = (1..=60).collect();
+        wide[0] = 33;   // 1 -> 33 ("0FFC")
+        wide[1] = 48;   // 2 -> 48 ("0FFFC")
+        wide[32] = 2;   // 33 -> 2 ("8")
+        wide[36] = 47;  // 37 -> 47 ("EFFC")
+        wide[47] = 37;  // 48 -> 37 ("4FFC")
+        assert_eq!(remap_paint("4", &wide), "0FFC");
+        assert_eq!(remap_paint("8", &wide), "0FFFC");
+        assert_eq!(remap_paint("0FFC", &wide), "8");
+        assert_eq!(remap_paint("4FFC", &wide), "EFFC");
+        // 3-side split: [1, 33, 37, 48] -> [33, 2, 47, 37].
+        let split_in = "0FFFC4FFC0FFC43";
+        let split_out = remap_paint(split_in, &wide);
+        assert_eq!(split_out, "4FFCEFFC80FFC3");
+        assert_eq!(paint_states(&split_out), [33, 2, 47, 37]);
     }
 
     #[test]

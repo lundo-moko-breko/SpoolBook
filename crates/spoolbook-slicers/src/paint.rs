@@ -4,7 +4,9 @@
 //!
 //! Reference read: OrcaSlicer `OrcaSlicer/OrcaSlicer`,
 //! `src/libslic3r/TriangleSelector.cpp` at commit
-//! `4c3743fab7de3eacecc7e156db5b6d7fb6ffb031`.
+//! `4c3743fab7de3eacecc7e156db5b6d7fb6ffb031` (states `0..=32`), extended with
+//! Bambu Studio 2.9 (`bambulab/BambuStudio` `v02.09.02.62` / `v02.09.02.65`)
+//! multi-`F` continuation nibbles for mixed-color filaments past 32.
 //!
 //! ## Format & child-triangle ordering
 //!
@@ -13,11 +15,12 @@
 //! **right to left** (the last character in the string is the root node).
 //!
 //! - **Leaf node** (`code & 0b11 == 0`): the whole (sub-)triangle takes one color
-//!   state (`0` = the part's own filament; `1..=32` = 1-based filament slot):
+//!   state (`0` = the part's own filament; `1..=MAX_PAINT_STATE` = 1-based filament slot):
 //!   - `hi = code >> 2`: if `hi < 3`, the state is `hi` (`0`, `1`, or `2`).
-//!   - If `hi == 3` (`0xC`), read the next nibble `n1`:
-//!     - If `n1 != 0xF`, the state is `n1 + 3` (`3..=17`).
-//!     - If `n1 == 0xF`, read one more nibble `n2`; the state is `n2 + 18` (`18..=32`).
+//!   - If `hi == 3` (`0xC`), read zero or more `0xF` continuation nibbles
+//!     followed by a terminating nibble `d < 0xF`; the state is
+//!     `d + 15 * (# of 0xF nibbles) + 3` (`3..=17` for 0 `F`s, `18..=32` for 1 `F`,
+//!     `33..=47` for 2 `F`s, and so on up to `MAX_PAINT_STATE`).
 //!
 //! - **Split node** (`sides = code & 0b11` in `1..=3`): the triangle is subdivided
 //!   into `sides + 1` child triangles, using `special = if sides == 3 { 0 } else { code >> 2 }`
@@ -42,6 +45,14 @@
 /// Maximum recursion depth allowed when subdividing a painted triangle.
 /// Prevents damaged or adversarial paint strings from exhausting time or memory.
 pub const MAX_PAINT_DEPTH: usize = 16;
+
+/// Maximum valid filament color state (`u8::MAX`, 1-based filament slot).
+/// Multi-`F` leaf encoding can express arbitrarily large numbers; capping at
+/// `u8::MAX` matches our `u8` per-triangle color storage and bounds reading.
+pub const MAX_PAINT_STATE: usize = u8::MAX as usize;
+
+/// Maximum number of `0xF` continuation nibbles in a valid leaf state.
+const MAX_EXT_F_RUN: usize = (MAX_PAINT_STATE - 3) / 15;
 
 /// Triangle-count deltas per split depth `0..=MAX_PAINT_DEPTH`.
 ///
@@ -169,9 +180,10 @@ pub fn split_code_valid(code: u8) -> bool {
     sides >= 1 && (sides == 3 || (code >> 2) != 3)
 }
 
-/// Decodes a leaf node's color state (`0..=32`) given its first nibble `code`
-/// (with `code & 0b11 == 0`) and a closure that pulls the next nibble.
-/// Returns `None` if a multi-nibble state is truncated.
+/// Decodes a leaf node's color state (`0..=MAX_PAINT_STATE`) given its first
+/// nibble `code` (with `code & 0b11 == 0`) and a closure that pulls the next
+/// nibble. Returns `None` if a multi-nibble state is truncated, has an
+/// unterminated or over-long `0xF` run, or exceeds [`MAX_PAINT_STATE`].
 #[inline]
 pub fn decode_leaf_state<F>(code: u8, mut next_nibble: F) -> Option<usize>
 where
@@ -181,30 +193,37 @@ where
     if hi < 3 {
         return Some(hi);
     }
-    let n1 = next_nibble()?;
-    if n1 == 0xF {
-        let n2 = next_nibble()?;
-        Some(n2 as usize + 18)
-    } else {
-        Some(n1 as usize + 3)
+    let mut f_run = 0usize;
+    loop {
+        let n = next_nibble()?;
+        if n == 0xF {
+            f_run += 1;
+            if f_run > MAX_EXT_F_RUN {
+                return None;
+            }
+        } else {
+            let state = n as usize + 15 * f_run + 3;
+            return (state <= MAX_PAINT_STATE).then_some(state);
+        }
     }
 }
 
-/// Appends the nibbles for a leaf color state (clamped to `0..=32`) in
-/// right-to-left stream order (the same order consumed by [`decode_leaf_state`]).
+/// Appends the nibbles for a leaf color state (clamped to `0..=MAX_PAINT_STATE`)
+/// in right-to-left stream order (the same order consumed by [`decode_leaf_state`]).
 #[inline]
 pub fn encode_leaf_state(state: usize, out: &mut Vec<u8>) {
-    let s = state.min(32);
+    let s = state.min(MAX_PAINT_STATE);
     if s < 3 {
         out.push((s as u8) << 2);
-    } else if s <= 17 {
-        out.push(0b1100);
-        out.push((s - 3) as u8);
-    } else {
-        out.push(0b1100);
-        out.push(0xF);
-        out.push((s - 18) as u8);
+        return;
     }
+    out.push(0b1100);
+    let mut rem = s - 3;
+    while rem >= 15 {
+        out.push(0xF);
+        rem -= 15;
+    }
+    out.push(rem as u8);
 }
 
 struct NibbleReader<'a> {
@@ -252,14 +271,15 @@ fn mid(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
 /// Consumes the children of a collapsed split node at `depth`, accumulating
 /// each leaf's exact fractional area (`weight` starts at `1 << 32` at the
 /// collapsed root, so even `MAX_PAINT_DEPTH = 16` levels of `1/4` splits stay
-/// exact integers >= 1) into `area_by_color` (`0..=32`, where `0` counts as a
-/// color). Validates the entire subtree so damaged paint still rolls back.
+/// exact integers >= 1) into `area_by_color` (`0..=MAX_PAINT_STATE`, where `0`
+/// counts as a color). Validates the entire subtree so damaged paint still
+/// rolls back.
 fn collapse_children(
     sides: u8,
     reader: &mut NibbleReader<'_>,
     depth: usize,
     weight: u64,
-    area_by_color: &mut [u64; 33],
+    area_by_color: &mut [u64; MAX_PAINT_STATE + 1],
 ) -> Result<(), ()> {
     match sides {
         1 => {
@@ -293,13 +313,13 @@ fn collapse_node(
     reader: &mut NibbleReader<'_>,
     depth: usize,
     weight: u64,
-    area_by_color: &mut [u64; 33],
+    area_by_color: &mut [u64; MAX_PAINT_STATE + 1],
 ) -> Result<(), ()> {
     let code = reader.next().ok_or(())?;
     let sides = code & 0b11;
     if sides == 0 {
         let state = decode_leaf_state(code, || reader.next()).ok_or(())?;
-        area_by_color[state.min(32)] += weight;
+        area_by_color[state] += weight;
         return Ok(());
     }
     if !split_code_valid(code) || depth >= MAX_PAINT_DEPTH {
@@ -321,14 +341,14 @@ fn split_rec(
     if sides == 0 {
         let state = decode_leaf_state(code, || reader.next()).ok_or(())?;
         out_tris.push(verts);
-        out_colors.push(state.min(u8::MAX as usize) as u8);
+        out_colors.push(state as u8);
         return Ok(());
     }
     if !split_code_valid(code) || depth >= MAX_PAINT_DEPTH {
         return Err(());
     }
     if depth >= max_depth {
-        let mut area_by_color = [0u64; 33];
+        let mut area_by_color = [0u64; MAX_PAINT_STATE + 1];
         collapse_children(sides, reader, depth, 1u64 << 32, &mut area_by_color)?;
         let mut best_color = 0u8;
         let mut best_area = 0u64;
@@ -778,5 +798,92 @@ mod tests {
         split_triangle_max_depth(BASE, &paint, 0, &mut d0_t, &mut d0_c);
         assert_eq!(d0_t.len(), 1);
         assert_eq!(d0_c, vec![2]);
+    }
+
+    fn leaf_hex(state: usize) -> String {
+        let mut nibs = Vec::new();
+        encode_leaf_state(state, &mut nibs);
+        nibs.reverse();
+        nibs.into_iter()
+            .map(|n| char::from_digit(n as u32, 16).unwrap().to_ascii_uppercase())
+            .collect()
+    }
+
+    #[test]
+    fn leaf_encode_decode_round_trip_and_exact_hex() {
+        // Exact hex text at boundaries and past 32.
+        for (state, want) in [
+            (2, "8"),
+            (3, "0C"),
+            (17, "EC"),
+            (18, "0FC"),
+            (32, "EFC"),
+            (33, "0FFC"),
+            (37, "4FFC"),
+            (47, "EFFC"),
+            (48, "0FFFC"),
+        ] {
+            assert_eq!(leaf_hex(state), want, "encode state {state}");
+            let (t, c) = run(want);
+            assert_eq!(t.len(), 1, "state {state}");
+            assert_eq!(c, vec![state as u8], "decode {want}");
+        }
+
+        // Every valid state 0..=MAX_PAINT_STATE round-trips cleanly.
+        for state in 0..=MAX_PAINT_STATE {
+            let hex = leaf_hex(state);
+            let (t, c) = run(&hex);
+            assert_eq!(t.len(), 1, "state {state} ({hex})");
+            assert_eq!(c, vec![state as u8], "state {state} ({hex})");
+            let mut used = Vec::new();
+            assert_eq!(inspect_paint(&hex, &mut used), 1);
+            if state == 0 {
+                assert!(used.is_empty());
+            } else {
+                assert_eq!(used, vec![state as u8]);
+            }
+        }
+    }
+
+    #[test]
+    fn coarsening_keeps_states_past_32_apart() {
+        // 2-side split (code '2'):
+        // child 2 (area 1/2) wins over child 1 (1/4) and child 0 (1/4).
+        // If states > 32 were clamped to 32, both would return 32 instead of 40 and 33.
+        let paint_40 = format!("0{}{}2", leaf_hex(33), leaf_hex(40));
+        let mut t = Vec::new();
+        let mut c = Vec::new();
+        split_triangle_max_depth(BASE, &paint_40, 0, &mut t, &mut c);
+        assert_eq!(t, vec![BASE]);
+        assert_eq!(c, vec![40]);
+
+        let paint_33 = format!("0{}{}2", leaf_hex(40), leaf_hex(33));
+        let mut t2 = Vec::new();
+        let mut c2 = Vec::new();
+        split_triangle_max_depth(BASE, &paint_33, 0, &mut t2, &mut c2);
+        assert_eq!(t2, vec![BASE]);
+        assert_eq!(c2, vec![33]);
+    }
+
+    #[test]
+    fn truncated_and_over_max_f_runs_roll_back() {
+        // Truncated F-runs (no terminating digit < 0xF).
+        let trunc_2 = "FFC";
+        let trunc_5 = "FFFFFC";
+        // Exactly MAX_PAINT_STATE + 1 = 256: 16 Fs + 0xD -> 13 + 15*16 + 3 = 256.
+        let over_max = format!("D{}C", "F".repeat(MAX_EXT_F_RUN));
+        // Too-long F-run: MAX_EXT_F_RUN + 1 Fs followed by 0.
+        let too_many_fs = format!("0{}C", "F".repeat(MAX_EXT_F_RUN + 1));
+        // Huge F-run without terminator.
+        let huge_fs = format!("{}C", "F".repeat(100));
+
+        for bad in [trunc_2, trunc_5, &over_max, &too_many_fs, &huge_fs] {
+            let (t, c) = run(bad);
+            assert_eq!(t, vec![BASE], "bad={bad}");
+            assert_eq!(c, vec![0], "bad={bad}");
+            let mut used = Vec::new();
+            assert_eq!(inspect_paint(bad, &mut used), 1, "bad={bad}");
+            assert!(used.is_empty(), "bad={bad}");
+        }
     }
 }
