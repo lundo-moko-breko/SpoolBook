@@ -9408,3 +9408,111 @@ html.in-demo.monitor-fullscreen .main {
     gap: 2px;
   }
 }
+
+/* Suggested color mixes card (My printers › Loaded) */
+.suggested-mixes { margin-bottom: 18px; }
+.suggested-mixes-none { margin: -10px 0 18px; }
+.suggested-mixes-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.suggested-mixes-summary::-webkit-details-marker { display: none; }
+.suggested-mixes-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--ink-3);
+}
+.suggested-mixes-title::before {
+  content: "▸ ";
+  display: inline-block;
+  margin-right: 4px;
+}
+.suggested-mixes[open] .suggested-mixes-title::before { content: "▾ "; }
+.suggested-mixes-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.suggested-mixes-note { margin: 0; line-height: 1.4; }
+.mix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.mix-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  min-width: 0;
+}
+.mix-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  flex: none;
+}
+.mix-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.mix-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mix-shares { font-size: 13px; }
+.mix-slots {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.mix-slot-entry { display: inline; }
+.mix-slot-dot {
+  vertical-align: -1px;
+  margin-right: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.mix-closest {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mix-closest-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mix-picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mix-closest-result {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+@media (max-width: 599px) {
+  .mix-grid { grid-template-columns: minmax(0, 1fr); }
+}

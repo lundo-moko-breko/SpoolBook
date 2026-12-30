@@ -33,6 +33,7 @@ When fitting a project to a new printer, SpoolBook adjusts anything that would b
 - Post-processing scripts are never carried over, because a script embedded in a `.3mf` file can run programs on your computer. Add a script back in the slicer only if it is yours.
 - Between Orca-family slicers (such as Bambu Studio, OrcaSlicer, and Anycubic Slicer Next), SpoolBook translates shared setting names where it can. If a setting uses a choice the target slicer doesn't have, SpoolBook leaves it out. When that setting was changed for the model, it tells you, so you can set it in the slicer.
 - Filament-number settings (such as a support interface filament) follow your new slot mapping automatically.
+- Mixed filaments stay mixed. A mix is made again from the slots its filaments move to, in the same shares, and it still fades with height if it did before. This needs OrcaSlicer 2.5.0 or newer, or Bambu Studio 2.5.3 or newer; for other slicers, you pick one filament to print it in.
 
 ## Enchantments and matching filaments to slots
 

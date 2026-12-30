@@ -74,6 +74,12 @@
       "role": "Camera watch failure-detection model (downloaded from Obico's release when turned on, checksum-checked, and run locally on your computer) and its tuned alert rules."
     },
     {
+      "name": "FilamentMixer",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/main/src/libslic3r/FilamentMixerModel.hpp",
+      "license": "MIT",
+      "role": "Color model by Justin Hayes, as used in OrcaSlicer, that works out what a mix of filaments looks like."
+    },
+    {
       "name": "tract",
       "url": "https://github.com/sonos/tract",
       "license": "MIT / Apache-2.0",

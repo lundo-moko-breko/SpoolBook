@@ -24,6 +24,7 @@ pub const KINDS: [&str; 3] = ["filament", "process", "machine"];
 /// Keys that describe a preset file rather than a setting. They're dropped on
 /// Pull and written fresh on Cast.
 pub mod kept;
+pub mod mixed;
 pub mod opc;
 pub mod paint;
 pub mod project;
