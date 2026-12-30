@@ -1,14 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { deltaE2000, hexToLab } from "./mixing/lab.ts";
 import { blend } from "./mixing/mix.ts";
 import {
   CLEAR_DISTANCE,
   FAR_DISTANCE,
   closestMix,
-  deltaE2000,
   eligibleSlots,
   hasMixableSlots,
-  hexToLab,
   suggestMixes,
   type LoadedSlot,
 } from "./mixing/suggest.ts";
