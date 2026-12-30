@@ -17,6 +17,8 @@ use spoolbook_core::orca::{import, ProfileSet, SourceInfo};
 use spoolbook_core::slug::slugify;
 use spoolbook_core::store::FolderStore;
 
+mod plugin;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let res = match args.first().map(String::as_str) {
@@ -26,7 +28,8 @@ fn main() -> ExitCode {
         Some("scry") => scry(&args[1..]),
         Some("anycubic-listen") => anycubic_listen(&args[1..]),
         Some("sensors") => sensors(&args[1..]),
-        _ => Err(USAGE.to_string()),
+        Some("plugin") => plugin::run(&args[1..]),
+        _ => Err(format!("{USAGE}\n{}", plugin::USAGE)),
     };
     match res {
         Ok(()) => ExitCode::SUCCESS,
