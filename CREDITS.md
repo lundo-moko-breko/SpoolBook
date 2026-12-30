@@ -18,6 +18,7 @@ SpoolBook stands on the shoulders of open-source software, open filament databas
 | [fflate](https://github.com/101arrowz/fflate) | Fast ZIP extraction for 3MF and sliced plate files in the plate viewer. | MIT |
 | [OpenCascade (OCCT) and cadrum](https://dev.opencascade.org) | Separate STEP helper process (spoolbook-step) that converts STEP CAD models for viewing. | LGPL-2.1-only WITH OCCT-exception-1.0 / MIT |
 | [Obico](https://github.com/TheSpaghettiDetective/obico-server) | Camera watch failure-detection model (downloaded from Obico's release when turned on, checksum-checked, and run locally on your computer) and its tuned alert rules. | AGPL-3.0 |
+| [FilamentMixer](https://github.com/OrcaSlicer/OrcaSlicer/blob/main/src/libslic3r/FilamentMixerModel.hpp) | Color model by Justin Hayes, as used in OrcaSlicer, that works out what a mix of filaments looks like. | MIT |
 | [tract](https://github.com/sonos/tract) | Running the failure-detection model in pure Rust on Apple Silicon and Intel Macs, Windows, Linux, and Raspberry Pi. | MIT / Apache-2.0 |
 | [Tauri](https://tauri.app) | Desktop and mobile app framework. | MIT / Apache-2.0 |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | Generating QR codes for printed spool labels. | MIT |

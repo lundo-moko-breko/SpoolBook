@@ -129,6 +129,14 @@ const PAGES = [
     if (!hasPrinterTl || !hasSpoolbookTl) throw new Error("expected both Printer timelapse and SpoolBook timelapse checkboxes in Start print dialog");
   } },
   { name: "printers", nav: "My printers" },
+  { name: "printer-mixes", nav: "My printers", then: async (p) => {
+    await p.click(".pcard >> nth=0");
+    await p.waitForSelector(".suggested-mixes-summary");
+    await p.click(".suggested-mixes-summary");
+    await p.waitForSelector(".mix-item");
+    await p.click("button:has-text('Find closest')");
+    await p.waitForSelector(".mix-closest-result");
+  } },
   { name: "filaments", nav: "My filaments", then: async (p) => {
     await showMine(p, "Filaments");
     await p.waitForSelector(".mf-body .list-row");
