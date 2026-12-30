@@ -1,7 +1,7 @@
 import { demoBackend } from "@demo-backend";
 import type { CheckReport, SentReport } from "./tester.pure";
 import type { RangeSource } from "./gcodeView/zip";
-import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import { classifyHubPingResponse, validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
 import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
@@ -79,7 +79,7 @@ export function hubToken(): string | null {
 export class NotPaired extends Error {}
 
 /** Whether this phone can reach its Hub right now, from every call and a light ping. */
-export type HubLinkState = { state: "checking" | "online" | "offline"; at?: number; error?: string };
+export type HubLinkState = { state: "checking" | "online" | "offline" | "not_paired"; at?: number; error?: string };
 let link: HubLinkState = { state: "checking" };
 const linkListeners = new Set<(l: HubLinkState) => void>();
 export const hubLink = () => link;
@@ -133,7 +133,13 @@ export async function pingHub(): Promise<boolean> {
     const t = setTimeout(() => ctl.abort(), 6000);
     const res = await fetch("/api/hub", { headers: { Authorization: `Bearer ${hubToken() ?? ""}` }, cache: "no-store", signal: ctl.signal });
     clearTimeout(t);
-    if (!res.ok) throw new Error(`The Hub said ${res.status}`);
+    const body = (await res.json().catch(() => ({}))) as { paired?: boolean; error?: string };
+    const verdict = classifyHubPingResponse(res.status, body);
+    if (verdict === "not_paired") {
+      setLink({ state: "not_paired", at: link.at, error: body.error ?? "This device isn't paired with the Hub." });
+      return false;
+    }
+    if (verdict !== "online") throw new Error(`The Hub said ${res.status}`);
     setLink({ state: "online", at: Date.now() });
     return true;
   } catch (e) {
@@ -175,9 +181,13 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
       inflight.delete(ctl);
     }
     stuck = 0;
-    setLink({ state: "online", at: Date.now() });
     const body = await res.json().catch(() => ({}));
-    if (res.status === 401) throw new NotPaired(body.error ?? "This device isn't paired with the Hub.");
+    if (res.status === 401) {
+      const msg = body.error ?? "This device isn't paired with the Hub.";
+      setLink({ state: "not_paired", at: link.at, error: msg });
+      throw new NotPaired(msg);
+    }
+    setLink({ state: "online", at: Date.now() });
     if (!res.ok) throw new Error(body.error ?? `The Hub said ${res.status}`);
     return body as T;
   }
@@ -200,6 +210,10 @@ async function fromHub<T>(cmd: string, args: Record<string, unknown>): Promise<T
     return v;
   } catch (e) {
     const { code, message } = (e ?? {}) as Partial<HubLinkErrorPayload>;
+    if (code === "not_paired") {
+      setLink({ state: "not_paired", at: link.at, error: message });
+      throw new Error(message ?? "This computer is no longer paired with the Hub.");
+    }
     if (code === "unreachable") {
       setLink({ state: "offline", at: link.at, error: message });
       throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this computer is on the same network.");
@@ -1841,6 +1855,11 @@ export const api = {
     if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
     return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
   },
+  /** Fetches a kept .3mf from the Hub into this computer's working copies and reserves a local output path for Fit to a printer. */
+  async hubCopyFit(id: string, from: string, code: string, printer: string, printerId?: string): Promise<{ source: string; output: string; rebuilt?: string[] }> {
+    if (inTauri) return fromHub("hub_copy_fit", { id, from, code, printer, printerId: printerId ?? null });
+    return { source: `/Models/${id}/${from}`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  },
   /** Rebuilds the cached STL mesh for a STEP/STP part via OrcaSlicer. */
   async vaultStepRebuild(id: string, path: string): Promise<{ path: string; rebuilt: boolean }> {
     if (remote) return vcall("vault_step_rebuild", { id, path });
@@ -1858,6 +1877,13 @@ export const api = {
     const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open(folder ? { directory: true, multiple: false, title: "Choose the model's folder" } : { directory: false, multiple: false, title: "Choose a model", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
     return typeof picked === "string" ? picked : null;
+  },
+  /** Picks one or more model files to bring into the Vault (desktop). */
+  async pickModels(): Promise<string[]> {
+    if (!inTauri) return ["~/Downloads/Swing_Bin.3mf", "~/Downloads/Cable_Clip.stl"];
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: false, multiple: true, title: "Choose model files", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
+    return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
   },
   /** Picks files to add to a model (desktop). */
   async pickFiles(kind: "part" | "doc" | "image"): Promise<string[]> {

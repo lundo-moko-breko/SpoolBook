@@ -27,6 +27,14 @@ pub const FILE_COMMANDS: &[(&str, &str)] = &[
     ("printer_queue_add", "path"),
 ];
 
+/// These only look at the file. The command that uses it comes next, so it stays.
+const ONLY_LOOKS: &[&str] = &["vault_inspect", "printer_print_info"];
+
+/// Whether the Hub deletes the files it was sent once this command succeeds.
+pub fn uses_up_files(cmd: &str) -> bool {
+    !ONLY_LOOKS.contains(&cmd)
+}
+
 /// Said when a ticket is no good any more; the computer then sends the file again.
 pub const FILE_GONE: &str = "The Hub doesn't have that file any more. Try again.";
 
@@ -110,31 +118,48 @@ impl Uploads {
         });
     }
 
-    fn file(&self, device: &str, ticket: &Value) -> Result<Value, String> {
+    fn file(&self, device: &str, ticket: &Value) -> Result<(String, Value), String> {
         let id = ticket.as_str().and_then(|t| t.strip_prefix(TICKET)).ok_or("Send the file to the Hub first.")?;
         let list = self.list.lock().unwrap();
         let u = list.get(id).filter(|u| u.device == device && u.until > Instant::now() && u.file.is_file()).ok_or(FILE_GONE)?;
-        Ok(Value::String(u.file.to_string_lossy().into_owned()))
+        Ok((id.to_string(), Value::String(u.file.to_string_lossy().into_owned())))
     }
 
     /// Puts the files in place of the tickets. Refuses anything else, so a
-    /// device can't name a file that is on the Hub's computer.
-    pub(crate) fn resolve(&self, device: &str, cmd: &str, args: &mut Value) -> Result<(), String> {
-        let Some((_, key)) = FILE_COMMANDS.iter().find(|(c, _)| *c == cmd) else { return Ok(()) };
+    /// device can't name a file that is on the Hub's computer. Returns the
+    /// ticket ids to delete once the command succeeds: none if it only looks.
+    pub(crate) fn resolve(&self, device: &str, cmd: &str, args: &mut Value) -> Result<Vec<String>, String> {
+        let Some((_, key)) = FILE_COMMANDS.iter().find(|(c, _)| *c == cmd) else { return Ok(Vec::new()) };
         // The app reads the inner arguments when there are any.
         let at = if args.get("args").is_some() { &mut args["args"] } else { args };
         match at.get_mut(*key) {
             Some(Value::Array(all)) => {
+                let mut ids = Vec::with_capacity(all.len());
                 for t in all {
-                    *t = self.file(device, t)?;
+                    let (id, path) = self.file(device, t)?;
+                    *t = path;
+                    ids.push(id);
                 }
-                Ok(())
+                Ok(if uses_up_files(cmd) { ids } else { Vec::new() })
             }
             Some(t) => {
-                *t = self.file(device, t)?;
-                Ok(())
+                let (id, path) = self.file(device, t)?;
+                *t = path;
+                Ok(if uses_up_files(cmd) { vec![id] } else { Vec::new() })
             }
             None => Err("Send the file to the Hub first.".into()),
+        }
+    }
+
+    /// Removes uploaded files after the command that used them has succeeded.
+    pub(crate) fn consume(&self, ids: &[String]) {
+        if ids.is_empty() {
+            return;
+        }
+        let mut list = self.list.lock().unwrap();
+        for id in ids {
+            list.remove(id);
+            let _ = std::fs::remove_dir_all(self.dir.join(id));
         }
     }
 }
@@ -151,7 +176,8 @@ mod tests {
         let t = u.receive("a", "Clip.3mf", Body::from("solid")).await.unwrap();
 
         let mut ok = json!({ "path": t, "plan": {} });
-        u.resolve("a", "vault_add", &mut ok).unwrap();
+        let ids = u.resolve("a", "vault_add", &mut ok).unwrap();
+        assert_eq!(ids.len(), 1);
         let path = ok["path"].as_str().unwrap().to_string();
         assert!(path.ends_with("Clip.3mf"));
         assert_eq!(std::fs::read(&path).unwrap(), b"solid");
@@ -171,7 +197,50 @@ mod tests {
             assert!(u.resolve("a", cmd, &mut args).is_err(), "{cmd} {args}");
         }
         // Commands without a file pass.
-        u.resolve("a", "list_records", &mut json!({ "path": "x" })).unwrap();
+        assert!(u.resolve("a", "list_records", &mut json!({ "path": "x" })).unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn looking_at_a_file_keeps_it_for_the_command_that_uses_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let u = Uploads::new(dir.path().join("up"));
+        for (look, then) in [("vault_inspect", "vault_add"), ("printer_print_info", "printer_print_start")] {
+            let t = u.receive("a", "one.3mf", Body::from("one")).await.unwrap();
+            let looked = u.resolve("a", look, &mut json!({ "path": t })).unwrap();
+            u.consume(&looked);
+            let used = u.resolve("a", then, &mut json!({ "path": t })).unwrap();
+            assert_eq!(used.len(), 1, "{then}");
+            u.consume(&used);
+            assert_eq!(u.resolve("a", then, &mut json!({ "path": t })).unwrap_err(), FILE_GONE);
+        }
+    }
+
+    #[tokio::test]
+    async fn consumed_uploads_are_deleted_while_unconsumed_stay_for_retry() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = dir.path().join("up");
+        let u = Uploads::new(at.clone());
+        let t1 = u.receive("a", "one.3mf", Body::from("one")).await.unwrap();
+        let t2 = u.receive("a", "two.3mf", Body::from("two")).await.unwrap();
+
+        // Resolving without consuming (e.g. command returned an error) keeps the file for another try.
+        let mut first = json!({ "paths": [t1, t2] });
+        let ids = u.resolve("a", "vault_add_files", &mut first).unwrap();
+        assert_eq!(ids.len(), 2);
+        let p1 = PathBuf::from(first["paths"][0].as_str().unwrap());
+        let p2 = PathBuf::from(first["paths"][1].as_str().unwrap());
+        assert!(p1.is_file() && p2.is_file());
+
+        // Retry resolves the same tickets cleanly.
+        let mut retry = json!({ "paths": [t1, t2] });
+        let ids_again = u.resolve("a", "vault_add_files", &mut retry).unwrap();
+        assert_eq!(ids_again, ids);
+
+        // Once the command succeeds and consumes the tickets, files and directories are gone immediately.
+        u.consume(&ids_again);
+        assert!(!p1.exists() && !p2.exists());
+        assert_eq!(std::fs::read_dir(&at).unwrap().count(), 0);
+        assert_eq!(u.resolve("a", "vault_add", &mut json!({ "path": t1 })).unwrap_err(), FILE_GONE);
     }
 
     #[tokio::test]

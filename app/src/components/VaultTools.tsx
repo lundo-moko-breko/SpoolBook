@@ -9,7 +9,7 @@ export default function VaultTools(props: {
   /** On a computer: Transmogrify a .3mf from a folder. */
   onFitFile?: () => void;
   /** The open model, when it has something to fit. */
-  fitModel?: { title: string; go: () => void };
+  fitModel?: { title: string; go: () => void; disabled?: string };
   /** On a computer: the folders that bring models in. */
   onWatchers?: () => void;
   watchersOff?: boolean;
@@ -20,9 +20,9 @@ export default function VaultTools(props: {
       <section>
         <h3>Files</h3>
         {props.fitModel && (
-          <button type="button" className="vault-tool" onClick={props.fitModel.go}>
+          <button type="button" className="vault-tool" disabled={!!props.fitModel.disabled} title={props.fitModel.disabled} onClick={props.fitModel.go}>
             <b>Fit this model to a printer…</b>
-            <span>Sets up {props.fitModel.title} for one of your printers and its filaments.</span>
+            <span>{props.fitModel.disabled ?? `Sets up ${props.fitModel.title} for one of your printers and its filaments.`}</span>
           </button>
         )}
         {props.onFitFile && (

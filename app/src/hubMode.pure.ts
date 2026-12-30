@@ -208,11 +208,13 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   vaultProjectMesh: { route: "hub", command: "vault_project_mesh", reason: "The Hub answers this for joined computers only (COMPUTER_ALLOWED)." },
   vaultPartThumb: { route: "hub", command: "vault_part_thumb", reason: "In Hub ALLOWED; fetches a part thumbnail from the Hub." },
   vaultPartsProject: { route: "hub", command: "vault_parts_project", reason: "In Hub ALLOWED; builds a project from selected Vault parts on the Hub." },
+  hubCopyFit: { route: "here", command: "hub_copy_fit", reason: "Fetches a kept .3mf from the Hub and reserves a local output path in this computer's working copies for Fit to a printer." },
   vaultStepRebuild: { route: "hub", command: "vault_step_rebuild", reason: "In Hub ALLOWED; rebuilds a STEP preview mesh on the Hub." },
   vaultRecentProjects: { route: "here", command: "vault_recent_projects", reason: "Not in ALLOWED; lists recent slicer project files on this computer." },
 
   // ---- Local file & folder pickers ----
   pickModel: { route: "here", reason: "Opens a native file picker on this computer." },
+  pickModels: { route: "here", reason: "Opens a native multi-file picker for Vault models on this computer." },
   pickFiles: { route: "here", reason: "Opens a native multi-file picker on this computer." },
   pickAnyFolder: { route: "here", reason: "Opens a native folder picker on this computer." },
   pickSliced: { route: "here", reason: "Opens a native sliced-file picker on this computer." },

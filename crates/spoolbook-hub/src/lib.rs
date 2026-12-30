@@ -37,7 +37,7 @@ use serde_json::{json, Value};
 use spoolbook_forward::{Category, LogEvent, Severity};
 
 pub use own_cert::{OwnCert, OwnCertInfo};
-pub use uploads::{FILE_COMMANDS, FILE_GONE};
+pub use uploads::{uses_up_files, FILE_COMMANDS, FILE_GONE};
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
@@ -880,11 +880,14 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
         return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
     }
-    if computer {
-        if let Err(e) = s.uploads.resolve(&device.id, &cmd, &mut args) {
-            return fail(StatusCode::BAD_REQUEST, &e);
+    let used_uploads = if computer {
+        match s.uploads.resolve(&device.id, &cmd, &mut args) {
+            Ok(ids) => ids,
+            Err(e) => return fail(StatusCode::BAD_REQUEST, &e),
         }
-    }
+    } else {
+        Vec::new()
+    };
     // The app learns who is calling from the Hub, never from the caller.
     if let Value::Object(m) = &mut args {
         m.insert("_device".into(), json!({ "id": device.id, "name": device.name, "kind": device.kind }));
@@ -936,7 +939,10 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     }
     // Commands read and write files; keep them off the async threads.
     match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
-        Ok(Ok(v)) => Json(v).into_response(),
+        Ok(Ok(v)) => {
+            s.uploads.consume(&used_uploads);
+            Json(v).into_response()
+        }
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }

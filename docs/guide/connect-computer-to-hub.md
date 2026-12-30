@@ -47,8 +47,8 @@ Nothing is saved until you click **Connect** on the **Ready to connect** screen,
 
 ## When the Hub is offline or this computer is removed
 
-- If the Hub computer is offline or unreachable, a banner at the top of the window says the Hub cannot be reached and offers **Try again**; you can also click **Check again** in **Device Settings › Hub connection**. While the Hub is unreachable, **Hub Settings** is read-only until it comes back, while **Device Settings** still works.
-- If this computer is removed under **Hub Settings › Paired devices** on the Hub, the banner shows **Pair again** and **Device Settings › Hub connection** shows **Pair again…**. Copy a fresh pairing link on the Hub and pair again — your saved folder choices and previous local folder are kept.
+- If the Hub computer is offline or unreachable, a banner at the top of the window says the Hub cannot be reached and offers **Try again**; you can also click **Check again** in **Device Settings › Hub connection**. SpoolBook also keeps checking for the Hub automatically in the background (even while you are typing in a field, without losing what you typed) and reconnects as soon as it answers. While the Hub is unreachable, **Hub Settings** is read-only until it comes back, while **Device Settings** still works.
+- If this computer is removed under **Hub Settings › Paired devices** on the Hub, SpoolBook notices right away: the banner shows **Pair again** and **Device Settings › Hub connection** shows **Pair again…**. Copy a fresh pairing link on the Hub and pair again — your saved folder choices and previous local folder are kept.
 
 ## Disconnect from the Hub
 
@@ -78,11 +78,11 @@ A copy you saved is never replaced: opening the same model again opens your copy
 
 A joined computer shows your spools, filaments, printers, locations, labels, models, and pictures from the Hub, and what you change is saved there. **Device Settings** stay about this computer.
 
-You can also add models and files to the **Vault**, start a print, or add one to a printer's queue with a file from this computer. SpoolBook sends the file to the Hub first, so a big one takes a moment. One file can be up to 1 GB. To add a whole folder, zip it first.
+You can also add one or more model files to the **Vault** (by picking files or dragging and dropping them), fit a kept `.3mf` project in the **Vault** to a printer, start a print, or add one to a printer's queue with a file from this computer. SpoolBook sends the file to the Hub first, so a big one takes a moment. One file can be up to 1 GB. To add a whole folder, zip it first.
 
 These still have to be done on the Hub's computer:
 
-- Removing models from the **Vault**, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
+- Removing models from the **Vault**, adding or changing **Vault watchers** (you can view them here), building a fitted project from loose parts, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
 - Everything in **Trash**.
 - Setting up printer connections. (**Find on my network** works: the Hub looks for printers, and you link or add them here. Turning it on and hiding a printer is done on the Hub's computer.)
 - Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.

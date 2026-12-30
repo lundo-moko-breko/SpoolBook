@@ -82,6 +82,7 @@ export function PartsBrowser(props: {
   a: Artifact;
   canOpen: boolean;
   canEdit: boolean;
+  projectDisabledReason?: string;
   onView: (p: VaultPart) => void;
   onEdit: (parts: VaultPart[]) => void;
   onProject: (parts: VaultPart[]) => void;
@@ -171,7 +172,7 @@ export function PartsBrowser(props: {
         {props.onAdd && <button className="btn small-btn" onClick={props.onAdd}>+ Add parts…</button>}
         {props.canEdit && <button className="btn small-btn" disabled={!picked.length} onClick={() => props.onEdit(picked)}>Edit {picked.length > 1 ? `${picked.length} parts` : "part"}…</button>}
         {props.canOpen && (
-          <button className="btn small-btn primary" disabled={!printable.length} onClick={() => props.onProject(printable)} title="Makes a .3mf with these parts and fits it to a printer">
+          <button className="btn small-btn primary" disabled={!printable.length || !!props.projectDisabledReason} onClick={() => props.onProject(printable)} title={props.projectDisabledReason ?? "Makes a .3mf with these parts and fits it to a printer"}>
             New project for a printer{picked.length ? ` (${printable.length})` : ""}…
           </button>
         )}

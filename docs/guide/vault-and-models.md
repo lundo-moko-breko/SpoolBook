@@ -25,10 +25,10 @@ The panel beside your models has two tabs, like file folders. Click **‹** to p
   - **Fit this model to a printer…** shows when a model with a project or parts is open.
   - **Transmogrify a file…** picks any `.3mf` on your computer and opens it in **Print setup**, ready to fit to a printer. See [How to fit a project to another printer](fit-project-to-printer.md).
   - **Preview G-code…** shows a sliced file from this device layer by layer.
-  - **Watchers…** sets up folders that bring new models in on their own.
+  - **Watchers…** sets up folders that bring new models in on their own. You can view watchers from a phone or a joined computer too; adding or changing them is done on the Hub's computer.
   - **Vault view** sets what **Recently added** shows (the newest 20 or 50, or the last 7, 30 or 90 days) and how many models **Recently edited** shows. Each device keeps its own choice.
 
-**Transmogrify a file…** and **Watchers…** are on computers only.
+**Transmogrify a file…** is on computers only.
 
 ## Models with several parts
 

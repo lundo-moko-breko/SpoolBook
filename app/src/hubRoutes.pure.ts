@@ -34,7 +34,7 @@ const HUB = new Set([
 /** About this computer itself: its slicers, permissions, updates and its connection to the Hub. */
 const HERE = new Set([
   "calibration_project", "donate_get", "donate_set", "filament_preset_detail", "filament_presets",
-  "filament_presets_cast", "hub_copy_again", "hub_copy_discard", "hub_copy_list", "hub_copy_open", "hub_copy_path", "hub_copy_unsent", "hub_link_check", "hub_link_connect", "hub_link_disconnect", "hub_link_folders",
+  "filament_presets_cast", "hub_copy_again", "hub_copy_discard", "hub_copy_fit", "hub_copy_list", "hub_copy_open", "hub_copy_path", "hub_copy_unsent", "hub_link_check", "hub_link_connect", "hub_link_disconnect", "hub_link_folders",
   "hub_link_joined", "hub_link_status", "keep_awake_get", "keep_awake_set", "library_look", "os_open_settings",
   "os_permissions", "portal_go", "portal_open", "portal_sites", "preset_cast", "preset_cast_plan", "preset_pull",
   "presets_scan", "project_file_mesh", "project_file_view", "project_read", "recipe_presets", "recipe_presets_cast", "save_file", "slicer_accounts",
@@ -49,3 +49,33 @@ export type HubRoute = "hub" | "here" | "refused";
 export const hubRoute = (cmd: string): HubRoute => (HUB.has(cmd) ? "hub" : HERE.has(cmd) ? "here" : "refused");
 
 export const NOT_WHILE_JOINED = "This can't be done from a computer connected to a Hub yet. Do it on the Hub's computer.";
+
+export const JOINED_PARTS_FIT_REASON = "Make a .3mf project first on a joined computer, or fit from parts on the Hub's computer.";
+
+export type FitProjectRoute = "hub_copy_fit" | "vault_parts_project" | "blocked";
+
+/** How FitToPrinter prepares source and output paths on this computer. */
+export const fitProjectRoute = (joined: boolean, hasFrom: boolean): FitProjectRoute =>
+  !joined ? "vault_parts_project" : hasFrom ? "hub_copy_fit" : "blocked";
+
+export const WATCHERS_HUB_ONLY_NOTE = "Change these on the Hub's computer.";
+
+/** Whether this device can open Watchers, change them, or remove a model from the Vault. */
+export function vaultAccess(env: {
+  inHub: boolean;
+  inDemo: boolean;
+  joined: boolean;
+  wallLink?: boolean;
+  bridgePrinter?: boolean;
+}): {
+  showWatchers: boolean;
+  watchersReadOnly: boolean;
+  canRemove: boolean;
+} {
+  const restricted = env.inDemo || Boolean(env.wallLink) || Boolean(env.bridgePrinter);
+  return {
+    showWatchers: !restricted,
+    watchersReadOnly: env.inHub || env.joined,
+    canRemove: !env.inHub && !env.inDemo && !env.joined,
+  };
+}

@@ -10,7 +10,8 @@ import { portal } from "./portal";
 import Spool from "./Spool";
 import { looksLike, slotSpools, duration } from "../pages/Monitor";
 import { spoolColor } from "../spools";
-import { makePrintId, recordStart, type RunSlot } from "../printRuns";
+import { loadPrints } from "../prints";
+import { isClosedRun, isUnsureStartError, makePrintId, recordStart, startPrintButtonState, type RunSlot } from "../printRuns";
 import type { Artifact, QueueChoices, StoredRecord } from "../types";
 import { fitOf, printerName } from "../printFit";
 import { printerCode } from "../printerCode";
@@ -90,11 +91,25 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   const [openMonitor, setOpenMonitor] = useState(readOpenMonitor);
   const [others, setOthers] = useState<LiveEntry[]>([props.entry]);
   const [targetId, setTargetId] = useState(props.entry.id);
+  const [unsure, setUnsure] = useState(false);
+  // One print id per dialog (kept across retries so a retry never adds a second PrintRecord).
+  const attemptRef = useRef<{ printerId: string; id: string } | null>(null);
+  const refreshLive = () => {
+    api.printersLive().then((all) => {
+      setOthers(pending ? all.filter((e) => e.id === props.entry.id) : all.filter((e) => e.live.control === "anycubic" || e.live.control === "bambu" || e.id === props.entry.id));
+    }).catch(() => {});
+  };
   useEffect(() => {
     // A file a slicer sent belongs to its printer.
     if (pending) return;
-    api.printersLive().then((all) => setOthers(all.filter((e) => e.live.control === "anycubic" || e.live.control === "bambu" || e.id === props.entry.id))).catch(() => {});
+    refreshLive();
   }, [props.entry.id]);
+  useEffect(() => {
+    if (!unsure) return;
+    refreshLive();
+    const t = window.setInterval(refreshLive, 3000);
+    return () => window.clearInterval(t);
+  }, [unsure, props.entry.id]);
   const entry = others.find((e) => e.id === targetId) ?? props.entry;
   const printer = ws.companions.find((c) => c.record.id === entry.id)?.record ?? props.printer;
   const l = entry.live;
@@ -285,7 +300,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   }, [map]);
   const busyPrinter = l.state === "printing" || l.state === "paused";
   // While it prints, the card queues the file with these choices; "Plate cleared, start next" starts it.
-  const queueing = busyPrinter;
+  // After an unsure answer, stay in retry mode rather than switching into queueing.
+  const queueing = busyPrinter && !unsure;
   // The file must be sliced for this printer model (and nozzle, unless you say so).
   const fit = file ? fitOf(file, printer) : ({ ok: true } as const);
   const [allowNozzle, setAllowNozzle] = useState(false);
@@ -293,15 +309,18 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
   useEffect(() => {
     setAllowNozzle(false);
     setAllowUnknown(false);
+    setUnsure(false);
+    attemptRef.current = null;
   }, [targetId, file?.name]);
   const fitBlocks = !fit.ok && (fit.kind === "printer" || (fit.kind === "nozzle" && !allowNozzle) || (fit.kind === "unknown" && !allowUnknown));
   const blocked = fitBlocks || !file || (!path && !pending) || (queueing ? rows.some((r) => !r.slot) : !l.online || rows.some((r) => !r.slot || r.slot.status !== "loaded"));
   const warnings = rows.reduce((n, r) => n + r.warnings.length, 0);
+  const primaryBtn = startPrintButtonState({ busy, hasFile: !!file, queueing, unsure, busyPrinter, blocked, warnings });
   useEffect(() => {
-    if (props.focusStart && file && !blocked && !busy) {
+    if (props.focusStart && file && !primaryBtn.disabled) {
       startBtnRef.current?.focus();
     }
-  }, [props.focusStart, file, blocked, busy]);
+  }, [props.focusStart, file, primaryBtn.disabled]);
 
   const start = async () => {
     if (!file || (!path && !pending)) return;
@@ -353,7 +372,11 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         return;
       }
       const startIso = new Date().toISOString();
-      const printId = makePrintId(printer.id, startIso);
+      // The try before may have printed after all, or been given up on: this is a new print then.
+      const before = attemptRef.current;
+      const closed = before ? (await loadPrints()).some((p) => p.record.id === before.id && isClosedRun(p.record)) : false;
+      if (!before || before.printerId !== printer.id || closed) attemptRef.current = { printerId: printer.id, id: makePrintId(printer.id, startIso) };
+      const printId = attemptRef.current!.id;
       let note = "";
       let startWarning: string | undefined;
       try {
@@ -366,8 +389,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           note = ` ${m}`;
           startWarning = m;
         } else {
-          const lower = m.toLowerCase();
-          if (lower.startsWith("the file is on the printer") || lower.includes("didn't confirm") || lower.includes("timed out") || lower.includes("timeout")) {
+          if (isUnsureStartError(m)) {
+            setUnsure(true);
             await recordStart(printer.id, jobName.trim() || file.name, plan, file.total_g, m, { id: printId, start: startIso }).catch(() => {});
           }
           throw e;
@@ -558,6 +581,12 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
         })()}
         {file && enclosed && <EnclosureTips tips={enclosureTips(file.filaments.map((f) => f.material))} />}
         {file && <p className="small muted">When the print ends, SpoolBook takes the grams off the spools in these slots: all of them for a finished print, the share it got through if it stops.</p>}
+        {unsure && (
+          <div className="notice small" role="status">
+            The print may have started. Look at {entry.nickname} before sending it again.
+            {busyPrinter && " It reports that it's busy right now."}
+          </div>
+        )}
         {error && <div className="notice error">{error}</div>}
         {pending && file && vaultModels.length > 0 && (
           <div className="start-vault small">
@@ -590,8 +619,8 @@ export default function StartPrint(props: { entry: LiveEntry; printer: Companion
           ) : (
             <button className="btn" onClick={props.onClose}>Cancel</button>
           )}
-          <button ref={startBtnRef} className="btn primary" disabled={busy || blocked} onClick={start}>
-            {busy && file ? (queueing ? "Queueing…" : "Sending…") : queueing ? "Queue it" : warnings ? "Start anyway" : "Start print"}
+          <button ref={startBtnRef} className="btn primary" disabled={primaryBtn.disabled} onClick={start}>
+            {primaryBtn.label}
           </button>
         </div>
       </div>

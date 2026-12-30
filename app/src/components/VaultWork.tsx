@@ -14,6 +14,7 @@ import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
 import { slicerOpenedToast } from "../homeMonitor.pure";
 import { readBoolPref, visibleReadyToPrint, writeBoolPref } from "../partB.pure";
+import { fitProjectRoute, JOINED_PARTS_FIT_REASON } from "../hubRoutes.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -291,13 +292,21 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; draft?: Vaul
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void; onSlice?: (file: string) => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; joined?: boolean; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void; onSlice?: (file: string) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
-  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[] } | null>(null);
+  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[]; here?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [joined, setJoined] = useState(Boolean(props.joined));
+  useEffect(() => {
+    if (props.joined !== undefined) {
+      setJoined(props.joined);
+      return;
+    }
+    onJoinedComputer().then(setJoined).catch(() => {});
+  }, [props.joined]);
   const p = printers.find((x) => x.id === pid);
   // The printer's feeding slots with a spool in them, in its order: project filament N is slot N.
   const loaded = p
@@ -317,18 +326,30 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const [picks, setPicks] = useState<Record<string, number>>({});
   const partList = (props.parts ?? []).map((path) => ({ path, name: props.a.parts?.find((x) => x.path === path)?.name ?? path.split("/").pop() ?? path }));
   const pickFor = (path: string) => Math.min(picks[path] ?? 1, Math.max(1, loaded.length));
+  const blocked = fitProjectRoute(joined, Boolean(props.from)) === "blocked";
   const make = async () => {
     if (!p) return;
+    const isJoined = props.joined ?? (await onJoinedComputer());
+    const route = fitProjectRoute(isJoined, Boolean(props.from));
+    if (route === "blocked") {
+      setError(JOINED_PARTS_FIT_REASON);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
-      const bv = cat?.build_volume;
-      const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
-      const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
-      const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
-      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
-      setMade({ ...r, printer: p.id });
+      if (route === "hub_copy_fit") {
+        const r = await api.hubCopyFit(props.a.id, props.from!, printerCode(p.brand, p.model), p.nickname, p.id);
+        setMade({ ...r, printer: p.id, here: true });
+      } else {
+        const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
+        const bv = cat?.build_volume;
+        const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
+        const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
+        const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
+        const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
+        setMade({ ...r, printer: p.id, here: false });
+      }
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -383,9 +404,10 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             )}
             {!props.from && partList.length > 0 && loaded.length === 1 && <p className="muted small">Everything prints with {loaded[0].name} ({loaded[0].label}).</p>}
             {props.parts && props.parts.length > 1 && <p className="muted small">Each part is placed once per its "how many to print", in rows on the plate. Arrange them in the slicer if they don't fit.</p>}
+            {blocked && <div className="notice">{JOINED_PARTS_FIT_REASON}</div>}
             <div className="modal-foot">
               <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
-              <button className="btn primary" disabled={busy || !p} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
+              <button className="btn primary" disabled={busy || !p || blocked} title={blocked ? JOINED_PARTS_FIT_REASON : undefined} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
             </div>
           </>
         ) : (
@@ -403,7 +425,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                   // Saved to the Vault only: keep it as that printer's project (its own branch).
                   const branch = printerCode(p.brand, p.model).toLowerCase();
                   try {
-                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`);
+                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`, !!made.here);
                     props.onKept?.(r);
                     const kept = r.record.revisions?.filter((x) => x.branch === branch).slice(-1)[0]?.file ?? r.record.revisions?.slice(-1)[0]?.file;
                     props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). ${props.onSlice && kept ? "Slicing it next." : "Use Slice… or Open in the slicer from there."}${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
@@ -549,7 +571,7 @@ type Ready = { path: string; work: boolean; info: SlicedFile | null | undefined;
  */
 const READY_EXPANDED_KEY = "spoolbook.vault.readyExpanded";
 
-export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; justSliced?: string | null; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
+export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; justSliced?: string | null; fitDisabledReason?: string; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
   const ws = useWorkshop();
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
@@ -668,7 +690,7 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
           {missing.map((c) => (
             <span key={c.id}>
               Not sliced for {c.nickname} yet.
-              {props.onFit && <button className="linkish" onClick={() => props.onFit!(c.id)}>Set it up for {c.nickname}…</button>}
+              {props.onFit && <button className="linkish" disabled={!!props.fitDisabledReason} title={props.fitDisabledReason} onClick={() => props.onFit!(c.id)}>Set it up for {c.nickname}…</button>}
             </span>
           ))}
         </div>

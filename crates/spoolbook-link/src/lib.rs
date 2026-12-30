@@ -375,6 +375,19 @@ pub fn file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &str, pa
     Ok((size, r.into_reader()))
 }
 
+/// Largest file a joined computer may send to the Hub (matches the Hub's limit).
+pub const FILE_MAX: u64 = 1024 * 1024 * 1024;
+
+fn check_send_size(size: u64) -> Result<(), Error> {
+    if size == 0 {
+        return Err(other("That file is empty."));
+    }
+    if size > FILE_MAX {
+        return Err(other("That file is too big to send to the Hub (over 1 GB). Add it on the Hub's computer."));
+    }
+    Ok(())
+}
+
 /// Sends a file for a command that takes one, and gives the ticket to put in
 /// its place.
 pub fn send_file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &std::path::Path) -> Result<String, Error> {
@@ -383,6 +396,7 @@ pub fn send_file(a: &ureq::Agent, urls: &mut Vec<String>, token: &str, path: &st
         return Err(other("A folder can't be sent to the Hub yet. Choose the file, or zip the folder first."));
     }
     let size = std::fs::metadata(path).map_err(cant)?.len();
+    check_send_size(size)?;
     std::fs::File::open(path).map_err(cant)?;
     let name: String = path.file_name().unwrap_or_default().to_string_lossy().bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
     let r: Value = each(urls, |u| {
@@ -411,4 +425,32 @@ pub fn status(a: &ureq::Agent, urls: &mut Vec<String>, token: &str) -> Result<Va
         }
     }
     Ok(hub)
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+
+    #[test]
+    fn checks_file_size_before_sending() {
+        assert!(check_send_size(0).is_err());
+        assert!(check_send_size(1).is_ok());
+        assert!(check_send_size(FILE_MAX).is_ok());
+        let over = check_send_size(FILE_MAX + 1).unwrap_err();
+        assert_eq!(over.code, Code::Other);
+        assert!(over.message.contains("1 GB"), "{}", over.message);
+    }
+
+    #[test]
+    fn send_file_rejects_empty_and_dir_before_network() {
+        let dir = tempfile::tempdir().unwrap();
+        let empty = dir.path().join("empty.3mf");
+        std::fs::write(&empty, b"").unwrap();
+        let agent = ureq::AgentBuilder::new().build();
+        let mut urls = Vec::new();
+        assert!(send_file(&agent, &mut urls, "tok", dir.path()).is_err());
+        let err = send_file(&agent, &mut urls, "tok", &empty).unwrap_err();
+        assert_eq!(err.code, Code::Other);
+        assert!(err.message.contains("empty"), "{}", err.message);
+    }
 }
