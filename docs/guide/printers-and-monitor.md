@@ -15,6 +15,21 @@ order: 20
 - Record what nozzle size is installed and which spool is loaded in each slot.
 - Connect a printer over your local network for live status and camera feeds using [How to connect a printer](connect-a-printer.md).
 
+### Suggested color mixes
+
+When a printer has at least two solid-color spools of the same material loaded (for example, two PLA spools), open **Suggested color mixes** under **Loaded** to see extra shades you can make without changing spools, or pick a target color to find the closest mix.
+
+A mix is a virtual filament made by alternating two or three physical spools of the same material in thin layers so the eye reads a blended color. The swatches are estimates calculated from your spools' listed colors — real filament pigments, opacity, layer height, and room lighting will shift the finished print, so print a small test swatch when a shade matters.
+
+To use a mix in OrcaSlicer (2.5.0 or newer):
+
+1. Make sure the same physical filaments are in your project's filament list in OrcaSlicer.
+2. Open the "Mixed Filament" section under the filament list and add a mixed filament using the two or three slots and percentage shares from SpoolBook.
+3. Assign that mixed filament slot to an object, part, feature, or painted area just like a physical spool.
+4. For finer blending, turn on "Mixed color sublayer" under Process › Quality (see the [OrcaSlicer 2.5.0 release notes](https://www.orcaslicer.com/wiki/releases/release_2_5_0_alpha) and [Multicolor settings](https://www.orcaslicer.com/wiki/print_settings/multimaterial/multimaterial_settings_multicolor)).
+
+Printing mixed filaments requires OrcaSlicer 2.5.0 or newer, or Bambu Studio 2.5.3 or newer.
+
 ## Printer monitor
 
 When your printers are connected, **Printer monitor** displays:

@@ -124,6 +124,14 @@ const PAGES = [
   } },
   { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
+  { name: "printer-mixes", nav: "My printers", then: async (p) => {
+    await p.click(".pcard >> nth=0");
+    await p.waitForSelector(".suggested-mixes-summary");
+    await p.click(".suggested-mixes-summary");
+    await p.waitForSelector(".mix-item");
+    await p.click("button:has-text('Find closest')");
+    await p.waitForSelector(".mix-closest-result");
+  } },
   { name: "filaments", nav: "My filaments" },
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },

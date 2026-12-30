@@ -483,25 +483,21 @@ export function closestMix(slots: readonly LoadedSlot[], targetHex: string): Clo
           }
         }
       } else {
-        // Coarse-to-fine search keeps 16-slot runs well under 0.5 s while still
-        // checking full 5% steps on the best candidate triples.
+        // Coarse-to-fine search keeps 16-slot runs well under 0.5 s even under
+        // CPU contention while still checking full 5% steps on the best triples.
+        const screenSplit: readonly [number, number, number] = [0.35, 0.35, 0.3];
         const topTriples: { triple: EligibleSlot[]; dist: number }[] = [];
         for (let i = 0; i < list.length; i++) {
           for (let j = i + 1; j < list.length; j++) {
             for (let k = j + 1; k < list.length; k++) {
               const triple = [list[i], list[j], list[k]];
-              let tripleBest = Infinity;
-              for (const split of THREE_SPLITS_COARSE) {
-                const m = makeMix(material, triple, split);
-                const d = deltaE2000(m.lab, targetLab);
-                if (d < tripleBest) tripleBest = d;
-              }
-              topTriples.push({ triple, dist: tripleBest });
+              const m = makeMix(material, triple, screenSplit);
+              topTriples.push({ triple, dist: deltaE2000(m.lab, targetLab) });
             }
           }
         }
         topTriples.sort((a, b) => a.dist - b.dist);
-        const refineLimit = Math.min(40, topTriples.length);
+        const refineLimit = Math.min(25, topTriples.length);
         for (let idx = 0; idx < refineLimit; idx++) {
           const triple = topTriples[idx].triple;
           for (const split of THREE_SPLITS) {
