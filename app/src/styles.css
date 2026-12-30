@@ -2397,6 +2397,15 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-path { font-family: ui-monospace, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
 .vault-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
 .vault-table td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.vault-project { display: flex; gap: 10px; align-items: flex-start; }
+.vault-project-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* The metal "3D" badge. Its plate stays light in every theme, so the dark sides of the letters show. */
+.view3d-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 28px; margin-top: 2px; padding: 0; border: 1px solid #8b929c; border-radius: 9px; background: linear-gradient(180deg, #ffffff, #d5dae1); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); cursor: pointer; }
+.view3d-btn img { display: block; width: 29px; height: 18px; }
+.view3d-btn:hover { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 1px 3px rgba(0, 0, 0, .3); }
+.view3d-btn:active { background: linear-gradient(180deg, #d5dae1, #eef1f5); }
+.view3d-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) { .view3d-btn { width: 44px; height: 36px; margin-top: 0; } }
 .vault-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .vault-group { margin-bottom: 8px; }
 .vault-group-name { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 4px; }

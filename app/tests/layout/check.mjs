@@ -315,6 +315,11 @@ const PAGES = [
     if (collapsedAgain?.trim() !== "Show more") {
       throw new Error(`Show less did not collapse back: ${collapsedAgain}`);
     }
+    // The 3D badge beside a project's name opens the viewer.
+    await p.locator(".view3d-btn").first().click();
+    await p.waitForSelector(".model-viewer");
+    await p.locator(".model-viewer button:has-text('Close')").first().click();
+    await p.waitForSelector(".model-viewer", { state: "detached" });
   } },
   { name: "vault-model-tree", nav: "Vault", then: async (p) => {
     const mob = p.locator(".vault-tree-toggle-mob");
