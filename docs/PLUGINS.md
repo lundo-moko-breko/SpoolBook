@@ -105,7 +105,7 @@ Prices, notes, clients, addresses and codes are never handed out.
 | --- | --- |
 | `spools.weight` | `{ spool, remaining_g }`: filament left, without the spool itself |
 | `sensors.readings` | `[{ sensor, name, temperature_c, humidity_pct }]`: your own sensors. People link them to a place under Sensors |
-| `notices` | `{ key, title, text, level }`: a message. `level` is optional (`info` or `warning`, defaulting to `info`). The same `key` replaces the last one. 20 at a time, and 30 an hour |
+| `notices` | `{ key, title, text, level }`: a message. `title` is one line of up to 100 characters, `text` up to 500: longer ones are refused. `level` is `info` (when left out) or `warning`. The same `key` replaces the last one. 20 at a time, and 30 an hour |
 
 ## Filaments
 

@@ -3,11 +3,12 @@
   "id": "low-filament-list",
   "name": "Low filament list",
   "version": "1.0.0",
-  "summary": "Puts a weekly message on your Notifications page listing spools below a chosen weight.",
+  "summary": "Puts a weekly message on your Notifications page with the spools that are running low.",
   "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
   "license": "MIT",
   "access": [
-    { "read": "spools", "why": "To check how much filament is left on each spool." },
+    { "read": "spools", "why": "To see how much filament is left on each spool." },
+    { "read": "filaments", "why": "For the names of your filaments." },
     { "write": "notices", "why": "To post the weekly list of low spools." }
   ],
   "every_minutes": 60,

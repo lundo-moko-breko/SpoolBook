@@ -7,7 +7,8 @@
   "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
   "license": "MIT",
   "access": [
-    { "read": "prints", "why": "To read the printer, file, time and grams when a print ends." }
+    { "read": "prints", "why": "For the file, time and grams when a print ends." },
+    { "read": "printers", "why": "For the printer's name." }
   ],
   "events": ["print.ended"],
   "actions": [{ "id": "last", "label": "Show last print" }]

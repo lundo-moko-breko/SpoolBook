@@ -1,32 +1,31 @@
-// Logs a single summary line whenever a print ends.
+// Writes one line to the plug-in's log whenever a print ends.
 
-function formatDuration(start, end) {
-  if (!start || !end) return "time unknown";
-  const ms = Date.parse(end) - Date.parse(start);
-  if (!Number.isFinite(ms) || ms < 0) return "time unknown";
-  const totalMinutes = Math.round(ms / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
+function duration(start, end) {
+  const minutes = Math.round((Date.parse(end) - Date.parse(start)) / 60000);
+  if (!(minutes >= 0)) return null;
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
-function formatPrint(print) {
-  const printer = print.printer || "unknown printer";
-  const model = print.file || "unknown file";
-  const time = formatDuration(print.start, print.end);
-  const grams = typeof print.used_g === "number" ? `${print.used_g.toFixed(1)} g` : "grams unknown";
-  const status = print.status ? ` (${print.status})` : "";
-  return `${printer} — ${model} — ${time} — ${grams}${status}`;
+function describe(print) {
+  // A print only has its printer's id: the name is in `printers`.
+  const printer = spoolbook.read("printers").find((p) => p.id === print.printer);
+  return [
+    printer?.name || print.printer,
+    print.file,
+    duration(print.start, print.end),
+    typeof print.used_g === "number" ? `${Math.round(print.used_g)} g` : null,
+    print.status,
+  ]
+    .filter(Boolean) // what isn't known is left out
+    .join(", ");
 }
 
 export function onEvent(name, print) {
-  if (name !== "print.ended" || !print) return;
-  const line = formatPrint(print);
+  const line = describe(print);
   spoolbook.memory.set(line);
   spoolbook.log(line);
 }
 
 export function onAction() {
-  return spoolbook.memory.get() || "No finished print logged yet.";
+  return spoolbook.memory.get() || "No print has ended since this was turned on.";
 }

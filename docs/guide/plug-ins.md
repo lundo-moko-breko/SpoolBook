@@ -28,7 +28,7 @@ A plug-in adds something to SpoolBook, like telling Home Assistant when a print 
 
 **Homebridge** and **Log forwarding** come with SpoolBook, so they can't be removed.
 
-Example plug-ins include Print webhook, Weekly summary, Low filament list (a weekly notice of spools below a chosen weight) and Print finished note (a one-line log note with printer, file, time and grams when each print ends).
+Four small ones are good examples to learn from: Print webhook, Weekly summary, Low filament list (a weekly message with the spools that are running low) and Print finished note (one line in the plug-in's log for each print that ends).
 
 ## Share your Enchantments
 

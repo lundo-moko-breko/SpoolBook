@@ -1,6 +1,6 @@
 # Low filament list
 
-Once a week, checks your spools and puts a message on your Notifications page listing any that aren't used up and are at or below the weight you chose.
+Once a week, puts a message on your Notifications page with the spools that have the weight you chose or less left. When there are none, it stays quiet.
 
 1. Set **Low weight (g)** and press **Save**.
 2. Press **Check spools now** to see the list right away.
