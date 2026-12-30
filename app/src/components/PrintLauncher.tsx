@@ -3,13 +3,13 @@ import { api, inHub } from "../api";
 import { attunedFor, useAttunements } from "../attune";
 import { buildInputs, castKeepsColor, factsFor } from "../pages/Presets";
 import { guessPrinter } from "../printerPreset";
-import { clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
+import { type LoadedRecipes, clashes, comboList, enchantValues, layerName, loadRecipeSettings, recipeList } from "../recipes";
 import { baseMaterial, feederIssue, interfaceFit, materialOf, mixesTemps, sharedTemp } from "../supports";
 import { feedsOf, isAt, slotActive, slotLabel, spoolColor, spoolNo, switchManual } from "../spools";
 import ProjectViewer from "./ProjectViewer";
 import { fitProjectView } from "../projectView";
 import { setSiteDownload } from "../siteDownloads";
-import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, RecipeSettings, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
+import type { SlicerConnection, Companion, Feed, FilamentIn, ComparePicks, KeepSettings, PresetSpec, Recipe, RecipeIn, RecipeCombo, SlicerInfo, SpoolRecord, StandardPreset, StoredRecord } from "../types";
 import { underMaintenance } from "../tickets";
 import { useWorkshop } from "../workshop";
 import { slicersFor, useSlicers } from "./PrinterSlicers";
@@ -217,7 +217,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
   };
 
   // Recipes from the Enchantments tab.
-  const [recipeSettings, setRecipeSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
+  const [recipeSettings, setRecipeSettings] = useState<LoadedRecipes | undefined>();
   useEffect(() => {
     loadRecipeSettings().then(setRecipeSettings).catch(() => {});
   }, []);
@@ -670,10 +670,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
           <ProjectViewer
             path={source.path}
             title={`Preview on ${c.nickname}`}
-            note={[
-              bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`,
-              source.info.painted ? "painted colors aren't shown: each part has the color of its own filament" : "",
-            ].filter(Boolean).join(" · ")}
+            note={bedKnown ? "" : `the bed is the original project's, because ${preferred.name}'s preset doesn't give this printer's size`}
             load={{
               view: async () => {
                 const accounts = await api.slicerAccounts(preferred.id);

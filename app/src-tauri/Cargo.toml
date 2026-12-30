@@ -66,6 +66,9 @@ tauri-plugin-window-state = "2"
 tauri-plugin-updater = "2.14"
 # Running without a window (src/service.rs): the app's folders, and being told to stop.
 dirs = "7"
+# Plug-ins (src/plugins.rs).
+spoolbook-data = { path = "../../crates/spoolbook-data" }
+spoolbook-plugins = { path = "../../crates/spoolbook-plugins" }
 tokio = { version = "1", features = ["macros", "signal"] }
 
 [dev-dependencies]

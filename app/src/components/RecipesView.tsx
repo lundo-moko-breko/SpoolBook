@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useWorkshop } from "../workshop";
 import EnchantLab from "./EnchantLab";
+import ShareEnchantments from "./ShareEnchantments";
 import {
   bothInputs,
   castRecipes,
@@ -28,9 +29,10 @@ import {
   showStarters,
   starterOf,
   targetKey,
+  type LoadedRecipes,
   type RecipeTarget,
 } from "../recipes";
-import type { Recipe, RecipeCombo, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "../types";
+import type { Recipe, RecipeCombo, RecipePresetRow, SlicerInfo } from "../types";
 
 const SHORT: Record<RecipePresetRow["state"], string> = { new: "Not cast", current: "Up to date", outdated: "Needs update", edited: "Changed in slicer", foreign: "Name taken", none: "No base" };
 const errText = (e: unknown) => String(e).replace(/^Error: /, "");
@@ -43,9 +45,10 @@ const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]
  */
 export default function RecipesView(props: { slicers: SlicerInfo[] }) {
   const ws = useWorkshop();
-  const [settings, setSettings] = useState<StoredRecord<RecipeSettings> | undefined>();
+  const [settings, setSettings] = useState<LoadedRecipes | undefined>();
   const [editing, setEditing] = useState<Recipe | null>(null);
   const [lab, setLab] = useState<{ combo: RecipeCombo; isNew: boolean } | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -63,7 +66,7 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
   const combosEverywhere = combos.filter((x) => x.cast);
   const allInputs = bothInputs(comboInputs(combos, list), enchantmentInputs(list));
   const castCount = everywhere.length + combosEverywhere.length;
-  const hidden = settings?.record.hidden?.length ?? 0;
+  const hidden = settings?.record?.hidden?.length ?? 0;
 
   const findTargets = async () => {
     const t = await recipeTargets(props.slicers, ws.companions);
@@ -159,15 +162,16 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
           setEditing(null);
         }}
         onRemove={async (id) => {
-          await act(() => removeRecipe(id));
+          await act(() => removeRecipe(id, settings?.shared.some((x) => x.id === id)));
           setEditing(null);
         }}
-        onDuplicate={(rec) => setEditing({ ...rec, id: `my-${slug(rec.name)}-${Date.now().toString(36)}`, name: `${rec.name} (mine)`, group: "My recipes", mine: true, cast: false })}
+        onDuplicate={(rec) => setEditing({ ...rec, from: undefined, id: `my-${slug(rec.name)}-${Date.now().toString(36)}`, name: `${rec.name} (mine)`, group: "My recipes", mine: true, cast: false })}
       />
     );
 
   return (
     <div className="recipes">
+      {sharing && <ShareEnchantments list={list.filter((x) => x.mine || changedStarter(x, settings))} onClose={() => setSharing(false)} />}
       <div className="notice" style={{ marginTop: 0 }}>
         An <b>enchantment</b> is a goal plus a few process settings, like Good ironing or Easy support removal. A <b>recipe</b> is a base (a layer height) plus enchantments, named. Both build on each printer's own process, so one fits every printer: a value like <code>*0.7</code> means 70% of that printer's own speed. Mark one <b>In every slicer</b> and <b>Cast to all slicers</b> puts it in each slicer as "SB · <i>name</i> @<i>printer</i>". Or leave it in the library and pick it on the Print tab for one project.
       </div>
@@ -186,9 +190,10 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
         <button className="btn" disabled={busy || !props.slicers.length} onClick={check}>
           Check where they are
         </button>
+        <button className="btn" onClick={() => setSharing(true)}>Share…</button>
         {hidden > 0 && (
           <button className="btn small" onClick={() => act(showStarters)}>
-            Show {hidden} hidden starter{hidden === 1 ? "" : "s"}
+            Show {hidden} hidden enchantment{hidden === 1 ? "" : "s"}
           </button>
         )}
       </div>
@@ -245,6 +250,7 @@ export default function RecipesView(props: { slicers: SlicerInfo[] }) {
                         {tunedFor > 0 && ` · tuned for ${tunedFor} printer${tunedFor === 1 ? "" : "s"}`}
                         {changedStarter(rec, settings) && " · changed"}
                         {rec.mine && " · yours"}
+                        {rec.from && ` · from ${rec.from}`}
                       </span>
                       {where && <span className={`small ${where.startsWith("Up to date everywhere") ? "good" : "muted"}`}>{where}</span>}
                     </button>
@@ -269,7 +275,7 @@ const fromRows = (rows: Row[]): Record<string, string> => Object.fromEntries(row
 
 function RecipeEditor(props: {
   recipe: Recipe;
-  settings?: StoredRecord<RecipeSettings>;
+  settings?: LoadedRecipes;
   targets: RecipeTarget[] | null;
   states: Map<string, Map<string, RecipePresetRow>> | null;
   onClose: () => void;
@@ -291,12 +297,13 @@ function RecipeEditor(props: {
   const setCur = (next: Row[]) => setRows({ ...rows, [layer]: next });
   const own = fromRows(rows[""] ?? []);
   const starter = isStarter(recipe.id);
-  const changed = changedStarter(recipe, props.settings);
-  const saved = !!props.settings?.record.recipes?.some((x) => x.id === recipe.id) || starter;
+  const shared = !!props.settings?.shared.some((x) => x.id === recipe.id);
+  const changed = changedStarter(recipe, props.settings) || (shared && !!props.settings?.record?.recipes?.some((x) => x.id === recipe.id));
+  const saved = !!props.settings?.record?.recipes?.some((x) => x.id === recipe.id) || starter || shared;
 
   const build = (): Recipe => {
     const tuned = Object.fromEntries(Object.entries(rows).filter(([k]) => k).map(([k, v]) => [k, fromRows(v)]).filter(([, v]) => Object.keys(v).length));
-    return { id: recipe.id, name: name.trim() || "Untitled enchantment", group, about: about.trim() || undefined, values: own, ...(Object.keys(tuned).length ? { tuned } : {}), ...(recipe.mine ? { mine: true } : {}), ...(cast ? { cast: true } : {}) };
+    return { id: recipe.id, name: name.trim() || "Untitled enchantment", group, about: about.trim() || undefined, values: own, ...(recipe.materials ? { materials: recipe.materials } : {}), ...(recipe.slicers ? { slicers: recipe.slicers } : {}), ...(recipe.from ? { from: recipe.from } : {}), ...(Object.keys(tuned).length ? { tuned } : {}), ...(recipe.mine ? { mine: true } : {}), ...(cast ? { cast: true } : {}) };
   };
   const companions = ws.companions;
   const original = starterOf(recipe.id);
@@ -439,14 +446,14 @@ function RecipeEditor(props: {
             Duplicate
           </button>
         )}
-        {starter && changed && (
+        {(starter || shared) && changed && (
           <button className="btn" onClick={() => props.onReset(recipe.id)}>
-            Reset to SpoolBook's version
+            {shared ? "Undo my changes" : "Reset to SpoolBook's version"}
           </button>
         )}
         {saved && (
           <button className="btn danger" onClick={() => props.onRemove(recipe.id)}>
-            {starter ? "Hide" : "Delete"}
+            {starter || shared ? "Hide" : "Delete"}
           </button>
         )}
       </div>

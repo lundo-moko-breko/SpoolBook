@@ -1,0 +1,15 @@
+{
+  "api": 1,
+  "id": "weekly-summary",
+  "name": "Weekly summary",
+  "version": "1.0.0",
+  "summary": "Puts a message on your Notifications page once a week with what you printed.",
+  "author": { "name": "Lundo", "url": "https://github.com/lundo-moko-breko" },
+  "license": "MIT",
+  "access": [
+    { "read": "prints", "why": "To add up your prints and the filament they used." },
+    { "write": "notices", "why": "The summary goes there." }
+  ],
+  "every_minutes": 60,
+  "actions": [{ "id": "now", "label": "Show the last 7 days" }]
+}

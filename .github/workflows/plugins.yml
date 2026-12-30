@@ -1,0 +1,66 @@
+name: Plug-in check
+
+# Checks submitted plug-ins (docs/PLUGINS.md). Anyone can open a pull request, so
+# this only reads: no secrets, no write access, and a plug-in's code is never run.
+# The checking program comes from the branch the pull request goes to, so a pull
+# request can't bring its own.
+on:
+  pull_request:
+    paths: ["plugins/**", ".github/workflows/plugins.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugins-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Submitted plug-ins
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: submitted
+          # With the commits it merges, to list what it changes.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: ours
+          persist-credentials: false
+      - name: Linux packages the command line tools need
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libdbus-1-dev pkg-config
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Check
+        run: |
+          if [ ! -d ours/plugins ]; then
+            echo "The branch this goes to has no plug-in checker yet. The CI workflow tests this one." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cargo build -q --manifest-path ours/Cargo.toml -p spoolbook-cli
+          set +e
+          ours/target/debug/spoolbook plugin check-all submitted/plugins --before ours/plugins > result.txt 2>&1
+          code=$?
+          # Indented, so nothing a maker wrote shows as anything but text.
+          { echo "### Plug-in check"; echo; sed 's/^/    /' result.txt; } >> "$GITHUB_STEP_SUMMARY"
+          # A plug-in needs only its own folder. Anything else is for the maintainer to look at.
+          # The submitted checkout is the pull request merged into its branch, so its first parent is that branch.
+          git -C submitted diff --name-only --no-renames HEAD^1 HEAD > changed.txt 2>&1 || echo "The list of changed files couldn't be read." >> changed.txt
+          grep -vE '^plugins/[a-z0-9-]+/' changed.txt > outside.txt
+          if [ -s outside.txt ]; then
+            { echo "LOOK: this also changes files outside plugins/<id>/:"; head -n 50 outside.txt; } > outside_note.txt
+            { echo; echo "### Other files are changed too"; echo; sed 's/^/    /' outside_note.txt; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning title=Other files are changed too::This pull request changes files outside plugins/<id>/. The summary lists them."
+          fi
+          # Shown as text too, never as commands to the runner.
+          token="$(openssl rand -hex 16)"
+          echo "::stop-commands::$token"
+          cat result.txt
+          echo "::$token::"
+          exit $code
