@@ -860,3 +860,52 @@ fn a_picture_gets_a_small_one_made_once() {
     fs::remove_file(&p).unwrap();
     assert_eq!(part_thumb(tmp.path(), &a, "d", "images/a.png").unwrap().unwrap(), small);
 }
+
+#[test]
+fn parts_project_refuses_when_second_part_is_too_large() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("ThreeParts"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+
+    let small_model = r#"<model><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="5" y="0" z="0"/><vertex x="0" y="5" z="0"/></vertices><triangles><triangle v1="0" v2="1" v3="2"/></triangles></mesh></object></resources><build><item objectid="1" printable="1"/></build></model>"#;
+    let big_model = format!(
+        r#"<model><resources><object id="1" type="model"><mesh><vertices><vertex x="0" y="0" z="0"/><vertex x="5" y="0" z="0"/><vertex x="0" y="5" z="0"/></vertices><triangles>{}</triangles></mesh></object></resources><build><item objectid="1" printable="1"/></build></model>"#,
+        r#"<triangle v1="0" v2="1" v3="2"/>"#.repeat(40)
+    );
+    let make_3mf = |xml: &str| {
+        spoolbook_slicers::project::zip_deflated(&[("3D/3dmodel.model", xml.as_bytes())])
+    };
+    fs::write(src.join("first.3mf"), make_3mf(small_model)).unwrap();
+    fs::write(src.join("second_huge.3mf"), make_3mf(&big_model)).unwrap();
+    fs::write(src.join("third.3mf"), make_3mf(small_model)).unwrap();
+
+    let a = ingest(&src, &root, "s", &plan("ThreeParts"), &|_| false, "d").unwrap();
+    let limits = crate::mesh::ReadLimits {
+        max_model_entry_bytes: 500,
+        ..Default::default()
+    };
+    let err = work::parts_project_with_limits(
+        &root,
+        &a,
+        "d",
+        &[
+            "source/first.3mf".into(),
+            "source/second_huge.3mf".into(),
+            "source/third.3mf".into(),
+        ],
+        [128.0, 128.0],
+        &[],
+        &Default::default(),
+        &Default::default(),
+        limits,
+    )
+    .unwrap_err();
+    assert!(err.contains("second_huge"), "error should name 2nd part: {err}");
+    assert!(err.contains("too large"), "error should explain size limit: {err}");
+    let out_dir = work::dir(&root, &a).join("parts");
+    assert!(
+        !out_dir.exists() || fs::read_dir(&out_dir).unwrap().next().is_none(),
+        "no project should be written when a part fails"
+    );
+}
