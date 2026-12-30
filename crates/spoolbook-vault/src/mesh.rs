@@ -30,6 +30,9 @@ pub(crate) const LARGE_FILE_LOCK_THRESHOLD: u64 = 100 << 20;
 
 const DEFAULT_STREAM_CHUNK_BYTES: usize = 64 * 1024;
 const MAX_APP_METADATA_BYTES: usize = 64 * 1024;
+/// Longest single XML tag. A heavily painted triangle takes some 100 KB; a tag
+/// that never ends must not fill the memory.
+const MAX_TAG_BYTES: usize = 16 << 20;
 
 static LARGE_FILE_LOCK: Mutex<()> = Mutex::new(());
 
@@ -589,6 +592,38 @@ pub(crate) fn parse_model_stream(
             continue;
         }
 
+        // Comments, CDATA and `<?...?>` end at their own mark, and quotes inside
+        // them mean nothing ("<!-- Bob's part -->").
+        while raw.len() - pos < 9
+            && !eof
+            && fill(reader, &mut read_buf, &mut raw, &mut pos, &mut eof)? > 0
+        {}
+        let skip_to: Option<&[u8]> = if raw[pos..].starts_with(b"<!--") {
+            Some(b"-->")
+        } else if raw[pos..].starts_with(b"<![CDATA[") {
+            Some(b"]]>")
+        } else if raw[pos..].starts_with(b"<?") {
+            Some(b"?>")
+        } else {
+            None
+        };
+        if let Some(end) = skip_to {
+            pos += if end == b"-->" { 4 } else { 2 };
+            loop {
+                if let Some(i) = raw[pos..].windows(end.len()).position(|w| w == end) {
+                    pos += i + end.len();
+                    break;
+                }
+                // Keep only what could be the start of the end mark.
+                pos = pos.max(raw.len().saturating_sub(end.len() - 1));
+                if eof || fill(reader, &mut read_buf, &mut raw, &mut pos, &mut eof)? == 0 {
+                    pos = raw.len();
+                    break;
+                }
+            }
+            continue;
+        }
+
         // Start of a tag at `raw[pos] == b'<'`. Find matching `b'>'` outside quotes.
         let mut scan = pos + 1;
         let mut in_quote: Option<u8> = None;
@@ -613,6 +648,9 @@ pub(crate) fn parse_model_stream(
             }
             if eof {
                 break None;
+            }
+            if raw.len() - pos > MAX_TAG_BYTES {
+                return Err("That .3mf couldn't be read.".to_string());
             }
             let delta = pos;
             if fill(reader, &mut read_buf, &mut raw, &mut pos, &mut eof)? == 0 {
@@ -1338,6 +1376,40 @@ pub fn size_of(tris: &[Tri]) -> [f32; 3] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn comments_and_endless_tags() {
+        let mesh = |inside: &str| {
+            format!(
+                "<?xml version=\"1.0\" note='it's'?><model><resources><object id=\"1\">{inside}<mesh><vertices>\
+                 <vertex x=\"0\" y=\"0\" z=\"0\"/><vertex x=\"9\" y=\"0\" z=\"0\"/><vertex x=\"0\" y=\"9\" z=\"0\"/>\
+                 </vertices><triangles><triangle v1=\"0\" v2=\"1\" v3=\"2\"/></triangles></mesh></object></resources>\
+                 <build><item objectid=\"1\"/></build></model>"
+            )
+        };
+        let read = |text: &str, chunk: usize| {
+            let limits = ReadLimits { stream_chunk_bytes: chunk, ..ReadLimits::default() };
+            let (mut out, mut n) = (HashMap::new(), 0);
+            let mode = ModelParseMode::Full { only_object_id: None, keep_paint: true };
+            parse_model_stream("m", &mut text.as_bytes(), mode, limits, &mut n, &mut out, None)
+                .map(|items| (items.len(), n, out.len()))
+        };
+        for inside in [
+            "",
+            "<!-- Bob's part -->",
+            "<!-- 5\" > 4 <object id=\"9\"> -- -->",
+            "<!---->",
+            "<![CDATA[ it's <mesh> ]] > ]]>",
+        ] {
+            for chunk in [1, 2, 3, 7, 65536] {
+                assert_eq!(read(&mesh(inside), chunk), Ok((1, 1, 1)), "{inside} in pieces of {chunk}");
+            }
+        }
+        // A comment that never ends hides the rest, without holding it in memory.
+        assert_eq!(read(&mesh("<!-- open"), 5), Ok((0, 0, 0)));
+        let endless = format!("<model><x a=\"{}", "x".repeat(MAX_TAG_BYTES + 200_000));
+        assert!(read(&endless, 65536).unwrap_err().contains("couldn't be read"));
+    }
 
     #[test]
     fn components_and_build_items_place_objects() {
