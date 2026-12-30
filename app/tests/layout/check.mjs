@@ -29,6 +29,12 @@ const SIZES = [
   { name: "ipad-land", width: 1180, height: 820, hasTouch: true, isMobile: true },
 ];
 const CONCURRENCY = 6;
+/** My filaments keeps the view last used: pick one (on a phone the switch is in the Filters drawer). */
+async function showMine(p, view) {
+  const drawer = !(await p.locator(".mf-head .seg").count());
+  if (drawer) await p.click(".mf-filter-btn");
+  await p.click(`:is(.mf-head, .mf-side) .seg button:text-is('${view}')`);
+}
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
@@ -122,9 +128,50 @@ const PAGES = [
     const hasSpoolbookTl = await p.locator(".start-options:has-text('SpoolBook timelapse')").count();
     if (!hasPrinterTl || !hasSpoolbookTl) throw new Error("expected both Printer timelapse and SpoolBook timelapse checkboxes in Start print dialog");
   } },
-  { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
-  { name: "filaments", nav: "My filaments" },
+  { name: "filaments", nav: "My filaments", then: async (p) => {
+    await showMine(p, "Filaments");
+    await p.waitForSelector(".mf-body .list-row");
+  } },
+  { name: "filaments-detail", nav: "My filaments", then: async (p) => {
+    await showMine(p, "Filaments");
+    await p.click(".mf-body .list-row >> nth=1");
+    await p.waitForSelector(".mf-body .detail .spool-item, .mf-body .detail h2");
+  } },
+  { name: "spools", nav: "My filaments", then: async (p) => {
+    await showMine(p, "Spools");
+    await p.waitForSelector(".sv-row[data-spool]");
+  } },
+  { name: "spools-several", nav: "My filaments", then: async (p) => {
+    await showMine(p, "Spools");
+    // A phone shows the tick boxes after Select.
+    const select = p.locator(".sv-count button:text-is('Select')");
+    if (await select.count()) await select.click();
+    for (const i of [0, 1]) await p.click(`.sv-row[data-spool] .sv-tick >> nth=${i}`);
+    const bad = await p.evaluate(() => {
+      if (!document.querySelector(".sv-count").textContent.includes("2 selected")) return "ticking two spools didn't select two";
+      const dried = [...document.querySelectorAll(".sv-bar button, .sv-side button")].find((b) => b.textContent.startsWith("Dried"));
+      const r = dried?.getBoundingClientRect();
+      if (!r) return "no Dried button for the ticked spools";
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return top === dried ? null : "something covers the actions for the ticked spools";
+    });
+    if (bad) throw new Error(bad);
+  } },
+  { name: "spools-change", nav: "My filaments", then: async (p) => {
+    await showMine(p, "Spools");
+    const select = p.locator(".sv-count button:text-is('Select')");
+    if (await select.count()) await select.click();
+    await p.click(".sv-row[data-spool] .sv-tick >> nth=0");
+    const more = p.locator(".sv-bar button:text-is('More…')");
+    if (await more.count()) await more.click();
+    await p.waitForSelector(".sv-form");
+  } },
+  { name: "filaments-filters", nav: "My filaments", then: async (p) => {
+    const open = p.locator(".mf-filter-btn");
+    if (await open.count()) await open.click();
+    await p.waitForSelector(".fs-filters");
+  } },
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "vault", nav: "Vault" },
@@ -743,7 +790,6 @@ const DEMO_PAGES = [
     await p.click(".wall-exit");
     if (bad) throw new Error(bad);
   } },
-  { name: "spools", nav: "Edit spools" },
   { name: "printers", nav: "My printers" },
   { name: "filaments", nav: "My filaments" },
   { name: "locations", nav: "Locations" },
