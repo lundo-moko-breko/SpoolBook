@@ -397,8 +397,10 @@ export default function MediaPage(props: { focus?: string }) {
     <div className="page media-page">
       <div className="page-head">
         <div>
-          <h1>Media</h1>
-        <PageHelpLink slug="media-and-timelapses" />
+          <div className="page-title-row">
+            <h1>Media</h1>
+            <PageHelpLink slug="media-and-timelapses" />
+          </div>
           <p className="muted">Finished print pictures and timelapses across your workshop, newest first.</p>
         </div>
       </div>
