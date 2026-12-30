@@ -135,3 +135,64 @@ test("buildMeshColorBuckets separates distinct filament numbers even when hex co
   assert.equal(buckets.length, 2);
   assert.deepEqual(buckets.map((b) => b.filament).sort((a, b) => a - b), [1, 2]);
 });
+
+import { commitDragUndo, rebalanceMixShares } from "./mixing/preview.ts";
+
+test("one drag creates exactly one undo entry and ignores no-op drags", () => {
+  const before = { colors: { 1: "#FF0000" } };
+  const mid1 = { colors: { 1: "#EE1100" } };
+  const mid2 = { colors: { 1: "#AA5500" } };
+  const end = { colors: { 1: "#00FF00" } };
+  assert.notEqual(mid1, mid2);
+
+  const r1 = commitDragUndo([], before, end);
+  assert.equal(r1.pushed, true);
+  assert.equal(r1.history.length, 1);
+  assert.deepEqual(r1.history[0], before);
+
+  // No-op drag (ended at same state it began) adds nothing.
+  const r2 = commitDragUndo(r1.history, before, { colors: { 1: "#FF0000" } });
+  assert.equal(r2.pushed, false);
+  assert.equal(r2.history.length, 1);
+
+  // History stays capped at 20 entries.
+  let h = r1.history;
+  for (let i = 0; i < 25; i++) {
+    h = commitDragUndo(h, { colors: { 1: `#0000${i.toString(16).padStart(2, "0")}` } }, end).history;
+  }
+  assert.equal(h.length, 20);
+});
+
+test("rebalanceMixShares keeps shares adding up to 100% with three filaments", () => {
+  const s1 = rebalanceMixShares([1 / 3, 1 / 3, 1 / 3], 0, 50, 3);
+  assert.equal(s1.length, 3);
+  assert.ok(Math.abs(s1.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(s1[0] - 0.5) < 1e-9);
+  assert.ok(Math.abs(s1[1] - 0.25) < 1e-9);
+  assert.ok(Math.abs(s1[2] - 0.25) < 1e-9);
+
+  // Moving one slider to 100% drops the other two to 0%.
+  const s2 = rebalanceMixShares(s1, 1, 100, 3);
+  assert.ok(Math.abs(s2.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.deepEqual(s2, [0, 1, 0]);
+
+  // Pulling back down from 100% splits the remainder evenly.
+  const s3 = rebalanceMixShares(s2, 1, 40, 3);
+  assert.ok(Math.abs(s3.reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(s3[0] - 0.3) < 1e-9);
+  assert.ok(Math.abs(s3[2] - 0.3) < 1e-9);
+});
+
+test("non-CMYK project opens directly in step 2 (play)", () => {
+  const nonCmyk: Pick<ProjectView, "filaments"> = {
+    filaments: [
+      { index: 1, color: "#1E293B", kind: "PETG", name: "Slate", filaments: [1] },
+      { index: 2, color: "#F97316", kind: "PETG", name: "Orange", filaments: [2] },
+      { index: 3, color: "#FFFFFF", kind: "PETG", name: "White", filaments: [3] },
+    ],
+  };
+  const detected = detectCmykSlots(nonCmyk);
+  assert.equal(detected, null);
+  const initialStep = detected ? "compare" : "play";
+  assert.equal(initialStep, "play");
+});

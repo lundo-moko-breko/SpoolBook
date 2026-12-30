@@ -147,7 +147,7 @@ export function previewColors(view: Pick<ProjectView, "filaments">, changes: Pre
   return { colors, gradients, reblended, notes };
 }
 
-import { deltaE2000, hexToLab } from "./suggest.ts";
+import { deltaE2000, hexToLab } from "./lab.ts";
 
 export const FOURTH_WHITE_HEX = "#FFFFFF";
 export const FOURTH_BLACK_HEX = "#1A1A1A";
@@ -245,4 +245,52 @@ export function comparisonVariants(
     { id: "black", label: "Black", result: previewColors(view, { colors: { [fourthSlot]: FOURTH_BLACK_HEX } }) },
     { id: "gray", label: "Gray", result: previewColors(view, { colors: { [fourthSlot]: FOURTH_GRAY_HEX } }) },
   ];
+}
+
+/**
+ * Update one part's percentage in a 2- or 3-filament mix while keeping all
+ * shares adding up to 1 (100%).
+ */
+export function rebalanceMixShares(
+  current: readonly number[] | undefined,
+  partIdx: number,
+  pctValue: number,
+  count: number,
+): number[] {
+  if (count <= 0) return [];
+  const next = current && current.length === count ? [...current] : Array(count).fill(1 / count);
+  if (partIdx < 0 || partIdx >= count) return normalizeShares(next, count).shares;
+  const clamped = Math.max(0, Math.min(100, pctValue));
+  const targetFrac = clamped / 100;
+  const othersIdx = next.map((_, i) => i).filter((i) => i !== partIdx);
+  const rem = Math.max(0, 1 - targetFrac);
+  const othersSum = othersIdx.reduce((sum, i) => sum + (Number.isFinite(next[i]) && next[i] > 0 ? next[i] : 0), 0);
+  next[partIdx] = targetFrac;
+  for (const i of othersIdx) {
+    next[i] = othersSum > 0
+      ? (Math.max(0, Number.isFinite(next[i]) ? next[i] : 0) / othersSum) * rem
+      : rem / othersIdx.length;
+  }
+  return next;
+}
+
+/** State helper so one slider or color-field drag becomes exactly one Undo entry. */
+export interface DragUndoResult {
+  history: PreviewChanges[];
+  pushed: boolean;
+}
+
+export function commitDragUndo(
+  history: readonly PreviewChanges[],
+  before: PreviewChanges | null,
+  after: PreviewChanges,
+  maxEntries = 20,
+): DragUndoResult {
+  if (!before || JSON.stringify(before) === JSON.stringify(after)) {
+    return { history: [...history], pushed: false };
+  }
+  return {
+    history: [...history.slice(-(maxEntries - 1)), before],
+    pushed: true,
+  };
 }

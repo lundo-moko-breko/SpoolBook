@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type * as ThreeNS from "three";
 import { api } from "../api";
 import {
+  commitDragUndo,
   comparisonVariants,
   detectCmykSlots,
   normalizeHex,
   normalizeShares,
   previewColors,
+  rebalanceMixShares,
   type PreviewChanges,
 } from "../mixing/preview";
 import {
@@ -37,6 +39,12 @@ function slotDisplayName(f: ProjectViewFilament): string {
   return f.name || f.kind || `Filament ${f.index}`;
 }
 
+function formatSpoolOption(s: SpoolRecord, fm: Reagent | undefined): string {
+  const mat = [fm?.family, fm?.name].filter(Boolean).join(" ").trim() || s.reagent_id;
+  const color = s.color?.trim();
+  return color ? `${mat}, ${color}` : mat;
+}
+
 /**
  * Interactive color preview (read-only: never modifies the project, Vault, or library).
  *
@@ -55,18 +63,20 @@ export default function ColorPreview(props: {
   const detected = useMemo(() => detectCmykSlots(view), [view]);
   const [step, setStep] = useState<"compare" | "play">(() => (detected ? "compare" : "play"));
 
-  // Step 1: CMYK slot mapping (users can correct which slot is which).
-  const [cyanSlot, setCyanSlot] = useState<number>(detected?.cyan ?? 1);
-  const [magentaSlot, setMagentaSlot] = useState<number>(detected?.magenta ?? 2);
-  const [yellowSlot, setYellowSlot] = useState<number>(detected?.yellow ?? 3);
+  // Step 1: pick the fourth color slot to compare (Cyan, Magenta, Yellow are excluded).
   const [fourthSlot, setFourthSlot] = useState<number>(detected?.fourth ?? 4);
   const [slotChosen, setSlotChosen] = useState<boolean>(!(detected?.needsChoice ?? false));
 
-  // Step 2: live color edits + undo history.
+  // Step 2: live color edits + undo history (one drag = one undo entry).
   const [changes, setChanges] = useState<PreviewChanges>({});
   const [history, setHistory] = useState<PreviewChanges[]>([]);
   const [holdingCompare, setHoldingCompare] = useState(false);
   const [selectedFilament, setSelectedFilament] = useState<number | null>(null);
+
+  const changesRef = useRef<PreviewChanges>(changes);
+  changesRef.current = changes;
+  const dragStartRef = useRef<PreviewChanges | null>(null);
+  const rowRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // Optional read-only list of user spools for the "Pick a spool" dropdown.
   const [spools, setSpools] = useState<SpoolRecord[]>([]);
@@ -80,7 +90,8 @@ export default function ColorPreview(props: {
       api.reagents().then((r) => r.reagents.map((x) => x.reagent)).catch(() => [] as Reagent[]),
     ]).then(([sp, fl]) => {
       if (gone) return;
-      setSpools(sp.filter((s) => !s.emptied));
+      // Leave out emptied spools and spools without a color.
+      setSpools(sp.filter((s) => !s.emptied && Boolean(s.hex?.trim())));
       const map = new Map<string, Reagent>();
       for (const f of fl) map.set(f.id, f);
       setReagentsById(map);
@@ -91,6 +102,19 @@ export default function ColorPreview(props: {
   }, [step]);
 
   const baseFilaments = useMemo(() => view.filaments.filter((f) => !isMix(f)), [view.filaments]);
+
+  const fourthCandidates = useMemo(() => {
+    if (!detected) return [];
+    const cmy = new Set([detected.cyan, detected.magenta, detected.yellow]);
+    return baseFilaments.filter((f) => !cmy.has(f.index));
+  }, [baseFilaments, detected]);
+
+  useEffect(() => {
+    if (!detected || fourthCandidates.length === 0) return;
+    if (!fourthCandidates.some((f) => f.index === fourthSlot)) {
+      setFourthSlot(fourthCandidates[0].index);
+    }
+  }, [detected, fourthCandidates, fourthSlot]);
 
   const plateObjs = useMemo(() => plateObjects(view, activePlate), [view, activePlate]);
   const usedFilamentIndexes = useMemo(() => {
@@ -129,60 +153,84 @@ export default function ColorPreview(props: {
     [view, changes, holdingCompare],
   );
 
+  // Instant discrete change (dropdown, add/remove filament, reset).
   const pushChanges = (next: PreviewChanges) => {
-    setHistory((h) => [...h.slice(-19), changes]);
+    const res = commitDragUndo(history, changesRef.current, next);
+    if (res.pushed) setHistory(res.history);
     setChanges(next);
   };
 
-  const setBaseColor = (index: number, hex: string) => {
+  // Dragging helpers: live updates during drag, one Undo entry on release.
+  const beginDrag = () => {
+    if (dragStartRef.current === null) {
+      dragStartRef.current = changesRef.current;
+    }
+  };
+
+  const endDrag = () => {
+    const before = dragStartRef.current;
+    if (before === null) return;
+    dragStartRef.current = null;
+    setHistory((prev) => commitDragUndo(prev, before, changesRef.current).history);
+  };
+
+  const setBaseColorLive = (index: number, hex: string) => {
+    if (dragStartRef.current === null) {
+      dragStartRef.current = changesRef.current;
+    }
+    const curr = changesRef.current;
+    const next: PreviewChanges = {
+      ...curr,
+      colors: { ...(curr.colors ?? {}), [index]: normalizeHex(hex) },
+    };
+    changesRef.current = next;
+    setChanges(next);
+  };
+
+  const setBaseColorCommit = (index: number, hex: string) => {
     pushChanges({
-      ...changes,
-      colors: { ...(changes.colors ?? {}), [index]: normalizeHex(hex) },
+      ...changesRef.current,
+      colors: { ...(changesRef.current.colors ?? {}), [index]: normalizeHex(hex) },
     });
   };
 
-  const setMixComponents = (mixIndex: number, comps: number[]) => {
-    const existing = changes.mixes?.[mixIndex];
+  const setMixComponents = (mixIndex: number, comps: number[], rawShares?: number[]) => {
+    const existing = changesRef.current.mixes?.[mixIndex];
     const fileMix = view.filaments.find((f) => f.index === mixIndex);
-    const { shares } = normalizeShares(existing?.shares ?? fileMix?.shares, comps.length);
+    const { shares } = normalizeShares(rawShares ?? existing?.shares ?? fileMix?.shares, comps.length);
     pushChanges({
-      ...changes,
-      mixes: { ...(changes.mixes ?? {}), [mixIndex]: { filaments: comps, shares } },
+      ...changesRef.current,
+      mixes: { ...(changesRef.current.mixes ?? {}), [mixIndex]: { filaments: comps, shares } },
     });
   };
 
-  const setMixShare = (mixIndex: number, partIdx: number, pctValue: number, comps: number[]) => {
-    const clamped = Math.max(0, Math.min(100, pctValue));
-    const current = changes.mixes?.[mixIndex]?.shares
-      ?? view.filaments.find((f) => f.index === mixIndex)?.shares
-      ?? Array(comps.length).fill(1 / comps.length);
-    const next = [...current];
-    if (next.length !== comps.length) {
-      next.length = comps.length;
-      next.fill(1 / comps.length);
+  const setMixShareLive = (mixIndex: number, partIdx: number, pctValue: number, comps: number[]) => {
+    if (dragStartRef.current === null) {
+      dragStartRef.current = changesRef.current;
     }
-    const othersIdx = next.map((_, i) => i).filter((i) => i !== partIdx);
-    const targetFrac = clamped / 100;
-    const rem = Math.max(0, 1 - targetFrac);
-    const othersSum = othersIdx.reduce((sum, i) => sum + (next[i] > 0 ? next[i] : 0), 0);
-    next[partIdx] = targetFrac;
-    for (const i of othersIdx) {
-      next[i] = othersSum > 0 ? (Math.max(0, next[i]) / othersSum) * rem : rem / othersIdx.length;
-    }
-    pushChanges({
-      ...changes,
-      mixes: { ...(changes.mixes ?? {}), [mixIndex]: { filaments: comps, shares: next } },
-    });
+    const curr = changesRef.current;
+    const currentShares = curr.mixes?.[mixIndex]?.shares
+      ?? view.filaments.find((f) => f.index === mixIndex)?.shares;
+    const nextShares = rebalanceMixShares(currentShares, partIdx, pctValue, comps.length);
+    const next: PreviewChanges = {
+      ...curr,
+      mixes: { ...(curr.mixes ?? {}), [mixIndex]: { filaments: comps, shares: nextShares } },
+    };
+    changesRef.current = next;
+    setChanges(next);
   };
 
   const undo = () => {
+    dragStartRef.current = null;
     if (history.length === 0) return;
     const prev = history[history.length - 1];
     setHistory((h) => h.slice(0, -1));
+    changesRef.current = prev;
     setChanges(prev);
   };
 
   const resetAll = () => {
+    dragStartRef.current = null;
     if (Object.keys(changes.colors ?? {}).length === 0 && Object.keys(changes.mixes ?? {}).length === 0) return;
     pushChanges({});
   };
@@ -215,7 +263,7 @@ export default function ColorPreview(props: {
       if (gone) return;
 
       const css = getComputedStyle(document.documentElement);
-      const bgHex = css.getPropertyValue("--bg-2").trim() || "#1d2228";
+      const bgHex = css.getPropertyValue("--panel-2").trim() || "#1d2228";
       const bgColor = new THREE.Color(bgHex);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -291,8 +339,8 @@ export default function ColorPreview(props: {
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.target.copy(target);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.08;
+      // No continuous animation loop, so damping would jump instead of gliding.
+      controls.enableDamping = false;
       controls.update();
 
       const applyColors = (colorMap: Map<number, string>) => {
@@ -302,18 +350,22 @@ export default function ColorPreview(props: {
         }
       };
 
-      const renderFrame = () => {
-        const w = Math.max(host.clientWidth, 1);
-        const h = Math.max(host.clientHeight, 1);
-        renderer.setSize(w, h, false);
-        renderer.domElement.style.width = `${w}px`;
-        renderer.domElement.style.height = `${h}px`;
+      let viewW = 1;
+      let viewH = 1;
+      const resize = () => {
+        viewW = Math.max(host.clientWidth, 1);
+        viewH = Math.max(host.clientHeight, 1);
+        renderer.setSize(viewW, viewH, false);
+        renderer.domElement.style.width = `${viewW}px`;
+        renderer.domElement.style.height = `${viewH}px`;
+      };
 
+      const renderFrame = () => {
         if (stepRef.current === "compare") {
           const cols = 2;
           const rows = 2;
-          const cellW = Math.floor(w / cols);
-          const cellH = Math.floor(h / rows);
+          const cellW = Math.floor(viewW / cols);
+          const cellH = Math.floor(viewH / rows);
           camera.aspect = Math.max(cellW, 1) / Math.max(cellH, 1);
           camera.updateProjectionMatrix();
 
@@ -323,7 +375,7 @@ export default function ColorPreview(props: {
             const row = Math.floor(i / cols);
             const vx = col * cellW;
             // WebGL viewport origin is bottom-left.
-            const vy = h - (row + 1) * cellH;
+            const vy = viewH - (row + 1) * cellH;
             renderer.setViewport(vx, vy, cellW, cellH);
             renderer.setScissor(vx, vy, cellW, cellH);
             const v = vs[i];
@@ -331,25 +383,29 @@ export default function ColorPreview(props: {
             renderer.render(scene, camera);
           }
         } else {
-          camera.aspect = w / h;
+          camera.aspect = viewW / viewH;
           camera.updateProjectionMatrix();
-          renderer.setViewport(0, 0, w, h);
-          renderer.setScissor(0, 0, w, h);
+          renderer.setViewport(0, 0, viewW, viewH);
+          renderer.setScissor(0, 0, viewW, viewH);
           applyColors(playResultRef.current.colors);
           renderer.render(scene, camera);
         }
       };
 
       drawRef.current = renderFrame;
+      resize();
       renderFrame();
 
       const onControlsChange = () => renderFrame();
       controls.addEventListener("change", onControlsChange);
 
-      const ro = new ResizeObserver(() => renderFrame());
+      const ro = new ResizeObserver(() => {
+        resize();
+        renderFrame();
+      });
       ro.observe(host);
 
-      // Click a painted area in Step 2 to select its filament in the list.
+      // Click a painted area in Step 2 to select its filament in the list and scroll it into view.
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
       let downPos: [number, number] | null = null;
@@ -370,6 +426,7 @@ export default function ColorPreview(props: {
         const fil = hits[0]?.object?.userData?.filamentIndex;
         if (typeof fil === "number" && fil > 0) {
           setSelectedFilament(fil);
+          rowRefs.current.get(fil)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
       };
       renderer.domElement.addEventListener("pointerdown", onDown);
@@ -441,34 +498,10 @@ export default function ColorPreview(props: {
       {step === "compare" && detected && (
         <div className="color-preview-slots">
           <span className="muted small">
-            CMYK (cyan, magenta, yellow and a fourth color) slots:
+            CMYK (cyan, magenta, yellow and a fourth color):
           </span>
           <label className="color-preview-slot-pick">
-            <span>Cyan</span>
-            <select value={cyanSlot} onChange={(e) => setCyanSlot(Number(e.target.value))}>
-              {baseFilaments.map((f) => (
-                <option key={f.index} value={f.index}>#{f.index} {slotDisplayName(f)}</option>
-              ))}
-            </select>
-          </label>
-          <label className="color-preview-slot-pick">
-            <span>Magenta</span>
-            <select value={magentaSlot} onChange={(e) => setMagentaSlot(Number(e.target.value))}>
-              {baseFilaments.map((f) => (
-                <option key={f.index} value={f.index}>#{f.index} {slotDisplayName(f)}</option>
-              ))}
-            </select>
-          </label>
-          <label className="color-preview-slot-pick">
-            <span>Yellow</span>
-            <select value={yellowSlot} onChange={(e) => setYellowSlot(Number(e.target.value))}>
-              {baseFilaments.map((f) => (
-                <option key={f.index} value={f.index}>#{f.index} {slotDisplayName(f)}</option>
-              ))}
-            </select>
-          </label>
-          <label className="color-preview-slot-pick">
-            <span>Fourth slot</span>
+            <span>Color to try:</span>
             <select
               value={fourthSlot}
               onChange={(e) => {
@@ -476,7 +509,7 @@ export default function ColorPreview(props: {
                 setSlotChosen(true);
               }}
             >
-              {baseFilaments.map((f) => (
+              {fourthCandidates.map((f) => (
                 <option key={f.index} value={f.index}>#{f.index} {slotDisplayName(f)}</option>
               ))}
             </select>
@@ -493,7 +526,7 @@ export default function ColorPreview(props: {
         <div className="color-preview-canvas-wrap">
           <div className="color-preview-canvas" ref={canvasHostRef} />
           {step === "compare" && (
-            <div className="color-preview-labels" aria-hidden="true">
+            <div className="color-preview-labels">
               {variants.map((v) => (
                 <div key={v.id} className="color-preview-label">{v.label}</div>
               ))}
@@ -514,6 +547,19 @@ export default function ColorPreview(props: {
                 onPointerUp={() => setHoldingCompare(false)}
                 onPointerLeave={() => setHoldingCompare(false)}
                 onPointerCancel={() => setHoldingCompare(false)}
+                onKeyDown={(e) => {
+                  if ((e.key === " " || e.key === "Enter") && !e.repeat) {
+                    e.preventDefault();
+                    setHoldingCompare(true);
+                  }
+                }}
+                onKeyUp={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    setHoldingCompare(false);
+                  }
+                }}
+                onBlur={() => setHoldingCompare(false)}
               >
                 {holdingCompare ? "Showing original" : "Compare (hold)"}
               </button>
@@ -532,6 +578,10 @@ export default function ColorPreview(props: {
                 return (
                   <div
                     key={f.index}
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(f.index, el);
+                      else rowRefs.current.delete(f.index);
+                    }}
                     className={`color-preview-row ${isSelected ? "selected" : ""}`}
                     onClick={() => setSelectedFilament(f.index)}
                   >
@@ -546,26 +596,26 @@ export default function ColorPreview(props: {
                         type="color"
                         aria-label={`Color for filament ${f.index}`}
                         value={normalizeHex(currentHex)}
-                        onChange={(e) => setBaseColor(f.index, e.target.value)}
+                        onPointerDown={beginDrag}
+                        onFocus={beginDrag}
+                        onChange={(e) => setBaseColorLive(f.index, e.target.value)}
+                        onBlur={endDrag}
                       />
                       {candidateSpools.length > 0 && (
                         <select
                           aria-label={`Pick a spool for filament ${f.index}`}
-                          defaultValue=""
+                          value=""
                           onChange={(e) => {
                             const sp = candidateSpools.find((s) => s.id === e.target.value);
-                            if (sp?.hex) setBaseColor(f.index, sp.hex);
+                            if (sp?.hex) setBaseColorCommit(f.index, sp.hex);
                           }}
                         >
                           <option value="">Use a spool…</option>
-                          {candidateSpools.map((s) => {
-                            const fm = reagentsById.get(s.reagent_id);
-                            return (
-                              <option key={s.id} value={s.id}>
-                                {fm?.family ?? ""} {fm?.name ?? s.reagent_id} — {s.color}
-                              </option>
-                            );
-                          })}
+                          {candidateSpools.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {formatSpoolOption(s, reagentsById.get(s.reagent_id))}
+                            </option>
+                          ))}
                         </select>
                       )}
                     </div>
@@ -578,9 +628,14 @@ export default function ColorPreview(props: {
                 changes.mixes?.[f.index]?.shares ?? f.shares,
                 comps.length,
               );
+              const unusedBase = baseFilaments.filter((bf) => !comps.includes(bf.index));
               return (
                 <div
                   key={f.index}
+                  ref={(el) => {
+                    if (el) rowRefs.current.set(f.index, el);
+                    else rowRefs.current.delete(f.index);
+                  }}
                   className={`color-preview-row mix ${isSelected ? "selected" : ""}`}
                   onClick={() => setSelectedFilament(f.index)}
                 >
@@ -594,8 +649,11 @@ export default function ColorPreview(props: {
                   <div className="color-preview-mix-parts">
                     {comps.map((c, idx) => {
                       const pct = Math.round((shares[idx] ?? 0) * 100);
+                      const choices = baseFilaments.filter(
+                        (bf) => bf.index === c || !comps.includes(bf.index),
+                      );
                       return (
-                        <div key={idx} className="color-preview-mix-part">
+                        <div key={idx} className={`color-preview-mix-part ${comps.length > 2 ? "removable" : ""}`}>
                           <select
                             aria-label={`Mix ${f.index} filament ${idx + 1}`}
                             value={c}
@@ -605,7 +663,7 @@ export default function ColorPreview(props: {
                               setMixComponents(f.index, next);
                             }}
                           >
-                            {baseFilaments.map((bf) => (
+                            {choices.map((bf) => (
                               <option key={bf.index} value={bf.index}>
                                 #{bf.index} {slotDisplayName(bf)}
                               </option>
@@ -618,12 +676,44 @@ export default function ColorPreview(props: {
                             step={1}
                             value={pct}
                             aria-label={`Mix ${f.index} part ${idx + 1} share`}
-                            onChange={(e) => setMixShare(f.index, idx, Number(e.target.value), comps)}
+                            onPointerDown={beginDrag}
+                            onKeyDown={beginDrag}
+                            onChange={(e) => setMixShareLive(f.index, idx, Number(e.target.value), comps)}
+                            onPointerUp={endDrag}
+                            onKeyUp={endDrag}
+                            onBlur={endDrag}
                           />
                           <span className="color-preview-pct">{pct}%</span>
+                          {comps.length > 2 && (
+                            <button
+                              type="button"
+                              className="btn small-btn color-preview-remove"
+                              aria-label={`Remove filament ${c} from mix ${f.index}`}
+                              onClick={() => {
+                                const nextComps = comps.filter((_, i) => i !== idx);
+                                const nextShares = shares.filter((_, i) => i !== idx);
+                                setMixComponents(f.index, nextComps, normalizeShares(nextShares, nextComps.length).shares);
+                              }}
+                            >
+                              ×
+                            </button>
+                          )}
                         </div>
                       );
                     })}
+                    {comps.length < 3 && unusedBase.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn small-btn color-preview-add-part"
+                        onClick={() => {
+                          const nextComps = [...comps, unusedBase[0].index];
+                          const equalShares = Array(nextComps.length).fill(1 / nextComps.length);
+                          setMixComponents(f.index, nextComps, equalShares);
+                        }}
+                      >
+                        Add 3rd filament
+                      </button>
+                    )}
                   </div>
                 </div>
               );

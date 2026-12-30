@@ -9667,6 +9667,16 @@ html.in-demo.monitor-fullscreen .main {
   align-items: center;
   gap: 6px;
 }
+.color-preview-mix-part.removable {
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 1fr) 34px 26px;
+}
+.color-preview-remove {
+  padding: 2px 6px;
+  line-height: 1;
+}
+.color-preview-add-part {
+  align-self: flex-start;
+}
 .color-preview-pct {
   font-size: 0.8rem;
   text-align: right;

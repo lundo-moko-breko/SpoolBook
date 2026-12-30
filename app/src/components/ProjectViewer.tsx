@@ -79,8 +79,10 @@ export default function ProjectViewer(props: {
   }, [props.id, props.path, props.work]);
 
   // Set up Three.js scene, camera, lights, and real-size bed once `view` loads.
+  // Disposes the main renderer and meshes while `tryColors` is open so large
+  // models are not kept in memory twice.
   useEffect(() => {
-    if (!view || !box.current) return;
+    if (!view || !box.current || tryColors) return;
     const el = box.current;
     let stop = () => {};
     let gone = false;
@@ -255,7 +257,7 @@ export default function ProjectViewer(props: {
       gone = true;
       stop();
     };
-  }, [view]);
+  }, [view, tryColors]);
 
   // Lazily fetch meshes for objects on the active plate only.
   useEffect(() => {
