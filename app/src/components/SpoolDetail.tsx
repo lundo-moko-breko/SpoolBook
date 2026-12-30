@@ -19,6 +19,7 @@ import { FORMAT_LABEL, type RuneFormat } from "../runes";
 import { linkChip, retireRune } from "../runeSpool";
 import { listSpoolTags } from "../twoSidedTags.pure";
 import { native } from "../native";
+import DateInput from "./DateInput";
 import CloseX from "./CloseX";
 import { useLoreContext } from "../loreContext";
 import { useLatestSensors } from "./Sensors";
@@ -114,6 +115,8 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
           (patch as Record<string, unknown>)[k] = n;
         } else (patch as Record<string, unknown>)[k] = v;
       }
+      // The exact drying time belongs to the old date.
+      if (draft.dried !== (r.dried ?? "")) drop.push("dried_at");
       await updateSpool(s, patch, drop);
       await ws.reload();
       props.onClose();
@@ -167,7 +170,11 @@ export default function SpoolDetail(props: { id: string; onClose: () => void }) 
   const field = (k: string, label: string, type = "text", hint?: string) => (
     <label className="field">
       {label}
-      <input type={type === "number" && k.endsWith("_g") ? "text" : type} inputMode={type === "number" ? "decimal" : undefined} value={draft[k]} onChange={(e) => set(k, e.target.value)} />
+      {type === "date" ? (
+        <DateInput value={draft[k]} onChange={(v) => set(k, v)} />
+      ) : (
+        <input type={type === "number" && k.endsWith("_g") ? "text" : type} inputMode={type === "number" ? "decimal" : undefined} value={draft[k]} onChange={(e) => set(k, e.target.value)} />
+      )}
       {hint && <span className="from">{hint}</span>}
     </label>
   );

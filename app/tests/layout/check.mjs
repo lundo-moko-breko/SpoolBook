@@ -176,6 +176,18 @@ const PAGES = [
     await showMine(p, "Spools");
     await p.waitForSelector(".sv-row[data-spool]");
   } },
+  { name: "spool-dates", nav: "My filaments", then: async (p) => {
+    // Phones can't empty a date box themselves: the × must, and it must be reachable.
+    await showMine(p, "Spools");
+    await p.click(".sv-row[data-spool] .sv-open >> nth=0");
+    const field = p.locator(".spool-detail label.field:has(.date-input)").filter({ hasText: "Opened" });
+    await field.locator("input").fill("2026-12-01");
+    await field.locator(".date-clear").click();
+    if (await field.locator("input").inputValue()) throw new Error("the × didn't clear the opened date");
+    if (await field.locator(".date-clear").count()) throw new Error("an empty date still has a ×");
+    await field.locator("input").fill("2026-12-01");
+    if (await p.evaluate(() => { const m = document.querySelector(".spool-detail"); return m.scrollWidth > m.clientWidth + 1; })) throw new Error("the spool's details are wider than their dialog");
+  } },
   { name: "spools-several", nav: "My filaments", then: async (p) => {
     await showMine(p, "Spools");
     // A phone shows the tick boxes after Select.

@@ -1,3 +1,4 @@
+import DateInput from "../components/DateInput";
 import PageHelpLink from "../components/PageHelpLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, inHub, wallLink } from "../api";
@@ -439,12 +440,12 @@ export default function MediaPage(props: { focus?: string }) {
 
         <label className="media-date-field">
           <span className="muted small">From</span>
-          <input type="date" aria-label="From date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          <DateInput aria-label="From date" value={from} onChange={setFrom} />
         </label>
 
         <label className="media-date-field">
           <span className="muted small">To</span>
-          <input type="date" aria-label="To date" value={to} onChange={(e) => setTo(e.target.value)} />
+          <DateInput aria-label="To date" value={to} onChange={setTo} />
         </label>
 
         <label className="media-fav-toggle">
