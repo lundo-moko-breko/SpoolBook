@@ -30,7 +30,11 @@
   "color": "Red",
   "weight_g": 1000,
   "added": "2026-10-20",
-  "opened": "2026-11-12"
+  "opened": "2026-11-12",
+  "location": {
+   "companion": "a1-combo",
+   "slot": 2
+  }
  },
  {
   "id": "inland-dual-1",
