@@ -21,6 +21,8 @@ import {
 } from "../projectView";
 import { spoolColor } from "../spools";
 import { addColorLight } from "../viewerLight";
+import { HELP_LINK_TARGETS } from "../helpTargets";
+import PageHelpLink from "./PageHelpLink";
 import type { ProjectView, ProjectViewFilament, Reagent, SpoolRecord, StashFilament, StoredRecord } from "../types";
 
 export interface CachedPreviewMesh {
@@ -468,11 +470,18 @@ export default function ColorPreview(props: {
       <div className="color-preview-head">
         <div>
           <h3>Try colors</h3>
-          <p className="color-preview-notice">{ESTIMATE_NOTICE}</p>
+          <p className="color-preview-notice">
+            {ESTIMATE_NOTICE}{" "}
+            <PageHelpLink
+              slug={HELP_LINK_TARGETS.tryColors.slug}
+              heading={HELP_LINK_TARGETS.tryColors.heading}
+              label="Help"
+            />
+          </p>
         </div>
         <div className="color-preview-head-actions">
           {detected && (
-            <div className="color-preview-steps" role="tablist" aria-label="Color preview step">
+            <div className="color-preview-steps" role="tablist" aria-label="Try colors step">
               <button
                 type="button"
                 role="tab"

@@ -343,6 +343,8 @@ test("bold UI labels in docs/guide/*.md match strings in app/src (outside docume
     "wrong address when slicing from another computer",
     "401 / unauthorized after regenerating a key",
     "port 7130 or firewall blocked",
+    // Dynamic count label from SpoolsView.tsx ("Apply to {N} spools").
+    "apply to 4 spools",
   ]);
 
   const missing: string[] = [];

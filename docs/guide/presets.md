@@ -50,6 +50,7 @@ Open **Print setup › Enchantments** to build reusable print-setting tweaks and
 
 - An **enchantment** pairs one goal with a handful of process settings (such as slower outer walls or extra top layers). Numeric values can scale relative to each printer's own base value (for example `*0.7` means 70% of that printer's normal speed). Tune an enchantment for **Every printer** or override it on one printer's tab.
 - A **recipe** stacks a base layer height, an optional main filament (which adjusts material-specific settings like support gaps for PETG), and one or more enchantments in order.
+- Click **Share…** on **Print setup › Enchantments** to package your own enchantments into a `.sbplugin` file for others or submit them to SpoolBook's plug-in list. Enchantments installed from plug-ins appear under **Shared by others** (see [Plug-ins](plug-ins.md)).
 
 ### Build a recipe
 

@@ -111,8 +111,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "syslog-siem",
     title: "Sending logs to a syslog or SIEM server",
     body:
-      "SpoolBook can forward alerts, tickets, maintenance events, prints, and Hub audit logs to a syslog server or SIEM. Open Hub Settings › Plug-ins on the computer running SpoolBook to set the destination host, port, and transport.\n\n" +
-      "Log forwarding is configured per computer and stays off until you turn it on there.",
+      "SpoolBook can forward alerts, tickets, maintenance events, prints, and Hub audit logs to a log server (syslog or SIEM). Open Hub Settings › Plug-ins on the Hub computer to set the destination host, port, and transport.\n\n" +
+      "Log forwarding is configured on the Hub computer under Hub Settings › Plug-ins and stays off until you turn it on there.",
     tags: ["syslog", "siem", "logs", "forwarding", "audit", "integrations", "settings"],
   },
   {
