@@ -1112,11 +1112,15 @@ struct ProjectArgs {
 fn project_mesh_now(state: &AppState, a: ProjectArgs) -> CmdResult<Value> {
     let p = project_path(state, &a.id, &a.path, a.work)?;
     let cap = a.budget.unwrap_or(vault::project::OBJECT_TRI_BUDGET).clamp(1, vault::project::OBJECT_TRI_BUDGET);
-    let tris = vault::project::project_mesh(&p, &a.object_id.ok_or("Which object?")?, cap)?;
-    Ok(json!({
-        "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&tris)),
-        "triangles": tris.len(),
-    }))
+    let mesh = vault::project::project_mesh(&p, &a.object_id.ok_or("Which object?")?, cap)?;
+    let mut out = json!({
+        "data": base64::engine::general_purpose::STANDARD.encode(vault::mesh::to_bytes(&mesh.tris)),
+        "triangles": mesh.tris.len(),
+    });
+    if let Some(colors) = mesh.colors {
+        out["colors"] = json!(base64::engine::general_purpose::STANDARD.encode(colors));
+    }
+    Ok(out)
 }
 
 fn part_thumb_now(state: &AppState, a: IdArgs) -> CmdResult<Option<String>> {

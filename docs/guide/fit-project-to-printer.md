@@ -50,7 +50,7 @@ Before opening the slicer, click **Compare settings…** under **2. Process** to
 
 ## Preview the plates
 
-Click **Preview the plates…** before you open or save the project to see it in 3D: every plate on the new printer's bed, with each part in the color of the slot it moves to. Nothing is written. Painted colors aren't shown, because each part has one color in this view, and supports and layers appear only after slicing. The preview is on computers only.
+Click **Preview the plates…** before you open or save the project to see it in 3D: every plate on the new printer's bed, with each part and painted face in the color of the slot it moves to. Mixed filament colors keep their blended color in the preview. Nothing is written, and supports and layers appear only after slicing. The preview is on computers only.
 
 ## What to check in the slicer before printing
 

@@ -3,13 +3,15 @@ import type * as ThreeNS from "three";
 import { api } from "../api";
 import {
   bedCenter,
+  buildMeshColorBuckets,
   colorForObject,
+  decodeBase64Bytes,
   decodeBase64Floats,
+  legendEntries,
   plateLabel,
   plateObjects,
   slicerLabel,
   transformToMatrix4Elements,
-  usedFilamentIndices,
 } from "../projectView";
 import type { ProjectMesh, ProjectView } from "../types";
 import CloseX from "./CloseX";
@@ -18,12 +20,18 @@ type SceneHandles = {
   THREE: typeof ThreeNS;
   objectsGroup: ThreeNS.Group;
   center: [number, number];
+  materials: Set<ThreeNS.MeshStandardMaterial>;
+};
+
+type CachedMesh = {
+  floats: Float32Array;
+  colors?: Uint8Array;
 };
 
 /**
- * 3D project viewer for `.3mf` files (phase A): plate tabs, real-size build
- * plate outline + 10 mm grid, objects at their plate placement coloured by
- * filament, filament legend, and lazy per-plate mesh loading.
+ * 3D project viewer for `.3mf` files: plate tabs, real-size build plate
+ * outline + 10 mm grid, objects at their plate placement coloured by filament
+ * and painted faces, filament legend, and lazy per-plate mesh loading.
  */
 export default function ProjectViewer(props: {
   /** The Vault model it's in; none with `load`. */
@@ -48,7 +56,7 @@ export default function ProjectViewer(props: {
   const wireRef = useRef(false);
   const reset = useRef<() => void>(() => {});
   const sceneRef = useRef<SceneHandles | null>(null);
-  const meshCacheRef = useRef<Map<string, Float32Array>>(new Map());
+  const meshCacheRef = useRef<Map<string, CachedMesh>>(new Map());
 
   // Load project metadata (plates, bed, filaments, object placements).
   useEffect(() => {
@@ -202,7 +210,8 @@ export default function ProjectViewer(props: {
       home();
       reset.current = home;
 
-      sceneRef.current = { THREE, objectsGroup, center: [cx, cy] };
+      const materials = new Set<ThreeNS.MeshStandardMaterial>();
+      sceneRef.current = { THREE, objectsGroup, center: [cx, cy], materials };
       setPlateTick((n) => n + 1);
 
       let frame = 0;
@@ -230,9 +239,9 @@ export default function ProjectViewer(props: {
         while (objectsGroup.children.length > 0) {
           const child = objectsGroup.children.pop() as ThreeNS.Mesh;
           child.geometry?.dispose();
-          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-          else child.material?.dispose();
         }
+        materials.forEach((m) => m.dispose());
+        materials.clear();
         disposables.forEach((d) => d.dispose());
         renderer.dispose();
         renderer.domElement.remove();
@@ -250,6 +259,11 @@ export default function ProjectViewer(props: {
   useEffect(() => {
     if (!view) return;
     const objs = plateObjects(view, activePlate);
+    const budgetById = new Map<string, number>();
+    for (const o of objs) {
+      const prev = budgetById.get(o.id) ?? 0;
+      if (o.triangles > prev) budgetById.set(o.id, o.triangles);
+    }
     const missing = [...new Set(objs.map((o) => o.id).filter((id) => !meshCacheRef.current.has(id)))];
     if (missing.length === 0) {
       setLoadingPlate(false);
@@ -261,14 +275,25 @@ export default function ProjectViewer(props: {
     setError(null);
     Promise.all(
       missing.map(async (objectId) => {
-        const m = await (loadRef.current ? loadRef.current.mesh(objectId) : api.vaultProjectMesh(props.id ?? "", props.path, props.work, objectId));
-        return [objectId, decodeBase64Floats(m.data)] as const;
+        const objTris = budgetById.get(objectId) ?? 0;
+        if (view.thinned && objTris === 0) {
+          return [objectId, { floats: new Float32Array(0) } as CachedMesh] as const;
+        }
+        const budget = view.thinned && objTris > 0 ? objTris : undefined;
+        const m = await (loadRef.current
+          ? loadRef.current.mesh(objectId)
+          : api.vaultProjectMesh(props.id ?? "", props.path, props.work, objectId, budget));
+        const cached: CachedMesh = {
+          floats: decodeBase64Floats(m.data),
+          colors: m.colors ? decodeBase64Bytes(m.colors) : undefined,
+        };
+        return [objectId, cached] as const;
       }),
     )
       .then((loaded) => {
         if (gone) return;
-        for (const [objectId, floats] of loaded) {
-          meshCacheRef.current.set(objectId, floats);
+        for (const [objectId, cached] of loaded) {
+          meshCacheRef.current.set(objectId, cached);
         }
         setLoadingPlate(false);
         setPlateTick((n) => n + 1);
@@ -288,37 +313,55 @@ export default function ProjectViewer(props: {
   useEffect(() => {
     const handles = sceneRef.current;
     if (!view || !handles) return;
-    const { THREE, objectsGroup, center } = handles;
+    const { THREE, objectsGroup, center, materials } = handles;
     const [cx, cy] = center;
 
     while (objectsGroup.children.length > 0) {
       const child = objectsGroup.children.pop() as ThreeNS.Mesh;
       child.geometry?.dispose();
-      if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
-      else child.material?.dispose();
     }
+    materials.forEach((m) => m.dispose());
+    materials.clear();
+
+    // Share one MeshStandardMaterial per unique color hex across the plate.
+    const matByHex = new Map<string, ThreeNS.MeshStandardMaterial>();
+    const materialForHex = (hex: string): ThreeNS.MeshStandardMaterial => {
+      const key = hex.toLowerCase();
+      let mat = matByHex.get(key);
+      if (!mat) {
+        mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(hex),
+          roughness: 0.55,
+          metalness: 0.05,
+          wireframe: wireRef.current,
+        });
+        matByHex.set(key, mat);
+        materials.add(mat);
+      }
+      return mat;
+    };
 
     const objs = plateObjects(view, activePlate);
     const mat4 = new THREE.Matrix4();
     const shift = new THREE.Matrix4().makeTranslation(-cx, -cy, 0);
 
-    for (const obj of objs) {
-      const floats = meshCacheRef.current.get(obj.id);
-      if (!floats || floats.length === 0) continue;
+    const addPart = (coords: Float32Array, hex: string, xform: ThreeNS.Matrix4) => {
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.BufferAttribute(floats, 3));
-      mat4.set(...transformToMatrix4Elements(obj.transform));
-      geo.applyMatrix4(mat4);
+      geo.setAttribute("position", new THREE.BufferAttribute(coords, 3));
+      geo.applyMatrix4(xform);
       geo.applyMatrix4(shift);
       geo.computeVertexNormals();
+      objectsGroup.add(new THREE.Mesh(geo, materialForHex(hex)));
+    };
 
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(colorForObject(view, obj)),
-        roughness: 0.55,
-        metalness: 0.05,
-        wireframe: wireRef.current,
-      });
-      objectsGroup.add(new THREE.Mesh(geo, mat));
+    for (const obj of objs) {
+      const cached = meshCacheRef.current.get(obj.id);
+      if (!cached || cached.floats.length === 0) continue;
+      mat4.set(...transformToMatrix4Elements(obj.transform));
+      const partHex = colorForObject(view, obj);
+      for (const bucket of buildMeshColorBuckets(cached.floats, partHex, cached.colors, view)) {
+        addPart(bucket.coords, bucket.hex, mat4);
+      }
     }
   }, [view, activePlate, plateTick]);
 
@@ -327,15 +370,14 @@ export default function ProjectViewer(props: {
     wireRef.current = wire;
     const handles = sceneRef.current;
     if (!handles) return;
-    for (const child of handles.objectsGroup.children) {
-      const mat = (child as ThreeNS.Mesh).material as ThreeNS.MeshStandardMaterial | undefined;
-      if (mat) mat.wireframe = wire;
-    }
+    handles.materials.forEach((mat) => {
+      mat.wireframe = wire;
+    });
   }, [wire]);
 
   const activeObjs = useMemo(() => (view ? plateObjects(view, activePlate) : []), [view, activePlate]);
   const activeTris = useMemo(() => activeObjs.reduce((sum, o) => sum + o.triangles, 0), [activeObjs]);
-  const usedFils = useMemo(() => (view ? usedFilamentIndices(view, activePlate) : new Set<number>()), [view, activePlate]);
+  const legend = useMemo(() => (view ? legendEntries(view, activePlate) : []), [view, activePlate]);
   const plateCounts = useMemo(() => {
     const counts = new Map<number, number>();
     if (!view) return counts;
@@ -390,19 +432,16 @@ export default function ProjectViewer(props: {
           {error && <div className="model-viewer-msg notice error">{error}</div>}
         </div>
 
-        {view && view.filaments.length > 0 && (
+        {view && legend.length > 0 && (
           <div className="project-viewer-legend" aria-label="Filaments">
-            {view.filaments.map((f) => {
-              const used = usedFils.has(f.index);
-              return (
-                <div key={f.index} className={`project-viewer-fil ${used ? "used" : "unused"}`} title={f.name ?? `Filament ${f.index}`}>
-                  <span className="project-viewer-swatch" style={{ backgroundColor: f.color }} aria-hidden="true" />
-                  <span className="project-viewer-fil-idx">#{f.index}</span>
-                  {f.kind && <span className="project-viewer-fil-kind">{f.kind}</span>}
-                  {f.name && <span className="project-viewer-fil-name">{f.name}</span>}
-                </div>
-              );
-            })}
+            {legend.map((f) => (
+              <div key={f.index} className={`project-viewer-fil ${f.used ? "used" : "unused"}`} title={f.label ?? f.name ?? `Filament ${f.index}`}>
+                <span className="project-viewer-swatch" style={{ backgroundColor: f.color }} aria-hidden="true" />
+                <span className="project-viewer-fil-idx">#{f.index}</span>
+                {f.kind && !f.mixed && <span className="project-viewer-fil-kind">{f.kind}</span>}
+                {f.label && <span className="project-viewer-fil-name">{f.label}</span>}
+              </div>
+            ))}
           </div>
         )}
 
