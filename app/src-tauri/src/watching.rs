@@ -2857,6 +2857,7 @@ pub(crate) struct TimelapseLive {
     pub layer: Option<u32>,
     pub layers: Option<u32>,
     pub progress: Option<f64>,
+    #[allow(dead_code)]
     pub elapsed_s: Option<f64>,
     pub remaining_s: Option<f64>,
     pub light: Option<bool>,
@@ -2968,7 +2969,15 @@ pub(crate) struct TimelapseTracker {
     pub pending_replace_sidecar: Option<String>,
     /// Kept after print end so the finished picture can be appended as the final frame.
     pub last_completed: Option<(String, String)>,
+    /// Restart recovery scan throttling: checked once after start, once more when a print begins,
+    /// and retried at most once per minute after `HandsOff`.
+    pub restart_checked: bool,
+    pub restart_checked_printing: bool,
+    pub restart_hands_off_secs: Option<i64>,
 }
+
+const RESTART_HANDS_OFF_RETRY_SECS: i64 = 60;
+const RESTART_LIGHT_RESTORE_MAX_AGE_SECS: i64 = 1800;
 
 impl TimelapseTracker {
     fn normalized_light_mode(mode: &str) -> &'static str {
@@ -2981,6 +2990,43 @@ impl TimelapseTracker {
 
     pub fn next_frame_index(&self) -> usize {
         self.next_frame_index.max(self.frame_count + 1)
+    }
+
+    pub(crate) fn should_check_restart(&self, online: bool, active: bool, now_secs: i64) -> bool {
+        if !online
+            || self.recording
+            || self.finish_burst_in_flight
+            || self.was_printing
+            || self.stopped_by_user
+            || self.refused
+        {
+            return false;
+        }
+        if let Some(last) = self.restart_hands_off_secs {
+            return now_secs.saturating_sub(last) >= RESTART_HANDS_OFF_RETRY_SECS;
+        }
+        if active {
+            !self.restart_checked_printing
+        } else {
+            !self.restart_checked
+        }
+    }
+
+    pub(crate) fn note_restart_check_outcome(
+        &mut self,
+        active: bool,
+        outcome: &ResumeOutcome,
+        now_secs: i64,
+    ) {
+        if matches!(outcome, ResumeOutcome::HandsOff) {
+            self.restart_hands_off_secs = Some(now_secs);
+            return;
+        }
+        self.restart_hands_off_secs = None;
+        self.restart_checked = true;
+        if active {
+            self.restart_checked_printing = true;
+        }
     }
 
     pub fn mark_manual_light_change(&mut self, printer_id: &str, on: bool) {
@@ -3974,29 +4020,23 @@ pub(crate) fn scan_timelapse_frames_in(
     let Ok(entries) = lib.store().list(folder) else {
         return out;
     };
-    let mut numeric: Vec<(usize, String, Option<i64>)> = entries
-        .into_iter()
-        .filter_map(|e| {
-            let num = parse_frame_number(&e.path)?;
-            let mtime = e.modified.map(|ns| (ns / 1_000_000_000) as i64);
-            Some((num, e.path, mtime))
-        })
-        .collect();
-    numeric.sort_by_key(|(n, _, _)| *n);
-    if let Some((max_n, _, _)) = numeric.last() {
-        out.highest_file_num = *max_n;
-    }
-
-    let mut candidates: Vec<(usize, String, Option<i64>)> = Vec::with_capacity(numeric.len());
-    for item in numeric {
-        if let Ok(Some(bytes)) = lib.store().read(&item.1) {
-            if has_jpeg_soi_eoi(&bytes) {
-                candidates.push(item);
-            }
+    let mut candidates: Vec<(usize, String, Option<i64>)> = Vec::new();
+    for e in entries {
+        let Some(num) = parse_frame_number(&e.path) else {
+            continue;
+        };
+        if num > out.highest_file_num {
+            out.highest_file_num = num;
         }
+        if e.size < 4 {
+            continue;
+        }
+        let mtime = e.modified.map(|ns| (ns / 1_000_000_000) as i64);
+        candidates.push((num, e.path, mtime));
     }
+    candidates.sort_by_key(|(n, _, _)| *n);
 
-    // Decode from the end backwards: drop any half-written/corrupt trailing picture(s)
+    // Only read from the end backwards: drop any half-written/corrupt trailing picture(s)
     // and collect up to the last 3 valid GrayBufs for steady alignment.
     let mut rev_grays: Vec<crate::timelapse::GrayBuf> = Vec::new();
     while let Some(last) = candidates.last() {
@@ -4005,6 +4045,7 @@ pub(crate) fn scan_timelapse_frames_in(
             .read(&last.1)
             .ok()
             .flatten()
+            .filter(|b| has_jpeg_soi_eoi(b))
             .and_then(|b| crate::timelapse::decode_gray(&b, crate::timelapse::BURST_WIDTH).ok());
         if let Some(g) = decoded {
             rev_grays.push(g);
@@ -4019,8 +4060,10 @@ pub(crate) fn scan_timelapse_frames_in(
                 break;
             }
             if let Ok(Some(bytes)) = lib.store().read(&item.1) {
-                if let Ok(g) = crate::timelapse::decode_gray(&bytes, crate::timelapse::BURST_WIDTH) {
-                    rev_grays.push(g);
+                if has_jpeg_soi_eoi(&bytes) {
+                    if let Ok(g) = crate::timelapse::decode_gray(&bytes, crate::timelapse::BURST_WIDTH) {
+                        rev_grays.push(g);
+                    }
                 }
             }
         }
@@ -4068,7 +4111,11 @@ pub(crate) fn is_timelapse_owned_by_other_in(
         if !fresh {
             continue;
         }
-        if s.runner_device.as_deref() == Some(my_device) {
+        let owned_by_other = s
+            .runner_device
+            .as_deref()
+            .is_some_and(|d| !d.is_empty() && d != my_device);
+        if !owned_by_other {
             continue;
         }
         let same_target = s.printer == companion
@@ -4097,6 +4144,19 @@ fn print_is_finished(rec: &Value) -> bool {
     )
 }
 
+fn print_is_open(rec: &Value) -> bool {
+    if rec.get("end").and_then(Value::as_str).is_some_and(|s| !s.is_empty()) {
+        return false;
+    }
+    matches!(
+        rec.get("status")
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_ascii_lowercase())
+            .as_deref(),
+        Some("printing" | "paused")
+    )
+}
+
 fn sidecar_matches_current_print(
     lib: &spoolbook_core::library::Library,
     sc: &crate::media::TimelapseSidecar,
@@ -4111,23 +4171,6 @@ fn sidecar_matches_current_print(
     let live_pid = live.print_id.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if let (Some(a), Some(b)) = (sc_pid, live_pid) {
         return a == b;
-    }
-    // Reject if the sidecar already belongs to a finished print record.
-    if let Ok((prints, _)) = lib.list_records(RecordKind::Print) {
-        if let Some(pid) = sc_pid {
-            if prints.iter().any(|p| {
-                p.record.get("id").and_then(Value::as_str) == Some(pid)
-                    && print_is_finished(&p.record)
-            }) {
-                return false;
-            }
-        }
-        if prints
-            .iter()
-            .any(|p| print_is_finished(&p.record) && crate::media::matches_timelapse_print(sc, &p.record))
-        {
-            return false;
-        }
     }
     // Require matching non-empty file name.
     let Some(sc_file) = sc.file.as_deref().map(str::trim).filter(|s| !s.is_empty()) else {
@@ -4159,24 +4202,71 @@ fn sidecar_matches_current_print(
     if tl_start > now_secs + 120 {
         return false;
     }
-    let print_start_secs = live
-        .elapsed_s
-        .filter(|v| v.is_finite() && *v >= 0.0)
-        .map(|e| now_secs - e.round() as i64);
-    if let Some(ps) = print_start_secs {
-        if tl_start < ps - 180 {
+
+    if let Ok((prints, _)) = lib.list_records(RecordKind::Print) {
+        // If the sidecar's print_id names this printer's newest print record and that record
+        // is still open (printing/paused, no end), trust it without comparing clocks.
+        if let Some(pid) = sc_pid {
+            let newest_for_printer = prints
+                .iter()
+                .filter(|p| p.record.get("companion").and_then(Value::as_str) == Some(companion))
+                .max_by(|a, b| {
+                    let sa = a.record.get("start").and_then(Value::as_str).unwrap_or("");
+                    let sb = b.record.get("start").and_then(Value::as_str).unwrap_or("");
+                    sa.cmp(sb)
+                });
+            if let Some(newest) = newest_for_printer {
+                if newest.record.get("id").and_then(Value::as_str) == Some(pid)
+                    && print_is_open(&newest.record)
+                {
+                    return true;
+                }
+            }
+            if prints.iter().any(|p| {
+                p.record.get("id").and_then(Value::as_str) == Some(pid)
+                    && print_is_finished(&p.record)
+            }) {
+                return false;
+            }
+        }
+        // Reject if the sidecar already belongs to a finished print record.
+        if prints
+            .iter()
+            .any(|p| print_is_finished(&p.record) && crate::media::matches_timelapse_print(sc, &p.record))
+        {
             return false;
         }
-    } else if sc_job.is_none() {
-        let last_act = sc
-            .ended_at
-            .as_deref()
-            .and_then(crate::media::parse_rfc3339_secs)
-            .unwrap_or(tl_start);
-        if now_secs.saturating_sub(last_act) > 900 {
+        // Reject if a newer print record for this printer started after this timelapse
+        // (e.g. same file printed twice where the first record was never closed).
+        let has_newer_print = prints.iter().any(|p| {
+            if p.record.get("companion").and_then(Value::as_str) != Some(companion) {
+                return false;
+            }
+            let p_id = p.record.get("id").and_then(Value::as_str);
+            if sc_pid.is_some() && p_id == sc_pid {
+                return false;
+            }
+            let Some(p_start) = p
+                .record
+                .get("start")
+                .and_then(Value::as_str)
+                .and_then(crate::media::parse_rfc3339_secs)
+            else {
+                return false;
+            };
+            if sc_pid.is_some() {
+                p_start > tl_start
+            } else {
+                p_start > tl_start + 60
+            }
+        });
+        if has_newer_print {
             return false;
         }
     }
+
+    // Without a conflicting print record or regressed layer, allow tl_start earlier than
+    // now - elapsed_s so long warm-ups (Klipper print_duration) and pauses still resume.
     true
 }
 
@@ -4250,7 +4340,7 @@ pub(crate) fn prepare_timelapse_after_restart_in(
     }
 
     let comp_dir = format!("media/{}", crate::media::safe_segment(companion));
-    let Ok(entries) = lib.store().list(&comp_dir) else {
+    let Ok(entries) = lib.store().list_without(&comp_dir, &|name| name.ends_with("-timelapse")) else {
         return ResumeOutcome::None;
     };
     let mut sidecars: Vec<(String, crate::media::TimelapseSidecar)> = entries
@@ -4442,8 +4532,12 @@ pub(crate) fn prepare_timelapse_after_restart_in(
                 sc.frames.retain(|m| scan.valid_files.contains(&m.file));
                 last_mtime_secs = scan.last_mtime_secs;
             }
-            let outcome = linked_print_outcome(lib, &sc)
-                .unwrap_or_else(|| outcome_from_live(&live.state, None));
+            let outcome = linked_print_outcome(lib, &sc).unwrap_or_else(|| match live.state.as_str() {
+                "complete" => "complete".into(),
+                "cancelled" => "cancelled".into(),
+                "error" => "failed".into(),
+                _ => "stopped".into(),
+            });
             sc.status = outcome;
             sc.stale_closed = false;
             sc.ended_at = Some(
@@ -4456,9 +4550,13 @@ pub(crate) fn prepare_timelapse_after_restart_in(
                 sc.reason = Some("camera_failed".into());
             }
             let _ = crate::media::save_timelapse_sidecar_in(lib, &sc_path, &sc);
+            let recent_frame = last_mtime_secs.is_some_and(|m| {
+                m <= now_secs + 120 && now_secs.saturating_sub(m) < RESTART_LIGHT_RESTORE_MAX_AGE_SECS
+            });
             let restore_light = if sc.light_mode.as_deref() == Some("whole_print")
                 && !sc.light_overridden
-                && live.light != Some(false)
+                && live.light == Some(true)
+                && recent_frame
             {
                 Some(sc.light_original.unwrap_or(false))
             } else {
@@ -4542,52 +4640,71 @@ fn step_timelapse(
     };
 
     // Before starting fresh, check for an unfinished timelapse from before a restart.
-    let needs_restart_check = live.online && {
+    // Run disk scans and JPEG decoding outside `mem().lock()`, then apply the result.
+    let needs_restart_check = {
         let m = mem().lock().unwrap();
-        m.printers.get(id).is_none_or(|p| {
-            !p.timelapse.recording
-                && !p.timelapse.finish_burst_in_flight
-                && !p.timelapse.was_printing
-                && !p.timelapse.stopped_by_user
-                && !p.timelapse.refused
-        })
+        m.printers
+            .get(id)
+            .map_or(live.online, |p| p.timelapse.should_check_restart(live.online, active, now_s))
     };
     if needs_restart_check {
+        let mut prepared = TimelapseTracker::default();
         let outcome = {
             let lib = state.library.read().unwrap();
             if let Some(lib) = lib.as_ref() {
-                let mut m = mem().lock().unwrap();
-                let p = m.printers.entry(id.to_string()).or_default();
-                prepare_timelapse_after_restart_in(
+                Some(prepare_timelapse_after_restart_in(
                     lib,
-                    &mut p.timelapse,
+                    &mut prepared,
                     &my_device,
                     is_runner,
                     id,
                     &tl_live,
                     now_s,
                     &now_iso,
-                )
+                ))
             } else {
-                ResumeOutcome::None
+                None
             }
         };
-        match outcome {
-            ResumeOutcome::HandsOff => return,
-            ResumeOutcome::ClosedEnded { folder, restore_light } => {
-                if let Some(on) = restore_light {
-                    let _ = crate::scrying::light_auto(state, id, on);
+        if let Some(outcome) = outcome {
+            {
+                let mut m = mem().lock().unwrap();
+                let p = m.printers.entry(id.to_string()).or_default();
+                let still_idle = !p.timelapse.recording
+                    && !p.timelapse.finish_burst_in_flight
+                    && !p.timelapse.was_printing;
+                if still_idle {
+                    match &outcome {
+                        ResumeOutcome::Resumed | ResumeOutcome::UserStopped => {
+                            p.timelapse = prepared;
+                        }
+                        ResumeOutcome::None if prepared.failed_sidecar_path.is_some() => {
+                            p.timelapse.failed_sidecar_path = prepared.failed_sidecar_path;
+                            p.timelapse.failed_reason = prepared.failed_reason;
+                            p.timelapse.last_fail = prepared.last_fail;
+                        }
+                        _ => {}
+                    }
+                    p.timelapse.note_restart_check_outcome(active, &outcome, now_s);
                 }
-                clear_live_timelapse_snapshot(state, id);
-                if req.is_some() {
-                    clear_job_timelapse_request(state, id);
-                }
-                if let Some(folder) = folder {
-                    finish_timelapse(host.clone(), folder, finished_picture_due(state, id));
-                }
-                return;
             }
-            ResumeOutcome::Resumed | ResumeOutcome::UserStopped | ResumeOutcome::None => {}
+            match outcome {
+                ResumeOutcome::HandsOff => return,
+                ResumeOutcome::ClosedEnded { folder, restore_light } => {
+                    if let Some(on) = restore_light {
+                        let _ = crate::scrying::light_auto(state, id, on);
+                    }
+                    clear_live_timelapse_snapshot(state, id);
+                    if req.is_some() {
+                        clear_job_timelapse_request(state, id);
+                    }
+                    if let Some(folder) = folder {
+                        finish_timelapse(host.clone(), folder, finished_picture_due(state, id));
+                    }
+                    return;
+                }
+                ResumeOutcome::Resumed | ResumeOutcome::UserStopped | ResumeOutcome::None => {}
+            }
         }
     }
 
@@ -6226,8 +6343,12 @@ mod tests {
             enough_space: true,
             ..Default::default()
         };
-        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
-        let (folder, sc_path) = match tr.step("kobra", &live, t0, "2026-12-30T10:00:00Z") {
+        let t0 = now_unix_secs() - 300;
+        let t0_iso = crate::media::unix_secs_to_rfc3339(t0);
+        let t30_iso = crate::media::unix_secs_to_rfc3339(t0 + 30);
+        let t420_iso = crate::media::unix_secs_to_rfc3339(t0 + 420);
+        let t480_iso = crate::media::unix_secs_to_rfc3339(t0 + 480);
+        let (folder, sc_path) = match tr.step("kobra", &live, t0, &t0_iso) {
             TimelapseAction::CaptureBurst { folder, sidecar_path, index: 1, .. } => (folder, sidecar_path),
             other => panic!("expected CaptureBurst index 1, got {other:?}"),
         };
@@ -6239,7 +6360,7 @@ mod tests {
 
         live.layer = Some(2);
         live.elapsed_s = Some(60.0);
-        assert!(matches!(tr.step("kobra", &live, t0 + 30, "2026-12-30T10:00:30Z"), TimelapseAction::CaptureBurst { index: 2, .. }));
+        assert!(matches!(tr.step("kobra", &live, t0 + 30, &t30_iso), TimelapseAction::CaptureBurst { index: 2, .. }));
         tr.burst_in_flight = false;
         let jpg2 = test_jpeg(80);
         let f2 = crate::media::save_timelapse_frame_in(&lib, &folder, 2, &jpg2).unwrap();
@@ -6248,16 +6369,16 @@ mod tests {
         let sc = tr.build_sidecar("recording", None, None, None);
         crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &sc).unwrap();
 
-        // Simulate app restart with fresh in-memory tracker.
+        // Simulate app restart with fresh in-memory tracker (after the saved frame mtimes).
         let mut tr2 = TimelapseTracker::default();
         live.layer = Some(5);
         live.elapsed_s = Some(150.0);
         let out = prepare_timelapse_after_restart_in(
-            &lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 120, "2026-12-30T10:02:00Z",
+            &lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 420, &t420_iso,
         );
         assert_eq!(out, ResumeOutcome::Resumed);
         assert_eq!(tr2.folder, folder);
-        assert_eq!(tr2.started_at, "2026-12-30T10:00:00Z");
+        assert_eq!(tr2.started_at, t0_iso);
         assert_eq!(tr2.frame_count, 2);
         assert_eq!(tr2.next_frame_index(), 3);
         assert_eq!(tr2.gaps, 1);
@@ -6265,7 +6386,7 @@ mod tests {
         assert_eq!(tr2.kept_ys, vec![120.0, 121.0]);
         assert_eq!(tr2.recent_grays.len(), 2);
 
-        match tr2.step("kobra", &live, t0 + 120, "2026-12-30T10:02:00Z") {
+        match tr2.step("kobra", &live, t0 + 420, &t420_iso) {
             TimelapseAction::CaptureBurst { folder: f, index, is_first, reference, kept_ys, .. } => {
                 assert_eq!(f, folder);
                 assert_eq!(index, 3);
@@ -6278,9 +6399,9 @@ mod tests {
         tr2.burst_in_flight = false;
         let jpg3 = test_jpeg(120);
         let f3 = crate::media::save_timelapse_frame_in(&lib, &folder, 3, &jpg3).unwrap();
-        tr2.record_capture_ok(f3, t0 + 120, Some(5), Some(1.1), None, Some(120.5));
+        tr2.record_capture_ok(f3, t0 + 420, Some(5), Some(1.1), None, Some(120.5));
         live.state = "complete".into();
-        match tr2.step("kobra", &live, t0 + 180, "2026-12-30T10:03:00Z") {
+        match tr2.step("kobra", &live, t0 + 480, &t480_iso) {
             TimelapseAction::Finish { sidecar_path, sidecar, .. } => {
                 assert_eq!(sidecar_path, sc_path);
                 assert_eq!(sidecar.frame_count, 3);
@@ -6506,7 +6627,21 @@ mod tests {
         );
         assert_eq!(resumed.folder, folder);
 
-        // Same Klipper "-1" and same file, but elapsed_s says this print started 20 min later -> must NOT merge.
+        // Same Klipper "-1" and same file, but a newer print record exists -> must NOT merge.
+        lib.save_record(
+            RecordKind::Print,
+            json!({
+                "id": "voron-second",
+                "companion": "voron",
+                "file": "bracket.gcode",
+                "status": "printing",
+                "start": "2026-12-30T10:29:00Z"
+            }),
+            None,
+            None,
+            "test",
+        )
+        .unwrap();
         live.elapsed_s = Some(60.0);
         let mut second = TimelapseTracker::default();
         assert_eq!(
@@ -6636,8 +6771,11 @@ mod tests {
     #[test]
     fn timelapse_print_finished_during_restart_closes_without_finish_burst() {
         let (_dir, lib) = open_temp_lib();
-        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
-        let (folder, sc_path) = crate::media::timelapse_paths("kobra", "2026-12-30T10:00:00Z");
+        let now_s = now_unix_secs();
+        let start_iso = crate::media::unix_secs_to_rfc3339(now_s - 600);
+        let end_iso = crate::media::unix_secs_to_rfc3339(now_s - 60);
+        let now_iso = crate::media::unix_secs_to_rfc3339(now_s);
+        let (folder, sc_path) = crate::media::timelapse_paths("kobra", &start_iso);
         let f1 = crate::media::save_timelapse_frame_in(&lib, &folder, 1, &test_jpeg(40)).unwrap();
         let f2 = crate::media::save_timelapse_frame_in(&lib, &folder, 2, &test_jpeg(60)).unwrap();
         let mut tr = TimelapseTracker::default();
@@ -6646,7 +6784,7 @@ mod tests {
         tr.sidecar_path = sc_path.clone();
         tr.print_id = Some("kobra-fin-1".into());
         tr.file = Some("toy.3mf".into());
-        tr.started_at = "2026-12-30T10:00:00Z".into();
+        tr.started_at = start_iso.clone();
         tr.interval_secs = 20;
         tr.pacing = "interval".into();
         tr.style_used = "interval".into();
@@ -6664,8 +6802,8 @@ mod tests {
                 "companion": "kobra",
                 "file": "toy.3mf",
                 "status": "cancelled",
-                "start": "2026-12-30T10:00:00Z",
-                "end": "2026-12-30T10:15:00Z"
+                "start": start_iso,
+                "end": end_iso
             }),
             None,
             None,
@@ -6682,7 +6820,7 @@ mod tests {
             ..Default::default()
         };
         let out = prepare_timelapse_after_restart_in(
-            &lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 1000, "2026-12-30T10:16:40Z",
+            &lib, &mut tr2, "mac-a", true, "kobra", &live, now_s, &now_iso,
         );
         assert_eq!(
             out,
@@ -7040,6 +7178,342 @@ mod tests {
         assert_eq!(
             prepare_timelapse_after_restart_in(&lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 120, "2026-12-30T10:02:00Z"),
             ResumeOutcome::None
+        );
+    }
+
+    #[test]
+    fn timelapse_resumes_after_long_warmup_and_long_pause_and_rejects_unclosed_reprint() {
+        let (_dir, lib) = open_temp_lib();
+        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
+        let (folder, sc_path) = crate::media::timelapse_paths("voron", "2026-12-30T10:00:00Z");
+        let f1 = crate::media::save_timelapse_frame_in(&lib, &folder, 1, &test_jpeg(55)).unwrap();
+        let mut tr = TimelapseTracker::default();
+        tr.companion = "voron".into();
+        tr.folder = folder.clone();
+        tr.sidecar_path = sc_path.clone();
+        tr.print_id = Some("voron-p1".into());
+        tr.job = Some("-1".into());
+        tr.file = Some("benchy.gcode".into());
+        tr.started_at = "2026-12-30T10:00:00Z".into();
+        tr.interval_secs = 20;
+        tr.pacing = "interval".into();
+        tr.style_used = "interval".into();
+        tr.frame_count = 1;
+        tr.first_frame = Some(f1.clone());
+        tr.last_frame = Some(f1);
+        crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &tr.build_sidecar("recording", None, None, None)).unwrap();
+
+        // 1. 12 minutes of Klipper warm-up (no print record yet): elapsed_s is 60s at t0 + 720 -> resumes.
+        let mut live = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            job_id: Some("-1".into()),
+            file: Some("benchy.gcode".into()),
+            elapsed_s: Some(60.0),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        let mut tr_warm = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut tr_warm, "mac-a", true, "voron", &live, t0 + 720, "2026-12-30T10:12:00Z"),
+            ResumeOutcome::Resumed
+        );
+        assert_eq!(tr_warm.folder, folder);
+
+        // 2. With open newest print record + 40 minutes paused -> resumes.
+        lib.save_record(
+            RecordKind::Print,
+            json!({
+                "id": "voron-p1",
+                "companion": "voron",
+                "file": "benchy.gcode",
+                "status": "printing",
+                "start": "2026-12-30T10:00:00Z"
+            }),
+            None,
+            None,
+            "test",
+        )
+        .unwrap();
+        live.state = "paused".into();
+        live.elapsed_s = Some(300.0);
+        let mut tr_pause = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut tr_pause, "mac-a", true, "voron", &live, t0 + 2700, "2026-12-30T10:45:00Z"),
+            ResumeOutcome::Resumed
+        );
+        assert_eq!(tr_pause.folder, folder);
+
+        // 3. Same file printed a second time while first record was never closed (newer print record exists) -> None.
+        lib.save_record(
+            RecordKind::Print,
+            json!({
+                "id": "voron-p2",
+                "companion": "voron",
+                "file": "benchy.gcode",
+                "status": "printing",
+                "start": "2026-12-30T11:00:00Z"
+            }),
+            None,
+            None,
+            "test",
+        )
+        .unwrap();
+        live.state = "printing".into();
+        live.elapsed_s = Some(120.0);
+        let mut tr_reprint = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut tr_reprint, "mac-a", true, "voron", &live, t0 + 3720, "2026-12-30T11:02:00Z"),
+            ResumeOutcome::None
+        );
+    }
+
+    #[test]
+    fn timelapse_restart_check_throttles_idle_and_hands_off_and_reads_only_tail_frames() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        use spoolbook_core::store::{Entry, FolderStore, Store, Version};
+
+        struct CountingStore {
+            inner: FolderStore,
+            reads: Arc<AtomicUsize>,
+            lists: Arc<AtomicUsize>,
+        }
+        impl Store for CountingStore {
+            fn list(&self, dir: &str) -> spoolbook_core::Result<Vec<Entry>> {
+                self.lists.fetch_add(1, Ordering::SeqCst);
+                self.inner.list(dir)
+            }
+            fn list_without(
+                &self,
+                dir: &str,
+                skip: &dyn Fn(&str) -> bool,
+            ) -> spoolbook_core::Result<Vec<Entry>> {
+                self.lists.fetch_add(1, Ordering::SeqCst);
+                self.inner.list_without(dir, skip)
+            }
+            fn read(&self, path: &str) -> spoolbook_core::Result<Option<Vec<u8>>> {
+                self.reads.fetch_add(1, Ordering::SeqCst);
+                self.inner.read(path)
+            }
+            fn stat(&self, path: &str) -> spoolbook_core::Result<Option<Entry>> {
+                self.inner.stat(path)
+            }
+            fn write(&self, path: &str, data: &[u8], expect: Expect) -> spoolbook_core::Result<Version> {
+                self.inner.write(path, data, expect)
+            }
+            fn remove(&self, path: &str, expect: Expect) -> spoolbook_core::Result<()> {
+                self.inner.remove(path, expect)
+            }
+            fn describe(&self) -> String {
+                self.inner.describe()
+            }
+        }
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let reads = Arc::new(AtomicUsize::new(0));
+        let lists = Arc::new(AtomicUsize::new(0));
+        let store = CountingStore {
+            inner: FolderStore::new(&lib_dir),
+            reads: reads.clone(),
+            lists: lists.clone(),
+        };
+        let lib = spoolbook_core::library::Library::open_or_create(Box::new(store), "Test").unwrap();
+        let (folder, _sc_path) = crate::media::timelapse_paths("kobra", "2026-12-30T10:00:00Z");
+        for i in 1..=10usize {
+            crate::media::save_timelapse_frame_in(&lib, &folder, i, &test_jpeg((i * 20) as u8)).unwrap();
+        }
+
+        // scan_timelapse_frames_in must only read the last 3 JPEGs, not all 10.
+        reads.store(0, Ordering::SeqCst);
+        let scan = scan_timelapse_frames_in(&lib, &folder);
+        assert_eq!(scan.valid_count, 10);
+        assert_eq!(scan.highest_file_num, 10);
+        assert_eq!(scan.recent_grays.len(), 3);
+        assert_eq!(reads.load(Ordering::SeqCst), 3);
+
+        // Idle printer checks once after start, not on subsequent idle looks, then once more when a print begins.
+        let mut tracker = TimelapseTracker::default();
+        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
+        let idle_live = TimelapseLive {
+            online: true,
+            state: "idle".into(),
+            ..Default::default()
+        };
+        lists.store(0, Ordering::SeqCst);
+        assert!(tracker.should_check_restart(true, false, t0));
+        let out1 = prepare_timelapse_after_restart_in(&lib, &mut tracker, "mac-a", true, "kobra", &idle_live, t0, "2026-12-30T10:00:00Z");
+        tracker.note_restart_check_outcome(false, &out1, t0);
+        let lists_after_first = lists.load(Ordering::SeqCst);
+        assert!(lists_after_first >= 1);
+        assert!(!tracker.should_check_restart(true, false, t0 + 10));
+        assert!(!tracker.should_check_restart(true, false, t0 + 300));
+        assert_eq!(lists.load(Ordering::SeqCst), lists_after_first);
+
+        // When a print begins, it checks once more.
+        assert!(tracker.should_check_restart(true, true, t0 + 310));
+        let active_live = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            file: Some("part.3mf".into()),
+            ..Default::default()
+        };
+        let out2 = prepare_timelapse_after_restart_in(&lib, &mut tracker, "mac-a", true, "kobra", &active_live, t0 + 310, "2026-12-30T10:05:10Z");
+        tracker.note_restart_check_outcome(true, &out2, t0 + 310);
+        assert!(!tracker.should_check_restart(true, true, t0 + 320));
+
+        // After HandsOff, retries at most once per 60 seconds.
+        let mut ho_tracker = TimelapseTracker::default();
+        assert!(ho_tracker.should_check_restart(true, true, t0));
+        let ho_out = prepare_timelapse_after_restart_in(&lib, &mut ho_tracker, "mac-b", false, "kobra", &active_live, t0, "2026-12-30T10:00:00Z");
+        assert_eq!(ho_out, ResumeOutcome::HandsOff);
+        ho_tracker.note_restart_check_outcome(true, &ho_out, t0);
+        assert!(!ho_tracker.should_check_restart(true, true, t0 + 30));
+        assert!(!ho_tracker.should_check_restart(true, true, t0 + 59));
+        assert!(ho_tracker.should_check_restart(true, true, t0 + 60));
+    }
+
+    #[test]
+    fn timelapse_ended_light_restore_skips_old_frames_and_light_off() {
+        let (_dir, lib) = open_temp_lib();
+        let now_s = now_unix_secs();
+        let start_iso = crate::media::unix_secs_to_rfc3339(now_s - 600);
+        let (folder, sc_path) = crate::media::timelapse_paths("kobra", &start_iso);
+        let f1 = crate::media::save_timelapse_frame_in(&lib, &folder, 1, &test_jpeg(50)).unwrap();
+        let mut tr = TimelapseTracker::default();
+        tr.companion = "kobra".into();
+        tr.folder = folder.clone();
+        tr.sidecar_path = sc_path.clone();
+        tr.file = Some("old.3mf".into());
+        tr.started_at = start_iso;
+        tr.interval_secs = 20;
+        tr.light_mode = "whole_print".into();
+        tr.light_original = Some(false);
+        tr.frame_count = 1;
+        tr.first_frame = Some(f1.clone());
+        tr.last_frame = Some(f1);
+        crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &tr.build_sidecar("recording", None, None, None)).unwrap();
+
+        // Old frames (now_secs is 40 min after frame mtime) -> restore_light must be None.
+        let old_now = now_s + 2400;
+        let old_iso = crate::media::unix_secs_to_rfc3339(old_now);
+        let live_on = TimelapseLive {
+            online: true,
+            state: "complete".into(),
+            light: Some(true),
+            ..Default::default()
+        };
+        let mut out_tr = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut out_tr, "mac-a", true, "kobra", &live_on, old_now, &old_iso),
+            ResumeOutcome::ClosedEnded { folder: Some(folder.clone()), restore_light: None }
+        );
+
+        // Recent frames, but live.light is None (unknown) -> restore_light must be None.
+        crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &tr.build_sidecar("recording", None, None, None)).unwrap();
+        let live_unknown = TimelapseLive {
+            online: true,
+            state: "complete".into(),
+            light: None,
+            ..Default::default()
+        };
+        let now_iso = crate::media::unix_secs_to_rfc3339(now_s);
+        let mut out_tr2 = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut out_tr2, "mac-a", true, "kobra", &live_unknown, now_s, &now_iso),
+            ResumeOutcome::ClosedEnded { folder: Some(folder), restore_light: None }
+        );
+    }
+
+    #[test]
+    fn timelapse_ended_idle_without_print_record_closes_as_stopped() {
+        let (_dir, lib) = open_temp_lib();
+        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
+        let (folder, sc_path) = crate::media::timelapse_paths("kobra", "2026-12-30T10:00:00Z");
+        let f1 = crate::media::save_timelapse_frame_in(&lib, &folder, 1, &test_jpeg(50)).unwrap();
+        let mut tr = TimelapseTracker::default();
+        tr.companion = "kobra".into();
+        tr.folder = folder.clone();
+        tr.sidecar_path = sc_path.clone();
+        tr.file = Some("unknown.3mf".into());
+        tr.started_at = "2026-12-30T10:00:00Z".into();
+        tr.interval_secs = 20;
+        tr.frame_count = 1;
+        tr.first_frame = Some(f1.clone());
+        tr.last_frame = Some(f1);
+        crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &tr.build_sidecar("recording", None, None, None)).unwrap();
+
+        let live = TimelapseLive {
+            online: true,
+            state: "idle".into(),
+            ..Default::default()
+        };
+        let mut tr2 = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 600, "2026-12-30T10:10:00Z"),
+            ResumeOutcome::ClosedEnded { folder: Some(folder), restore_light: None }
+        );
+        let sc: crate::media::TimelapseSidecar = serde_json::from_slice(&lib.store().read(&sc_path).unwrap().unwrap()).unwrap();
+        assert_eq!(sc.status, "stopped");
+    }
+
+    #[test]
+    fn timelapse_snapshot_without_runner_device_does_not_block() {
+        let (_dir, lib) = open_temp_lib();
+        let t0 = crate::media::parse_rfc3339_secs("2026-12-30T10:00:00Z").unwrap();
+        let (folder, sc_path) = crate::media::timelapse_paths("kobra", "2026-12-30T10:00:00Z");
+        let f1 = crate::media::save_timelapse_frame_in(&lib, &folder, 1, &test_jpeg(50)).unwrap();
+        let mut tr = TimelapseTracker::default();
+        tr.companion = "kobra".into();
+        tr.folder = folder.clone();
+        tr.sidecar_path = sc_path.clone();
+        tr.job = Some("j99".into());
+        tr.file = Some("part.3mf".into());
+        tr.started_at = "2026-12-30T10:00:00Z".into();
+        tr.interval_secs = 20;
+        tr.frame_count = 1;
+        tr.first_frame = Some(f1.clone());
+        tr.last_frame = Some(f1);
+        crate::media::save_timelapse_sidecar_in(&lib, &sc_path, &tr.build_sidecar("recording", None, None, None)).unwrap();
+
+        // Fresh active snapshot with runner_device omitted (older SpoolBook format) -> must NOT block.
+        let snap = json!({
+            "printer": "kobra",
+            "state": "recording",
+            "frame_count": 1,
+            "started_at": "2026-12-30T10:00:00Z",
+            "updated_at": "2026-12-30T10:04:50Z",
+            "folder": folder,
+            "finishing": false,
+        });
+        lib.store()
+            .write("watching/timelapse/kobra.json", &serde_json::to_vec(&snap).unwrap(), Expect::Any)
+            .unwrap();
+
+        assert!(!is_timelapse_owned_by_other_in(&lib, "kobra", Some(&folder), "mac-a", t0 + 300));
+        let live = TimelapseLive {
+            online: true,
+            state: "printing".into(),
+            job_id: Some("j99".into()),
+            file: Some("part.3mf".into()),
+            elapsed_s: Some(300.0),
+            has_camera: true,
+            interval_secs: 20,
+            style: "interval".into(),
+            wants_timelapse: true,
+            enough_space: true,
+            ..Default::default()
+        };
+        let mut tr2 = TimelapseTracker::default();
+        assert_eq!(
+            prepare_timelapse_after_restart_in(&lib, &mut tr2, "mac-a", true, "kobra", &live, t0 + 300, "2026-12-30T10:05:00Z"),
+            ResumeOutcome::Resumed
         );
     }
 }
