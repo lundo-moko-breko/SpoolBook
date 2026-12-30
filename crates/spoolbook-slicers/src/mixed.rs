@@ -123,6 +123,15 @@ pub fn place(old: &Map<String, Value>, remap: &[usize], slots: usize, keep: &[Ke
         .collect()
 }
 
+/// The highest filament number a slicer reads, mixes included. OrcaSlicer (up
+/// to 2.5.5) and Bambu Studio before 2.9 stop at 32; Bambu Studio 2.9 holds 64
+/// mixes on top of 32 filaments.
+pub fn most_filaments(slicer: &str, version: &str) -> usize {
+    let mut v = version.split('.').map(|x| x.parse::<u32>().unwrap_or(0));
+    let v = (v.next().unwrap_or(0), v.next().unwrap_or(0));
+    if slicer == "bambu-studio" && v >= (2, 9) { 96 } else { 32 }
+}
+
 /// A filament slot for each mix, with the preset of the first filament in it:
 /// the slicer needs an entry per number, and prints with the real ones'.
 pub fn add_slots(slots: &mut Vec<Slot>, placed: &[Placed]) {
@@ -175,6 +184,14 @@ mod tests {
 
     fn keep(from: usize) -> KeepMix {
         KeepMix { from, color: "#123456".into() }
+    }
+
+    #[test]
+    fn knows_how_many_filaments_each_slicer_reads() {
+        assert_eq!(most_filaments("orcaslicer", "2.5.5"), 32);
+        assert_eq!(most_filaments("bambu-studio", "02.08.04.61"), 32);
+        assert_eq!(most_filaments("bambu-studio", "02.09.02.62"), 96);
+        assert_eq!(most_filaments("bambu-studio", ""), 32);
     }
 
     #[test]

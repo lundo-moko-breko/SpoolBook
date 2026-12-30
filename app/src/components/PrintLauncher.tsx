@@ -17,7 +17,7 @@ import PrinterPick from "./PrinterPick";
 import { connectionWords, pickConnection } from "../slicerConnection";
 import { gearLabel, gearOf, installedPlate } from "../gear";
 import { bedOnPlate, orcaBed, PLATE_CHOICES, plateAdvice } from "../plates";
-import { mixSupport, placeMixes, usedWithMixes } from "../mixing/mix";
+import { mergedWords, mixRoom, mixSupport, placeMixes, usedWithMixes } from "../mixing/mix";
 import { defaultMap, fileName, FileSettings, nearestProcess, processName, StartFrom, TransmogrifyMap, usedOf, type NewSlot, type Source } from "./TransmogrifyFrom";
 import CompareSettings from "./CompareSettings";
 import PageHelpLink from "./PageHelpLink";
@@ -426,7 +426,7 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
     return { color: s?.hex ?? "#808080", kind: s?.material || null, name: s ? `${s.label}: ${s.name}` : `${labelOf(x.f, x.slot)}: empty` };
   });
   const slotNumbers = map.map((k) => Math.max(1, order.indexOf(k) + 1));
-  const mixesFor = (s?: SlicerInfo) => (source ? placeMixes(source.info, slotNumbers, previewSlots.map((x) => x.color), keepsMixes(s)) : { remap: slotNumbers, placed: [], single: [], left: [] });
+  const mixesFor = (s?: SlicerInfo) => (source ? placeMixes(source.info, slotNumbers, previewSlots.map((x) => x.color), keepsMixes(s), mixRoom(s, previewSlots.length)) : { remap: slotNumbers, placed: [], merged: [], same: [], single: [], left: [] });
   const mixes = mixesFor(preferred);
   const remap = source ? mixes.remap : undefined;
   // Slicer extruder numbers start at 1; 0 = the object's own filament.
@@ -520,7 +520,9 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
       ];
       for (const w of res.warnings ?? []) bits.push(`⚠ ${w}`);
       bits.push(...castNotes);
-      if (own.placed.length) bits.push(`${own.placed.length === 1 ? "The mixed filament is" : `The ${own.placed.length} mixed filaments are`} kept, made from your slots.`);
+      const mixed = own.placed.length + own.same.length;
+      if (mixed) bits.push(`${mixed === 1 ? `${own.merged.length ? "One" : "The"} mixed filament is` : `${own.merged.length ? "" : "The "}${mixed} mixed filaments are`} kept, made from your slots.`);
+      if (own.merged.length) bits.push(`⚠ ${mergedWords(own.merged, own.placed, s.name)}`);
       if (own.left.length) bits.push(`⚠ Mixed filament${own.left.length === 1 ? "" : "s"} ${own.left.join(", ")} can't be kept for ${s.name}, so ${own.left.length === 1 ? "it prints" : "each prints"} in one of your filaments instead.`);
       if (one) bits.push(`Every filament prints at ${oneTemp!.temp} °C${oneTemp!.flow ? `, flow up to ${oneTemp!.flow} mm³/s` : ""}.`);
       if (supportSlot && supportNo) {
