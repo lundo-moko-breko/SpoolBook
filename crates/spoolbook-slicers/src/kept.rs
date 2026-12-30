@@ -416,6 +416,16 @@ pub fn kept_process(cfg: &Map<String, Value>, keep: Keep, base: &Map<String, Val
     out
 }
 
+/// Leaves out values only another slicer understands, so the printer's own
+/// are used. Bambu Studio's -1 for the first raft layer's expansion means
+/// "auto"; the others refuse a project with it.
+pub fn for_slicer(values: &mut Map<String, Value>, slicer: &str) {
+    const KEY: &str = "raft_first_layer_expansion";
+    if slicer != "bambu-studio" && number(values.get(KEY)).is_some_and(|n| n < 0.0) {
+        values.remove(KEY);
+    }
+}
+
 fn words(keys: &[&str]) -> String {
     keys.iter().map(|k| k.replace('_', " ")).collect::<Vec<_>>().join(", ")
 }
@@ -488,6 +498,19 @@ mod tests {
     }
     fn machine() -> Map<String, Value> {
         m(json!({ "printer_model": "Other", "nozzle_diameter": ["0.4"], "machine_max_speed_x": ["500", "200"], "machine_max_speed_y": ["500", "200"], "machine_max_acceleration_extruding": ["4000"], "max_layer_height": ["0.28"] }))
+    }
+
+    #[test]
+    fn bambu_auto_raft_stays_in_bambu_studio() {
+        let v = || m(json!({ "raft_first_layer_expansion": "-1", "raft_layers": "2" }));
+        let after = |mut x: Map<String, Value>, slicer| {
+            for_slicer(&mut x, slicer);
+            x
+        };
+        assert_eq!(after(v(), "bambu-studio"), v());
+        assert_eq!(after(v(), "orcaslicer"), m(json!({ "raft_layers": "2" })));
+        let own = m(json!({ "raft_first_layer_expansion": "3" }));
+        assert_eq!(after(own.clone(), "orcaslicer"), own);
     }
 
     #[test]

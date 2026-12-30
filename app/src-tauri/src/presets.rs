@@ -896,6 +896,7 @@ pub enum Side {
 /// A process being fitted to a printer: the printer's own (`base`, named
 /// `process`), and where the project's filaments go.
 struct Fit<'a> {
+    slicer: &'a str,
     process: &'a str,
     base: &'a Map<String, Value>,
     machine: &'a Map<String, Value>,
@@ -911,7 +912,9 @@ impl Fit<'_> {
         if plain {
             return Ok(Kept::default());
         }
-        Ok(sl::kept::kept_process(&cfg, keep, self.base, self.machine, self.remap))
+        let mut kept = sl::kept::kept_process(&cfg, keep, self.base, self.machine, self.remap);
+        sl::kept::for_slicer(&mut kept.values, self.slicer);
+        Ok(kept)
     }
 
     /// Puts each picked setting on its side's value.
@@ -920,7 +923,8 @@ impl Fit<'_> {
             return Ok(());
         }
         let cfg = sl::project::project_settings(original).ok_or("That project has no slicer settings to keep.")?;
-        let file = sl::kept::kept_process(&cfg, Keep::All, self.base, self.machine, self.remap).values;
+        let mut file = sl::kept::kept_process(&cfg, Keep::All, self.base, self.machine, self.remap).values;
+        sl::kept::for_slicer(&mut file, self.slicer);
         for (k, side) in picks {
             let (from, own) = match side {
                 Side::File => (&file, false),
@@ -1009,9 +1013,10 @@ fn compare_now(state: &AppState, a: CompareIn) -> CmdResult<CompareOut> {
     let ix = index(state, &a.slicer, Some(&a.account))?;
     let machine = ix.resolve("machine", &a.printer).ok_or_else(|| format!("{} has no printer preset called “{}”.", slicers::name_of(&a.slicer), a.printer))?;
     let base = ix.resolve("process", &a.process).ok_or_else(|| format!("{} has no process preset called “{}”.", slicers::name_of(&a.slicer), a.process))?;
-    let fit = Fit { process: &a.process, base: &base, machine: &machine, remap: &a.remap };
+    let fit = Fit { slicer: &a.slicer, process: &a.process, base: &base, machine: &machine, remap: &a.remap };
     let (result, notes) = fit.apply(Some(&original), a.keep, &a.recipes, &a.picks)?;
-    let file = sl::kept::kept_process(&cfg, Keep::All, &base, &machine, &a.remap).values;
+    let mut file = sl::kept::kept_process(&cfg, Keep::All, &base, &machine, &a.remap).values;
+    sl::kept::for_slicer(&mut file, &a.slicer);
     let touched: Vec<&str> = a.recipes.iter().flat_map(|r| r.values.keys().map(String::as_str)).chain(a.picks.keys().map(String::as_str)).collect();
     Ok(CompareOut { rows: sl::kept::compare(&cfg, &file, &base, &result, &touched), notes })
 }
@@ -1071,7 +1076,7 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         if let Some(f) = &r.from_file {
             let original = std::fs::read(&f.path).map_err(|e| format!("Couldn't open {}: {e}", f.path))?;
             let machine = ix.resolve("machine", printer).unwrap_or_default();
-            let fit = Fit { process: &base_name, base: &current, machine: &machine, remap: &f.remap };
+            let fit = Fit { slicer: &slicer, process: &base_name, base: &current, machine: &machine, remap: &f.remap };
             if let Some(keep) = f.keep {
                 values = fit.kept(&original, keep)?.values;
             }
@@ -1095,7 +1100,7 @@ fn plan_recipes(state: &AppState, slicer: &str, account: &str, printer: &str, re
         }
         // Compare's picks go over everything else, as on open.
         if let (Some(f), Some((original, machine))) = (&r.from_file, &picked) {
-            let fit = Fit { process: &base_name, base: &own, machine, remap: &f.remap };
+            let fit = Fit { slicer: &slicer, process: &base_name, base: &own, machine, remap: &f.remap };
             fit.pick(original, &f.picks, &mut values)?;
         }
         // Settings that need each other, as on open, so the cast matches the project.
@@ -1423,7 +1428,7 @@ pub(crate) fn open_project_now(state: &AppState, a: OpenProject) -> CmdResult<St
     }
     let recipes = recipes.unwrap_or_default();
     let base_proc = proc_;
-    let fit = Fit { process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
+    let fit = Fit { slicer: &slicer, process: &process, base: &base_proc, machine: &machine, remap: remap.as_deref().unwrap_or(&[]) };
     let (mut proc_, mut warnings) = fit.apply(original.as_deref(), keep, &recipes, &picks)?;
     if !mixes.is_empty() {
         let is_on = |m: &Map<String, Value>, k: &str| m.get(k).is_some_and(|v| matches!(v.as_str().or_else(|| v.get(0).and_then(Value::as_str)), Some("1" | "true")));
