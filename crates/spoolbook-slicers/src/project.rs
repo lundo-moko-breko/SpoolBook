@@ -297,9 +297,50 @@ pub struct TestObject {
     pub settings: Vec<(String, String)>,
 }
 
-/// One file out of a zip (stored or deflated).
+/// The largest file SpoolBook reads out of a project. Painted models with
+/// millions of triangles pass 500 MB unzipped.
+const MAX_UNZIPPED: u64 = 1 << 30;
+
+/// One file out of a zip (stored or deflated). `None` when it isn't there,
+/// is damaged or is too large: never part of a file.
 pub fn unzip(bytes: &[u8], want: &str) -> Option<Vec<u8>> {
-    use std::io::Read;
+    unzip_up_to(bytes, want, MAX_UNZIPPED).ok()
+}
+
+/// Like [`unzip`], with the reason in words when the file can't be read whole.
+fn unzip_whole(bytes: &[u8], want: &str) -> Result<Vec<u8>, String> {
+    unzip_up_to(bytes, want, MAX_UNZIPPED)
+}
+
+fn unzip_up_to(bytes: &[u8], want: &str, max: u64) -> Result<Vec<u8>, String> {
+    let damaged = || format!("Couldn't read {want} inside the project.");
+    let (method, data, size) = zip_entry(bytes, want).ok_or_else(damaged)?;
+    if size > max {
+        return Err(format!(
+            "This project is too large for SpoolBook: {want} is {:.1} GB unzipped, and the most it can read is {:.0} GB. Simplify the model in your slicer first.",
+            size as f64 / (1u64 << 30) as f64,
+            max as f64 / (1u64 << 30) as f64
+        ));
+    }
+    let out = match method {
+        0 => data.to_vec(),
+        8 => {
+            use std::io::Read;
+            let mut out = Vec::with_capacity(size.min(64 << 20) as usize);
+            // One byte more than it says shows a wrong size.
+            flate2::read::DeflateDecoder::new(data).take(size + 1).read_to_end(&mut out).map_err(|_| damaged())?;
+            out
+        }
+        _ => return Err(damaged()),
+    };
+    if out.len() as u64 != size {
+        return Err(damaged());
+    }
+    Ok(out)
+}
+
+/// A file in a zip: how it's packed, its packed bytes and its real size.
+fn zip_entry<'a>(bytes: &'a [u8], want: &str) -> Option<(u16, &'a [u8], u64)> {
     let u16_at = |i: usize| bytes.get(i..i + 2).map(|b| u16::from_le_bytes([b[0], b[1]]));
     let u32_at = |i: usize| bytes.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));
     // End of central directory: the last "PK\x05\x06".
@@ -341,22 +382,13 @@ pub fn unzip(bytes: &[u8], want: &str) -> Option<Vec<u8>> {
             }
             e += 4 + len;
         }
-        let (csize, usize_, local) = (csize as usize, usize_ as usize, local as usize);
+        let (csize, local) = (csize as usize, local as usize);
         let name = std::str::from_utf8(bytes.get(at + 46..at + 46 + nlen)?).ok()?;
         if name.eq_ignore_ascii_case(want) {
             let lnlen = u16_at(local + 26)? as usize;
             let lelen = u16_at(local + 28)? as usize;
             let start = local + 30 + lnlen + lelen;
-            let data = bytes.get(start..start + csize)?;
-            return match method {
-                0 => Some(data.to_vec()),
-                8 => {
-                    let mut out = Vec::with_capacity(usize_.min(64 << 20));
-                    flate2::read::DeflateDecoder::new(data).take(256 << 20).read_to_end(&mut out).ok()?;
-                    Some(out)
-                }
-                _ => None,
-            };
+            return Some((method, bytes.get(start..start.checked_add(csize)?)?, usize_));
         }
         at += 46 + nlen + elen + clen;
     }
@@ -828,12 +860,19 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
     if on("enable_prime_tower") && num("wipe_tower_filament") > 0 {
         used_no.insert(num("wipe_tower_filament"));
     }
+    // OrcaSlicer 2.5's filament for walls, infill and surfaces: 0 is the
+    // object's own. (Older slicers' names default to 1, which says nothing.)
+    for k in cfg.keys().filter(|k| k.ends_with("_filament_id")) {
+        if num(k) > 0 {
+            used_no.insert(num(k));
+        }
+    }
     let models: Vec<&String> = names
         .iter()
         .filter(|n| n.starts_with("3D/") && n.ends_with(".model"))
         .collect();
     for m in &models {
-        let Some(b) = unzip(bytes, m) else { continue };
+        let b = unzip_whole(bytes, m)?;
         let text = String::from_utf8_lossy(&b);
         if info.app.is_empty() {
             let key = "<metadata name=\"Application\">";
@@ -963,7 +1002,7 @@ pub fn read_project(bytes: &[u8]) -> Result<ProjectInfo, String> {
                     }
                 } else if k == "enable_support" && (v == "1" || v == "true") {
                     supports_on = true;
-                } else if matches!(k, "wall_filament" | "sparse_infill_filament" | "solid_infill_filament") && n > 0 {
+                } else if kept::is_filament_no(k) && n > 0 {
                     used_no.insert(n);
                 }
             }
@@ -1075,8 +1114,7 @@ pub fn transmogrify_3mf(
         if n.ends_with('/') || sliced(n) {
             continue;
         }
-        let mut data =
-            unzip(original, n).ok_or_else(|| format!("Couldn't read {n} inside the project."))?;
+        let mut data = unzip_whole(original, n)?;
         let l = n.to_ascii_lowercase();
         let renumber = !remap.is_empty() && remap.iter().enumerate().any(|(i, n)| *n != i + 1);
         if renumber && l.ends_with(".model") {
@@ -1107,7 +1145,12 @@ pub fn transmogrify_3mf(
         .iter()
         .map(|(n, b)| (n.as_str(), b.as_slice()))
         .collect();
-    Ok(zip_deflated(&refs))
+    let out = zip_deflated(&refs);
+    // The zip SpoolBook writes holds 4 GB.
+    if out.len() as u64 > u32::MAX as u64 {
+        return Err("This project is too large for SpoolBook to write.".into());
+    }
+    Ok(out)
 }
 
 /// A printer's bed: its corner and size, from `printable_area` ("0x0", "256x0"...).
@@ -1269,8 +1312,12 @@ pub fn remap_paint(s: &str, remap: &[usize]) -> String {
 }
 
 fn renumber_paint(model: &str, remap: &[usize]) -> String {
-    let mut text = model.to_string();
+    // Models can be hundreds of MB: copied only when there's paint to change.
+    let mut text = std::borrow::Cow::Borrowed(model);
     for key in ["paint_color=\"", "slic3rpe:mmu_segmentation=\""] {
+        if !text.contains(key) {
+            continue;
+        }
         let mut out = String::with_capacity(text.len());
         let mut r: &str = &text;
         while let Some(i) = r.find(key) {
@@ -1281,15 +1328,14 @@ fn renumber_paint(model: &str, remap: &[usize]) -> String {
             r = &r[e..];
         }
         out.push_str(r);
-        text = out;
+        text = out.into();
     }
-    text
+    text.into_owned()
 }
 
 /// Settings files (model_settings.config, layer changes): filament numbers
 /// of objects, parts, ranges and tool changes renumbered.
 fn renumber_settings(text: &str, remap: &[usize]) -> String {
-    const KEYS: [&str; 6] = ["extruder", "wall_filament", "sparse_infill_filament", "solid_infill_filament", "support_filament", "support_interface_filament"];
     let swap = |line: &str, name: &str| -> String {
         let pat = format!(" {name}=\"");
         let Some(i) = line.find(&pat) else { return line.to_string() };
@@ -1303,7 +1349,7 @@ fn renumber_settings(text: &str, remap: &[usize]) -> String {
     let mut out = String::with_capacity(text.len());
     for line in text.split_inclusive('\n') {
         let l = line.trim_start();
-        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| KEYS.contains(&k)) {
+        let new = if l.starts_with("<metadata") && attr(l, "key").is_some_and(|k| k == "extruder" || kept::is_filament_no(k)) {
             swap(line, "value")
         } else if l.starts_with("<layer") || l.starts_with("<code") {
             swap(line, "extruder")
@@ -1433,6 +1479,23 @@ mod transmogrify_tests {
         let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D", "E"], "enable_support": "0", "support_filament": "5" })).unwrap();
         let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
         assert_eq!(read_project(&z).unwrap().used, [false, false, true, false, false]);
+    }
+
+    #[test]
+    fn walls_infill_and_surfaces_with_their_own_filament() {
+        let keys = ["outer_wall_filament_id", "inner_wall_filament_id", "sparse_infill_filament_id", "internal_solid_filament_id", "top_surface_filament_id", "bottom_surface_filament_id", "wall_filament"];
+        for k in keys {
+            let line = format!("<metadata key=\"{k}\" value=\"2\"/>\n");
+            assert_eq!(renumber_settings(&line, &[1, 4]), line.replace("\"2\"", "\"4\""));
+            // 0 is the object's own.
+            let own = line.replace("\"2\"", "\"0\"");
+            assert_eq!(renumber_settings(&own, &[3, 4]), own);
+        }
+        let model = r#"<model><resources><object id="1"><mesh><vertices><vertex x="0" y="0" z="0"/></vertices></mesh></object></resources></model>"#;
+        let settings = "<config>\n<object id=\"1\">\n<metadata key=\"extruder\" value=\"1\"/>\n<metadata key=\"top_surface_filament_id\" value=\"3\"/>\n</object>\n</config>";
+        let cfg = serde_json::to_vec(&json!({ "filament_settings_id": ["A", "B", "C", "D"], "outer_wall_filament_id": "4", "inner_wall_filament_id": "0" })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", model.as_bytes()), ("Metadata/model_settings.config", settings.as_bytes()), ("Metadata/project_settings.config", &cfg)]);
+        assert_eq!(read_project(&z).unwrap().used, [true, false, true, true]);
     }
 
     #[test]
@@ -1569,5 +1632,27 @@ mod transmogrify_tests {
             read_project(&orig).unwrap().printer,
             "Bambu Lab A1 0.4 nozzle"
         );
+    }
+
+    #[test]
+    fn never_part_of_a_file() {
+        let model = "<model>".to_string() + &"<vertex x=\"1\"/>".repeat(1000) + "</model>";
+        let settings = serde_json::to_vec(&json!({ "layer_height": "0.2" })).unwrap();
+        let z = zip_deflated(&[("3D/3dmodel.model", b"<model/>"), ("3D/Objects/big.model", model.as_bytes()), ("Metadata/project_settings.config", &settings)]);
+        assert_eq!(unzip(&z, "3D/Objects/big.model").unwrap(), model.as_bytes());
+        let size = model.len() as u64;
+        assert!(unzip_up_to(&z, "3D/Objects/big.model", size).is_ok());
+        let e = unzip_up_to(&z, "3D/Objects/big.model", size - 1).unwrap_err();
+        assert!(e.contains("too large") && e.contains("big.model"), "{e}");
+        // A file whose size is wrong in the zip, or whose data stops short, is refused, not cut.
+        let at = z.windows(20).rposition(|w| w == b"3D/Objects/big.model").unwrap() - 46 + 24;
+        for wrong in [size as u32 - 5, size as u32 + 5] {
+            let mut bad = z.clone();
+            bad[at..at + 4].copy_from_slice(&wrong.to_le_bytes());
+            assert!(unzip(&bad, "3D/Objects/big.model").is_none());
+            assert!(read_project(&bad).unwrap_err().contains("big.model"));
+            let target = Target { app: "OrcaSlicer-2.5.5".into(), client: None };
+            assert!(transmogrify_3mf(&bad, &target, &Map::new(), &[]).unwrap_err().contains("big.model"));
+        }
     }
 }
