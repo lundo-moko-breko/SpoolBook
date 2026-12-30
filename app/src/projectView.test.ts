@@ -21,8 +21,10 @@ import {
   slicerLabel,
   transformToMatrix4Elements,
   usedFilamentIndices,
+  usedFilamentsWithMixes,
 } from "./projectView.ts";
-import type { ProjectView } from "./types.ts";
+import { placeMixes } from "./mixing/mix.ts";
+import type { ProjectInfo, ProjectView } from "./types.ts";
 
 const sampleView: ProjectView = {
   bed: {
@@ -266,4 +268,190 @@ test("buildMeshColorBuckets never mutates cached Float32Array coordinates across
   multi[0].coords[1] = 123;
   multi[1].coords[1] = 456;
   assert.deepEqual([...cached], original);
+});
+
+test("fitProjectView with mixes uses placed mixes and remap for collapsed, merged, and non-mix slicers", () => {
+  const baseView: ProjectView = {
+    ...sampleView,
+    filaments: [
+      { index: 1, color: "#FF0000", kind: "PLA", name: "Red", filaments: [1] },
+      { index: 2, color: "#00FF00", kind: "PLA", name: "Green", filaments: [2] },
+      { index: 3, color: "#0000FF", kind: "PLA", name: "Blue", filaments: [3] },
+      { index: 4, color: "#AA00AA", kind: "PLA", name: "Mix 4", filaments: [1, 3], shares: [0.7, 0.3], gradient: true },
+      { index: 5, color: "#55AA55", kind: "PLA", name: "Mix 5", filaments: [1, 3], shares: [0.7, 0.3], gradient: false },
+    ],
+    objects: [
+      { id: "m#1", name: "Part", plate: 1, filament: 4, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], triangles: 8, painted_colors: [3, 4, 5] },
+    ],
+  };
+  const info: Pick<ProjectInfo, "mixes" | "used"> = {
+    used: [true, true, true, true, true],
+    mixes: [
+      { number: 4, components: [1, 3], shares: [0.7, 0.3], gradient: true },
+      { number: 5, components: [1, 3], shares: [0.7, 0.3], gradient: false },
+    ],
+  };
+  const twoSlots = [
+    { color: "#111111", kind: "PLA", name: "Slot 1" },
+    { color: "#222222", kind: "PLA", name: "Slot 2" },
+  ];
+
+  // Case 1: mix collapses into a single filament (both 1 and 3 map to slot 1).
+  const collapsed = placeMixes(info, [1, 2, 1, 1, 1], twoSlots.map((s) => s.color), true, 10);
+  assert.deepEqual(collapsed.single, [4, 5]);
+  assert.equal(collapsed.placed.length, 0);
+  const fittedCollapsed = fitProjectView(baseView, {
+    bed: null,
+    remap: collapsed.remap,
+    slots: twoSlots,
+    mixes: collapsed.placed.map((p) => ({ color: p.color, kind: null, name: `Mix ${p.number}`, filaments: p.components, shares: p.shares, gradient: p.gradient })),
+  });
+  assert.equal(fittedCollapsed.filaments.length, 2, "old mixes are not appended when collapsed");
+  assert.equal(fittedCollapsed.objects[0].filament, 1);
+  assert.deepEqual(fittedCollapsed.objects[0].painted_colors, [1]);
+  assert.equal(remapPaintColor(4, fittedCollapsed.paintRemap), 1);
+  assert.equal(remapPaintColor(5, fittedCollapsed.paintRemap), 1);
+
+  // Case 2: two mixes become one (identical non-gradient recipes share one placed mix).
+  const dupInfo: Pick<ProjectInfo, "mixes" | "used"> = {
+    used: [true, true, true, true, true],
+    mixes: [
+      { number: 4, components: [1, 3], shares: [0.5, 0.5], gradient: false },
+      { number: 5, components: [3, 1], shares: [0.5, 0.5], gradient: false },
+    ],
+  };
+  const merged = placeMixes(dupInfo, [2, 1, 1, 1, 1], twoSlots.map((s) => s.color), true, 10);
+  assert.equal(merged.placed.length, 1);
+  assert.deepEqual(merged.same, [{ from: 5, into: 4 }]);
+  const fittedMerged = fitProjectView(baseView, {
+    bed: null,
+    remap: merged.remap,
+    slots: twoSlots,
+    mixes: merged.placed.map((p) => ({ color: p.color, kind: null, name: `Mix ${p.number}`, filaments: p.components, shares: p.shares, gradient: p.gradient })),
+  });
+  assert.equal(fittedMerged.filaments.length, 3);
+  assert.deepEqual(fittedMerged.filaments[2].filaments, [2, 1]);
+  assert.deepEqual(fittedMerged.filaments[2].shares, [0.5, 0.5]);
+  assert.equal(fittedMerged.filaments[2].gradient, false);
+  assert.equal(fittedMerged.filaments[2].color, merged.placed[0].color);
+  assert.equal(fittedMerged.objects[0].filament, 3);
+  assert.deepEqual(fittedMerged.objects[0].painted_colors, [1, 3]);
+  assert.equal(remapPaintColor(4, fittedMerged.paintRemap), 3);
+  assert.equal(remapPaintColor(5, fittedMerged.paintRemap), 3);
+
+  // Case 3: slicer without mixes (keep = false) drops mixes and uses fallback slot numbers.
+  const noMix = placeMixes(info, [2, 1, 1, 2, 1], twoSlots.map((s) => s.color), false, 0);
+  assert.deepEqual(noMix.left, [4, 5]);
+  assert.equal(noMix.placed.length, 0);
+  const fittedNoMix = fitProjectView(baseView, {
+    bed: null,
+    remap: noMix.remap,
+    slots: twoSlots,
+    mixes: noMix.placed.map((p) => ({ color: p.color, kind: null, name: `Mix ${p.number}`, filaments: p.components, shares: p.shares, gradient: p.gradient })),
+  });
+  assert.equal(fittedNoMix.filaments.length, 2);
+  assert.equal(fittedNoMix.objects[0].filament, 2);
+  assert.deepEqual(fittedNoMix.objects[0].painted_colors, [1, 2]);
+  assert.equal(remapPaintColor(4, fittedNoMix.paintRemap), 2);
+  assert.equal(remapPaintColor(5, fittedNoMix.paintRemap), 1);
+});
+
+test("fitProjectView preview matches crates/spoolbook-slicers/src/mixed.rs for the same input", () => {
+  // Same fixture as `mixed::tests::project()` + `a_mix_follows_its_filaments` and
+  // `filaments_sharing_a_slot_share_the_mix` in crates/spoolbook-slicers/src/mixed.rs:
+  // 3 base filaments + mix 4 ([1, 3], 0.7/0.3, gradient=true) + mix 5 ([1, 2, 3], 0.5/0.25/0.25, gradient=false).
+  const srcView: ProjectView = {
+    ...sampleView,
+    filaments: [
+      { index: 1, color: "#FF0000", kind: "PLA", name: "F1", filaments: [1] },
+      { index: 2, color: "#00FF00", kind: "PLA", name: "F2", filaments: [2] },
+      { index: 3, color: "#0000FF", kind: "PLA", name: "F3", filaments: [3] },
+      { index: 4, color: "#AA0055", kind: "PLA", name: "M4", filaments: [1, 3], shares: [0.7, 0.3], gradient: true },
+      { index: 5, color: "#555555", kind: "PLA", name: "M5", filaments: [1, 2, 3], shares: [0.5, 0.25, 0.25], gradient: false },
+    ],
+    objects: [
+      { id: "m#1", name: "Body", plate: 1, filament: 4, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], triangles: 8, painted_colors: [1, 2, 3, 4, 5] },
+    ],
+  };
+  const info: Pick<ProjectInfo, "mixes" | "used"> = {
+    used: [true, true, true, true, true],
+    mixes: [
+      { number: 4, components: [1, 3], shares: [0.7, 0.3], gradient: true },
+      { number: 5, components: [1, 2, 3], shares: [0.5, 0.25, 0.25], gradient: false },
+    ],
+  };
+
+  // Scenario A (`a_mix_follows_its_filaments`): filaments 1, 2, 3 -> slots 4, 2, 1 of a 4-slot printer.
+  const fourSlots = [
+    { color: "#111111", kind: "PLA", name: "Slot 1" },
+    { color: "#222222", kind: "PLA", name: "Slot 2" },
+    { color: "#333333", kind: "PLA", name: "Slot 3" },
+    { color: "#444444", kind: "PLA", name: "Slot 4" },
+  ];
+  const resA = placeMixes(info, [4, 2, 1, 1, 1], fourSlots.map((s) => s.color), true, 28);
+  const viewA = fitProjectView(srcView, {
+    bed: null,
+    remap: resA.remap,
+    slots: fourSlots,
+    mixes: resA.placed.map((p) => ({ color: p.color, kind: null, name: `Mix ${p.number}`, filaments: p.components, shares: p.shares, gradient: p.gradient })),
+  });
+  // Rust mixed.rs writes: 4 real slots + mix at 5 ([4, 1], [0.7, 0.3], gradient=true) + mix at 6 ([4, 2, 1], [0.5, 0.25, 0.25], gradient=false)
+  assert.deepEqual(viewA.paintRemap, [4, 2, 1, 5, 6]);
+  assert.equal(viewA.filaments.length, 6);
+  assert.deepEqual(viewA.filaments[4].index, 5);
+  assert.deepEqual(viewA.filaments[4].filaments, [4, 1]);
+  assert.deepEqual(viewA.filaments[4].shares, [0.7, 0.3]);
+  assert.equal(viewA.filaments[4].gradient, true);
+  assert.deepEqual(viewA.filaments[5].index, 6);
+  assert.deepEqual(viewA.filaments[5].filaments, [4, 2, 1]);
+  assert.deepEqual(viewA.filaments[5].shares, [0.5, 0.25, 0.25]);
+  assert.equal(viewA.filaments[5].gradient, false);
+  assert.equal(viewA.objects[0].filament, 5);
+  assert.deepEqual(viewA.objects[0].painted_colors, [1, 2, 4, 5, 6]);
+
+  // Scenario B (`filaments_sharing_a_slot_share_the_mix`): 1 and 3 both -> slot 1, 2 -> slot 2.
+  const twoSlots = fourSlots.slice(0, 2);
+  const resB = placeMixes(info, [1, 2, 1, 1, 1], twoSlots.map((s) => s.color), true, 30);
+  const viewB = fitProjectView(srcView, {
+    bed: null,
+    remap: resB.remap,
+    slots: twoSlots,
+    mixes: resB.placed.map((p) => ({ color: p.color, kind: null, name: `Mix ${p.number}`, filaments: p.components, shares: p.shares, gradient: p.gradient })),
+  });
+  // Rust mixed.rs: mix 4 collapses to slot 1; mix 5 becomes slot 3 with components [1, 2] and shares [0.75, 0.25].
+  assert.deepEqual(viewB.paintRemap, [1, 2, 1, 1, 3]);
+  assert.equal(viewB.filaments.length, 3);
+  assert.deepEqual(viewB.filaments[2].index, 3);
+  assert.deepEqual(viewB.filaments[2].filaments, [1, 2]);
+  assert.deepEqual(viewB.filaments[2].shares, [0.75, 0.25]);
+  assert.equal(viewB.filaments[2].gradient, false);
+  assert.equal(viewB.objects[0].filament, 1);
+  assert.deepEqual(viewB.objects[0].painted_colors, [1, 2, 3]);
+});
+
+test("usedFilamentsWithMixes does not double-remap painted_colors when paintRemap swaps slots", () => {
+  // Original part is filament 1, painted with filament 1 only -> after swap [2, 1],
+  // both object filament and painted_colors are already 2, while paintRemap is [2, 1].
+  const swappedView = fitProjectView(
+    {
+      ...sampleView,
+      objects: [
+        { id: "m#1", name: "SwapPart", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], triangles: 6, painted_colors: [1] },
+      ],
+    },
+    {
+      bed: null,
+      remap: [2, 1],
+      slots: [
+        { color: "#111111", kind: "PLA", name: "Slot 1" },
+        { color: "#222222", kind: "PLA", name: "Slot 2" },
+      ],
+      mixes: [],
+    },
+  );
+  assert.deepEqual(swappedView.paintRemap, [2, 1]);
+  assert.equal(swappedView.objects[0].filament, 2);
+  assert.deepEqual(swappedView.objects[0].painted_colors, [2]);
+  // If painted_colors were remapped a second time via [2, 1], 2 would turn back into 1.
+  assert.deepEqual([...usedFilamentsWithMixes(swappedView, 1)], [2]);
 });

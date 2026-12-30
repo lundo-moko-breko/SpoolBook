@@ -38,5 +38,6 @@ export const HELP_LINK_TARGETS = {
   changeHubPorts: { label: "Hub Settings › Advanced services", slug: "change-hub-ports" },
   useOwnCertificate: { label: "Hub Settings › Advanced services", slug: "use-own-certificate" },
   reverseProxy: { label: "Hub Settings › Advanced services", slug: "reverse-proxy" },
+  plugins: { label: "Hub Settings › Plug-ins", slug: "plug-ins" },
   credits: { label: "Credits", slug: "credits" },
 } as const satisfies Record<string, HelpTarget>;

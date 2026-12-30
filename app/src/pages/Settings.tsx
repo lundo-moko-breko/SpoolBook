@@ -373,7 +373,17 @@ export default function SettingsPage(props: {
           </>
         );
       case "plugins":
-        return <PlugIns onSensors={() => setPageId("sensors")} />;
+        return (
+          <>
+            <div style={{ marginBottom: 10 }}>
+              <PageHelpLink
+                slug={HELP_LINK_TARGETS.plugins.slug}
+                label="How plug-ins work"
+              />
+            </div>
+            <PlugIns onSensors={() => setPageId("sensors")} />
+          </>
+        );
       case "sensors":
         return inDemo ? null : <AllSensors />;
       case "hub-notifications":

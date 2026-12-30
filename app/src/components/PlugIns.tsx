@@ -87,7 +87,7 @@ export default function PlugIns(props: { onSensors: () => void }) {
       <Box name="Homebridge" summary="Reads temperature and humidity from Homebridge.">
         <HomebridgeSettings onSensors={props.onSensors} />
       </Box>
-      <Box name="Log forwarding" summary="Sends events to a syslog server or SIEM.">
+      <Box name="Log forwarding" summary="Sends events to a log server (syslog or SIEM).">
         <LogForwardingSettings />
       </Box>
 

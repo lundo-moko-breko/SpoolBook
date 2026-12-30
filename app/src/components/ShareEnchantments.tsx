@@ -20,7 +20,7 @@ export default function ShareEnchantments(props: { list: Enchantment[]; onClose:
       const { strToU8, zipSync } = await import("fflate");
       const bytes = zipSync(Object.fromEntries(Object.entries(pack.files).map(([k, v]) => [k, strToU8(v)])));
       const file = `${pack.id}-1.0.0.sbplugin`;
-      if (await api.saveFile(file, bytes, { name: "SpoolBook plug-in", extensions: ["sbplugin"] })) setSaid(`Saved ${file}. Others add it under Hub Settings › Plug-ins › Install from a file.`);
+      if (await api.saveFile(file, bytes, { name: "SpoolBook plug-in", extensions: ["sbplugin"] })) setSaid(`Saved ${file}. Others add it on their Hub's computer, under Hub Settings › Plug-ins › Install from a file.`);
     } catch (e) {
       setSaid(String(e).replace(/^Error: /, ""));
     }
@@ -47,7 +47,7 @@ export default function ShareEnchantments(props: { list: Enchantment[]; onClose:
           <label className="field">Name for the set<input value={name} maxLength={40} placeholder="Smooth minis" onChange={(e) => setName(e.target.value)} /></label>
           <label className="field">Your name or nickname<input value={author} maxLength={60} onChange={(e) => setAuthor(e.target.value)} /></label>
         </div>
-        <p className="small muted">Everyone who gets it sees that name. Anyone may use and change what you share (CC0).</p>
+        <p className="small muted">Everyone who gets it sees that name. Anyone may use and change what you share, without asking or naming you (CC0).</p>
         {said && <div className="notice">{said}</div>}
         {ready && !link && <div className="notice">This is too much to send in with the form. Save the file, and see "Submit it" in the guide to making plug-ins.</div>}
         <div className="modal-foot">

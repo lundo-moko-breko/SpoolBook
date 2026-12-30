@@ -52,7 +52,7 @@ Suppose you just dried four PETG spools and moved them into a sealed tote:
 2. Pick **PETG** under **Filters**, or search for the spools.
 3. Tick the four spools you dried.
 4. Click **Dried today** (**Dried** on a phone or tablet).
-5. Under **Put them**, pick your sealed tote and click **Apply**. On a phone or tablet, tap **Move…** and pick the tote.
+5. Under **Put them**, pick your sealed tote and click **Apply to 4 spools**. On a phone or tablet, tap **Move…** and pick the tote.
 
 An **Undo** button appears after each change. Use **Delete…** only for mistakes, because it deletes permanently.
 

@@ -54,3 +54,11 @@ Local AI failure detection that inspects your printer camera feed on your own co
 ## Plate check
 
 An optional empty-plate check before printing that warns you if the build plate does not look clear.
+
+## Plug-in
+
+An add-on installed in **Hub Settings › Plug-ins** on the Hub computer that brings extra filaments, enchantments, or integrations into SpoolBook, running only with the permissions you allow.
+
+## Mixed filament
+
+A color in a `.3mf` project blended from two or more loaded filaments in set shares (used by slicers such as OrcaSlicer 2.5+ and Bambu Studio 2.5.3+), kept intact when fitting a project to another printer or previewing colors.

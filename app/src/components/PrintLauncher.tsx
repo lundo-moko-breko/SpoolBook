@@ -692,7 +692,19 @@ export default function PrintLauncher(props: { initialSource?: string; printerId
                 const accounts = await api.slicerAccounts(preferred.id);
                 const { fit_bed, ...view } = await api.projectFileView(source.path, preferred.id, accounts[0]?.folder ?? "default", printerPreset);
                 setBedKnown(!!fit_bed);
-                return fitProjectView(view, { bed: fit_bed, remap: remap ?? [], slots: [...previewSlots, ...mixes.placed.map((p) => ({ color: p.color, kind: null, name: `Mix of ${p.components.map((n) => active[n - 1]).map((x) => labelOf(x.f, x.slot)).join(" + ")}` }))] });
+                return fitProjectView(view, {
+                  bed: fit_bed,
+                  remap: remap ?? [],
+                  slots: previewSlots,
+                  mixes: mixes.placed.map((p) => ({
+                    color: p.color,
+                    kind: null,
+                    name: `Mix of ${p.components.map((n) => active[n - 1]).filter(Boolean).map((x) => labelOf(x.f, x.slot)).join(" + ")}`,
+                    filaments: p.components,
+                    shares: p.shares,
+                    gradient: p.gradient,
+                  })),
+                });
               },
               mesh: (id) => api.projectFileMesh(source.path, id),
             }}

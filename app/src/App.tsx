@@ -92,6 +92,7 @@ export default function App() {
   const [alertLogs, setAlertLogs] = useState<StoredRecord<AlertLog>[]>([]);
   const [offlineCopyReady, setOfflineCopyReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pluginNotice, setPluginNotice] = useState<string | null>(null);
   const [modelFolderPromptOpen, setModelFolderPromptOpen] = useState<boolean>(() => {
     if (!isPreview || typeof location === "undefined") return false;
     return new URLSearchParams(location.search).get("preview_model_folder") === "prompt";
@@ -488,12 +489,20 @@ export default function App() {
   }, [setLoreTab]);
 
   // A plug-in's file opened in Finder or Explorer: to the page that asks about it.
+  // Wait for hubLinkState so a joined computer doesn't open an empty Settings page.
+  const joinedHub = hubLink?.mode === "hub";
   useEffect(() => {
     if (!("__TAURI_INTERNALS__" in window)) return;
+    if (!inDemo && hubLinkState === "loading") return;
     const look = () =>
       pluginsApi.opened(false).then(
         (file) => {
           if (!file) return;
+          if (joinedHub || inDemo) {
+            setPluginNotice("Plug-ins are installed on the Hub's computer. Open this file there.");
+            pluginsApi.opened(true).catch(() => {});
+            return;
+          }
           setPage("settings");
           setFocus("plugins");
         },
@@ -504,7 +513,7 @@ export default function App() {
     return () => {
       off.then((f) => f());
     };
-  }, []);
+  }, [hubLinkState, joinedHub]);
 
   // A model downloaded in a model site's window: to the Vault's Add model.
   useEffect(() => {
@@ -793,6 +802,12 @@ export default function App() {
             }}
             onPairAgain={() => ws.go("settings", "hub-connection")}
           />
+          {pluginNotice && (
+            <div className="notice app-error" role="status">
+              <span>{pluginNotice}</span>
+              <button type="button" className="btn small" onClick={() => setPluginNotice(null)}>Dismiss</button>
+            </div>
+          )}
           {error && <div className="notice error app-error" role="alert"><span>{error.replace(/^Error: /, "")}</span></div>}
           {page === "my-printers" && <MyPrintersPage focus={focus} />}
           {page === "monitor" && <MonitorPage focus={focus} />}
