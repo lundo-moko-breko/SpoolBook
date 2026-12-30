@@ -68,6 +68,12 @@ pub struct ViewFilament {
     pub name: Option<String>,
     /// One filament number for a normal slot, or two or more for a mixed slot.
     pub filaments: Vec<u32>,
+    /// Each component's share (adding up to 1), for a mixed slot.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shares: Vec<f64>,
+    /// True when a mixed slot's shares change with height.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub gradient: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -171,14 +177,23 @@ fn parse_project_settings(text: &str) -> ProjectSettings {
     let colors = str_vec("filament_colour");
     let types = str_vec("filament_type");
     let names = str_vec("filament_settings_id");
-    let is_mixed = str_vec("filament_is_mixed");
-    let mixed_components = str_vec("filament_mixed_components");
+    let parsed_mixes = v
+        .as_object()
+        .map(spoolbook_slicers::mixed::mixes)
+        .unwrap_or_default();
+    let mix_by_num: HashMap<usize, &spoolbook_slicers::mixed::Mix> = parsed_mixes
+        .iter()
+        .map(|m| (m.number, m))
+        .collect();
     let count = colors
         .len()
         .max(types.len())
         .max(names.len())
-        .max(is_mixed.len())
-        .max(mixed_components.len());
+        .max(
+            v.get("filament_is_mixed")
+                .and_then(|a| a.as_array())
+                .map_or(0, Vec::len),
+        );
     let mut filaments = Vec::with_capacity(count);
     for i in 0..count {
         let index = (i + 1) as u32;
@@ -188,30 +203,23 @@ fn parse_project_settings(text: &str) -> ProjectSettings {
             .unwrap_or_else(|| DEFAULT_FILAMENT_COLOR.to_string());
         let kind = types.get(i).filter(|s| !s.is_empty()).cloned();
         let name = names.get(i).filter(|s| !s.is_empty()).cloned();
-        let mix = is_mixed
-            .get(i)
-            .map(|s| s == "1" || s.eq_ignore_ascii_case("true"))
-            .unwrap_or(false);
-        let comps: Vec<u32> = if mix {
-            mixed_components
-                .get(i)
-                .map(|s| {
-                    s.split([',', ';'])
-                        .filter_map(|p| p.trim().parse::<u32>().ok())
-                        .filter(|&n| n > 0)
-                        .collect()
-                })
-                .unwrap_or_default()
+        let (filaments_list, shares, gradient) = if let Some(m) = mix_by_num.get(&(i + 1)) {
+            (
+                m.components.iter().map(|&c| c as u32).collect(),
+                m.shares.clone(),
+                m.gradient,
+            )
         } else {
-            Vec::new()
+            (vec![index], Vec::new(), false)
         };
-        let filaments_list = if comps.is_empty() { vec![index] } else { comps };
         filaments.push(ViewFilament {
             index,
             color,
             kind,
             name,
             filaments: filaments_list,
+            shares,
+            gradient,
         });
     }
 
@@ -550,6 +558,8 @@ pub(crate) fn project_view_with_limits(
                     kind: None,
                     name: bm_name,
                     filaments: vec![f_index],
+                    shares: Vec::new(),
+                    gradient: false,
                 });
                 basemat_map.insert((name.to_string(), mat_id, idx), f_index);
             }
@@ -651,6 +661,8 @@ pub(crate) fn project_view_with_limits(
             kind: None,
             name: Some("Default".into()),
             filaments: vec![1],
+            shares: Vec::new(),
+            gradient: false,
         }]
     };
 
