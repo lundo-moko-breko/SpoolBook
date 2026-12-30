@@ -2,7 +2,7 @@
 //! (binary or text) and 3MF, including the slicers' projects whose objects
 //! sit in `3D/Objects/*.model` and are placed by components and build items.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::path::Path;
 
@@ -295,27 +295,114 @@ pub(crate) fn parse_model(
     items
 }
 
-pub(crate) fn thin_tris(mut tris: Vec<Tri>, cap: usize) -> (Vec<Tri>, bool) {
-    if cap == 0 || tris.len() <= cap {
-        return (tris, false);
+/// Fewest and most cells along the longest side when a mesh is simplified.
+const GRID_MIN: u32 = 2;
+const GRID_MAX: u32 = 8192;
+
+/// Merges corners that share a cell of a grid until the mesh fits `cap`, so the
+/// surface stays closed instead of losing triangles all over. Returns the new
+/// triangles and, for each, the index of the triangle it came from (its color).
+/// `None` when a grid can't help: the caller then leaves triangles out.
+pub(crate) fn merge_corners(tris: &[Tri], cap: usize) -> Option<(Vec<Tri>, Vec<u32>)> {
+    let (mut lo, mut hi) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+    for p in tris.iter().flatten() {
+        for k in 0..3 {
+            if !p[k].is_finite() {
+                return None;
+            }
+            lo[k] = lo[k].min(p[k]);
+            hi[k] = hi[k].max(p[k]);
+        }
     }
-    let step = tris.len().div_ceil(cap);
-    tris = tris.into_iter().step_by(step).collect();
-    (tris, true)
+    let side = (0..3).map(|k| hi[k] - lo[k]).fold(0.0f32, f32::max);
+    if !side.is_finite() || side <= 0.0 {
+        return None;
+    }
+    let cell = |p: &[f32; 3], grid: u32| -> u64 {
+        let f = grid as f32 / side;
+        (0..3).fold(0u64, |key, k| (key << 16) | u64::from((((p[k] - lo[k]) * f) as u32).min(grid)))
+    };
+    let corners = |t: &Tri, grid: u32| {
+        let c = [cell(&t[0], grid), cell(&t[1], grid), cell(&t[2], grid)];
+        (c[0] != c[1] && c[1] != c[2] && c[2] != c[0]).then_some(c)
+    };
+    // The finest grid that fits. Stops counting as soon as one is too fine.
+    let fits = |grid: u32| {
+        let mut n = 0usize;
+        tris.iter().all(|t| {
+            n += usize::from(corners(t, grid).is_some());
+            n <= cap
+        })
+    };
+    let (mut good, mut bad) = (GRID_MIN, GRID_MAX + 1);
+    if !fits(good) {
+        return None;
+    }
+    while bad - good > 1 {
+        let mid = good + (bad - good) / 2;
+        if fits(mid) {
+            good = mid;
+        } else {
+            bad = mid;
+        }
+    }
+
+    // Each cell's corner goes to the middle of the corners that fell in it.
+    let mut middle: HashMap<u64, ([f64; 3], u32)> = HashMap::new();
+    let mut kept: Vec<([u64; 3], u32)> = Vec::new();
+    let mut seen: HashSet<[u64; 3]> = HashSet::new();
+    for (i, t) in tris.iter().enumerate() {
+        let Some(mut c) = corners(t, good) else { continue };
+        for (p, key) in t.iter().zip(c) {
+            let m = middle.entry(key).or_default();
+            for k in 0..3 {
+                m.0[k] += f64::from(p[k]);
+            }
+            m.1 += 1;
+        }
+        // Same corners in the same direction: one triangle is enough.
+        let first = (0..3).min_by_key(|&k| c[k]).unwrap_or(0);
+        c.rotate_left(first);
+        if seen.insert(c) {
+            kept.push((c, i as u32));
+        }
+    }
+    let at = |key: &u64| {
+        let (sum, n) = middle[key];
+        [0, 1, 2].map(|k| (sum[k] / f64::from(n)) as f32)
+    };
+    let out: Vec<Tri> = kept.iter().map(|(c, _)| [at(&c[0]), at(&c[1]), at(&c[2])]).collect();
+    // Hardly anything left: a mesh of loose or identical triangles.
+    if out.len() < cap / 10 || out.is_empty() {
+        return None;
+    }
+    Some((out, kept.into_iter().map(|(_, i)| i).collect()))
 }
 
+/// Brings a mesh down to at most `cap` triangles.
+pub(crate) fn thin_tris(tris: Vec<Tri>, cap: usize) -> (Vec<Tri>, bool) {
+    let (tris, _, thinned) = thin_tris_with_colors(tris, None, cap);
+    (tris, thinned)
+}
+
+/// Brings a mesh down to at most `cap` triangles, each with its own color.
+/// Corners are merged so the surface stays whole; only where that can't work
+/// is every n-th triangle kept instead.
 pub(crate) fn thin_tris_with_colors(
-    mut tris: Vec<Tri>,
-    mut colors: Option<Vec<u8>>,
+    tris: Vec<Tri>,
+    colors: Option<Vec<u8>>,
     cap: usize,
 ) -> (Vec<Tri>, Option<Vec<u8>>, bool) {
     if cap == 0 || tris.len() <= cap {
         return (tris, colors, false);
     }
+    if let Some((merged, from)) = merge_corners(&tris, cap) {
+        let colors = colors.map(|c| from.iter().map(|&i| c[i as usize]).collect());
+        return (merged, colors, true);
+    }
     let step = tris.len().div_ceil(cap);
-    tris = tris.into_iter().step_by(step).collect();
-    colors = colors.map(|c| c.into_iter().step_by(step).collect());
-    (tris, colors, true)
+    let colors = colors.map(|c| c.into_iter().step_by(step).collect());
+    (tris.into_iter().step_by(step).collect(), colors, true)
 }
 
 fn emit(
@@ -396,8 +483,8 @@ fn tris_from_model_entries(entries: &[(String, Vec<u8>)], cap: usize) -> Result<
     Ok(out)
 }
 
-/// Triangles of an STL or 3MF file, at most `cap` (big models are thinned:
-/// every n-th triangle, enough to look at).
+/// Triangles of an STL or 3MF file, at most `cap` (big models are
+/// simplified, enough to look at).
 pub fn read_any(path: &Path, cap: usize) -> Result<(Vec<Tri>, bool), String> {
     let lower = path.to_string_lossy().to_ascii_lowercase();
     let tris = if lower.ends_with(".stl") {
@@ -510,5 +597,66 @@ mod tests {
             2
         );
         assert_eq!(size_of(&t), [1.0, 1.0, 0.0]);
+    }
+}
+
+#[cfg(test)]
+mod simplify_tests {
+    use super::*;
+
+    /// A ball of `2 * n * n` triangles, radius 10.
+    fn ball(n: usize) -> Vec<Tri> {
+        let at = |i: usize, j: usize| {
+            let (u, v) = (i as f32 / n as f32 * std::f32::consts::TAU, j as f32 / n as f32 * std::f32::consts::PI);
+            [10.0 * u.cos() * v.sin(), 10.0 * u.sin() * v.sin(), 10.0 * v.cos()]
+        };
+        (0..n * n)
+            .flat_map(|k| {
+                let (i, j) = (k / n, k % n);
+                let q = [at(i, j), at(i, j + 1), at((i + 1) % n, j + 1), at((i + 1) % n, j)];
+                [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+            })
+            .collect()
+    }
+
+    fn area(tris: &[Tri]) -> f64 {
+        tris.iter()
+            .map(|t| {
+                let e = |a: usize| [0, 1, 2].map(|k| f64::from(t[a][k] - t[0][k]));
+                let (u, v) = (e(1), e(2));
+                let c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                (c[0] * c[0] + c[1] * c[1] + c[2] * c[2]).sqrt() / 2.0
+            })
+            .sum()
+    }
+
+    #[test]
+    fn a_big_mesh_keeps_its_surface_and_colors() {
+        let full = ball(300);
+        // The upper half has color 2, the lower half color 1.
+        let colors: Vec<u8> = full.iter().map(|t| if t[0][2] > 0.0 { 2 } else { 1 }).collect();
+        let (tris, colors, thinned) = thin_tris_with_colors(full.clone(), Some(colors), 9_000);
+        let colors = colors.unwrap();
+        assert!(thinned);
+        assert!(tris.len() <= 9_000 && tris.len() > 4_500, "{}", tris.len());
+        assert_eq!(tris.len(), colors.len());
+        // Every 20th triangle would have kept 5%.
+        assert!(area(&tris) > 0.97 * area(&full), "{} of {}", area(&tris), area(&full));
+        for (t, c) in tris.iter().zip(&colors) {
+            let z = (t[0][2] + t[1][2] + t[2][2]) / 3.0;
+            assert!(z.abs() < 1.0 || (z > 0.0) == (*c == 2), "color {c} at height {z}");
+        }
+    }
+
+    #[test]
+    fn meshes_that_cannot_be_merged_still_fit() {
+        let same = vec![[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]; 100];
+        assert_eq!(thin_tris(same, 30).0.len(), 25);
+        let mut broken = ball(20);
+        broken[3][1][0] = f32::NAN;
+        assert!(thin_tris(broken, 100).0.len() <= 100);
+        let point = vec![[[1.0f32; 3]; 3]; 50];
+        assert!(thin_tris(point, 10).0.len() <= 10);
+        assert_eq!(thin_tris(ball(10), 200), (ball(10), false));
     }
 }

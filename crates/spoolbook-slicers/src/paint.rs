@@ -60,7 +60,8 @@ pub struct PaintLevelPlan {
     /// Exact triangle count produced by splitting at `max_depth` (before any
     /// base-mesh drop thinning).
     pub split_tris: usize,
-    /// Exact triangle count returned after any base-mesh drop thinning.
+    /// Triangle count returned: exact, or the most there will be when the base
+    /// mesh itself is simplified (`drop_thinned`).
     pub final_tris: usize,
     /// True if paint splitting was coarsened below full detail.
     pub coarsened: bool,

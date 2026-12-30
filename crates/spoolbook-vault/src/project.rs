@@ -712,7 +712,9 @@ pub fn project_view_with_budgets(
 }
 
 /// Returns one object's triangles in object space (splitting painted faces),
-/// thinned to `budget` while preserving each triangle's painted color.
+/// simplified to at most `budget` while preserving each triangle's painted color.
+/// A part whose own mesh is over budget can come out a little below the count
+/// `project_view` gives.
 /// `object_id` has the form `"<model path>#<object id>[/<part id>]"`.
 pub fn project_mesh(path: &Path, object_id: &str, budget: usize) -> Result<ProjectMesh, String> {
     let Some((raw_model_path, id_part)) = object_id.split_once('#') else {
