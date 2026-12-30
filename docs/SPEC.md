@@ -1759,6 +1759,64 @@ A page runs in the web view, which the system already shuts in, and not in the p
 
 **Order:** the engine's sandbox, then pages for our own plug-ins, then other people's, then outside apps. Outside apps could come earlier, because they get no data.
 
+### What plug-ins offer to automation (Lundo, 2026-12-30; plan)
+
+Today a plug-in reads, changes and connects, but nothing in SpoolBook can use what it knows or can do, apart from temperature and humidity readings. With automation (planned for 0.5.3) a plug-in can **offer** three things, each named in `plugin.json`:
+
+| | For example | In a workflow |
+| --- | --- | --- |
+| **Reading** | Air quality 12 µg/m³; dryer door open | A trigger ("goes above") or a condition ("is below") |
+| **Event** | A bin was emptied; a button was pressed | A trigger |
+| **Function** | Turn on the fan, with a speed; weigh now, which gives back grams | An action. What it gives back can be used in later steps |
+
+A sketch of the format:
+
+```json
+"offers": {
+  "readings": [{ "id": "air", "label": "Air quality", "type": "number", "unit": "ug/m3", "stale_minutes": 10 }],
+  "events": [{ "id": "door-opened", "label": "Dryer door opened", "fields": [] }],
+  "functions": [{ "id": "fan", "label": "Set the fan", "why": "Clears fumes after a print.",
+                  "inputs": [{ "key": "speed", "label": "Speed", "type": "number", "unit": "%", "min": 0, "max": 100 }],
+                  "returns": [] }]
+}
+```
+
+- **Typed, so SpoolBook can draw and check it.** Inputs use the shapes settings already have (number, switch, choice, text), plus pickers for a printer, spool or place. Units come from a fixed list, so °C and °F or grams and kilograms aren't mixed up. SpoolBook checks what goes in *and* what comes back.
+- **SpoolBook's own things are described the same way:** a print ended, a spool is low, a sensor's humidity, send a notification. Automation then works from one catalog and has no special case for plug-ins, and the later API can offer the same catalog. The shapes belong in `crates/spoolbook-data`.
+- **In the code:** one new function, `onCall(id, inputs)`, and two new things to `write`: a reading and an event. Only offered ones are accepted.
+- **Ids keep their meaning.** If an update takes away an offer, or changes its inputs or unit, the workflows that use it are paused and the person is asked to look at them.
+
+**Who may call a function**
+
+- A person pressing it, or a workflow a person made. **Plug-ins can't call each other.** Otherwise one that may only read could get another to act, or pass data to one that may connect to the internet. A workflow can join two plug-ins, and then the editor says that data goes from one to the other.
+- Each function is a line of its own under "What it may do" and can be switched off.
+- A function runs with its own plug-in's permissions and never gets its caller's. A person needs the rights for what it does. A workflow has the rights of whoever last saved it, checked at each run.
+- **A plug-in's word isn't trusted on how harmless a function is.** SpoolBook works that out from the permissions: one that can connect may act on something outside SpoolBook, and is shown that way.
+
+**Anything that acts on a printer**
+
+- Goes through SpoolBook's own printer commands, a permission apart from reading and given per printer. SpoolBook applies its own limits every time, whatever the plug-in asks.
+- Pausing is one permission. Starting, heating and moving are another, off at first. A print never starts by itself unless the plate is known to be clear.
+- A plug-in that connects to a printer or its smart plug directly goes around those checks. Review looks for that, and the install question says it.
+
+**When something goes wrong**
+
+- A reading that is too old, or a plug-in that is off, makes a condition *unknown*. The workflow then doesn't act, and says why. It never counts as yes or no.
+- An action isn't repeated by itself after a failure or a timeout, because it may have happened.
+- Workflows that set each other off are stopped after a few rounds, and each has a limit on runs per hour.
+- Every run is in a log: what started it, what was checked, what it did. "Try it" shows what would happen without doing it.
+
+**Workflows** (proposed; not decided yet): first a plain list, **When / Only if / Then**. It is saved as steps with ids, where an "if" step can hold two lists of its own (then, otherwise). The list view makes only simple ones at first. A flow chart can later show and edit the same workflows, without converting them. The Vault's pipelines (§6f, "automation pipelines") use this too and don't become a second system.
+
+**Checked against today's format:** nothing has to change now.
+
+- `offers` comes with a higher `"api"` number. Today's SpoolBook says such a plug-in needs a newer one, and leaves it out of the list without losing the others. `"api": 1` plug-ins keep working unchanged.
+- `events` (what wakes a plug-in) and `actions` (buttons in its box) keep their meaning. A button isn't offered to automation by itself: its maker expected a person to press it. To offer it, they add a function.
+- Temperature and humidity sent through `sensors.readings` can be used by automation as they are, without a new version of the plug-in.
+- One cost: when a plug-in moves to a higher number, people on an older SpoolBook aren't offered its updates until they update SpoolBook. Withdrawing it still reaches them.
+
+**Order:** SpoolBook's own readings, events and actions first, with the list view. Then readings and events from plug-ins, then functions, and printer commands last. Other people's plug-ins with code still wait for the system sandbox.
+
 ## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
 
 SpoolBook has been tried on a handful of printers and knows of hundreds. People with the others should be able to try theirs, send back what a fix needs, and hear when there's something new to test. All of it is opt in, and they see everything they share.
