@@ -30,9 +30,14 @@ export default function CloseX(props: {
     <div className="modal-corner">
       {x}
       <button type="button" className="modal-full" aria-label={full ? "Back to a sheet" : "Fill the window"} title={label} onClick={() => onFull(!full)}>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          {/* Two windows to go back to a sheet, arrows to the corners to fill the window. */}
-          <path d={full ? "M2 5.5h8.5V14H2zM5.5 5.5V2H14v8.5h-3.5" : "M9.5 2H14v4.5M14 2 9.2 6.8M6.5 14H2V9.5M2 14l4.8-4.8"} />
+        {/* Two halves of a window: arrows out to the corners to fill it, in to the middle to go back. */}
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          {[0, 180].map((turn) => (
+            <g key={turn} transform={`rotate(${turn} 12 12)`}>
+              <path className="modal-full-half" d="M1 1h18.5L1 19.5z" />
+              <path className="modal-full-arrow" d={full ? "M9.6 9.6H3.4l2-2L2.6 4.8l2.2-2.2 2.8 2.8 2-2z" : "M2.8 2.8H9l-2 2 2.8 2.8-2.2 2.2L4.8 7l-2 2z"} />
+            </g>
+          ))}
         </svg>
       </button>
     </div>
