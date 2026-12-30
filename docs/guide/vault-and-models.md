@@ -62,10 +62,13 @@ Opening a kept `.3mf` project in a slicer always opens a working copy, so your s
 
 ## Built-in 3D and G-code viewer
 
-Click any `.3mf`, `.stl`, `.step`, or sliced plate file in the Vault to inspect it in 3D:
+Click any `.3mf`, `.stl`, `.step`, or sliced plate file in the Vault to inspect it in 3D. On a model's page, the metal **3D** button beside each project under **Projects and revisions** opens it straight away:
 
 - Orbit, pan, and zoom around the model or build plate.
+- For `.3mf` projects, switch between plates and see each part with its filament and painted colors (including mixed filament colors).
 - For sliced `.gcode.3mf` plates, scrub through layers and inspect filament assignments.
+
+Very detailed models are simplified in the 3D viewer to stay responsive, and files past the viewer's size limit show a message instead (the file itself is untouched).
 
 To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a project to another printer](fit-project-to-printer.md).
 

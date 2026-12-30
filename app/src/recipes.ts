@@ -5,30 +5,29 @@
 // printer's own value, so one recipe fits fast and slow printers alike.
 import { api } from "./api";
 import { guessPrinter } from "./printerPreset";
-import { enchantValues, groupName, labelOf, LAYERS, MATERIALS, RECIPE_GROUPS, SETTING_LABELS, STARTER_RECIPES } from "./recipes.pure";
+import { enchantValues, groupName, labelOf, LAYERS, MATERIALS, RECIPE_GROUPS, recipeListOf, SETTING_LABELS, STARTER_RECIPES } from "./recipes.pure";
 import { feedSlots } from "./spools";
 import type { Companion, Enchantment, Recipe, RecipeCombo, RecipeIn, RecipePresetRow, RecipeSettings, SlicerInfo, StoredRecord } from "./types";
 
 export { enchantValues, groupName, labelOf, LAYERS, MATERIALS, RECIPE_GROUPS, SETTING_LABELS, STARTER_RECIPES };
 
-export async function loadRecipeSettings(): Promise<StoredRecord<RecipeSettings> | undefined> {
+/** Your recipe settings, and what plug-ins share. */
+export type LoadedRecipes = Partial<StoredRecord<RecipeSettings>> & { shared: Recipe[] };
+
+export async function loadRecipeSettings(): Promise<LoadedRecipes> {
   const { records } = await api.listRecords<RecipeSettings>("setting").catch(() => ({ records: [] as StoredRecord<RecipeSettings>[] }));
-  return records.find((x) => x.record.id === "recipes");
+  // One record for each computer that runs plug-ins (app/src-tauri/src/plugins.rs).
+  const shared = new Map(records.filter((x) => String(x.record.id).startsWith("shared-enchantments-")).flatMap((x) => x.record.recipes ?? []).map((x) => [x.id, x]));
+  return { ...records.find((x) => x.record.id === "recipes"), shared: [...shared.values()] };
 }
 
-/** The starters (with your changes) and your own recipes, minus hidden ones. */
-export function recipeList(s?: StoredRecord<RecipeSettings>): Recipe[] {
-  const own = s?.record.recipes ?? [];
-  const hidden = new Set(s?.record.hidden ?? []);
-  const starters = STARTER_RECIPES.filter((x) => !hidden.has(x.id)).map((x) => own.find((o) => o.id === x.id) ?? x);
-  return [...starters, ...own.filter((o) => !STARTER_RECIPES.some((x) => x.id === o.id))];
-}
+export const recipeList = (s?: LoadedRecipes): Recipe[] => recipeListOf(s?.record, s?.shared ?? []);
 
 export const isStarter = (id: string) => STARTER_RECIPES.some((x) => x.id === id);
 const shape = (x: Recipe) => JSON.stringify([x.name, x.group, x.about ?? "", Object.entries(x.values).sort(), Object.entries(x.tuned ?? {}).filter(([, v]) => Object.keys(v).length).sort()]);
 /** A starter you changed (marking it In every slicer alone doesn't count). */
-export const changedStarter = (rec: Recipe, s?: StoredRecord<RecipeSettings>) => {
-  const own = s?.record.recipes?.find((o) => o.id === rec.id);
+export const changedStarter = (rec: Recipe, s?: LoadedRecipes) => {
+  const own = s?.record?.recipes?.find((o) => o.id === rec.id);
   const orig = STARTER_RECIPES.find((x) => x.id === rec.id);
   return !!own && !!orig && shape(own) !== shape(orig);
 };
@@ -43,8 +42,8 @@ async function store(fn: (rec: RecipeSettings) => RecipeSettings): Promise<void>
 export const saveRecipe = (rec: Recipe) => store((s) => ({ ...s, recipes: [...(s.recipes ?? []).filter((o) => o.id !== rec.id), rec], hidden: (s.hidden ?? []).filter((h) => h !== rec.id) }));
 /** Back to SpoolBook's own version of a starter (your per-printer tuning goes too). */
 export const resetRecipe = (id: string) => store((s) => ({ ...s, recipes: (s.recipes ?? []).filter((o) => o.id !== id) }));
-/** Deletes your recipe, or hides a starter. */
-export const removeRecipe = (id: string) => store((s) => ({ ...s, recipes: (s.recipes ?? []).filter((o) => o.id !== id), hidden: isStarter(id) ? [...new Set([...(s.hidden ?? []), id])] : s.hidden }));
+/** Deletes your recipe, or hides a starter or shared one. */
+export const removeRecipe = (id: string, shared = false) => store((s) => ({ ...s, recipes: (s.recipes ?? []).filter((o) => o.id !== id), hidden: shared || isStarter(id) ? [...new Set([...(s.hidden ?? []), id])] : s.hidden }));
 export const showStarters = () => store((s) => ({ ...s, hidden: [] }));
 
 /** The recipe as it goes to one of your printers: its settings, slicer override, then that printer's tuning. */
@@ -123,7 +122,7 @@ export async function castRecipes(make: MakeInputs, targets: RecipeTarget[]): Pr
 
 // ---- the Enchantments lab: recipes = a base plus enchantments -------------
 
-export const comboList = (s?: StoredRecord<RecipeSettings>): RecipeCombo[] => s?.record.combos ?? [];
+export const comboList = (s?: LoadedRecipes): RecipeCombo[] => s?.record?.combos ?? [];
 export const saveCombo = (c: RecipeCombo) => store((s) => ({ ...s, combos: [...(s.combos ?? []).filter((o) => o.id !== c.id), c] }));
 export const removeCombo = (id: string) => store((s) => ({ ...s, combos: (s.combos ?? []).filter((o) => o.id !== id) }));
 export const comboKey = (id: string) => `combo:${id}`;

@@ -565,19 +565,20 @@ function previewProjectView(): ProjectView {
       { index: 2, name: "Lid & Pins", offset: [307.2, 0] },
     ],
     objects: [
-      { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12 },
+      { id: "3D/3dmodel.model#1", name: "Bin Body", plate: 1, filament: 1, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 95, 0], triangles: 12, painted_colors: [2] },
       { id: "3D/3dmodel.model#2", name: "Swing Front", plate: 2, filament: 2, transform: [1, 0, 0, 0, 1, 0, 0, 0, 1, 96, 108, 0], triangles: 12 },
     ],
     filaments: [
-      { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1" },
-      { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1" },
+      { index: 1, color: "#2E8B57", kind: "PLA", name: "Bambu PLA Basic @BBL A1", filaments: [1] },
+      { index: 2, color: "#E67E22", kind: "PETG", name: "Generic PETG @BBL A1", filaments: [2] },
     ],
     slicer: "bambu-studio",
     thinned: false,
   };
 }
 function previewProjectMesh(objectId: string): ProjectMesh {
-  const [sx, sy, sz] = objectId.endsWith("#2") ? [64, 40, 22] : [80, 66, 48];
+  const isSecond = objectId.endsWith("#2");
+  const [sx, sy, sz] = isSecond ? [64, 40, 22] : [80, 66, 48];
   const v = (x: number, y: number, z: number) => [x * sx, y * sy, z * sz];
   const q = (a: number[], b: number[], c: number[], d: number[]) => [...a, ...b, ...c, ...a, ...c, ...d];
   const p = [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0), v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)];
@@ -585,7 +586,12 @@ function previewProjectMesh(objectId: string): ProjectMesh {
   const bytes = new Uint8Array(new Float32Array(f).buffer);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
-  return { data: btoa(bin), triangles: 12 };
+  if (isSecond) return { data: btoa(bin), triangles: 12 };
+  // Paint the top face (triangles 2 and 3) of the Bin Body with color 2.
+  const colBytes = new Uint8Array([0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0]);
+  let colBin = "";
+  for (const b of colBytes) colBin += String.fromCharCode(b);
+  return { data: btoa(bin), triangles: 12, colors: btoa(colBin) };
 }
 
 export const api = {

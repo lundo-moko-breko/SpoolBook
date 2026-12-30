@@ -36,6 +36,9 @@ pub struct Hit {
     pub path: String,
     /// Content version, used as the expected version when saving over it.
     pub version: String,
+    /// From a filament pack (a plug-in).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pack: bool,
 }
 
 /// A reagent after all layers are applied.
@@ -75,13 +78,20 @@ fn is_reagent_path(path: &str) -> bool {
 
 /// Loads reagents from every source and merges them by id.
 pub fn load_reagents(sources: &[Source<'_>]) -> Result<Loaded> {
+    load_with_packs(sources, &[])
+}
+
+/// The same, with filament packs from plug-ins. A pack only adds: one whose id
+/// is in any source, or in an earlier pack, is left out whole.
+pub fn load_with_packs(sources: &[Source<'_>], packs: &[Source<'_>]) -> Result<Loaded> {
     let mut out = Loaded::default();
     type Layered = Vec<(Hit, Map<String, Value>)>;
     let mut by_id: BTreeMap<String, Layered> = BTreeMap::new();
 
-    let mut ordered: Vec<&Source> = sources.iter().collect();
-    ordered.sort_by_key(|s| s.layer);
-    for src in ordered {
+    let mut ordered: Vec<(&Source, bool)> = sources.iter().map(|s| (s, false)).collect();
+    ordered.sort_by_key(|(s, _)| s.layer);
+    ordered.extend(packs.iter().map(|s| (s, true)));
+    for (src, pack) in ordered {
         let mut seen_in_layer: BTreeMap<String, String> = BTreeMap::new();
         for entry in src.store.list(&src.dir)? {
             if !is_reagent_path(&entry.path) {
@@ -117,7 +127,11 @@ pub fn load_reagents(sources: &[Source<'_>]) -> Result<Loaded> {
                 seen_in_layer.insert(id.clone(), first);
                 continue;
             }
-            let hit = Hit { layer: src.layer, path: entry.path.clone(), version: crate::store::version_of(&bytes) };
+            if pack && by_id.contains_key(&id) {
+                out.issues.push(issue(format!("\"{id}\" is there already, so the one from this pack is left out.")));
+                continue;
+            }
+            let hit = Hit { layer: src.layer, path: entry.path.clone(), version: crate::store::version_of(&bytes), pack };
             by_id.entry(id).or_default().push((hit, obj));
         }
     }
@@ -164,6 +178,26 @@ pub fn load_reagents(sources: &[Source<'_>]) -> Result<Loaded> {
     }
     apply_variants(&mut out);
     Ok(out)
+}
+
+/// Your changes to a filament from a pack, with the rest of it filled in. Your
+/// record stands on its own from then on: the pack can't change it, and it
+/// stays when the pack goes.
+pub fn over_pack(from: &ResolvedReagent, record: &mut Value) {
+    let (Value::Object(base), Value::Object(mine)) = (&from.reagent, record) else { return };
+    for (k, v) in base {
+        match (k.as_str(), mine.get_mut(k), v) {
+            ("colors", Some(Value::Array(own)), Value::Array(theirs)) => {
+                let mut all = theirs.clone();
+                merge_colors(&mut all, own);
+                *own = all;
+            }
+            (_, None, _) => {
+                mine.insert(k.clone(), v.clone());
+            }
+            _ => {}
+        }
+    }
 }
 
 fn color_key(c: &Value) -> Option<String> {
@@ -235,6 +269,39 @@ mod tests {
 
     fn put(s: &FolderStore, path: &str, v: Value) {
         s.write(path, &serde_json::to_vec(&v).unwrap(), Expect::Any).unwrap();
+    }
+
+    #[test]
+    fn a_pack_adds_and_never_changes() {
+        let (b, p, one, two) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let [b, p, one, two] = [&b, &p, &one, &two].map(|d| FolderStore::new(d.path()));
+        let petg = |id: &str, t: u32| json!({ "id": id, "brand": "eSUN", "name": id, "family": "PETG", "flow_ratio": 0.9, "nozzle_temp": { "max": t }, "colors": [{ "name": "Black", "hex": "#000000" }] });
+        put(&b, "catalog/reagents/esun-petg-basic.json", petg("esun-petg-basic", 250));
+        // Yours says nothing about the fan, and a pack must not either.
+        put(&p, "reagents/esun-mine.json", json!({ "id": "esun-mine", "brand": "eSUN", "name": "Mine", "family": "PETG" }));
+        for (s, t) in [(&one, 300), (&two, 310)] {
+            for id in ["esun-petg-basic", "esun-mine", "esun-new"] {
+                put(s, &format!("reagents/{id}.json"), petg(id, t));
+            }
+        }
+        let load = || {
+            let src = |layer, store, dir: &str| Source { layer, store, dir: dir.into() };
+            load_with_packs(&[src(Layer::Personal, &p, "reagents"), src(Layer::Catalog, &b, "catalog")], &[src(Layer::Community, &one, "reagents"), src(Layer::Community, &two, "reagents")]).unwrap()
+        };
+        let l = load();
+        let get = |l: &Loaded, id: &str| l.reagents.iter().find(|r| r.id == id).unwrap().clone();
+        assert_eq!(get(&l, "esun-petg-basic").reagent["nozzle_temp"]["max"], 250);
+        assert!(get(&l, "esun-mine").reagent["flow_ratio"].is_null());
+        let new = get(&l, "esun-new");
+        assert_eq!((new.reagent["nozzle_temp"]["max"].as_u64(), new.hits.len(), new.hits[0].pack), (Some(300), 1, true));
+        assert_eq!(l.issues.len(), 5);
+
+        // Changing one makes it yours, whole.
+        let mut mine = json!({ "id": "esun-new", "brand": "eSUN", "name": "esun-new", "family": "PETG", "nozzle_temp": { "max": 240 }, "colors": [{ "name": "Red" }] });
+        over_pack(&new, &mut mine);
+        put(&p, "reagents/esun-new.json", mine);
+        let r = get(&load(), "esun-new").reagent;
+        assert_eq!((r["nozzle_temp"]["max"].as_u64(), r["flow_ratio"].as_f64(), r["colors"].as_array().unwrap().len()), (Some(240), Some(0.9), 2));
     }
 
     #[test]

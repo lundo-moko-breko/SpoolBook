@@ -1119,6 +1119,8 @@ export interface Recipe {
   values: Record<string, string>;
   /** Per printer (companion id): settings over the recipe's own on that printer. */
   tuned?: Record<string, Record<string, string>>;
+  /** The plug-in it came with. */
+  from?: string;
   /** Made by you (not one of SpoolBook's starters). */
   mine?: boolean;
   /** Kept in every slicer: "Cast to all slicers" casts it to each of your printers. */
@@ -1710,12 +1712,16 @@ export interface ProjectViewObject {
   filament: number | null;
   transform: number[];
   triangles: number;
+  /** 1-based color slots painted on this object's faces (empty/omitted when unpainted). */
+  painted_colors?: number[];
 }
 export interface ProjectViewFilament {
   index: number;
   color: string;
   kind: string | null;
   name: string | null;
+  /** 1-based filament numbers behind this color entry: `[index]` for a normal filament, multiple for a mix. */
+  filaments?: number[];
 }
 export interface ProjectView {
   bed: ProjectBed;
@@ -1724,10 +1730,14 @@ export interface ProjectView {
   filaments: ProjectViewFilament[];
   slicer: string | null;
   thinned: boolean;
+  /** Optional 1-based color remap applied by Transmogrify preview to painted triangles. */
+  paintRemap?: number[];
 }
 export interface ProjectMesh {
   data: string;
   triangles: number;
+  /** Optional base64 bytes (1 per triangle): 0 = object's own filament, 1..=32 = painted color slot. */
+  colors?: string;
 }
 export interface VaultRevision {
   id: string;

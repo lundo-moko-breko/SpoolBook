@@ -1242,11 +1242,15 @@ pub async fn project_file_view(app: tauri::AppHandle, path: String, slicer: Stri
 pub async fn project_file_mesh(path: String, object_id: String) -> CmdResult<Value> {
     use base64::Engine;
     tauri::async_runtime::spawn_blocking(move || {
-        let tris = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
-        Ok(serde_json::json!({
-            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&tris)),
-            "triangles": tris.len(),
-        }))
+        let mesh = spoolbook_vault::project::project_mesh(viewable(&path)?, &object_id, spoolbook_vault::project::OBJECT_TRI_BUDGET)?;
+        let mut out = serde_json::json!({
+            "data": base64::engine::general_purpose::STANDARD.encode(spoolbook_vault::mesh::to_bytes(&mesh.tris)),
+            "triangles": mesh.tris.len(),
+        });
+        if let Some(colors) = mesh.colors {
+            out["colors"] = serde_json::json!(base64::engine::general_purpose::STANDARD.encode(colors));
+        }
+        Ok(out)
     })
     .await
     .map_err(|e| e.to_string())?

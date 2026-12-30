@@ -26,6 +26,7 @@ pub const KINDS: [&str; 3] = ["filament", "process", "machine"];
 pub mod kept;
 pub mod mixed;
 pub mod opc;
+pub mod paint;
 pub mod project;
 pub mod sliced;
 

@@ -1698,6 +1698,135 @@ Builds on "Alerts" (§6e). One list of things that want your attention, the same
 
 - SMTP settings (server, port, TLS, user; password in the keychain), a test button, and a daily digest option for info-level notices.
 
+## 6h. Plug-ins and the data interface (Lundo, 2026-12-28)
+
+The maker's guide is [PLUGINS.md](PLUGINS.md). Built in the first step:
+
+- **Page:** Hub Settings › Plug-ins. One collapsible box per plug-in: on/off, state, settings, what it may do (each line can be switched off), what it did lately, update, remove (keep or delete its settings). Homebridge and Log forwarding are boxes too, built in and not removable.
+- **Package:** a `.sbplugin` file (a zip) with `plugin.json`, `main.js`, `README.md`, `LICENSE`, an icon, `reagents/` and `enchantments/`. Nothing else is accepted. What is read in review is what runs: there is no compiled code. A pack of filaments or Enchantments has no code at all.
+- **Running:** each plug-in's JavaScript runs in a program of its own, in an engine that gives it no way to files, the network, the keychain or the library. Its only way out is a message to SpoolBook, which answers what `plugin.json` names and the person allowed. Limits on memory, time, size and number of requests; Off kills the program. The engine is the only wall so far: the program itself runs with the person's rights, and on a Mac it is SpoolBook's own signed program (see Next).
+- **Packs only add:** a filament whose id is already known is left out, and its values must be numbers in a sensible range. Changing one from a pack saves a whole copy of your own.
+- **One data interface** (`crates/spoolbook-data`), for plug-ins now and the API later: named topics to read (spools, filaments, printers, prints, sensors, places) with a fixed list of fields each, and named narrow changes (a spool's weight, sensor readings, a message) that are checked strictly before anything is saved. The API should add sign-in and its own permissions on top of this, not a second set of shapes.
+- **Checked list:** plug-ins are submitted as pull requests to `plugins/`, checked by a workflow that never runs them, reviewed and merged by the maintainer, then signed on the maintainer's Mac with the update key. The app takes only a signed list that isn't older than the last one, and only packages whose checksum is in it. A withdrawn plug-in is turned off everywhere. A file from elsewhere installs only after a clear warning. SpoolBook registers the `.sbplugin` ending with the system, and opening one leads to that same question.
+- **Sharing Enchantments (Lundo, 2026-12-28).** Print setup › Enchantments › Share makes a pack of your own ones, as a file or as a filled-in submission form. Only settings on a fixed list can be in one, never G-code or `post_process`, which would run programs. The computer with the plug-in writes them to `settings/shared-enchantments-<device>.json`, so phones and joined computers have them too; your own copy wins over a shared one.
+- **Off by default:** without a plug-in installed, nothing runs, and GitHub is contacted only when Add plug-ins is opened.
+
+Next:
+
+- **Shutting the engine in with the system (needed before other people's plug-ins with code are listed).** A hole in the JavaScript engine must not reach the person's files or SpoolBook's passwords. A small program of its own instead of SpoolBook itself, signed without any keychain rights, that gives up everything before it reads any code: a sandbox profile on macOS, seccomp and Landlock on Linux, a restricted token and a job on Windows. A test on each system tries to open a file, connect, start a program and read the keychain from inside, and has to fail. Whether the keychain answers the engine today isn't tested.
+- **Choosing the computer (Lundo, 2026-12-28; plan).** Each plug-in's box gets "Runs on": the Hub or a Familiar. The plug-in's program starts there, its messages go to the Hub over the Familiar's paired connection, and the Hub still checks and answers all of them, so what it may do and what gets saved is decided in one place. The format needs no change: a plug-in never learns or chooses which computer it is on. Its web requests are then made from that computer, so it can reach what only that computer reaches; the Familiar applies the same address rules. One computer runs a plug-in at a time, with a lease like the other shared jobs (§6c).
+- **Moving without losing anything (plan).** The Hub keeps the settings, what was allowed, and the plug-in's memory, so changing "Runs on" moves only the program. For a second Hub (planned separately), these are copied between the two paired Hubs, passwords over that encrypted connection from keychain to keychain. They are never put in the library folder: anyone who can write there could otherwise install code. A signed package is fetched again; one from a file is sent along with its checksum.
+- **A page of its own in the sidebar (Lundo, 2026-12-29; plan, not in the first version).** See "Plug-in pages" below.
+- Managing plug-ins from a paired phone or computer; themes as plug-ins; Spoolman and Tailscale as built-in boxes with an off switch.
+
+### Plug-in pages (Lundo, 2026-12-29; plan)
+
+A plug-in can bring a page of its own, opened from an icon in the sidebar. Lundo's example is an app like Layerling behind an icon.
+
+**What people see**
+
+- A **Plug-ins** group in the sidebar, only there when a plug-in has a page. It folds, and its items can be moved and hidden per device like the others.
+- Showing a page is a line of its own under "What it may do" ("Show a page in the sidebar"), with the maker's reason. It can be refused at install and switched off later; the rest of the plug-in keeps working. Off, removed or withdrawn, the icon goes too.
+- SpoolBook draws a bar above the page with the plug-in's icon and name, and a menu to its settings. The page can't cover the bar or fill the screen, so it can't pass itself off as SpoolBook asking for a password.
+
+**Two kinds**
+
+1. **A page in the package:** the plug-in's own HTML, scripts, styles and pictures in a `page/` folder, readable source like `main.js`. For things made for SpoolBook.
+2. **An app that runs somewhere else,** like a self-hosted Layerling: the plug-in names a setting that holds its address, and SpoolBook shows that address. The app stays unmodified, is credited, and gets **no data at all** from SpoolBook. Handing it a model is a separate step a person takes, through the files and shared folder already planned for Layerling (§6). SpoolBook doesn't install or run containers for it.
+
+**Keeping a page apart**
+
+- It sits in a sandboxed frame with an origin of its own: no access to SpoolBook's page, storage, sign-in or commands, no pop-ups, and no moving the main window elsewhere.
+- A page from the package loads only its own files. Its content policy blocks every connection, and SpoolBook's own policy lets the frame show nothing but that page, so it can't send data out by going to another address.
+- Its only way to data is a message to SpoolBook. The Hub answers it exactly like a request from `main.js`: same topics, same permission lines, same limits (`crates/spoolbook-data`). A page never gets more than its plug-in has. Passwords in its settings aren't given to a page.
+- **To prove before it ships,** on every system: a test page tries the desktop app's commands, the iPhone app's bridge (some of its calls don't check today that they come from the main page), SpoolBook's storage, a web request, WebRTC and going to another address. Each has to fail. If WebRTC can't be blocked everywhere, a page that reads data counts as one that can send it, and the install question says so.
+
+**Phones and joined computers**
+
+- The Hub hands out the page over its paired connection, so phones, tablets and joined computers show the same one. On a phone it's under More. Withdrawing it on the Hub stops it for all of them.
+- The page has to fit a phone. SpoolBook tells it the size and the theme's colors.
+- What a page shows is what its plug-in may read, which can be more than the person looking may see. So each page has "Who can open it", at first only people who can manage the Hub, and a request also needs the rights of the person who is looking.
+- An outside app is opened by the device itself, so it has to be reachable from there. A plain `http://` app can't be shown inside the Hub's secure page, and some apps refuse to be framed. Then the icon opens it in the browser instead.
+
+**The system sandbox**
+
+A page runs in the web view, which the system already shuts in, and not in the plug-in engine. So it neither needs nor replaces the sandbox around the engine. Pages do count as code: other people's aren't listed until the engine's sandbox is built *and* the tests above pass, and `plugin list` has to look for `page/` as well as `main.js`. An address-only plug-in has no code, but it is reviewed as one that shows an outside website.
+
+**The format can take it**
+
+- Pages come with `"api": 2`. Today's SpoolBook already answers a higher number with "This plug-in needs a newer SpoolBook", and leaves such plug-ins out of the list without losing the others.
+- `"api": 1` plug-ins stay valid and unchanged. Nothing in today's format has to be reserved or renamed.
+- A sketch: `"pages": [{ "id": "main", "label": "Bench scale", "why": "…", "show": "page/index.html" }]`, or `"setting": "address"` instead of `show`.
+
+**Order:** the engine's sandbox, then pages for our own plug-ins, then other people's, then outside apps. Outside apps could come earlier, because they get no data.
+
+### What plug-ins offer to automation (Lundo, 2026-12-30; plan)
+
+Today a plug-in reads, changes and connects, but nothing in SpoolBook can use what it knows or can do, apart from temperature and humidity readings. With automation (planned for 0.5.3) a plug-in can **offer** three things, each named in `plugin.json`:
+
+| | For example | In a workflow |
+| --- | --- | --- |
+| **Reading** | Air quality 12 µg/m³; dryer door open | A trigger ("goes above") or a condition ("is below") |
+| **Event** | A bin was emptied; a button was pressed | A trigger |
+| **Function** | Turn on the fan, with a speed; weigh now, which gives back grams | An action. What it gives back can be used in later steps |
+
+A sketch of the format:
+
+```json
+"offers": {
+  "readings": [{ "id": "air", "label": "Air quality", "type": "number", "unit": "ug/m3", "stale_minutes": 10 }],
+  "events": [{ "id": "door-opened", "label": "Dryer door opened", "fields": [] }],
+  "functions": [{ "id": "fan", "label": "Set the fan", "why": "Clears fumes after a print.",
+                  "inputs": [{ "key": "speed", "label": "Speed", "type": "number", "unit": "%", "min": 0, "max": 100 }],
+                  "returns": [] }]
+}
+```
+
+- **Typed, so SpoolBook can draw and check it.** Inputs use the shapes settings already have (number, switch, choice, text), plus pickers for a printer, spool or place. Units come from a fixed list, so °C and °F or grams and kilograms aren't mixed up. SpoolBook checks what goes in *and* what comes back.
+- **SpoolBook's own things are described the same way:** a print ended, a spool is low, a sensor's humidity, send a notification. Automation then works from one catalog and has no special case for plug-ins, and the later API can offer the same catalog. The shapes belong in `crates/spoolbook-data`.
+- **In the code:** one new function, `onCall(id, inputs)`, and two new things to `write`: a reading and an event. Only offered ones are accepted.
+- **Ids keep their meaning.** If an update takes away an offer, or changes its inputs or unit, the workflows that use it are paused and the person is asked to look at them.
+
+**Who may call a function**
+
+- A person pressing it, or a workflow a person made. **Plug-ins can't call each other.** Otherwise one that may only read could get another to act, or pass data to one that may connect to the internet. A workflow can join two plug-ins, and then the editor says that data goes from one to the other.
+- Each function is a line of its own under "What it may do" and can be switched off.
+- A function runs with its own plug-in's permissions and never gets its caller's. A person needs the rights for what it does. A workflow has the rights of whoever last saved it, checked at each run.
+- **A plug-in's word isn't trusted on how harmless a function is.** SpoolBook works that out from the permissions: one that can connect may act on something outside SpoolBook, and is shown that way.
+
+**Anything that acts on a printer**
+
+- Goes through SpoolBook's own printer commands, a permission apart from reading and given per printer. SpoolBook applies its own limits every time, whatever the plug-in asks.
+- Pausing is one permission. Starting, heating and moving are another, off at first. A print never starts by itself unless the plate is known to be clear.
+- A plug-in that connects to a printer or its smart plug directly goes around those checks. Review looks for that, and the install question says it.
+
+**When something goes wrong**
+
+- A reading that is too old, or a plug-in that is off, makes a condition *unknown*. The workflow then doesn't act, and says why. It never counts as yes or no.
+- An action isn't repeated by itself after a failure or a timeout, because it may have happened.
+- Workflows that set each other off are stopped after a few rounds, and each has a limit on runs per hour.
+- Every run is in a log: what started it, what was checked, what it did. "Try it" shows what would happen without doing it.
+
+**Workflows** (decided, Lundo, 2026-12-30): first a plain list, **When / Only if / Then**. It is saved as steps with ids, where an "if" step can hold two lists of its own (then, otherwise). The list view makes only simple ones at first. A flow chart comes later, for branches, waiting and longer chains. It shows and edits the same workflows, without converting them. The Vault's pipelines (§6f, "automation pipelines") use this too and don't become a second system.
+
+**Checked against today's format:** nothing has to change now.
+
+- `offers` comes with a higher `"api"` number. Today's SpoolBook says such a plug-in needs a newer one, and leaves it out of the list without losing the others. `"api": 1` plug-ins keep working unchanged.
+- `events` (what wakes a plug-in) and `actions` (buttons in its box) keep their meaning. A button isn't offered to automation by itself: its maker expected a person to press it. To offer it, they add a function.
+- Temperature and humidity sent through `sensors.readings` can be used by automation as they are, without a new version of the plug-in.
+- One cost: when a plug-in moves to a higher number, people on an older SpoolBook aren't offered its updates until they update SpoolBook. Withdrawing it still reaches them.
+
+**Order:** SpoolBook's own readings, events and actions first, with the list view. Then readings and events from plug-ins, then functions, and printer commands last. Other people's plug-ins with code still wait for the system sandbox.
+
+### Our own plug-ins next: home automation (Lundo, 2026-12-30; plan)
+
+Once the plug-in system is out and settled, SpoolBook gets more plug-ins of its own, starting with other home automation systems. They are made like anyone's, in `plugins/`, so they also show makers how it's done and where the format falls short.
+
+- **Home Assistant** first. Reading its temperature and humidity sensors needs only its web address and a token, which today's format can do. Other kinds of sensors, and switching things on and off, need offered readings and functions (above).
+- **MQTT** (Zigbee2MQTT, ESPHome, Tasmota) needs a connection that stays open, which plug-ins don't have yet. The Hub would hold it, as planned for printer connections in §6i, step 3.
+- **Others,** such as openHAB, Hubitat or Homey, by what people ask for. Each one's current interface and terms are checked before it is built.
+- Homebridge stays built in for now, with its box on the Plug-ins page.
+
 ## 6i. Untested printers: check, report, fix (Lundo, 2026-12-28)
 
 SpoolBook has been tried on a handful of printers and knows of hundreds. People with the others should be able to try theirs, send back what a fix needs, and hear when there's something new to test. All of it is opt in, and they see everything they share.

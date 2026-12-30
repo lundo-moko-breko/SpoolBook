@@ -413,7 +413,7 @@ const OS_NAMES: Record<string, string> = { macos: "Mac", windows: "Windows", lin
 export function FamiliarList(props: { onSensors?: () => void }) {
   const [list, setList] = useState<FamiliarReport[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const load = () => api.familiarList().then(setList).catch((e) => setMsg(String(e).replace(/^Error: /, "")));
+  const load = () => api.familiarList().then((l) => setList(l.filter((f) => !f.id.startsWith("plugin-")))).catch((e) => setMsg(String(e).replace(/^Error: /, "")));
   useEffect(() => {
     load();
     const t = setInterval(load, 60_000);

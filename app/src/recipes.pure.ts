@@ -1,6 +1,6 @@
-import type { Enchantment, Recipe } from "./types.ts";
+import type { Enchantment, Recipe, RecipeSettings } from "./types.ts";
 
-export const RECIPE_GROUPS = ["Surfaces and accuracy", "Supports", "Bed adhesion", "Strength and speed", "Multicolor purge", "Common troubles", "My recipes"];
+export const RECIPE_GROUPS = ["Surfaces and accuracy", "Supports", "Bed adhesion", "Strength and speed", "Multicolor purge", "Common troubles", "Shared by others", "My recipes"];
 /** A group's heading: your own enchantments were once called "My recipes". */
 export const groupName = (g: string) => (g === "My recipes" ? "My enchantments" : g);
 
@@ -57,6 +57,14 @@ export const STARTER_RECIPES: Recipe[] = [
   r("overhangs", "Common troubles", "Overhangs", "Slows down on steep overhangs.", { enable_overhang_speed: "1", overhang_3_4_speed: "15", overhang_4_4_speed: "10" }),
   r("bridging", "Common troubles", "Bridging", "Less flow and a slower bridge, thin bridges.", { bridge_flow: "0.85", bridge_speed: "*0.8", thick_bridges: "0" }),
 ];
+
+/** The starters and shared ones (with your changes) and your own, minus hidden ones. */
+export function recipeListOf(s: RecipeSettings | undefined, shared: Recipe[]): Recipe[] {
+  const own = s?.recipes ?? [];
+  const hidden = new Set(s?.hidden ?? []);
+  const given = [...STARTER_RECIPES, ...shared];
+  return [...given.filter((x) => !hidden.has(x.id)).map((x) => own.find((o) => o.id === x.id) ?? x), ...own.filter((o) => !given.some((x) => x.id === o.id))];
+}
 
 /** Plain words for the settings recipes use most (the key shows too). */
 export const SETTING_LABELS: Record<string, string> = {
