@@ -66,6 +66,7 @@ Click any `.3mf`, `.stl`, `.step`, or sliced plate file in the Vault to inspect 
 
 - Orbit, pan, and zoom around the model or build plate.
 - For `.3mf` projects, switch between plates and see each part with its filament and painted colors (including mixed filament colors).
+- Click the two-triangles icon beside the **×** to fill the whole SpoolBook window. Its arrows then point inward: click it again (or press Esc) to go back to a sheet. The G-code preview, the project sheet and **Compare settings** have it too.
 - For sliced `.gcode.3mf` plates, scrub through layers and inspect filament assignments.
 
 Very detailed models are simplified in the 3D viewer to stay responsive, and files past the viewer's size limit show a message instead (the file itself is untouched).

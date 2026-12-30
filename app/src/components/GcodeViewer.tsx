@@ -4,7 +4,7 @@ import { openSliced, type SlicedFileView, type SlicedPlate } from "../gcodeView/
 import { FEATURES, parseStream, type ParsedGcode } from "../gcodeView/parser";
 import { build, FEATURE_COLORS, FEATURE_LABELS, slotColor, type Built } from "../gcodeView/scene";
 import { duration } from "../pages/Monitor";
-import CloseX from "./CloseX";
+import CloseX, { overlayClass } from "./CloseX";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e8 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
@@ -28,6 +28,7 @@ type ColorBy = "feature" | "filament";
  * only the plate shown.
  */
 export default function GcodeViewer(props: { source: GcodeSource; plate?: number; onClose: () => void }) {
+  const [full, setFull] = useState(false);
   const [view, setView] = useState<SlicedFileView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [plate, setPlate] = useState<number | null>(null);
@@ -350,9 +351,9 @@ export default function GcodeViewer(props: { source: GcodeSource; plate?: number
     });
 
   return (
-    <div className="overlay center" onClick={props.onClose}>
+    <div className={overlayClass(full)} onClick={props.onClose}>
       <div className="modal gcode-viewer" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Preview of ${props.source.name}`}>
-        <CloseX />
+        <CloseX full={full} onFull={setFull} />
         <div className="gcode-head">
           <div className="gcode-title">
             <h2>{props.source.title}</h2>

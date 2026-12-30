@@ -4,7 +4,7 @@ import type { Artifact, ProjectSheet as Sheet } from "../types";
 import { duration } from "../pages/Monitor";
 import { printerName } from "../printFit";
 import { showWhen } from "../time";
-import CloseX from "./CloseX";
+import CloseX, { overlayClass } from "./CloseX";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 const mb = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
@@ -31,6 +31,7 @@ export interface SheetTools {
  */
 export default function ProjectSheet(props: { a: Artifact; path: string; work?: boolean; tools: SheetTools; onClose: () => void }) {
   const { a, path } = props;
+  const [full, setFull] = useState(false);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -46,9 +47,9 @@ export default function ProjectSheet(props: { a: Artifact; path: string; work?: 
   const info = sheet?.info;
   const t = props.tools;
   return (
-    <div className="overlay center" onClick={props.onClose}>
+    <div className={overlayClass(full)} onClick={props.onClose}>
       <div className="modal project-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Project ${name}`}>
-        <CloseX />
+        <CloseX full={full} onFull={setFull} />
         <h2>{file?.label || name}</h2>
         <div className="muted small">
           {[file?.label ? name : "", rev ? `${rev.id} on ${rev.branch}` : props.work ? "Working copy" : "", rev ? showWhen(rev.created_at) : "", file ? mb(file.size) : ""].filter(Boolean).join(" · ")}
