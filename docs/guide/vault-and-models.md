@@ -106,6 +106,6 @@ Deleting a model, Vault file, picture, or timelapse moves it to **Trash** under 
 In the computer app, open any `.3mf` project in the 3D viewer and choose **Try colors** to preview other filament colors without changing the file, the Vault, or your library.
 
 - When the project has cyan, magenta, yellow and at least one more filament (CMYK), the preview starts with four side-by-side views turning together: As in the file, White, Black and Gray. If both black and white are in the project, pick which slot to try out.
-- Choose **Play with colors** to change any filament's color, pick one of your own spools (same material first), or adjust a mixed filament's shares and components while the model updates live.
+- Choose **Play with colors** to change any filament's color, pick the color of one of your own spools (each filament and color is listed once, same material first), or adjust a mixed filament's shares and components while the model updates live.
 - Use **Undo**, **Back to the file's colors**, and **Compare (hold)** to check against the original. Nothing is saved when you close the view.
 - Colors on screen are an estimate. Printed mixes depend on the filament, layer height and light.

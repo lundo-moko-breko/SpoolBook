@@ -19,6 +19,7 @@ import {
   transformToMatrix4Elements,
   usedFilamentsWithMixes,
 } from "../projectView";
+import { sameMaterialFirst, spoolColorChoices, type SpoolColorChoice } from "../spoolColors.pure";
 import { spoolColor } from "../spools";
 import { addColorLight } from "../viewerLight";
 import type { ProjectView, ProjectViewFilament, Reagent, SpoolRecord, StashFilament, StoredRecord } from "../types";
@@ -40,23 +41,6 @@ function slotDisplayName(f: ProjectViewFilament): string {
     return `Mix of ${f.filaments!.join(", ")}`;
   }
   return f.name || f.kind || `Filament ${f.index}`;
-}
-
-interface ResolvedSpool {
-  spool: SpoolRecord;
-  hex: string;
-  extraColors: number;
-}
-
-function formatSpoolOption(item: ResolvedSpool, fm: Reagent | undefined): string {
-  const s = item.spool;
-  const mat = [fm?.family, fm?.name].filter(Boolean).join(" ").trim() || s.reagent_id;
-  const color = s.color?.trim();
-  const base = color ? `${mat}, ${color}` : mat;
-  if (item.extraColors > 0) {
-    return `${base} (+${item.extraColors} more ${item.extraColors === 1 ? "color" : "colors"})`;
-  }
-  return base;
 }
 
 /**
@@ -94,9 +78,8 @@ export default function ColorPreview(props: {
   const dragStartRef = useRef<PreviewChanges | null>(null);
   const rowRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
-  // Optional read-only list of user spools for the "Pick a spool" dropdown.
-  const [spools, setSpools] = useState<ResolvedSpool[]>([]);
-  const [reagentsById, setReagentsById] = useState<Map<string, Reagent>>(new Map());
+  // The colors of your own spools, each filament and color once (read-only).
+  const [spoolColors, setSpoolColors] = useState<SpoolColorChoice[]>([]);
 
   useEffect(() => {
     if (step !== "play") return;
@@ -108,19 +91,16 @@ export default function ColorPreview(props: {
     ]).then(([sp, st, fl]) => {
       if (gone) return;
       // Leave out emptied spools and spools without a color.
-      const resolved: ResolvedSpool[] = [];
+      const resolved: Parameters<typeof spoolColorChoices>[0] = [];
       for (const s of sp) {
         if (s.emptied) continue;
         const sc = spoolColor(st, s);
         const hex = sc.hex?.trim() || sc.hexes?.[0]?.trim() || "";
         if (!hex) continue;
         const extraColors = Math.max(0, (sc.hexes?.length ?? 0) - 1);
-        resolved.push({ spool: s, hex, extraColors });
+        resolved.push({ reagent_id: s.reagent_id, color: s.color, hex, extraColors });
       }
-      setSpools(resolved);
-      const map = new Map<string, Reagent>();
-      for (const f of fl) map.set(f.id, f);
-      setReagentsById(map);
+      setSpoolColors(spoolColorChoices(resolved, new Map(fl.map((f) => [f.id, f]))));
     });
     return () => {
       gone = true;
@@ -454,15 +434,6 @@ export default function ColorPreview(props: {
     };
   }, [view, activePlate, plateObjs, meshes, loaded]);
 
-  const sortedSpoolsFor = (targetKind: string | null) => {
-    const k = (targetKind ?? "").toUpperCase();
-    return [...spools].sort((a, b) => {
-      const am = (reagentsById.get(a.spool.reagent_id)?.family ?? "").toUpperCase() === k ? 0 : 1;
-      const bm = (reagentsById.get(b.spool.reagent_id)?.family ?? "").toUpperCase() === k ? 0 : 1;
-      return am - bm;
-    });
-  };
-
   return (
     <div className="color-preview-panel">
       <div className="color-preview-head">
@@ -578,7 +549,7 @@ export default function ColorPreview(props: {
               const isSelected = selectedFilament === f.index;
               const note = playResult.notes.get(f.index);
               if (!isMix(f)) {
-                const candidateSpools = sortedSpoolsFor(f.kind);
+                const candidateSpools = sameMaterialFirst(spoolColors, f.kind);
                 return (
                   <div
                     key={f.index}
@@ -610,14 +581,14 @@ export default function ColorPreview(props: {
                           aria-label={`Pick a spool for filament ${f.index}`}
                           value=""
                           onChange={(e) => {
-                            const sp = candidateSpools.find((s) => s.spool.id === e.target.value);
+                            const sp = candidateSpools.find((s) => s.key === e.target.value);
                             if (sp?.hex) setBaseColorCommit(f.index, sp.hex);
                           }}
                         >
                           <option value="">Use a spool…</option>
                           {candidateSpools.map((s) => (
-                            <option key={s.spool.id} value={s.spool.id}>
-                              {formatSpoolOption(s, reagentsById.get(s.spool.reagent_id))}
+                            <option key={s.key} value={s.key}>
+                              {s.label}
                             </option>
                           ))}
                         </select>
