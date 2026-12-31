@@ -86,7 +86,7 @@ impl Plate {
         }
     }
 
-    fn solo(index: usize, w: f64, d: f64, oversize: bool) -> Self {
+    fn solo(index: usize, w: f64, d: f64, turned_90: bool, oversize: bool) -> Self {
         Self {
             shelves: Vec::new(),
             used_y: 0.0,
@@ -96,7 +96,7 @@ impl Plate {
                 cy: 0.0,
                 w,
                 d,
-                turned_90: false,
+                turned_90,
             }],
             solo: true,
             oversize,
@@ -177,6 +177,19 @@ impl Plate {
     }
 }
 
+/// Whether a part fits the whole bed by itself, and if it has to be turned 90° for that.
+fn fits_alone(w: f64, d: f64, bed: Bed, round: bool) -> Option<bool> {
+    if round {
+        return (w.hypot(d) <= bed.x.min(bed.y) + EPS).then_some(false);
+    }
+    let fits = |w: f64, d: f64| w <= bed.x + EPS && d <= bed.y + EPS;
+    if fits(w, d) {
+        Some(false)
+    } else {
+        fits(d, w).then_some(true)
+    }
+}
+
 /// Arranges copies with bounding-box sizes `[x, y, z]` across build plates.
 ///
 /// When `round` is true (delta printer), multiple parts are packed inside the
@@ -242,14 +255,15 @@ pub fn arrange(sizes: &[[f64; 3]], bed: Bed, round: bool) -> Result<Arranged, St
                 debug_assert!(ok);
                 plates.push(plate);
             }
-        } else if round && fits_z && w.hypot(d) <= usable_diam + EPS {
-            // Fits inside the round bed's circle on its own, though wider than
-            // the inscribed square used for multi-part plates.
-            plates.push(Plate::solo(idx, w, d, false));
+        } else if let Some(turned) = fits_alone(w, d, bed, round).filter(|_| fits_z) {
+            // Fits when it has the bed to itself: the margin (or, on a round
+            // bed, the square) only matters for parts that share a plate.
+            let (ow, od) = if turned { (d, w) } else { (w, d) };
+            plates.push(Plate::solo(idx, ow, od, turned, false));
         } else {
             // Too big or too tall: gets a plate of its own, centered.
             oversize_indices.push(idx);
-            plates.push(Plate::solo(idx, w, d, true));
+            plates.push(Plate::solo(idx, w, d, false, true));
         }
     }
 
@@ -372,6 +386,18 @@ mod tests {
         assert!(r.oversize.is_empty());
         assert!(r.placements[0].turned_90);
         assert_no_overlap_and_in_bounds(&sizes, &r, bed, false);
+    }
+
+    #[test]
+    fn a_part_nearly_as_big_as_the_bed_fits_alone() {
+        let r = arrange(&[[250.0, 254.0, 20.0], [20.0, 20.0, 20.0]], BED_256, false).unwrap();
+        assert_eq!((r.plates, r.oversize.len()), (2, 0));
+        assert!((r.placements[0].x - 128.0).abs() < 1e-6);
+        // 325 x 215 on a 220 x 330 bed has to be turned.
+        let bed = Bed { x: 220.0, y: 330.0, z: 250.0 };
+        let r = arrange(&[[325.0, 215.0, 20.0]], bed, false).unwrap();
+        assert!(r.placements[0].turned_90 && !r.placements[0].oversize);
+        assert_eq!(arrange(&[[257.0, 100.0, 20.0]], BED_256, false).unwrap().oversize, vec![0]);
     }
 
     #[test]
