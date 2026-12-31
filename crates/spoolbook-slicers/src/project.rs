@@ -68,7 +68,7 @@ pub fn project_config(printer: &Preset, process: &Preset, slots: &[Slot]) -> Map
     let mut out = Map::new();
     for (k, v) in settings_of(&printer.settings).into_iter().chain(settings_of(&process.settings)) {
         // Which printers a preset suits is the preset's business, not the project's.
-        if !k.starts_with("compatible_") {
+        if !k.starts_with("compatible_") && k != "description" {
             let v = point_text(&k, v);
             out.insert(k, v);
         }
@@ -78,9 +78,11 @@ pub fn project_config(printer: &Preset, process: &Preset, slots: &[Slot]) -> Map
         out.insert("print_compatible_printers".into(), v.clone());
     }
     // Which printers and processes a filament suits only matters for its own preset.
+    // So does the note about it, and Bambu Studio refuses all of a project's settings
+    // when `description` is a list.
     let per: Vec<Map<String, Value>> = slots
         .iter()
-        .map(|s| settings_of(&s.preset.settings).into_iter().filter(|(k, _)| !k.starts_with("compatible_") && k != "filament_id").collect())
+        .map(|s| settings_of(&s.preset.settings).into_iter().filter(|(k, _)| !k.starts_with("compatible_") && k != "filament_id" && k != "description").collect())
         .collect();
     let mut keys: Vec<&String> = per.iter().flat_map(|m| m.keys()).collect();
     keys.sort();
@@ -237,7 +239,7 @@ mod tests {
         let printer = m(json!({ "name": "Bambu Lab A1 0.4 nozzle", "inherits": "fdm_bbl", "nozzle_diameter": ["0.4"], "printable_area": ["0x0", "256x0", "256x256", "0x256"], "bed_mesh_max": "0x0", "best_object_pos": "0.5x0.5" }));
         let process = m(json!({ "name": "0.20mm Standard @BBL A1", "layer_height": "0.2" }));
         let a = Slot {
-            preset: Preset { name: "Inland PLA @BBL A1".into(), settings: m(json!({ "name": "x", "nozzle_temperature": ["215"], "filament_flow_ratio": ["0.98"], "filament_id": "GFL99" })), inherits: "Generic PLA @BBL A1".into(), different: vec!["nozzle_temperature".into(), "filament_flow_ratio".into()] },
+            preset: Preset { name: "Inland PLA @BBL A1".into(), settings: m(json!({ "name": "x", "description": "A note", "nozzle_temperature": ["215"], "filament_flow_ratio": ["0.98"], "filament_id": "GFL99" })), inherits: "Generic PLA @BBL A1".into(), different: vec!["nozzle_temperature".into(), "filament_flow_ratio".into()] },
             color: "f3e325".into(),
         };
         let b = Slot { preset: Preset::system("SUNLU PETG @BBL A1", m(json!({ "nozzle_temperature": ["245"] }))), color: "#1b1b1b".into() };
@@ -246,6 +248,7 @@ mod tests {
         // One point as Orca writes it; a list of points keeps its "x".
         assert_eq!((&c["bed_mesh_max"], &c["best_object_pos"]), (&json!("0,0"), &json!("0.5,0.5")));
         assert_eq!(c["printable_area"][1], "256x0");
+        assert!(c.get("description").is_none());
         assert_eq!(c["filament_flow_ratio"], json!(["0.98", "0.98"]));
         assert_eq!(c["filament_colour"], json!(["#F3E325", "#1B1B1B"]));
         assert_eq!(c["filament_settings_id"], json!(["Inland PLA @BBL A1", "SUNLU PETG @BBL A1"]));

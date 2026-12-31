@@ -503,8 +503,12 @@ struct Entry {
 
 /// A slicer's bundled presets by kind and name, plus the account's own, so
 /// `inherits` chains can be followed and standards listed and paired.
+#[derive(Default)]
 pub struct Index {
     files: HashMap<(String, String), Entry>,
+    /// Presets whose name another vendor already has, by vendor, kind and name.
+    /// Every vendor has its own `fdm_filament_common`, with other values.
+    twins: HashMap<(String, String, String), Entry>,
 }
 
 /// A bundled preset's name and whether people can pick it (abstract `@base`
@@ -542,7 +546,7 @@ pub fn quality_of(name: &str) -> Option<String> {
     QUALITY.iter().find(|q| head.contains(*q)).map(|q| q.to_string())
 }
 
-fn walk_bundled(root: &Path, dir: &Path, depth: usize, kind: Option<&str>, vendor: Option<&str>, files: &mut HashMap<(String, String), Entry>) {
+fn walk_bundled(root: &Path, dir: &Path, depth: usize, kind: Option<&str>, vendor: Option<&str>, ix: &mut Index) {
     if depth > 5 {
         return;
     }
@@ -558,10 +562,10 @@ fn walk_bundled(root: &Path, dir: &Path, depth: usize, kind: Option<&str>, vendo
         if p.is_dir() {
             let k = KINDS.iter().find(|k| **k == name).copied().or(kind);
             let v = vendor.or(if depth == 0 { Some(name.as_str()) } else { None });
-            walk_bundled(root, &p, depth + 1, k, v, files);
+            walk_bundled(root, &p, depth + 1, k, v, ix);
         } else if let Some(k) = kind {
             if name.ends_with(".json") && may_read_bundled(root, &p) {
-                add_entry(root, &p, k, vendor.unwrap_or(""), files);
+                add_entry(root, &p, k, vendor.unwrap_or(""), ix);
             }
         }
     }
@@ -580,13 +584,13 @@ pub fn may_read_pack(root: &Path, path: &Path) -> bool {
 }
 
 /// Adds every preset in an Orca preset pack. A pack this can't read is skipped.
-fn add_pack(root: &Path, p: &Path, files: &mut HashMap<(String, String), Entry>) -> bool {
+fn add_pack(root: &Path, p: &Path, ix: &mut Index) -> bool {
     let Some(pack) = std::fs::read(p).ok().and_then(|b| opc::read(&b).ok()) else {
         return false;
     };
     for x in pack.presets {
         let lite: Map<String, Value> = x.preset.iter().filter(|(k, _)| LITE.contains(&k.as_str())).map(|(k, v)| (k.clone(), v.clone())).collect();
-        files.entry((x.kind.to_string(), x.name)).or_insert(Entry {
+        ix.add(x.kind, x.name, Entry {
             root: root.to_path_buf(),
             path: p.to_path_buf(),
             packed: Some(std::sync::Arc::new(x.preset)),
@@ -597,7 +601,7 @@ fn add_pack(root: &Path, p: &Path, files: &mut HashMap<(String, String), Entry>)
     true
 }
 
-fn add_entry(root: &Path, p: &Path, kind: &str, vendor: &str, files: &mut HashMap<(String, String), Entry>) {
+fn add_entry(root: &Path, p: &Path, kind: &str, vendor: &str, ix: &mut Index) {
     let Some(m) = std::fs::read(p).ok().and_then(|b| serde_json::from_slice::<Map<String, Value>>(&b).ok()) else {
         return;
     };
@@ -605,7 +609,7 @@ fn add_entry(root: &Path, p: &Path, kind: &str, vendor: &str, files: &mut HashMa
         return;
     };
     let lite: Map<String, Value> = m.into_iter().filter(|(k, _)| LITE.contains(&k.as_str())).collect();
-    files.entry((kind.to_string(), n)).or_insert(Entry {
+    ix.add(kind, n, Entry {
         root: root.to_path_buf(),
         path: p.to_path_buf(),
         packed: None,
@@ -636,24 +640,24 @@ impl Index {
     /// Like [`Index::build`], adding the app's own `profiles` folder for
     /// presets the config folder doesn't have (a freshly installed slicer).
     pub fn build_with(cfg: &Path, account: Option<&str>, bundle: Option<&Path>) -> Index {
-        let mut files = HashMap::new();
+        let mut ix = Index::default();
         let system = cfg.join("system");
-        walk_bundled(&system, &system, 0, None, None, &mut files);
+        walk_bundled(&system, &system, 0, None, None, &mut ix);
         // OrcaSlicer 2.5 and later keep each vendor's presets packed in one file.
-        let packs = |dir: &Path, files: &mut HashMap<(String, String), Entry>| {
+        let packs = |dir: &Path, ix: &mut Index| {
             let mut found: Vec<PathBuf> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| may_read_pack(dir, p)).collect();
             found.sort();
             for p in found {
-                add_pack(dir, &p, files);
+                add_pack(dir, &p, ix);
             }
         };
-        packs(&system, &mut files);
+        packs(&system, &mut ix);
         if let Some(b) = bundle {
-            walk_bundled(b, b, 0, None, None, &mut files);
+            walk_bundled(b, b, 0, None, None, &mut ix);
             // The app's own packs only for a slicer that hasn't set up its
             // vendors yet: there are well over a hundred.
-            if files.is_empty() {
-                packs(b, &mut files);
+            if ix.is_empty() {
+                packs(b, &mut ix);
             }
         }
         if let Some(acct) = account {
@@ -661,20 +665,42 @@ impl Index {
                 for e in std::fs::read_dir(cfg.join("user").join(acct).join(k)).into_iter().flatten().flatten() {
                     let p = e.path();
                     if p.extension().map(|x| x == "json").unwrap_or(false) && may_read(cfg, &p) {
-                        add_entry(cfg, &p, k, "user", &mut files);
+                        add_entry(cfg, &p, k, "user", &mut ix);
                     }
                 }
             }
         }
-        Index { files }
+        ix
     }
 
     fn entry(&self, kind: &str, name: &str) -> Option<&Entry> {
         self.files.get(&(kind.to_string(), name.to_string()))
     }
 
+    /// The first preset of a name counts; another vendor's is kept beside it.
+    fn add(&mut self, kind: &str, name: String, e: Entry) {
+        match self.files.get(&(kind.to_string(), name.clone())) {
+            None => {
+                self.files.insert((kind.to_string(), name), e);
+            }
+            Some(first) if first.vendor != e.vendor && e.vendor != "user" => {
+                self.twins.entry((e.vendor.clone(), kind.to_string(), name)).or_insert(e);
+            }
+            Some(_) => {}
+        }
+    }
+
+    /// The preset `from` means by `name` (its parent, or a template it includes):
+    /// its own vendor's when there is one, else whoever has it.
+    fn near(&self, kind: &str, name: &str, from: Option<&Entry>) -> Option<&Entry> {
+        from.and_then(|f| self.twins.get(&(f.vendor.clone(), kind.to_string(), name.to_string()))).or_else(|| self.entry(kind, name))
+    }
+
     fn raw(&self, kind: &str, name: &str) -> Option<Map<String, Value>> {
-        let e = self.entry(kind, name)?;
+        Self::read(self.entry(kind, name)?)
+    }
+
+    fn read(e: &Entry) -> Option<Map<String, Value>> {
         if let Some(m) = &e.packed {
             return Some((**m).clone());
         }
@@ -706,8 +732,10 @@ impl Index {
     /// else the first one up its `inherits` chain.
     pub fn system_parent(&self, kind: &str, name: &str) -> Option<String> {
         let mut n = name.to_string();
+        let mut from = None;
         for _ in 0..20 {
-            let e = self.entry(kind, &n)?;
+            let e = self.near(kind, &n, from)?;
+            from = Some(e);
             if e.vendor != "user" {
                 return Some(n);
             }
@@ -736,22 +764,23 @@ impl Index {
 
     /// The preset with its whole `inherits` chain applied.
     pub fn resolve(&self, kind: &str, name: &str) -> Option<Map<String, Value>> {
-        let mut chain = Vec::new();
+        let mut chain: Vec<(&Entry, Map<String, Value>)> = Vec::new();
         let mut next = Some(name.to_string());
         while let Some(n) = next.take() {
             if chain.len() > 20 {
                 break;
             }
-            let m = self.raw(kind, &n)?;
+            let e = self.near(kind, &n, chain.last().map(|(e, _)| *e))?;
+            let m = Self::read(e)?;
             next = str_of(&m, "inherits").filter(|s| !s.is_empty());
-            chain.push(m);
+            chain.push((e, m));
         }
         let mut out = Map::new();
-        for m in chain.into_iter().rev() {
+        for (e, m) in chain.into_iter().rev() {
             // Templates a preset includes go under its own settings, in order.
             if let Some(Value::Array(inc)) = m.get("include") {
                 for name in inc.iter().filter_map(Value::as_str) {
-                    if let Some(t) = self.raw(kind, name) {
+                    if let Some(t) = self.near(kind, name, Some(e)).and_then(Self::read) {
                         out.extend(settings_of(&t));
                     }
                 }
@@ -769,8 +798,10 @@ impl Index {
     fn lite(&self, kind: &str, name: &str) -> Map<String, Value> {
         let mut chain = Vec::new();
         let mut next = Some(name.to_string());
+        let mut from = None;
         while let Some(n) = next.take() {
-            let Some(e) = self.entry(kind, &n) else { break };
+            let Some(e) = self.near(kind, &n, from) else { break };
+            from = Some(e);
             if chain.len() > 20 {
                 break;
             }
@@ -1898,6 +1929,27 @@ mod tests {
         // The rest matches the user's preset, so the slicer shows it selected and unchanged.
         assert_eq!(p.settings.get("print_host"), Some(&json!("10.0.1.49")));
         assert_eq!(p.settings.get("host_type"), Some(&json!("octoprint")));
+    }
+
+    #[test]
+    fn a_parent_comes_from_the_same_vendor() {
+        let d = tempfile::tempdir().unwrap();
+        let c = d.path();
+        for (v, temp, ty) in [("AAA", "111", "PLA"), ("BBL", "222", "PLA"), ("ZZZ", "333", "PETG")] {
+            put(&c.join(format!("system/{v}/filament/fdm_filament_common.json")), &format!(r#"{{"name":"fdm_filament_common","instantiation":"false","nozzle_temperature":["{temp}"],"filament_type":["{ty}"]}}"#));
+            put(&c.join(format!("system/{v}/filament/tpl.json")), &format!(r#"{{"name":"tpl","instantiation":"false","fan_max_speed":["{temp}"]}}"#));
+            put(&c.join(format!("system/{v}/filament/Generic {v}.json")), &format!(r#"{{"name":"Generic {v}","inherits":"fdm_filament_common","include":["tpl"]}}"#));
+        }
+        // A vendor without its own falls back to whoever has it.
+        put(&c.join("system/Solo/filament/Solo PLA.json"), r#"{"name":"Solo PLA","inherits":"Generic BBL"}"#);
+        put(&c.join("user/default/filament/Mine.json"), r#"{"name":"Mine","inherits":"Generic ZZZ"}"#);
+        let ix = Index::build(c, Some("default"));
+        for (name, temp) in [("Generic AAA", "111"), ("Generic BBL", "222"), ("Generic ZZZ", "333"), ("Solo PLA", "222"), ("Mine", "333")] {
+            let m = ix.resolve("filament", name).unwrap();
+            assert_eq!((&m["nozzle_temperature"], &m["fan_max_speed"]), (&json!([temp]), &json!([temp])), "{name}");
+        }
+        let types: Vec<_> = ix.standards("filament").into_iter().map(|s| (s.name, s.filament_type.unwrap())).collect();
+        assert!(types.contains(&("Generic ZZZ".into(), "PETG".into())) && types.contains(&("Generic BBL".into(), "PLA".into())));
     }
 
     #[test]
