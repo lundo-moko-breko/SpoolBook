@@ -2449,6 +2449,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-drop-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .vault-drop-printer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 22px; }
 .vault-drop-printer select { max-width: 100%; min-width: 0; }
+.vault-add .modal-foot { flex-wrap: wrap; }
 .vault-batch-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 4px; }
 .vault-batch-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .vault-batch-row input { flex: 1 1 140px; min-width: 0; }

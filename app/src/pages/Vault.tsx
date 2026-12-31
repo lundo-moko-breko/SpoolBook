@@ -1833,7 +1833,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
     <div className="overlay center" onClick={busy ? undefined : closeModal}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
         <CloseX />
-        <h2>{blank ? "New empty model" : batch.length > 0 ? batchHeading(batch.length, oneModel) : "Add a model to the Vault"}</h2>
+        <h2>{blank ? "New empty model" : createdModel ? `Add the rest to ${createdModel.record.title}` : batch.length > 0 ? batchHeading(batch.length, oneModel) : "Add a model to the Vault"}</h2>
         {props.note && <div className="notice">{props.note}</div>}
         {!hasSelection && !blank && (
           <>
@@ -1995,6 +1995,8 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
                 ))}
               </div>
             </div>
+            {/* The model has these already once it's made. */}
+            {!createdModel && <>
             <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
             <DetailsFields idPrefix="vault-add-batch" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
             <label className="field wide">
@@ -2006,6 +2008,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
               <input value={designer} onChange={(e) => setDesigner(e.target.value)} />
             </label>
             <LicensePicker value={license} onChange={setLicense} />
+            </>}
           </div>
         )}
         {look && (
