@@ -104,7 +104,21 @@ import { vaultAccess } from "../hubRoutes.pure";
 import VaultTools from "../components/VaultTools";
 import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 import { splitDescriptionLinks } from "../vaultDesc.pure";
-import { basenameOf, batchAddLabel, dedupePaths, formatSkippedDrops, type ReadyDrop, type SkippedDrop } from "../vaultDrop.pure";
+import {
+  basenameOf,
+  batchAddLabel,
+  batchHeading,
+  canCombineAsOneModel,
+  canMake3mfFromBatch,
+  dedupePaths,
+  executeOneModelAdd,
+  formatSkippedDrops,
+  ONE_MODEL_PRINTER_KEY,
+  ONE_MODEL_STORAGE_KEY,
+  suggestCombinedModelName,
+  type ReadyDrop,
+  type SkippedDrop,
+} from "../vaultDrop.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -276,7 +290,7 @@ export default function VaultPage(props: { focus?: string | null }) {
   const [watching, setWatching] = useState(false);
   const [viewPrefs, setViewPrefs] = useState<VaultViewPrefs>(() => loadVaultViewPrefs(typeof window !== "undefined" ? window.localStorage : null));
   /** The open model that Tools › Fit this model was picked for. */
-  const [fitAsked, setFitAsked] = useState<string | null>(null);
+  const [fitAsked, setFitAsked] = useState<{ id: string; printer?: string; partsOnly?: boolean } | null>(null);
   /** What to know about a file on its way into Add model. */
   const [addNote, setAddNote] = useState<string | null>(null);
   const [localPreview, setLocalPreview] = useState<GcodeSource | null>(null);
@@ -1019,7 +1033,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
               }}
               onFitFile={desktop ? fitFile : undefined}
-              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked(open.record.id); } } : undefined}
+              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked({ id: open.record.id }); } } : undefined}
               onWatchers={vaultAccess({ inHub, inDemo, joined, wallLink: !!wallLink, bridgePrinter: !!bridgePrinter }).showWatchers ? () => { setMobileTreeOpen(false); setWatching(true); } : undefined}
               watchersOff={!ws.status?.library}
             />
@@ -1050,7 +1064,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 moveError={moveError}
                 onClearMoveError={() => setMoveError(null)}
                 onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
-                fitAsked={fitAsked === open.record.id}
+                fitAsked={fitAsked?.id === open.record.id ? fitAsked : null}
                 onFitTaken={() => setFitAsked(null)}
                 mobileTreeOpen={mobileTreeOpen}
                 onOpenMobileTree={() => setMobileTreeOpen(true)}
@@ -1337,6 +1351,14 @@ export default function VaultPage(props: { focus?: string | null }) {
             onSaved(r);
             setOpenId(r.record.id);
           }}
+          onAddedAndFit={(r, printerId) => {
+            setAddNote(null);
+            setAdding(null);
+            setFromPage(null);
+            onSaved(r);
+            setOpenId(r.record.id);
+            setFitAsked({ id: r.record.id, printer: printerId, partsOnly: true });
+          }}
           onAddedBatch={(records, close) => {
             for (const r of records) onSaved(r);
             if (close) {
@@ -1526,7 +1548,9 @@ function DetailsFields(props: {
 
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; joined?: boolean; start: string[] | null; startUrl?: string | null; note?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void; onAddedBatch: (records: StoredRecord<Artifact>[], close: boolean) => void }) {
+function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; joined?: boolean; start: string[] | null; startUrl?: string | null; note?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void; onAddedAndFit: (r: StoredRecord<Artifact>, printerId: string) => void; onAddedBatch: (records: StoredRecord<Artifact>[], close: boolean) => void }) {
+  const ws = useWorkshop();
+  const printers = ws.companions.map((c) => c.record);
   const [paths, setPaths] = useState<string[]>(() => (props.start ? dedupePaths(props.start) : []));
   const [path, setPath] = useState<string | null>(null);
   const [look, setLook] = useState<VaultInspect | null>(null);
@@ -1550,7 +1574,32 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
   const [link, setLink] = useState(false);
+  const [oneModelPref, setOneModelPref] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(ONE_MODEL_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [make3mf, setMake3mf] = useState(false);
+  const [fitPrinterId, setFitPrinterId] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(ONE_MODEL_PRINTER_KEY);
+      if (saved && printers.some((p) => p.id === saved)) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return printers[0]?.id ?? "";
+  });
+  const [modelTitle, setModelTitle] = useState("");
+  const [modelTitleEdited, setModelTitleEdited] = useState(false);
+  const [createdModel, setCreatedModel] = useState<StoredRecord<Artifact> | null>(null);
 
+  useEffect(() => {
+    if (printers.length && !printers.some((p) => p.id === fitPrinterId)) {
+      setFitPrinterId(printers[0].id);
+    }
+  }, [printers, fitPrinterId]);
   useEffect(() => {
     api.vaultRecentProjects().then(setRecent).catch(() => setRecent([]));
   }, []);
@@ -1566,6 +1615,10 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
     setBatch([]);
     setSkipped([]);
     setBlank(false);
+    setCreatedModel(null);
+    setMake3mf(false);
+    setModelTitle("");
+    setModelTitleEdited(false);
     void (async () => {
       const ready: ReadyDrop[] = [];
       const bad: SkippedDrop[] = [];
@@ -1600,6 +1653,8 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
         return;
       }
       setBatch(ready);
+      setModelTitle(suggestCombinedModelName(ready));
+      setModelTitleEdited(false);
       setDesigner("");
       setLicense("");
       setUrl("");
@@ -1625,8 +1680,40 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
     setLook(null);
     setBatch([]);
     setSkipped([]);
+    setCreatedModel(null);
+    setMake3mf(false);
     setError(null);
   };
+  const closeModal = () => {
+    if (createdModel) {
+      props.onAdded(createdModel);
+      return;
+    }
+    props.onClose();
+  };
+  const toggleOneModel = (next: boolean) => {
+    setOneModelPref(next);
+    if (!next) setMake3mf(false);
+    try {
+      localStorage.setItem(ONE_MODEL_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const chooseFitPrinter = (nextId: string) => {
+    setFitPrinterId(nextId);
+    try {
+      localStorage.setItem(ONE_MODEL_PRINTER_KEY, nextId);
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const combineCheck = canCombineAsOneModel(batch);
+  const oneModel = Boolean(createdModel) || (batch.length > 1 && combineCheck.ok && oneModelPref);
+  const make3mfCheck = createdModel
+    ? canMake3mfFromBatch([...batch, ...(createdModel.record.parts ?? []).map((p) => ({ path: p.path, name: basenameOf(p.path), title: p.name, look: batch[0]?.look }))])
+    : canMake3mfFromBatch(batch);
+  const effectiveMake3mf = oneModel && printers.length > 0 && make3mfCheck.ok && make3mf;
   const where = ["personal", category, sub, slug(title) || "model"].filter(Boolean).join("/");
   const create = async () => {
     if (busy || !title.trim()) return;
@@ -1654,6 +1741,55 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
   const addBatch = async () => {
     if (!batch.length) return;
     setError(null);
+    if (oneModel) {
+      try {
+        const result = await executeOneModelAdd(
+          batch,
+          createdModel,
+          {
+            title: modelTitle.trim() || suggestCombinedModelName(batch),
+            category,
+            subcategory: sub || null,
+            tags: tagList(tags),
+            designer: designer.trim() || null,
+            license: license.trim() || null,
+            genre: genre.trim() || null,
+            universe: universe.trim() || null,
+            scale: scale.trim() || null,
+            kind: kind.trim() || null,
+            url: url.trim() || null,
+            description: description.trim() || null,
+            link: false,
+          },
+          {
+            vaultNew: (p) => api.vaultNew(p),
+            vaultAddFiles: (id, ps, k, g) => api.vaultAddFiles(id, ps, k, g),
+            vaultUpdate: (id, changes) => api.vaultUpdate(id, changes),
+            onProgress: (msg) => setBusy(msg),
+            onModelUpdated: (m) => {
+              setCreatedModel(m);
+              props.onAddedBatch([m], false);
+            },
+            formatError: errText,
+          },
+        );
+        setBusy(null);
+        if (!result.failed.length && result.model) {
+          if (effectiveMake3mf && fitPrinterId) {
+            props.onAddedAndFit(result.model, fitPrinterId);
+          } else {
+            props.onAdded(result.model);
+          }
+          return;
+        }
+        setBatch(result.remaining);
+        setError(formatSkippedDrops(result.failed));
+      } catch (e) {
+        setBusy(null);
+        setError(errText(e));
+      }
+      return;
+    }
     const added: StoredRecord<Artifact>[] = [];
     const failed: SkippedDrop[] = [];
     const remaining: ReadyDrop[] = [];
@@ -1694,10 +1830,10 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
   const hasSelection = Boolean(look || batch.length > 0);
 
   return (
-    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+    <div className="overlay center" onClick={busy ? undefined : closeModal}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
         <CloseX />
-        <h2>{blank ? "New empty model" : batch.length > 1 ? `Add ${batch.length} models to the Vault` : "Add a model to the Vault"}</h2>
+        <h2>{blank ? "New empty model" : batch.length > 0 ? batchHeading(batch.length, oneModel) : "Add a model to the Vault"}</h2>
         {props.note && <div className="notice">{props.note}</div>}
         {!hasSelection && !blank && (
           <>
@@ -1754,18 +1890,73 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
         )}
         {batch.length > 0 && (
           <div className="form-grid">
+            {(batch.length > 1 || createdModel) && (
+              <div className="field wide vault-drop-options">
+                <label className="check vault-drop-check">
+                  <input
+                    type="checkbox"
+                    checked={oneModel}
+                    disabled={!!busy || !combineCheck.ok || !!createdModel}
+                    onChange={(e) => toggleOneModel(e.target.checked)}
+                  />
+                  <span>Put them all in one model</span>
+                </label>
+                {!combineCheck.ok && !createdModel && combineCheck.reason && (
+                  <span className="small muted">{combineCheck.reason}</span>
+                )}
+                {oneModel && printers.length > 0 && (
+                  <div className="vault-drop-printer">
+                    <label className="check vault-drop-check">
+                      <input
+                        type="checkbox"
+                        checked={effectiveMake3mf}
+                        disabled={!!busy || !make3mfCheck.ok}
+                        onChange={(e) => setMake3mf(e.target.checked)}
+                      />
+                      <span>Then make a .3mf for a printer</span>
+                    </label>
+                    {effectiveMake3mf && (
+                      <select
+                        aria-label="Printer for new .3mf"
+                        value={fitPrinterId}
+                        disabled={!!busy}
+                        onChange={(e) => chooseFitPrinter(e.target.value)}
+                      >
+                        {printers.map((pr) => (
+                          <option key={pr.id} value={pr.id}>{pr.nickname}</option>
+                        ))}
+                      </select>
+                    )}
+                    {!make3mfCheck.ok && make3mfCheck.reason && (
+                      <span className="small muted">{make3mfCheck.reason}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {oneModel && (
+              <label className="field wide">
+                <span>Name</span>
+                <input
+                  value={modelTitle}
+                  disabled={!!busy || !!createdModel}
+                  onChange={(e) => { setModelTitle(e.target.value); setModelTitleEdited(true); }}
+                  autoFocus
+                />
+              </label>
+            )}
             <div className="field wide">
-              <span>Models to add ({batch.length})</span>
-              <div className="vault-batch-list" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 220, overflowY: "auto", marginTop: 4 }}>
+              <span>{oneModel ? `Parts to add (${batch.length})` : `Models to add (${batch.length})`}</span>
+              <div className="vault-batch-list">
                 {batch.map((item, idx) => (
-                  <div key={item.path} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <div key={item.path} className="vault-batch-row">
                     <input
                       value={item.title}
-                      aria-label={`Name for ${item.name}`}
+                      aria-label={oneModel ? `Part name for ${item.name}` : `Name for ${item.name}`}
+                      disabled={!!busy}
                       onChange={(e) => setBatch((cur) => cur.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))}
-                      style={{ flex: 1 }}
                     />
-                    <span className="small muted">{item.name} · {size(item.look.total)}</span>
+                    <span className="small muted vault-batch-meta">{item.name} · {size(item.look.total)}</span>
                     <button
                       type="button"
                       className="btn small-btn"
@@ -1773,12 +1964,20 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
                       aria-label={`Remove ${item.name}`}
                       onClick={() => {
                         const next = batch.filter((_, i) => i !== idx);
+                        if (createdModel) {
+                          if (!next.length) {
+                            props.onAdded(createdModel);
+                            return;
+                          }
+                          setBatch(next);
+                          return;
+                        }
                         if (next.length === 1) {
                           const only = next[0];
                           setBatch([]);
                           setPath(only.path);
                           setLook(only.look);
-                          setTitle(only.title);
+                          setTitle(oneModel && modelTitleEdited && modelTitle.trim() ? modelTitle.trim() : only.title);
                           setDesigner(only.look.designer ?? "");
                           setLicense(only.look.license ?? "");
                           setUrl(only.look.url || "");
@@ -1786,6 +1985,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
                           setLink(false);
                         } else {
                           setBatch(next);
+                          if (!modelTitleEdited) setModelTitle(suggestCombinedModelName(next));
                         }
                       }}
                     >
@@ -1802,7 +2002,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
               <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="gift, multicolor, tested" />
             </label>
             <label className="field">
-              <span>Designer (optional, overrides file)</span>
+              <span>{oneModel ? "Designer" : "Designer (optional, overrides file)"}</span>
               <input value={designer} onChange={(e) => setDesigner(e.target.value)} />
             </label>
             <LicensePicker value={license} onChange={setLicense} />
@@ -1861,12 +2061,20 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
           </div>
         )}
         <div className="modal-foot">
-          {hasSelection && <button className="btn" disabled={!!busy} onClick={resetPick}>Pick another</button>}
+          {hasSelection && !createdModel && <button className="btn" disabled={!!busy} onClick={resetPick}>Pick another</button>}
           {blank && <button className="btn" disabled={!!busy} onClick={() => { setBlank(false); setError(null); }}>Back</button>}
-          <button className="btn" disabled={!!busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn" disabled={!!busy} onClick={closeModal}>{createdModel ? "Open model" : "Cancel"}</button>
           {blank && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={create}>Create</button>}
           {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{link ? "Link it" : "Add to the Vault"}</button>}
-          {batch.length > 0 && <button className="btn primary" disabled={!!busy || batch.some((b) => !b.title.trim())} onClick={addBatch}>{batchAddLabel(batch.length)}</button>}
+          {batch.length > 0 && (
+            <button
+              className="btn primary"
+              disabled={!!busy || batch.some((b) => !b.title.trim()) || (oneModel && !modelTitle.trim())}
+              onClick={addBatch}
+            >
+              {batchAddLabel(batch.length, oneModel, Boolean(createdModel))}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -1884,8 +2092,8 @@ function ArtifactView(props: {
   moveError?: string | null;
   onClearMoveError?: () => void;
   onMoveTo?: () => void;
-  /** Fit to a printer was picked under Tools. */
-  fitAsked?: boolean;
+  /** Fit to a printer was picked under Tools, or requested right after adding parts. */
+  fitAsked?: { printer?: string; partsOnly?: boolean } | null;
   onFitTaken?: () => void;
   mobileTreeOpen?: boolean;
   onOpenMobileTree?: () => void;
@@ -2024,6 +2232,11 @@ function ArtifactView(props: {
   useEffect(() => {
     if (!fitAsked) return;
     onFitTaken?.();
+    if (fitAsked.partsOnly) {
+      const parts = (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path);
+      if (parts.length) setFitting({ parts, printer: fitAsked.printer });
+      return;
+    }
     const start = fitStartOf(a);
     if (start) setFitting(start);
   }, [fitAsked]); // eslint-disable-line react-hooks/exhaustive-deps

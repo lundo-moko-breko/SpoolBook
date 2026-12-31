@@ -2445,6 +2445,14 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-cat { display: flex; flex-direction: column; gap: 4px; }
 .vault-cat .linkish { margin-left: 8px; font-size: 12px; }
 .vault-sub-input { font: inherit; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: 1px dashed var(--line); background: none; width: 130px; color: var(--ink); }
+.vault-drop-options { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
+.vault-drop-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.vault-drop-printer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 22px; }
+.vault-drop-printer select { max-width: 100%; min-width: 0; }
+.vault-batch-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; margin-top: 4px; }
+.vault-batch-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vault-batch-row input { flex: 1 1 140px; min-width: 0; }
+.vault-batch-meta { overflow-wrap: anywhere; max-width: 100%; }
 @media (max-width: 599px) {
   .vault-filters select { flex: 1 1 44%; min-width: 0; }
   .vault-details-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2452,6 +2460,10 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
   .vault-top { grid-template-columns: minmax(0, 1fr); }
   .vault-add-body { grid-template-columns: minmax(0, 1fr); }
   .vault-add-pic { max-width: 160px; }
+  .vault-batch-row { flex-wrap: wrap; }
+  .vault-batch-row input { flex: 1 1 100%; }
+  .vault-batch-meta { flex: 1 1 auto; }
+  .vault-drop-printer { padding-left: 16px; }
   .vault-table td.vault-meta { display: none; }
   .vault-actions { justify-content: flex-start; }
 }

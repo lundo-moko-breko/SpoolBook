@@ -43,6 +43,8 @@ When a model folder contains multiple STL, 3MF, or STEP parts, open the model to
 
 Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked model stays in your own folder, so add files to it there.
 
+When you drop or choose several model files at once in **Add a model to the Vault**, SpoolBook adds each file as its own model by default. Tick **Put them all in one model** to keep all of those STL, OBJ, STEP, or 3MF files as parts of a single model instead (folders and `.zip` files stay separate models). With that checked, you can also tick **Then make a .3mf for a printer** and pick a printer so SpoolBook opens **New project for a printer** right after the files finish adding, with all loose STL, OBJ, and STEP parts selected.
+
 ## Working copies and revisions
 
 Opening a kept `.3mf` project in a slicer always opens a working copy, so your saved revision never changes on its own.
