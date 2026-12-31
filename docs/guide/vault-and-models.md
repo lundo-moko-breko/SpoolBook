@@ -37,7 +37,7 @@ When a model folder contains multiple STL, 3MF, or STEP parts, open the model to
 - Folders fold and expand, and **Find a part** filters by name. Switch between **Pictures** and **List** views.
 - Tick one or more parts and click Edit part… (or Edit N parts…) to set how many to print, a group name, material, color, print status (**To print**, **Printed**, **Failed**, or **Done**), supports, or notes.
 - For STEP files (`.step` / `.stp`), SpoolBook converts them locally to cached STL meshes with the bundled `spoolbook-step` helper. Use **Rebuild mesh** if you want to regenerate a part's mesh.
-- Tick the parts you want to print and click **New project for a printer** to pick a printer, assign a loaded filament slot to each part when more than one slot is loaded, lay out the quantities in rows on a plate, and open the new project in your slicer.
+- Tick the parts you want to print and click **New project for a printer** to pick a printer, assign a loaded filament slot to each part when more than one slot is loaded, arrange the quantities across as many plates as needed for that printer's bed, and open the new project in your slicer. Choosing **On a plate, as they are** arranges them across 256 mm plates instead. If a single part is too big or too tall for the bed, SpoolBook still puts it on a plate of its own and shows a note so you can scale, rotate, or split it in the slicer.
 
 ## Adding files to a model
 

@@ -758,6 +758,10 @@ pub(crate) struct FitCopy {
     source: String,
     output: String,
     rebuilt: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    plates: Option<usize>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    notes: Vec<String>,
 }
 
 /// Fetches a kept .3mf from the Hub into this computer's working copies and
@@ -790,6 +794,8 @@ fn copy_fit(
         source: source.display().to_string(),
         output: output.display().to_string(),
         rebuilt: Vec::new(),
+        plates: None,
+        notes: Vec::new(),
     })
 }
 
@@ -832,6 +838,8 @@ fn parts_fit(
     id: &str,
     parts: &[String],
     center: Option<[f64; 2]>,
+    bed: Option<spoolbook_vault::arrange::Bed>,
+    round: bool,
     code: &str,
     printer: &str,
     printer_id: Option<&str>,
@@ -846,6 +854,8 @@ fn parts_fit(
             "id": id,
             "parts": parts,
             "center": center,
+            "bed": bed,
+            "round": round,
             "code": code,
             "printer": printer,
             "printer_id": printer_id,
@@ -862,6 +872,12 @@ fn parts_fit(
     }
     let rebuilt: Vec<String> = reply
         .get("rebuilt")
+        .and_then(|v| v.as_array())
+        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let plates = reply.get("plates").and_then(|v| v.as_u64()).map(|n| n as usize);
+    let notes: Vec<String> = reply
+        .get("notes")
         .and_then(|v| v.as_array())
         .map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
         .unwrap_or_default();
@@ -890,6 +906,8 @@ fn parts_fit(
         source: source.display().to_string(),
         output: output.display().to_string(),
         rebuilt,
+        plates,
+        notes,
     })
 }
 
@@ -902,6 +920,8 @@ pub(crate) async fn hub_parts_fit(
     id: String,
     parts: Vec<String>,
     center: Option<[f64; 2]>,
+    bed: Option<spoolbook_vault::arrange::Bed>,
+    round: Option<bool>,
     code: String,
     printer: String,
     printer_id: Option<String>,
@@ -916,6 +936,8 @@ pub(crate) async fn hub_parts_fit(
             &id,
             &parts,
             center,
+            bed,
+            round.unwrap_or(false),
             &code,
             &printer,
             printer_id.as_deref(),
@@ -1256,6 +1278,8 @@ mod tests {
             "bin",
             &["body.stl".into()],
             Some([128.0, 128.0]),
+            Some(spoolbook_vault::arrange::Bed { x: 256.0, y: 256.0, z: 256.0 }),
+            false,
             "BL-P1S",
             "P1S",
             Some("p1"),
@@ -1265,7 +1289,9 @@ mod tests {
                 assert_eq!(cmd, "vault_parts_project");
                 assert_eq!(args["send"], json!(true));
                 assert_eq!(args["parts"], json!(["body.stl"]));
-                Ok(json!({ "file": rel, "rebuilt": ["lid.step"] }))
+                assert_eq!(args["bed"], json!({ "x": 256.0, "y": 256.0, "z": 256.0 }));
+                assert_eq!(args["round"], json!(false));
+                Ok(json!({ "file": rel, "rebuilt": ["lid.step"], "plates": 2, "notes": ["Big part is bigger than P1S's bed."] }))
             },
             |got_rel, dest| {
                 assert_eq!(got_rel, rel);
@@ -1282,6 +1308,8 @@ mod tests {
         assert_eq!(out.file_name().and_then(|s| s.to_str()), Some("bin_bl-p1s.3mf"));
         assert_eq!(std::fs::read(src).unwrap(), b"parts-3mf-bytes");
         assert_eq!(fit.rebuilt, vec!["lid.step".to_string()]);
+        assert_eq!(fit.plates, Some(2));
+        assert_eq!(fit.notes, vec!["Big part is bigger than P1S's bed.".to_string()]);
 
         // Source must not appear in work::list or unsent.
         let (root, a) = copies_of(&state, "bin").unwrap();
@@ -1304,6 +1332,8 @@ mod tests {
             "bin",
             &["body.stl".into()],
             None,
+            None,
+            false,
             "BL-P1S",
             "P1S",
             None,
@@ -1322,6 +1352,8 @@ mod tests {
                 "bin",
                 &["body.stl".into()],
                 None,
+                None,
+                false,
                 "BL-P1S",
                 "P1S",
                 None,

@@ -2516,7 +2516,7 @@ function ArtifactView(props: {
               The part files stay in source/ as they are.{!desktop && " The Hub does the work; you can leave this page."}
             </p>
             <div className="vault-make-btns">
-              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and is arranged across as many 256 mm plates as needed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
               {(a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
                 <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">

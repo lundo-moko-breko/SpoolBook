@@ -543,9 +543,42 @@ fn step_of(name: &str) -> f64 {
     name.strip_prefix("flowrate_").map(|s| s.replacen('m', "-", 1)).and_then(|s| s.parse().ok()).unwrap_or(0.0)
 }
 
+/// Where an object sits on its build plate (0-based plate index, and center
+/// on that plate's bed in mm, relative to the bed's corner).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlatePlacement {
+    pub plate: usize,
+    pub x: f64,
+    pub y: f64,
+}
+
+fn fmt_coord(v: f64) -> String {
+    let s = format!("{v:.6}");
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s == "-0" || s.is_empty() {
+        "0".to_string()
+    } else {
+        s.to_string()
+    }
+}
+
 /// A project with objects: the model, each object's own settings, and the
 /// project settings, for the slicer named by `app` (see [`starter_3mf`]).
 pub fn test_3mf(target: &Target, title: &str, config: &Map<String, Value>, objects: &[TestObject]) -> Vec<u8> {
+    test_3mf_with_plates(target, title, config, objects, None)
+}
+
+/// Like [`test_3mf`], optionally placing objects onto numbered build plates
+/// (`<plate>` blocks in `Metadata/model_settings.config` and 12-number
+/// `transform`s on each `<item>`). When `plates` is `None`, the output is
+/// byte-for-byte identical to [`test_3mf`].
+pub fn test_3mf_with_plates(
+    target: &Target,
+    title: &str,
+    config: &Map<String, Value>,
+    objects: &[TestObject],
+    plates: Option<&[PlatePlacement]>,
+) -> Vec<u8> {
     use std::fmt::Write;
     let app = target.app.as_str();
     let orca = app.strip_prefix("OrcaSlicer-");
@@ -581,9 +614,42 @@ pub fn test_3mf(target: &Target, title: &str, config: &Map<String, Value>, objec
         }
         let _ = writeln!(settings, "    <part id=\"{id}\" subtype=\"normal_part\">\n      <metadata key=\"name\" value=\"{}\"/>\n    </part>\n  </object>", xml_escape(&o.mesh.name));
     }
+    let active_plates = plates.filter(|p| p.len() == objects.len() && !p.is_empty());
     model.push_str(" </resources>\n <build>\n");
-    for i in 0..objects.len() {
-        let _ = writeln!(model, "  <item objectid=\"{}\" printable=\"1\"/>", i + 1);
+    if let Some(placements) = active_plates {
+        let plate_count = placements.iter().map(|p| p.plate + 1).max().unwrap_or(1);
+        let [x0, y0, bed_w, bed_d] = bed_of(config).unwrap_or([0.0, 0.0, 256.0, 256.0]);
+        for (i, pl) in placements.iter().enumerate() {
+            let (ox, oy) = plate_origin(pl.plate, plate_count, bed_w, bed_d);
+            let tx = fmt_coord(ox + x0 + pl.x);
+            let ty = fmt_coord(oy + y0 + pl.y);
+            let _ = writeln!(
+                model,
+                "  <item objectid=\"{}\" transform=\"1 0 0 0 1 0 0 0 1 {tx} {ty} 0\" printable=\"1\"/>",
+                i + 1
+            );
+        }
+        for p in 0..plate_count {
+            let _ = writeln!(
+                settings,
+                "  <plate>\n    <metadata key=\"plater_id\" value=\"{}\"/>\n    <metadata key=\"plater_name\" value=\"\"/>",
+                p + 1
+            );
+            for (i, pl) in placements.iter().enumerate() {
+                if pl.plate == p {
+                    let id = i + 1;
+                    let _ = writeln!(
+                        settings,
+                        "    <model_instance>\n      <metadata key=\"object_id\" value=\"{id}\"/>\n      <metadata key=\"instance_id\" value=\"0\"/>\n      <metadata key=\"identify_id\" value=\"{id}\"/>\n    </model_instance>"
+                    );
+                }
+            }
+            settings.push_str("  </plate>\n");
+        }
+    } else {
+        for i in 0..objects.len() {
+            let _ = writeln!(model, "  <item objectid=\"{}\" printable=\"1\"/>", i + 1);
+        }
     }
     model.push_str(" </build>\n</model>\n");
     settings.push_str("</config>\n");
@@ -663,6 +729,57 @@ mod test_projects {
         let cfg = String::from_utf8(unzip(&z, "Metadata/model_settings.config").unwrap()).unwrap();
         assert!(cfg.contains("<metadata key=\"print_flow_ratio\" value=\"1\"/>"));
         assert!(cfg.contains("<part id=\"1\" subtype=\"normal_part\">"));
+    }
+
+    #[test]
+    fn test_3mf_without_plates_is_byte_identical_and_omits_plate_blocks() {
+        let (objs, _) = flow_test(vec![cube("flowrate_0", 0.0)], 0.4, 0.2, true, [128.0, 128.0]);
+        let target = Target { app: "OrcaSlicer-2.3.1".into(), client: None };
+        let cfg = Map::new();
+        let a = test_3mf(&target, "Flow", &cfg, &objs);
+        let b = test_3mf_with_plates(&target, "Flow", &cfg, &objs, None);
+        assert_eq!(a, b);
+        let model = String::from_utf8(unzip(&a, "3D/3dmodel.model").unwrap()).unwrap();
+        assert!(model.contains("  <item objectid=\"1\" printable=\"1\"/>\n"));
+        assert!(!model.contains("transform="));
+        let settings = String::from_utf8(unzip(&a, "Metadata/model_settings.config").unwrap()).unwrap();
+        assert!(!settings.contains("<plate>"));
+    }
+
+    #[test]
+    fn test_3mf_with_plates_writes_grid_transforms_and_plate_blocks() {
+        let objs = vec![
+            TestObject { mesh: cube("A", 0.0), settings: vec![("extruder".into(), "1".into())] },
+            TestObject { mesh: cube("B", 0.0), settings: vec![("extruder".into(), "2".into())] },
+            TestObject { mesh: cube("C", 0.0), settings: vec![("extruder".into(), "1".into())] },
+        ];
+        let mut cfg = Map::new();
+        cfg.insert("printable_area".into(), serde_json::json!(["0x0", "256x0", "256x256", "0x256"]));
+        cfg.insert("printable_height".into(), serde_json::json!("256"));
+        let placements = vec![
+            PlatePlacement { plate: 0, x: 128.0, y: 128.0 },
+            PlatePlacement { plate: 1, x: 128.0, y: 128.0 },
+            PlatePlacement { plate: 2, x: 128.0, y: 128.0 },
+        ];
+        let z = test_3mf_with_plates(
+            &Target { app: "OrcaSlicer-2.3.0".into(), client: None },
+            "Multi",
+            &cfg,
+            &objs,
+            Some(&placements),
+        );
+        let model = String::from_utf8(unzip(&z, "3D/3dmodel.model").unwrap()).unwrap();
+        // 3 plates -> 2 columns: plate 0 (0,0), plate 1 (307.2, 0), plate 2 (0, -307.2)
+        assert!(model.contains("objectid=\"1\" transform=\"1 0 0 0 1 0 0 0 1 128 128 0\""), "{model}");
+        assert!(model.contains("objectid=\"2\" transform=\"1 0 0 0 1 0 0 0 1 435.2 128 0\""), "{model}");
+        assert!(model.contains("objectid=\"3\" transform=\"1 0 0 0 1 0 0 0 1 128 -179.2 0\""), "{model}");
+        let settings = String::from_utf8(unzip(&z, "Metadata/model_settings.config").unwrap()).unwrap();
+        assert_eq!(settings.matches("<plate>").count(), 3);
+        assert!(settings.contains("<metadata key=\"plater_id\" value=\"3\"/>"));
+        assert!(settings.contains("<metadata key=\"plater_name\" value=\"\"/>"));
+        assert!(settings.contains("<metadata key=\"object_id\" value=\"2\"/>"));
+        assert!(settings.contains("<metadata key=\"instance_id\" value=\"0\"/>"));
+        assert!(settings.contains("<metadata key=\"identify_id\" value=\"2\"/>"));
     }
 }
 
@@ -1179,7 +1296,7 @@ pub struct PlateMoves {
 /// The Bambu-family plate grid: as many columns as the square root of the
 /// plate count (rounded up), a gap of a fifth of the bed between plates,
 /// rows going toward -Y (PartPlate's LOGICAL_PART_PLATE_GAP).
-fn plate_origin(i: usize, count: usize, w: f64, d: f64) -> (f64, f64) {
+pub fn plate_origin(i: usize, count: usize, w: f64, d: f64) -> (f64, f64) {
     let v = (count.max(1) as f64).sqrt();
     let r = v.round();
     let cols = (if v > r { r + 1.0 } else { r }).max(1.0) as usize;

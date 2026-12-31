@@ -871,6 +871,12 @@ struct PartsArgs {
     from: Option<String>,
     #[serde(default)]
     center: Option<[f64; 2]>,
+    /// Bed size in mm; when present, loose parts are arranged across as many plates as needed.
+    #[serde(default)]
+    bed: Option<vault::arrange::Bed>,
+    /// True for a delta (round) bed.
+    #[serde(default)]
+    round: bool,
     /// The printer model's code (`AC-KobraS1M`), for the new project's name.
     #[serde(default)]
     code: Option<String>,
@@ -1195,7 +1201,12 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
     let code: String = a.code.as_deref().unwrap_or("printer").chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect();
     let printer = a.printer.as_deref().unwrap_or(&code).to_string();
     let mut rebuilt = Vec::new();
-    let (source, stem, note) = match a.from.as_deref() {
+    let arrange_opts = a.bed.map(|bed| vault::work::ArrangeOptions {
+        bed,
+        round: a.round,
+        printer: a.printer.clone(),
+    });
+    let (source, stem, note, plates, notes) = match a.from.as_deref() {
         Some(rel) => {
             if !rel.to_ascii_lowercase().ends_with(".3mf") || vault::naming::role_of(rel) == "sliced" {
                 return Err("Only a .3mf project can be fitted to a printer.".into());
@@ -1203,7 +1214,7 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
             let p = vault::file_path(&art, &root, &device(state), rel)?;
             let name = rel.rsplit('/').next().unwrap_or(rel);
             let stem = name[..name.len() - 4].to_string();
-            (p, stem, format!("{name} fitted to {printer}"))
+            (p, stem, format!("{name} fitted to {printer}"), None, Vec::new())
         }
         None => {
             let mut resolved = std::collections::HashMap::new();
@@ -1223,15 +1234,51 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
                 let mut b = [0u8; 16];
                 getrandom_bytes(&mut b).map_err(|_| "Couldn't generate a project filename.".to_string())?;
                 let file_name = format!("{}.3mf", hex_lower(&b));
-                vault::work::parts_project_with_meshes_named(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &slots, &a.extruders, &resolved, &file_name)?;
-                return Ok(json!({ "file": format!("parts/{file_name}"), "rebuilt": rebuilt }));
+                let built = vault::work::parts_project_arranged(
+                    &root,
+                    &art,
+                    &device(state),
+                    &a.parts,
+                    a.center.unwrap_or([128.0, 128.0]),
+                    &slots,
+                    &a.extruders,
+                    &resolved,
+                    Some(&file_name),
+                    arrange_opts.as_ref(),
+                )?;
+                return Ok(json!({
+                    "file": format!("parts/{file_name}"),
+                    "rebuilt": rebuilt,
+                    "plates": built.plates,
+                    "notes": built.notes,
+                }));
             }
-            let p = vault::work::parts_project_with_meshes(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &slots, &a.extruders, &resolved)?;
-            (p, slug, format!("New project for {printer}"))
+            let built = vault::work::parts_project_arranged(
+                &root,
+                &art,
+                &device(state),
+                &a.parts,
+                a.center.unwrap_or([128.0, 128.0]),
+                &slots,
+                &a.extruders,
+                &resolved,
+                None,
+                arrange_opts.as_ref(),
+            )?;
+            (built.path, slug, format!("New project for {printer}"), Some(built.plates), built.notes)
         }
     };
     let output = vault::work::new_output(&root, &art, &format!("{stem}_{code}.3mf"), &note, a.printer_id.as_deref())?;
-    Ok(json!({ "source": source.display().to_string(), "output": output.display().to_string(), "rebuilt": rebuilt }))
+    let mut out = json!({
+        "source": source.display().to_string(),
+        "output": output.display().to_string(),
+        "rebuilt": rebuilt,
+        "notes": notes,
+    });
+    if let Some(plates) = plates {
+        out["plates"] = json!(plates);
+    }
+    Ok(out)
 }
 
 #[derive(Deserialize)]
@@ -1309,7 +1356,25 @@ pub(crate) fn make_project(state: &AppState, art: &Artifact, orient: bool) -> Cm
             resolved.insert(s.clone(), mesh_path);
             all_parts.push(s.clone());
         }
-        vault::work::parts_project_with_meshes(&root, art, &device(state), &all_parts, [128.0, 128.0], &[], &Default::default(), &resolved)?
+        let opts = vault::work::ArrangeOptions {
+            bed: vault::arrange::Bed { x: 256.0, y: 256.0, z: 256.0 },
+            round: false,
+            printer: None,
+        };
+        let built = vault::work::parts_project_arranged(
+            &root,
+            art,
+            &device(state),
+            &all_parts,
+            [128.0, 128.0],
+            &[],
+            &Default::default(),
+            &resolved,
+            None,
+            Some(&opts),
+        )?;
+        notes.extend(built.notes);
+        built.path
     };
     let note = if orient { "Made from the parts, oriented by OrcaSlicer" } else { "Made from the parts, as they are" };
     let next = vault::add_revision(&root, art, &project, "main", None, note, &device(state));
@@ -2150,6 +2215,8 @@ mod tests {
             parts: vec![],
             from: Some("base.3mf".into()),
             center: None,
+            bed: None,
+            round: false,
             code: Some("BL-P1S".into()),
             printer: Some("P1S".into()),
             printer_id: Some("p1".into()),
@@ -2164,6 +2231,8 @@ mod tests {
             id: "art-send".into(),
             parts: vec!["body.stl".into()],
             center: Some([128.0, 128.0]),
+            bed: Some(vault::arrange::Bed { x: 256.0, y: 256.0, z: 256.0 }),
+            round: false,
             from: None,
             code: Some("BL-P1S".into()),
             printer: Some("P1S".into()),
@@ -2175,6 +2244,8 @@ mod tests {
         let rel = reply["file"].as_str().expect("file key");
         assert!(vault::work::is_sent_parts_rel(rel), "unexpected rel {rel}");
         assert_eq!(reply["rebuilt"], json!([]));
+        assert_eq!(reply["plates"], json!(1));
+        assert_eq!(reply["notes"], json!([]));
         assert!(reply.get("source").is_none());
         assert!(reply.get("output").is_none());
         assert!(vault::work::list(&root, &art).is_empty());

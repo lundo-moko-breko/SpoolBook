@@ -296,7 +296,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
-  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[]; here?: boolean } | null>(null);
+  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[]; plates?: number; notes?: string[]; here?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = printers.find((x) => x.id === pid);
@@ -317,6 +317,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   // Which slot prints each part (1-based); a part not picked prints with slot 1.
   const [picks, setPicks] = useState<Record<string, number>>({});
   const partList = (props.parts ?? []).map((path) => ({ path, name: props.a.parts?.find((x) => x.path === path)?.name ?? path.split("/").pop() ?? path }));
+  const totalParts = (props.parts ?? []).reduce((n, path) => n + (props.a.parts?.find((x) => x.path === path)?.qty ?? 1), 0);
   const pickFor = (path: string) => Math.min(picks[path] ?? 1, Math.max(1, loaded.length));
   const make = async () => {
     if (!p) return;
@@ -332,13 +333,15 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
         const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
         const bv = cat?.build_volume;
         const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
+        const bed = bv ? { x: bv.x, y: bv.y, z: bv.z } : undefined;
+        const round = cat?.structure === "delta";
         const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
         const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
         if (route === "hub_parts_fit") {
-          const r = await api.hubPartsFit(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, p.id, slots, extruders);
+          const r = await api.hubPartsFit(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, p.id, slots, extruders, bed, round);
           setMade({ ...r, printer: p.id, here: true });
         } else {
-          const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
+          const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders, bed, round);
           setMade({ ...r, printer: p.id, here: false });
         }
       }
@@ -360,7 +363,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             <p className="muted">
               {props.from
                 ? `SpoolBook rewrites a copy of ${what} for the printer you pick, with your filaments. The file's own print settings stay unless you choose others. The kept file stays as it is.`
-                : `SpoolBook puts ${what} on one plate in a new .3mf, then sets it up for the printer you pick, with its process and your filaments.`}{" "}
+                : `SpoolBook arranges ${what} onto as many plates as needed in a new .3mf, then sets it up for the printer you pick, with its process and your filaments.`}{" "}
               The result goes in the model's working copies, named for the printer model.
             </p>
             {printers.length === 0 ? (
@@ -395,7 +398,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
               </div>
             )}
             {!props.from && partList.length > 0 && loaded.length === 1 && <p className="muted small">Everything prints with {loaded[0].name} ({loaded[0].label}).</p>}
-            {props.parts && props.parts.length > 1 && <p className="muted small">Each part is placed once per its "how many to print", in rows on the plate. Arrange them in the slicer if they don't fit.</p>}
+            {props.parts && (props.parts.length > 1 || totalParts > 1) && <p className="muted small">Each part is placed once per its "how many to print", spread across as many plates as needed for this printer's bed.</p>}
             <div className="modal-foot">
               <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
               <button className="btn primary" disabled={busy || !p} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
@@ -406,6 +409,14 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             {(made.rebuilt?.length ?? 0) > 0 && (
               <div className="notice">Mesh rebuilt from the updated STEP ({made.rebuilt!.join(", ")}).</div>
             )}
+            {!props.from && made.plates != null && (
+              <div className="notice">
+                {totalParts} {totalParts === 1 ? "part" : "parts"} on {made.plates} {made.plates === 1 ? "plate" : "plates"}.
+              </div>
+            )}
+            {(made.notes ?? []).map((n) => (
+              <div key={n} className="notice">{n}</div>
+            ))}
             <PrintLauncher
               initialSource={made.source}
               printerId={made.printer}

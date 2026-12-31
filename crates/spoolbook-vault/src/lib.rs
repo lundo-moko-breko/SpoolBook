@@ -16,6 +16,7 @@
 //! indexing it where it is (Link), revisions, moving a model when its
 //! classification changes, and finding models in a store again.
 
+pub mod arrange;
 pub mod drafts;
 pub mod files;
 pub mod sheet;

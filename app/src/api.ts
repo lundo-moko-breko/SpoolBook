@@ -1851,19 +1851,19 @@ export const api = {
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
   /** `slots`: the printer's loaded slots in order (project filament N = slot N); `extruders`: part path → filament number. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string; rebuilt?: string[] }> {
-    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
-    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>, bed?: { x: number; y: number; z: number }, round?: boolean): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {}, bed: bed ?? null, round: !!round });
+    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [], plates: from ? undefined : 1, notes: [] };
   },
   /** Fetches a kept .3mf from the Hub into this computer's working copies and reserves a local output path for Fit to a printer. */
-  async hubCopyFit(id: string, from: string, code: string, printer: string, printerId?: string): Promise<{ source: string; output: string; rebuilt?: string[] }> {
+  async hubCopyFit(id: string, from: string, code: string, printer: string, printerId?: string): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
     if (inTauri) return fromHub("hub_copy_fit", { id, from, code, printer, printerId: printerId ?? null });
     return { source: `/Models/${id}/${from}`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
   },
   /** Builds a loose-parts .3mf on the Hub, fetches it locally, and reserves a local output path for New project for a printer. */
-  async hubPartsFit(id: string, parts: string[], center: [number, number], code: string, printer: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string; rebuilt?: string[] }> {
-    if (inTauri) return fromHub("hub_parts_fit", { id, parts, center, code, printer, printerId: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
-    return { source: `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  async hubPartsFit(id: string, parts: string[], center: [number, number], code: string, printer: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>, bed?: { x: number; y: number; z: number }, round?: boolean): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
+    if (inTauri) return fromHub("hub_parts_fit", { id, parts, center, code, printer, printerId: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {}, bed: bed ?? null, round: !!round });
+    return { source: `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [], plates: 1, notes: [] };
   },
   /** Rebuilds the cached STL mesh for a STEP/STP part via OrcaSlicer. */
   async vaultStepRebuild(id: string, path: string): Promise<{ path: string; rebuilt: boolean }> {

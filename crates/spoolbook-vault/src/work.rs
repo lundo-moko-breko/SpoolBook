@@ -595,6 +595,22 @@ pub fn discard(root: &Path, a: &Artifact, file: &str) -> Result<()> {
     save_book(&d, &b)
 }
 
+/// Bed parameters when arranging loose parts across build plates.
+#[derive(Debug, Clone)]
+pub struct ArrangeOptions {
+    pub bed: crate::arrange::Bed,
+    pub round: bool,
+    pub printer: Option<String>,
+}
+
+/// Result of building a loose-parts `.3mf` project.
+#[derive(Debug, Clone)]
+pub struct PartsProject {
+    pub path: PathBuf,
+    pub plates: usize,
+    pub notes: Vec<String>,
+}
+
 /// A project of the chosen parts, laid out side by side around `center`,
 /// for the Print setup to fit to a printer: `.spoolbook/work/parts/<name>.3mf`.
 pub fn parts_project(
@@ -642,7 +658,9 @@ pub fn parts_project_with_meshes(
         resolved_meshes,
         crate::mesh::ReadLimits::default(),
         None,
+        None,
     )
+    .map(|r| r.path)
 }
 
 /// Same as `parts_project_with_meshes`, writing atomically to `parts/<file_name>`.
@@ -669,6 +687,39 @@ pub fn parts_project_with_meshes_named(
         resolved_meshes,
         crate::mesh::ReadLimits::default(),
         Some(file_name),
+        None,
+    )
+    .map(|r| r.path)
+}
+
+/// Builds a loose-parts `.3mf` project, optionally arranging parts across build
+/// plates for `arrange`'s bed. Returns the file path, plate count, and any notes
+/// (for parts too big or too tall for the bed).
+#[allow(clippy::too_many_arguments)]
+pub fn parts_project_arranged(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
+    resolved_meshes: &std::collections::HashMap<String, PathBuf>,
+    file_name: Option<&str>,
+    arrange: Option<&ArrangeOptions>,
+) -> Result<PartsProject> {
+    parts_project_with_limits_named(
+        root,
+        a,
+        device,
+        parts,
+        center,
+        filaments,
+        extruders,
+        resolved_meshes,
+        crate::mesh::ReadLimits::default(),
+        file_name,
+        arrange,
     )
 }
 
@@ -696,7 +747,34 @@ pub(crate) fn parts_project_with_limits(
         resolved_meshes,
         limits,
         None,
+        None,
     )
+    .map(|r| r.path)
+}
+
+fn fmt_bed_num(v: f64) -> String {
+    let s = format!("{v:.3}");
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s.is_empty() || s == "-0" {
+        "0".to_string()
+    } else {
+        s.to_string()
+    }
+}
+
+fn mesh_bbox(vertices: &[[f64; 3]]) -> ([f64; 3], [f64; 3]) {
+    let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
+    for v in vertices {
+        for k in 0..3 {
+            lo[k] = lo[k].min(v[k]);
+            hi[k] = hi[k].max(v[k]);
+        }
+    }
+    if lo[0] > hi[0] {
+        ([0.0; 3], [0.0; 3])
+    } else {
+        (lo, hi)
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -711,8 +789,11 @@ fn parts_project_with_limits_named(
     resolved_meshes: &std::collections::HashMap<String, PathBuf>,
     limits: crate::mesh::ReadLimits,
     file_name: Option<&str>,
-) -> Result<PathBuf> {
-    use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
+    arrange: Option<&ArrangeOptions>,
+) -> Result<PartsProject> {
+    use spoolbook_slicers::project::{
+        test_3mf, test_3mf_with_plates, Mesh, PlatePlacement, Target, TestObject,
+    };
     if parts.is_empty() {
         return Err("Pick at least one part.".into());
     }
@@ -773,7 +854,7 @@ fn parts_project_with_limits_named(
             });
         }
     }
-    lay_out(&mut objects, center);
+
     let mut config = serde_json::Map::new();
     // One project filament (color, type, name) per printer slot picked for (in the printer's
     // order), so the Print setup maps filament N to that slot.
@@ -781,24 +862,99 @@ fn parts_project_with_limits_named(
         config.insert("filament_colour".into(), serde_json::json!(["#FFFFFF"]));
         config.insert("filament_type".into(), serde_json::json!(["PLA"]));
     } else {
-        config.insert("filament_colour".into(), serde_json::json!(filaments.iter().map(|f| f.0.clone()).collect::<Vec<_>>()));
-        config.insert("filament_type".into(), serde_json::json!(filaments.iter().map(|f| f.1.clone()).collect::<Vec<_>>()));
-        config.insert("filament_settings_id".into(), serde_json::json!(filaments.iter().map(|f| f.2.clone()).collect::<Vec<_>>()));
+        config.insert(
+            "filament_colour".into(),
+            serde_json::json!(filaments.iter().map(|f| f.0.clone()).collect::<Vec<_>>()),
+        );
+        config.insert(
+            "filament_type".into(),
+            serde_json::json!(filaments.iter().map(|f| f.1.clone()).collect::<Vec<_>>()),
+        );
+        config.insert(
+            "filament_settings_id".into(),
+            serde_json::json!(filaments.iter().map(|f| f.2.clone()).collect::<Vec<_>>()),
+        );
     }
-    let bytes = test_3mf(
-        &Target {
-            app: "OrcaSlicer-2.3.0".into(),
-            client: None,
-        },
-        &a.title,
-        &config,
-        &objects,
-    );
+
+    let target = Target {
+        app: "OrcaSlicer-2.3.0".into(),
+        client: None,
+    };
+
+    let (bytes, plate_count, notes) = if let Some(opts) = arrange {
+        let sizes: Vec<[f64; 3]> = objects
+            .iter()
+            .map(|o| {
+                let (lo, hi) = mesh_bbox(&o.mesh.vertices);
+                [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]
+            })
+            .collect();
+        let arranged = crate::arrange::arrange(&sizes, opts.bed, opts.round)?;
+        for (o, pl) in objects.iter_mut().zip(&arranged.placements) {
+            if pl.turned_90 {
+                // Rotate mesh vertices +90° around Z (preserves winding).
+                for v in &mut o.mesh.vertices {
+                    let (x, y) = (v[0], v[1]);
+                    v[0] = -y;
+                    v[1] = x;
+                }
+            }
+            // Center each mesh around its own XY middle and sit its bottom on z = 0.
+            let (lo, hi) = mesh_bbox(&o.mesh.vertices);
+            let cx = (lo[0] + hi[0]) / 2.0;
+            let cy = (lo[1] + hi[1]) / 2.0;
+            for v in &mut o.mesh.vertices {
+                v[0] -= cx;
+                v[1] -= cy;
+                v[2] -= lo[2];
+            }
+        }
+        let bx = fmt_bed_num(opts.bed.x);
+        let by = fmt_bed_num(opts.bed.y);
+        let bz = fmt_bed_num(opts.bed.z);
+        config.insert(
+            "printable_area".into(),
+            serde_json::json!(["0x0", format!("{bx}x0"), format!("{bx}x{by}"), format!("0x{by}")]),
+        );
+        config.insert("printable_height".into(), serde_json::json!(bz));
+        let plate_placements: Vec<PlatePlacement> = arranged
+            .placements
+            .iter()
+            .map(|pl| PlatePlacement {
+                plate: pl.plate,
+                x: pl.x,
+                y: pl.y,
+            })
+            .collect();
+        let mut notes = Vec::new();
+        for &idx in &arranged.oversize {
+            let note = crate::arrange::oversize_note(
+                &objects[idx].mesh.name,
+                sizes[idx],
+                opts.bed,
+                opts.printer.as_deref(),
+            );
+            if !notes.contains(&note) {
+                notes.push(note);
+            }
+        }
+        let bytes =
+            test_3mf_with_plates(&target, &a.title, &config, &objects, Some(&plate_placements));
+        (bytes, arranged.plates, notes)
+    } else {
+        lay_out(&mut objects, center);
+        let bytes = test_3mf(&target, &a.title, &config, &objects);
+        (bytes, 1, Vec::new())
+    };
+
     let d = dir(root, a).join("parts");
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
     let (name, atomic) = match file_name {
         Some(n) => (n.to_string(), true),
-        None => (format!("{}.3mf", a.folder.rsplit('/').next().unwrap_or("parts")), false),
+        None => (
+            format!("{}.3mf", a.folder.rsplit('/').next().unwrap_or("parts")),
+            false,
+        ),
     };
     let p = d.join(&name);
     if atomic {
@@ -815,7 +971,11 @@ fn parts_project_with_limits_named(
     } else {
         fs::write(&p, bytes).map_err(|e| format!("Couldn't write the project: {e}"))?;
     }
-    Ok(p)
+    Ok(PartsProject {
+        path: p,
+        plates: plate_count,
+        notes,
+    })
 }
 
 /// Each object on the bed (z from 0), in rows with 8 mm between them, the
@@ -877,6 +1037,309 @@ mod tests {
             folder: "widget".into(),
             ..Default::default()
         }
+    }
+
+    fn write_box_stl(path: &Path, w: f32, d: f32, h: f32) {
+        let pts = [
+            [0.0f32, 0.0, 0.0],
+            [w, 0.0, 0.0],
+            [w, d, 0.0],
+            [0.0, d, 0.0],
+            [0.0, 0.0, h],
+            [w, 0.0, h],
+            [w, d, h],
+            [0.0, d, h],
+        ];
+        let tris = [
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 1, 5],
+            [0, 5, 4],
+            [1, 2, 6],
+            [1, 6, 5],
+            [2, 3, 7],
+            [2, 7, 6],
+            [3, 0, 4],
+            [3, 4, 7],
+        ];
+        let mut buf = Vec::with_capacity(84 + tris.len() * 50);
+        buf.extend_from_slice(&[0u8; 80]);
+        buf.extend_from_slice(&(tris.len() as u32).to_le_bytes());
+        for t in tris {
+            buf.extend_from_slice(&[0u8; 12]);
+            for idx in t {
+                for c in pts[idx] {
+                    buf.extend_from_slice(&c.to_le_bytes());
+                }
+            }
+            buf.extend_from_slice(&0u16.to_le_bytes());
+        }
+        if let Some(p) = path.parent() {
+            fs::create_dir_all(p).unwrap();
+        }
+        fs::write(path, buf).unwrap();
+    }
+
+    fn setup_parts_model(
+        root: &Path,
+        specs: &[(&str, f32, f32, f32, u32)],
+    ) -> (Artifact, Vec<String>) {
+        let mut a = dummy_artifact();
+        let mut rels = Vec::new();
+        for &(name, w, d, h, qty) in specs {
+            let rel = format!("source/{name}.stl");
+            write_box_stl(&root.join(&a.folder).join(&rel), w, d, h);
+            a.parts.push(crate::Part {
+                path: rel.clone(),
+                name: name.into(),
+                group: String::new(),
+                qty,
+                ..Default::default()
+            });
+            rels.push(rel);
+        }
+        (a, rels)
+    }
+
+    fn assert_every_object_inside_its_plate_bed(path: &Path, expected_plates: usize) {
+        let view = crate::project::project_view(path).unwrap();
+        assert_eq!(view.plates.len(), expected_plates);
+        let [bx0, by0] = view.bed.origin;
+        let bx1 = bx0 + view.bed.width;
+        let by1 = by0 + view.bed.depth;
+        for obj in &view.objects {
+            let mesh = crate::project::project_mesh(path, &obj.id, 10_000).unwrap();
+            assert!(!mesh.tris.is_empty());
+            for tri in &mesh.tris {
+                for v in tri {
+                    let p = crate::mesh::apply(&obj.transform, *v);
+                    assert!(
+                        p[0] >= bx0 - 0.1
+                            && p[0] <= bx1 + 0.1
+                            && p[1] >= by0 - 0.1
+                            && p[1] <= by1 + 0.1,
+                        "object {} on plate {} has vertex ({}, {}) outside bed [{bx0}..{bx1}] x [{by0}..{by1}]",
+                        obj.name,
+                        obj.plate,
+                        p[0],
+                        p[1]
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn round_trip_three_plates_transmogrify_256_to_350() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (a, rels) = setup_parts_model(
+            tmp.path(),
+            &[
+                ("PartA", 200.0, 200.0, 30.0, 1),
+                ("PartB", 200.0, 200.0, 30.0, 1),
+                ("PartC", 200.0, 200.0, 30.0, 1),
+            ],
+        );
+        let opts = ArrangeOptions {
+            bed: crate::arrange::Bed {
+                x: 256.0,
+                y: 256.0,
+                z: 256.0,
+            },
+            round: false,
+            printer: Some("Desk A1".into()),
+        };
+        let made = parts_project_arranged(
+            tmp.path(),
+            &a,
+            "dev",
+            &rels,
+            [128.0, 128.0],
+            &[],
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            None,
+            Some(&opts),
+        )
+        .unwrap();
+        assert_eq!(made.plates, 3);
+        assert!(made.notes.is_empty());
+        assert_every_object_inside_its_plate_bed(&made.path, 3);
+
+        // Transmogrify from 256x256 to 350x350.
+        let orig = fs::read(&made.path).unwrap();
+        let mut new_cfg = serde_json::Map::new();
+        new_cfg.insert(
+            "printable_area".into(),
+            serde_json::json!(["0x0", "350x0", "350x350", "0x350"]),
+        );
+        new_cfg.insert("printable_height".into(), serde_json::json!("350"));
+        let target = spoolbook_slicers::project::Target {
+            app: "OrcaSlicer-2.3.0".into(),
+            client: None,
+        };
+        let moved =
+            spoolbook_slicers::project::transmogrify_3mf(&orig, &target, &new_cfg, &[]).unwrap();
+        let moved_path = tmp.path().join("moved_350.3mf");
+        fs::write(&moved_path, &moved).unwrap();
+        assert_every_object_inside_its_plate_bed(&moved_path, 3);
+    }
+
+    #[test]
+    fn round_trip_five_plates_and_nonzero_bed_corner() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (a, rels) = setup_parts_model(
+            tmp.path(),
+            &[
+                ("P1", 200.0, 200.0, 25.0, 1),
+                ("P2", 200.0, 200.0, 25.0, 1),
+                ("P3", 200.0, 200.0, 25.0, 1),
+                ("P4", 200.0, 200.0, 25.0, 1),
+                ("P5", 200.0, 200.0, 25.0, 1),
+            ],
+        );
+        let opts = ArrangeOptions {
+            bed: crate::arrange::Bed {
+                x: 256.0,
+                y: 256.0,
+                z: 256.0,
+            },
+            round: false,
+            printer: None,
+        };
+        let made = parts_project_arranged(
+            tmp.path(),
+            &a,
+            "dev",
+            &rels,
+            [128.0, 128.0],
+            &[],
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            None,
+            Some(&opts),
+        )
+        .unwrap();
+        assert_eq!(made.plates, 5);
+        assert_every_object_inside_its_plate_bed(&made.path, 5);
+
+        // Transmogrify to a bed whose corner is (-150, -150) (300x300 centered at origin).
+        let orig = fs::read(&made.path).unwrap();
+        let mut new_cfg = serde_json::Map::new();
+        new_cfg.insert(
+            "printable_area".into(),
+            serde_json::json!(["-150x-150", "150x-150", "150x150", "-150x150"]),
+        );
+        let target = spoolbook_slicers::project::Target {
+            app: "OrcaSlicer-2.3.0".into(),
+            client: None,
+        };
+        let moved =
+            spoolbook_slicers::project::transmogrify_3mf(&orig, &target, &new_cfg, &[]).unwrap();
+        let moved_path = tmp.path().join("moved_5_centered.3mf");
+        fs::write(&moved_path, &moved).unwrap();
+        assert_every_object_inside_its_plate_bed(&moved_path, 5);
+    }
+
+    #[test]
+    fn extruders_and_qty_stay_right_across_plates() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (a, rels) = setup_parts_model(
+            tmp.path(),
+            &[
+                ("Base", 190.0, 190.0, 20.0, 2),
+                ("Cap", 80.0, 80.0, 15.0, 3),
+            ],
+        );
+        let filaments = vec![
+            ("#FF0000".into(), "PLA".into(), "Red PLA".into()),
+            ("#0000FF".into(), "PETG".into(), "Blue PETG".into()),
+        ];
+        let mut extruders = std::collections::HashMap::new();
+        extruders.insert(rels[0].clone(), 1);
+        extruders.insert(rels[1].clone(), 2);
+        let opts = ArrangeOptions {
+            bed: crate::arrange::Bed {
+                x: 256.0,
+                y: 256.0,
+                z: 256.0,
+            },
+            round: false,
+            printer: Some("Desk A1".into()),
+        };
+        let made = parts_project_arranged(
+            tmp.path(),
+            &a,
+            "dev",
+            &rels,
+            [128.0, 128.0],
+            &filaments,
+            &extruders,
+            &std::collections::HashMap::new(),
+            None,
+            Some(&opts),
+        )
+        .unwrap();
+        assert_eq!(made.plates, 3);
+        let sheet = crate::sheet::read(&fs::read(&made.path).unwrap()).unwrap();
+        assert_eq!(sheet.plates.len(), 3);
+        let base_count: u32 = sheet
+            .plates
+            .iter()
+            .flat_map(|p| &p.objects)
+            .filter(|o| o.name == "Base")
+            .map(|o| {
+                assert_eq!(o.filament, Some(1));
+                o.count
+            })
+            .sum();
+        let cap_count: u32 = sheet
+            .plates
+            .iter()
+            .flat_map(|p| &p.objects)
+            .filter(|o| o.name == "Cap")
+            .map(|o| {
+                assert_eq!(o.filament, Some(2));
+                o.count
+            })
+            .sum();
+        assert_eq!(base_count, 2);
+        assert_eq!(cap_count, 3);
+    }
+
+    #[test]
+    fn no_bed_keeps_legacy_single_plate_behavior() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (a, rels) = setup_parts_model(
+            tmp.path(),
+            &[
+                ("A", 200.0, 200.0, 20.0, 1),
+                ("B", 200.0, 200.0, 20.0, 1),
+            ],
+        );
+        let made = parts_project_arranged(
+            tmp.path(),
+            &a,
+            "dev",
+            &rels,
+            [128.0, 128.0],
+            &[],
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(made.plates, 1);
+        assert!(made.notes.is_empty());
+        let bytes = fs::read(&made.path).unwrap();
+        let settings = String::from_utf8(
+            spoolbook_slicers::project::unzip(&bytes, "Metadata/model_settings.config").unwrap(),
+        )
+        .unwrap();
+        assert!(!settings.contains("<plate>"));
     }
 
     #[test]
