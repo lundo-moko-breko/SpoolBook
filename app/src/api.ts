@@ -1860,6 +1860,11 @@ export const api = {
     if (inTauri) return fromHub("hub_copy_fit", { id, from, code, printer, printerId: printerId ?? null });
     return { source: `/Models/${id}/${from}`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
   },
+  /** Builds a loose-parts .3mf on the Hub, fetches it locally, and reserves a local output path for New project for a printer. */
+  async hubPartsFit(id: string, parts: string[], center: [number, number], code: string, printer: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string; rebuilt?: string[] }> {
+    if (inTauri) return fromHub("hub_parts_fit", { id, parts, center, code, printer, printerId: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
+    return { source: `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  },
   /** Rebuilds the cached STL mesh for a STEP/STP part via OrcaSlicer. */
   async vaultStepRebuild(id: string, path: string): Promise<{ path: string; rebuilt: boolean }> {
     if (remote) return vcall("vault_step_rebuild", { id, path });

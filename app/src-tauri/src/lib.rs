@@ -1443,6 +1443,7 @@ pub fn run() {
             hub_link::hub_copy_unsent,
             hub_link::hub_copy_discard,
             hub_link::hub_copy_fit,
+            hub_link::hub_parts_fit,
             hub_status,
             hub_set_enabled,
             hub_pair,

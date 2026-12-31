@@ -100,7 +100,7 @@ import {
   type VaultTreeShortcut,
 } from "../vaultTree.pure";
 import { fitStartOf, loadVaultViewPrefs, recentlyAddedFor, saveVaultViewPrefs, type VaultSideTab, type VaultViewPrefs } from "../vaultViewPrefs.pure";
-import { JOINED_PARTS_FIT_REASON, vaultAccess } from "../hubRoutes.pure";
+import { vaultAccess } from "../hubRoutes.pure";
 import VaultTools from "../components/VaultTools";
 import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 import { splitDescriptionLinks } from "../vaultDesc.pure";
@@ -760,7 +760,6 @@ export default function VaultPage(props: { focus?: string | null }) {
   };
   const openFit = open ? fitStartOf(open.record) : null;
   const canFitOpen = Boolean(open && store && !inDemo && canMove && openFit && (!open.record.link || open.record.link.paths[store.device]));
-  const fitOpenBlocked = joined && openFit && !("from" in openFit) ? JOINED_PARTS_FIT_REASON : undefined;
   const fitFile = async () => {
     const path = await api.pick3mf();
     if (path) ws.go("presets", `fit:${path}`);
@@ -1020,7 +1019,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
               }}
               onFitFile={desktop ? fitFile : undefined}
-              fitModel={canFitOpen && open ? { title: open.record.title, disabled: fitOpenBlocked, go: () => { setMobileTreeOpen(false); setFitAsked(open.record.id); } } : undefined}
+              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked(open.record.id); } } : undefined}
               onWatchers={vaultAccess({ inHub, inDemo, joined, wallLink: !!wallLink, bridgePrinter: !!bridgePrinter }).showWatchers ? () => { setMobileTreeOpen(false); setWatching(true); } : undefined}
               watchersOff={!ws.status?.library}
             />
@@ -2225,7 +2224,6 @@ function ArtifactView(props: {
           canPrint={here}
           stamp={workStamp}
           justSliced={justSlicedFile}
-          fitDisabledReason={joined && !("from" in (fitStartOf(a) ?? {})) ? JOINED_PARTS_FIT_REASON : undefined}
           onPrint={(path, work) => setPrinting({ path, work })}
           onPreview={here ? preview : undefined}
           onEdit={here ? setEditingFile : undefined}
@@ -2305,7 +2303,7 @@ function ArtifactView(props: {
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
               {(a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
-                <button className="btn small-btn primary" disabled={!!making || joined} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path) })} title={joined ? JOINED_PARTS_FIT_REASON : "Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer"}>
+                <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">
                   For a printer, pick filaments…
                 </button>
               )}
@@ -2317,7 +2315,6 @@ function ArtifactView(props: {
             a={a}
             canOpen={here}
             canEdit={true}
-            projectDisabledReason={joined ? JOINED_PARTS_FIT_REASON : undefined}
             onView={(p) => here && setViewing({ path: p.path, title: p.name })}
             onShow={(p) => desktop && here && !joined && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}

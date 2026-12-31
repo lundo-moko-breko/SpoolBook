@@ -14,7 +14,7 @@ import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
 import { slicerOpenedToast } from "../homeMonitor.pure";
 import { readBoolPref, visibleReadyToPrint, writeBoolPref } from "../partB.pure";
-import { fitProjectRoute, JOINED_PARTS_FIT_REASON } from "../hubRoutes.pure";
+import { fitProjectRoute } from "../hubRoutes.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -299,14 +299,6 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[]; here?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [joined, setJoined] = useState(Boolean(props.joined));
-  useEffect(() => {
-    if (props.joined !== undefined) {
-      setJoined(props.joined);
-      return;
-    }
-    onJoinedComputer().then(setJoined).catch(() => {});
-  }, [props.joined]);
   const p = printers.find((x) => x.id === pid);
   // The printer's feeding slots with a spool in them, in its order: project filament N is slot N.
   const loaded = p
@@ -326,15 +318,10 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   const [picks, setPicks] = useState<Record<string, number>>({});
   const partList = (props.parts ?? []).map((path) => ({ path, name: props.a.parts?.find((x) => x.path === path)?.name ?? path.split("/").pop() ?? path }));
   const pickFor = (path: string) => Math.min(picks[path] ?? 1, Math.max(1, loaded.length));
-  const blocked = fitProjectRoute(joined, Boolean(props.from)) === "blocked";
   const make = async () => {
     if (!p) return;
     const isJoined = props.joined ?? (await onJoinedComputer());
     const route = fitProjectRoute(isJoined, Boolean(props.from));
-    if (route === "blocked") {
-      setError(JOINED_PARTS_FIT_REASON);
-      return;
-    }
     setBusy(true);
     setError(null);
     try {
@@ -347,8 +334,13 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
         const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
         const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
         const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
-        const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
-        setMade({ ...r, printer: p.id, here: false });
+        if (route === "hub_parts_fit") {
+          const r = await api.hubPartsFit(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, p.id, slots, extruders);
+          setMade({ ...r, printer: p.id, here: true });
+        } else {
+          const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
+          setMade({ ...r, printer: p.id, here: false });
+        }
       }
     } catch (e) {
       setError(errText(e));
@@ -404,10 +396,9 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             )}
             {!props.from && partList.length > 0 && loaded.length === 1 && <p className="muted small">Everything prints with {loaded[0].name} ({loaded[0].label}).</p>}
             {props.parts && props.parts.length > 1 && <p className="muted small">Each part is placed once per its "how many to print", in rows on the plate. Arrange them in the slicer if they don't fit.</p>}
-            {blocked && <div className="notice">{JOINED_PARTS_FIT_REASON}</div>}
             <div className="modal-foot">
               <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
-              <button className="btn primary" disabled={busy || !p || blocked} title={blocked ? JOINED_PARTS_FIT_REASON : undefined} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
+              <button className="btn primary" disabled={busy || !p} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
             </div>
           </>
         ) : (

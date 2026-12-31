@@ -856,6 +856,9 @@ struct MeshArgs {
     /// A file in the work folder rather than a kept one.
     #[serde(default)]
     work: bool,
+    /// Set only by the Hub's `/api/vault/file` route to allow `parts/<32-hex>.3mf`.
+    #[serde(default)]
+    parts_send: bool,
 }
 
 #[derive(Deserialize)]
@@ -882,6 +885,9 @@ struct PartsArgs {
     /// Which project filament (1-based) prints each part, by part path.
     #[serde(default)]
     extruders: std::collections::HashMap<String, u32>,
+    /// When true, write a temporary `parts/<32-hex>.3mf` for a joined computer to fetch.
+    #[serde(default)]
+    send: bool,
 }
 
 #[derive(Deserialize)]
@@ -1029,7 +1035,13 @@ fn work_open(state: &AppState, a: WorkArgs) -> CmdResult<()> {
 fn path_now(state: &AppState, a: MeshArgs) -> CmdResult<String> {
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;
-    let p = if a.work { vault::work::path(&root, &art, &a.path)? } else { vault::file_path(&art, &root, &device(state), &a.path)? };
+    let p = if a.work && a.parts_send && a.path.starts_with("parts/") {
+        vault::work::sent_parts_path(&root, &art, &a.path)?
+    } else if a.work {
+        vault::work::path(&root, &art, &a.path)?
+    } else {
+        vault::file_path(&art, &root, &device(state), &a.path)?
+    };
     Ok(p.display().to_string())
 }
 
@@ -1174,6 +1186,9 @@ fn step_rebuild_now(state: &AppState, a: StepRebuildArgs) -> CmdResult<Value> {
 /// The chosen parts as a project to fit to a printer: where it is, and
 /// where the fitted copy goes (a working copy named for the printer model).
 fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
+    if a.send && a.from.is_some() {
+        return Err("Only loose parts can be sent as a new project.".into());
+    }
     let (_, root) = store_root(state)?;
     let (art, _) = find(state, &a.id)?;
     let slug = art.folder.rsplit('/').next().unwrap_or(&art.id).to_string();
@@ -1203,6 +1218,14 @@ fn parts_project_now(state: &AppState, a: PartsArgs) -> CmdResult<Value> {
                 }
             }
             let slots: Vec<(String, String, String)> = a.slots.iter().map(|s| (s.color.clone(), s.material.clone(), s.name.clone())).collect();
+            if a.send {
+                vault::work::prune_sent_parts(&vault::work::dir(&root, &art).join("parts"), std::time::Duration::from_secs(3600));
+                let mut b = [0u8; 16];
+                getrandom_bytes(&mut b).map_err(|_| "Couldn't generate a project filename.".to_string())?;
+                let file_name = format!("{}.3mf", hex_lower(&b));
+                vault::work::parts_project_with_meshes_named(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &slots, &a.extruders, &resolved, &file_name)?;
+                return Ok(json!({ "file": format!("parts/{file_name}"), "rebuilt": rebuilt }));
+            }
             let p = vault::work::parts_project_with_meshes(&root, &art, &device(state), &a.parts, a.center.unwrap_or([128.0, 128.0]), &slots, &a.extruders, &resolved)?;
             (p, slug, format!("New project for {printer}"))
         }
@@ -2093,5 +2116,77 @@ mod tests {
         // Local settings.json has the per-computer path.
         let saved_path = state.settings.lock().unwrap().model_stores.get("st-shared").cloned();
         assert_eq!(saved_path, Some(local_models.display().to_string()));
+    }
+
+    #[test]
+    fn parts_project_send_writes_hex_file_without_work_entry_and_gates_path_now() {
+        let (_dir, state, _lib_dir) = test_state();
+        let (_, root) = store_root(&state).unwrap();
+        let mut art = Artifact {
+            id: "art-send".into(),
+            title: "Widget".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "s1".into(),
+            folder: "widget".into(),
+            created_at: "2026-12-30T00:00:00Z".into(),
+            ..Default::default()
+        };
+        let art_dir = root.join(&art.folder);
+        std::fs::create_dir_all(&art_dir).unwrap();
+        let stl = "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 0\nendloop\nendfacet\nendsolid t\n";
+        std::fs::write(art_dir.join("body.stl"), stl).unwrap();
+        art.parts.push(vault::Part {
+            path: "body.stl".into(),
+            name: "body".into(),
+            qty: 1,
+            ..Default::default()
+        });
+        keep(&state, &art, None).unwrap();
+
+        // send + from is refused
+        let err = parts_project_now(&state, PartsArgs {
+            id: "art-send".into(),
+            parts: vec![],
+            from: Some("base.3mf".into()),
+            center: None,
+            code: Some("BL-P1S".into()),
+            printer: Some("P1S".into()),
+            printer_id: Some("p1".into()),
+            slots: vec![],
+            extruders: std::collections::HashMap::new(),
+            send: true,
+        }).unwrap_err();
+        assert_eq!(err, "Only loose parts can be sent as a new project.");
+
+        // send + loose parts writes parts/<32-hex>.3mf without creating a Hub work entry
+        let reply = parts_project_now(&state, PartsArgs {
+            id: "art-send".into(),
+            parts: vec!["body.stl".into()],
+            center: Some([128.0, 128.0]),
+            from: None,
+            code: Some("BL-P1S".into()),
+            printer: Some("P1S".into()),
+            printer_id: Some("p1".into()),
+            slots: vec![PartSlot { color: "#FFFFFF".into(), material: "PLA".into(), name: "White PLA".into() }],
+            extruders: std::collections::HashMap::from([("body.stl".into(), 1)]),
+            send: true,
+        }).unwrap();
+        let rel = reply["file"].as_str().expect("file key");
+        assert!(vault::work::is_sent_parts_rel(rel), "unexpected rel {rel}");
+        assert_eq!(reply["rebuilt"], json!([]));
+        assert!(reply.get("source").is_none());
+        assert!(reply.get("output").is_none());
+        assert!(vault::work::list(&root, &art).is_empty());
+
+        // path_now allows parts/<32-hex>.3mf only when work && parts_send
+        let resolved = path_now(&state, MeshArgs { id: "art-send".into(), path: rel.into(), work: true, parts_send: true }).unwrap();
+        assert!(std::path::Path::new(&resolved).is_file());
+        assert!(path_now(&state, MeshArgs { id: "art-send".into(), path: rel.into(), work: true, parts_send: false }).is_err());
+
+        // fixed-name parts/widget.3mf is rejected even with parts_send: true
+        let fixed = vault::work::dir(&root, &art).join("parts").join("widget.3mf");
+        std::fs::write(&fixed, b"fixed").unwrap();
+        assert!(path_now(&state, MeshArgs { id: "art-send".into(), path: "parts/widget.3mf".into(), work: true, parts_send: true }).is_err());
     }
 }

@@ -209,6 +209,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   vaultPartThumb: { route: "hub", command: "vault_part_thumb", reason: "In Hub ALLOWED; fetches a part thumbnail from the Hub." },
   vaultPartsProject: { route: "hub", command: "vault_parts_project", reason: "In Hub ALLOWED; builds a project from selected Vault parts on the Hub." },
   hubCopyFit: { route: "here", command: "hub_copy_fit", reason: "Fetches a kept .3mf from the Hub and reserves a local output path in this computer's working copies for Fit to a printer." },
+  hubPartsFit: { route: "here", command: "hub_parts_fit", reason: "Builds a loose-parts .3mf on the Hub, fetches it into this computer's local work folder, and reserves a local output path for New project for a printer." },
   vaultStepRebuild: { route: "hub", command: "vault_step_rebuild", reason: "In Hub ALLOWED; rebuilds a STEP preview mesh on the Hub." },
   vaultRecentProjects: { route: "here", command: "vault_recent_projects", reason: "Not in ALLOWED; lists recent slicer project files on this computer." },
 

@@ -1015,7 +1015,7 @@ pub(crate) async fn vault_file_bytes(State(s): State<Arc<Shared>>, headers: Head
     }
     let dispatch = s.dispatch.clone();
     let found = tokio::task::spawn_blocking(move || {
-        let at = dispatch("vault_path", json!({ "id": q.artifact, "path": q.path, "work": q.work })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
+        let at = dispatch("vault_path", json!({ "id": q.artifact, "path": q.path, "work": q.work, "parts_send": true })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
         let gone = || fail(StatusCode::NOT_FOUND, "That file isn't there any more. Use Check files on the Hub's computer to update the list.");
         let file = std::fs::File::open(at.as_str().unwrap_or_default()).map_err(|_| gone())?;
         match file.metadata() {
@@ -1623,8 +1623,10 @@ mod tests {
         std::fs::write(&file, &payload).unwrap();
         let (at, folder) = (file.to_string_lossy().into_owned(), dir.path().to_string_lossy().into_owned());
         let ca = Ca::generate("Test").unwrap();
+        let sent_rel = "parts/0123456789abcdef0123456789abcdef.3mf";
         let dispatch: Dispatch = Arc::new(move |cmd, args| match (cmd, args["path"].as_str()) {
-            ("vault_path", Some("bin.3mf")) => Ok(json!(at)),
+            ("vault_path", Some("bin.3mf")) if args["parts_send"] == json!(true) => Ok(json!(at)),
+            ("vault_path", Some(p)) if p == sent_rel && args["work"] == json!(true) && args["parts_send"] == json!(true) => Ok(json!(at)),
             ("vault_path", Some("parts")) => Ok(json!(folder)),
             ("vault_path", Some("gone.3mf")) => Ok(json!("/nowhere/gone.3mf")),
             _ => Err("That file isn't shared.".into()),
@@ -1634,22 +1636,28 @@ mod tests {
         let s = hub.shared.clone();
         let add = |name: &str, kind: Option<&str>| s.devices.lock().unwrap().add(name, kind).unwrap().1;
         let (computer, phone, familiar) = (add("Laptop", Some("computer")), add("iPhone", None), add("Mini", Some("familiar")));
-        let ask = |t: &str, path: &str| {
+        let ask_work = |t: &str, path: &str, work: bool| {
             let mut h = HeaderMap::new();
             h.insert(header::AUTHORIZATION, format!("Bearer {t}").parse().unwrap());
-            vault_file_bytes(State(s.clone()), h, axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work: false }))
+            vault_file_bytes(State(s.clone()), h, axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work }))
         };
+        let ask = |t: &str, path: &str| ask_work(t, path, false);
         let r = ask(&computer, "bin.3mf").await;
         assert_eq!(r.status(), StatusCode::OK);
         assert_eq!(r.headers()[header::CONTENT_LENGTH], "150000");
         assert_eq!(axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap().as_ref(), &payload[..]);
+        let r_parts = ask_work(&computer, sent_rel, true).await;
+        assert_eq!(r_parts.status(), StatusCode::OK);
+        assert_eq!(axum::body::to_bytes(r_parts.into_body(), 1 << 20).await.unwrap().as_ref(), &payload[..]);
         assert_eq!(ask(&computer, "../secret").await.status(), StatusCode::BAD_REQUEST);
         assert_eq!(ask(&computer, "gone.3mf").await.status(), StatusCode::NOT_FOUND);
         assert_eq!(ask(&computer, "parts").await.status(), StatusCode::NOT_FOUND);
         for t in [&phone, &familiar] {
             assert_eq!(ask(t, "bin.3mf").await.status(), StatusCode::FORBIDDEN);
+            assert_eq!(ask_work(t, sent_rel, true).await.status(), StatusCode::FORBIDDEN);
         }
         assert_eq!(ask("nope", "bin.3mf").await.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(ask_work("nope", sent_rel, true).await.status(), StatusCode::UNAUTHORIZED);
         hub.stop();
     }
 

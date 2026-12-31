@@ -135,13 +135,15 @@ test("fitProjectRoute keeps joined computers from handing Hub paths to local com
   assert.equal(fitProjectRoute(false, false), "vault_parts_project");
   assert.equal(fitProjectRoute(false, true), "vault_parts_project");
   assert.equal(fitProjectRoute(true, true), "hub_copy_fit");
-  assert.equal(fitProjectRoute(true, false), "blocked");
+  assert.equal(fitProjectRoute(true, false), "hub_parts_fit");
   assert.equal(hubRoute("hub_copy_fit"), "here");
+  assert.equal(hubRoute("hub_parts_fit"), "here");
   assert.equal(hubRoute("vault_parts_project"), "hub");
 
   const vaultWork = readFileSync(vaultWorkPath, "utf8");
   assert.match(vaultWork, /fitProjectRoute\(/);
   assert.match(vaultWork, /api\.hubCopyFit\(/);
+  assert.match(vaultWork, /api\.hubPartsFit\(/);
   assert.match(vaultWork, /api\.vaultWorkKeep\(props\.a\.id,\s*fileName,\s*branch,\s*`Set up for \$\{p\.nickname\}`,\s*!!made\.here\)/);
   assert.match(vaultWork, /if \(!inHub && !\(await onJoinedComputer\(\)\)\)/);
 });

@@ -417,6 +417,53 @@ pub fn path(root: &Path, a: &Artifact, file: &str) -> Result<PathBuf> {
     Ok(p)
 }
 
+/// True when `name` is a 32-lowercase-hex temporary parts `.3mf` filename.
+pub fn is_sent_parts_name(name: &str) -> bool {
+    let Some(hex) = name.strip_suffix(".3mf") else { return false };
+    hex.len() == 32 && hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// True when `rel` is `parts/<32-lowercase-hex>.3mf`.
+pub fn is_sent_parts_rel(rel: &str) -> bool {
+    rel.strip_prefix("parts/").is_some_and(is_sent_parts_name)
+}
+
+/// Resolves a temporary Hub-built loose-parts `.3mf` (`parts/<32-hex>.3mf`)
+/// for `/api/vault/file`. Rejects every other path and refuses symlinks.
+pub fn sent_parts_path(root: &Path, a: &Artifact, rel: &str) -> Result<PathBuf> {
+    let Some(name) = rel.strip_prefix("parts/").filter(|n| is_sent_parts_name(n)) else {
+        return Err("Not a working copy.".into());
+    };
+    let p = dir(root, a).join("parts").join(name);
+    let meta = fs::symlink_metadata(&p)
+        .map_err(|_| format!("{rel} isn't in the work folder any more."))?;
+    if !meta.file_type().is_file() {
+        return Err("Not a working copy.".into());
+    }
+    Ok(p)
+}
+
+/// Removes temporary `<32-hex>.3mf` files in `parts_dir` older than `max_age`.
+/// Leaves fixed-name projects, non-regular files, and symlinks untouched.
+pub fn prune_sent_parts(parts_dir: &Path, max_age: std::time::Duration) {
+    let Ok(rd) = fs::read_dir(parts_dir) else { return };
+    for entry in rd.flatten() {
+        let name = entry.file_name();
+        let Some(s) = name.to_str() else { continue };
+        if !is_sent_parts_name(s) {
+            continue;
+        }
+        let path = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else { continue };
+        if !meta.file_type().is_file() {
+            continue;
+        }
+        if meta.modified().ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > max_age) {
+            let _ = fs::remove_file(&path);
+        }
+    }
+}
+
 /// Keeps a working copy as the newest revision on `branch`, then removes it.
 pub fn keep(
     root: &Path,
@@ -584,7 +631,7 @@ pub fn parts_project_with_meshes(
     extruders: &std::collections::HashMap<String, u32>,
     resolved_meshes: &std::collections::HashMap<String, PathBuf>,
 ) -> Result<PathBuf> {
-    parts_project_with_limits(
+    parts_project_with_limits_named(
         root,
         a,
         device,
@@ -594,9 +641,38 @@ pub fn parts_project_with_meshes(
         extruders,
         resolved_meshes,
         crate::mesh::ReadLimits::default(),
+        None,
     )
 }
 
+/// Same as `parts_project_with_meshes`, writing atomically to `parts/<file_name>`.
+#[allow(clippy::too_many_arguments)]
+pub fn parts_project_with_meshes_named(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
+    resolved_meshes: &std::collections::HashMap<String, PathBuf>,
+    file_name: &str,
+) -> Result<PathBuf> {
+    parts_project_with_limits_named(
+        root,
+        a,
+        device,
+        parts,
+        center,
+        filaments,
+        extruders,
+        resolved_meshes,
+        crate::mesh::ReadLimits::default(),
+        Some(file_name),
+    )
+}
+
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn parts_project_with_limits(
     root: &Path,
@@ -608,6 +684,33 @@ pub(crate) fn parts_project_with_limits(
     extruders: &std::collections::HashMap<String, u32>,
     resolved_meshes: &std::collections::HashMap<String, PathBuf>,
     limits: crate::mesh::ReadLimits,
+) -> Result<PathBuf> {
+    parts_project_with_limits_named(
+        root,
+        a,
+        device,
+        parts,
+        center,
+        filaments,
+        extruders,
+        resolved_meshes,
+        limits,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn parts_project_with_limits_named(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    parts: &[String],
+    center: [f64; 2],
+    filaments: &[(String, String, String)],
+    extruders: &std::collections::HashMap<String, u32>,
+    resolved_meshes: &std::collections::HashMap<String, PathBuf>,
+    limits: crate::mesh::ReadLimits,
+    file_name: Option<&str>,
 ) -> Result<PathBuf> {
     use spoolbook_slicers::project::{test_3mf, Mesh, Target, TestObject};
     if parts.is_empty() {
@@ -693,9 +796,25 @@ pub(crate) fn parts_project_with_limits(
     );
     let d = dir(root, a).join("parts");
     fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    let name = format!("{}.3mf", a.folder.rsplit('/').next().unwrap_or("parts"));
-    let p = d.join(name);
-    fs::write(&p, bytes).map_err(|e| format!("Couldn't write the project: {e}"))?;
+    let (name, atomic) = match file_name {
+        Some(n) => (n.to_string(), true),
+        None => (format!("{}.3mf", a.folder.rsplit('/').next().unwrap_or("parts")), false),
+    };
+    let p = d.join(&name);
+    if atomic {
+        let part = d.join(format!(".{name}.{}.part", std::process::id()));
+        let _ = fs::remove_file(&part);
+        if let Err(e) = fs::write(&part, &bytes) {
+            let _ = fs::remove_file(&part);
+            return Err(format!("Couldn't write the project: {e}"));
+        }
+        fs::rename(&part, &p).map_err(|e| {
+            let _ = fs::remove_file(&part);
+            format!("Couldn't write the project: {e}")
+        })?;
+    } else {
+        fs::write(&p, bytes).map_err(|e| format!("Couldn't write the project: {e}"))?;
+    }
     Ok(p)
 }
 
@@ -746,3 +865,99 @@ fn lay_out(objects: &mut [crate::work::TestObjectAlias], center: [f64; 2]) {
 }
 
 type TestObjectAlias = spoolbook_slicers::project::TestObject;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dummy_artifact() -> Artifact {
+        Artifact {
+            id: "art-1".into(),
+            title: "Widget".into(),
+            folder: "widget".into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sent_parts_validation_and_path_rules() {
+        let valid_name = "0123456789abcdef0123456789abcdef.3mf";
+        let valid_rel = format!("parts/{valid_name}");
+        assert!(is_sent_parts_name(valid_name));
+        assert!(is_sent_parts_rel(&valid_rel));
+
+        for bad in [
+            "0123456789ABCDEF0123456789ABCDEF.3mf",
+            "0123456789abcdef.3mf",
+            "0123456789abcdef0123456789abcdef0.3mf",
+            "0123456789abcdef0123456789abcdef.stl",
+            "widget.3mf",
+            "../0123456789abcdef0123456789abcdef.3mf",
+        ] {
+            assert!(!is_sent_parts_name(bad), "should reject name {bad}");
+            assert!(!is_sent_parts_rel(&format!("parts/{bad}")), "should reject rel parts/{bad}");
+        }
+        assert!(!is_sent_parts_rel(valid_name));
+        assert!(!is_sent_parts_rel(&format!("other/{valid_name}")));
+
+        let tmp = tempfile::tempdir().unwrap();
+        let a = dummy_artifact();
+        let parts_dir = dir(tmp.path(), &a).join("parts");
+        fs::create_dir_all(&parts_dir).unwrap();
+        let file_path = parts_dir.join(valid_name);
+        fs::write(&file_path, b"ok").unwrap();
+
+        // sent_parts_path accepts regular <32-hex>.3mf
+        assert_eq!(sent_parts_path(tmp.path(), &a, &valid_rel).unwrap(), file_path);
+        // work::path keeps refusing every `/`
+        assert!(path(tmp.path(), &a, &valid_rel).is_err());
+        // non-existent rejected
+        assert!(sent_parts_path(tmp.path(), &a, "parts/ffffffffffffffffffffffffffffffff.3mf").is_err());
+        // fixed-name rejected
+        fs::write(parts_dir.join("widget.3mf"), b"fixed").unwrap();
+        assert!(sent_parts_path(tmp.path(), &a, "parts/widget.3mf").is_err());
+
+        // symlinks rejected
+        #[cfg(unix)]
+        {
+            let target = tmp.path().join("outside.3mf");
+            fs::write(&target, b"secret").unwrap();
+            let link_name = "abcdef0123456789abcdef0123456789.3mf";
+            std::os::unix::fs::symlink(&target, parts_dir.join(link_name)).unwrap();
+            assert!(sent_parts_path(tmp.path(), &a, &format!("parts/{link_name}")).is_err());
+        }
+    }
+
+    #[test]
+    fn prune_sent_parts_only_removes_expired_hex_regular_files() {
+        let tmp = tempfile::tempdir().unwrap();
+        let parts_dir = tmp.path().join("parts");
+        fs::create_dir_all(&parts_dir).unwrap();
+        let hex_a = parts_dir.join("0123456789abcdef0123456789abcdef.3mf");
+        let fixed = parts_dir.join("widget.3mf");
+        fs::write(&hex_a, b"a").unwrap();
+        fs::write(&fixed, b"fixed").unwrap();
+
+        #[cfg(unix)]
+        let link = {
+            let target = tmp.path().join("target.3mf");
+            fs::write(&target, b"t").unwrap();
+            let l = parts_dir.join("fedcba9876543210fedcba9876543210.3mf");
+            std::os::unix::fs::symlink(&target, &l).unwrap();
+            l
+        };
+
+        // With a huge max_age, nothing is removed.
+        prune_sent_parts(&parts_dir, std::time::Duration::from_secs(3600));
+        assert!(hex_a.exists());
+        assert!(fixed.exists());
+
+        // With zero max_age, only regular <32-hex>.3mf is removed.
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        prune_sent_parts(&parts_dir, std::time::Duration::from_secs(0));
+        assert!(!hex_a.exists());
+        assert!(fixed.exists());
+        #[cfg(unix)]
+        assert!(fs::symlink_metadata(&link).is_ok());
+    }
+}

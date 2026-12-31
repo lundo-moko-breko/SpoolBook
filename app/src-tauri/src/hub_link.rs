@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 use spoolbook_link::{self as link, Code, Error, Joined};
 use tauri::State;
 
@@ -816,6 +816,124 @@ pub(crate) async fn hub_copy_fit(
     .await
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct PartSlot {
+    color: String,
+    material: String,
+    name: String,
+}
+
+/// Builds a loose-parts `.3mf` on the Hub, fetches it into this computer's
+/// local `<work>/parts/` folder (outside `work::list` and Hub backup), and
+/// reserves a local output path for `PrintLauncher`.
+#[allow(clippy::too_many_arguments)]
+fn parts_fit(
+    state: &AppState,
+    id: &str,
+    parts: &[String],
+    center: Option<[f64; 2]>,
+    code: &str,
+    printer: &str,
+    printer_id: Option<&str>,
+    slots: &[PartSlot],
+    extruders: &std::collections::HashMap<String, u32>,
+    ask_hub: impl FnOnce(&str, Value) -> Reply<Value>,
+    fetch: impl FnOnce(&str, &Path) -> Reply<()>,
+) -> Reply<FitCopy> {
+    let reply = ask_hub(
+        "vault_parts_project",
+        json!({
+            "id": id,
+            "parts": parts,
+            "center": center,
+            "code": code,
+            "printer": printer,
+            "printer_id": printer_id,
+            "slots": slots,
+            "extruders": extruders,
+            "send": true,
+        }),
+    )?;
+    let Some(file) = reply.get("file").and_then(|v| v.as_str()) else {
+        return Err(other("Update SpoolBook on the Hub's computer first."));
+    };
+    if !spoolbook_vault::work::is_sent_parts_rel(file) {
+        return Err(other("The Hub returned an unexpected project path."));
+    }
+    let rebuilt: Vec<String> = reply
+        .get("rebuilt")
+        .and_then(|v| v.as_array())
+        .map(|arr| arr.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default();
+    let (root, a) = copies_of(state, id)?;
+    let parts_dir = spoolbook_vault::work::dir(&root, &a).join("parts");
+    std::fs::create_dir_all(&parts_dir).map_err(other)?;
+    spoolbook_vault::work::prune_sent_parts(&parts_dir, Duration::from_secs(86_400));
+    let name = file.strip_prefix("parts/").unwrap();
+    let source = parts_dir.join(name);
+    fetch(file, &source)?;
+    let slug_code = code.trim().to_ascii_lowercase();
+    let out_name = if slug_code.is_empty() {
+        format!("{id}_fit.3mf")
+    } else {
+        format!("{id}_{slug_code}.3mf")
+    };
+    let output = spoolbook_vault::work::new_output(
+        &root,
+        &a,
+        &out_name,
+        &format!("New project for {printer}"),
+        printer_id,
+    )
+    .map_err(other)?;
+    Ok(FitCopy {
+        source: source.display().to_string(),
+        output: output.display().to_string(),
+        rebuilt,
+    })
+}
+
+/// Builds a loose-parts `.3mf` on the Hub, fetches it into this computer's
+/// local `<work>/parts/` folder, and reserves a local working-copy output path.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn hub_parts_fit(
+    state: State<'_, Arc<AppState>>,
+    id: String,
+    parts: Vec<String>,
+    center: Option<[f64; 2]>,
+    code: String,
+    printer: String,
+    printer_id: Option<String>,
+    slots: Option<Vec<PartSlot>>,
+    extruders: Option<std::collections::HashMap<String, u32>>,
+) -> Reply<FitCopy> {
+    off(&state, move |s| {
+        let slots = slots.unwrap_or_default();
+        let extruders = extruders.unwrap_or_default();
+        parts_fit(
+            s,
+            &id,
+            &parts,
+            center,
+            &code,
+            &printer,
+            printer_id.as_deref(),
+            &slots,
+            &extruders,
+            |cmd, args| call_hub(s, cmd, args),
+            |rel, dest| {
+                let url = format!("/api/vault/file?artifact={}&path={}&work=true", in_url(&id), in_url(rel));
+                ask(s, FILE_TIME, |a, urls, token| {
+                    let (_, mut r) = link::file(a, urls, token, &url, None)?;
+                    save_beside(dest, &mut r)
+                })
+            },
+        )
+    })
+    .await
+}
+
 const FILE_TIME: Duration = Duration::from_secs(1800);
 
 fn cut_off(e: impl std::fmt::Display) -> Error {
@@ -1121,5 +1239,99 @@ mod tests {
         assert!(SENT.lock().unwrap().iter().any(|s| s.ticket == "upload:disc"));
         switch_back(&state).unwrap();
         assert!(!SENT.lock().unwrap().iter().any(|s| s.ticket == "upload:disc"));
+    }
+
+    #[test]
+    fn parts_fit_fetches_temp_project_locally_without_listing_or_backing_it_up() {
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let j = Joined { token: "t".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib-parts".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
+        switch_to(&state, &j).unwrap();
+
+        let rel = "parts/0123456789abcdef0123456789abcdef.3mf";
+        let slots = vec![PartSlot { color: "#FFFFFF".into(), material: "PLA".into(), name: "White PLA".into() }];
+        let extruders = std::collections::HashMap::from([("body.stl".into(), 1)]);
+        let fit = parts_fit(
+            &state,
+            "bin",
+            &["body.stl".into()],
+            Some([128.0, 128.0]),
+            "BL-P1S",
+            "P1S",
+            Some("p1"),
+            &slots,
+            &extruders,
+            |cmd, args| {
+                assert_eq!(cmd, "vault_parts_project");
+                assert_eq!(args["send"], json!(true));
+                assert_eq!(args["parts"], json!(["body.stl"]));
+                Ok(json!({ "file": rel, "rebuilt": ["lid.step"] }))
+            },
+            |got_rel, dest| {
+                assert_eq!(got_rel, rel);
+                std::fs::write(dest, b"parts-3mf-bytes").map_err(other)
+            },
+        )
+        .unwrap();
+
+        let src = std::path::Path::new(&fit.source);
+        let out = std::path::Path::new(&fit.output);
+        assert!(src.starts_with(dir.path().join("data")), "source must be local");
+        assert!(out.starts_with(dir.path().join("data")), "output must be local");
+        assert_eq!(src.file_name().and_then(|s| s.to_str()), Some("0123456789abcdef0123456789abcdef.3mf"));
+        assert_eq!(out.file_name().and_then(|s| s.to_str()), Some("bin_bl-p1s.3mf"));
+        assert_eq!(std::fs::read(src).unwrap(), b"parts-3mf-bytes");
+        assert_eq!(fit.rebuilt, vec!["lid.step".to_string()]);
+
+        // Source must not appear in work::list or unsent.
+        let (root, a) = copies_of(&state, "bin").unwrap();
+        let listed = spoolbook_vault::work::list(&root, &a);
+        assert!(!listed.iter().any(|w| w.file.contains("0123456789abcdef")));
+        let pending = unsent(&state).unwrap();
+        assert!(!pending.iter().any(|u| format!("{u:?}").contains("0123456789abcdef")));
+    }
+
+    #[test]
+    fn parts_fit_rejects_older_hub_and_unexpected_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let (state, _) = crate::build_state(dir.path().join("config"), dir.path().join("data"), None);
+        let j = Joined { token: "t".into(), device_id: "d".into(), library_name: "Workshop".into(), library_id: "lib-parts-err".into(), urls: vec!["https://workshop.local:8443".into()], ca_pem: "PEM".into() };
+        switch_to(&state, &j).unwrap();
+
+        // Older Hub without `file` field
+        let err = parts_fit(
+            &state,
+            "bin",
+            &["body.stl".into()],
+            None,
+            "BL-P1S",
+            "P1S",
+            None,
+            &[],
+            &std::collections::HashMap::new(),
+            |_, _| Ok(json!({ "source": "/hub/path.3mf", "output": "/hub/out.3mf", "rebuilt": [] })),
+            |_, _| panic!("must not fetch"),
+        )
+        .unwrap_err();
+        assert_eq!(err.message, "Update SpoolBook on the Hub's computer first.");
+
+        // Unexpected `file` path
+        for bad in ["../evil.3mf", "parts/widget.3mf", "0123456789abcdef0123456789abcdef.3mf"] {
+            let err = parts_fit(
+                &state,
+                "bin",
+                &["body.stl".into()],
+                None,
+                "BL-P1S",
+                "P1S",
+                None,
+                &[],
+                &std::collections::HashMap::new(),
+                |_, _| Ok(json!({ "file": bad, "rebuilt": [] })),
+                |_, _| panic!("must not fetch"),
+            )
+            .unwrap_err();
+            assert_eq!(err.message, "The Hub returned an unexpected project path.");
+        }
     }
 }
