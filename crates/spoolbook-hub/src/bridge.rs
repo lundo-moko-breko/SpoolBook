@@ -65,6 +65,14 @@ pub const SLICER_ALLOWED: &[&str] = &[
 /// Commands that name no printer.
 const ANY_PRINTER: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "save_record", "printers_live"];
 
+/// The record kinds a slicer's Device tab needs: the printer, what is loaded, and its prints.
+const SLICER_READS: &[&str] = &["companion", "stash_filament", "spool", "place", "setting", "print"];
+
+/// Whether a slicer key gets the records it asks for.
+pub(crate) fn slicer_reads(args: &Value) -> bool {
+    args.get("kind").and_then(Value::as_str).is_some_and(|k| SLICER_READS.contains(&k))
+}
+
 /// Whether a slicer key may run `cmd` with `args`: only on its own printer,
 /// and the only record it may save is a print record.
 pub(crate) fn slicer_may(device: &Device, cmd: &str, args: &Value) -> Result<(), &'static str> {
@@ -638,6 +646,11 @@ mod tests {
         assert!(slicer_may(&d, "save_record", &json!({"kind": "spool", "record": {}})).is_err());
         assert!(slicer_may(&d, "delete_record", &json!({})).is_err());
         assert!(slicer_may(&d, "printers_live", &Value::Null).is_ok());
+        assert!(slicer_reads(&json!({"kind": "spool"})) && slicer_reads(&json!({"kind": "companion"})));
+        for k in ["watcher", "note", "artifact", "journal", "shopping_item", "alert_log"] {
+            assert!(!slicer_reads(&json!({ "kind": k })), "{k}");
+        }
+        assert!(!slicer_reads(&json!({"kind": ["spool"]})) && !slicer_reads(&Value::Null));
         assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "desk-a1"})).is_ok());
         assert!(slicer_may(&d, "printer_watch_info", &json!({"id": "big-one"})).is_err());
         assert!(slicer_may(&d, "watch_status", &Value::Null).is_err());

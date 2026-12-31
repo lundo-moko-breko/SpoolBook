@@ -630,11 +630,79 @@ fn keep_label_address(state: &AppState, record: &mut Value) -> CmdResult<()> {
 fn device_may_save(kind: RecordKind, record: &Value, path: Option<&str>) -> CmdResult<()> {
     let setting = kind == RecordKind::Setting;
     if !setting && !path.is_some_and(in_settings) {
-        return Ok(());
+        device_may_touch(kind)?;
+        // A record stays among its own kind.
+        return match path {
+            Some(p) if RecordKind::from_path(p) != Some(kind) => Err("That record can't be saved there.".into()),
+            _ => Ok(()),
+        };
     }
     let id = record.get("id").and_then(Value::as_str).unwrap_or("");
     let own = setting && DEVICE_SETTINGS.contains(&id) && path.is_none_or(|p| p == format!("settings/{id}.json"));
     if own { Ok(()) } else { Err(OWNERS_SETTING.into()) }
+}
+
+/// Models and watched folders have commands of their own, which check what a
+/// device asks for; it never writes or deletes their records directly.
+fn device_may_touch(kind: RecordKind) -> CmdResult<()> {
+    match kind {
+        RecordKind::Artifact | RecordKind::Watcher => Err("Change this on the computer that runs the Hub.".into()),
+        _ => Ok(()),
+    }
+}
+
+/// Whether a printer's address may come from another device: a printer is
+/// somewhere on the network, never the Hub's own computer.
+fn device_address_ok(host: &str) -> bool {
+    let h = host.trim();
+    if h.chars().any(|c| c.is_whitespace() || matches!(c, '/' | '\\' | '@' | '?' | '#' | '%')) {
+        return false;
+    }
+    // The port goes; an IPv6 address keeps its colons.
+    let name = match h.strip_prefix('[') {
+        Some(rest) => rest.split(']').next().unwrap_or(""),
+        None if h.matches(':').count() == 1 => h.split(':').next().unwrap_or(""),
+        None => h,
+    };
+    let own = |ip: std::net::IpAddr| {
+        let ip = ip.to_canonical();
+        ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() || matches!(ip, std::net::IpAddr::V4(v) if v.is_link_local() || v.is_broadcast())
+    };
+    match name.parse::<std::net::IpAddr>() {
+        Ok(ip) => !own(ip),
+        Err(_) => {
+            let n = name.trim_end_matches('.').to_ascii_lowercase();
+            // "127.1" and "2130706433" are addresses too for some resolvers.
+            let numeric = n.split('.').all(|p| !p.is_empty() && (p.chars().all(|c| c.is_ascii_digit()) || p.starts_with("0x")));
+            !n.is_empty() && !numeric && n != "localhost" && !n.ends_with(".localhost")
+        }
+    }
+}
+
+/// Refuses a printer address from another device that points at the Hub's own
+/// computer, unless it was there already.
+fn device_printer_ok(state: &AppState, record: &Value) -> CmdResult<()> {
+    let hosts = |r: &Value| -> Vec<String> {
+        ["/scrying/host", "/network/ip", "/network/host"].iter().filter_map(|p| r.pointer(p).and_then(Value::as_str)).filter(|h| !h.trim().is_empty()).map(String::from).collect()
+    };
+    let bad: Vec<String> = hosts(record).into_iter().filter(|h| !device_address_ok(h)).collect();
+    if bad.is_empty() {
+        return Ok(());
+    }
+    let id = record.get("id").and_then(Value::as_str).unwrap_or("");
+    let lib = state.library.read().unwrap();
+    let lib = lib.as_ref().ok_or("Choose a library folder first (Library page).")?;
+    let had = lib.find_record(RecordKind::Companion, id).map_err(err)?.map(|r| hosts(&r.record)).unwrap_or_default();
+    if bad.iter().all(|h| had.contains(h)) { Ok(()) } else { Err("That address can only be set on the computer that runs the Hub.".into()) }
+}
+
+/// Wall screens and slicer keys see the shared settings only.
+fn only_shared_settings(kind: RecordKind, device: Option<&Value>, records: &mut Records) {
+    let limited = matches!(device.and_then(|d| d.get("kind")).and_then(Value::as_str), Some("viewer" | "slicer"));
+    if limited && kind == RecordKind::Setting {
+        records.records.retain(|r| r.record.get("id").and_then(Value::as_str).is_some_and(|id| DEVICE_SETTINGS.contains(&id)));
+        records.problems.clear();
+    }
 }
 
 fn save_now(
@@ -661,6 +729,9 @@ fn save_now(
     }
     if device.is_some() {
         device_may_save(kind, &record, path.as_deref())?;
+        if kind == RecordKind::Companion {
+            device_printer_ok(state, &record)?;
+        }
         // The Hub answers on the labels' address, so only its computer sets that.
         if kind == RecordKind::Setting && record.get("id").and_then(Value::as_str) == Some("labels") {
             keep_label_address(state, &mut record)?;
@@ -746,6 +817,9 @@ fn delete_now(state: &AppState, path: String, version: String, device: Option<&V
     }
     if device.is_some() && in_settings(&path) {
         return Err(OWNERS_SETTING.into());
+    }
+    if device.is_some() {
+        device_may_touch(RecordKind::from_path(&path).ok_or("That can't be deleted from here.")?)?;
     }
     let lib = state.library.read().unwrap();
     let lib = lib.as_ref().ok_or("No library folder is open.")?;
@@ -839,7 +913,9 @@ fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
         "load_printers" => return printers_now(state),
         "list_records" => {
             let a: Kind = serde_json::from_value(args).map_err(parse)?;
-            serde_json::to_value(list_now(state, a.kind)?)
+            let mut out = list_now(state, a.kind)?;
+            only_shared_settings(a.kind, device.as_ref(), &mut out);
+            serde_json::to_value(out)
         }
         "save_record" => {
             let a: Save = serde_json::from_value(args).map_err(parse)?;
@@ -1710,6 +1786,73 @@ mod tests {
         for bad in [json!({ "path": "/etc/passwd" }), json!({ "path": "media/../../x-timelapse" }), json!({ "path": base, "options": { "fps": 999 } }), json!({ "path": base, "options": { "target_secs": 5000 } })] {
             assert!(dispatch(&state, "media_timelapse_export", bad.clone()).is_err(), "{bad}");
         }
+    }
+
+    /// Phones and joined computers change what their screens offer, and nothing of the Hub's own.
+    #[test]
+    fn other_devices_keep_to_their_own_records() {
+        let (_dir, state) = test_app();
+        for kind in ["phone", "computer", "slicer"] {
+            let dev = json!({ "id": "d", "name": "Desk", "kind": kind });
+            let save = |k: &str, record: Value, path: Option<&str>| dispatch(&state, "save_record", json!({ "_device": dev, "kind": k, "record": record, "path": path }));
+            assert!(save("watcher", json!({ "id": "w", "name": "W" }), None).is_err());
+            assert!(save("artifact", json!({ "id": "a", "title": "A" }), None).is_err());
+            for path in ["watchers/w.json", "artifacts/a.json", "companions/p.json", "Watchers/w.json", "elsewhere/x.json"] {
+                assert!(save("note", json!({ "id": "n", "title": "N", "body": "" }), Some(path)).unwrap_err().contains("can't be saved there"), "{path}");
+            }
+            for path in ["artifacts/a.json", "watchers/w.json", "Artifacts/a.json", "elsewhere/x.json"] {
+                let e = dispatch(&state, "delete_record", json!({ "_device": dev, "path": path, "version": "v" })).unwrap_err();
+                assert!(e.contains("runs the Hub") || e.contains("can't be deleted"), "{path}: {e}");
+            }
+            let many = dispatch(&state, "save_records", json!({ "_device": dev, "items": [{ "kind": "watcher", "record": { "id": "w", "name": "W" } }] })).unwrap();
+            assert!(many[0]["error"].as_str().unwrap().contains("runs the Hub"), "{many}");
+            for cmd in ["vault_watcher_save", "vault_watcher_dry", "vault_watcher_delete", "vault_watcher_takeover"] {
+                assert!(dispatch(&state, cmd, json!({ "_device": dev, "id": "w", "folder": "/", "watcher": { "name": "W" } })).unwrap_err().contains("runs the Hub"), "{cmd}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_printer_from_another_device_is_never_the_hub_itself() {
+        for ok in ["192.0.2.10", "192.0.2.10:7125", "printer.local", "printer.local:7125", "[fd00::5]:7125", "fd00::5"] {
+            assert!(device_address_ok(ok), "{ok}");
+        }
+        for bad in ["", "localhost", "LOCALHOST.:80", "a.localhost", "127.0.0.1", "127.0.0.1:7130", "127.1", "2130706433", "0x7f.1", "0.0.0.0", "::1", "[::1]:80", "[::ffff:127.0.0.1]:80", "169.254.169.254", "224.0.0.251", "x@127.0.0.1", "printer.local/admin", "a b"] {
+            assert!(!device_address_ok(bad), "{bad}");
+        }
+        let (_dir, state) = test_app();
+        let phone = json!({ "id": "p", "name": "Phone", "kind": "phone" });
+        let printer = |host: &str| json!({ "id": "desk", "nickname": "Desk A1", "brand": "Bambu Lab", "model": "A1", "scrying": { "kind": "moonraker", "host": host } });
+        let save = |dev: Option<&Value>, r: Value, old: Option<&Value>| {
+            let mut a = json!({ "kind": "companion", "record": r, "path": old.map(|o| o["path"].clone()), "version": old.map(|o| o["version"].clone()) });
+            if let Some(d) = dev {
+                a["_device"] = d.clone();
+            }
+            dispatch(&state, "save_record", a)
+        };
+        let first = save(Some(&phone), printer("192.0.2.10"), None).unwrap();
+        assert!(save(Some(&phone), printer("127.0.0.1:7130"), Some(&first)).unwrap_err().contains("address"));
+        // The Hub's own computer may, and a phone can still change the rest of that printer.
+        let own = save(None, printer("127.0.0.1:7125"), Some(&first)).unwrap();
+        let mut named = printer("127.0.0.1:7125");
+        named["nickname"] = json!("Desk");
+        assert_eq!(save(Some(&phone), named, Some(&own)).unwrap()["record"]["nickname"], "Desk");
+    }
+
+    #[test]
+    fn wall_screens_and_slicers_see_shared_settings_only() {
+        let (_dir, state) = test_app();
+        for id in ["stash", "sensors"] {
+            dispatch(&state, "save_record", json!({ "kind": "setting", "record": { "id": id } })).unwrap();
+        }
+        let ids = |dev: Value| -> Vec<String> {
+            let r = dispatch(&state, "list_records", json!({ "kind": "setting", "_device": dev })).unwrap();
+            r["records"].as_array().unwrap().iter().map(|x| x["record"]["id"].as_str().unwrap().to_string()).collect()
+        };
+        for kind in ["viewer", "slicer"] {
+            assert_eq!(ids(json!({ "id": "x", "name": "x", "kind": kind })), ["stash"], "{kind}");
+        }
+        assert!(ids(json!({ "id": "x", "name": "x", "kind": "computer" })).contains(&"sensors".to_string()));
     }
 
     #[test]
