@@ -1,8 +1,10 @@
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { portal } from "./portal";
 
 /**
  * A page's side panel with file folder tabs. On a wide page it sits beside the
- * content (put away, its tabs stay at the edge); otherwise it slides out as a drawer.
+ * content (put away, its tabs stay at the edge); otherwise it slides out as a drawer,
+ * put on <body> so an iPhone doesn't draw the top bar over its tabs.
  */
 export default function SidePanel<T extends string>(props: {
   /** For screen readers and element ids: "Vault", "My filaments". */
@@ -42,7 +44,7 @@ export default function SidePanel<T extends string>(props: {
       </div>
     );
 
-  return (
+  const panel = (
     <>
       {mobileOpen && <div className={`vault-tree-backdrop ${props.className ?? ""}`} aria-hidden="true" onClick={props.onCloseMobile} />}
       <aside
@@ -87,4 +89,5 @@ export default function SidePanel<T extends string>(props: {
       </aside>
     </>
   );
+  return mobileOpen ? portal(panel) : panel;
 }

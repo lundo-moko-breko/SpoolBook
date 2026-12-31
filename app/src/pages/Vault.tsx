@@ -394,7 +394,11 @@ export default function VaultPage(props: { focus?: string | null }) {
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mq = window.matchMedia("(max-width: 599px)");
-    const onChange = (e: MediaQueryListEvent) => setIsPhone(e.matches);
+    const onChange = (e: MediaQueryListEvent) => {
+      setIsPhone(e.matches);
+      // Turned on its side, the panel sits beside the models again: no drawer.
+      if (!e.matches) setMobileTreeOpen(false);
+    };
     setIsPhone(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);

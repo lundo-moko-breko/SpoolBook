@@ -461,7 +461,7 @@ html.dock .mf-head .search, html.dock .edit-fields input, html.dock .edit-fields
   display: flex; position: fixed; inset: 0 auto 0 0; width: min(290px, 85vw); z-index: 60;
   box-shadow: 6px 0 28px rgba(0, 0, 0, 0.25); padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
 }
-.mf-side .vault-tree-close { display: inline-flex; position: static; float: none; align-self: center; margin: 0 4px 6px; }
+.mf-side .vault-tree-close { display: inline-grid; position: static; float: none; align-self: center; margin: 0 4px 6px; }
 .fs-filters { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 6px 20px; }
 .fs-filters section { margin-bottom: 12px; }
 .fs-filters h3 { margin: 0 8px 4px; font-size: 12px; font-weight: 700; color: var(--ink-3); }
@@ -6110,10 +6110,11 @@ html.dock .lore-sheet-handle {
     border-right: 1px solid var(--line);
     box-shadow: 6px 0 28px rgba(0, 0, 0, 0.25);
     z-index: 60;
+    padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
   }
   .vault-tree-close {
-    display: inline-flex;
+    display: inline-grid;
   }
 }
 
@@ -7766,6 +7767,10 @@ html.in-demo .overlay,
 html.in-demo .scan-full,
 html.in-demo .printer-picker {
   top: var(--demo-bar-total, 40px);
+}
+html.in-demo .vault-tree-panel.mobile-open {
+  top: var(--demo-bar-total, 40px);
+  padding-top: 0;
 }
 html.in-demo .wall-exit {
   top: calc(var(--demo-bar-total, 40px) + 8px);
