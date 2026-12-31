@@ -1649,7 +1649,17 @@ export interface VaultFile {
   /** tested, good, failed or archived. */
   status?: string;
   favorite?: boolean;
+  /** Per-file link: device id -> absolute path on that computer. */
+  linked?: Record<string, string>;
+  /** Last seen modification time of a linked file (nanoseconds, so not exact here). */
+  mtime?: number;
+  /** True when a linked original wasn't found on the last refresh. */
+  missing?: boolean;
 }
+
+export type VaultFileLocateResult =
+  | { status: "ok"; record: StoredRecord<Artifact> }
+  | { status: "hash_mismatch"; expected_sha256: string; actual_sha256: string; actual_size: number };
 export interface VaultPart {
   path: string;
   name: string;

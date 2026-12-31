@@ -9,8 +9,10 @@ import {
   dedupePaths,
   executeOneModelAdd,
   formatSkippedDrops,
+  isLinkablePartFileName,
   isLoosePartFileName,
   isPartsListFileName,
+  isTempOrClearedFolder,
   suggestCombinedModelName,
   type ReadyDrop,
 } from "./vaultDrop.pure.ts";
@@ -339,5 +341,56 @@ describe("vaultDrop.pure", () => {
         ["source/arm (2).stl", "Right arm"],
       ],
     );
+  });
+
+  it("identifies linkable loose parts and temporary/cleared folders", () => {
+    assert.equal(isLinkablePartFileName("lid.stl"), true);
+    assert.equal(isLinkablePartFileName("bracket.STEP"), true);
+    assert.equal(isLinkablePartFileName("mesh.ply"), true);
+    assert.equal(isLinkablePartFileName("body.amf"), true);
+    assert.equal(isLinkablePartFileName("project.3mf"), false);
+    assert.equal(isLinkablePartFileName("kit.zip"), false);
+
+    assert.equal(isTempOrClearedFolder("/Users/sam/Downloads/lid.stl"), true);
+    assert.equal(isTempOrClearedFolder("/Users/sam/Desktop/lid.stl"), true);
+    assert.equal(isTempOrClearedFolder("/var/folders/ab/cd/T/lid.stl"), true);
+    assert.equal(isTempOrClearedFolder("C:\\Users\\sam\\AppData\\Local\\Temp\\lid.stl"), true);
+    assert.equal(isTempOrClearedFolder("/Users/sam/Models/Dragon/lid.stl"), false);
+  });
+
+  it("forwards per-file link flag only for linkable loose parts in one-model add", async () => {
+    const items = [makeDrop("/Users/sam/Models/lid.stl"), makeDrop("/Users/sam/Models/project.3mf", "3mf")];
+    const linkFlags: boolean[] = [];
+    let newPlanLink: boolean | null = null;
+    const mkRec = (): StoredRecord<Artifact> => ({
+      path: "artifacts/mix.json",
+      version: "1",
+      record: {
+        id: "mix",
+        title: "Mix",
+        tags: [],
+        ownership: "personal",
+        category: "other",
+        store: "s1",
+        folder: "personal/other/mix",
+        source: { kind: "new", original_name: "" },
+        files: [],
+        parts: [],
+        created_at: "2026-12-31T00:00:00Z",
+      },
+    });
+    await executeOneModelAdd(items, null, { title: "Mix", category: "other", tags: [], link: true }, {
+      vaultNew: async (p) => {
+        newPlanLink = p.link;
+        return mkRec();
+      },
+      vaultAddFiles: async (_id, _paths, _kind, _group, link) => {
+        linkFlags.push(Boolean(link));
+        return mkRec();
+      },
+      vaultUpdate: async () => mkRec(),
+    });
+    assert.equal(newPlanLink, false);
+    assert.deepEqual(linkFlags, [true, false]);
   });
 });

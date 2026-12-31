@@ -41,9 +41,22 @@ When a model folder contains multiple STL, 3MF, or STEP parts, open the model to
 
 ## Adding files to a model
 
-Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked model stays in your own folder, so add files to it there.
+Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. By default, SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked folder model stays in your own folder, so add files to it there.
 
 When you drop or choose several model files at once in **Add a model to the Vault**, SpoolBook adds each file as its own model by default. Tick **Put them all in one model** to keep all of those STL, OBJ, STEP, or 3MF files as parts of a single model instead (folders and `.zip` files stay separate models). With that checked, you can also tick **Then make a .3mf for a printer** and pick a printer so SpoolBook opens **New project for a printer** right after the files finish adding, with all loose STL, OBJ, and STEP parts selected.
+
+### Copy or leave files where they are
+
+On the Hub's computer, you can choose **Keep the files** when adding loose 3D part files (`.stl`, `.obj`, `.step`, `.stp`, `.ply`, `.amf`) or a folder:
+
+- **Copy into the model store** (default): SpoolBook copies the files into your model store. `.3mf` projects, `.zip` archives, documents, and pictures are always copied. On joined computers and phones, uploaded files are always copied.
+- **Leave them where they are**: SpoolBook notes where each file sits on disk instead of making a second copy. SpoolBook never edits, renames, moves, or deletes your original files. Removing a linked file or moving a model to Trash removes only SpoolBook's entry and leaves your originals untouched.
+
+### Moved files and backups
+
+- If you move, rename, or delete a linked file, or disconnect the drive it lives on, SpoolBook shows it as **Not found** when you open the model. Click **Locate…** on the Hub's computer to point SpoolBook to the file's new location (SpoolBook checks that it is the same file kind and asks before accepting a file whose contents changed).
+- You can bring a single linked file, all linked files of a model, or a linked folder into the model store anytime with **Copy into the store**. SpoolBook verifies the copy and leaves your original untouched.
+- Linked files do not live inside your model store folder, so a backup of the model store does not include them. Back up their own folders separately, or use **Copy into the store** to keep a copy inside the model store.
 
 ## Working copies and revisions
 

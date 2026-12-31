@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { classifyHubPingResponse, validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, ModelTrashManifest, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, ModelTrashManifest, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultFileLocateResult, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -1664,17 +1664,49 @@ export const api = {
   async vaultWorkOverwrite(id: string, file: string, notes: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_work_overwrite", { id, file, notes });
   },
-  /** Copies more files into a model: parts into a group, documents, pictures. */
-  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = ""): Promise<StoredRecord<Artifact>> {
-    if (remote) return vcall("vault_add_files", { id, paths, kind, group });
+  /** Copies (or links loose parts) more files into a model: parts into a group, documents, pictures. */
+  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = "", link = false): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_add_files", { id, paths, kind, group, link });
     const a = previewArtifacts.find((x) => x.id === id)!;
     for (const p of paths) {
       const name = p.split(/[\\/]/).pop()!;
       const path = kind === "part" ? `source/${group ? `${group}/` : ""}${name}` : `${kind === "doc" ? "guides" : "images"}/${name}`;
-      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind });
+      const canLink = link && kind === "part" && /\.(stl|obj|step|stp|ply|amf)$/i.test(name);
+      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind, ...(canLink ? { linked: { preview: p } } : {}) });
       if (kind === "part") a.parts = [...(a.parts ?? []), { path, name: name.replace(/\.[^.]+$/, ""), group, qty: 1 }];
     }
     return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  /** Points a missing per-file link to its new path on the Hub's computer. */
+  async vaultFileLocate(id: string, path: string, target: string, acceptChanged = false): Promise<VaultFileLocateResult> {
+    if (remote) return vcall("vault_file_locate", { id, path, target, accept_changed: acceptChanged });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    const f = a.files.find((x) => x.path === path);
+    if (f) {
+      f.linked = { ...(f.linked ?? {}), preview: target };
+      f.missing = false;
+    }
+    return { status: "ok", record: { path: `artifacts/${id}.json`, version: "v", record: { ...a } } };
+  },
+  /** Copies a linked file, all linked files, or a linked folder into the model store. */
+  async vaultCopyIn(id: string, opts: { path?: string; all?: boolean } = {}): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_copy_in", { id, path: opts.path ?? null, all: !!opts.all });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    if (a.link) {
+      delete a.link;
+    } else if (opts.all) {
+      for (const f of a.files) {
+        delete f.linked;
+        delete f.missing;
+      }
+    } else if (opts.path) {
+      const f = a.files.find((x) => x.path === opts.path);
+      if (f) {
+        delete f.linked;
+        delete f.missing;
+      }
+    }
+    return { path: `artifacts/${id}.json`, version: "v", record: { ...a } };
   },
   /** The Vault model a queued sliced file came from (by its name), if any. */
   async vaultSlicedMatch(printer: string, job: string): Promise<{ artifact: string; title: string; from: string } | null> {
@@ -1962,6 +1994,15 @@ export const api = {
     }[kind];
     const picked = await open({ directory: false, multiple: true, title: kind === "part" ? "Choose parts to add" : kind === "doc" ? "Choose documents to add" : "Choose pictures to add", filters });
     return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
+  },
+  /** Picks a single replacement part file for Locate… (desktop). */
+  async pickPartFile(title: string, ext: string): Promise<string | null> {
+    const cleanExt = ext.replace(/^\./, "").toLowerCase();
+    if (!inTauri) return `~/Downloads/located.${cleanExt || "stl"}`;
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const exts = cleanExt === "step" || cleanExt === "stp" ? ["step", "stp"] : cleanExt ? [cleanExt] : ["stl", "obj", "step", "stp", "ply", "amf"];
+    const picked = await open({ directory: false, multiple: false, title, filters: [{ name: "Model file", extensions: exts }] });
+    return typeof picked === "string" ? picked : null;
   },
   /** Picks a folder (desktop). */
   async pickAnyFolder(title: string): Promise<string | null> {

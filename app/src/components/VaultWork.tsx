@@ -763,7 +763,8 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
   if (!f) return null;
   const rev = isRevision ? a.revisions?.find((r) => r.file === f.path) : undefined;
   const newestOnMain = !!rev && rev.branch === "main" && a.branches?.main === rev.id;
-  const canRename = !inHub && !a.link;
+  const isFileLinked = Boolean(f.linked && Object.keys(f.linked).length > 0);
+  const canRename = !inHub && !a.link && !isFileLinked;
   const printer = f.sliced?.printer;
   const onlyBuild = f.role === "sliced" && !!printer && a.files.filter((x) => x.role === "sliced" && x.sliced?.printer === printer).length === 1;
   const save = async () => {
@@ -781,7 +782,12 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
     setBusy(true);
     setError(null);
     try {
-      props.onSaved(await api.vaultFileDelete(a.id, f.path), `${name} is in the model's trash for 30 days. Restore it from All files › Recently deleted.`);
+      props.onSaved(
+        await api.vaultFileDelete(a.id, f.path),
+        isFileLinked
+          ? `Removed ${name} from this model. Your own file stays where it is.`
+          : `${name} is in the model's trash for 30 days. Restore it from All files › Recently deleted.`,
+      );
     } catch (e) {
       setError(errText(e));
       setBusy(false);
@@ -807,7 +813,15 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
           <label className="field wide">
             <span>File name</span>
             <input value={rename} onChange={(e) => setRename(e.target.value)} disabled={!canRename} />
-            {!canRename && <span className="from">{inHub ? "Rename files from the computer that keeps the library." : "Linked model: the file stays as it is in your folder."}</span>}
+            {!canRename && (
+              <span className="from">
+                {inHub
+                  ? "Rename files from the computer that keeps the library."
+                  : isFileLinked
+                    ? "Linked file: your own file stays as it is in your folder."
+                    : "Linked model: the file stays as it is in your folder."}
+              </span>
+            )}
           </label>
           <label className="field wide"><span>Label</span><input value={label} placeholder="Tall version, 0.12 mm detail…" onChange={(e) => setLabel(e.target.value)} /></label>
           <label className="field">
@@ -825,13 +839,19 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
         {!a.link && !newestOnMain && (
           <div className="vault-danger">
             {!confirmDelete ? (
-              <button className="btn danger small-btn" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete…</button>
+              <button className="btn danger small-btn" disabled={busy} onClick={() => setConfirmDelete(true)}>{isFileLinked ? "Remove from model…" : "Delete…"}</button>
             ) : (
               <div className="notice">
-                {rev ? `Revision ${rev.id}'s file goes to the model's trash; the revision stays in the history, marked deleted. ` : `${name} goes to the model's trash. `}
-                {onlyBuild ? `It's the only file sliced for ${printer}. ` : ""}
-                You can restore it for 30 days.{" "}
-                <button className="btn danger small-btn" disabled={busy} onClick={remove}>Delete</button>{" "}
+                {isFileLinked ? (
+                  <>Removes only the entry from this model. Your own file stays where it is.{" "}</>
+                ) : (
+                  <>
+                    {rev ? `Revision ${rev.id}'s file goes to the model's trash; the revision stays in the history, marked deleted. ` : `${name} goes to the model's trash. `}
+                    {onlyBuild ? `It's the only file sliced for ${printer}. ` : ""}
+                    You can restore it for 30 days.{" "}
+                  </>
+                )}
+                <button className="btn danger small-btn" disabled={busy} onClick={remove}>{isFileLinked ? "Remove" : "Delete"}</button>{" "}
                 <button className="btn small-btn" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep it</button>
               </div>
             )}

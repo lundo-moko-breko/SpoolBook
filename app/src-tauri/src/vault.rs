@@ -360,6 +360,8 @@ struct PathArgs {
 struct AddArgs {
     path: String,
     plan: Plan,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -367,6 +369,37 @@ struct IdArgs {
     id: String,
     #[serde(default)]
     path: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct LocateArgs {
+    id: String,
+    #[serde(default)]
+    path: Option<String>,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct FileLocateArgs {
+    id: String,
+    path: String,
+    target: String,
+    #[serde(default)]
+    accept_changed: bool,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct CopyInArgs {
+    id: String,
+    #[serde(default)]
+    path: Option<String>,
+    #[serde(default)]
+    all: bool,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
 }
 
 #[derive(Deserialize)]
@@ -442,7 +475,12 @@ pub(crate) fn categories(state: &AppState) -> Vec<naming::Category> {
     store_settings_merged(state).ok().and_then(|(s, _)| s.categories).unwrap_or_else(naming::starter_categories)
 }
 
+const HUB_ONLY_LINK: &str = "Links can only be made on the Hub's computer.";
+
 fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some() && a.plan.link {
+        return Err(HUB_ONLY_LINK.into());
+    }
     let (s, root) = store_root(state)?;
     let s = if s.store_id.is_empty() {
         // The first model: the store gets its id now.
@@ -458,7 +496,10 @@ fn add_now(state: &AppState, a: AddArgs) -> CmdResult<StoredRecord> {
 }
 
 /// A model started from just a name: its folder in the store, with no files yet.
-fn new_now(state: &AppState, plan: Plan) -> CmdResult<StoredRecord> {
+fn new_now(state: &AppState, plan: Plan, caller: Option<&Value>) -> CmdResult<StoredRecord> {
+    if caller.is_some() && plan.link {
+        return Err(HUB_ONLY_LINK.into());
+    }
     let (store, root, _) = ready_store(state)?;
     let ids: std::collections::HashSet<String> = artifacts(state)?.iter().filter_map(|r| r.record.get("id").and_then(Value::as_str).map(str::to_string)).collect();
     let art = vault::create(&root, &store, &plan, &|id| ids.contains(id))?;
@@ -771,20 +812,77 @@ fn refresh_now(state: &AppState, id: &str) -> CmdResult<StoredRecord> {
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, id)?;
     let next = vault::refresh_files(&root, &art, &device(state))?;
+    if serde_json::to_value(&next).map_err(err)? == serde_json::to_value(&art).map_err(err)? {
+        return Ok(rec);
+    }
     keep(state, &next, Some(&rec))
 }
 
-fn locate_now(state: &AppState, a: IdArgs) -> CmdResult<StoredRecord> {
+fn locate_now(state: &AppState, a: LocateArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some() {
+        return Err(HUB_ONLY_LINK.into());
+    }
     let (_, root) = store_root(state)?;
     let (mut art, rec) = find(state, &a.id)?;
     let path = a.path.ok_or("Pick the folder.")?;
-    if !Path::new(&path).is_dir() {
+    let meta = std::fs::symlink_metadata(&path).map_err(|_| format!("Folder not found: {path}"))?;
+    if meta.file_type().is_symlink() {
+        return Err("Pick the real folder, not a shortcut or symlink.".into());
+    }
+    if !meta.is_dir() {
         return Err(format!("Folder not found: {path}"));
     }
+    let canonical = std::fs::canonicalize(&path)
+        .map(|p| p.display().to_string())
+        .unwrap_or(path);
     let link = art.link.as_mut().ok_or("This model is in the model store already.")?;
-    link.paths.insert(device(state), path);
+    link.paths.insert(device(state), canonical);
     vault::write_mirror(&root, &art)?;
     keep(state, &art, Some(&rec))
+}
+
+fn file_locate_now(state: &AppState, a: FileLocateArgs) -> CmdResult<Value> {
+    if a.device.is_some() {
+        return Err(HUB_ONLY_LINK.into());
+    }
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let res = vault::locate_file(
+        &root,
+        &art,
+        &device(state),
+        &a.path,
+        Path::new(&a.target),
+        a.accept_changed,
+    )?;
+    if let Some(ref next) = res.artifact {
+        let saved = keep(state, next, Some(&rec))?;
+        Ok(json!({ "status": "ok", "record": saved }))
+    } else {
+        Ok(json!({
+            "status": "hash_mismatch",
+            "expected_sha256": res.expected_sha256,
+            "actual_sha256": res.actual_sha256,
+            "actual_size": res.actual_size,
+        }))
+    }
+}
+
+fn copy_in_now(state: &AppState, a: CopyInArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some() {
+        return Err(HUB_ONLY_LINK.into());
+    }
+    let (_, root) = store_root(state)?;
+    let (art, rec) = find(state, &a.id)?;
+    let next = if art.is_linked() {
+        vault::copy_in_folder(&root, &art, &device(state))?
+    } else if a.all {
+        vault::copy_in_all_files(&root, &art, &device(state))?
+    } else {
+        let rel = a.path.as_deref().ok_or("Which file?")?;
+        vault::copy_in_file(&root, &art, &device(state), rel)?
+    };
+    keep(state, &next, Some(&rec))
 }
 
 fn remove_now(state: &AppState, id: &str) -> CmdResult<()> {
@@ -1003,13 +1101,20 @@ struct AddFilesArgs {
     kind: String,
     #[serde(default)]
     group: String,
+    #[serde(default)]
+    link: bool,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
 }
 
 fn add_files_now(state: &AppState, a: AddFilesArgs) -> CmdResult<StoredRecord> {
+    if a.device.is_some() && a.link {
+        return Err(HUB_ONLY_LINK.into());
+    }
     let (_, root) = store_root(state)?;
     let (art, rec) = find(state, &a.id)?;
     let paths: Vec<std::path::PathBuf> = a.paths.iter().map(std::path::PathBuf::from).collect();
-    let next = vault::add_files(&root, &art, &device(state), &paths, &a.kind, &a.group)?;
+    let next = vault::add_files(&root, &art, &device(state), &paths, &a.kind, &a.group, a.link)?;
     keep(state, &next, Some(&rec))
 }
 
@@ -1850,13 +1955,18 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_project_mesh" => project_mesh_now(state, serde_json::from_value(args).map_err(parse)?),
         "vault_inspect" => inspect_now(&serde_json::from_value::<PathArgs>(args).map_err(parse)?.path),
         "vault_add" => to(serde_json::to_value(add_now(state, serde_json::from_value(args).map_err(parse)?)?)),
-        "vault_new" => to(serde_json::to_value(new_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_new" => {
+            let caller = args.get("_device").cloned();
+            to(serde_json::to_value(new_now(state, serde_json::from_value(args).map_err(parse)?, caller.as_ref())?))
+        }
         "vault_revision" => to(serde_json::to_value(revision_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_update" => to(serde_json::to_value(update_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_image" => to(serde_json::to_value(image_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_open" => open_now(state, serde_json::from_value(args).map_err(parse)?).map(|_| Value::Null),
         "vault_refresh" => to(serde_json::to_value(refresh_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
         "vault_locate" => to(serde_json::to_value(locate_now(state, serde_json::from_value(args).map_err(parse)?)?)),
+        "vault_file_locate" => file_locate_now(state, serde_json::from_value(args).map_err(parse)?),
+        "vault_copy_in" => to(serde_json::to_value(copy_in_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_remove" => remove_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id).map(|_| Value::Null),
         "vault_model_trash" => {
             let a: ModelTrashArgs = serde_json::from_value(args).map_err(parse)?;
@@ -2396,5 +2506,167 @@ mod tests {
         }
         assert_eq!(got["artifact"]["title"], "Widget Edited Concurrently");
         assert_eq!(got["deleted_by"], "this computer");
+    }
+
+    #[test]
+    fn remote_device_cannot_create_or_locate_links_and_local_owner_can() {
+        let (dir, state, _lib_dir) = test_state();
+        let phone = json!({ "id": "p1", "name": "iPhone", "kind": null });
+        let joined = json!({ "id": "c1", "name": "Laptop", "kind": "computer" });
+
+        let orig_dir = dir.path().join("external");
+        std::fs::create_dir_all(&orig_dir).unwrap();
+        let stl_a = orig_dir.join("lid.stl");
+        let stl_b = orig_dir.join("base.stl");
+        let stl_moved = orig_dir.join("lid-moved.stl");
+        let stl_changed = orig_dir.join("lid-changed.stl");
+        std::fs::write(&stl_a, b"solid lid\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid lid\n").unwrap();
+        std::fs::write(&stl_b, b"solid base\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 2 0 0\nvertex 0 2 0\nendloop\nendfacet\nendsolid base\n").unwrap();
+        std::fs::write(&stl_changed, b"solid lid2\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 3 0 0\nvertex 0 3 0\nendloop\nendfacet\nendsolid lid2\n").unwrap();
+
+        // Local owner creates a linked model via vault_add (link: true)
+        let added = dispatch(
+            &state,
+            "vault_add",
+            json!({
+                "path": stl_a.display().to_string(),
+                "plan": { "title": "Box", "link": true }
+            }),
+        )
+        .unwrap();
+        let art_id = added["record"]["id"].as_str().unwrap().to_string();
+
+        // Remote devices cannot link via vault_add, vault_new, vault_add_files, vault_locate, vault_file_locate, or vault_copy_in.
+        for dev in [&phone, &joined] {
+            let err = dispatch(
+                &state,
+                "vault_add",
+                json!({
+                    "path": stl_a.display().to_string(),
+                    "plan": { "title": "Remote", "link": true },
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+
+            let err = dispatch(
+                &state,
+                "vault_new",
+                json!({
+                    "title": "RemoteNew",
+                    "link": true,
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+
+            let err = dispatch(
+                &state,
+                "vault_add_files",
+                json!({
+                    "id": art_id,
+                    "paths": [stl_b.display().to_string()],
+                    "kind": "part",
+                    "link": true,
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+
+            let err = dispatch(
+                &state,
+                "vault_locate",
+                json!({
+                    "id": art_id,
+                    "path": orig_dir.display().to_string(),
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+
+            let err = dispatch(
+                &state,
+                "vault_file_locate",
+                json!({
+                    "id": art_id,
+                    "path": "source/lid.stl",
+                    "target": stl_a.display().to_string(),
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+
+            let err = dispatch(
+                &state,
+                "vault_copy_in",
+                json!({
+                    "id": art_id,
+                    "path": "source/lid.stl",
+                    "_device": dev
+                }),
+            )
+            .unwrap_err();
+            assert!(err.contains("Hub's computer"), "{err}");
+        }
+
+        // Local owner adds a second linked part via vault_add_files
+        dispatch(
+            &state,
+            "vault_add_files",
+            json!({
+                "id": art_id,
+                "paths": [stl_b.display().to_string()],
+                "kind": "part",
+                "link": true
+            }),
+        )
+        .unwrap();
+
+        // Move stl_a -> stl_moved; locate with changed file first -> hash_mismatch, then accept_changed -> ok
+        std::fs::rename(&stl_a, &stl_moved).unwrap();
+        let mismatch = dispatch(
+            &state,
+            "vault_file_locate",
+            json!({
+                "id": art_id,
+                "path": "source/lid.stl",
+                "target": stl_changed.display().to_string(),
+                "accept_changed": false
+            }),
+        )
+        .unwrap();
+        assert_eq!(mismatch["status"], "hash_mismatch");
+
+        let ok = dispatch(
+            &state,
+            "vault_file_locate",
+            json!({
+                "id": art_id,
+                "path": "source/lid.stl",
+                "target": stl_changed.display().to_string(),
+                "accept_changed": true
+            }),
+        )
+        .unwrap();
+        assert_eq!(ok["status"], "ok");
+
+        // Local owner copies all linked files into the store via vault_copy_in
+        let copied = dispatch(
+            &state,
+            "vault_copy_in",
+            json!({
+                "id": art_id,
+                "all": true
+            }),
+        )
+        .unwrap();
+        let files = copied["record"]["files"].as_array().unwrap();
+        assert!(files.iter().all(|f| f.get("linked").is_none() || f["linked"].is_null()));
+        assert!(stl_changed.is_file() && stl_b.is_file(), "originals untouched");
     }
 }

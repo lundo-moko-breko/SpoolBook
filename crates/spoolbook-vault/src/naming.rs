@@ -299,6 +299,30 @@ pub fn role_of(path: &str) -> &'static str {
     }
 }
 
+/// Loose 3D part formats that can be linked where they are (never `.3mf`,
+/// `.zip`, sliced files, or pictures).
+pub fn part_kind(path: &str) -> Option<&'static str> {
+    let lower = path.to_ascii_lowercase();
+    let name = lower.rsplit('/').next().unwrap_or(&lower);
+    if name.ends_with(".gcode.3mf") || name.ends_with(".gcode") || name.ends_with(".bgcode") {
+        return None;
+    }
+    let ext = name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
+    match ext {
+        "stl" => Some("stl"),
+        "obj" => Some("obj"),
+        "step" | "stp" => Some("step"),
+        "ply" => Some("ply"),
+        "amf" => Some("amf"),
+        _ => None,
+    }
+}
+
+/// True when `path` is a loose part file that SpoolBook can link in place.
+pub fn is_linkable_part(path: &str) -> bool {
+    part_kind(path).is_some()
+}
+
 /// Files the computer or a cloud drive left behind, never brought in.
 pub fn is_junk(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();

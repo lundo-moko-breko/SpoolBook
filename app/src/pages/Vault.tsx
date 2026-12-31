@@ -113,6 +113,9 @@ import {
   dedupePaths,
   executeOneModelAdd,
   formatSkippedDrops,
+  isLinkablePartFileName,
+  isTempOrClearedFolder,
+  LINK_WARNING,
   ONE_MODEL_PRINTER_KEY,
   ONE_MODEL_STORAGE_KEY,
   suggestCombinedModelName,
@@ -1420,7 +1423,7 @@ export default function VaultPage(props: { focus?: string | null }) {
         {selecting && confirmBulkTrash && selectedRecords.length > 0 && (() => {
           const fileCount = selectedRecords.reduce((n, r) => n + r.record.files.length, 0);
           const totalBytes = selectedRecords.reduce((n, r) => n + r.record.files.reduce((s, f) => s + f.size, 0), 0);
-          const anyLinked = selectedRecords.some((r) => Boolean(r.record.link));
+          const anyLinked = selectedRecords.some((r) => Boolean(r.record.link || r.record.files.some((f) => f.linked && Object.keys(f.linked).length > 0)));
           return (
             <div className="notice error" role="alert">
               Move {selectedRecords.length === 1 ? `“${selectedRecords[0].record.title}”` : `${selectedRecords.length} models`} to Trash? ({fileCount} {fileCount === 1 ? "file" : "files"}, {size(totalBytes)}).{" "}
@@ -1624,7 +1627,7 @@ function kindTags(a: Artifact): string[] {
   const revs = a.revisions?.length ?? 0;
   if (revs > 1) out.push(`${revs} revisions`);
   if (a.files.some((f) => f.role === "sliced")) out.push("Sliced");
-  if (a.link) out.push("Linked");
+  if (a.link || a.files.some((f) => f.linked && Object.keys(f.linked).length > 0)) out.push("Linked");
   return out;
 }
 
@@ -1793,7 +1796,10 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
   const [license, setLicense] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
-  const [link, setLink] = useState(false);
+  const canChooseLink = !props.joined && !inHub;
+  // Copying is the default, every time.
+  const [linkPicked, setLink] = useState(false);
+  const link = canChooseLink && linkPicked;
   const [oneModelPref, setOneModelPref] = useState<boolean>(() => {
     try {
       return localStorage.getItem(ONE_MODEL_STORAGE_KEY) === "1";
@@ -1869,7 +1875,6 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
         setLicense(only.look.license ?? "");
         setUrl(only.look.url || props.startUrl || "");
         setDescription(only.look.description ?? "");
-        setLink(false);
         return;
       }
       setBatch(ready);
@@ -1879,7 +1884,6 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
       setLicense("");
       setUrl("");
       setDescription("");
-      setLink(false);
     })();
     return () => {
       gone = true;
@@ -1948,10 +1952,11 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
   };
   const add = async () => {
     if (!path || !look) return;
-    setBusy(link ? "Linking…" : "Copying into the model store…");
+    const effectiveLink = canChooseLink && Boolean(look.can_link) && link;
+    setBusy(effectiveLink ? "Linking…" : "Copying into the model store…");
     setError(null);
     try {
-      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link });
+      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link: effectiveLink });
       props.onAdded(r);
     } catch (e) {
       setError(errText(e));
@@ -1979,11 +1984,11 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
             kind: kind.trim() || null,
             url: url.trim() || null,
             description: description.trim() || null,
-            link: false,
+            link: canChooseLink && link,
           },
           {
             vaultNew: (p) => api.vaultNew(p),
-            vaultAddFiles: (id, ps, k, g) => api.vaultAddFiles(id, ps, k, g),
+            vaultAddFiles: (id, ps, k, g, l) => api.vaultAddFiles(id, ps, k, g, l),
             vaultUpdate: (id, changes) => api.vaultUpdate(id, changes),
             onProgress: (msg) => setBusy(msg),
             onModelUpdated: (m) => {
@@ -2030,7 +2035,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
           kind: kind.trim() || null,
           url: item.look.url || "",
           description: description.trim() || item.look.description || "",
-          link: false,
+          link: canChooseLink && Boolean(item.look.can_link) && link,
         });
         added.push(r);
       } catch (e) {
@@ -2202,7 +2207,6 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
                           setLicense(only.look.license ?? "");
                           setUrl(only.look.url || "");
                           setDescription(only.look.description ?? "");
-                          setLink(false);
                         } else {
                           setBatch(next);
                           if (!modelTitleEdited) setModelTitle(suggestCombinedModelName(next));
@@ -2217,6 +2221,26 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
             </div>
             {/* The model has these already once it's made. */}
             {!createdModel && <>
+            {canChooseLink && batch.some((b) => b.look.can_link || isLinkablePartFileName(b.name)) && (
+              <div className="field wide">
+                <span>Keep the files</span>
+                <div className="seg">
+                  <button type="button" className={!link ? "on" : ""} disabled={!!busy} onClick={() => setLink(false)}>Copy into the model store</button>
+                  <button type="button" className={link ? "on" : ""} disabled={!!busy} onClick={() => setLink(true)}>Leave them where they are</button>
+                </div>
+                <span className="from">
+                  {link
+                    ? LINK_WARNING
+                    : "Copied into source/ inside each model's folder in the model store."}
+                </span>
+                {link && batch.some((b) => (b.look.can_link || isLinkablePartFileName(b.name)) && isTempOrClearedFolder(b.path)) && (
+                  <span className="from">Some of these files are in Downloads, Desktop or a temporary folder that gets cleaned out. Consider moving them or copying them into the model store instead.</span>
+                )}
+                {link && batch.some((b) => !b.look.can_link && !isLinkablePartFileName(b.name)) && (
+                  <span className="from">.3mf projects, .zip archives and pictures are always copied into the model store.</span>
+                )}
+              </div>
+            )}
             <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
             <DetailsFields idPrefix="vault-add-batch" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
             <label className="field wide">
@@ -2265,21 +2289,33 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
                 <span>Notes</span>
                 <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
               </label>
-              {look.can_link && (
+              {canChooseLink && look.can_link && (
                 <div className="field wide">
                   <span>Keep the files</span>
                   <div className="seg">
-                    <button className={!link ? "on" : ""} onClick={() => setLink(false)}>Copy into the model store</button>
-                    <button className={link ? "on" : ""} onClick={() => setLink(true)}>Leave them where they are</button>
+                    <button type="button" className={!link ? "on" : ""} disabled={!!busy} onClick={() => setLink(false)}>Copy into the model store</button>
+                    <button type="button" className={link ? "on" : ""} disabled={!!busy} onClick={() => setLink(true)}>Leave them where they are</button>
                   </div>
                   <span className="from">
                     {link
-                      ? "Linked: SpoolBook lists the folder where it is and puts a LOCATION.txt with a shortcut in the model store, so anyone browsing there finds it. Copy it in later to keep revisions."
+                      ? (look.kind === "folder"
+                          ? `Linked: SpoolBook lists the folder where it is and puts a LOCATION.txt with a shortcut in the model store. ${LINK_WARNING}`
+                          : LINK_WARNING)
                       : `Copied as it is into source/, in ${props.store.path.replace(/\/$/, "")}/${where}/`}
+                  </span>
+                  {link && look.kind !== "folder" && path && isTempOrClearedFolder(path) && (
+                    <span className="from">This file is in Downloads, Desktop or a temporary folder that gets cleaned out. Consider moving it or copying it into the model store instead.</span>
+                  )}
+                </div>
+              )}
+              {(!canChooseLink || !look.can_link) && (
+                <div className="field wide">
+                  <span className="from">
+                    {!look.can_link ? ".3mf projects and .zip archives are always copied into the model store. " : ""}
+                    Goes to {props.store.path.replace(/\/$/, "")}/{where}/
                   </span>
                 </div>
               )}
-              {!look.can_link && <div className="field wide"><span className="from">Goes to {props.store.path.replace(/\/$/, "")}/{where}/</span></div>}
             </div>
           </div>
         )}
@@ -2288,7 +2324,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; jo
           {blank && <button className="btn" disabled={!!busy} onClick={() => { setBlank(false); setError(null); }}>Back</button>}
           <button className="btn" disabled={!!busy} onClick={closeModal}>{createdModel ? "Open model" : "Cancel"}</button>
           {blank && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={create}>Create</button>}
-          {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{link ? "Link it" : "Add to the Vault"}</button>}
+          {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{canChooseLink && look.can_link && link ? "Link it" : "Add to the Vault"}</button>}
           {batch.length > 0 && (
             <button
               className="btn primary"
@@ -2347,6 +2383,61 @@ function ArtifactView(props: {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [confirmTrash, setConfirmTrash] = useState(false);
   const [trashing, setTrashing] = useState(false);
+  const linkedFiles = a.files.filter((f) => f.linked && Object.keys(f.linked).length > 0);
+  const hasPerFileLinks = linkedFiles.length > 0;
+  const [locateConfirm, setLocateConfirm] = useState<{ path: string; target: string; expectedSha: string; actualSha: string; actualSize: number } | null>(null);
+  const [copyingIn, setCopyingIn] = useState<string | null>(null);
+  const locateLinkedFile = async (relPath: string) => {
+    setError(null);
+    const name = relPath.split("/").pop() ?? relPath;
+    const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+    const picked = await api.pickPartFile(`Where is ${name} now?`, ext);
+    if (!picked) return;
+    try {
+      const res = await api.vaultFileLocate(a.id, relPath, picked, false);
+      if (res.status === "ok" && res.record) {
+        props.onSaved(res.record);
+        setNote("Found it.");
+      } else if (res.status === "hash_mismatch") {
+        setLocateConfirm({
+          path: relPath,
+          target: picked,
+          expectedSha: res.expected_sha256 ?? "",
+          actualSha: res.actual_sha256 ?? "",
+          actualSize: res.actual_size ?? 0,
+        });
+      }
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  const confirmLocateMismatch = async () => {
+    if (!locateConfirm) return;
+    setError(null);
+    try {
+      const res = await api.vaultFileLocate(a.id, locateConfirm.path, locateConfirm.target, true);
+      if (res.status === "ok" && res.record) {
+        props.onSaved(res.record);
+        setNote("Updated the linked file.");
+      }
+      setLocateConfirm(null);
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  const copyIn = async (opts: { path?: string; all?: boolean }, key: string) => {
+    setCopyingIn(key);
+    setError(null);
+    try {
+      const r = await api.vaultCopyIn(a.id, opts);
+      props.onSaved(r);
+      setNote(opts.path ? "Copied into the model store. Your original file stays where it is." : "Copied into the model store. Your original files stay where they are.");
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setCopyingIn(null);
+    }
+  };
   const [workCount, setWorkCount] = useState<number | null>(null);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [previewing, setPreviewing] = useState<GcodeSource | null>(null);
@@ -2455,6 +2546,17 @@ function ArtifactView(props: {
   const useSlicer = slicers.find((s) => s.id === slicer) ?? slicers.find((s) => s.id === "orcaslicer") ?? slicers[0];
 
   const here = !a.link || !!a.link.paths[props.store.device];
+  // Originals can move at any time: look once when the model opens, so a
+  // missing one says so and offers Locate….
+  const checkLinks = hasPerFileLinks && desktop && !joined;
+  const onSavedRef = useRef(props.onSaved);
+  onSavedRef.current = props.onSaved;
+  useEffect(() => {
+    if (!checkLinks) return;
+    let gone = false;
+    api.vaultRefresh(a.id).then((r) => { if (!gone) onSavedRef.current(r); }).catch(() => {});
+    return () => { gone = true; };
+  }, [a.id, checkLinks]);
   const { fitAsked, onFitTaken } = props;
   useEffect(() => {
     if (!fitAsked) return;
@@ -2587,6 +2689,22 @@ function ArtifactView(props: {
                 Locate it on this computer
               </button>
             )}
+          </div>
+        )}
+        {a.link && here && desktop && !joined && (
+          <div className="notice">
+            This model is linked to a folder on this computer ({a.link.paths[props.store.device]}).{" "}
+            <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ all: true }, "folder")}>
+              {copyingIn === "folder" ? "Copying…" : "Copy into the store"}
+            </button>
+          </div>
+        )}
+        {!a.link && hasPerFileLinks && desktop && !joined && (
+          <div className="notice">
+            {linkedFiles.length === 1 ? "1 part file is linked outside the model store." : `${linkedFiles.length} part files are linked outside the model store.`}{" "}
+            <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ all: true }, "all")}>
+              {copyingIn === "all" ? "Copying…" : linkedFiles.length === 1 ? "Copy into the store" : "Copy all linked files into the store"}
+            </button>
           </div>
         )}
         {a.files.length === 0 && !a.link && (
@@ -2755,6 +2873,10 @@ function ArtifactView(props: {
             a={a}
             canOpen={here}
             canEdit={true}
+            device={props.store.device}
+            canManageLinks={desktop && !joined}
+            onLocateFile={locateLinkedFile}
+            onCopyInFile={(p) => void copyIn({ path: p }, p)}
             onView={(p) => here && setViewing({ path: p.path, title: p.name })}
             onShow={(p) => desktop && here && !joined && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}
@@ -2799,14 +2921,32 @@ function ArtifactView(props: {
           <summary><h3>All files ({a.files.length}, {size(a.files.reduce((n, f) => n + f.size, 0))})</h3></summary>
           <table className="vault-table">
             <tbody>
-              {a.files.map((f) => (
+              {a.files.map((f) => {
+                const linkedPath = f.linked ? (f.linked[props.store.device] ?? Object.values(f.linked)[0]) : undefined;
+                return (
                 <tr key={f.path}>
-                  <td className="vault-path">{f.path}{f.label ? <span className="muted"> · {f.label}</span> : null}</td>
+                  <td className="vault-path">
+                    {f.path}
+                    {f.label ? <span className="muted"> · {f.label}</span> : null}
+                    {linkedPath && <span className="tag" title={linkedPath}>Linked</span>}
+                    {f.missing && <span className="tag vault-stale">Not found</span>}
+                  </td>
                   <td className="muted small">{f.role}</td>
                   <td className="muted small vault-meta">{size(f.size)}</td>
-                  <td className="vault-actions">{here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}</td>
+                  <td className="vault-actions">
+                    {f.missing && desktop && !joined && (
+                      <button className="btn small-btn" onClick={() => void locateLinkedFile(f.path)}>Locate…</button>
+                    )}
+                    {linkedPath && !f.missing && desktop && !joined && (
+                      <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ path: f.path }, f.path)}>
+                        {copyingIn === f.path ? "Copying…" : "Copy into the store"}
+                      </button>
+                    )}
+                    {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           <RecentlyDeleted a={a} stamp={a.updated_at ?? ""} onRestored={(r) => { props.onSaved(r); setNote("Restored."); }} onError={setError} />
@@ -2823,7 +2963,7 @@ function ArtifactView(props: {
                 <div className="notice error" role="alert">
                   Move “{a.title}” to Trash? ({a.files.length} {a.files.length === 1 ? "file" : "files"}, {size(totalBytes)}
                   {workCount && workCount > 0 ? `, ${workCount} unsaved working ${workCount === 1 ? "copy" : "copies"}` : ""}).{" "}
-                  {a.link && "Your own files stay where they are. "}
+                  {(a.link || hasPerFileLinks) && "Your own files stay where they are. "}
                   {(inHub || joined) && "It can be put back or deleted for good on the Hub's computer. "}
                   <button
                     type="button"
@@ -2886,7 +3026,7 @@ function ArtifactView(props: {
         })()}
       </div>
       {editing && <EditDetails a={a} cats={cats} vaultValues={props.vaultValues} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
-      {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
+      {addingFiles && <AddFiles joined={joined} a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {sheetFor && (
         <ProjectSheet
           a={a}
@@ -2903,6 +3043,23 @@ function ArtifactView(props: {
             previewSliced: here ? (p) => preview(p, false) : undefined,
           }}
         />
+      )}
+      {locateConfirm && (
+        <div className="overlay center" onClick={() => setLocateConfirm(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>File has changed</h2>
+            <p>
+              The file you picked ({locateConfirm.target}) does not match the original content recorded for <code>{locateConfirm.path}</code> ({size(locateConfirm.actualSize)}).
+            </p>
+            <p className="muted small">
+              If you edited the file or want to use this version instead, you can accept it and SpoolBook will update the record.
+            </p>
+            <div className="modal-foot">
+              <button className="btn" onClick={() => setLocateConfirm(null)}>Cancel</button>
+              <button className="btn primary" onClick={() => void confirmLocateMismatch()}>Use this file anyway</button>
+            </div>
+          </div>
+        </div>
       )}
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
       {previewing && <GcodeViewer source={previewing} onClose={() => setPreviewing(null)} />}

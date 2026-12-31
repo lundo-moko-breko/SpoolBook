@@ -172,9 +172,23 @@ pub struct FileEntry {
     /// The one to use first (for its printer, when it's sliced).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub favorite: bool,
+    /// Linked loose part: the file stays outside the store, by computer
+    /// (`device -> absolute path`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked: Option<BTreeMap<String, String>>,
+    /// Last observed modification time (epoch nanoseconds) for a linked file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mtime: Option<u64>,
+    /// True when a linked file's original was missing during the last check.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub missing: bool,
 }
 
 impl FileEntry {
+    pub fn is_linked(&self) -> bool {
+        self.linked.as_ref().is_some_and(|m| !m.is_empty())
+    }
+
     /// Copies what you set on a file (label, notes, status, favorite, sliced facts).
     pub fn keep_meta(&mut self, old: &FileEntry) {
         self.label = old.label.clone();

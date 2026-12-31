@@ -2,6 +2,8 @@ import type { Artifact, StoredRecord, VaultInspect, VaultPart, VaultPlan } from 
 
 export const ONE_MODEL_STORAGE_KEY = "spoolbook.vault.dropOneModel";
 export const ONE_MODEL_PRINTER_KEY = "spoolbook.vault.dropPrinterId";
+export const LINK_WARNING =
+  "SpoolBook only notes where they are. If you move, rename or delete them, or the drive isn't connected, SpoolBook can't open or print them.";
 
 export interface SkippedDrop {
   path: string;
@@ -64,6 +66,24 @@ export function isPartsListFileName(name: string): boolean {
 /** True when a file name is a loose part that FitToPrinter can turn into a .3mf. */
 export function isLoosePartFileName(name: string): boolean {
   return /\.(stl|obj|step|stp)$/i.test(basenameOf(name));
+}
+
+/** True when a file name is a loose part that may be linked in place (STL, OBJ, STEP, PLY, AMF). */
+export function isLinkablePartFileName(name: string): boolean {
+  const lower = basenameOf(name).toLowerCase();
+  if (lower.endsWith(".3mf") || lower.endsWith(".zip")) return false;
+  return /\.(stl|obj|step|stp|ply|amf)$/i.test(lower);
+}
+
+/** True when a path sits in Downloads, Desktop, or a temporary/cache folder that people often clear. */
+export function isTempOrClearedFolder(path: string): boolean {
+  const norm = path.replace(/\\/g, "/").toLowerCase();
+  if (/(^|\/)var\/folders\//.test(norm) || /(^|\/)appdata\/local\/temp(\/|$)/.test(norm)) {
+    return true;
+  }
+  const segments = norm.split("/").filter(Boolean);
+  const parentSegments = segments.slice(0, -1);
+  return parentSegments.some((s) => s === "downloads" || s === "desktop" || s === "tmp" || s === "temp" || s === "caches");
 }
 
 /** Whether a dropped/chosen batch may be combined into a single model. */
@@ -144,7 +164,7 @@ export function batchAddLabel(count: number, oneModel = false, retrying = false)
 
 export interface OneModelAddOps {
   vaultNew: (plan: VaultPlan) => Promise<StoredRecord<Artifact>>;
-  vaultAddFiles: (id: string, paths: string[], kind: "part" | "doc" | "image", group?: string) => Promise<StoredRecord<Artifact>>;
+  vaultAddFiles: (id: string, paths: string[], kind: "part" | "doc" | "image", group?: string, link?: boolean) => Promise<StoredRecord<Artifact>>;
   vaultUpdate: (id: string, changes: { parts: VaultPart[] }) => Promise<StoredRecord<Artifact>>;
   onProgress?: (text: string) => void;
   onModelUpdated?: (model: StoredRecord<Artifact>) => void;
@@ -174,7 +194,7 @@ export async function executeOneModelAdd(
   let model = existingModel;
   if (!model) {
     ops.onProgress?.("Making its folder…");
-    model = await ops.vaultNew(plan);
+    model = await ops.vaultNew({ ...plan, link: false });
     ops.onModelUpdated?.(model);
   }
   const failed: SkippedDrop[] = [];
@@ -187,7 +207,8 @@ export async function executeOneModelAdd(
     ops.onProgress?.(`Adding ${i + 1} of ${items.length}…`);
     const beforePaths = new Set((model.record.parts ?? []).map((p) => p.path));
     try {
-      const next = await ops.vaultAddFiles(model.record.id, [item.path], "part");
+      const linkThis = Boolean(plan.link && isLinkablePartFileName(item.name));
+      const next = await ops.vaultAddFiles(model.record.id, [item.path], "part", "", linkThis);
       model = next;
       succeededCount += 1;
       const addedPart = (next.record.parts ?? []).find((p) => !beforePaths.has(p.path));

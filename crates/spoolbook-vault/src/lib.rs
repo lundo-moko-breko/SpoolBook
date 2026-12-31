@@ -162,8 +162,39 @@ fn counts(files: &[InFile]) -> (usize, usize, usize) {
     (c("model"), c("image"), c("doc"))
 }
 
+fn file_mtime(meta: &fs::Metadata) -> Option<u64> {
+    meta.modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos().min(u64::MAX as u128) as u64)
+}
+
+/// Verifies `path` is a real regular file (never a symlink or folder) and
+/// returns its metadata and canonical absolute path.
+fn check_regular_file(path: &Path) -> Result<(fs::Metadata, PathBuf)> {
+    let meta = fs::symlink_metadata(path)
+        .map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
+    if meta.file_type().is_symlink() {
+        return Err("Symlinks can't be linked. Pick the real file instead.".into());
+    }
+    if !meta.file_type().is_file() {
+        return Err("Only a regular file can be linked here, not a folder.".into());
+    }
+    let abs = fs::canonicalize(path)
+        .map_err(|e| format!("Couldn't resolve {}: {e}", path.display()))?;
+    let abs_meta = fs::symlink_metadata(&abs)
+        .map_err(|e| format!("Couldn't open {}: {e}", abs.display()))?;
+    if !abs_meta.file_type().is_file() {
+        return Err("Only a regular file can be linked here, not a folder.".into());
+    }
+    Ok((meta, abs))
+}
+
 /// Looks at a `.3mf`, STL/STEP/OBJ, folder or `.zip` without changing it.
 pub fn inspect(path: &Path) -> Result<Inspect> {
+    let lmeta = fs::symlink_metadata(path)
+        .map_err(|e| format!("Couldn't open {}: {e}", path.display()))?;
+    let is_symlink = lmeta.file_type().is_symlink();
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -176,7 +207,7 @@ pub fn inspect(path: &Path) -> Result<Inspect> {
     if path.is_dir() {
         out.kind = "folder".into();
         out.title = title_from_name(&format!("{name}.x"));
-        out.can_link = true;
+        out.can_link = !is_symlink && lmeta.file_type().is_dir();
         let files = walk(path)?;
         if files.is_empty() {
             return Err("That folder has no files in it.".into());
@@ -296,6 +327,9 @@ pub fn inspect(path: &Path) -> Result<Inspect> {
                     .or_else(|| pictures::render_file(path, THUMB_SIZE, MAX_RENDER));
             } else {
                 out.kind = "model".into();
+                out.can_link = !is_symlink
+                    && lmeta.file_type().is_file()
+                    && naming::is_linkable_part(&name);
                 out.cover_png = pictures::render_file(path, THUMB_SIZE, MAX_RENDER);
             }
         }
@@ -584,7 +618,7 @@ pub fn create(
 /// Gives a model without a cover its first one: `found` (a slicer's picture),
 /// else the best of its own pictures, else a drawing of its biggest part.
 /// Linked models are left alone, since their folder is yours.
-fn first_cover(root: &Path, a: &mut Artifact, found: Option<Vec<u8>>) -> Result<()> {
+fn first_cover(root: &Path, a: &mut Artifact, device: &str, found: Option<Vec<u8>>) -> Result<()> {
     if a.cover.is_some() || a.is_linked() {
         return Ok(());
     }
@@ -593,7 +627,8 @@ fn first_cover(root: &Path, a: &mut Artifact, found: Option<Vec<u8>>) -> Result<
         let mut imgs: Vec<&FileEntry> = a.files.iter().filter(|f| f.role == "image").collect();
         imgs.sort_by_key(|f| cover_rank(&f.path));
         let own = imgs.iter().find_map(|f| {
-            let png = pictures::thumbnail(&fs::read(dir.join(&f.path)).ok()?, THUMB_SIZE)?;
+            let p = file_path(a, root, device, &f.path).ok()?;
+            let png = pictures::thumbnail(&fs::read(p).ok()?, THUMB_SIZE)?;
             Some((f.path.clone(), png))
         });
         if let Some((path, png)) = own {
@@ -607,7 +642,7 @@ fn first_cover(root: &Path, a: &mut Artifact, found: Option<Vec<u8>>) -> Result<
             .files
             .iter()
             .filter(|f| matches!(f.role.as_str(), "model" | "base"))
-            .map(|f| (dir.join(&f.path), f.size))
+            .filter_map(|f| file_path(a, root, device, &f.path).ok().map(|p| (p, f.size)))
             .collect();
         biggest_stl(paths.iter().map(|(p, n)| (p.to_str().unwrap_or(""), p.as_path(), *n)))
             .or_else(|| paths.first().map(|(p, _)| p.as_path()))
@@ -653,7 +688,7 @@ pub fn ingest(
     }
     let look = inspect(src)?;
     if plan.link && !look.can_link {
-        return Err("Only a folder can be linked where it is. A single file is copied in.".into());
+        return Err("Only folders and loose part files (STL, OBJ, STEP, PLY, AMF) can be linked where they are. Projects (.3mf), archives (.zip) and pictures are always copied in.".into());
     }
     let (id, folder) = free_id(root, plan, taken);
     let dest = root.join(&folder);
@@ -671,7 +706,11 @@ pub fn ingest(
         }
         a.plates = look.plates;
         a.objects = look.objects.clone();
-        if plan.link {
+        if plan.link && look.kind == "folder" {
+            let lmeta = fs::symlink_metadata(src).map_err(|e| e.to_string())?;
+            if lmeta.file_type().is_symlink() || !lmeta.file_type().is_dir() {
+                return Err("Symlinks can't be linked. Pick the real folder instead.".into());
+            }
             let abs = fs::canonicalize(src).map_err(|e| e.to_string())?;
             a.link = Some(Link {
                 paths: [(device.to_string(), abs.to_string_lossy().into_owned())].into(),
@@ -687,6 +726,23 @@ pub fn ingest(
                 });
             }
             write_location(&dest, &a, &abs)?;
+        } else if plan.link && look.kind == "model" {
+            if !naming::is_linkable_part(&look.name) {
+                return Err("Only loose part files (STL, OBJ, STEP, PLY, AMF) can be linked where they are.".into());
+            }
+            let (meta, abs) = check_regular_file(src)?;
+            let rel = format!("source/{}", safe_name(&look.name));
+            let (size, sha) = sha_file(&abs)?;
+            a.files.push(FileEntry {
+                path: rel,
+                size,
+                sha256: sha,
+                role: "model".into(),
+                linked: Some([(device.to_string(), abs.to_string_lossy().into_owned())].into()),
+                mtime: file_mtime(&meta),
+                missing: false,
+                ..Default::default()
+            });
         } else {
             match look.kind.as_str() {
                 "3mf" => {
@@ -876,12 +932,34 @@ pub fn files_root(a: &Artifact, root: &Path, device: &str) -> Option<PathBuf> {
     }
 }
 
-/// A file of the model by its path in the record, only if it really is inside.
+/// A file of the model by its path in the record, only if it really is inside
+/// (or, for a per-file linked part, its verified regular file on `device`).
 pub fn file_path(a: &Artifact, root: &Path, device: &str, rel: &str) -> Result<PathBuf> {
     if rel.starts_with(".spoolbook/") && rel != THUMB && !rel.starts_with(".spoolbook/parts/") {
         return Err("That file isn't shared.".into());
     }
     spoolbook_core::store::check_path(rel).map_err(|e| e.to_string())?;
+    if !rel.starts_with(".spoolbook/") && rel != "LOCATION.txt" {
+        if let Some(map) = a
+            .files
+            .iter()
+            .find(|f| f.path == rel)
+            .and_then(|f| f.linked.as_ref())
+            .filter(|m| !m.is_empty())
+        {
+            let filename = rel.rsplit('/').next().unwrap_or(rel);
+            let Some(p) = map.get(device) else {
+                return Err(format!("The original of {filename} is on another computer."));
+            };
+            let ok = fs::symlink_metadata(p)
+                .map(|m| m.file_type().is_file())
+                .unwrap_or(false);
+            if !ok {
+                return Err(format!("The original of {filename} isn't at {p} any more."));
+            }
+            return Ok(PathBuf::from(p));
+        }
+    }
     let base = if rel.starts_with(".spoolbook/") || rel == "LOCATION.txt" {
         root.join(&a.folder)
     } else {
@@ -1093,7 +1171,7 @@ pub fn add_revision(
                     .thumbnail
                     .as_deref()
                     .and_then(|b| pictures::thumbnail(b, THUMB_SIZE));
-                first_cover(root, &mut a, png)?;
+                first_cover(root, &mut a, device, png)?;
             } else if a.cover.as_deref() == Some("images/cover.png") {
                 // A slicer cover follows the newest base.
                 if let Some(png) = info
@@ -1122,9 +1200,9 @@ pub fn add_revision(
 // ---- adding files later ---------------------------------------------------------------
 
 /// Adds files to a model: `part` goes in `source/<group>/`, `doc` in
-/// `guides/`, `image` in `images/`. The files you pick are copied; they
-/// stay where they were. Linked models take nothing, since their folder
-/// is yours.
+/// `guides/`, `image` in `images/`. When `link` is true, loose parts
+/// (STL, OBJ, STEP, PLY, AMF) are linked where they are; `.3mf`, guides,
+/// and pictures are always copied into the store.
 pub fn add_files(
     root: &Path,
     a: &Artifact,
@@ -1132,9 +1210,13 @@ pub fn add_files(
     paths: &[PathBuf],
     kind: &str,
     group: &str,
+    link: bool,
 ) -> Result<Artifact> {
     if a.is_linked() {
         return Err("This model is linked where it is, so SpoolBook doesn't add files to your folder. Put them in that folder yourself, then use Check files.".into());
+    }
+    if link && kind != "part" {
+        return Err("Only loose part files (STL, OBJ, STEP, PLY, AMF) can be linked. Pictures and guides are always copied in.".into());
     }
     let group: String = group
         .split('/')
@@ -1151,11 +1233,27 @@ pub fn add_files(
     };
     spoolbook_core::store::check_path(&into).map_err(|e| e.to_string())?;
     let dir = root.join(&a.folder).join(&into);
-    fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make {into}: {e}"))?;
-    for p in paths {
-        if !p.is_file() {
-            return Err(format!("{} isn't a file.", p.display()));
+    let mut a = a.clone();
+    let pick_unique = |a: &Artifact, dir: &Path, name: &str| -> (String, PathBuf) {
+        let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+        let mut candidate = name.to_string();
+        let mut n = 2;
+        loop {
+            let rel = format!("{into}/{candidate}");
+            let disk = dir.join(&candidate);
+            let taken_in_record = a.files.iter().any(|f| f.path.eq_ignore_ascii_case(&rel));
+            if !taken_in_record && !disk.exists() {
+                return (rel, disk);
+            }
+            candidate = if ext.is_empty() {
+                format!("{stem} ({n})")
+            } else {
+                format!("{stem} ({n}).{ext}")
+            };
+            n += 1;
         }
+    };
+    for p in paths {
         let name = p
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
@@ -1166,19 +1264,33 @@ pub fn add_files(
         if kind == "part" && naming::role_of(&name) != "model" {
             return Err(format!("{name} isn't a model file (STL, 3MF, OBJ, STEP…)."));
         }
-        let (stem, ext) = name.rsplit_once('.').unwrap_or((&name, ""));
-        let mut dest = dir.join(&name);
-        let mut n = 2;
-        while dest.exists() {
-            dest = dir.join(format!("{stem} ({n}).{ext}"));
-            n += 1;
+        if link && kind == "part" && naming::is_linkable_part(&name) {
+            let (meta, abs) = check_regular_file(p)?;
+            let (rel, _) = pick_unique(&a, &dir, &safe_name(&name));
+            let (size, sha) = sha_file(&abs)?;
+            a.files.push(FileEntry {
+                path: rel,
+                size,
+                sha256: sha,
+                role: "model".into(),
+                linked: Some([(device.to_string(), abs.to_string_lossy().into_owned())].into()),
+                mtime: file_mtime(&meta),
+                missing: false,
+                ..Default::default()
+            });
+        } else {
+            if !p.is_file() {
+                return Err(format!("{} isn't a file.", p.display()));
+            }
+            fs::create_dir_all(&dir).map_err(|e| format!("Couldn't make {into}: {e}"))?;
+            let (_, dest) = pick_unique(&a, &dir, &name);
+            copy_hashed(
+                fs::File::open(p).map_err(|e| format!("Couldn't read {name}: {e}"))?,
+                &dest,
+            )?;
         }
-        copy_hashed(
-            fs::File::open(p).map_err(|e| format!("Couldn't read {name}: {e}"))?,
-            &dest,
-        )?;
     }
-    refresh_files(root, a, device)
+    refresh_files(root, &a, device)
 }
 
 // ---- moving, checking, finding --------------------------------------------------------
@@ -1229,17 +1341,24 @@ fn prune_empty(root: &Path, mut dir: Option<&Path>) {
 }
 
 /// What's in the model's folder now: new files are added (hashed), missing
-/// ones dropped; unchanged files keep their hash without being read again.
+/// store files dropped; unchanged files keep their hash without being read
+/// again. Per-file linked entries are always kept, rehashed when size or
+/// mtime changes, and marked `missing` (never dropped) when gone.
 pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact> {
     let base = files_root(a, root, device)
         .ok_or("This model is linked to a folder on another computer.")?;
     let mut a = a.clone();
     let mut files = Vec::new();
+    let mut walked = std::collections::HashSet::new();
     for (rel, p, size) in walk(&base)? {
         if a.is_linked() && (rel == "LOCATION.txt") {
             continue;
         }
-        let old = a.files.iter().find(|f| f.path == rel && f.size == size);
+        walked.insert(rel.clone());
+        let old = a
+            .files
+            .iter()
+            .find(|f| f.path == rel && f.size == size && !f.is_linked());
         let same_path = a.files.iter().find(|f| f.path == rel).cloned();
         let (size, sha, role, sliced) = match old {
             Some(f) => (f.size, f.sha256.clone(), f.role.clone(), f.sliced.clone().map(|mut s| {
@@ -1291,10 +1410,42 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
         }
         files.push(entry);
     }
+    // Keep per-file linked entries (never drop a missing original).
+    if !a.is_linked() {
+        for f in a.files.iter().filter(|f| f.is_linked()) {
+            if walked.contains(&f.path) {
+                continue;
+            }
+            let mut entry = f.clone();
+            if let Some(p) = entry.linked.as_ref().and_then(|m| m.get(device)).cloned() {
+                match fs::symlink_metadata(&p) {
+                    Ok(meta) if meta.file_type().is_file() => {
+                        let size = meta.len();
+                        let mtime = file_mtime(&meta);
+                        if size != entry.size || mtime != entry.mtime || entry.missing {
+                            let (s, h) = sha_file(Path::new(&p))?;
+                            entry.size = s;
+                            entry.sha256 = h;
+                            entry.mtime = mtime;
+                        }
+                        entry.missing = false;
+                    }
+                    _ => {
+                        entry.missing = true;
+                    }
+                }
+            }
+            files.push(entry);
+        }
+    }
+    files.sort_by(|x, y| x.path.cmp(&y.path));
     // A model with no cover gets one when its first pictures or parts arrive.
     let arrived = files.iter().any(|f| {
         matches!(f.role.as_str(), "image" | "model") && !a.files.iter().any(|o| o.path == f.path)
     });
+    let has_visual = files
+        .iter()
+        .any(|f| matches!(f.role.as_str(), "image" | "model"));
     a.files = files;
     // Parts keep what you set on them; new files join, gone ones leave.
     let old = std::mem::take(&mut a.parts);
@@ -1308,11 +1459,212 @@ pub fn refresh_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact
     {
         a.cover = None;
     }
-    if arrived {
-        first_cover(root, &mut a, None)?;
+    if arrived || (a.cover.is_none() && has_visual) {
+        first_cover(root, &mut a, device, None)?;
     }
     write_mirror(root, &a)?;
     Ok(a)
+}
+
+/// Result of locating a missing or moved linked file.
+#[derive(Debug, Clone, Serialize)]
+pub struct LocateFileResult {
+    /// `"ok"` when accepted and updated, or `"hash_mismatch"` when the file
+    /// is the right kind but its contents differ and `accept_changed` is false.
+    pub status: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub artifact: Option<Artifact>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actual_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actual_size: Option<u64>,
+}
+
+/// Points a linked file entry at a new regular file on `device`.
+/// Refuses symlinks, folders, and different file kinds. When the SHA-256
+/// differs and `accept_changed` is false, returns `status: "hash_mismatch"`
+/// so the caller can ask the user before accepting.
+pub fn locate_file(
+    root: &Path,
+    a: &Artifact,
+    device: &str,
+    rel: &str,
+    new_path: &Path,
+    accept_changed: bool,
+) -> Result<LocateFileResult> {
+    let mut a = a.clone();
+    let i = a
+        .files
+        .iter()
+        .position(|f| f.path == rel)
+        .ok_or_else(|| format!("{rel} isn't in this model."))?;
+    if !a.files[i].is_linked() {
+        return Err("That file is already in the model store.".into());
+    }
+    let (meta, abs) = check_regular_file(new_path)?;
+    let want_kind = naming::part_kind(&a.files[i].path);
+    let got_name = abs
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let got_kind = naming::part_kind(&got_name);
+    if want_kind.is_none() || want_kind != got_kind {
+        let fname = a.files[i]
+            .path
+            .rsplit('/')
+            .next()
+            .unwrap_or(&a.files[i].path);
+        return Err(format!(
+            "Pick the same kind of file (.{}) as {fname}.",
+            want_kind.unwrap_or("stl")
+        ));
+    }
+    let (size, sha) = sha_file(&abs)?;
+    if sha != a.files[i].sha256 && !accept_changed {
+        return Ok(LocateFileResult {
+            status: "hash_mismatch".into(),
+            artifact: None,
+            expected_sha256: Some(a.files[i].sha256.clone()),
+            actual_sha256: Some(sha),
+            actual_size: Some(size),
+        });
+    }
+    let map = a.files[i].linked.get_or_insert_with(Default::default);
+    map.insert(device.to_string(), abs.to_string_lossy().into_owned());
+    a.files[i].size = size;
+    a.files[i].sha256 = sha;
+    a.files[i].mtime = file_mtime(&meta);
+    a.files[i].missing = false;
+    write_mirror(root, &a)?;
+    Ok(LocateFileResult {
+        status: "ok".into(),
+        artifact: Some(a),
+        expected_sha256: None,
+        actual_sha256: None,
+        actual_size: None,
+    })
+}
+
+/// Copies one original into the store under a hidden name first, so a copy that
+/// stops halfway is never taken for the file. Never writes over a file.
+fn copy_whole(src: &Path, dest: &Path) -> Result<(u64, String)> {
+    if fs::symlink_metadata(dest).is_ok() {
+        return Err(format!("There's a file at {} already.", dest.display()));
+    }
+    let want = sha_file(src)?;
+    let name = dest.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let tmp = dest.with_file_name(format!(".{name}.copying"));
+    let _ = fs::remove_file(&tmp);
+    let done = (|| {
+        let from = fs::File::open(src).map_err(|e| format!("Couldn't read {}: {e}", src.display()))?;
+        if copy_hashed(from, &tmp)? != want {
+            return Err(format!("The copy of {name} didn't match the original. Nothing was changed."));
+        }
+        fs::rename(&tmp, dest).map_err(|e| format!("Couldn't write {}: {e}", dest.display()))
+    })();
+    if done.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    done.map(|_| want)
+}
+
+/// Copies a single linked file into the model store, verifies its SHA-256,
+/// then clears its `linked` map. The original file stays untouched.
+pub fn copy_in_file(root: &Path, a: &Artifact, device: &str, rel: &str) -> Result<Artifact> {
+    let mut a = a.clone();
+    let i = a
+        .files
+        .iter()
+        .position(|f| f.path == rel)
+        .ok_or_else(|| format!("{rel} isn't in this model."))?;
+    if !a.files[i].is_linked() {
+        return Ok(a);
+    }
+    let src = file_path(&a, root, device, rel)?;
+    let (copied_size, copied_sha) = copy_whole(&src, &root.join(&a.folder).join(rel))?;
+    a.files[i].size = copied_size;
+    a.files[i].sha256 = copied_sha;
+    a.files[i].linked = None;
+    a.files[i].mtime = None;
+    a.files[i].missing = false;
+    write_mirror(root, &a)?;
+    Ok(a)
+}
+
+/// Copies all per-file linked parts of a model into the model store, checking
+/// every original is reachable first, verifying each hash, then updating the
+/// record. Originals stay untouched.
+pub fn copy_in_all_files(root: &Path, a: &Artifact, device: &str) -> Result<Artifact> {
+    let rels: Vec<String> = a
+        .files
+        .iter()
+        .filter(|f| f.is_linked())
+        .map(|f| f.path.clone())
+        .collect();
+    if rels.is_empty() {
+        return Ok(a.clone());
+    }
+    for rel in &rels {
+        file_path(a, root, device, rel)?;
+    }
+    let mut cur = a.clone();
+    for (i, rel) in rels.iter().enumerate() {
+        match copy_in_file(root, &cur, device, rel) {
+            Ok(next) => cur = next,
+            Err(e) => {
+                // All or nothing: the copies made so far go, the links stay.
+                for done in &rels[..i] {
+                    let _ = fs::remove_file(root.join(&a.folder).join(done));
+                }
+                write_mirror(root, a)?;
+                return Err(e);
+            }
+        }
+    }
+    Ok(cur)
+}
+
+/// Copies a linked-folder model (`Artifact.link`) into the model store,
+/// verifying every file's SHA-256 before clearing `Artifact.link` and
+/// removing `LOCATION.txt` / shortcuts. The original folder stays untouched.
+pub fn copy_in_folder(root: &Path, a: &Artifact, device: &str) -> Result<Artifact> {
+    if !a.is_linked() {
+        return Ok(a.clone());
+    }
+    let src_root = files_root(a, root, device).ok_or(
+        "This model is linked to a folder on another computer. Locate it first, or copy it in on that computer.",
+    )?;
+    let store_dir = root.join(&a.folder);
+    let walked = walk(&src_root)?;
+    let mut created: Vec<PathBuf> = Vec::new();
+    let copy_res = (|| -> Result<()> {
+        for (rel, src_p, _) in &walked {
+            if rel == "LOCATION.txt" || rel.starts_with(".spoolbook/") {
+                continue;
+            }
+            let dest = store_dir.join(rel);
+            copy_whole(src_p, &dest)?;
+            created.push(dest);
+        }
+        Ok(())
+    })();
+    if let Err(e) = copy_res {
+        for p in created.iter().rev() {
+            let _ = fs::remove_file(p);
+            prune_empty(&store_dir, p.parent());
+        }
+        return Err(e);
+    }
+    // Remove link placeholders from the store folder.
+    let _ = fs::remove_file(store_dir.join("LOCATION.txt"));
+    let placeholder = safe_name(&a.title);
+    let _ = fs::remove_file(store_dir.join(format!("{placeholder}.webloc")));
+    let _ = fs::remove_file(store_dir.join(format!("{placeholder}.url")));
+    let mut next = a.clone();
+    next.link = None;
+    refresh_files(root, &next, device)
 }
 
 /// Every model in a store with its `.spoolbook/model.json`, with its folder

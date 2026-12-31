@@ -117,11 +117,14 @@ fn rename(root: &Path, a: &Artifact, path: &str, new: &str) -> Result<Artifact> 
     if a.is_linked() {
         return Err("This model is linked where it is, so SpoolBook doesn't rename files in your folder. Give it a label instead.".into());
     }
-    let _f = a
+    let f = a
         .files
         .iter()
         .find(|f| f.path == path)
         .ok_or("That file isn't in this model.")?;
+    if f.is_linked() {
+        return Err("This file is linked where it is, so SpoolBook doesn't rename it. Give it a label instead.".into());
+    }
     if new.contains(['/', '\\', ':'])
         || new.starts_with('.')
         || new.contains("..")
@@ -222,6 +225,13 @@ pub fn delete(root: &Path, a: &Artifact, device: &str, path: &str) -> Result<Art
         .ok_or("That file isn't in this model.")?
         .clone();
     let mut a = a.clone();
+    if f.is_linked() {
+        // Never touch the user's original file: remove only the entry from this model.
+        a.files.retain(|x| x.path != path);
+        a.parts.retain(|p| p.path != path);
+        write_mirror(root, &a)?;
+        return Ok(a);
+    }
     if is_revision_role(&f.role) {
         let r = a
             .revisions
