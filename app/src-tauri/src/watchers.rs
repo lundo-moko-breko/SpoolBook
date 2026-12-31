@@ -501,6 +501,10 @@ fn name_now(state: &AppState, a: NameArgs) -> CmdResult<Value> {
 
 pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Value> {
     let parse_err = |e: serde_json::Error| format!("Bad request: {e}");
+    // These name a folder on this computer. Other devices can look, pause, and run what is set up.
+    if args.get("_device").is_some() && matches!(cmd, "vault_watcher_save" | "vault_watcher_delete" | "vault_watcher_takeover" | "vault_watcher_dry") {
+        return Err("Change watched folders on the computer that runs the Hub.".into());
+    }
     match cmd {
         "vault_watchers" => list_now(state),
         "vault_watcher_save" => save_now(state, serde_json::from_value(args).map_err(parse_err)?),

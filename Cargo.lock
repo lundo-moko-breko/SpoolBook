@@ -5363,7 +5363,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-app"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -5412,7 +5412,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-cli"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "serde_json",
  "spoolbook-core",
@@ -5424,7 +5424,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-core"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "hex",
  "rusqlite",
@@ -5437,7 +5437,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-data"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -5445,7 +5445,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-discovery"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "if-addrs",
  "mdns-sd",
@@ -5457,7 +5457,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-familiar"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "gethostname",
  "keyring",
@@ -5475,7 +5475,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-forward"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "gethostname",
@@ -5489,7 +5489,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-hub"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "axum",
  "axum-server",
@@ -5516,7 +5516,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-link"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -5532,7 +5532,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-plugins"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "chrono",
@@ -5552,7 +5552,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-probe"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "ring",
@@ -5564,7 +5564,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-scrying"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "aes",
  "base64 0.22.1",
@@ -5579,7 +5579,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-secrets"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "hex",
  "keyring",
@@ -5589,7 +5589,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-sensors"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "btleplug",
  "futures-util",
@@ -5601,7 +5601,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-slicers"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "base64 0.22.1",
  "flate2",
@@ -5614,7 +5614,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vault"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "hex",
@@ -5631,7 +5631,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-vision"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "image",
  "objc2",
@@ -5644,7 +5644,7 @@ dependencies = [
 
 [[package]]
 name = "spoolbook-watch"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "hex",
  "image",

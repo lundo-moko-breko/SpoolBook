@@ -70,13 +70,22 @@ fn store_settings_merged(state: &AppState) -> CmdResult<(StoreSettings, Option<S
     Ok((s, rec))
 }
 
+/// Whether a path is still inside `root` once links are followed. For a file
+/// that isn't there yet, its nearest folder that is there counts.
+fn really_in(root: &std::path::Path, p: &std::path::Path) -> bool {
+    let Ok(root) = root.canonicalize() else { return false };
+    // A link to nowhere isn't "a file that isn't there yet": writing would follow it.
+    let there = p.ancestors().find(|a| a.symlink_metadata().is_ok());
+    there.and_then(|a| a.canonicalize().ok()).is_some_and(|a| a.starts_with(&root))
+}
+
 /// Where the model store is on this computer, or why it can't be used.
 /// Refuses a path outside this computer's model store (what a phone may
 /// name for the Print setup to read or write).
 pub(crate) fn in_store(state: &AppState, path: &str) -> CmdResult<()> {
     let (_, root) = store_root(state)?;
     let p = std::path::Path::new(path);
-    let ok = p.is_absolute() && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)) && p.starts_with(&root);
+    let ok = p.is_absolute() && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)) && p.starts_with(&root) && really_in(&root, p);
     if ok { Ok(()) } else { Err("That file isn't in the model store.".into()) }
 }
 
@@ -2026,6 +2035,29 @@ mod tests {
     use super::*;
     use spoolbook_core::library::Library;
     use spoolbook_core::store::FolderStore;
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_does_not_lead_out_of_the_store() {
+        let dir = tempfile::tempdir().unwrap();
+        let (root, out) = (dir.path().join("store"), dir.path().join("out"));
+        std::fs::create_dir_all(root.join("model")).unwrap();
+        std::fs::create_dir_all(&out).unwrap();
+        std::fs::write(out.join("a.3mf"), b"x").unwrap();
+        std::fs::write(root.join("model/b.3mf"), b"x").unwrap();
+        std::os::unix::fs::symlink(&out, root.join("away")).unwrap();
+        std::os::unix::fs::symlink(out.join("new.3mf"), root.join("model/gone.3mf")).unwrap();
+        for ok in ["model/b.3mf", "model/new.3mf", "model/work/new.3mf"] {
+            assert!(super::really_in(&root, &root.join(ok)), "{ok}");
+        }
+        for bad in ["away/a.3mf", "away/new.3mf", "model/gone.3mf"] {
+            assert!(!super::really_in(&root, &root.join(bad)), "{bad}");
+        }
+        // The store itself may be behind a link.
+        std::os::unix::fs::symlink(&root, dir.path().join("link")).unwrap();
+        let link = dir.path().join("link");
+        assert!(super::really_in(&link, &link.join("model/b.3mf")));
+    }
 
     fn test_state() -> (tempfile::TempDir, AppState, PathBuf) {
         let dir = tempfile::tempdir().unwrap();

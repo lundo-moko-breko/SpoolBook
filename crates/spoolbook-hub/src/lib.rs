@@ -64,7 +64,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_model_trash", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "slicer_compare_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
+pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_model_trash", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "slicer_compare_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_retry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
 /// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
 /// link works for a phone or a computer, and the device says itself which it
@@ -83,9 +83,9 @@ pub const FAMILIAR_ALLOWED: &[&str] = &["get_status", "familiar_report"];
 /// changes nothing.
 /// Record kinds a wall screen (viewer) or slicer bridge may not list: private
 /// writing (Lore notes and articles) stays on the people's own devices.
-pub const PRIVATE_RECORD_KINDS: &[&str] = &["note"];
+pub const PRIVATE_RECORD_KINDS: &[&str] = &["note", "watcher"];
 
-pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "vault_watchers", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_timelapse_live", "media_picture", "media_video"];
+pub const VIEWER_ALLOWED: &[&str] = &["get_status", "load_reagents_cmd", "load_printers", "list_records", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_trend", "vault_store", "vault_image", "vault_mesh", "vault_part_thumb", "vault_sliced_info", "vault_project_sheet", "vault_review_count", "watch_status", "watch_frame", "media_for_print", "media_for_model", "media_list", "media_timelapse", "media_timelapse_live", "media_picture", "media_video"];
 
 /// How long a pairing code shown on the computer stays valid.
 const PAIRING_TTL: Duration = Duration::from_secs(10 * 60);
@@ -878,7 +878,11 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     let mut args = body.map(|Json(v)| v).unwrap_or(Value::Null);
     if (viewer || slicer) && cmd == "list_records" && private_kind(&args) {
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
-        return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
+        return fail(StatusCode::FORBIDDEN, "That's private to your own devices.");
+    }
+    // The page in a slicer loads like any other, with nothing in the lists it has no use for.
+    if slicer && cmd == "list_records" && !bridge::slicer_reads(&args) {
+        return Json(json!({ "records": [], "problems": [] })).into_response();
     }
     let used_uploads = if computer {
         match s.uploads.resolve(&device.id, &cmd, &mut args) {
@@ -2450,5 +2454,14 @@ mod upload_tests {
     fn media_snapshot_allowed_for_paired_phone_not_viewer() {
         assert!(ALLOWED.contains(&"media_snapshot"));
         assert!(!VIEWER_ALLOWED.contains(&"media_snapshot"));
+    }
+
+    #[test]
+    fn watched_folders_are_set_up_on_the_hubs_computer() {
+        for cmd in ["vault_watcher_save", "vault_watcher_delete", "vault_watcher_takeover", "vault_watcher_dry"] {
+            assert!(!ALLOWED.contains(&cmd) && !COMPUTER_ALLOWED.contains(&cmd) && !VIEWER_ALLOWED.contains(&cmd), "{cmd}");
+        }
+        assert!(!VIEWER_ALLOWED.contains(&"vault_watchers"));
+        assert!(private_kind(&json!({ "kind": "watcher" })) && !private_kind(&json!({ "kind": "spool" })));
     }
 }
