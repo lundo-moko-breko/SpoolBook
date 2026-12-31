@@ -436,6 +436,7 @@ fn added_parts_and_documents_land_in_their_folders() {
         &[more.join("tail.stl")],
         "part",
         "Back/Tail",
+        false,
     )
     .unwrap();
     let p = a.parts.iter().find(|p| p.name == "tail").unwrap();
@@ -451,20 +452,21 @@ fn added_parts_and_documents_land_in_their_folders() {
         &[more.join("tail.stl")],
         "part",
         "Back/Tail",
+        false,
     )
     .unwrap();
     assert!(a
         .files
         .iter()
         .any(|f| f.path == "source/Back/Tail/tail (2).stl"));
-    assert!(add_files(&root, &a, "d", &[more.join("steps.pdf")], "part", "").is_err());
-    let a = add_files(&root, &a, "d", &[more.join("steps.pdf")], "doc", "").unwrap();
+    assert!(add_files(&root, &a, "d", &[more.join("steps.pdf")], "part", "", false).is_err());
+    let a = add_files(&root, &a, "d", &[more.join("steps.pdf")], "doc", "", false).unwrap();
     assert!(a
         .files
         .iter()
         .any(|f| f.path == "guides/steps.pdf" && f.role == "doc"));
     assert!(
-        add_files(&root, &a, "d", &[more.join("tail.stl")], "part", "../../x")
+        add_files(&root, &a, "d", &[more.join("tail.stl")], "part", "../../x", false)
             .map(|a| a.files.iter().all(|f| !f.path.contains("..")))
             .unwrap_or(true)
     );
@@ -801,11 +803,11 @@ fn a_model_starts_from_just_a_name_and_fills_up_later() {
     // Parts first: the cover is drawn from the part, even after a document.
     let guide = src.join("guide.pdf");
     fs::write(&guide, b"%PDF").unwrap();
-    let b = add_files(&root, &b, "dev1", &[guide], "doc", "").unwrap();
+    let b = add_files(&root, &b, "dev1", &[guide], "doc", "", false).unwrap();
     assert!(b.cover.is_none());
     let stl = src.join("arm.stl");
     fs::write(&stl, "solid t\n facet normal 0 0 1\n outer loop\n vertex 0 0 0\n vertex 10 0 0\n vertex 0 10 5\n endloop\n endfacet\nendsolid t\n").unwrap();
-    let b = add_files(&root, &b, "dev1", &[stl], "part", "").unwrap();
+    let b = add_files(&root, &b, "dev1", &[stl], "part", "", false).unwrap();
     assert_eq!(b.parts.len(), 1);
     assert_eq!(b.cover.as_deref(), Some("images/cover.png"));
     assert!(root.join(&b.folder).join("images/cover.png").is_file());
@@ -908,4 +910,281 @@ fn parts_project_refuses_when_second_part_is_too_large() {
         !out_dir.exists() || fs::read_dir(&out_dir).unwrap().next().is_none(),
         "no project should be written when a part fails"
     );
+}
+
+#[test]
+fn per_file_linked_drop_multi_and_one_model_and_make_project() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("originals"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let stl_a = "solid a\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 10 0 0\nvertex 0 10 5\nendloop\nendfacet\nendsolid a\n";
+    let stl_b = "solid b\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 20 0 0\nvertex 0 20 5\nendloop\nendfacet\nendsolid b\n";
+    let lid = src.join("lid.stl");
+    let base = src.join("base.stl");
+    let proj = src.join("tray.3mf");
+    let zipf = src.join("pack.zip");
+    fs::write(&lid, stl_a).unwrap();
+    fs::write(&base, stl_b).unwrap();
+    fs::write(&proj, project("Tray", "")).unwrap();
+    fs::write(&zipf, spoolbook_slicers::project::zip_deflated(&[("x.stl", stl_a.as_bytes())])).unwrap();
+
+    // Loose part can be linked; .3mf and .zip cannot.
+    assert!(inspect(&lid).unwrap().can_link);
+    assert!(!inspect(&proj).unwrap().can_link);
+    assert!(!inspect(&zipf).unwrap().can_link);
+
+    // 1-file linked ingest (also covers multi-model batch drops).
+    let mut p = plan("Lid");
+    p.link = true;
+    let a = ingest(&lid, &root, "s1", &p, &|_| false, "dev1").unwrap();
+    assert!(!a.is_linked(), "Artifact.link stays None for per-file links");
+    assert!(!root.join(&a.folder).join("LOCATION.txt").exists());
+    assert!(!root.join(&a.folder).join("source/lid.stl").exists(), "original was not copied");
+    let fe = a.files.iter().find(|f| f.path == "source/lid.stl").unwrap();
+    assert!(fe.is_linked());
+    assert_eq!(
+        file_path(&a, &root, "dev1", "source/lid.stl").unwrap(),
+        fs::canonicalize(&lid).unwrap()
+    );
+    // Refuses .3mf and .zip with plan.link = true.
+    assert!(ingest(&proj, &root, "s1", &p, &|_| false, "dev1").is_err());
+    assert!(ingest(&zipf, &root, "s1", &p, &|_| false, "dev1").is_err());
+
+    // 1-model with several linked files via create + add_files(..., link: true).
+    let m = create(&root, "s1", &plan("Box Set"), &|_| false).unwrap();
+    let m = add_files(&root, &m, "dev1", &[lid.clone(), base.clone(), proj.clone()], "part", "", true).unwrap();
+    let f_lid = m.files.iter().find(|f| f.path == "source/lid.stl").unwrap();
+    let f_base = m.files.iter().find(|f| f.path == "source/base.stl").unwrap();
+    let f_proj = m.files.iter().find(|f| f.path == "source/tray.3mf").unwrap();
+    assert!(f_lid.is_linked() && f_base.is_linked());
+    assert!(!f_proj.is_linked(), ".3mf is always copied into store");
+    assert!(root.join(&m.folder).join("source/tray.3mf").is_file());
+    assert!(!root.join(&m.folder).join("source/lid.stl").exists());
+    assert!(m.cover.is_some(), "cover drawn from linked parts");
+
+    // Make a .3mf project from linked parts and keep it as a revision.
+    let built = work::parts_project(
+        &root,
+        &m,
+        "dev1",
+        &["source/lid.stl".into(), "source/base.stl".into()],
+        [128.0, 128.0],
+        &[],
+        &Default::default(),
+    )
+    .unwrap();
+    let m2 = add_revision(&root, &m, &built, "main", None, "From linked parts", "dev1").unwrap();
+    assert_eq!(m2.revisions.len(), 1);
+    assert!(root.join(&m2.folder).join(&m2.revisions[0].file).is_file());
+    // Originals remain byte-identical.
+    assert_eq!(fs::read_to_string(&lid).unwrap(), stl_a);
+    assert_eq!(fs::read_to_string(&base).unwrap(), stl_b);
+}
+
+#[test]
+fn linked_file_changed_moved_missing_and_locate_with_hash_check() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, moved_dir, root) = (
+        tmp.path().join("orig"),
+        tmp.path().join("moved"),
+        tmp.path().join("store"),
+    );
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&moved_dir).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let stl_v1 = "solid v1\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 5 0 0\nvertex 0 5 5\nendloop\nendfacet\nendsolid v1\n";
+    let stl_v2 = "solid v2\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 15 0 0\nvertex 0 15 5\nendloop\nendfacet\nendsolid v2\n";
+    let p1 = src.join("gear.stl");
+    fs::write(&p1, stl_v1).unwrap();
+
+    let mut pl = plan("Gear");
+    pl.link = true;
+    let a = ingest(&p1, &root, "s1", &pl, &|_| false, "dev1").unwrap();
+    let sha1 = a.files.iter().find(|f| f.path == "source/gear.stl").unwrap().sha256.clone();
+
+    // Another computer gets the exact message.
+    let other_err = file_path(&a, &root, "other-pc", "source/gear.stl").unwrap_err();
+    assert_eq!(other_err, "The original of gear.stl is on another computer.");
+
+    // Original changes on disk -> refresh_files rehashes it.
+    fs::write(&p1, stl_v2).unwrap();
+    let a = refresh_files(&root, &a, "dev1").unwrap();
+    let fe = a.files.iter().find(|f| f.path == "source/gear.stl").unwrap();
+    assert!(!fe.missing);
+    assert_ne!(fe.sha256, sha1);
+    let sha2 = fe.sha256.clone();
+
+    // Original moved away -> refresh_files keeps entry and marks missing = true.
+    let p2 = moved_dir.join("gear-moved.stl");
+    fs::rename(&p1, &p2).unwrap();
+    let a = refresh_files(&root, &a, "dev1").unwrap();
+    let fe = a.files.iter().find(|f| f.path == "source/gear.stl").unwrap();
+    assert!(fe.missing, "missing original must not be dropped");
+    let miss_err = file_path(&a, &root, "dev1", "source/gear.stl").unwrap_err();
+    assert!(miss_err.starts_with("The original of gear.stl isn't at "), "{miss_err}");
+    assert!(miss_err.ends_with(" any more."), "{miss_err}");
+
+    // Locate rejects wrong file kind.
+    let wrong = moved_dir.join("other.obj");
+    fs::write(&wrong, "v 0 0 0\n").unwrap();
+    assert!(locate_file(&root, &a, "dev1", "source/gear.stl", &wrong, false).is_err());
+
+    // Locate with different STL content returns hash_mismatch unless accept_changed = true.
+    let diff = moved_dir.join("different.stl");
+    fs::write(&diff, stl_v1).unwrap();
+    let mismatch = locate_file(&root, &a, "dev1", "source/gear.stl", &diff, false).unwrap();
+    assert_eq!(mismatch.status, "hash_mismatch");
+    assert_eq!(mismatch.expected_sha256.as_deref(), Some(sha2.as_str()));
+    assert!(mismatch.artifact.is_none());
+
+    // Locate with matching content succeeds immediately.
+    let ok = locate_file(&root, &a, "dev1", "source/gear.stl", &p2, false).unwrap();
+    assert_eq!(ok.status, "ok");
+    let a = ok.artifact.unwrap();
+    let fe = a.files.iter().find(|f| f.path == "source/gear.stl").unwrap();
+    assert!(!fe.missing);
+    assert_eq!(file_path(&a, &root, "dev1", "source/gear.stl").unwrap(), fs::canonicalize(&p2).unwrap());
+
+    // Locate with changed content + accept_changed = true updates hash and path.
+    let accepted = locate_file(&root, &a, "dev1", "source/gear.stl", &diff, true).unwrap();
+    assert_eq!(accepted.status, "ok");
+    let a = accepted.artifact.unwrap();
+    let fe = a.files.iter().find(|f| f.path == "source/gear.stl").unwrap();
+    assert_eq!(fe.sha256, sha1);
+    assert!(!fe.missing);
+}
+
+#[test]
+fn copy_in_single_file_all_files_and_linked_folder() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, kit, root) = (
+        tmp.path().join("loose"),
+        tmp.path().join("kit"),
+        tmp.path().join("store"),
+    );
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&kit).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let stl1 = "solid p1\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 4 0 0\nvertex 0 4 4\nendloop\nendfacet\nendsolid p1\n";
+    let stl2 = "solid p2\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 8 0 0\nvertex 0 8 4\nendloop\nendfacet\nendsolid p2\n";
+    let f1 = src.join("one.stl");
+    let f2 = src.join("two.stl");
+    fs::write(&f1, stl1).unwrap();
+    fs::write(&f2, stl2).unwrap();
+
+    let m = create(&root, "s1", &plan("Two Parts"), &|_| false).unwrap();
+    let m = add_files(&root, &m, "dev1", &[f1.clone(), f2.clone()], "part", "", true).unwrap();
+
+    // Copy in a single file.
+    let m = copy_in_file(&root, &m, "dev1", "source/one.stl").unwrap();
+    assert!(!m.files.iter().find(|f| f.path == "source/one.stl").unwrap().is_linked());
+    assert!(m.files.iter().find(|f| f.path == "source/two.stl").unwrap().is_linked());
+    assert_eq!(fs::read_to_string(root.join(&m.folder).join("source/one.stl")).unwrap(), stl1);
+    assert_eq!(fs::read_to_string(&f1).unwrap(), stl1, "original untouched");
+
+    // Copy in all remaining linked files.
+    let m = copy_in_all_files(&root, &m, "dev1").unwrap();
+    assert!(m.files.iter().all(|f| !f.is_linked()));
+    assert_eq!(fs::read_to_string(root.join(&m.folder).join("source/two.stl")).unwrap(), stl2);
+    assert_eq!(fs::read_to_string(&f2).unwrap(), stl2, "original untouched");
+
+    // Copy in a linked folder (Artifact.link).
+    fs::write(kit.join("head.stl"), stl1).unwrap();
+    fs::write(kit.join("readme.txt"), "notes").unwrap();
+    let mut lp = plan("Linked Kit");
+    lp.link = true;
+    let k = ingest(&kit, &root, "s1", &lp, &|_| false, "dev1").unwrap();
+    assert!(k.is_linked());
+    assert!(root.join(&k.folder).join("LOCATION.txt").is_file());
+    let k2 = copy_in_folder(&root, &k, "dev1").unwrap();
+    assert!(!k2.is_linked());
+    assert!(!root.join(&k2.folder).join("LOCATION.txt").exists());
+    assert_eq!(fs::read_to_string(root.join(&k2.folder).join("head.stl")).unwrap(), stl1);
+    assert_eq!(fs::read_to_string(kit.join("head.stl")).unwrap(), stl1, "original folder untouched");
+}
+
+#[test]
+fn delete_trash_and_purge_leave_linked_originals_untouched_and_reject_symlinks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("orig"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    let stl = "solid safe\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 6 0 0\nvertex 0 6 4\nendloop\nendfacet\nendsolid safe\n";
+    let p1 = src.join("keep-me.stl");
+    let p2 = src.join("keep-me-2.stl");
+    fs::write(&p1, stl).unwrap();
+    fs::write(&p2, stl).unwrap();
+
+    let m = create(&root, "s1", &plan("Protected"), &|_| false).unwrap();
+    let m = add_files(&root, &m, "dev1", &[p1.clone(), p2.clone()], "part", "", true).unwrap();
+
+    // Rename on a linked file is refused.
+    let ren_err = files::edit(
+        &root,
+        &m,
+        "source/keep-me.stl",
+        &files::FileEdit { rename: Some("renamed".into()), ..Default::default() },
+    )
+    .unwrap_err();
+    assert!(ren_err.contains("linked"), "{ren_err}");
+    assert_eq!(fs::read_to_string(&p1).unwrap(), stl);
+
+    // Delete on a linked file removes only the entry; original stays byte-identical.
+    let m = files::delete(&root, &m, "dev1", "source/keep-me.stl").unwrap();
+    assert!(!m.files.iter().any(|f| f.path == "source/keep-me.stl"));
+    assert_eq!(fs::read_to_string(&p1).unwrap(), stl);
+
+    // Trash model (Part 1) and purge leave remaining linked original byte-identical.
+    let manifest = model_trash::trash_model(&root, &m, "dev1", "2026-12-31T12:00:00Z").unwrap();
+    model_trash::purge(&root, &manifest.id).unwrap();
+    assert_eq!(fs::read_to_string(&p2).unwrap(), stl);
+
+    // Symlinks and directories rejected for linking.
+    #[cfg(unix)]
+    {
+        let sym_file = src.join("link.stl");
+        std::os::unix::fs::symlink(&p2, &sym_file).unwrap();
+        assert!(!inspect(&sym_file).unwrap().can_link);
+        let mut lp = plan("Sym");
+        lp.link = true;
+        assert!(ingest(&sym_file, &root, "s1", &lp, &|_| false, "dev1").is_err());
+        let m2 = create(&root, "s1", &plan("M2"), &|_| false).unwrap();
+        assert!(add_files(&root, &m2, "dev1", &[sym_file.clone()], "part", "", true).is_err());
+        assert!(add_files(&root, &m2, "dev1", &[src.clone()], "part", "", true).is_err());
+
+        let sym_dir = tmp.path().join("sym-dir");
+        std::os::unix::fs::symlink(&src, &sym_dir).unwrap();
+        assert!(!inspect(&sym_dir).unwrap().can_link);
+        assert!(ingest(&sym_dir, &root, "s1", &lp, &|_| false, "dev1").is_err());
+    }
+}
+
+#[test]
+fn copying_linked_files_in_is_all_or_nothing() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (src, root) = (tmp.path().join("originals"), tmp.path().join("store"));
+    fs::create_dir_all(&src).unwrap();
+    fs::create_dir_all(&root).unwrap();
+    for n in ["a", "b"] {
+        fs::write(src.join(format!("{n}.stl")), format!("solid {n}\nendsolid {n}\n")).unwrap();
+    }
+    let m = create(&root, "s1", &plan("Pair"), &|_| false).unwrap();
+    let m = add_files(&root, &m, "dev1", &[src.join("a.stl"), src.join("b.stl")], "part", "", true).unwrap();
+    let dir = root.join(&m.folder).join("source");
+    // Something is in the way of the second one: nothing stays behind, and it isn't written over.
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("b.stl"), b"other").unwrap();
+    assert!(copy_in_all_files(&root, &m, "dev1").is_err());
+    assert!(!dir.join("a.stl").exists());
+    assert_eq!(fs::read(dir.join("b.stl")).unwrap(), b"other");
+    fs::remove_file(dir.join("b.stl")).unwrap();
+    // What an interrupted copy left is never taken for the file, and doesn't block the next one.
+    fs::write(dir.join(".a.stl.copying"), b"hal").unwrap();
+    let again = refresh_files(&root, &m, "dev1").unwrap();
+    assert_eq!(again.files.iter().filter(|f| f.is_linked()).count(), 2);
+    let m = copy_in_all_files(&root, &again, "dev1").unwrap();
+    assert!(m.files.iter().all(|f| !f.is_linked()));
+    assert_eq!(fs::read(dir.join("a.stl")).unwrap(), fs::read(src.join("a.stl")).unwrap());
+    assert!(!dir.join(".a.stl.copying").exists());
 }

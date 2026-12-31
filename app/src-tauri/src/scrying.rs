@@ -1174,8 +1174,42 @@ pub(crate) fn finalize_start_timelapse_request(state: &AppState, id: &str, want:
     }
 }
 
+/// Tracks in-flight print and queue starts so two simultaneous clicks (or two devices)
+/// never send the same print twice. Released automatically on return, error, or panic.
+static IN_FLIGHT_STARTS: std::sync::LazyLock<Mutex<std::collections::HashSet<String>>> =
+    std::sync::LazyLock::new(|| Mutex::new(std::collections::HashSet::new()));
+
+struct InFlightGuard {
+    key: String,
+}
+
+impl InFlightGuard {
+    fn acquire(key: String) -> CmdResult<Self> {
+        let mut set = IN_FLIGHT_STARTS.lock().unwrap_or_else(|e| e.into_inner());
+        if !set.insert(key.clone()) {
+            return Err("This print is already being started.".into());
+        }
+        Ok(Self { key })
+    }
+}
+
+impl Drop for InFlightGuard {
+    fn drop(&mut self) {
+        let mut set = IN_FLIGHT_STARTS.lock().unwrap_or_else(|e| e.into_inner());
+        set.remove(&self.key);
+    }
+}
+
+fn acquire_print_start_guard(printer_id: &str, print_id: Option<&str>) -> CmdResult<Option<InFlightGuard>> {
+    let Some(pid) = print_id.map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(None);
+    };
+    InFlightGuard::acquire(format!("print:{printer_id}:{pid}")).map(Some)
+}
+
 /// Hands the file to the printer and starts it with the chosen slots.
 pub fn print_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
+    let _print_guard = acquire_print_start_guard(&a.id, a.print_id.as_deref())?;
     check_not_down(state, &a.id)?;
     if a.map.is_empty() {
         return Err("Choose a slot for each filament first.".into());
@@ -1408,7 +1442,14 @@ pub fn queue_save_now(state: &AppState, id: &str, job: &str, choices: Value) -> 
 
 /// Starts a queued file (the first, unless `job` names one) with the card's
 /// choices. It leaves the queue once the printer has it.
-pub fn queue_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
+pub fn queue_start_now(state: &AppState, a: StartArgs) -> CmdResult<bool> {
+    queue_start_with(state, a, print_start_now)
+}
+
+fn queue_start_with<F>(state: &AppState, mut a: StartArgs, run_start: F) -> CmdResult<bool>
+where
+    F: FnOnce(&AppState, StartArgs) -> CmdResult<bool>,
+{
     check_not_down(state, &a.id)?;
     let all = jobs(state, &a.id)?;
     let (meta, path) = match a.job.as_deref() {
@@ -1416,10 +1457,11 @@ pub fn queue_start_now(state: &AppState, mut a: StartArgs) -> CmdResult<bool> {
         None => all.into_iter().next(),
     }
     .ok_or("That file has left the queue. Send it again.")?;
+    let _queue_guard = InFlightGuard::acquire(format!("queue:{}:{}", a.id, meta.job))?;
     a.path = path.to_string_lossy().into_owned();
     a.plate = a.plate.or(meta.plate);
     let id = a.id.clone();
-    match print_start_now(state, a) {
+    match run_start(state, a) {
         Ok(v) => {
             let _ = queue_remove_now(state, &id, &meta.job);
             Ok(v)
@@ -2005,5 +2047,95 @@ mod tests {
         for id in ["test-needs-address", "test-needs-serial", "test-needs-code", "test-offline-moonraker-needs"] {
             map.remove(id);
         }
+    }
+
+    #[test]
+    fn concurrent_queue_start_allows_one_and_releases_on_error_and_panic() {
+        use spoolbook_core::library::Library;
+        use spoolbook_core::store::FolderStore;
+        use std::sync::{Arc, Barrier};
+
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        let state = Arc::new(crate::AppState::for_test(lib, dir.path().to_path_buf()));
+
+        let gcode = dir.path().join("benchy.gcode");
+        std::fs::write(&gcode, b"; benchy\nG28\n").unwrap();
+        let job = super::queue_add_file(&state, "p-concurrent", &gcode, "SpoolBook").unwrap();
+
+        let make_args = |job_id: &str, pid: &str| super::StartArgs {
+            id: "p-concurrent".into(),
+            path: String::new(),
+            plate: None,
+            job: Some(job_id.into()),
+            map: vec![],
+            opts: Default::default(),
+            name: None,
+            dry: None,
+            allow_nozzle: true,
+            allow_unknown: true,
+            spoolbook_timelapse: None,
+            print_id: Some(pid.into()),
+        };
+
+        // 1. Two starts of the same queued job at the same moment: one goes through, one is refused.
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        let s1 = state.clone();
+        let j1 = job.clone();
+        let entered1 = entered.clone();
+        let release1 = release.clone();
+        let t1 = std::thread::spawn(move || {
+            super::queue_start_with(&s1, make_args(&j1, "pid-1"), |_st, _a| {
+                entered1.wait();
+                release1.wait();
+                Ok(true)
+            })
+        });
+
+        entered.wait();
+        let second = super::queue_start_with(&state, make_args(&job, "pid-2"), |_st, _a| Ok(true));
+        release.wait();
+
+        assert_eq!(t1.join().unwrap(), Ok(true));
+        assert_eq!(second.unwrap_err(), "This print is already being started.");
+
+        // 2. A failed start releases the guard and keeps the job in the queue so it can be tried again.
+        let job2 = super::queue_add_file(&state, "p-concurrent", &gcode, "SpoolBook").unwrap();
+        let err = super::queue_start_with(&state, make_args(&job2, "pid-retry"), |_st, _a| {
+            Err("temporary timeout".into())
+        });
+        assert_eq!(err.unwrap_err(), "temporary timeout");
+        let retry = super::queue_start_with(&state, make_args(&job2, "pid-retry"), |_st, _a| Ok(true));
+        assert_eq!(retry, Ok(true));
+
+        // 3. A panic inside start also releases the guard via Drop.
+        let job3 = super::queue_add_file(&state, "p-concurrent", &gcode, "SpoolBook").unwrap();
+        let s3 = state.clone();
+        let j3 = job3.clone();
+        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || {
+            let _ = super::queue_start_with(&s3, make_args(&j3, "pid-panic"), |_st, _a| {
+                panic!("boom");
+            });
+        }));
+        assert!(panicked.is_err());
+        let after_panic = super::queue_start_with(&state, make_args(&job3, "pid-panic"), |_st, _a| Ok(true));
+        assert_eq!(after_panic, Ok(true));
+    }
+
+    #[test]
+    fn print_start_guard_blocks_same_print_id_and_releases_on_drop() {
+        let g1 = super::acquire_print_start_guard("p-guard", Some("same-id")).unwrap();
+        assert!(g1.is_some());
+        let dup = super::acquire_print_start_guard("p-guard", Some("same-id"));
+        assert_eq!(dup.err().as_deref(), Some("This print is already being started."));
+        // Different print_id on the same printer is allowed.
+        let other = super::acquire_print_start_guard("p-guard", Some("other-id")).unwrap();
+        assert!(other.is_some());
+        drop(g1);
+        // After drop, same-id can be tried again.
+        assert!(super::acquire_print_start_guard("p-guard", Some("same-id")).unwrap().is_some());
     }
 }

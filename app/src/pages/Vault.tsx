@@ -2,7 +2,7 @@ import PageHelpLink from "../components/PageHelpLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, inDemo, inHub, onJoinedComputer, wallLink } from "../api";
 import { useBack } from "../phoneBack";
-import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import type { Artifact, MediaItem, ModelTrashManifest, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, TrashItem, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
 import { useWatch } from "../components/CameraWatch";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
@@ -100,9 +100,28 @@ import {
   type VaultTreeShortcut,
 } from "../vaultTree.pure";
 import { fitStartOf, loadVaultViewPrefs, recentlyAddedFor, saveVaultViewPrefs, type VaultSideTab, type VaultViewPrefs } from "../vaultViewPrefs.pure";
+import { vaultAccess } from "../hubRoutes.pure";
 import VaultTools from "../components/VaultTools";
 import { GENRE_DEFAULTS, KIND_DEFAULTS, SCALE_DEFAULTS, distinctValues, suggestValues } from "../vaultDetails.pure";
 import { splitDescriptionLinks } from "../vaultDesc.pure";
+import {
+  basenameOf,
+  batchAddLabel,
+  batchHeading,
+  canCombineAsOneModel,
+  canMake3mfFromBatch,
+  dedupePaths,
+  executeOneModelAdd,
+  formatSkippedDrops,
+  isLinkablePartFileName,
+  isTempOrClearedFolder,
+  LINK_WARNING,
+  ONE_MODEL_PRINTER_KEY,
+  ONE_MODEL_STORAGE_KEY,
+  suggestCombinedModelName,
+  type ReadyDrop,
+  type SkippedDrop,
+} from "../vaultDrop.pure";
 
 /** The built-in tag for things to check (spec §6f Incoming review). */
 export const REVIEW_TAG = "incoming-review";
@@ -269,12 +288,12 @@ export default function VaultPage(props: { focus?: string | null }) {
   } | null>(null);
   const undoTimerRef = useRef<number | null>(null);
   const closeModel = useCallback(() => setOpenId(null), []);
-  const [adding, setAdding] = useState<string | true | null>(null);
+  const [adding, setAdding] = useState<string[] | true | null>(null);
   const [found, setFound] = useState<{ id: string; title: string; folder: string; files: number; linked: boolean }[]>([]);
   const [watching, setWatching] = useState(false);
   const [viewPrefs, setViewPrefs] = useState<VaultViewPrefs>(() => loadVaultViewPrefs(typeof window !== "undefined" ? window.localStorage : null));
   /** The open model that Tools › Fit this model was picked for. */
-  const [fitAsked, setFitAsked] = useState<string | null>(null);
+  const [fitAsked, setFitAsked] = useState<{ id: string; printer?: string; partsOnly?: boolean } | null>(null);
   /** What to know about a file on its way into Add model. */
   const [addNote, setAddNote] = useState<string | null>(null);
   const [localPreview, setLocalPreview] = useState<GcodeSource | null>(null);
@@ -287,15 +306,27 @@ export default function VaultPage(props: { focus?: string | null }) {
         setOpenId(null);
         setFromPage(d.page || null);
         setAddNote(d.note || null);
-        setAdding(d.path);
+        setAdding([d.path]);
       }
     };
     pick();
     return onSiteDownload(pick);
   }, []);
   const desktop = !inHub && !inDemo;
+  const [joined, setJoined] = useState(false);
+  useEffect(() => {
+    onJoinedComputer().then(setJoined).catch(() => {});
+  }, []);
   const canMove = !wallLink && !bridgePrinter;
+  const canTrash = !wallLink && !bridgePrinter;
+  const canUndoTrash = (!inHub && !joined) || inDemo;
   const canSaveLayouts = !wallLink && !bridgePrinter && Boolean(ws.status?.library);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [confirmBulkTrash, setConfirmBulkTrash] = useState(false);
+  const [bulkTrashing, setBulkTrashing] = useState(false);
+  const [trashUndoToast, setTrashUndoToast] = useState<{ items: TrashItem[]; label: string; undoing?: boolean } | null>(null);
+  const trashUndoTimerRef = useRef<number | null>(null);
 
   const clearUndoTimer = useCallback(() => {
     if (undoTimerRef.current !== null) {
@@ -303,7 +334,13 @@ export default function VaultPage(props: { focus?: string | null }) {
       undoTimerRef.current = null;
     }
   }, []);
-  useEffect(() => () => clearUndoTimer(), [clearUndoTimer]);
+  const clearTrashUndoTimer = useCallback(() => {
+    if (trashUndoTimerRef.current !== null) {
+      window.clearTimeout(trashUndoTimerRef.current);
+      trashUndoTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => () => { clearUndoTimer(); clearTrashUndoTimer(); }, [clearUndoTimer, clearTrashUndoTimer]);
 
   const load = useCallback(async () => {
     try {
@@ -347,7 +384,10 @@ export default function VaultPage(props: { focus?: string | null }) {
     import("@tauri-apps/api/webview")
       .then(({ getCurrentWebview }) =>
         getCurrentWebview().onDragDropEvent((e) => {
-          if (e.payload.type === "drop" && e.payload.paths.length) setAdding(e.payload.paths[0]);
+          if (e.payload.type === "drop" && e.payload.paths.length) {
+            const dropped = dedupePaths(e.payload.paths);
+            if (dropped.length) setAdding(dropped);
+          }
         }),
       )
       .then((f) => (gone ? f() : (un = f)))
@@ -690,6 +730,94 @@ export default function VaultPage(props: { focus?: string | null }) {
     }
   }, [clearUndoTimer, load, onSaved, undoToast]);
 
+  const manifestToTrashItem = (m: ModelTrashManifest): TrashItem => ({
+    kind: "vault_model",
+    id: m.id,
+    title: m.artifact.title,
+    from: m.from_folder,
+    deleted_at: m.deleted_at,
+    size: m.size,
+    artifact_id: m.artifact.id,
+    files_count: m.files_count,
+    linked: m.linked,
+  });
+
+  const showTrashUndo = useCallback(
+    (items: TrashItem[], label: string) => {
+      clearTrashUndoTimer();
+      setTrashUndoToast({ items, label });
+      trashUndoTimerRef.current = window.setTimeout(() => {
+        trashUndoTimerRef.current = null;
+        setTrashUndoToast(null);
+      }, 10000);
+    },
+    [clearTrashUndoTimer],
+  );
+
+  const runUndoTrash = useCallback(async () => {
+    if (!trashUndoToast || trashUndoToast.undoing) return;
+    clearTrashUndoTimer();
+    const snap = trashUndoToast;
+    setTrashUndoToast({ ...snap, undoing: true });
+    setError(null);
+    try {
+      for (const it of snap.items) {
+        await api.trashRestore(it);
+      }
+      setTrashUndoToast(null);
+    } catch (e) {
+      setTrashUndoToast(null);
+      setError(errText(e));
+    } finally {
+      load();
+    }
+  }, [clearTrashUndoTimer, load, trashUndoToast]);
+
+  const toggleSelectModel = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const selectedRecords = useMemo(
+    () => list.filter((r) => selectedIds.has(r.record.id)),
+    [list, selectedIds],
+  );
+
+  const runBulkTrash = useCallback(async () => {
+    if (bulkTrashing || selectedRecords.length === 0) return;
+    setBulkTrashing(true);
+    setError(null);
+    const trashed: TrashItem[] = [];
+    const failed: string[] = [];
+    for (const r of selectedRecords) {
+      try {
+        const m = await api.vaultModelTrash(r.record.id);
+        trashed.push(manifestToTrashItem(m));
+      } catch (e) {
+        failed.push(`${r.record.title}: ${errText(e)}`);
+      }
+    }
+    setBulkTrashing(false);
+    setConfirmBulkTrash(false);
+    setSelecting(false);
+    setSelectedIds(new Set());
+    if (trashed.length > 0) {
+      const label =
+        trashed.length === 1
+          ? `Moved “${trashed[0].title}” to Trash`
+          : `Moved ${trashed.length} models to Trash`;
+      showTrashUndo(trashed, label);
+    }
+    if (failed.length > 0) {
+      setError(failed.join(" · "));
+    }
+    load();
+  }, [bulkTrashing, load, selectedRecords, showTrashUndo]);
+
   const movePickerModel = movePickerModelId ? models.find((m) => m.id === movePickerModelId) ?? null : null;
 
   const moveOverlays = (
@@ -735,6 +863,29 @@ export default function VaultPage(props: { focus?: string | null }) {
           </span>
         </div>
       )}
+      {trashUndoToast && (
+        <div className="notice-toast vault-move-toast" role="status" aria-live="polite">
+          <span className="vault-move-toast-msg">{trashUndoToast.label}</span>
+          <span className="vault-move-toast-acts">
+            {canUndoTrash && (
+              <button type="button" className="btn small-btn" disabled={trashUndoToast.undoing} onClick={runUndoTrash}>
+                {trashUndoToast.undoing ? "Undoing…" : "Undo"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="vault-tree-crumb-clear"
+              aria-label="Dismiss"
+              onClick={() => {
+                clearTrashUndoTimer();
+                setTrashUndoToast(null);
+              }}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      )}
       {dragging && (
         <div
           className="vault-drag-chip"
@@ -753,7 +904,8 @@ export default function VaultPage(props: { focus?: string | null }) {
     setViewPrefs((p) => ({ ...p, tab }));
     if (!mobileTreeOpen) setPanelOpen(true);
   };
-  const canFitOpen = Boolean(open && store && !inDemo && canMove && fitStartOf(open.record) && (!open.record.link || open.record.link.paths[store.device]));
+  const openFit = open ? fitStartOf(open.record) : null;
+  const canFitOpen = Boolean(open && store && !inDemo && canMove && openFit && (!open.record.link || open.record.link.paths[store.device]));
   const fitFile = async () => {
     const path = await api.pick3mf();
     if (path) ws.go("presets", `fit:${path}`);
@@ -982,6 +1134,20 @@ export default function VaultPage(props: { focus?: string | null }) {
               ))}
             </select>
           )}
+          {canTrash && list.length > 0 && (
+            <button
+              type="button"
+              className={`btn${selecting ? " active" : ""}`}
+              aria-pressed={selecting}
+              onClick={() => {
+                setSelecting((v) => !v);
+                setSelectedIds(new Set());
+                setConfirmBulkTrash(false);
+              }}
+            >
+              {selecting ? "Done" : "Select"}
+            </button>
+          )}
           {desktop && (
             <button className="btn primary" disabled={!ws.status?.library || !store?.ready} onClick={() => setAdding(true)}>
               + Add model
@@ -1013,8 +1179,8 @@ export default function VaultPage(props: { focus?: string | null }) {
                 setLocalPreview({ name: f.name, title: f.name.replace(/\.(gcode\.3mf|gcode|gco|3mf)$/i, ""), open: async () => fileSource(f) });
               }}
               onFitFile={desktop ? fitFile : undefined}
-              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked(open.record.id); } } : undefined}
-              onWatchers={desktop ? () => { setMobileTreeOpen(false); setWatching(true); } : undefined}
+              fitModel={canFitOpen && open ? { title: open.record.title, go: () => { setMobileTreeOpen(false); setFitAsked({ id: open.record.id }); } } : undefined}
+              onWatchers={vaultAccess({ inHub, inDemo, joined, wallLink: !!wallLink, bridgePrinter: !!bridgePrinter }).showWatchers ? () => { setMobileTreeOpen(false); setWatching(true); } : undefined}
               watchersOff={!ws.status?.library}
             />
           }
@@ -1044,7 +1210,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 moveError={moveError}
                 onClearMoveError={() => setMoveError(null)}
                 onMoveTo={canMove ? () => setMovePickerModelId(open.record.id) : undefined}
-                fitAsked={fitAsked === open.record.id}
+                fitAsked={fitAsked?.id === open.record.id ? fitAsked : null}
                 onFitTaken={() => setFitAsked(null)}
                 mobileTreeOpen={mobileTreeOpen}
                 onOpenMobileTree={() => setMobileTreeOpen(true)}
@@ -1054,7 +1220,24 @@ export default function VaultPage(props: { focus?: string | null }) {
                   setOpenId(null);
                   load();
                 }}
+                onTrashed={(m) => {
+                  setOpenId(null);
+                  showTrashUndo([manifestToTrashItem(m)], `Moved “${m.artifact.title}” to Trash`);
+                  load();
+                }}
               />
+            </div>
+          ) : loaded && !open ? (
+            <div className="vault-model-main">
+              <div className="page-head">
+                <button className="btn" onClick={() => setOpenId(null)}>‹ Vault</button>
+                <h1>Model not found</h1>
+              </div>
+              <div className="grid-wrap vault-view">
+                <div className="notice">
+                  This model is no longer in the Vault.
+                </div>
+              </div>
             </div>
           ) : (
             <div className="vault-model-main">
@@ -1129,7 +1312,7 @@ export default function VaultPage(props: { focus?: string | null }) {
               Bring in a .3mf project, an STL, a whole folder or a .zip. Each model gets its own folder in the model store, with its pictures, parts and every revision, and you can browse it in {navigator.platform.startsWith("Win") ? "Explorer" : "Finder"} too.
             </div>
             {desktop && <button className="btn primary" onClick={() => setAdding(true)}>+ Add model</button>}
-            {desktop && <div className="muted small">Or drop a file or folder on this window.</div>}
+            {desktop && <div className="muted small">{joined ? "Or drop files on this window." : "Or drop files or folders on this window."}</div>}
           </div>
         )}
         {(vaultValues.genres.length > 0 || vaultValues.scales.length > 0 || vaultValues.kinds.length > 0 || vaultValues.universes.length > 0) && (
@@ -1212,11 +1395,59 @@ export default function VaultPage(props: { focus?: string | null }) {
             Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); setGenre(""); setScale(""); setKind(""); setUniverse(""); clearTreeFilter(); }}>Show all</button>
           </div>
         )}
+        {selecting && (
+          <div className="vault-select-bar">
+            <b>{selectedIds.size} selected</b>
+            <button
+              type="button"
+              className="btn small-btn"
+              onClick={() => setSelectedIds(new Set(shown.map((r) => r.record.id)))}
+            >
+              Select all
+            </button>
+            <button
+              type="button"
+              className="btn small-btn"
+              disabled={selectedIds.size === 0}
+              onClick={() => { setSelectedIds(new Set()); setConfirmBulkTrash(false); }}
+            >
+              Clear
+            </button>
+            <span style={{ flex: 1 }} />
+            <button
+              type="button"
+              className="btn danger small-btn"
+              disabled={selectedIds.size === 0 || bulkTrashing}
+              onClick={() => setConfirmBulkTrash(true)}
+            >
+              Move to Trash…
+            </button>
+          </div>
+        )}
+        {selecting && confirmBulkTrash && selectedRecords.length > 0 && (() => {
+          const fileCount = selectedRecords.reduce((n, r) => n + r.record.files.length, 0);
+          const totalBytes = selectedRecords.reduce((n, r) => n + r.record.files.reduce((s, f) => s + f.size, 0), 0);
+          const anyLinked = selectedRecords.some((r) => Boolean(r.record.link || r.record.files.some((f) => f.linked && Object.keys(f.linked).length > 0)));
+          return (
+            <div className="notice error" role="alert">
+              Move {selectedRecords.length === 1 ? `“${selectedRecords[0].record.title}”` : `${selectedRecords.length} models`} to Trash? ({fileCount} {fileCount === 1 ? "file" : "files"}, {size(totalBytes)}).{" "}
+              {anyLinked && (selectedRecords.every((r) => Boolean(r.record.link)) ? "Your own files stay where they are. " : "For linked models, your own files stay where they are. ")}
+              {(inHub || joined) && "It can be put back or deleted for good on the Hub's computer. "}
+              <button type="button" className="btn danger small-btn" disabled={bulkTrashing} onClick={runBulkTrash}>
+                {bulkTrashing ? "Moving…" : "Move to Trash"}
+              </button>{" "}
+              <button type="button" className="btn small-btn" disabled={bulkTrashing} onClick={() => setConfirmBulkTrash(false)}>
+                Cancel
+              </button>
+            </div>
+          );
+        })()}
         {viewMode === "list" ? (
           shownList.length > 0 && (
             <div className="vault-list-wrap" style={{ "--vault-list-thumb": `${listThumbSize}px` } as React.CSSProperties}>
               <table ref={listTableRef} className={`vault-list${isPhone ? " is-phone" : ""}`}>
                 <colgroup>
+                  {selecting && <col style={{ width: 28 }} />}
                   <col className="vault-col-thumb" />
                   {visibleCols.map((col) => (
                     <col key={col.key} style={{ width: colWidth(col.key) }} />
@@ -1225,6 +1456,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 </colgroup>
                 <thead>
                   <tr>
+                    {selecting && <th aria-label="Select" />}
                     <th className="vault-col-thumb" aria-label="Thumbnail" />
                     {visibleCols.map((col) =>
                       sortBtn(col.key, col.label, `vault-col-${col.key}`, col.align),
@@ -1247,62 +1479,77 @@ export default function VaultPage(props: { focus?: string | null }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {shownList.map(({ record: a }) => (
-                    <tr
-                      key={a.id}
-                      className="vault-list-row"
-                      tabIndex={0}
-                      onClick={() => setOpenId(a.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setOpenId(a.id);
-                        }
-                      }}
-                      {...dragProps(a.id, a.title)}
-                    >
-                      <td className="vault-col-thumb">
-                        <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
-                      </td>
-                      {visibleCols.map((col) => (
-                        <td
-                          key={col.key}
-                          data-col={col.key}
-                          className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
-                          style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
-                        >
-                          {renderVaultCell(a, col.key)}
+                  {shownList.map(({ record: a }) => {
+                    const isPicked = selecting && selectedIds.has(a.id);
+                    return (
+                      <tr
+                        key={a.id}
+                        className={`vault-list-row${isPicked ? " picked" : ""}`}
+                        tabIndex={0}
+                        onClick={() => (selecting ? toggleSelectModel(a.id) : setOpenId(a.id))}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            if (selecting) toggleSelectModel(a.id);
+                            else setOpenId(a.id);
+                          }
+                        }}
+                        {...(selecting ? {} : dragProps(a.id, a.title))}
+                      >
+                        {selecting && (
+                          <td>
+                            <input type="checkbox" checked={isPicked} readOnly tabIndex={-1} aria-hidden="true" />
+                          </td>
+                        )}
+                        <td className="vault-col-thumb">
+                          <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
                         </td>
-                      ))}
-                      <td className="vault-col-actions" aria-hidden="true" />
-                    </tr>
-                  ))}
+                        {visibleCols.map((col) => (
+                          <td
+                            key={col.key}
+                            data-col={col.key}
+                            className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
+                            style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
+                          >
+                            {renderVaultCell(a, col.key)}
+                          </td>
+                        ))}
+                        <td className="vault-col-actions" aria-hidden="true" />
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )
         ) : (
           <div className="vault-grid" style={{ "--vault-grid-thumb": `${gridThumbSize}px` } as React.CSSProperties}>
-            {shown.map(({ record: a }) => (
-              <button
-                key={a.id}
-                className="vault-card"
-                onClick={() => setOpenId(a.id)}
-                {...dragProps(a.id, a.title)}
-              >
-                <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
-                <span className="vault-card-text">
-                  <span className="vault-title">{a.title}</span>
-                  <span className="small muted">{placeOf(a, cats)}</span>
-                  <span className="chips">
-                    {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
-                    {kindTags(a).map((t) => (
-                      <span key={t} className="tag">{t}</span>
-                    ))}
+            {shown.map(({ record: a }) => {
+              const isPicked = selecting && selectedIds.has(a.id);
+              return (
+                <button
+                  key={a.id}
+                  className={`vault-card${isPicked ? " picked" : ""}`}
+                  onClick={() => (selecting ? toggleSelectModel(a.id) : setOpenId(a.id))}
+                  {...(selecting ? {} : dragProps(a.id, a.title))}
+                >
+                  {selecting && (
+                    <input type="checkbox" className="vault-card-check" checked={isPicked} readOnly tabIndex={-1} aria-hidden="true" />
+                  )}
+                  <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
+                  <span className="vault-card-text">
+                    <span className="vault-title">{a.title}</span>
+                    <span className="small muted">{placeOf(a, cats)}</span>
+                    <span className="chips">
+                      {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
+                      {kindTags(a).map((t) => (
+                        <span key={t} className="tag">{t}</span>
+                      ))}
+                    </span>
                   </span>
-                </span>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
         </div>
@@ -1310,12 +1557,13 @@ export default function VaultPage(props: { focus?: string | null }) {
       </div>
       {moveOverlays}
       {modelFolderPicker.mismatchModal}
-      {desktop && watching && <WatchersSheet cats={cats} onClose={() => setWatching(false)} onTook={load} />} 
+      {vaultAccess({ inHub, inDemo, joined, wallLink: !!wallLink, bridgePrinter: !!bridgePrinter }).showWatchers && watching && <WatchersSheet cats={cats} readOnly={vaultAccess({ inHub, inDemo, joined }).watchersReadOnly} onClose={() => setWatching(false)} onTook={load} />} 
       {adding && store && (
         <AddModel
           store={store}
           vaultValues={vaultValues}
-          start={typeof adding === "string" ? adding : null}
+          joined={joined}
+          start={Array.isArray(adding) ? adding : null}
           startUrl={fromPage}
           note={addNote}
           onClose={() => {
@@ -1329,6 +1577,23 @@ export default function VaultPage(props: { focus?: string | null }) {
             setFromPage(null);
             onSaved(r);
             setOpenId(r.record.id);
+          }}
+          onAddedAndFit={(r, printerId) => {
+            setAddNote(null);
+            setAdding(null);
+            setFromPage(null);
+            onSaved(r);
+            setOpenId(r.record.id);
+            setFitAsked({ id: r.record.id, printer: printerId, partsOnly: true });
+          }}
+          onAddedBatch={(records, close) => {
+            for (const r of records) onSaved(r);
+            if (close) {
+              setAddNote(null);
+              setAdding(null);
+              setFromPage(null);
+              if (records.length === 1) setOpenId(records[0].record.id);
+            }
           }}
         />
       )}
@@ -1366,7 +1631,7 @@ function kindTags(a: Artifact): string[] {
   const revs = a.revisions?.length ?? 0;
   if (revs > 1) out.push(`${revs} revisions`);
   if (a.files.some((f) => f.role === "sliced")) out.push("Sliced");
-  if (a.link) out.push("Linked");
+  if (a.link || a.files.some((f) => f.linked && Object.keys(f.linked).length > 0)) out.push("Linked");
   return out;
 }
 
@@ -1510,9 +1775,14 @@ function DetailsFields(props: {
 
 // ---- bringing a model in --------------------------------------------------------------
 
-function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; start: string | null; startUrl?: string | null; note?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void }) {
-  const [path, setPath] = useState<string | null>(props.start);
+function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; joined?: boolean; start: string[] | null; startUrl?: string | null; note?: string | null; onClose: () => void; onAdded: (r: StoredRecord<Artifact>) => void; onAddedAndFit: (r: StoredRecord<Artifact>, printerId: string) => void; onAddedBatch: (records: StoredRecord<Artifact>[], close: boolean) => void }) {
+  const ws = useWorkshop();
+  const printers = ws.companions.map((c) => c.record);
+  const [paths, setPaths] = useState<string[]>(() => (props.start ? dedupePaths(props.start) : []));
+  const [path, setPath] = useState<string | null>(null);
   const [look, setLook] = useState<VaultInspect | null>(null);
+  const [batch, setBatch] = useState<ReadyDrop[]>([]);
+  const [skipped, setSkipped] = useState<SkippedDrop[]>([]);
   /** Starting from just a name, with no file. */
   const [blank, setBlank] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -1530,44 +1800,148 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
   const [license, setLicense] = useState("");
   const [url, setUrl] = useState("");
   const [description, setDescription] = useState("");
-  const [link, setLink] = useState(false);
+  const canChooseLink = !props.joined && !inHub;
+  // Copying is the default, every time.
+  const [linkPicked, setLink] = useState(false);
+  const link = canChooseLink && linkPicked;
+  const [oneModelPref, setOneModelPref] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(ONE_MODEL_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [make3mf, setMake3mf] = useState(false);
+  const [fitPrinterId, setFitPrinterId] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(ONE_MODEL_PRINTER_KEY);
+      if (saved && printers.some((p) => p.id === saved)) return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return printers[0]?.id ?? "";
+  });
+  const [modelTitle, setModelTitle] = useState("");
+  const [modelTitleEdited, setModelTitleEdited] = useState(false);
+  const [createdModel, setCreatedModel] = useState<StoredRecord<Artifact> | null>(null);
 
+  useEffect(() => {
+    if (printers.length && !printers.some((p) => p.id === fitPrinterId)) {
+      setFitPrinterId(printers[0].id);
+    }
+  }, [printers, fitPrinterId]);
   useEffect(() => {
     api.vaultRecentProjects().then(setRecent).catch(() => setRecent([]));
   }, []);
   useEffect(() => {
-    if (props.start) setPath(props.start);
+    if (props.start && props.start.length) setPaths(dedupePaths(props.start));
   }, [props.start]);
   useEffect(() => {
-    if (!path) return;
+    if (!paths.length) return;
     let gone = false;
-    setBusy("Looking at it…");
     setError(null);
     setLook(null);
+    setPath(null);
+    setBatch([]);
+    setSkipped([]);
     setBlank(false);
-    api
-      .vaultInspect(path)
-      .then((l) => {
+    setCreatedModel(null);
+    setMake3mf(false);
+    setModelTitle("");
+    setModelTitleEdited(false);
+    void (async () => {
+      const ready: ReadyDrop[] = [];
+      const bad: SkippedDrop[] = [];
+      for (let i = 0; i < paths.length; i += 1) {
         if (gone) return;
-        setLook(l);
-        setTitle(l.title);
-        setDesigner(l.designer ?? "");
-        setLicense(l.license ?? "");
-        setUrl(l.url || props.startUrl || "");
-        setDescription(l.description ?? "");
-        setLink(false);
-      })
-      .catch((e) => !gone && setError(errText(e)))
-      .finally(() => !gone && setBusy(null));
+        const p = paths[i];
+        setBusy(paths.length === 1 ? "Looking at it…" : `Looking at ${i + 1} of ${paths.length}…`);
+        try {
+          const l = await api.vaultInspect(p);
+          ready.push({ path: p, name: basenameOf(p), look: l, title: l.title });
+        } catch (e) {
+          bad.push({ path: p, name: basenameOf(p), reason: errText(e) });
+        }
+      }
+      if (gone) return;
+      setBusy(null);
+      setSkipped(bad);
+      if (ready.length === 0) {
+        setError(bad.length === 1 ? `${bad[0].name}: ${bad[0].reason}` : formatSkippedDrops(bad));
+        return;
+      }
+      if (ready.length === 1) {
+        const only = ready[0];
+        setPath(only.path);
+        setLook(only.look);
+        setTitle(only.look.title);
+        setDesigner(only.look.designer ?? "");
+        setLicense(only.look.license ?? "");
+        setUrl(only.look.url || props.startUrl || "");
+        setDescription(only.look.description ?? "");
+        return;
+      }
+      setBatch(ready);
+      setModelTitle(suggestCombinedModelName(ready));
+      setModelTitleEdited(false);
+      setDesigner("");
+      setLicense("");
+      setUrl("");
+      setDescription("");
+    })();
     return () => {
       gone = true;
     };
-  }, [path]);
+  }, [paths]);
 
   const pick = async (folder: boolean) => {
     const p = await api.pickModel(folder);
-    if (p) setPath(p);
+    if (p) setPaths([p]);
   };
+  const pickMany = async () => {
+    const picked = await api.pickModels();
+    if (picked.length) setPaths(dedupePaths(picked));
+  };
+  const resetPick = () => {
+    setPaths([]);
+    setPath(null);
+    setLook(null);
+    setBatch([]);
+    setSkipped([]);
+    setCreatedModel(null);
+    setMake3mf(false);
+    setError(null);
+  };
+  const closeModal = () => {
+    if (createdModel) {
+      props.onAdded(createdModel);
+      return;
+    }
+    props.onClose();
+  };
+  const toggleOneModel = (next: boolean) => {
+    setOneModelPref(next);
+    if (!next) setMake3mf(false);
+    try {
+      localStorage.setItem(ONE_MODEL_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const chooseFitPrinter = (nextId: string) => {
+    setFitPrinterId(nextId);
+    try {
+      localStorage.setItem(ONE_MODEL_PRINTER_KEY, nextId);
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const combineCheck = canCombineAsOneModel(batch);
+  const oneModel = Boolean(createdModel) || (batch.length > 1 && combineCheck.ok && oneModelPref);
+  const make3mfCheck = createdModel
+    ? canMake3mfFromBatch([...batch, ...(createdModel.record.parts ?? []).map((p) => ({ path: p.path, name: basenameOf(p.path), title: p.name, look: batch[0]?.look }))])
+    : canMake3mfFromBatch(batch);
+  const effectiveMake3mf = oneModel && printers.length > 0 && make3mfCheck.ok && make3mf;
   const where = ["personal", category, sub, slug(title) || "model"].filter(Boolean).join("/");
   const create = async () => {
     if (busy || !title.trim()) return;
@@ -1582,38 +1956,143 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
   };
   const add = async () => {
     if (!path || !look) return;
-    setBusy(link ? "Linking…" : "Copying into the model store…");
+    const effectiveLink = canChooseLink && Boolean(look.can_link) && link;
+    setBusy(effectiveLink ? "Linking…" : "Copying into the model store…");
     setError(null);
     try {
-      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link });
+      const r = await api.vaultAdd(path, { title: title.trim(), category, subcategory: sub || null, tags: tagList(tags), designer, license, genre: genre.trim() || null, universe: universe.trim() || null, scale: scale.trim() || null, kind: kind.trim() || null, url, description, link: effectiveLink });
       props.onAdded(r);
     } catch (e) {
       setError(errText(e));
       setBusy(null);
     }
   };
+  const addBatch = async () => {
+    if (!batch.length) return;
+    setError(null);
+    if (oneModel) {
+      try {
+        const result = await executeOneModelAdd(
+          batch,
+          createdModel,
+          {
+            title: modelTitle.trim() || suggestCombinedModelName(batch),
+            category,
+            subcategory: sub || null,
+            tags: tagList(tags),
+            designer: designer.trim() || null,
+            license: license.trim() || null,
+            genre: genre.trim() || null,
+            universe: universe.trim() || null,
+            scale: scale.trim() || null,
+            kind: kind.trim() || null,
+            url: url.trim() || null,
+            description: description.trim() || null,
+            link: canChooseLink && link,
+          },
+          {
+            vaultNew: (p) => api.vaultNew(p),
+            vaultAddFiles: (id, ps, k, g, l) => api.vaultAddFiles(id, ps, k, g, l),
+            vaultUpdate: (id, changes) => api.vaultUpdate(id, changes),
+            onProgress: (msg) => setBusy(msg),
+            onModelUpdated: (m) => {
+              setCreatedModel(m);
+              props.onAddedBatch([m], false);
+            },
+            formatError: errText,
+          },
+        );
+        setBusy(null);
+        if (!result.failed.length && result.model) {
+          if (effectiveMake3mf && fitPrinterId) {
+            props.onAddedAndFit(result.model, fitPrinterId);
+          } else {
+            props.onAdded(result.model);
+          }
+          return;
+        }
+        setBatch(result.remaining);
+        setError(formatSkippedDrops(result.failed));
+      } catch (e) {
+        setBusy(null);
+        setError(errText(e));
+      }
+      return;
+    }
+    const added: StoredRecord<Artifact>[] = [];
+    const failed: SkippedDrop[] = [];
+    const remaining: ReadyDrop[] = [];
+    for (let i = 0; i < batch.length; i += 1) {
+      const item = batch[i];
+      setBusy(`Adding ${i + 1} of ${batch.length}…`);
+      try {
+        const r = await api.vaultAdd(item.path, {
+          title: item.title.trim() || item.look.title,
+          category,
+          subcategory: sub || null,
+          tags: tagList(tags),
+          designer: designer.trim() || item.look.designer || "",
+          license: license.trim() || item.look.license || "",
+          genre: genre.trim() || null,
+          universe: universe.trim() || null,
+          scale: scale.trim() || null,
+          kind: kind.trim() || null,
+          url: item.look.url || "",
+          description: description.trim() || item.look.description || "",
+          link: canChooseLink && Boolean(item.look.can_link) && link,
+        });
+        added.push(r);
+      } catch (e) {
+        failed.push({ path: item.path, name: item.name, reason: errText(e) });
+        remaining.push(item);
+      }
+    }
+    setBusy(null);
+    if (!failed.length) {
+      props.onAddedBatch(added, true);
+      return;
+    }
+    if (added.length) props.onAddedBatch(added, false);
+    setBatch(remaining);
+    setError(formatSkippedDrops(failed));
+  };
+  const hasSelection = Boolean(look || batch.length > 0);
 
   return (
-    <div className="overlay center" onClick={busy ? undefined : props.onClose}>
+    <div className="overlay center" onClick={busy ? undefined : closeModal}>
       <div className="modal vault-add" onClick={(e) => e.stopPropagation()}>
         <CloseX />
-        <h2>{blank ? "New empty model" : "Add a model to the Vault"}</h2>
+        <h2>{blank ? "New empty model" : createdModel ? `Add the rest to ${createdModel.record.title}` : batch.length > 0 ? batchHeading(batch.length, oneModel) : "Add a model to the Vault"}</h2>
         {props.note && <div className="notice">{props.note}</div>}
-        {!look && !blank && (
+        {!hasSelection && !blank && (
           <>
-            <p className="muted">A .3mf project, an STL, STEP or OBJ, a whole folder (a kit with many parts, pictures and guides) or a .zip. The original stays where it is.</p>
+            <p className="muted">
+              {props.joined
+                ? "A .3mf project, an STL, STEP or OBJ, or a .zip. You can pick several files at once; the originals stay where they are."
+                : "A .3mf project, an STL, STEP or OBJ, a whole folder (a kit with many parts, pictures and guides) or a .zip. The original stays where it is."}
+            </p>
             <div className="vault-pick">
-              <button className="btn primary" disabled={!!busy} onClick={() => pick(false)}>Choose a file…</button>
-              <button className="btn" disabled={!!busy} onClick={() => pick(true)}>Choose a folder…</button>
+              {props.joined ? (
+                <button className="btn primary" disabled={!!busy} onClick={pickMany}>Choose files…</button>
+              ) : (
+                <>
+                  <button className="btn primary" disabled={!!busy} onClick={() => pick(false)}>Choose a file…</button>
+                  <button className="btn" disabled={!!busy} onClick={() => pick(true)}>Choose a folder…</button>
+                </>
+              )}
               <button className="btn" disabled={!!busy} onClick={() => { setError(null); setBlank(true); }}>New empty model…</button>
             </div>
-            <p className="muted small">Or drop a file or folder on the SpoolBook window. No files yet? A new empty model needs only a name, and you add to it later.</p>
+            <p className="muted small">
+              {props.joined
+                ? "Or drop files on the SpoolBook window. No files yet? A new empty model needs only a name, and you add to it later."
+                : "Or drop files or folders on the SpoolBook window. No files yet? A new empty model needs only a name, and you add to it later."}
+            </p>
             {recent.length > 0 && (
               <details className="vault-recent">
                 <summary>Projects SpoolBook made for your slicers ({recent.length})</summary>
                 <p className="muted small">SpoolBook keeps only its newest 20. Bring in the ones worth keeping.</p>
                 {recent.map((r) => (
-                  <button key={r.path} className="vault-recent-row" onClick={() => setPath(r.path)}>
+                  <button key={r.path} className="vault-recent-row" onClick={() => setPaths([r.path])}>
                     <b>{r.name}</b> <span className="muted small">{showWhen(r.at)}</span>
                   </button>
                 ))}
@@ -1622,6 +2101,7 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
           </>
         )}
         {busy && <div className="muted">{busy}</div>}
+        {skipped.length > 0 && hasSelection && <div className="notice error">{formatSkippedDrops(skipped)}</div>}
         {error && <div className="notice error">{error}</div>}
         {blank && (
           <div className="form-grid">
@@ -1635,6 +2115,148 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
               <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
             </label>
             <div className="field wide"><span className="from">Makes the folder {props.store.path.replace(/\/$/, "")}/{where}/</span></div>
+          </div>
+        )}
+        {batch.length > 0 && (
+          <div className="form-grid">
+            {(batch.length > 1 || createdModel) && (
+              <div className="field wide vault-drop-options">
+                <label className="check vault-drop-check">
+                  <input
+                    type="checkbox"
+                    checked={oneModel}
+                    disabled={!!busy || !combineCheck.ok || !!createdModel}
+                    onChange={(e) => toggleOneModel(e.target.checked)}
+                  />
+                  <span>Put them all in one model</span>
+                </label>
+                {!combineCheck.ok && !createdModel && combineCheck.reason && (
+                  <span className="small muted">{combineCheck.reason}</span>
+                )}
+                {oneModel && printers.length > 0 && (
+                  <div className="vault-drop-printer">
+                    <label className="check vault-drop-check">
+                      <input
+                        type="checkbox"
+                        checked={effectiveMake3mf}
+                        disabled={!!busy || !make3mfCheck.ok}
+                        onChange={(e) => setMake3mf(e.target.checked)}
+                      />
+                      <span>Then make a .3mf for a printer</span>
+                    </label>
+                    {effectiveMake3mf && (
+                      <select
+                        aria-label="Printer for new .3mf"
+                        value={fitPrinterId}
+                        disabled={!!busy}
+                        onChange={(e) => chooseFitPrinter(e.target.value)}
+                      >
+                        {printers.map((pr) => (
+                          <option key={pr.id} value={pr.id}>{pr.nickname}</option>
+                        ))}
+                      </select>
+                    )}
+                    {!make3mfCheck.ok && make3mfCheck.reason && (
+                      <span className="small muted">{make3mfCheck.reason}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {oneModel && (
+              <label className="field wide">
+                <span>Name</span>
+                <input
+                  value={modelTitle}
+                  disabled={!!busy || !!createdModel}
+                  onChange={(e) => { setModelTitle(e.target.value); setModelTitleEdited(true); }}
+                  autoFocus
+                />
+              </label>
+            )}
+            <div className="field wide">
+              <span>{oneModel ? `Parts to add (${batch.length})` : `Models to add (${batch.length})`}</span>
+              <div className="vault-batch-list">
+                {batch.map((item, idx) => (
+                  <div key={item.path} className="vault-batch-row">
+                    <input
+                      value={item.title}
+                      aria-label={oneModel ? `Part name for ${item.name}` : `Name for ${item.name}`}
+                      disabled={!!busy}
+                      onChange={(e) => setBatch((cur) => cur.map((x, i) => (i === idx ? { ...x, title: e.target.value } : x)))}
+                    />
+                    <span className="small muted vault-batch-meta">{item.name} · {size(item.look.total)}</span>
+                    <button
+                      type="button"
+                      className="btn small-btn"
+                      disabled={!!busy}
+                      aria-label={`Remove ${item.name}`}
+                      onClick={() => {
+                        const next = batch.filter((_, i) => i !== idx);
+                        if (createdModel) {
+                          if (!next.length) {
+                            props.onAdded(createdModel);
+                            return;
+                          }
+                          setBatch(next);
+                          return;
+                        }
+                        if (next.length === 1) {
+                          const only = next[0];
+                          setBatch([]);
+                          setPath(only.path);
+                          setLook(only.look);
+                          setTitle(oneModel && modelTitleEdited && modelTitle.trim() ? modelTitle.trim() : only.title);
+                          setDesigner(only.look.designer ?? "");
+                          setLicense(only.look.license ?? "");
+                          setUrl(only.look.url || "");
+                          setDescription(only.look.description ?? "");
+                        } else {
+                          setBatch(next);
+                          if (!modelTitleEdited) setModelTitle(suggestCombinedModelName(next));
+                        }
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* The model has these already once it's made. */}
+            {!createdModel && <>
+            {canChooseLink && batch.some((b) => b.look.can_link || isLinkablePartFileName(b.name)) && (
+              <div className="field wide">
+                <span>Keep the files</span>
+                <div className="seg">
+                  <button type="button" className={!link ? "on" : ""} disabled={!!busy} onClick={() => setLink(false)}>Copy into the model store</button>
+                  <button type="button" className={link ? "on" : ""} disabled={!!busy} onClick={() => setLink(true)}>Leave them where they are</button>
+                </div>
+                <span className="from">
+                  {link
+                    ? LINK_WARNING
+                    : "Copied into source/ inside each model's folder in the model store."}
+                </span>
+                {link && batch.some((b) => (b.look.can_link || isLinkablePartFileName(b.name)) && isTempOrClearedFolder(b.path)) && (
+                  <span className="from">Some of these files are in Downloads, Desktop or a temporary folder that gets cleaned out. Consider moving them or copying them into the model store instead.</span>
+                )}
+                {link && batch.some((b) => !b.look.can_link && !isLinkablePartFileName(b.name)) && (
+                  <span className="from">.3mf projects, .zip archives and pictures are always copied into the model store.</span>
+                )}
+              </div>
+            )}
+            <CategoryPick cats={props.store.categories} category={category} sub={sub} onChange={(c, s) => { setCategory(c); setSub(s); }} />
+            <DetailsFields idPrefix="vault-add-batch" vaultValues={props.vaultValues} genre={genre} universe={universe} scale={scale} kind={kind} onGenre={setGenre} onUniverse={setUniverse} onScale={setScale} onKind={setKind} />
+            <label className="field wide">
+              <span>Tags (commas between)</span>
+              <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="gift, multicolor, tested" />
+            </label>
+            <label className="field">
+              <span>{oneModel ? "Designer" : "Designer (optional, overrides file)"}</span>
+              <input value={designer} onChange={(e) => setDesigner(e.target.value)} />
+            </label>
+            <LicensePicker value={license} onChange={setLicense} />
+            </>}
           </div>
         )}
         {look && (
@@ -1671,30 +2293,51 @@ function AddModel(props: { store: VaultStore; vaultValues: VaultDetailValues; st
                 <span>Notes</span>
                 <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
               </label>
-              {look.can_link && (
+              {canChooseLink && look.can_link && (
                 <div className="field wide">
                   <span>Keep the files</span>
                   <div className="seg">
-                    <button className={!link ? "on" : ""} onClick={() => setLink(false)}>Copy into the model store</button>
-                    <button className={link ? "on" : ""} onClick={() => setLink(true)}>Leave them where they are</button>
+                    <button type="button" className={!link ? "on" : ""} disabled={!!busy} onClick={() => setLink(false)}>Copy into the model store</button>
+                    <button type="button" className={link ? "on" : ""} disabled={!!busy} onClick={() => setLink(true)}>Leave them where they are</button>
                   </div>
                   <span className="from">
                     {link
-                      ? "Linked: SpoolBook lists the folder where it is and puts a LOCATION.txt with a shortcut in the model store, so anyone browsing there finds it. Copy it in later to keep revisions."
+                      ? (look.kind === "folder"
+                          ? `Linked: SpoolBook lists the folder where it is and puts a LOCATION.txt with a shortcut in the model store. ${LINK_WARNING}`
+                          : LINK_WARNING)
                       : `Copied as it is into source/, in ${props.store.path.replace(/\/$/, "")}/${where}/`}
+                  </span>
+                  {link && look.kind !== "folder" && path && isTempOrClearedFolder(path) && (
+                    <span className="from">This file is in Downloads, Desktop or a temporary folder that gets cleaned out. Consider moving it or copying it into the model store instead.</span>
+                  )}
+                </div>
+              )}
+              {(!canChooseLink || !look.can_link) && (
+                <div className="field wide">
+                  <span className="from">
+                    {!look.can_link ? ".3mf projects and .zip archives are always copied into the model store. " : ""}
+                    Goes to {props.store.path.replace(/\/$/, "")}/{where}/
                   </span>
                 </div>
               )}
-              {!look.can_link && <div className="field wide"><span className="from">Goes to {props.store.path.replace(/\/$/, "")}/{where}/</span></div>}
             </div>
           </div>
         )}
         <div className="modal-foot">
-          {look && <button className="btn" disabled={!!busy} onClick={() => { setLook(null); setPath(null); }}>Pick another</button>}
+          {hasSelection && !createdModel && <button className="btn" disabled={!!busy} onClick={resetPick}>Pick another</button>}
           {blank && <button className="btn" disabled={!!busy} onClick={() => { setBlank(false); setError(null); }}>Back</button>}
-          <button className="btn" disabled={!!busy} onClick={props.onClose}>Cancel</button>
+          <button className="btn" disabled={!!busy} onClick={closeModal}>{createdModel ? "Open model" : "Cancel"}</button>
           {blank && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={create}>Create</button>}
-          {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{link ? "Link it" : "Add to the Vault"}</button>}
+          {look && <button className="btn primary" disabled={!!busy || !title.trim()} onClick={add}>{canChooseLink && look.can_link && link ? "Link it" : "Add to the Vault"}</button>}
+          {batch.length > 0 && (
+            <button
+              className="btn primary"
+              disabled={!!busy || batch.some((b) => !b.title.trim()) || (oneModel && !modelTitle.trim())}
+              onClick={addBatch}
+            >
+              {batchAddLabel(batch.length, oneModel, Boolean(createdModel))}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -1712,14 +2355,15 @@ function ArtifactView(props: {
   moveError?: string | null;
   onClearMoveError?: () => void;
   onMoveTo?: () => void;
-  /** Fit to a printer was picked under Tools. */
-  fitAsked?: boolean;
+  /** Fit to a printer was picked under Tools, or requested right after adding parts. */
+  fitAsked?: { printer?: string; partsOnly?: boolean } | null;
   onFitTaken?: () => void;
   mobileTreeOpen?: boolean;
   onOpenMobileTree?: () => void;
   onBack: () => void;
   onSaved: (r: StoredRecord<Artifact>) => void;
   onRemoved: () => void;
+  onTrashed?: (m: ModelTrashManifest) => void;
 }) {
   const a = props.rec.record;
   const ws = useWorkshop();
@@ -1741,6 +2385,64 @@ function ArtifactView(props: {
   const [revising, setRevising] = useState(false);
   const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmTrash, setConfirmTrash] = useState(false);
+  const [trashing, setTrashing] = useState(false);
+  const linkedFiles = a.files.filter((f) => f.linked && Object.keys(f.linked).length > 0);
+  const hasPerFileLinks = linkedFiles.length > 0;
+  const [locateConfirm, setLocateConfirm] = useState<{ path: string; target: string; expectedSha: string; actualSha: string; actualSize: number } | null>(null);
+  const [copyingIn, setCopyingIn] = useState<string | null>(null);
+  const locateLinkedFile = async (relPath: string) => {
+    setError(null);
+    const name = relPath.split("/").pop() ?? relPath;
+    const ext = name.includes(".") ? name.split(".").pop()!.toLowerCase() : "";
+    const picked = await api.pickPartFile(`Where is ${name} now?`, ext);
+    if (!picked) return;
+    try {
+      const res = await api.vaultFileLocate(a.id, relPath, picked, false);
+      if (res.status === "ok" && res.record) {
+        props.onSaved(res.record);
+        setNote("Found it.");
+      } else if (res.status === "hash_mismatch") {
+        setLocateConfirm({
+          path: relPath,
+          target: picked,
+          expectedSha: res.expected_sha256 ?? "",
+          actualSha: res.actual_sha256 ?? "",
+          actualSize: res.actual_size ?? 0,
+        });
+      }
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  const confirmLocateMismatch = async () => {
+    if (!locateConfirm) return;
+    setError(null);
+    try {
+      const res = await api.vaultFileLocate(a.id, locateConfirm.path, locateConfirm.target, true);
+      if (res.status === "ok" && res.record) {
+        props.onSaved(res.record);
+        setNote("Updated the linked file.");
+      }
+      setLocateConfirm(null);
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  const copyIn = async (opts: { path?: string; all?: boolean }, key: string) => {
+    setCopyingIn(key);
+    setError(null);
+    try {
+      const r = await api.vaultCopyIn(a.id, opts);
+      props.onSaved(r);
+      setNote(opts.path ? "Copied into the model store. Your original file stays where it is." : "Copied into the model store. Your original files stay where they are.");
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setCopyingIn(null);
+    }
+  };
+  const [workCount, setWorkCount] = useState<number | null>(null);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [previewing, setPreviewing] = useState<GcodeSource | null>(null);
   const preview = (path: string, work: boolean) => setPreviewing({ name: path.split("/").pop() ?? path, title: a.title, open: () => api.vaultSlicedSource(a.id, path, work) });
@@ -1848,10 +2550,26 @@ function ArtifactView(props: {
   const useSlicer = slicers.find((s) => s.id === slicer) ?? slicers.find((s) => s.id === "orcaslicer") ?? slicers[0];
 
   const here = !a.link || !!a.link.paths[props.store.device];
+  // Originals can move at any time: look once when the model opens, so a
+  // missing one says so and offers Locate….
+  const checkLinks = hasPerFileLinks && desktop && !joined;
+  const onSavedRef = useRef(props.onSaved);
+  onSavedRef.current = props.onSaved;
+  useEffect(() => {
+    if (!checkLinks) return;
+    let gone = false;
+    api.vaultRefresh(a.id).then((r) => { if (!gone) onSavedRef.current(r); }).catch(() => {});
+    return () => { gone = true; };
+  }, [a.id, checkLinks]);
   const { fitAsked, onFitTaken } = props;
   useEffect(() => {
     if (!fitAsked) return;
     onFitTaken?.();
+    if (fitAsked.partsOnly) {
+      const parts = (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path);
+      if (parts.length) setFitting({ parts, printer: fitAsked.printer });
+      return;
+    }
     const start = fitStartOf(a);
     if (start) setFitting(start);
   }, [fitAsked]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1975,6 +2693,22 @@ function ArtifactView(props: {
                 Locate it on this computer
               </button>
             )}
+          </div>
+        )}
+        {a.link && here && desktop && !joined && (
+          <div className="notice">
+            This model is linked to a folder on this computer ({a.link.paths[props.store.device]}).{" "}
+            <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ all: true }, "folder")}>
+              {copyingIn === "folder" ? "Copying…" : "Copy into the store"}
+            </button>
+          </div>
+        )}
+        {!a.link && hasPerFileLinks && desktop && !joined && (
+          <div className="notice">
+            {linkedFiles.length === 1 ? "1 part file is linked outside the model store." : `${linkedFiles.length} part files are linked outside the model store.`}{" "}
+            <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ all: true }, "all")}>
+              {copyingIn === "all" ? "Copying…" : linkedFiles.length === 1 ? "Copy into the store" : "Copy all linked files into the store"}
+            </button>
           </div>
         )}
         {a.files.length === 0 && !a.link && (
@@ -2128,7 +2862,7 @@ function ArtifactView(props: {
               The part files stay in source/ as they are.{!desktop && " The Hub does the work; you can leave this page."}
             </p>
             <div className="vault-make-btns">
-              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and goes on the bed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
+              <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(false)} title="Each part keeps the orientation from its file and is arranged across as many 256 mm plates as needed">{making === "plate" ? "Making…" : "On a plate, as they are"}</button>
               <button className="btn small-btn" disabled={!!making} onClick={() => makeProject(true)} title="OrcaSlicer turns each part to the side that needs the least support, then spreads them out">{making === "orient" ? "Orienting…" : "Auto-orient with OrcaSlicer"}</button>
               {(a.parts ?? []).some((p) => /\.(stl|obj|step|stp)$/i.test(p.path)) && (
                 <button className="btn small-btn primary" disabled={!!making} onClick={() => setFitting({ parts: (a.parts ?? []).filter((p) => /\.(stl|obj|step|stp)$/i.test(p.path)).map((p) => p.path) })} title="Pick a printer and which loaded filament prints each part, then the process; the project is set up for that printer">
@@ -2143,6 +2877,10 @@ function ArtifactView(props: {
             a={a}
             canOpen={here}
             canEdit={true}
+            device={props.store.device}
+            canManageLinks={desktop && !joined}
+            onLocateFile={locateLinkedFile}
+            onCopyInFile={(p) => void copyIn({ path: p }, p)}
             onView={(p) => here && setViewing({ path: p.path, title: p.name })}
             onShow={(p) => desktop && here && !joined && run(() => api.vaultOpen(a.id, "reveal", p.path))}
             onEdit={setEditParts}
@@ -2187,36 +2925,112 @@ function ArtifactView(props: {
           <summary><h3>All files ({a.files.length}, {size(a.files.reduce((n, f) => n + f.size, 0))})</h3></summary>
           <table className="vault-table">
             <tbody>
-              {a.files.map((f) => (
+              {a.files.map((f) => {
+                const linkedPath = f.linked ? (f.linked[props.store.device] ?? Object.values(f.linked)[0]) : undefined;
+                return (
                 <tr key={f.path}>
-                  <td className="vault-path">{f.path}{f.label ? <span className="muted"> · {f.label}</span> : null}</td>
+                  <td className="vault-path">
+                    {f.path}
+                    {f.label ? <span className="muted"> · {f.label}</span> : null}
+                    {linkedPath && <span className="tag" title={linkedPath}>Linked</span>}
+                    {f.missing && <span className="tag vault-stale">Not found</span>}
+                  </td>
                   <td className="muted small">{f.role}</td>
                   <td className="muted small vault-meta">{size(f.size)}</td>
-                  <td className="vault-actions">{here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}</td>
+                  <td className="vault-actions">
+                    {f.missing && desktop && !joined && (
+                      <button className="btn small-btn" onClick={() => void locateLinkedFile(f.path)}>Locate…</button>
+                    )}
+                    {linkedPath && !f.missing && desktop && !joined && (
+                      <button className="btn small-btn" disabled={!!copyingIn} onClick={() => void copyIn({ path: f.path }, f.path)}>
+                        {copyingIn === f.path ? "Copying…" : "Copy into the store"}
+                      </button>
+                    )}
+                    {here && <button className="btn small-btn" onClick={() => setEditingFile(f.path)}>Edit…</button>}
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
           <RecentlyDeleted a={a} stamp={a.updated_at ?? ""} onRestored={(r) => { props.onSaved(r); setNote("Restored."); }} onError={setError} />
           {desktop && here && !joined && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
         </details>
 
-        {desktop && (
-          <div className="vault-danger">
-            {!confirmRemove ? (
-              <button className="btn danger small-btn" onClick={() => setConfirmRemove(true)}>Remove from the Vault…</button>
-            ) : (
-              <div className="notice">
-                The Vault stops listing it. Its folder and files stay in the model store, and it can be added back from there.{" "}
-                <button className="btn danger small-btn" onClick={() => run(async () => { await api.vaultRemove(a.id); props.onRemoved(); })}>Remove</button>{" "}
-                <button className="btn small-btn" onClick={() => setConfirmRemove(false)}>Keep it</button>
-              </div>
-            )}
-          </div>
-        )}
+        {(!wallLink && !bridgePrinter || vaultAccess({ inHub, inDemo, joined }).canRemove) && (() => {
+          const canTrashModel = !wallLink && !bridgePrinter;
+          const canRemoveModel = vaultAccess({ inHub, inDemo, joined }).canRemove;
+          const totalBytes = a.files.reduce((n, f) => n + f.size, 0);
+          return (
+            <div className="vault-danger">
+              {confirmTrash ? (
+                <div className="notice error" role="alert">
+                  Move “{a.title}” to Trash? ({a.files.length} {a.files.length === 1 ? "file" : "files"}, {size(totalBytes)}
+                  {workCount && workCount > 0 ? `, ${workCount} unsaved working ${workCount === 1 ? "copy" : "copies"}` : ""}).{" "}
+                  {(a.link || hasPerFileLinks) && "Your own files stay where they are. "}
+                  {(inHub || joined) && "It can be put back or deleted for good on the Hub's computer. "}
+                  <button
+                    type="button"
+                    className="btn danger small-btn"
+                    disabled={trashing}
+                    onClick={() =>
+                      run(async () => {
+                        setTrashing(true);
+                        try {
+                          const m = await api.vaultModelTrash(a.id);
+                          props.onTrashed?.(m);
+                        } finally {
+                          setTrashing(false);
+                        }
+                      })
+                    }
+                  >
+                    {trashing ? "Moving…" : "Move to Trash"}
+                  </button>{" "}
+                  <button type="button" className="btn small-btn" disabled={trashing} onClick={() => setConfirmTrash(false)}>Cancel</button>
+                </div>
+              ) : confirmRemove ? (
+                <div className="notice">
+                  Stop listing it. Its files stay in the model store.{" "}
+                  <button className="btn danger small-btn" onClick={() => run(async () => { await api.vaultRemove(a.id); props.onRemoved(); })}>Remove</button>{" "}
+                  <button className="btn small-btn" onClick={() => setConfirmRemove(false)}>Keep it</button>
+                </div>
+              ) : (
+                <>
+                  {canTrashModel && (
+                    <button
+                      type="button"
+                      className="btn danger small-btn"
+                      onClick={() => {
+                        setConfirmRemove(false);
+                        setConfirmTrash(true);
+                        setWorkCount(null);
+                        api.vaultWork(a.id).then((w) => setWorkCount(w.length)).catch(() => setWorkCount(0));
+                      }}
+                    >
+                      Move to Trash…
+                    </button>
+                  )}
+                  {canRemoveModel && (
+                    <button
+                      type="button"
+                      className="btn danger small-btn"
+                      onClick={() => {
+                        setConfirmTrash(false);
+                        setConfirmRemove(true);
+                      }}
+                    >
+                      Remove from the Vault…
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })()}
       </div>
       {editing && <EditDetails a={a} cats={cats} vaultValues={props.vaultValues} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
-      {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
+      {addingFiles && <AddFiles joined={joined} a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}
       {sheetFor && (
         <ProjectSheet
           a={a}
@@ -2233,6 +3047,23 @@ function ArtifactView(props: {
             previewSliced: here ? (p) => preview(p, false) : undefined,
           }}
         />
+      )}
+      {locateConfirm && (
+        <div className="overlay center" onClick={() => setLocateConfirm(null)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>File has changed</h2>
+            <p>
+              The file you picked ({locateConfirm.target}) does not match the original content recorded for <code>{locateConfirm.path}</code> ({size(locateConfirm.actualSize)}).
+            </p>
+            <p className="muted small">
+              If you edited the file or want to use this version instead, you can accept it and SpoolBook will update the record.
+            </p>
+            <div className="modal-foot">
+              <button className="btn" onClick={() => setLocateConfirm(null)}>Cancel</button>
+              <button className="btn primary" onClick={() => void confirmLocateMismatch()}>Use this file anyway</button>
+            </div>
+          </div>
+        </div>
       )}
       {editingFile && <EditFile a={a} path={editingFile} onClose={() => setEditingFile(null)} onSaved={(r, msg) => { setEditingFile(null); setSheetFor(null); props.onSaved(r); setNote(msg); }} />}
       {previewing && <GcodeViewer source={previewing} onClose={() => setPreviewing(null)} />}
@@ -2260,7 +3091,7 @@ function ArtifactView(props: {
           }
         />
       )}
-      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop && !fitting.thenSlice ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
+      {fitting && <FitToPrinter a={a} parts={fitting.parts} from={fitting.from} printerId={fitting.printer} joined={joined} onClose={() => { setFitting(null); setWorkStamp(Date.now()); }} onOpened={(msg) => { setWorkStamp(Date.now()); if (msg) setNote(msg); }} onKept={props.onSaved} onSlice={desktop && !fitting.thenSlice ? undefined : (file) => { setSlice(sliceJob ? slice : null); setSlicing({ path: file, work: false }); }} />}
       {printing && <PrintSliced artifact={a.id} path={printing.path} work={printing.work} onClose={() => setPrinting(null)} onStarted={(m) => { setPrinting(null); setNote(m); }} />}
       {revising && <AddRevision a={a} onClose={() => setRevising(false)} onSaved={(r) => { setRevising(false); props.onSaved(r); setNote((a.revisions?.length ?? 0) === 0 ? "Project added." : "Revision added. The one before it is kept."); }} />}
     </>

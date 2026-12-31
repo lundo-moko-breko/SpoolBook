@@ -37,7 +37,7 @@ use serde_json::{json, Value};
 use spoolbook_forward::{Category, LogEvent, Severity};
 
 pub use own_cert::{OwnCert, OwnCertInfo};
-pub use uploads::{FILE_COMMANDS, FILE_GONE};
+pub use uploads::{uses_up_files, FILE_COMMANDS, FILE_GONE};
 pub use bridge::{job_id, BRIDGE_PORT, SLICER_ALLOWED};
 pub use certs::{fingerprint as ca_fingerprint, Ca};
 pub use devices::Device;
@@ -64,7 +64,7 @@ const CAMERA_VIEWERS: usize = 3;
 
 /// Commands a paired phone may run. Choosing a library folder, renaming it
 /// and saving files stay on the computer.
-pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "slicer_compare_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
+pub const ALLOWED: &[&str] = &["get_status", "printer_bed_cleared", "load_reagents_cmd", "load_printers", "list_records", "save_record", "save_records", "delete_record", "rescan_library", "read_label", "sensor_readings", "printers_live", "printer_camera", "printer_thumbnail", "printer_history", "printer_light", "printer_job", "printer_trend", "printer_fan", "printer_dry", "printer_queue", "printer_queue_start", "printer_queue_save", "printer_queue_remove", "vault_store", "vault_image", "vault_update", "vault_found", "vault_mesh", "vault_part_thumb", "vault_work", "vault_sliced_match", "vault_sliced_keep", "vault_sliced_info", "vault_sliced_queue", "vault_file_edit", "vault_file_delete", "vault_model_trash", "vault_trash", "vault_trash_restore", "vault_make_project", "vault_parts_project", "vault_step_rebuild", "vault_work_keep", "slicer_list", "slicer_accounts", "slicer_standards", "standard_pair", "slicer_connections", "project_read", "slicer_open_project", "slicer_compare_project", "vault_slice_slicers", "vault_slice_start", "vault_slice_status", "vault_slice_cancel", "vault_slice_current", "vault_project_sheet", "vault_watchers", "vault_watcher_save", "vault_watcher_delete", "vault_watcher_pause", "vault_watcher_run", "vault_watcher_takeover", "vault_watcher_retry", "vault_watcher_dry", "vault_watcher_name", "vault_review_count", "watch_status", "watch_settings", "watch_printer", "watch_feedback", "watch_frame", "watch_plate", "watch_plate_save", "watch_plate_check", "watch_test", "watch_test_result", "media_for_print", "media_for_model", "media_list", "media_snapshot", "media_timelapse", "media_picture", "media_video", "media_timelapse_live", "media_timelapse_control", "media_timelapse_trim", "media_timelapse_export", "media_export_status", "media_export_cancel", "media_delete", "media_download_token", "notifications_phone_info", "notifications_log", "printer_watch_info"];
 
 /// What a computer that joined the Hub may run besides [`ALLOWED`]. A pairing
 /// link works for a phone or a computer, and the device says itself which it
@@ -880,11 +880,14 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
         s.emit_denied(StatusCode::FORBIDDEN, &cmd, Some(&device), "private_record_kind");
         return fail(StatusCode::FORBIDDEN, "Notes are private to your own devices.");
     }
-    if computer {
-        if let Err(e) = s.uploads.resolve(&device.id, &cmd, &mut args) {
-            return fail(StatusCode::BAD_REQUEST, &e);
+    let used_uploads = if computer {
+        match s.uploads.resolve(&device.id, &cmd, &mut args) {
+            Ok(ids) => ids,
+            Err(e) => return fail(StatusCode::BAD_REQUEST, &e),
         }
-    }
+    } else {
+        Vec::new()
+    };
     // The app learns who is calling from the Hub, never from the caller.
     if let Value::Object(m) = &mut args {
         m.insert("_device".into(), json!({ "id": device.id, "name": device.name, "kind": device.kind }));
@@ -936,7 +939,10 @@ pub(crate) async fn call(State(s): State<Arc<Shared>>, Path(cmd): Path<String>, 
     }
     // Commands read and write files; keep them off the async threads.
     match tokio::task::spawn_blocking(move || dispatch(&cmd, args)).await {
-        Ok(Ok(v)) => Json(v).into_response(),
+        Ok(Ok(v)) => {
+            s.uploads.consume(&used_uploads);
+            Json(v).into_response()
+        }
         Ok(Err(e)) => fail(StatusCode::BAD_REQUEST, &e),
         Err(e) => fail(StatusCode::INTERNAL_SERVER_ERROR, &e.to_string()),
     }
@@ -1009,7 +1015,7 @@ pub(crate) async fn vault_file_bytes(State(s): State<Arc<Shared>>, headers: Head
     }
     let dispatch = s.dispatch.clone();
     let found = tokio::task::spawn_blocking(move || {
-        let at = dispatch("vault_path", json!({ "id": q.artifact, "path": q.path, "work": q.work })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
+        let at = dispatch("vault_path", json!({ "id": q.artifact, "path": q.path, "work": q.work, "parts_send": true })).map_err(|e| fail(StatusCode::BAD_REQUEST, &e))?;
         let gone = || fail(StatusCode::NOT_FOUND, "That file isn't there any more. Use Check files on the Hub's computer to update the list.");
         let file = std::fs::File::open(at.as_str().unwrap_or_default()).map_err(|_| gone())?;
         match file.metadata() {
@@ -1617,8 +1623,10 @@ mod tests {
         std::fs::write(&file, &payload).unwrap();
         let (at, folder) = (file.to_string_lossy().into_owned(), dir.path().to_string_lossy().into_owned());
         let ca = Ca::generate("Test").unwrap();
+        let sent_rel = "parts/0123456789abcdef0123456789abcdef.3mf";
         let dispatch: Dispatch = Arc::new(move |cmd, args| match (cmd, args["path"].as_str()) {
-            ("vault_path", Some("bin.3mf")) => Ok(json!(at)),
+            ("vault_path", Some("bin.3mf")) if args["parts_send"] == json!(true) => Ok(json!(at)),
+            ("vault_path", Some(p)) if p == sent_rel && args["work"] == json!(true) && args["parts_send"] == json!(true) => Ok(json!(at)),
             ("vault_path", Some("parts")) => Ok(json!(folder)),
             ("vault_path", Some("gone.3mf")) => Ok(json!("/nowhere/gone.3mf")),
             _ => Err("That file isn't shared.".into()),
@@ -1628,22 +1636,28 @@ mod tests {
         let s = hub.shared.clone();
         let add = |name: &str, kind: Option<&str>| s.devices.lock().unwrap().add(name, kind).unwrap().1;
         let (computer, phone, familiar) = (add("Laptop", Some("computer")), add("iPhone", None), add("Mini", Some("familiar")));
-        let ask = |t: &str, path: &str| {
+        let ask_work = |t: &str, path: &str, work: bool| {
             let mut h = HeaderMap::new();
             h.insert(header::AUTHORIZATION, format!("Bearer {t}").parse().unwrap());
-            vault_file_bytes(State(s.clone()), h, axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work: false }))
+            vault_file_bytes(State(s.clone()), h, axum::extract::Query(SlicedQuery { artifact: "bin".into(), path: path.into(), work }))
         };
+        let ask = |t: &str, path: &str| ask_work(t, path, false);
         let r = ask(&computer, "bin.3mf").await;
         assert_eq!(r.status(), StatusCode::OK);
         assert_eq!(r.headers()[header::CONTENT_LENGTH], "150000");
         assert_eq!(axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap().as_ref(), &payload[..]);
+        let r_parts = ask_work(&computer, sent_rel, true).await;
+        assert_eq!(r_parts.status(), StatusCode::OK);
+        assert_eq!(axum::body::to_bytes(r_parts.into_body(), 1 << 20).await.unwrap().as_ref(), &payload[..]);
         assert_eq!(ask(&computer, "../secret").await.status(), StatusCode::BAD_REQUEST);
         assert_eq!(ask(&computer, "gone.3mf").await.status(), StatusCode::NOT_FOUND);
         assert_eq!(ask(&computer, "parts").await.status(), StatusCode::NOT_FOUND);
         for t in [&phone, &familiar] {
             assert_eq!(ask(t, "bin.3mf").await.status(), StatusCode::FORBIDDEN);
+            assert_eq!(ask_work(t, sent_rel, true).await.status(), StatusCode::FORBIDDEN);
         }
         assert_eq!(ask("nope", "bin.3mf").await.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(ask_work("nope", sent_rel, true).await.status(), StatusCode::UNAUTHORIZED);
         hub.stop();
     }
 
@@ -2277,7 +2291,8 @@ mod tests {
 
         // 2. media_delete & media_timelapse_trim: Hub allows paired phone through to app (where setting is checked),
         //    and blocks viewer, slicer, and familiar.
-        for cmd in ["media_delete", "media_timelapse_trim"] {
+        // vault_model_trash is the same: moving to Trash is for paired devices.
+        for cmd in ["media_delete", "media_timelapse_trim", "vault_model_trash"] {
             assert_eq!(call(State(s.clone()), Path(cmd.into()), ph.clone(), pic_arg.clone()).await.status(), StatusCode::OK, "phone {cmd}");
             assert_eq!(call(State(s.clone()), Path(cmd.into()), vh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN, "viewer {cmd}");
             assert_eq!(call(State(s.clone()), Path(cmd.into()), sh.clone(), pic_arg.clone()).await.status(), StatusCode::FORBIDDEN, "slicer {cmd}");

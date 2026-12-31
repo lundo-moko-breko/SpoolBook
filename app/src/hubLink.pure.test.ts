@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  applyHubLinkSignal,
   canShowDesktopHubConnect,
   classifyHubConnectError,
+  classifyHubPingResponse,
   connectPanelCopy,
   defaultComputerName,
   desktopHubFooterCopy,
   disconnectConfirmCopy,
   hubAwayBannerModel,
   hubModeDetailsCopy,
+  hubStatusPollMs,
   libraryModeCopy,
   noLibraryChoicesCopy,
+  shouldDeferHubReload,
   stripPairingSecret,
   validateComputerName,
   validatePairingLink,
@@ -280,5 +284,31 @@ describe("hubLink.pure", () => {
     assert.equal(on?.online, true);
     const off = desktopHubFooterCopy({ mode: "hub", library_name: "Workshop", state: "offline" });
     assert.equal(off?.online, false);
+  });
+
+  it("polls faster while offline, stops when not_paired, and applies live link signals immediately", () => {
+    assert.equal(hubStatusPollMs("offline"), 10_000);
+    assert.equal(hubStatusPollMs("online"), 20_000);
+    assert.equal(hubStatusPollMs(undefined), 20_000);
+    assert.equal(hubStatusPollMs("not_paired"), null);
+
+    const online: HubLink = { mode: "hub", library_name: "Workshop", state: "online" };
+    assert.equal(applyHubLinkSignal(online, "not_paired")?.state, "not_paired");
+    assert.equal(applyHubLinkSignal(online, "offline")?.state, "offline");
+    assert.equal(applyHubLinkSignal(online, "checking"), online);
+    assert.equal(applyHubLinkSignal({ mode: "folder" }, "not_paired")?.mode, "folder");
+  });
+
+  it("classifies /api/hub ping responses including removed pairings", () => {
+    assert.equal(classifyHubPingResponse(200, { paired: true }), "online");
+    assert.equal(classifyHubPingResponse(200, { paired: false }), "not_paired");
+    assert.equal(classifyHubPingResponse(401, { error: "revoked" }), "not_paired");
+    assert.equal(classifyHubPingResponse(503, {}), "offline");
+  });
+
+  it("defers reloads while an editable field has focus", () => {
+    assert.equal(shouldDeferHubReload(null), false);
+    assert.equal(shouldDeferHubReload({ matches: (s) => s.includes("input") }), true);
+    assert.equal(shouldDeferHubReload({ matches: () => false }), false);
   });
 });

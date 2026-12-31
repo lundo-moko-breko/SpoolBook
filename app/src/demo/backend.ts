@@ -12,6 +12,7 @@ import type {
   Loaded,
   MediaFilter,
   MediaItem,
+  ModelTrashManifest,
   PrinterJob,
   RecordKind,
   ShoppingItem,
@@ -20,6 +21,8 @@ import type {
   SpoolRecord,
   Status,
   StoredRecord,
+  TrashItem,
+  TrashListResponse,
   TrendSample,
   VaultStore,
   WatchStatus,
@@ -112,6 +115,8 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
   const vaultStoreData: VaultStore = createDemoVaultStore();
   const artifacts: Artifact[] = createDemoArtifacts();
   let media: MediaItem[] = createDemoMedia();
+  let trashedModels: { manifest: ModelTrashManifest; thumb: string | null }[] = [];
+  let trashedMedia: { id: string; item: MediaItem; picture: string | null; deleted_at: string }[] = [];
   const mediaPictures = new Map<string, string>([
     ["media/maple/2026/demo-cable-clip-finished.svg", demoModelPicture("cable-clip", "#2E7D4F", "Finished")],
     ["media/birch/2026/demo-desk-caddy-finished.svg", demoModelPicture("desk-caddy", "#C95B3C", "Finished")],
@@ -739,8 +744,87 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       return item;
     },
     mediaDelete(path: string): void {
+      const idx = media.findIndex((m) => m.path === path);
+      const removed = idx >= 0 ? media[idx] : null;
       media = media.filter((m) => m.path !== path);
+      const pic = mediaPictures.get(path) ?? null;
       mediaPictures.delete(path);
+      if (removed) {
+        trashedMedia.unshift({
+          id: `demo-media-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`,
+          item: removed,
+          picture: pic,
+          deleted_at: new Date(getNow()).toISOString(),
+        });
+      }
+    },
+    trashList(): TrashListResponse {
+      const items: TrashItem[] = [];
+      const covers: Record<string, string> = {};
+      for (const entry of trashedModels) {
+        const m = entry.manifest;
+        items.push({
+          id: m.id,
+          kind: "vault_model",
+          title: m.artifact.title,
+          from: `Vault · deleted by ${m.deleted_by}`,
+          deleted_at: m.deleted_at,
+          days_left: null,
+          size: m.size,
+          thumbnail: entry.thumb ? `model:${m.id}` : null,
+          artifact_id: m.artifact.id,
+          files_count: m.files_count,
+          linked: m.linked,
+        });
+        if (entry.thumb) covers[`model:${m.id}`] = entry.thumb;
+      }
+      for (const entry of trashedMedia) {
+        items.push({
+          id: entry.id,
+          kind: entry.item.kind === "timelapse" ? "media_timelapse" : "media_picture",
+          title: entry.item.file || entry.item.path?.split("/").pop() || "Picture",
+          from: entry.item.path || "Media",
+          deleted_at: entry.deleted_at,
+          days_left: 30,
+          size: entry.item.video_size ?? 120_000,
+          thumbnail: entry.picture ? `media:${entry.id}` : null,
+        });
+        if (entry.picture) covers[`media:${entry.id}`] = entry.picture;
+      }
+      items.sort((a, b) => b.deleted_at.localeCompare(a.deleted_at));
+      return { items, covers };
+    },
+    trashRestore(item: { kind: TrashItem["kind"]; id: string }): void {
+      if (item.kind === "vault_model") {
+        const idx = trashedModels.findIndex((t) => t.manifest.id === item.id);
+        if (idx < 0) throw new Error("That trashed model isn't there any more.");
+        const entry = trashedModels[idx];
+        if (artifacts.some((a) => a.id === entry.manifest.artifact.id)) {
+          throw new Error("A model with that id is already in the Vault.");
+        }
+        artifacts.push(entry.manifest.artifact);
+        trashedModels.splice(idx, 1);
+        return;
+      }
+      const idx = trashedMedia.findIndex((t) => t.id === item.id);
+      if (idx >= 0) {
+        const entry = trashedMedia.splice(idx, 1)[0];
+        if (entry.item.path && entry.picture) mediaPictures.set(entry.item.path, entry.picture);
+        media = [entry.item, ...media];
+      }
+    },
+    trashDelete(item: { kind: TrashItem["kind"]; id: string }): void {
+      if (item.kind === "vault_model") {
+        trashedModels = trashedModels.filter((t) => t.manifest.id !== item.id);
+      } else {
+        trashedMedia = trashedMedia.filter((t) => t.id !== item.id);
+      }
+    },
+    trashEmpty(): { removed: number; vault_error?: string | null } {
+      const removed = trashedModels.length + trashedMedia.length;
+      trashedModels = [];
+      trashedMedia = [];
+      return { removed };
     },
     vaultStore(): VaultStore {
       return { ...vaultStoreData };
@@ -753,6 +837,27 @@ export function createDemoBackend(opts: DemoBackendOptions = {}): DemoBackend {
       if (!a) throw new Error(`No model ${id} in the demo library.`);
       Object.assign(a, changes, { updated_at: new Date(getNow()).toISOString() });
       return { path: `artifacts/${id}.json`, version: "2", record: { ...a } };
+    },
+    vaultModelTrash(id: string): ModelTrashManifest {
+      const idx = artifacts.findIndex((x) => x.id === id);
+      if (idx < 0) throw new Error(`No model ${id} in the demo library.`);
+      const art = artifacts.splice(idx, 1)[0];
+      const linked = Boolean(art.link);
+      const size = linked ? 0 : art.files.reduce((s, f) => s + (f.size || 0), 0);
+      const manifest: ModelTrashManifest = {
+        id: `demo-model-${Date.now()}-${art.id}`,
+        artifact: art,
+        from_folder: art.folder,
+        deleted_at: new Date(getNow()).toISOString(),
+        deleted_by: "Demo",
+        size,
+        files_count: art.files.length,
+        linked,
+      };
+      const model = sampleModelByIdOrFile(art.id);
+      const thumb = demoModelPicture(model.id, model.defaultColor);
+      trashedModels.unshift({ manifest, thumb });
+      return manifest;
     },
     vaultImage(id: string): string | null {
       const model = sampleModelByIdOrFile(id);

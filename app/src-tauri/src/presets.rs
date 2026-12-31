@@ -2011,4 +2011,56 @@ mod keep_tests {
         assert_eq!(sl::project::read_project(&bytes).unwrap().used, vec![false, false, false, true]);
         crate::slicing::make_cli_safe(std::path::Path::new(&done.file));
     }
+
+    /// Loose parts spread over plates and fitted to another printer, start to end.
+    /// Not in CI: SPOOLBOOK_PLATES_OUT is a folder for the finished projects, ready to slice.
+    #[test]
+    fn parts_on_several_plates_move_with_the_project() {
+        use spoolbook_vault as vault;
+        let Some(out) = std::env::var_os("SPOOLBOOK_PLATES_OUT").map(PathBuf::from) else { return };
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("lib")).unwrap();
+        let lib = spoolbook_core::library::Library::open_or_create(Box::new(spoolbook_core::store::FolderStore::new(&tmp.path().join("lib"))), "Test").unwrap();
+        let state = AppState::for_test(lib, tmp.path().to_path_buf());
+        let faces = [[0, 2, 1], [1, 2, 3], [4, 5, 6], [5, 7, 6], [0, 1, 4], [1, 5, 4], [2, 6, 3], [3, 6, 7], [0, 4, 2], [2, 4, 6], [1, 3, 5], [3, 7, 5]];
+        let root = tmp.path().join("store");
+        let mut art = vault::Artifact { id: "plates".into(), title: "Plates".into(), folder: "plates".into(), ..Default::default() };
+        // Away from the origin and below zero, as files from CAD often are.
+        for (name, w, d) in [("One", 200.0, 180.0), ("Two", 200.0, 180.0), ("Three", 200.0, 180.0), ("Long", 245.0, 40.0), ("Small", 30.0, 30.0)] {
+            let mut text = String::from("solid s\n");
+            for f in faces {
+                text.push_str("facet normal 0 0 0\nouter loop\n");
+                for i in f {
+                    text.push_str(&format!("vertex {} {} {}\n", 70.0 + (i & 1) as f64 * w, -40.0 + (i >> 1 & 1) as f64 * d, -3.0 + (i >> 2) as f64 * 2.0));
+                }
+                text.push_str("endloop\nendfacet\n");
+            }
+            text.push_str("endsolid s\n");
+            let path = format!("source/{name}.stl");
+            let file = root.join("plates").join(&path);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, text).unwrap();
+            art.parts.push(vault::Part { path, name: name.into(), qty: 1, ..Default::default() });
+        }
+        let parts: Vec<String> = art.parts.iter().map(|p| p.path.clone()).collect();
+        for (slicer, printer, process, bed, name) in [
+            ("orcaslicer", "Anycubic Kobra S1 Max 0.4 nozzle", "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle", 350.0, "orca-350.3mf"),
+            // Made for a smaller bed than the printer's, so every plate has to move.
+            ("orcaslicer", "Anycubic Kobra S1 Max 0.4 nozzle", "0.20mm Standard @Anycubic Kobra S1 Max 0.4 nozzle", 256.0, "orca-256-to-350.3mf"),
+            ("bambu-studio", "Bambu Lab A1 0.4 nozzle", "0.20mm Standard @BBL A1", 256.0, "bambu-256.3mf"),
+        ] {
+            let opts = vault::work::ArrangeOptions { bed: vault::arrange::Bed { x: bed, y: bed, z: bed }, round: false, printer: None };
+            let made = vault::work::parts_project_arranged(&root, &art, "dev", &parts, [128.0, 128.0], &[], &Default::default(), &Default::default(), None, Some(&opts)).unwrap();
+            assert!(made.notes.is_empty(), "{:?}", made.notes);
+            let file = out.join(name);
+            let _ = std::fs::remove_file(&file);
+            let args = json!({ "slicer": slicer, "account": "default", "printer": printer, "process": process, "slots": [{ "filament": null, "color": "#FFFFFF" }],
+                "title": "Plates", "source": made.path, "remap": [1], "output": file, "open": false });
+            let done = open_project_now(&state, serde_json::from_value(args).unwrap()).unwrap();
+            let view = vault::project::project_view(std::path::Path::new(&done.file)).unwrap();
+            assert_eq!(view.plates.len(), made.plates);
+            eprintln!("{name}: {} plates {:?}", made.plates, view.objects.iter().map(|o| (o.name.clone(), o.plate)).collect::<Vec<_>>());
+            crate::slicing::make_cli_safe(std::path::Path::new(&done.file));
+        }
+    }
 }

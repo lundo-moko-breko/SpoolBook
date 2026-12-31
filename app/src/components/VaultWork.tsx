@@ -14,6 +14,7 @@ import StartPrint from "./StartPrint";
 import CloseX from "./CloseX";
 import { slicerOpenedToast } from "../homeMonitor.pure";
 import { readBoolPref, visibleReadyToPrint, writeBoolPref } from "../partB.pure";
+import { fitProjectRoute } from "../hubRoutes.pure";
 
 const errText = (e: unknown) => String(e).replace(/^\w*Error: /, "");
 function size(n: number): string {
@@ -291,11 +292,11 @@ function WorkAction(props: { a: Artifact; w: VaultWork; mode: Mode; draft?: Vaul
  * project, then the Print setup picks process and filaments and writes the
  * fitted copy into the work folder.
  */
-export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void; onSlice?: (file: string) => void }) {
+export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: string; printerId?: string; joined?: boolean; onClose: () => void; onOpened: (note?: string) => void; onKept?: (r: StoredRecord<Artifact>) => void; onSlice?: (file: string) => void }) {
   const ws = useWorkshop();
   const printers = ws.companions.map((c) => c.record);
   const [pid, setPid] = useState(props.printerId ?? printers[0]?.id ?? "");
-  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[] } | null>(null);
+  const [made, setMade] = useState<{ source: string; output: string; printer: string; rebuilt?: string[]; plates?: number; notes?: string[]; here?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const p = printers.find((x) => x.id === pid);
@@ -316,19 +317,34 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
   // Which slot prints each part (1-based); a part not picked prints with slot 1.
   const [picks, setPicks] = useState<Record<string, number>>({});
   const partList = (props.parts ?? []).map((path) => ({ path, name: props.a.parts?.find((x) => x.path === path)?.name ?? path.split("/").pop() ?? path }));
+  const totalParts = (props.parts ?? []).reduce((n, path) => n + (props.a.parts?.find((x) => x.path === path)?.qty ?? 1), 0);
   const pickFor = (path: string) => Math.min(picks[path] ?? 1, Math.max(1, loaded.length));
   const make = async () => {
     if (!p) return;
+    const isJoined = props.joined ?? (await onJoinedComputer());
+    const route = fitProjectRoute(isJoined, Boolean(props.from));
     setBusy(true);
     setError(null);
     try {
-      const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
-      const bv = cat?.build_volume;
-      const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
-      const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
-      const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
-      const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders);
-      setMade({ ...r, printer: p.id });
+      if (route === "hub_copy_fit") {
+        const r = await api.hubCopyFit(props.a.id, props.from!, printerCode(p.brand, p.model), p.nickname, p.id);
+        setMade({ ...r, printer: p.id, here: true });
+      } else {
+        const cat = ws.catalog?.printers.find((x) => x.id === p.catalog_id);
+        const bv = cat?.build_volume;
+        const center: [number, number] = bv ? [bv.x / 2, bv.y / 2] : [128, 128];
+        const bed = bv ? { x: bv.x, y: bv.y, z: bv.z } : undefined;
+        const round = cat?.structure === "delta";
+        const slots = props.from ? [] : loaded.map((x) => ({ color: x.color, material: x.material, name: x.name }));
+        const extruders = slots.length ? Object.fromEntries(partList.map((x) => [x.path, pickFor(x.path)])) : {};
+        if (route === "hub_parts_fit") {
+          const r = await api.hubPartsFit(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, p.id, slots, extruders, bed, round);
+          setMade({ ...r, printer: p.id, here: true });
+        } else {
+          const r = await api.vaultPartsProject(props.a.id, props.parts ?? [], center, printerCode(p.brand, p.model), p.nickname, props.from, p.id, slots, extruders, bed, round);
+          setMade({ ...r, printer: p.id, here: false });
+        }
+      }
     } catch (e) {
       setError(errText(e));
     } finally {
@@ -347,7 +363,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             <p className="muted">
               {props.from
                 ? `SpoolBook rewrites a copy of ${what} for the printer you pick, with your filaments. The file's own print settings stay unless you choose others. The kept file stays as it is.`
-                : `SpoolBook puts ${what} on one plate in a new .3mf, then sets it up for the printer you pick, with its process and your filaments.`}{" "}
+                : `SpoolBook arranges ${what} onto as many plates as needed in a new .3mf, then sets it up for the printer you pick, with its process and your filaments.`}{" "}
               The result goes in the model's working copies, named for the printer model.
             </p>
             {printers.length === 0 ? (
@@ -382,7 +398,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
               </div>
             )}
             {!props.from && partList.length > 0 && loaded.length === 1 && <p className="muted small">Everything prints with {loaded[0].name} ({loaded[0].label}).</p>}
-            {props.parts && props.parts.length > 1 && <p className="muted small">Each part is placed once per its "how many to print", in rows on the plate. Arrange them in the slicer if they don't fit.</p>}
+            {props.parts && (props.parts.length > 1 || totalParts > 1) && <p className="muted small">Each part is placed once per its "how many to print", spread across as many plates as needed for this printer's bed.</p>}
             <div className="modal-foot">
               <button className="btn" disabled={busy} onClick={props.onClose}>Cancel</button>
               <button className="btn primary" disabled={busy || !p} onClick={make}>{busy ? "Making it…" : "Next: process and filaments"}</button>
@@ -393,6 +409,14 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
             {(made.rebuilt?.length ?? 0) > 0 && (
               <div className="notice">Mesh rebuilt from the updated STEP ({made.rebuilt!.join(", ")}).</div>
             )}
+            {!props.from && made.plates != null && (
+              <div className="notice">
+                {totalParts} {totalParts === 1 ? "part" : "parts"} on {made.plates} {made.plates === 1 ? "plate" : "plates"}.
+              </div>
+            )}
+            {(made.notes ?? []).map((n) => (
+              <div key={n} className="notice">{n}</div>
+            ))}
             <PrintLauncher
               initialSource={made.source}
               printerId={made.printer}
@@ -403,7 +427,7 @@ export function FitToPrinter(props: { a: Artifact; parts?: string[]; from?: stri
                   // Saved to the Vault only: keep it as that printer's project (its own branch).
                   const branch = printerCode(p.brand, p.model).toLowerCase();
                   try {
-                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`);
+                    const r = await api.vaultWorkKeep(props.a.id, fileName, branch, `Set up for ${p.nickname}`, !!made.here);
                     props.onKept?.(r);
                     const kept = r.record.revisions?.filter((x) => x.branch === branch).slice(-1)[0]?.file ?? r.record.revisions?.slice(-1)[0]?.file;
                     props.onOpened(`Saved the project for ${p.nickname} to Projects and revisions (branch ${branch}). ${props.onSlice && kept ? "Slicing it next." : "Use Slice… or Open in the slicer from there."}${attention.length ? ` Check: ${attention.join(" ")}` : ""}`);
@@ -549,7 +573,7 @@ type Ready = { path: string; work: boolean; info: SlicedFile | null | undefined;
  */
 const READY_EXPANDED_KEY = "spoolbook.vault.readyExpanded";
 
-export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; justSliced?: string | null; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
+export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: number; justSliced?: string | null; fitDisabledReason?: string; onPrint: (path: string, work: boolean) => void; onPreview?: (path: string, work: boolean) => void; onFit?: (printer: string) => void; onEdit?: (path: string) => void }) {
   const ws = useWorkshop();
   const a = props.a;
   const [work, setWork] = useState<VaultWork[]>([]);
@@ -668,7 +692,7 @@ export function ReadyToPrint(props: { a: Artifact; canPrint: boolean; stamp: num
           {missing.map((c) => (
             <span key={c.id}>
               Not sliced for {c.nickname} yet.
-              {props.onFit && <button className="linkish" onClick={() => props.onFit!(c.id)}>Set it up for {c.nickname}…</button>}
+              {props.onFit && <button className="linkish" disabled={!!props.fitDisabledReason} title={props.fitDisabledReason} onClick={() => props.onFit!(c.id)}>Set it up for {c.nickname}…</button>}
             </span>
           ))}
         </div>
@@ -739,7 +763,8 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
   if (!f) return null;
   const rev = isRevision ? a.revisions?.find((r) => r.file === f.path) : undefined;
   const newestOnMain = !!rev && rev.branch === "main" && a.branches?.main === rev.id;
-  const canRename = !inHub && !a.link;
+  const isFileLinked = Boolean(f.linked && Object.keys(f.linked).length > 0);
+  const canRename = !inHub && !a.link && !isFileLinked;
   const printer = f.sliced?.printer;
   const onlyBuild = f.role === "sliced" && !!printer && a.files.filter((x) => x.role === "sliced" && x.sliced?.printer === printer).length === 1;
   const save = async () => {
@@ -757,7 +782,12 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
     setBusy(true);
     setError(null);
     try {
-      props.onSaved(await api.vaultFileDelete(a.id, f.path), `${name} is in the model's trash for 30 days. Restore it from All files › Recently deleted.`);
+      props.onSaved(
+        await api.vaultFileDelete(a.id, f.path),
+        isFileLinked
+          ? `Removed ${name} from this model. Your own file stays where it is.`
+          : `${name} is in the model's trash for 30 days. Restore it from All files › Recently deleted.`,
+      );
     } catch (e) {
       setError(errText(e));
       setBusy(false);
@@ -783,7 +813,15 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
           <label className="field wide">
             <span>File name</span>
             <input value={rename} onChange={(e) => setRename(e.target.value)} disabled={!canRename} />
-            {!canRename && <span className="from">{inHub ? "Rename files from the computer that keeps the library." : "Linked model: the file stays as it is in your folder."}</span>}
+            {!canRename && (
+              <span className="from">
+                {inHub
+                  ? "Rename files from the computer that keeps the library."
+                  : isFileLinked
+                    ? "Linked file: your own file stays as it is in your folder."
+                    : "Linked model: the file stays as it is in your folder."}
+              </span>
+            )}
           </label>
           <label className="field wide"><span>Label</span><input value={label} placeholder="Tall version, 0.12 mm detail…" onChange={(e) => setLabel(e.target.value)} /></label>
           <label className="field">
@@ -801,13 +839,19 @@ export function EditFile(props: { a: Artifact; path: string; onClose: () => void
         {!a.link && !newestOnMain && (
           <div className="vault-danger">
             {!confirmDelete ? (
-              <button className="btn danger small-btn" disabled={busy} onClick={() => setConfirmDelete(true)}>Delete…</button>
+              <button className="btn danger small-btn" disabled={busy} onClick={() => setConfirmDelete(true)}>{isFileLinked ? "Remove from model…" : "Delete…"}</button>
             ) : (
               <div className="notice">
-                {rev ? `Revision ${rev.id}'s file goes to the model's trash; the revision stays in the history, marked deleted. ` : `${name} goes to the model's trash. `}
-                {onlyBuild ? `It's the only file sliced for ${printer}. ` : ""}
-                You can restore it for 30 days.{" "}
-                <button className="btn danger small-btn" disabled={busy} onClick={remove}>Delete</button>{" "}
+                {isFileLinked ? (
+                  <>Removes only the entry from this model. Your own file stays where it is.{" "}</>
+                ) : (
+                  <>
+                    {rev ? `Revision ${rev.id}'s file goes to the model's trash; the revision stays in the history, marked deleted. ` : `${name} goes to the model's trash. `}
+                    {onlyBuild ? `It's the only file sliced for ${printer}. ` : ""}
+                    You can restore it for 30 days.{" "}
+                  </>
+                )}
+                <button className="btn danger small-btn" disabled={busy} onClick={remove}>{isFileLinked ? "Remove" : "Delete"}</button>{" "}
                 <button className="btn small-btn" disabled={busy} onClick={() => setConfirmDelete(false)}>Keep it</button>
               </div>
             )}

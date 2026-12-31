@@ -401,4 +401,46 @@ mod tests {
             assert_eq!(num(&spool, "remaining_g"), (got_to > 0.0).then_some(987.5));
         }
     }
+
+    #[test]
+    fn two_tries_with_same_print_id_keep_one_record_and_deduct_grams_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let lib_dir = dir.path().join("library");
+        std::fs::create_dir_all(&lib_dir).unwrap();
+        let lib = Library::open_or_create(Box::new(FolderStore::new(&lib_dir)), "Test").unwrap();
+        lib.save_record(
+            RecordKind::Spool,
+            json!({ "id": "pla-1", "reagent_id": "x", "color": "Grey", "weight_g": 1000.0 }),
+            None,
+            None,
+            "t",
+        )
+        .unwrap();
+        let state = AppState::for_test(lib, dir.path().to_path_buf());
+
+        // Try 1: unsure answer saves an open print record with start_warning.
+        let mut r1 = run();
+        r1["seen_printing"] = json!(false);
+        r1["progress"] = json!(0);
+        r1["start_warning"] = json!("timed out");
+        let saved1 = save_now(&state, RecordKind::Print, r1, None, None, None).unwrap();
+
+        // Try 2: same print id updates that record instead of creating a second one.
+        let mut r2 = saved1.record.clone();
+        r2.as_object_mut().unwrap().remove("start_warning");
+        save_now(&state, RecordKind::Print, r2, Some(saved1.path), Some(saved1.version), None).unwrap();
+
+        let prints = || records(&state, RecordKind::Print).unwrap();
+        assert_eq!(prints().len(), 1, "must keep a single print record across retries");
+
+        // Printer prints and completes: grams are deducted exactly once.
+        let t1 = at("2026-12-22T10:10:00Z");
+        assert!(!settle_these(&state, prints(), &[entry(Live { progress: Some(0.5), ..live("printing") })], t1));
+        let t2 = at("2026-12-22T10:30:00Z");
+        assert!(settle_these(&state, prints(), &[entry(live("complete"))], t2));
+
+        let spool = records(&state, RecordKind::Spool).unwrap()[0].record.clone();
+        assert_eq!(num(&spool, "remaining_g"), Some(950.0));
+        assert_eq!(spool["used_in"].as_array().unwrap().len(), 1);
+    }
 }

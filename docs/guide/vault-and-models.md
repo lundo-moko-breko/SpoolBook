@@ -25,10 +25,10 @@ The panel beside your models has two tabs, like file folders. Click **‹** to p
   - **Fit this model to a printer…** shows when a model with a project or parts is open.
   - **Transmogrify a file…** picks any `.3mf` on your computer and opens it in **Print setup**, ready to fit to a printer. See [How to fit a project to another printer](fit-project-to-printer.md).
   - **Preview G-code…** shows a sliced file from this device layer by layer.
-  - **Watchers…** sets up folders that bring new models in on their own.
+  - **Watchers…** sets up folders that bring new models in on their own. You can view watchers from a phone or a joined computer too; adding or changing them is done on the Hub's computer.
   - **Vault view** sets what **Recently added** shows (the newest 20 or 50, or the last 7, 30 or 90 days) and how many models **Recently edited** shows. Each device keeps its own choice.
 
-**Transmogrify a file…** and **Watchers…** are on computers only.
+**Transmogrify a file…** is on computers only.
 
 ## Models with several parts
 
@@ -37,11 +37,26 @@ When a model folder contains multiple STL, 3MF, or STEP parts, open the model to
 - Folders fold and expand, and **Find a part** filters by name. Switch between **Pictures** and **List** views.
 - Tick one or more parts and click Edit part… (or Edit N parts…) to set how many to print, a group name, material, color, print status (**To print**, **Printed**, **Failed**, or **Done**), supports, or notes.
 - For STEP files (`.step` / `.stp`), SpoolBook converts them locally to cached STL meshes with the bundled `spoolbook-step` helper. Use **Rebuild mesh** if you want to regenerate a part's mesh.
-- Tick the parts you want to print and click **New project for a printer** to pick a printer, assign a loaded filament slot to each part when more than one slot is loaded, lay out the quantities in rows on a plate, and open the new project in your slicer.
+- Tick the parts you want to print and click **New project for a printer** to pick a printer, assign a loaded filament slot to each part when more than one slot is loaded, arrange the quantities across as many plates as needed for that printer's bed, and open the new project in your slicer. Choosing **On a plate, as they are** arranges them across 256 mm plates instead. If a single part is too big or too tall for the bed, SpoolBook still puts it on a plate of its own and shows a note so you can scale, rotate, or split it in the slicer.
 
 ## Adding files to a model
 
-Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked model stays in your own folder, so add files to it there.
+Open a model on a computer and click **+ Add parts…** for more 3D files, **+ Add documents…** for guides and notes, or **+ Add pictures…**. By default, SpoolBook copies the files into the model's folder in your Vault and leaves your originals untouched. A linked folder model stays in your own folder, so add files to it there.
+
+When you drop or choose several model files at once in **Add a model to the Vault**, SpoolBook adds each file as its own model by default. Tick **Put them all in one model** to keep all of those STL, OBJ, STEP, or 3MF files as parts of a single model instead (folders and `.zip` files stay separate models). With that checked, you can also tick **Then make a .3mf for a printer** and pick a printer so SpoolBook opens **New project for a printer** right after the files finish adding, with all loose STL, OBJ, and STEP parts selected.
+
+### Copy or leave files where they are
+
+On the Hub's computer, you can choose **Keep the files** when adding loose 3D part files (`.stl`, `.obj`, `.step`, `.stp`, `.ply`, `.amf`) or a folder:
+
+- **Copy into the model store** (default): SpoolBook copies the files into your model store. `.3mf` projects, `.zip` archives, documents, and pictures are always copied. On joined computers and phones, uploaded files are always copied.
+- **Leave them where they are**: SpoolBook notes where each file sits on disk instead of making a second copy. SpoolBook never edits, renames, moves, or deletes your original files. Removing a linked file or moving a model to Trash removes only SpoolBook's entry and leaves your originals untouched.
+
+### Moved files and backups
+
+- If you move, rename, or delete a linked file, or disconnect the drive it lives on, SpoolBook shows it as **Not found** when you open the model. Click **Locate…** on the Hub's computer to point SpoolBook to the file's new location (SpoolBook checks that it is the same file kind and asks before accepting a file whose contents changed).
+- You can bring a single linked file, all linked files of a model, or a linked folder into the model store anytime with **Copy into the store**. SpoolBook verifies the copy and leaves your original untouched.
+- Linked files do not live inside your model store folder, so a backup of the model store does not include them. Back up their own folders separately, or use **Copy into the store** to keep a copy inside the model store.
 
 ## Working copies and revisions
 
@@ -79,13 +94,18 @@ To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a 
 
 ## Trash
 
-Deleting a Vault file, picture, or timelapse moves it to **Trash** under **Tools** first so you can restore it or empty Trash when you are sure. Media items are removed automatically after 30 days; Vault files stay in Trash until you delete them.
+Deleting a model, Vault file, picture, or timelapse moves it to **Trash** under **Tools** first so you can restore it or delete it for good when you are sure.
+
+- **Remove from the Vault** stops listing the model, while leaving its files in the model store.
+- **Move to Trash** moves the model and its stored files to Trash. For a linked model (where your files live in your own folder), only the Vault entry goes to Trash and your own files stay where they are.
+- Any computer or phone connected to the Hub can move a model to Trash. Restoring a model or emptying Trash happens on the Hub's computer.
+- Pictures and timelapses are removed from Trash after 30 days. Models and Vault files stay there until you delete them.
 
 ## Try colors on a project
 
 In the computer app, open any `.3mf` project in the 3D viewer and choose **Try colors** to preview other filament colors without changing the file, the Vault, or your library.
 
 - When the project has cyan, magenta, yellow and at least one more filament (CMYK), the preview starts with four side-by-side views turning together: As in the file, White, Black and Gray. If both black and white are in the project, pick which slot to try out.
-- Choose **Play with colors** to change any filament's color, pick one of your own spools (same material first), or adjust a mixed filament's shares and components while the model updates live.
+- Choose **Play with colors** to change any filament's color, pick the color of one of your own spools (each filament and color is listed once, same material first), or adjust a mixed filament's shares and components while the model updates live.
 - Use **Undo**, **Back to the file's colors**, and **Compare (hold)** to check against the original. Nothing is saved when you close the view.
 - Colors on screen are an estimate. Printed mixes depend on the filament, layer height and light.

@@ -6,11 +6,14 @@ import { fileURLToPath } from "node:url";
 
 import { HUB_MODE_API, hubModeCounts, hubModeFor } from "./hubMode.pure.ts";
 
-import { hubRoute } from "./hubRoutes.pure.ts";
+import { fitProjectRoute, hubRoute, vaultAccess, WATCHERS_HUB_ONLY_NOTE } from "./hubRoutes.pure.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const apiPath = resolve(here, "api.ts");
 const hubRsPath = resolve(here, "../../crates/spoolbook-hub/src/lib.rs");
+const vaultWorkPath = resolve(here, "components/VaultWork.tsx");
+const vaultPagePath = resolve(here, "pages/Vault.tsx");
+const vaultWatchersPath = resolve(here, "components/VaultWatchers.tsx");
 
 function extractApiMembers(source: string): string[] {
   const start = source.indexOf("export const api = {");
@@ -126,4 +129,54 @@ test("no page reaches the app around the routing", () => {
   // Past the routing itself, only commands about this computer, and the piece reader that asks first.
   const direct = [...src.slice(src.indexOf("export const api = {")).matchAll(/invoke(?:<[^(]*>)?\("([a-z_]+)"/g)].map((m) => m[1]);
   assert.deepEqual(direct.filter((c) => hubRoute(c) !== "here"), ["vault_sliced_piece"]);
+});
+
+test("fitProjectRoute keeps joined computers from handing Hub paths to local commands", () => {
+  assert.equal(fitProjectRoute(false, false), "vault_parts_project");
+  assert.equal(fitProjectRoute(false, true), "vault_parts_project");
+  assert.equal(fitProjectRoute(true, true), "hub_copy_fit");
+  assert.equal(fitProjectRoute(true, false), "hub_parts_fit");
+  assert.equal(hubRoute("hub_copy_fit"), "here");
+  assert.equal(hubRoute("hub_parts_fit"), "here");
+  assert.equal(hubRoute("vault_parts_project"), "hub");
+
+  const vaultWork = readFileSync(vaultWorkPath, "utf8");
+  assert.match(vaultWork, /fitProjectRoute\(/);
+  assert.match(vaultWork, /api\.hubCopyFit\(/);
+  assert.match(vaultWork, /api\.hubPartsFit\(/);
+  assert.match(vaultWork, /api\.vaultWorkKeep\(props\.a\.id,\s*fileName,\s*branch,\s*`Set up for \$\{p\.nickname\}`,\s*!!made\.here\)/);
+  assert.match(vaultWork, /if \(!inHub && !\(await onJoinedComputer\(\)\)\)/);
+});
+
+test("vaultAccess hides Vault remove and makes watchers read-only on joined computers and phones", () => {
+  assert.deepEqual(vaultAccess({ inHub: false, inDemo: false, joined: false }), {
+    showWatchers: true,
+    watchersReadOnly: false,
+    canRemove: true,
+  });
+  assert.deepEqual(vaultAccess({ inHub: false, inDemo: false, joined: true }), {
+    showWatchers: true,
+    watchersReadOnly: true,
+    canRemove: false,
+  });
+  assert.deepEqual(vaultAccess({ inHub: true, inDemo: false, joined: false }), {
+    showWatchers: true,
+    watchersReadOnly: true,
+    canRemove: false,
+  });
+  assert.deepEqual(vaultAccess({ inHub: false, inDemo: true, joined: false }), {
+    showWatchers: false,
+    watchersReadOnly: false,
+    canRemove: false,
+  });
+  assert.equal(WATCHERS_HUB_ONLY_NOTE, "Change these on the Hub's computer.");
+
+  const vaultPage = readFileSync(vaultPagePath, "utf8");
+  assert.match(vaultPage, /vaultAccess\(\{ inHub, inDemo, joined \}\)\.canRemove/);
+  assert.match(vaultPage, /<WatchersSheet cats=\{cats\} readOnly=\{vaultAccess\(\{ inHub, inDemo, joined \}\)\.watchersReadOnly\}/);
+
+  const vaultWatchers = readFileSync(vaultWatchersPath, "utf8");
+  assert.match(vaultWatchers, /const canEdit = !inHub && !readOnly;/);
+  assert.match(vaultWatchers, /\{canEdit && \(\s*<div className="watcher-actions">/);
+  assert.match(vaultWatchers, /\{!canEdit && <span className="muted small">\{WATCHERS_HUB_ONLY_NOTE\}<\/span>\}/);
 });

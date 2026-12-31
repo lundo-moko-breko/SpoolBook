@@ -1,10 +1,10 @@
 import { demoBackend } from "@demo-backend";
 import type { CheckReport, SentReport } from "./tester.pure";
 import type { RangeSource } from "./gcodeView/zip";
-import { validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
+import { classifyHubPingResponse, validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, ModelTrashManifest, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultFileLocateResult, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -79,7 +79,7 @@ export function hubToken(): string | null {
 export class NotPaired extends Error {}
 
 /** Whether this phone can reach its Hub right now, from every call and a light ping. */
-export type HubLinkState = { state: "checking" | "online" | "offline"; at?: number; error?: string };
+export type HubLinkState = { state: "checking" | "online" | "offline" | "not_paired"; at?: number; error?: string };
 let link: HubLinkState = { state: "checking" };
 const linkListeners = new Set<(l: HubLinkState) => void>();
 export const hubLink = () => link;
@@ -133,7 +133,13 @@ export async function pingHub(): Promise<boolean> {
     const t = setTimeout(() => ctl.abort(), 6000);
     const res = await fetch("/api/hub", { headers: { Authorization: `Bearer ${hubToken() ?? ""}` }, cache: "no-store", signal: ctl.signal });
     clearTimeout(t);
-    if (!res.ok) throw new Error(`The Hub said ${res.status}`);
+    const body = (await res.json().catch(() => ({}))) as { paired?: boolean; error?: string };
+    const verdict = classifyHubPingResponse(res.status, body);
+    if (verdict === "not_paired") {
+      setLink({ state: "not_paired", at: link.at, error: body.error ?? "This device isn't paired with the Hub." });
+      return false;
+    }
+    if (verdict !== "online") throw new Error(`The Hub said ${res.status}`);
     setLink({ state: "online", at: Date.now() });
     return true;
   } catch (e) {
@@ -175,9 +181,13 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
       inflight.delete(ctl);
     }
     stuck = 0;
-    setLink({ state: "online", at: Date.now() });
     const body = await res.json().catch(() => ({}));
-    if (res.status === 401) throw new NotPaired(body.error ?? "This device isn't paired with the Hub.");
+    if (res.status === 401) {
+      const msg = body.error ?? "This device isn't paired with the Hub.";
+      setLink({ state: "not_paired", at: link.at, error: msg });
+      throw new NotPaired(msg);
+    }
+    setLink({ state: "online", at: Date.now() });
     if (!res.ok) throw new Error(body.error ?? `The Hub said ${res.status}`);
     return body as T;
   }
@@ -200,6 +210,10 @@ async function fromHub<T>(cmd: string, args: Record<string, unknown>): Promise<T
     return v;
   } catch (e) {
     const { code, message } = (e ?? {}) as Partial<HubLinkErrorPayload>;
+    if (code === "not_paired") {
+      setLink({ state: "not_paired", at: link.at, error: message });
+      throw new Error(message ?? "This computer is no longer paired with the Hub.");
+    }
     if (code === "unreachable") {
       setLink({ state: "offline", at: link.at, error: message });
       throw new Error("Can't reach the Hub right now. Check that the computer running it is on, and that this computer is on the same network.");
@@ -299,6 +313,7 @@ let previewArtifacts: Artifact[] = [
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Archive/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
+let previewTrashedModels: ModelTrashManifest[] = [];
 const previewMedia: MediaItem[] = [
   { path: "media/kobra/2026/20261222-143000-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-22T14:30:00Z", status: "finished", plate: "Textured PEI", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", favourite: true },
   { path: "media/kobra/2026/20261222-140000-timelapse.json", kind: "timelapse", role: "timelapse", taken_at: "2026-12-22T14:00:00Z", ended_at: "2026-12-22T14:30:00Z", status: "finished", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", frame_count: 90, first_frame: "media/kobra/2026/20261222-140000-timelapse/0001.jpg", last_frame: "media/kobra/2026/20261222-140000-timelapse/0090.jpg", interval_secs: 20, gaps: 0 },
@@ -1266,27 +1281,66 @@ export const api = {
       size: removed?.video_size ?? 120_000,
     };
   },
-  /** Lists all trashed Vault files and Media items (owner-only, desktop only). */
+  /** Lists all trashed Vault models, Vault files, and Media items (owner-only, desktop only). */
   async trashList(): Promise<TrashListResponse> {
+    if (inDemo && demoBackend) return demoBackend.trashList();
     if (inTauri) return call("trash_list");
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
-    return { items: [] };
+    const covers: Record<string, string> = {};
+    const items: TrashItem[] = previewTrashedModels.map((m) => {
+      covers[`model:${m.id}`] = previewPicture(m.artifact.title);
+      return {
+        id: m.id,
+        kind: "vault_model",
+        title: m.artifact.title,
+        from: `Vault · deleted by ${m.deleted_by}`,
+        deleted_at: m.deleted_at,
+        days_left: null,
+        size: m.size,
+        thumbnail: `model:${m.id}`,
+        artifact_id: m.artifact.id,
+        files_count: m.files_count,
+        linked: m.linked,
+      };
+    });
+    return { items, covers };
   },
-  /** Restores a trashed Vault file or Media item (owner-only, desktop only). */
+  /** Restores a trashed Vault model, Vault file, or Media item (owner-only, desktop only). */
   async trashRestore(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inDemo && demoBackend) {
+      demoBackend.trashRestore(item);
+      return;
+    }
     if (inTauri) return call("trash_restore", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    if (item.kind === "vault_model") {
+      const idx = previewTrashedModels.findIndex((m) => m.id === item.id);
+      if (idx >= 0) {
+        const [entry] = previewTrashedModels.splice(idx, 1);
+        if (!previewArtifacts.some((a) => a.id === entry.artifact.id)) previewArtifacts.push(entry.artifact);
+      }
+    }
   },
   /** Permanently deletes one item from Trash (owner-only, desktop only). */
   async trashDelete(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inDemo && demoBackend) {
+      demoBackend.trashDelete(item);
+      return;
+    }
     if (inTauri) return call("trash_delete", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    if (item.kind === "vault_model") {
+      previewTrashedModels = previewTrashedModels.filter((m) => m.id !== item.id);
+    }
   },
   /** Permanently empties all items from Trash (owner-only, desktop only). */
   async trashEmpty(): Promise<{ removed: number; vault_error?: string | null }> {
+    if (inDemo && demoBackend) return demoBackend.trashEmpty();
     if (inTauri) return call("trash_empty");
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
-    return { removed: 0 };
+    const removed = previewTrashedModels.length;
+    previewTrashedModels = [];
+    return { removed };
   },
   /** Direct Hub streaming/download URL for an exported timelapse `.m4v` video. */
   mediaVideoDownloadUrl(path: string, download = true): string {
@@ -1468,6 +1522,27 @@ export const api = {
     if (remote) return vcall("vault_remove", { id });
     previewArtifacts = previewArtifacts.filter((a) => a.id !== id);
   },
+  /** Moves a whole model to Trash in the model store and deletes its Library record. */
+  async vaultModelTrash(id: string): Promise<ModelTrashManifest> {
+    if (inDemo && demoBackend) return demoBackend.vaultModelTrash(id);
+    if (remote) return vcall("vault_model_trash", { id });
+    const idx = previewArtifacts.findIndex((a) => a.id === id);
+    if (idx < 0) throw new Error(`No model ${id} in the Vault.`);
+    const [art] = previewArtifacts.splice(idx, 1);
+    const linked = Boolean(art.link);
+    const manifest: ModelTrashManifest = {
+      id: `preview-model-${Date.now()}-${art.id}`,
+      artifact: art,
+      from_folder: art.folder,
+      deleted_at: new Date().toISOString(),
+      deleted_by: "This Mac",
+      size: linked ? 0 : art.files.reduce((s, f) => s + (f.size || 0), 0),
+      files_count: art.files.length,
+      linked,
+    };
+    previewTrashedModels.unshift(manifest);
+    return manifest;
+  },
   /** Models in the store that the Vault doesn't list. */
   async vaultFound(): Promise<{ id: string; title: string; folder: string; files: number; linked: boolean }[]> {
     if (remote) return vcall("vault_found");
@@ -1589,17 +1664,49 @@ export const api = {
   async vaultWorkOverwrite(id: string, file: string, notes: string): Promise<StoredRecord<Artifact>> {
     return vcall("vault_work_overwrite", { id, file, notes });
   },
-  /** Copies more files into a model: parts into a group, documents, pictures. */
-  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = ""): Promise<StoredRecord<Artifact>> {
-    if (remote) return vcall("vault_add_files", { id, paths, kind, group });
+  /** Copies (or links loose parts) more files into a model: parts into a group, documents, pictures. */
+  async vaultAddFiles(id: string, paths: string[], kind: "part" | "doc" | "image", group = "", link = false): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_add_files", { id, paths, kind, group, link });
     const a = previewArtifacts.find((x) => x.id === id)!;
     for (const p of paths) {
       const name = p.split(/[\\/]/).pop()!;
       const path = kind === "part" ? `source/${group ? `${group}/` : ""}${name}` : `${kind === "doc" ? "guides" : "images"}/${name}`;
-      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind });
+      const canLink = link && kind === "part" && /\.(stl|obj|step|stp|ply|amf)$/i.test(name);
+      a.files.push({ path, size: 1000, sha256: "", role: kind === "part" ? "model" : kind, ...(canLink ? { linked: { preview: p } } : {}) });
       if (kind === "part") a.parts = [...(a.parts ?? []), { path, name: name.replace(/\.[^.]+$/, ""), group, qty: 1 }];
     }
     return { path: `artifacts/${id}.json`, version: "v", record: a };
+  },
+  /** Points a missing per-file link to its new path on the Hub's computer. */
+  async vaultFileLocate(id: string, path: string, target: string, acceptChanged = false): Promise<VaultFileLocateResult> {
+    if (remote) return vcall("vault_file_locate", { id, path, target, accept_changed: acceptChanged });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    const f = a.files.find((x) => x.path === path);
+    if (f) {
+      f.linked = { ...(f.linked ?? {}), preview: target };
+      f.missing = false;
+    }
+    return { status: "ok", record: { path: `artifacts/${id}.json`, version: "v", record: { ...a } } };
+  },
+  /** Copies a linked file, all linked files, or a linked folder into the model store. */
+  async vaultCopyIn(id: string, opts: { path?: string; all?: boolean } = {}): Promise<StoredRecord<Artifact>> {
+    if (remote) return vcall("vault_copy_in", { id, path: opts.path ?? null, all: !!opts.all });
+    const a = previewArtifacts.find((x) => x.id === id)!;
+    if (a.link) {
+      delete a.link;
+    } else if (opts.all) {
+      for (const f of a.files) {
+        delete f.linked;
+        delete f.missing;
+      }
+    } else if (opts.path) {
+      const f = a.files.find((x) => x.path === opts.path);
+      if (f) {
+        delete f.linked;
+        delete f.missing;
+      }
+    }
+    return { path: `artifacts/${id}.json`, version: "v", record: { ...a } };
   },
   /** The Vault model a queued sliced file came from (by its name), if any. */
   async vaultSlicedMatch(printer: string, job: string): Promise<{ artifact: string; title: string; from: string } | null> {
@@ -1837,9 +1944,19 @@ export const api = {
   },
   /** The chosen parts as a project, and where the copy fitted to the printer goes. */
   /** `slots`: the printer's loaded slots in order (project filament N = slot N); `extruders`: part path → filament number. */
-  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>): Promise<{ source: string; output: string; rebuilt?: string[] }> {
-    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {} });
-    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  async vaultPartsProject(id: string, parts: string[], center: [number, number], code: string, printer: string, from?: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>, bed?: { x: number; y: number; z: number }, round?: boolean): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
+    if (remote) return vcall("vault_parts_project", { id, parts, center, code, printer, from: from ?? null, printer_id: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {}, bed: bed ?? null, round: !!round });
+    return { source: from ? `/Models/${id}/${from}` : `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [], plates: from ? undefined : 1, notes: [] };
+  },
+  /** Fetches a kept .3mf from the Hub into this computer's working copies and reserves a local output path for Fit to a printer. */
+  async hubCopyFit(id: string, from: string, code: string, printer: string, printerId?: string): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
+    if (inTauri) return fromHub("hub_copy_fit", { id, from, code, printer, printerId: printerId ?? null });
+    return { source: `/Models/${id}/${from}`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [] };
+  },
+  /** Builds a loose-parts .3mf on the Hub, fetches it locally, and reserves a local output path for New project for a printer. */
+  async hubPartsFit(id: string, parts: string[], center: [number, number], code: string, printer: string, printerId?: string, slots?: { color: string; material: string; name: string }[], extruders?: Record<string, number>, bed?: { x: number; y: number; z: number }, round?: boolean): Promise<{ source: string; output: string; rebuilt?: string[]; plates?: number; notes?: string[] }> {
+    if (inTauri) return fromHub("hub_parts_fit", { id, parts, center, code, printer, printerId: printerId ?? null, slots: slots ?? [], extruders: extruders ?? {}, bed: bed ?? null, round: !!round });
+    return { source: `/Models/${id}/.spoolbook/work/parts/${id}.3mf`, output: `/Models/${id}/.spoolbook/work/${id}_${code}.3mf`, rebuilt: [], plates: 1, notes: [] };
   },
   /** Rebuilds the cached STL mesh for a STEP/STP part via OrcaSlicer. */
   async vaultStepRebuild(id: string, path: string): Promise<{ path: string; rebuilt: boolean }> {
@@ -1859,6 +1976,13 @@ export const api = {
     const picked = await open(folder ? { directory: true, multiple: false, title: "Choose the model's folder" } : { directory: false, multiple: false, title: "Choose a model", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
     return typeof picked === "string" ? picked : null;
   },
+  /** Picks one or more model files to bring into the Vault (desktop). */
+  async pickModels(): Promise<string[]> {
+    if (!inTauri) return ["~/Downloads/Swing_Bin.3mf", "~/Downloads/Cable_Clip.stl"];
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const picked = await open({ directory: false, multiple: true, title: "Choose model files", filters: [{ name: "Model", extensions: ["3mf", "stl", "step", "stp", "obj", "zip"] }] });
+    return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
+  },
   /** Picks files to add to a model (desktop). */
   async pickFiles(kind: "part" | "doc" | "image"): Promise<string[]> {
     if (!inTauri) return kind === "part" ? ["~/Downloads/tail.stl"] : kind === "doc" ? ["~/Downloads/Assembly.pdf"] : ["~/Downloads/painted.jpg"];
@@ -1870,6 +1994,15 @@ export const api = {
     }[kind];
     const picked = await open({ directory: false, multiple: true, title: kind === "part" ? "Choose parts to add" : kind === "doc" ? "Choose documents to add" : "Choose pictures to add", filters });
     return Array.isArray(picked) ? picked : typeof picked === "string" ? [picked] : [];
+  },
+  /** Picks a single replacement part file for Locate… (desktop). */
+  async pickPartFile(title: string, ext: string): Promise<string | null> {
+    const cleanExt = ext.replace(/^\./, "").toLowerCase();
+    if (!inTauri) return `~/Downloads/located.${cleanExt || "stl"}`;
+    const { open } = await import("@tauri-apps/plugin-dialog");
+    const exts = cleanExt === "step" || cleanExt === "stp" ? ["step", "stp"] : cleanExt ? [cleanExt] : ["stl", "obj", "step", "stp", "ply", "amf"];
+    const picked = await open({ directory: false, multiple: false, title, filters: [{ name: "Model file", extensions: exts }] });
+    return typeof picked === "string" ? picked : null;
   },
   /** Picks a folder (desktop). */
   async pickAnyFolder(title: string): Promise<string | null> {

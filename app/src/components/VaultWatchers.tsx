@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, inHub } from "../api";
+import { WATCHERS_HUB_ONLY_NOTE } from "../hubRoutes.pure";
 import type { VaultCategory, VaultWatcher, VaultWatchers, WatcherPreviewRow } from "../types";
 import { showWhen } from "../time";
 import CloseX from "./CloseX";
@@ -25,7 +26,7 @@ const TOKEN_HELP: Record<string, string> = {
 const TYPE_LABEL: Record<string, string> = { "3mf": ".3mf", stl: ".stl", obj: ".obj", step: ".step", stp: ".stp", zip: ".zip" };
 
 /** Watchers (spec §6f): folders that bring new model files into the Vault on their own. */
-export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: () => void; onTook: () => void }) {
+export default function WatchersSheet(props: { cats: VaultCategory[]; readOnly?: boolean; onClose: () => void; onTook: () => void }) {
   const [data, setData] = useState<VaultWatchers | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -33,7 +34,8 @@ export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: (
   const [busy, setBusy] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const desktop = !inHub;
+  const readOnly = props.readOnly ?? inHub;
+  const canEdit = !inHub && !readOnly;
 
   const load = async () => {
     try {
@@ -71,7 +73,7 @@ export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: (
     return "another computer";
   };
 
-  if (editing && data) {
+  if (editing && data && canEdit) {
     return (
       <WatcherEditor
         data={data}
@@ -114,19 +116,21 @@ export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: (
                   </div>
                   {w.status?.message && <div className="small error-text">{w.status.message}</div>}
                 </div>
-                <div className="watcher-actions">
-                  {w.runs_here && !w.paused && <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, async () => { const r = await api.vaultWatcherRun(w.id); setNote(runNote(w.name, r)); if (r.taken) props.onTook(); })}>{busy === w.id ? "Looking…" : "Run now"}</button>}
-                  <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, () => api.vaultWatcherPause(w.id, !w.paused))}>{w.paused ? "Resume" : "Pause"}</button>
-                  {desktop && <button className="btn small-btn" disabled={!!busy} onClick={() => setEditing(w)}>Edit</button>}
-                  {desktop && !w.runs_here && (
-                    <button className="btn small-btn" disabled={!!busy} title="Run this watcher on this computer instead" onClick={async () => { const p = await api.pickAnyFolder(`Where is ${w.name}'s folder on this computer?`); if (p) act(w.id, () => api.vaultWatcherTakeover(w.id, p), `${w.name} runs on this computer now.`); }}>Take over</button>
-                  )}
-                  {desktop && (asking === w.id ? (
-                    <span className="watcher-ask small">Delete it? <button className="btn small-btn danger" onClick={() => { setAsking(null); act(w.id, () => api.vaultWatcherDelete(w.id), `${w.name} deleted. Models it brought in stay in the Vault.`); }}>Delete</button> <button className="btn small-btn" onClick={() => setAsking(null)}>Keep</button></span>
-                  ) : (
-                    <button className="btn small-btn" disabled={!!busy} onClick={() => setAsking(w.id)}>Delete</button>
-                  ))}
-                </div>
+                {canEdit && (
+                  <div className="watcher-actions">
+                    {w.runs_here && !w.paused && <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, async () => { const r = await api.vaultWatcherRun(w.id); setNote(runNote(w.name, r)); if (r.taken) props.onTook(); })}>{busy === w.id ? "Looking…" : "Run now"}</button>}
+                    <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, () => api.vaultWatcherPause(w.id, !w.paused))}>{w.paused ? "Resume" : "Pause"}</button>
+                    <button className="btn small-btn" disabled={!!busy} onClick={() => setEditing(w)}>Edit</button>
+                    {!w.runs_here && (
+                      <button className="btn small-btn" disabled={!!busy} title="Run this watcher on this computer instead" onClick={async () => { const p = await api.pickAnyFolder(`Where is ${w.name}'s folder on this computer?`); if (p) act(w.id, () => api.vaultWatcherTakeover(w.id, p), `${w.name} runs on this computer now.`); }}>Take over</button>
+                    )}
+                    {asking === w.id ? (
+                      <span className="watcher-ask small">Delete it? <button className="btn small-btn danger" onClick={() => { setAsking(null); act(w.id, () => api.vaultWatcherDelete(w.id), `${w.name} deleted. Models it brought in stay in the Vault.`); }}>Delete</button> <button className="btn small-btn" onClick={() => setAsking(null)}>Keep</button></span>
+                    ) : (
+                      <button className="btn small-btn" disabled={!!busy} onClick={() => setAsking(w.id)}>Delete</button>
+                    )}
+                  </div>
+                )}
               </div>
               {(probs.length > 0 || (w.recent?.length ?? 0) > 0) && (
                 <button className="linkish small" onClick={() => setOpen(open === w.id ? null : w.id)}>
@@ -140,7 +144,7 @@ export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: (
                       <b>{p.path}</b> <span className="muted">{showWhen(p.at)}</span>
                       <div>{p.message}</div>
                       {p.moved_to && <div className="muted">Moved to {p.moved_to} in the watched folder.</div>}
-                      {w.runs_here && <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, () => api.vaultWatcherRetry(w.id, p.moved_to ?? p.path), p.moved_to ? "Put back to try again." : "Cleared.")}>{p.moved_to ? "Retry" : "Clear"}</button>}
+                      {canEdit && w.runs_here && <button className="btn small-btn" disabled={!!busy} onClick={() => act(w.id, () => api.vaultWatcherRetry(w.id, p.moved_to ?? p.path), p.moved_to ? "Put back to try again." : "Cleared.")}>{p.moved_to ? "Retry" : "Clear"}</button>}
                     </div>
                   ))}
                   {(w.recent ?? []).length > 0 && (
@@ -162,8 +166,8 @@ export default function WatchersSheet(props: { cats: VaultCategory[]; onClose: (
           );
         })}
         <div className="modal-foot">
-          {desktop && data && <button className="btn primary" onClick={() => setEditing("new")}>+ Add watcher</button>}
-          {!desktop && <span className="muted small">Add and change watchers on a computer.</span>}
+          {canEdit && data && <button className="btn primary" onClick={() => setEditing("new")}>+ Add watcher</button>}
+          {!canEdit && <span className="muted small">{WATCHERS_HUB_ONLY_NOTE}</span>}
           <span style={{ flex: 1 }} />
           <button className="btn" onClick={props.onClose}>Done</button>
         </div>

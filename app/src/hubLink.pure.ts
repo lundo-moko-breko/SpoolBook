@@ -433,3 +433,54 @@ export function desktopHubFooterCopy(link: HubLink | null | undefined): { label:
     online,
   };
 }
+
+/**
+ * How often a joined desktop computer checks its Hub's status in the background.
+ * Runs even while a field has focus so removed pairings and Hub reconnects are
+ * noticed right away without waiting for focus to leave the field.
+ */
+export function hubStatusPollMs(state: HubLink["state"] | undefined): number | null {
+  if (state === "not_paired") return null;
+  if (state === "offline") return 10_000;
+  return 20_000;
+}
+
+/**
+ * Reflects a live Hub link signal (`offline`, `not_paired`, `online`) on the
+ * desktop `HubLink` state immediately so banners update before the next status
+ * round-trip finishes.
+ */
+export function applyHubLinkSignal(
+  prev: HubLink | null,
+  signal: "checking" | "online" | "offline" | "not_paired",
+): HubLink | null {
+  if (!prev || prev.mode !== "hub") return prev;
+  if (signal === "checking" || prev.state === signal) return prev;
+  return { ...prev, state: signal };
+}
+
+/**
+ * True while focus is inside an editable field, so a background library reload
+ * after the Hub comes back waits until the field loses focus instead of
+ * risking typed text.
+ */
+export function shouldDeferHubReload(
+  activeElement: { matches?: (selector: string) => boolean } | null | undefined,
+): boolean {
+  return Boolean(activeElement?.matches?.("input, textarea, select, [contenteditable]"));
+}
+
+/**
+ * Interprets a `/api/hub` ping response on a phone/browser client:
+ * 401 or `{ paired: false }` means this device's pairing was removed.
+ */
+export function classifyHubPingResponse(
+  status: number,
+  body: { paired?: boolean; error?: string } | null | undefined,
+): "online" | "not_paired" | "offline" {
+  if (status === 401) return "not_paired";
+  if (status >= 200 && status < 300) {
+    return body?.paired === false ? "not_paired" : "online";
+  }
+  return "offline";
+}

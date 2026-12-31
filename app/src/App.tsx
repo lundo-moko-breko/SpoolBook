@@ -34,7 +34,7 @@ import HomePage from "./pages/Home";
 import HubLink from "./components/HubLink";
 import { HubAwayBanner } from "./components/HubConnect";
 import SetupWizard from "./components/SetupWizard";
-import { desktopHubFooterCopy, type HubLink as HubLinkState } from "./hubLink.pure";
+import { applyHubLinkSignal, desktopHubFooterCopy, hubStatusPollMs, shouldDeferHubReload, type HubLink as HubLinkState } from "./hubLink.pure";
 import { shouldShowSetupWizard } from "./setupWizard.pure";
 import { pluginsApi } from "./plugins.api";
 import { canShowHubSettings, getSettingsPage, resolveSettingsPageId } from "./settingsPages.pure";
@@ -303,21 +303,103 @@ export default function App() {
       });
   }, [pairing]);
 
-  // The Hub answers again (pull to refresh, the network came back, Reconnect):
-  // if loading had failed, load everything again, which also clears the old error.
+  // Defer library reloads while a form field is focused so typed text is never lost.
+  const pendingReloadRef = useRef<"none" | "reload" | "start">("none");
+  const runOrDeferReload = useCallback(
+    (kind: "reload" | "start") => {
+      if (shouldDeferHubReload(document.activeElement as HTMLElement | null)) {
+        if (pendingReloadRef.current !== "start") pendingReloadRef.current = kind;
+        return;
+      }
+      pendingReloadRef.current = "none";
+      if (kind === "start") start(false);
+      else reload();
+    },
+    [start, reload],
+  );
+  useEffect(() => {
+    const onBlur = () => {
+      const pending = pendingReloadRef.current;
+      if (pending === "none") return;
+      // Wait one tick so focus moving between two inputs stays deferred.
+      window.setTimeout(() => {
+        if (pendingReloadRef.current === "none") return;
+        if (shouldDeferHubReload(document.activeElement as HTMLElement | null)) return;
+        const next = pendingReloadRef.current;
+        pendingReloadRef.current = "none";
+        if (next === "start") start(false);
+        else reload();
+      }, 0);
+    };
+    document.addEventListener("focusout", onBlur);
+    return () => document.removeEventListener("focusout", onBlur);
+  }, [start, reload]);
+
+  // The Hub answers again (pull to refresh, the network came back, Reconnect),
+  // or this device's pairing was removed: react right away without clobbering typed text.
   const errorRef = useRef(error);
   errorRef.current = error;
   const hubSeenRef = useRef("online");
   useEffect(() => {
     if (inDemo || pairing) return;
     return onHubLink((l) => {
-      if (l.state === "online" && errorRef.current) start(false);
-      // A computer that joined a Hub: say so when the Hub goes away or comes back.
+      if (l.state === "not_paired") {
+        if (inHub) {
+          setPairing({ message: l.error ?? "This device isn't paired with the Hub." });
+          return;
+        }
+        setHubLink((prev) => applyHubLinkSignal(prev, "not_paired"));
+      } else if (l.state === "offline" && !inHub) {
+        setHubLink((prev) => applyHubLinkSignal(prev, "offline"));
+      } else if (l.state === "online") {
+        if (!inHub) setHubLink((prev) => applyHubLinkSignal(prev, "online"));
+        if (errorRef.current) {
+          setError(null);
+          runOrDeferReload("start");
+        }
+      }
+      // A computer that joined a Hub: confirm status when the Hub goes away or comes back.
       const was = hubSeenRef.current;
       hubSeenRef.current = l.state;
       if (!inHub && was !== l.state) refreshHubLink();
     });
-  }, [start, pairing, refreshHubLink]);
+  }, [pairing, refreshHubLink, runOrDeferReload]);
+
+  // On a joined desktop computer: keep checking the Hub's status even while typing in a field,
+  // so a removed pairing is noticed right away and an offline Hub is found again automatically.
+  const hubLinkRef = useRef(hubLink);
+  hubLinkRef.current = hubLink;
+  const hubPollInFlightRef = useRef(false);
+  const pollHubLink = useCallback(async () => {
+    if (hubPollInFlightRef.current) return;
+    hubPollInFlightRef.current = true;
+    const prevState = hubLinkRef.current?.state;
+    try {
+      const next = await refreshHubLink();
+      if (next?.mode === "hub" && next.state === "online" && prevState === "offline") {
+        setError(null);
+        runOrDeferReload("start");
+      }
+    } finally {
+      hubPollInFlightRef.current = false;
+    }
+  }, [refreshHubLink, runOrDeferReload]);
+  useEffect(() => {
+    if (inHub || inDemo || phone || pairing || hubLink?.mode !== "hub") return;
+    if (isPreview && typeof location !== "undefined" && new URLSearchParams(location.search).has("preview_hub_link")) return;
+    const ms = hubStatusPollMs(hubLink.state);
+    const check = () => {
+      if (document.visibilityState === "visible") pollHubLink();
+    };
+    const timer = ms ? window.setInterval(check, ms) : undefined;
+    window.addEventListener("online", pollHubLink);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      if (timer) window.clearInterval(timer);
+      window.removeEventListener("online", pollHubLink);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [pairing, hubLink?.mode, hubLink?.state, pollHubLink]);
 
   // Changes made elsewhere (the phone through the Hub, another computer on the same library):
   // read the library again when this window comes back to the front, unless you're typing in a field.
@@ -326,8 +408,7 @@ export default function App() {
     let last = Date.now();
     const again = (min: number) => {
       if (document.hidden || Date.now() - last < min) return;
-      const el = document.activeElement as HTMLElement | null;
-      if (el && el.matches("input, textarea, select, [contenteditable]")) return;
+      if (shouldDeferHubReload(document.activeElement as HTMLElement | null)) return;
       last = Date.now();
       reload();
     };

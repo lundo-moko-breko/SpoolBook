@@ -1649,7 +1649,17 @@ export interface VaultFile {
   /** tested, good, failed or archived. */
   status?: string;
   favorite?: boolean;
+  /** Per-file link: device id -> absolute path on that computer. */
+  linked?: Record<string, string>;
+  /** Last seen modification time of a linked file (nanoseconds, so not exact here). */
+  mtime?: number;
+  /** True when a linked original wasn't found on the last refresh. */
+  missing?: boolean;
 }
+
+export type VaultFileLocateResult =
+  | { status: "ok"; record: StoredRecord<Artifact> }
+  | { status: "hash_mismatch"; expected_sha256: string; actual_sha256: string; actual_size: number };
 export interface VaultPart {
   path: string;
   name: string;
@@ -2200,7 +2210,7 @@ export interface MediaDownloadToken {
 
 export interface TrashItem {
   id: string;
-  kind: "vault_file" | "media_picture" | "media_timelapse" | "unknown";
+  kind: "vault_file" | "vault_model" | "media_picture" | "media_timelapse" | "unknown";
   title: string;
   from: string;
   deleted_at: string;
@@ -2209,6 +2219,19 @@ export interface TrashItem {
   thumbnail?: string | null;
   artifact_id?: string | null;
   trash_name?: string | null;
+  files_count?: number | null;
+  linked?: boolean | null;
+}
+
+export interface ModelTrashManifest {
+  id: string;
+  artifact: Artifact;
+  from_folder: string;
+  deleted_at: string;
+  deleted_by: string;
+  size: number;
+  files_count: number;
+  linked: boolean;
 }
 
 export interface TrashListResponse {

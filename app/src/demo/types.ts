@@ -68,9 +68,14 @@ export interface DemoBackend {
   mediaPicture(path: string): string;
   mediaSnapshot(printer: string): MediaItem;
   mediaDelete(path: string): void;
+  trashList(): import("../types").TrashListResponse;
+  trashRestore(item: { kind: import("../types").TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): void;
+  trashDelete(item: { kind: import("../types").TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): void;
+  trashEmpty(): { removed: number; vault_error?: string | null };
   vaultStore(): VaultStore;
   vaultList(): StoredRecord<Artifact>[];
   vaultUpdate(id: string, changes: Record<string, unknown>): StoredRecord<Artifact>;
+  vaultModelTrash(id: string): import("../types").ModelTrashManifest;
   vaultImage(id: string, path?: string): string | null;
   vaultSlicedInfo(artifact: string, path: string): SlicedFile;
   vaultSampleModels(): DemoSampleModel[];

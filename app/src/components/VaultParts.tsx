@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api";
-import type { Artifact, StoredRecord, VaultPart } from "../types";
+import { api, inHub } from "../api";
+import type { Artifact, StoredRecord, VaultFile, VaultPart } from "../types";
+import { isLinkablePartFileName, isTempOrClearedFolder, LINK_WARNING } from "../vaultDrop.pure";
 import CloseX from "./CloseX";
 
 /** Files the 3D viewer can read directly. */
@@ -80,18 +81,30 @@ export function PartThumb(props: { id: string; path: string }) {
  */
 export function PartsBrowser(props: {
   a: Artifact;
+  device?: string;
   canOpen: boolean;
   canEdit: boolean;
+  canManageLinks?: boolean;
+  projectDisabledReason?: string;
   onView: (p: VaultPart) => void;
   onEdit: (parts: VaultPart[]) => void;
   onProject: (parts: VaultPart[]) => void;
   onShow: (p: VaultPart) => void;
   onAdd?: () => void;
+  onLocateFile?: (path: string) => void;
+  onCopyInFile?: (path: string) => void;
   onRebuildStep?: (p: VaultPart) => void;
   rebuildingStep?: string | null;
 }) {
   const a = props.a;
   const parts = a.parts ?? [];
+  const fileByPath = useMemo(() => new Map<string, VaultFile>(a.files.map((f) => [f.path, f])), [a.files]);
+  const linkedPathOf = (f?: VaultFile): string | undefined => {
+    if (!f?.linked) return undefined;
+    const entries = Object.values(f.linked);
+    if (!entries.length) return undefined;
+    return (props.device && f.linked[props.device]) || entries[0];
+  };
   const foldKey = `spoolbook.vault.folds.${a.id}`;
   const viewKey = "spoolbook.vault.partsView";
   const [q, setQ] = useState("");
@@ -171,7 +184,7 @@ export function PartsBrowser(props: {
         {props.onAdd && <button className="btn small-btn" onClick={props.onAdd}>+ Add parts…</button>}
         {props.canEdit && <button className="btn small-btn" disabled={!picked.length} onClick={() => props.onEdit(picked)}>Edit {picked.length > 1 ? `${picked.length} parts` : "part"}…</button>}
         {props.canOpen && (
-          <button className="btn small-btn primary" disabled={!printable.length} onClick={() => props.onProject(printable)} title="Makes a .3mf with these parts and fits it to a printer">
+          <button className="btn small-btn primary" disabled={!printable.length || !!props.projectDisabledReason} onClick={() => props.onProject(printable)} title={props.projectDisabledReason ?? "Makes a .3mf with these parts arranged across as many plates as needed and fits it to a printer"}>
             New project for a printer{picked.length ? ` (${printable.length})` : ""}…
           </button>
         )}
@@ -196,58 +209,86 @@ export function PartsBrowser(props: {
               </div>
               {open && view === "grid" && (
                 <div className="vault-part-grid">
-                  {ps.map((p) => (
-                    <div key={p.path} className={`vault-part-tile ${sel.has(p.path) ? "on" : ""}`}>
-                      <button className="vault-part-look" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))} title={viewable(p.path) ? `Look at ${p.name} in 3D` : p.path}>
-                        <PartThumb id={a.id} path={p.path} />
-                        <span className="vault-part-name">{p.name}{p.qty > 1 ? ` ×${p.qty}` : ""}</span>
-                      </button>
-                      <input className="vault-part-check" type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} />
-                      {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
-                      {props.onRebuildStep && isStep(p.path) && (
-                        <button
-                          type="button"
-                          className="btn small-btn"
-                          disabled={props.rebuildingStep === p.path}
-                          onClick={() => props.onRebuildStep?.(p)}
-                          title="Convert this STEP part to a fresh cached STL mesh"
-                        >
-                          {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
+                  {ps.map((p) => {
+                    const f = fileByPath.get(p.path);
+                    const linkedPath = linkedPathOf(f);
+                    return (
+                      <div key={p.path} className={`vault-part-tile ${sel.has(p.path) ? "on" : ""}`}>
+                        <button className="vault-part-look" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))} title={viewable(p.path) ? `Look at ${p.name} in 3D` : p.path}>
+                          <PartThumb id={a.id} path={p.path} />
+                          <span className="vault-part-name">{p.name}{p.qty > 1 ? ` ×${p.qty}` : ""}</span>
                         </button>
-                      )}
-                    </div>
-                  ))}
+                        <input className="vault-part-check" type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} />
+                        {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
+                        {linkedPath && (
+                          <div className="small" style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center", padding: "0 6px 6px" }}>
+                            <span className="tag" title={linkedPath}>Linked</span>
+                            {f?.missing && <span className="tag vault-stale">Not found</span>}
+                            {f?.missing && props.canManageLinks && props.onLocateFile && (
+                              <button type="button" className="btn small-btn" onClick={() => props.onLocateFile!(p.path)}>Locate…</button>
+                            )}
+                            {!f?.missing && props.canManageLinks && props.onCopyInFile && (
+                              <button type="button" className="btn small-btn" style={{ whiteSpace: "normal", height: "auto", textAlign: "left" }} onClick={() => props.onCopyInFile!(p.path)}>Copy into the store</button>
+                            )}
+                          </div>
+                        )}
+                        {props.onRebuildStep && isStep(p.path) && (
+                          <button
+                            type="button"
+                            className="btn small-btn"
+                            disabled={props.rebuildingStep === p.path}
+                            onClick={() => props.onRebuildStep?.(p)}
+                            title="Convert this STEP part to a fresh cached STL mesh"
+                          >
+                            {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               {open && view === "list" && (
                 <table className="vault-table vault-part-list">
                   <tbody>
-                    {ps.map((p) => (
-                      <tr key={p.path} className={sel.has(p.path) ? "on" : ""}>
-                        <td style={{ width: 24 }}><input type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} /></td>
-                        <td>
-                          <button className="linkish" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))}>{p.name}</button>
-                          {p.qty > 1 && <span className="muted"> ×{p.qty}</span>}
-                          {p.notes && <div className="muted small">{p.notes}</div>}
-                        </td>
-                        <td className="small">{[p.material, p.color, p.supports ? "supports" : ""].filter(Boolean).join(" · ")}</td>
-                        <td className="small">
-                          {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
-                          {props.onRebuildStep && isStep(p.path) && (
-                            <button
-                              type="button"
-                              className="btn small-btn"
-                              style={{ marginLeft: p.status ? 6 : 0 }}
-                              disabled={props.rebuildingStep === p.path}
-                              onClick={() => props.onRebuildStep?.(p)}
-                              title="Convert this STEP part to a fresh cached STL mesh"
-                            >
-                              {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {ps.map((p) => {
+                      const f = fileByPath.get(p.path);
+                      const linkedPath = linkedPathOf(f);
+                      return (
+                        <tr key={p.path} className={sel.has(p.path) ? "on" : ""}>
+                          <td style={{ width: 24 }}><input type="checkbox" checked={sel.has(p.path)} onChange={() => toggle(p.path)} aria-label={`Pick ${p.name}`} /></td>
+                          <td>
+                            <button className="linkish" onClick={() => (viewable(p.path) ? props.onView(p) : props.onShow(p))}>{p.name}</button>
+                            {p.qty > 1 && <span className="muted"> ×{p.qty}</span>}
+                            {linkedPath && <> <span className="tag" title={linkedPath}>Linked</span></>}
+                            {f?.missing && <> <span className="tag vault-stale">Not found</span></>}
+                            {p.notes && <div className="muted small">{p.notes}</div>}
+                          </td>
+                          <td className="small">{[p.material, p.color, p.supports ? "supports" : ""].filter(Boolean).join(" · ")}</td>
+                          <td className="small">
+                            {p.status && <span className={`vault-status st-${p.status}`}>{statusLabel(p.status)}</span>}
+                            {f?.missing && props.canManageLinks && props.onLocateFile && (
+                              <button type="button" className="btn small-btn" style={{ marginLeft: p.status ? 6 : 0 }} onClick={() => props.onLocateFile!(p.path)}>Locate…</button>
+                            )}
+                            {linkedPath && !f?.missing && props.canManageLinks && props.onCopyInFile && (
+                              <button type="button" className="btn small-btn" style={{ marginLeft: p.status ? 6 : 0 }} onClick={() => props.onCopyInFile!(p.path)}>Copy into the store</button>
+                            )}
+                            {props.onRebuildStep && isStep(p.path) && (
+                              <button
+                                type="button"
+                                className="btn small-btn"
+                                style={{ marginLeft: p.status || linkedPath ? 6 : 0 }}
+                                disabled={props.rebuildingStep === p.path}
+                                onClick={() => props.onRebuildStep?.(p)}
+                                title="Convert this STEP part to a fresh cached STL mesh"
+                              >
+                                {props.rebuildingStep === p.path ? "Rebuilding…" : "Rebuild mesh"}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               )}
@@ -358,14 +399,20 @@ export function EditParts(props: { a: Artifact; parts: VaultPart[]; onClose: () 
   );
 }
 
-/** Copies more files into a model: parts into a group, documents or pictures. */
-export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
+/** Copies (or links loose parts) more files into a model: parts into a group, documents or pictures. */
+export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; joined?: boolean; onClose: () => void; onSaved: (r: StoredRecord<Artifact>) => void }) {
   const [paths, setPaths] = useState<string[]>([]);
   const [group, setGroup] = useState("");
+  const canLinkParts = props.kind === "part" && !inHub && !props.joined;
+  // Copying is the default, every time.
+  const [link, setLink] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const groups = [...new Set((props.a.parts ?? []).map((p) => p.group ?? "").filter(Boolean))].sort();
   const what = props.kind === "part" ? "parts" : props.kind === "doc" ? "documents" : "pictures";
+  const hasLinkable = paths.some((p) => isLinkablePartFileName(p));
+  const hasNonLinkable = paths.some((p) => !isLinkablePartFileName(p));
+  const hasTempPath = paths.some((p) => isLinkablePartFileName(p) && isTempOrClearedFolder(p));
   const choose = async () => {
     const more = await api.pickFiles(props.kind);
     if (more.length) setPaths([...new Set([...paths, ...more])]);
@@ -378,7 +425,7 @@ export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; o
     setBusy(true);
     setError(null);
     try {
-      props.onSaved(await api.vaultAddFiles(props.a.id, paths, props.kind, group));
+      props.onSaved(await api.vaultAddFiles(props.a.id, paths, props.kind, group, canLinkParts && link));
     } catch (e) {
       setError(String(e).replace(/^Error: /, ""));
       setBusy(false);
@@ -390,7 +437,9 @@ export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; o
         <CloseX />
         <h2>Add {what}</h2>
         <p className="muted small">
-          They're copied into the model's {props.kind === "part" ? "source" : props.kind === "doc" ? "guides" : "images"} folder. The files you pick stay where they are.
+          {canLinkParts
+            ? "Choose whether to copy loose parts into the model store or leave them where they are. .3mf files are always copied."
+            : `They're copied into the model's ${props.kind === "part" ? "source" : props.kind === "doc" ? "guides" : "images"} folder. The files you pick stay where they are.`}
         </p>
         {error && <div className="notice error">{error}</div>}
         <div className="vault-pick">
@@ -406,6 +455,22 @@ export function AddFiles(props: { a: Artifact; kind: "part" | "doc" | "image"; o
               </li>
             ))}
           </ul>
+        )}
+        {canLinkParts && (!paths.length || hasLinkable) && (
+          <div className="field" style={{ marginTop: 8 }}>
+            <span>Keep the files</span>
+            <div className="seg" role="group" aria-label="Keep the files">
+              <button type="button" className={!link ? "on" : ""} aria-pressed={!link} onClick={() => setLink(false)}>Copy into the model store</button>
+              <button type="button" className={link ? "on" : ""} aria-pressed={link} onClick={() => setLink(true)}>Leave them where they are</button>
+            </div>
+            {link && <div className="notice" style={{ marginTop: 6 }}>{LINK_WARNING}</div>}
+            {link && hasTempPath && (
+              <div className="notice" style={{ marginTop: 6 }}>Some of these files are in Downloads, Desktop, or a temporary folder. If you clear that folder later, SpoolBook won't be able to open them.</div>
+            )}
+            {link && hasNonLinkable && (
+              <span className="from">.3mf projects are always copied into the model store.</span>
+            )}
+          </div>
         )}
         {props.kind === "part" && (
           <label className="field">

@@ -11,6 +11,8 @@
 import { api } from "./api";
 import type { SpoolRecord, StoredRecord } from "./types";
 import { loadPrints, type PrintRec, type PrintRecord } from "./prints";
+import { isClosedRun, isUnsureStartError, savePrintStartIdempotent, startPrintButtonState } from "./printRuns.pure";
+export { isClosedRun, isUnsureStartError, startPrintButtonState };
 import { slugify } from "./util";
 
 /** One of the file's filaments and where it came from. */
@@ -59,7 +61,7 @@ export function makePrintId(companion: string, startIso = new Date().toISOString
   return slugify(`${companion}-${startIso.replace(/[:.]/g, "-")}`);
 }
 
-/** Saves the record of a print just started. */
+/** Saves the record of a print just started. Re-saving with the same id updates that record instead of adding a second. */
 export async function recordStart(
   companion: string,
   file: string,
@@ -82,8 +84,14 @@ export async function recordStart(
     ...(start_warning ? { start_warning } : {}),
     ...(opts?.timelapse_skipped ? { timelapse_skipped: opts.timelapse_skipped } : {}),
   };
-  await api.saveRecord("print", rec);
-  return id;
+  return savePrintStartIdempotent(
+    {
+      save: (r, path, version) => api.saveRecord("print", r, path, version),
+      list: loadPrints,
+    },
+    rec,
+    start_warning,
+  );
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;

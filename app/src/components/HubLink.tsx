@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { hubLink, inHub, onHubLink, pingHub, reconnectHub, refreshHub, type HubLinkState } from "../api";
+import { shouldDeferHubReload } from "../hubLink.pure";
 import { native } from "../native";
 import { useWorkshop } from "../workshop";
 
@@ -28,25 +29,39 @@ export default function HubLink(props: { compact?: boolean; inSidebar?: boolean 
   useEffect(() => {
     if (!inHub) return;
     let was = hubLink().state;
+    let pendingReload = false;
     const off = onHubLink((n) => {
       setL(n);
-      if (n.state === "online" && was === "offline") ws.reload().catch(() => {});
+      if (n.state === "online" && was === "offline") {
+        if (shouldDeferHubReload(document.activeElement as HTMLElement | null)) pendingReload = true;
+        else ws.reload().catch(() => {});
+      }
       was = n.state;
     });
+    const onBlur = () => {
+      if (!pendingReload) return;
+      window.setTimeout(() => {
+        if (!pendingReload || shouldDeferHubReload(document.activeElement as HTMLElement | null)) return;
+        pendingReload = false;
+        ws.reload().catch(() => {});
+      }, 0);
+    };
     const check = () => document.visibilityState === "visible" && pingHub();
     check();
-    const t = setInterval(() => { check(); tick((x) => x + 1); }, 20000);
+    const t = setInterval(() => { check(); tick((x) => x + 1); }, l.state === "offline" ? 10000 : 20000);
     // Back in front or a new network: old connections may be dead, so drop them first.
     const fresh = () => document.visibilityState === "visible" && refreshHub();
+    document.addEventListener("focusout", onBlur);
     document.addEventListener("visibilitychange", fresh);
     window.addEventListener("online", fresh);
     return () => {
       off();
       clearInterval(t);
+      document.removeEventListener("focusout", onBlur);
       document.removeEventListener("visibilitychange", fresh);
       window.removeEventListener("online", fresh);
     };
-  }, [ws]);
+  }, [ws, l.state]);
 
   // Tell the native app where the phone-bar spacer is so it never covers page buttons.
   useEffect(() => {
