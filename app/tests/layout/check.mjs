@@ -61,6 +61,28 @@ async function tryColorsFits(p) {
   });
   if (wrong) throw new Error(`Try colors: ${wrong}`);
 }
+/**
+ * The side panel as a drawer: its tabs and × must be on top. iPhones layer everything
+ * inside the page's scrolling box under the top bar; Chromium doesn't, so act it out.
+ */
+async function drawerOnTop(p, opener) {
+  if (!(await p.locator(opener).isVisible())) return;
+  const like = await p.addStyleTag({ content: ".main { position: relative; z-index: 0; }" });
+  try {
+    await p.click(opener);
+    await p.waitForSelector(".vault-tree-panel.mobile-open");
+    const hidden = await p.evaluate(() =>
+      [...document.querySelectorAll(".mobile-open .vault-tab, .mobile-open .vault-tree-close")]
+        .filter((b) => {
+          const r = b.getBoundingClientRect();
+          return !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })
+        .map((b) => b.textContent.trim()));
+    if (hidden.length) throw new Error(`covered in the side panel: ${hidden.join(", ")}`);
+  } finally {
+    await like.evaluate((e) => e.remove());
+  }
+}
 /** Pages, by the name on the tab bar or in the menu, with a step to take there. */
 const PAGES = [
   { name: "home", nav: "Home" },
@@ -214,13 +236,13 @@ const PAGES = [
     await p.waitForSelector(".sv-form");
   } },
   { name: "filaments-filters", nav: "My filaments", then: async (p) => {
-    const open = p.locator(".mf-filter-btn");
-    if (await open.count()) await open.click();
+    await drawerOnTop(p, ".mf-filter-btn");
     await p.waitForSelector(".fs-filters");
   } },
   { name: "quick-actions", nav: "Home", then: (p) => p.click(".home-tile >> text=Quick actions") },
   { name: "locations", nav: "Locations" },
   { name: "vault", nav: "Vault" },
+  { name: "vault-drawer", nav: "Vault", then: (p) => drawerOnTop(p, ".page-head .vault-tree-toggle-mob") },
   { name: "vault-list", nav: "Vault", then: async (p) => {
     await p.click(".vault-view-toggle button:has-text('List')");
     await p.waitForSelector(".vault-list-row");
