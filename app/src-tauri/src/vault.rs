@@ -793,6 +793,78 @@ fn remove_now(state: &AppState, id: &str) -> CmdResult<()> {
     lib.as_ref().ok_or("Pick a library folder first.")?.delete_record(&rec.path, rec.version.clone()).map_err(err)
 }
 
+#[derive(Deserialize)]
+struct ModelTrashArgs {
+    id: String,
+    #[serde(default, rename = "_device")]
+    device: Option<Value>,
+}
+
+/// Moves a whole model to `<store>/.spoolbook-trash/` and deletes its Library record.
+/// Refuses while a slice of that model is running. Moves the folder first, then deletes
+/// the record with the version read beforehand; if the record changed in between, moves
+/// the folder back so nothing is lost.
+pub(crate) fn model_trash_now(
+    state: &AppState,
+    id: &str,
+    caller: Option<&Value>,
+) -> CmdResult<vault::model_trash::Manifest> {
+    model_trash_with_hook(state, id, caller, || {})
+}
+
+fn model_trash_with_hook<F: FnOnce()>(
+    state: &AppState,
+    id: &str,
+    caller: Option<&Value>,
+    before_delete: F,
+) -> CmdResult<vault::model_trash::Manifest> {
+    if let Some(kind) = caller.and_then(|d| d.get("kind")).and_then(Value::as_str) {
+        if matches!(kind, "viewer" | "slicer" | "familiar") {
+            return Err("Only paired devices can move a model to Trash.".into());
+        }
+    }
+    if let Some(cur) = crate::slicing::current() {
+        if cur.state == "running" && cur.artifact == id {
+            return Err("That model is being sliced right now. Cancel the slice before moving it to Trash.".into());
+        }
+    }
+    let root = store_root_checked(state)?;
+    let (art, rec) = find(state, id)?;
+    let by = caller
+        .and_then(|d| d.get("name").and_then(Value::as_str).filter(|s| !s.trim().is_empty()))
+        .or_else(|| caller.and_then(|d| d.get("id").and_then(Value::as_str).filter(|s| !s.trim().is_empty())))
+        .map(str::to_string)
+        .unwrap_or_else(|| "this computer".into());
+    // Moving a folder takes everything in it along.
+    let mine = art.folder.trim_matches('/').to_lowercase();
+    if let Some(other) = artifacts(state)?.iter().filter_map(|r| serde_json::from_value::<Artifact>(r.record.clone()).ok()).find(|o| {
+        let theirs = o.folder.trim_matches('/').to_lowercase();
+        o.id != art.id && (theirs == mine || theirs.starts_with(&format!("{mine}/")))
+    }) {
+        return Err(format!("The files of {} are in the same folder, so {} can't be moved to Trash. “Remove from the Vault…” stops listing it.", other.title, art.title));
+    }
+    let at = spoolbook_core::library::now_rfc3339();
+    let manifest = vault::model_trash::trash_model(&root, &art, &by, &at)?;
+    before_delete();
+    let del_res = {
+        let lib = state.library.read().unwrap();
+        match lib.as_ref() {
+            Some(lib) => lib.delete_record(&rec.path, rec.version.clone()).map_err(err),
+            None => Err("No library is open.".to_string()),
+        }
+    };
+    if let Err(e) = del_res {
+        if let Err(back) = vault::model_trash::restore(&root, &manifest.id) {
+            return Err(format!("{} is still in the Vault, but its files are in Trash and couldn't be moved back: {back}", art.title));
+        }
+        return Err(format!(
+            "Couldn't move {} to Trash because the model changed in the meantime: {e}",
+            art.title
+        ));
+    }
+    Ok(manifest)
+}
+
 /// Models in the store that the Library doesn't list (brought back after a
 /// library was rebuilt, or removed from the Vault earlier).
 fn found_now(state: &AppState) -> CmdResult<Vec<Value>> {
@@ -1786,6 +1858,10 @@ pub(crate) fn dispatch(state: &AppState, cmd: &str, args: Value) -> CmdResult<Va
         "vault_refresh" => to(serde_json::to_value(refresh_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
         "vault_locate" => to(serde_json::to_value(locate_now(state, serde_json::from_value(args).map_err(parse)?)?)),
         "vault_remove" => remove_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id).map(|_| Value::Null),
+        "vault_model_trash" => {
+            let a: ModelTrashArgs = serde_json::from_value(args).map_err(parse)?;
+            to(serde_json::to_value(model_trash_now(state, &a.id, a.device.as_ref())?))
+        }
         "vault_found" => to(serde_json::to_value(found_now(state)?)),
         "vault_restore" => to(serde_json::to_value(restore_now(state, serde_json::from_value::<RestoreArgs>(args).map_err(parse)?.folders)?)),
         "vault_work" => to(serde_json::to_value(work_now(state, &serde_json::from_value::<IdArgs>(args).map_err(parse)?.id)?)),
@@ -2259,5 +2335,66 @@ mod tests {
         let fixed = vault::work::dir(&root, &art).join("parts").join("widget.3mf");
         std::fs::write(&fixed, b"fixed").unwrap();
         assert!(path_now(&state, MeshArgs { id: "art-send".into(), path: "parts/widget.3mf".into(), work: true, parts_send: true }).is_err());
+    }
+
+    #[test]
+    fn model_trash_rolls_back_folder_when_record_changes_concurrently() {
+        let (_dir, state, lib_dir) = test_state();
+        let store_root = lib_dir.join("models");
+        let folder = "personal/other/widget";
+        let model_dir = store_root.join(folder);
+        std::fs::create_dir_all(&model_dir).unwrap();
+        std::fs::write(model_dir.join("widget.stl"), b"solid w\nendsolid w\n").unwrap();
+
+        let art = Artifact {
+            id: "art-race".into(),
+            title: "Widget Race".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "s1".into(),
+            folder: folder.into(),
+            files: vec![vault::FileEntry {
+                path: "widget.stl".into(),
+                size: 18,
+                sha256: "abc".into(),
+                role: "model".into(),
+                ..Default::default()
+            }],
+            created_at: "2026-12-31T00:00:00Z".into(),
+            ..Default::default()
+        };
+        let rec = keep(&state, &art, None).unwrap();
+
+        // A model in a folder inside this one would go along: refused, nothing moves.
+        let inner = Artifact { id: "art-inner".into(), title: "Inner".into(), folder: format!("{folder}/inner"), ..art.clone() };
+        let inner_rec = keep(&state, &inner, None).unwrap();
+        assert!(model_trash_now(&state, "art-race", None).unwrap_err().contains("Inner"));
+        assert!(model_dir.join("widget.stl").is_file());
+        state.library.read().unwrap().as_ref().unwrap().delete_record(&inner_rec.path, inner_rec.version).unwrap();
+
+        // Simulate another device editing the record between folder rename and delete_record.
+        let err = model_trash_with_hook(&state, "art-race", None, || {
+            let mut edited = art.clone();
+            edited.title = "Widget Edited Concurrently".into();
+            keep(&state, &edited, Some(&rec)).unwrap();
+        })
+        .unwrap_err();
+
+        assert!(err.contains("changed in the meantime"), "err: {err}");
+        assert!(model_dir.join("widget.stl").is_file(), "folder must be restored on rollback");
+        assert!(vault::model_trash::list(&store_root).is_empty(), "trash must be empty after rollback");
+        let (still_there, _) = find(&state, "art-race").unwrap();
+        assert_eq!(still_there.title, "Widget Edited Concurrently");
+
+        // The window gets the names it reads.
+        let got = dispatch(&state, "vault_model_trash", serde_json::json!({ "id": "art-race" })).unwrap();
+        let types = include_str!("../../src/types.ts");
+        let block = types.split("export interface ModelTrashManifest {").nth(1).unwrap().split('}').next().unwrap();
+        for line in block.lines().filter(|l| l.contains(':')) {
+            let name = line.split(':').next().unwrap().trim();
+            assert!(!got[name].is_null(), "{name} is missing: {got}");
+        }
+        assert_eq!(got["artifact"]["title"], "Widget Edited Concurrently");
+        assert_eq!(got["deleted_by"], "this computer");
     }
 }

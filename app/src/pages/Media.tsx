@@ -299,7 +299,7 @@ export default function MediaPage(props: { focus?: string }) {
   const renderMediaCard = (item: MediaItem) => {
     if (!item.path) return null;
     const pName = item.companion ? (companionById.get(item.companion) ?? item.companion) : "";
-    const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? item.model_id) : "";
+    const mTitle = item.model_id ? (artifactById.get(item.model_id)?.title ?? "") : "";
     const isTl = item.kind === "timelapse";
     const isSnap = item.role === "snapshot";
     const snapDetail = [item.progress != null ? `${item.progress} %` : "", item.layer != null ? `layer ${item.layer}` : ""].filter(Boolean).join(" · ");
@@ -498,7 +498,7 @@ export default function MediaPage(props: { focus?: string }) {
             <h2>{activeGroup.title}</h2>
             <span className="muted small">({activeGroup.count})</span>
             <span style={{ flex: 1 }} />
-            {activeGroup.modelId && (
+            {activeGroup.modelId && artifactById.has(activeGroup.modelId) && (
               <button type="button" className="btn small" onClick={() => ws.go("vault", activeGroup.modelId!)}>
                 Open in Vault →
               </button>
@@ -673,7 +673,7 @@ export default function MediaPage(props: { focus?: string }) {
                   Delete
                 </button>
               )}
-              {openItem.model_id && (
+              {openItem.model_id && artifactById.has(openItem.model_id) && (
                 <button
                   type="button"
                   className="btn small"

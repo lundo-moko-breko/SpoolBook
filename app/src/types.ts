@@ -2200,7 +2200,7 @@ export interface MediaDownloadToken {
 
 export interface TrashItem {
   id: string;
-  kind: "vault_file" | "media_picture" | "media_timelapse" | "unknown";
+  kind: "vault_file" | "vault_model" | "media_picture" | "media_timelapse" | "unknown";
   title: string;
   from: string;
   deleted_at: string;
@@ -2209,6 +2209,19 @@ export interface TrashItem {
   thumbnail?: string | null;
   artifact_id?: string | null;
   trash_name?: string | null;
+  files_count?: number | null;
+  linked?: boolean | null;
+}
+
+export interface ModelTrashManifest {
+  id: string;
+  artifact: Artifact;
+  from_folder: string;
+  deleted_at: string;
+  deleted_by: string;
+  size: number;
+  files_count: number;
+  linked: boolean;
 }
 
 export interface TrashListResponse {

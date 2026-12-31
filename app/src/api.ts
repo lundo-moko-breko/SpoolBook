@@ -4,7 +4,7 @@ import type { RangeSource } from "./gcodeView/zip";
 import { classifyHubPingResponse, validatePairingLink, type HubLinkErrorPayload } from "./hubLink.pure";
 import { hubRoute, NOT_WHILE_JOINED } from "./hubRoutes.pure";
 import type { HubPorts, HubPortsChange, PortCheckResult } from "./servicePorts.pure";
-import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
+import type { AddedPreset, AddedRef, Artifact, BackgroundHub, HubCert, HubCertInfo, BleHeardResponse, BleHeardSensor, BleSensorRecord, BleSettings, CameraHealth, CastPlan, Catalog, Companion, DeliveryLogEntry, DonateStatus, EaseCurve, ExportJobStatus, ExportOptions, FamiliarReport, FilamentIn, FilamentPresetDetail, FilamentPresetRow, ForwardDestination, ForwardDestStatus, HomebridgeStatus, HubLink, HubLinkPreview, HubStatus, InOutDone, KeepAwake, LibraryLook, LibraryMoveCheck, LibraryMoveStatus, Live, LiveEntry, LiveTimelapseStatus, Loaded, MediaDownloadToken, MediaFilter, MediaItem, MediaTimelapse, MediaVideoInfo, ModelTrashManifest, NetFind, NetworkSettings, NotificationSettings, NotificationView, NotifyLastResult, PermissionGroup, PhoneNotifyInfo, PlateCheckResult, PlateWatch, PresetKind, PrinterJob, PrinterWatchInfo, PrintPicture, ProjectInfo, ProjectBed, ProjectMesh, ProjectSheet, ProjectView, QueueChoices, QueuedJob, RecipeIn, KeepSettings, ComparePicks, ProjectCompare, RecipePresetRow, RecordKind, RelinkPrompt, ScryingRoute, SensorNow, SensorReading, SlicedFile, SlicerAccount, SlicerConnection, SlicerInfo, SlicerPresets, SlicerStandards, SliceStatus, SlotMap, StandardPreset, Status, StoredRecord, SyncLane, TrashItem, TrashListResponse, TrendSample, UpdateStatus, ValueSource, VaultCategory, VaultDraft, VaultFile, VaultInspect, VaultMesh, VaultPart, VaultPlan, VaultStore, VaultStoreCheck, VaultWatcher, VaultWatchers, VaultWork, VideoQuality, WatchArea, WatcherPreviewRow, WatchSensitivity, WatchStatus, WatchTest } from "./types";
 
 // Inside the desktop app we talk to Rust. In a plain browser (`npm run dev`
 // without Tauri) we fall back to a preview that keeps your records in memory,
@@ -313,6 +313,7 @@ let previewArtifacts: Artifact[] = [
   { id: "dragon-kit", title: "Dragon Kit", tags: ["kit", "gift"], ownership: "personal", category: "art", subcategory: "figures", genre: "Fantasy", universe: "D&D", scale: "75 mm", kind: "Kit", store: "preview", folder: "personal/art/figures/dragon-kit", source: { kind: "folder", original_name: "Dragon Kit" }, cover: "source/render.png", files: [previewFile("source/Head/head_01.stl", "model"), previewFile("source/Head/horn_l.stl", "model"), previewFile("source/Head/horn_r.stl", "model"), previewFile("source/Body/torso.stl", "model", 12_000_000), previewFile("source/Body/Left arm/arm.stl", "model"), previewFile("source/Assembly guide.pdf", "doc", 2_000_000), previewFile("source/render.png", "image")], parts: [{ path: "source/Head/head_01.stl", name: "head_01", group: "Head", qty: 1 }, { path: "source/Head/horn_l.stl", name: "horn_l", group: "Head", qty: 1 }, { path: "source/Head/horn_r.stl", name: "horn_r", group: "Head", qty: 1 }, { path: "source/Body/torso.stl", name: "torso", group: "Body", qty: 1 }, { path: "source/Body/Left arm/arm.stl", name: "arm", group: "Body/Left arm", qty: 2 }], created_at: "2026-12-11T15:00:00Z" },
   { id: "hex-key-holder", title: "Hex Key Holder", tags: ["workshop"], ownership: "personal", category: "tools", subcategory: "3d-printer-tools", store: "preview", folder: "personal/tools/3d-printer-tools/hex-key-holder", link: { paths: { other: "/Archive/Hex Key Holder" } }, source: { kind: "folder", original_name: "Hex Key Holder" }, files: [previewFile("hex.stl", "model")], parts: [{ path: "hex.stl", name: "hex", qty: 1 }], created_at: "2026-12-12T15:00:00Z" },
 ];
+let previewTrashedModels: ModelTrashManifest[] = [];
 const previewMedia: MediaItem[] = [
   { path: "media/kobra/2026/20261222-143000-finished.jpg", kind: "picture", role: "finished", taken_at: "2026-12-22T14:30:00Z", status: "finished", plate: "Textured PEI", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", favourite: true },
   { path: "media/kobra/2026/20261222-140000-timelapse.json", kind: "timelapse", role: "timelapse", taken_at: "2026-12-22T14:00:00Z", ended_at: "2026-12-22T14:30:00Z", status: "finished", companion: "kobra-s1-max", file: "Swing_Bin_plate_1.gcode.3mf", print_id: "pr-swing-1", model_id: "swing-bin", frame_count: 90, first_frame: "media/kobra/2026/20261222-140000-timelapse/0001.jpg", last_frame: "media/kobra/2026/20261222-140000-timelapse/0090.jpg", interval_secs: 20, gaps: 0 },
@@ -1280,27 +1281,66 @@ export const api = {
       size: removed?.video_size ?? 120_000,
     };
   },
-  /** Lists all trashed Vault files and Media items (owner-only, desktop only). */
+  /** Lists all trashed Vault models, Vault files, and Media items (owner-only, desktop only). */
   async trashList(): Promise<TrashListResponse> {
+    if (inDemo && demoBackend) return demoBackend.trashList();
     if (inTauri) return call("trash_list");
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
-    return { items: [] };
+    const covers: Record<string, string> = {};
+    const items: TrashItem[] = previewTrashedModels.map((m) => {
+      covers[`model:${m.id}`] = previewPicture(m.artifact.title);
+      return {
+        id: m.id,
+        kind: "vault_model",
+        title: m.artifact.title,
+        from: `Vault · deleted by ${m.deleted_by}`,
+        deleted_at: m.deleted_at,
+        days_left: null,
+        size: m.size,
+        thumbnail: `model:${m.id}`,
+        artifact_id: m.artifact.id,
+        files_count: m.files_count,
+        linked: m.linked,
+      };
+    });
+    return { items, covers };
   },
-  /** Restores a trashed Vault file or Media item (owner-only, desktop only). */
+  /** Restores a trashed Vault model, Vault file, or Media item (owner-only, desktop only). */
   async trashRestore(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inDemo && demoBackend) {
+      demoBackend.trashRestore(item);
+      return;
+    }
     if (inTauri) return call("trash_restore", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    if (item.kind === "vault_model") {
+      const idx = previewTrashedModels.findIndex((m) => m.id === item.id);
+      if (idx >= 0) {
+        const [entry] = previewTrashedModels.splice(idx, 1);
+        if (!previewArtifacts.some((a) => a.id === entry.artifact.id)) previewArtifacts.push(entry.artifact);
+      }
+    }
   },
   /** Permanently deletes one item from Trash (owner-only, desktop only). */
   async trashDelete(item: { kind: TrashItem["kind"]; id: string; artifact_id?: string | null; trash_name?: string | null }): Promise<void> {
+    if (inDemo && demoBackend) {
+      demoBackend.trashDelete(item);
+      return;
+    }
     if (inTauri) return call("trash_delete", { kind: item.kind, id: item.id, artifactId: item.artifact_id ?? null, trashName: item.trash_name ?? null });
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
+    if (item.kind === "vault_model") {
+      previewTrashedModels = previewTrashedModels.filter((m) => m.id !== item.id);
+    }
   },
   /** Permanently empties all items from Trash (owner-only, desktop only). */
   async trashEmpty(): Promise<{ removed: number; vault_error?: string | null }> {
+    if (inDemo && demoBackend) return demoBackend.trashEmpty();
     if (inTauri) return call("trash_empty");
     if (inHub) throw new Error("Trash is only available on the computer running SpoolBook.");
-    return { removed: 0 };
+    const removed = previewTrashedModels.length;
+    previewTrashedModels = [];
+    return { removed };
   },
   /** Direct Hub streaming/download URL for an exported timelapse `.m4v` video. */
   mediaVideoDownloadUrl(path: string, download = true): string {
@@ -1481,6 +1521,27 @@ export const api = {
   async vaultRemove(id: string): Promise<void> {
     if (remote) return vcall("vault_remove", { id });
     previewArtifacts = previewArtifacts.filter((a) => a.id !== id);
+  },
+  /** Moves a whole model to Trash in the model store and deletes its Library record. */
+  async vaultModelTrash(id: string): Promise<ModelTrashManifest> {
+    if (inDemo && demoBackend) return demoBackend.vaultModelTrash(id);
+    if (remote) return vcall("vault_model_trash", { id });
+    const idx = previewArtifacts.findIndex((a) => a.id === id);
+    if (idx < 0) throw new Error(`No model ${id} in the Vault.`);
+    const [art] = previewArtifacts.splice(idx, 1);
+    const linked = Boolean(art.link);
+    const manifest: ModelTrashManifest = {
+      id: `preview-model-${Date.now()}-${art.id}`,
+      artifact: art,
+      from_folder: art.folder,
+      deleted_at: new Date().toISOString(),
+      deleted_by: "This Mac",
+      size: linked ? 0 : art.files.reduce((s, f) => s + (f.size || 0), 0),
+      files_count: art.files.length,
+      linked,
+    };
+    previewTrashedModels.unshift(manifest);
+    return manifest;
   },
   /** Models in the store that the Vault doesn't list. */
   async vaultFound(): Promise<{ id: string; title: string; folder: string; files: number; linked: boolean }[]> {

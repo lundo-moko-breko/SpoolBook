@@ -58,12 +58,12 @@ struct MediaTrashManifest {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TrashItem {
     pub id: String,
-    /// `"vault_file"`, `"media_picture"`, `"media_timelapse"`, or `"unknown"`.
+    /// `"vault_model"`, `"vault_file"`, `"media_picture"`, `"media_timelapse"`, or `"unknown"`.
     pub kind: String,
     pub title: String,
     pub from: String,
     pub deleted_at: String,
-    /// Remaining days before auto-purge for Media items; `None` for Vault files and unknown entries.
+    /// Remaining days before auto-purge for Media items; `None` for Vault items and unknown entries.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub days_left: Option<i64>,
     pub size: u64,
@@ -73,6 +73,10 @@ pub struct TrashItem {
     pub artifact_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trash_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files_count: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub linked: Option<bool>,
 }
 
 /// Response returned by `trash_list`.
@@ -683,6 +687,8 @@ fn delete_media_with_mover(
         thumbnail,
         artifact_id: None,
         trash_name: None,
+        files_count: None,
+        linked: None,
     })
 }
 
@@ -726,6 +732,8 @@ pub(crate) fn trash_list_now(state: &AppState, device: Option<&Value>) -> CmdRes
                         thumbnail,
                         artifact_id: None,
                         trash_name: None,
+                        files_count: None,
+                        linked: None,
                     });
                 }
                 None => {
@@ -740,13 +748,15 @@ pub(crate) fn trash_list_now(state: &AppState, device: Option<&Value>) -> CmdRes
                         thumbnail: None,
                         artifact_id: None,
                         trash_name: None,
+                        files_count: None,
+                        linked: None,
                     });
                 }
             }
         }
     }
 
-    // 2. Vault trashed files across all models.
+    // 2. Vault trashed files across all models, plus whole trashed models.
     match crate::vault::store_root_checked(state) {
         Ok(store_root) => {
             if let Ok(arts) = crate::vault::artifacts(state) {
@@ -775,9 +785,41 @@ pub(crate) fn trash_list_now(state: &AppState, device: Option<&Value>) -> CmdRes
                             thumbnail: None,
                             artifact_id: Some(art.id.clone()),
                             trash_name: Some(t.file),
+                            files_count: None,
+                            linked: None,
                         });
                     }
                 }
+            }
+            for m in vault::model_trash::list(&store_root) {
+                let thumbnail = vault::model_trash::entry_files_dir(&store_root, &m.id)
+                    .ok()
+                    .and_then(|files_dir| {
+                        encode_thumb_data_url(&files_dir.join(vault::THUMB)).or_else(|| {
+                            if m.linked {
+                                None
+                            } else {
+                                m.record
+                                    .cover
+                                    .as_deref()
+                                    .and_then(|c| encode_thumb_data_url(&files_dir.join(c)))
+                            }
+                        })
+                    });
+                items.push(TrashItem {
+                    id: m.id,
+                    kind: "vault_model".into(),
+                    title: m.record.title,
+                    from: format!("Vault · deleted by {}", m.by),
+                    deleted_at: m.at,
+                    days_left: None,
+                    size: m.size,
+                    thumbnail,
+                    artifact_id: Some(m.record.id),
+                    trash_name: None,
+                    files_count: Some(m.file_count),
+                    linked: if m.linked { Some(true) } else { None },
+                });
             }
         }
         Err(e) => {
@@ -802,6 +844,45 @@ pub(crate) fn trash_restore_now(
     device: Option<&Value>,
 ) -> CmdResult<Value> {
     require_owner(device)?;
+    if kind == "vault_model" {
+        let store_root = crate::vault::store_root_checked(state)?;
+        let manifest = vault::model_trash::read_manifest(&store_root, id)?;
+        let exists = {
+            let lib = state.library.read().unwrap();
+            let lib = lib.as_ref().ok_or("No library is open.")?;
+            lib.find_record(RecordKind::Artifact, &manifest.record.id)
+                .map_err(err)?
+                .is_some()
+        };
+        if exists {
+            return Err(format!(
+                "A model with id {} is already in the Vault, so {} wasn't restored.",
+                manifest.record.id, manifest.record.title
+            ));
+        }
+        // Record back first with the same id, folder second, rolled back on failure.
+        let saved = crate::vault::keep(state, &manifest.record, None)?;
+        match vault::model_trash::restore(&store_root, id) {
+            Ok(restored_art) => {
+                if restored_art.folder != manifest.record.folder {
+                    crate::vault::keep(state, &restored_art, Some(&saved))?;
+                }
+                return Ok(json!({
+                    "restored": true,
+                    "kind": "vault_model",
+                    "artifact_id": restored_art.id,
+                    "folder": restored_art.folder,
+                }));
+            }
+            Err(e) => {
+                let lib = state.library.read().unwrap();
+                if let Some(lib) = lib.as_ref() {
+                    let _ = lib.delete_record(&saved.path, saved.version.clone());
+                }
+                return Err(e);
+            }
+        }
+    }
     if kind == "vault_file" {
         let art_id = artifact_id.ok_or("Missing model id.")?;
         let name = trash_name.ok_or("Missing trash filename.")?;
@@ -865,6 +946,11 @@ pub(crate) fn trash_delete_now(
     device: Option<&Value>,
 ) -> CmdResult<Value> {
     require_owner(device)?;
+    if kind == "vault_model" {
+        let store_root = crate::vault::store_root_checked(state)?;
+        vault::model_trash::purge(&store_root, id)?;
+        return Ok(json!({ "deleted": true }));
+    }
     if kind == "vault_file" {
         let art_id = artifact_id.ok_or("Missing model id.")?;
         let name = trash_name.ok_or("Missing trash filename.")?;
@@ -905,7 +991,7 @@ pub(crate) fn trash_empty_now(state: &AppState, device: Option<&Value>) -> CmdRe
         }
     }
 
-    // 2. Remove all Vault trashed files.
+    // 2. Remove all Vault trashed files and trashed models.
     match crate::vault::store_root_checked(state) {
         Ok(store_root) => {
             if let Ok(arts) = crate::vault::artifacts(state) {
@@ -918,6 +1004,11 @@ pub(crate) fn trash_empty_now(state: &AppState, device: Option<&Value>) -> CmdRe
                             removed += 1;
                         }
                     }
+                }
+            }
+            for m in vault::model_trash::list(&store_root) {
+                if vault::model_trash::purge(&store_root, &m.id).is_ok() {
+                    removed += 1;
                 }
             }
         }
@@ -1512,5 +1603,144 @@ mod tests {
         let empty_res = trash_empty_now(&state, None).unwrap();
         assert_eq!(empty_res["removed"], 1);
         assert!(empty_res["vault_error"].is_string(), "expected vault_error from trash_empty_now");
+    }
+
+    #[test]
+    fn vault_model_trash_roundtrip_permissions_collision_linked_and_disconnected_store() {
+        let (dir, state) = test_app();
+        let store_root = dir.path().join("models");
+        let src = dir.path().join("src-model");
+        fs::create_dir_all(&store_root).unwrap();
+        fs::create_dir_all(&src).unwrap();
+        fs::write(src.join("body.stl"), b"solid b\nendsolid b\n").unwrap();
+        fs::write(src.join("extra.stl"), b"solid e\nendsolid e\n").unwrap();
+        fs::write(src.join("cover.png"), TINY_PNG).unwrap();
+
+        let plan = vault::Plan {
+            title: "Gadget".into(),
+            category: "tools".into(),
+            ..Default::default()
+        };
+        let art = vault::ingest(&src, &store_root, "st1", &plan, &|_| false, "mac").unwrap();
+        // Add a revision, a working copy, and a file in the model's own trash.
+        let proj = dir.path().join("gadget.3mf");
+        fs::write(&proj, b"PK\x05\x06\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00").unwrap();
+        let art = vault::add_revision(&store_root, &art, &proj, "main", None, "v1", "mac").unwrap();
+        let _wc = vault::work::open_copy(&store_root, &art, "mac", &art.revisions[0].file).unwrap();
+        let art = vault::files::delete(&store_root, &art, "mac", "source/extra.stl").unwrap();
+        crate::vault::keep(&state, &art, None).unwrap();
+
+        // Phone / joined computer may trash a model, recording its device name,
+        // while viewers/slicers/familiars are refused.
+        let phone = json!({ "id": "p1", "name": "Kitchen Phone", "kind": null });
+        let computer = json!({ "id": "c1", "name": "Shop Laptop", "kind": "computer" });
+        let viewer = json!({ "id": "v1", "name": "Wall", "kind": "viewer" });
+        assert!(crate::vault::model_trash_now(&state, &art.id, Some(&viewer)).is_err());
+
+        let m = crate::vault::model_trash_now(&state, &art.id, Some(&phone)).unwrap();
+        assert_eq!(m.by, "Kitchen Phone");
+        assert!(crate::vault::artifacts(&state).unwrap().is_empty());
+
+        // Phone and joined computer may NOT restore or purge.
+        assert!(trash_restore_now(&state, "vault_model", &m.id, None, None, Some(&phone)).is_err());
+        assert!(trash_delete_now(&state, "vault_model", &m.id, None, None, Some(&computer)).is_err());
+        assert!(trash_empty_now(&state, Some(&computer)).is_err());
+
+        // Owner sees it in Trash list with thumbnail, file count, days_left == None, and "Vault · deleted by ...".
+        let listed = trash_list_now(&state, None).unwrap();
+        assert_eq!(listed.items.len(), 1);
+        let item = &listed.items[0];
+        assert_eq!(item.kind, "vault_model");
+        assert_eq!(item.title, "Gadget");
+        assert_eq!(item.from, "Vault · deleted by Kitchen Phone");
+        assert_eq!(item.days_left, None);
+        assert!(item.files_count.unwrap_or(0) >= 2);
+        assert!(item.thumbnail.as_deref().is_some_and(|t| t.starts_with("data:image/png;base64,")));
+
+        // If an artifact with the same id exists again, restore refuses cleanly and leaves Trash intact.
+        let mut dupe = art.clone();
+        dupe.title = "Replacement".into();
+        let dupe_rec = crate::vault::keep(&state, &dupe, None).unwrap();
+        let dupe_err = trash_restore_now(&state, "vault_model", &m.id, None, None, None).unwrap_err();
+        assert!(dupe_err.contains("already in the Vault"), "{dupe_err}");
+        assert_eq!(trash_list_now(&state, None).unwrap().items.len(), 1);
+        {
+            let lib = state.library.read().unwrap();
+            lib.as_ref().unwrap().delete_record(&dupe_rec.path, dupe_rec.version).unwrap();
+        }
+
+        // Original folder taken on disk -> restore picks free sibling and updates record.folder.
+        fs::create_dir_all(store_root.join(&art.folder)).unwrap();
+        let res = trash_restore_now(&state, "vault_model", &m.id, None, None, None).unwrap();
+        assert_eq!(res["restored"], true);
+        let restored_folder = res["folder"].as_str().unwrap().to_string();
+        assert_ne!(restored_folder, art.folder);
+        let arts_after = crate::vault::artifacts(&state).unwrap();
+        assert_eq!(arts_after.len(), 1);
+        let restored_art: vault::Artifact = serde_json::from_value(arts_after[0].record.clone()).unwrap();
+        assert_eq!(restored_art.folder, restored_folder);
+        assert!(!vault::files::trash(&store_root, &restored_art).is_empty());
+        assert!(!vault::work::list(&store_root, &restored_art).is_empty());
+
+        // Joined computer can trash it again, then owner empties Trash.
+        let m2 = crate::vault::model_trash_now(&state, &restored_art.id, Some(&computer)).unwrap();
+        assert_eq!(m2.by, "Shop Laptop");
+        let emptied = trash_empty_now(&state, None).unwrap();
+        assert_eq!(emptied["removed"], 1);
+        assert!(trash_list_now(&state, None).unwrap().items.is_empty());
+
+        // Linked model: trash + purge never touches external original file.
+        let linked_dir = dir.path().join("external-linked");
+        fs::create_dir_all(&linked_dir).unwrap();
+        let precious = linked_dir.join("keep-me.stl");
+        fs::write(&precious, b"solid keep\nendsolid keep\n").unwrap();
+        let linked_plan = vault::Plan {
+            title: "Linked Model".into(),
+            category: "tools".into(),
+            link: true,
+            ..Default::default()
+        };
+        let linked_art = vault::ingest(&linked_dir, &store_root, "st1", &linked_plan, &|_| false, "mac").unwrap();
+        crate::vault::keep(&state, &linked_art, None).unwrap();
+        let lm = crate::vault::model_trash_now(&state, &linked_art.id, None).unwrap();
+        let listed_linked = trash_list_now(&state, None).unwrap();
+        assert_eq!(listed_linked.items[0].linked, Some(true));
+        trash_delete_now(&state, "vault_model", &lm.id, None, None, None).unwrap();
+        assert_eq!(fs::read(&precious).unwrap(), b"solid keep\nendsolid keep\n");
+
+        // Store drive disconnected: clear error, record stays in Library.
+        let stay_art = vault::Artifact {
+            id: "stay-1".into(),
+            title: "Stay Put".into(),
+            ownership: "personal".into(),
+            category: "other".into(),
+            store: "store-ext2".into(),
+            folder: "personal/other/stay-put".into(),
+            created_at: "2026-12-31T00:00:00Z".into(),
+            ..Default::default()
+        };
+        crate::vault::keep(&state, &stay_art, None).unwrap();
+        {
+            let lib = state.library.read().unwrap();
+            lib.as_ref()
+                .unwrap()
+                .save_record(
+                    RecordKind::Setting,
+                    json!({ "id": "models", "store_id": "store-ext2", "location": "elsewhere" }),
+                    None,
+                    None,
+                    "test-device",
+                )
+                .unwrap();
+        }
+        state
+            .settings
+            .lock()
+            .unwrap()
+            .model_stores
+            .insert("store-ext2".into(), dir.path().join("disconnected-drive").display().to_string());
+        let disc_err = crate::vault::model_trash_now(&state, "stay-1", None).unwrap_err();
+        assert!(disc_err.to_lowercase().contains("reachable"), "{disc_err}");
+        assert_eq!(crate::vault::artifacts(&state).unwrap().len(), 1);
     }
 }

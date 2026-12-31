@@ -17,6 +17,8 @@ function formatSize(bytes?: number | null): string {
 
 function kindLabel(kind: TrashItem["kind"]): string {
   switch (kind) {
+    case "vault_model":
+      return "Vault model";
     case "vault_file":
       return "Vault file";
     case "media_picture":
@@ -30,7 +32,8 @@ function kindLabel(kind: TrashItem["kind"]): string {
 
 function TrashThumb(props: { item: TrashItem; covers: Record<string, string> }) {
   const thumb =
-    props.item.thumbnail ??
+    (props.item.thumbnail && props.covers[props.item.thumbnail]) ??
+    (props.item.thumbnail?.startsWith("data:") ? props.item.thumbnail : null) ??
     (props.item.artifact_id ? props.covers[props.item.artifact_id] : null);
   if (thumb) {
     return (
@@ -41,13 +44,15 @@ function TrashThumb(props: { item: TrashItem; covers: Record<string, string> }) 
   }
   return (
     <div className="trash-thumb trash-thumb-ph" aria-hidden="true">
-      {props.item.kind === "vault_file"
-        ? "📄"
-        : props.item.kind === "media_timelapse"
-          ? "▶"
-          : props.item.kind === "unknown"
-            ? "⚠"
-            : "🖼"}
+      {props.item.kind === "vault_model"
+        ? "▱"
+        : props.item.kind === "vault_file"
+          ? "📄"
+          : props.item.kind === "media_timelapse"
+            ? "▶"
+            : props.item.kind === "unknown"
+              ? "⚠"
+              : "🖼"}
     </div>
   );
 }
@@ -86,15 +91,26 @@ export default function TrashPage() {
   }, [load, ws.status?.library?.id]);
 
   const counts = useMemo(() => {
+    let models = 0;
     let vault = 0;
     let pic = 0;
     let tl = 0;
+    let totalSize = 0;
     for (const it of items) {
-      if (it.kind === "vault_file") vault++;
+      if (it.kind === "vault_model") models++;
+      else if (it.kind === "vault_file") vault++;
       else if (it.kind === "media_picture") pic++;
       else if (it.kind === "media_timelapse") tl++;
+      if (it.size && it.size > 0) totalSize += it.size;
     }
-    return { all: items.length, vault_file: vault, media_picture: pic, media_timelapse: tl };
+    return {
+      all: items.length,
+      vault_model: models,
+      vault_file: vault,
+      media_picture: pic,
+      media_timelapse: tl,
+      totalSize,
+    };
   }, [items]);
 
   const shown = useMemo(
@@ -147,7 +163,7 @@ export default function TrashPage() {
       setConfirmEmpty(false);
       if (res.vault_error) {
         setVaultError(res.vault_error);
-        setItems((prev) => prev.filter((it) => it.kind === "vault_file"));
+        setItems((prev) => prev.filter((it) => it.kind === "vault_file" || it.kind === "vault_model"));
         setNote("Emptied media trash, but Vault trash could not be reached.");
       } else {
         setItems([]);
@@ -170,7 +186,7 @@ export default function TrashPage() {
             <h1>Trash</h1>
             <PageHelpLink slug="vault-and-models" heading="trash" />
           </div>
-          <p className="muted">Media items are removed after 30 days. Vault files stay until you delete them.</p>
+          <p className="muted">Media items are removed after 30 days. Vault models and files stay until you delete them.</p>
         </div>
         <span style={{ flex: 1 }} />
         <button
@@ -186,7 +202,11 @@ export default function TrashPage() {
       {confirmEmpty && (
         <div className="notice error" role="alert" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ flex: 1 }}>
-            Permanently delete all {items.length} item{items.length === 1 ? "" : "s"} in Trash? This cannot be undone.
+            Permanently delete all {items.length} item{items.length === 1 ? "" : "s"} in Trash
+            {counts.vault_model > 0
+              ? ` (including ${counts.vault_model} model${counts.vault_model === 1 ? "" : "s"})`
+              : ""}
+            {counts.totalSize > 0 ? `, freeing ${formatSize(counts.totalSize)}` : ""}? This cannot be undone.
           </span>
           <button type="button" className="btn small-btn danger" disabled={emptying} onClick={emptyAll}>
             {emptying ? "Emptying…" : `Delete all ${items.length}`}
@@ -204,6 +224,7 @@ export default function TrashPage() {
       <div className="chips" role="group" aria-label="Filter trash by kind" style={{ marginBottom: 14 }}>
         {([
           ["all", `All (${counts.all})`],
+          ["vault_model", `Vault models (${counts.vault_model})`],
           ["vault_file", `Vault files (${counts.vault_file})`],
           ["media_picture", `Pictures (${counts.media_picture})`],
           ["media_timelapse", `Timelapses (${counts.media_timelapse})`],
@@ -233,7 +254,7 @@ export default function TrashPage() {
             const isBusy = busyId === k;
             const confirming = confirmDeleteKey === k;
             const retention =
-              it.kind === "vault_file"
+              it.kind === "vault_file" || it.kind === "vault_model"
                 ? "Kept until you delete it"
                 : it.days_left != null
                   ? `${it.days_left} day${it.days_left === 1 ? "" : "s"} left`
@@ -248,7 +269,9 @@ export default function TrashPage() {
                   </div>
                   <div className="small muted">
                     {[
-                      it.from ? `From ${it.from}` : "",
+                      it.from ? (it.from.startsWith("Vault") ? it.from : `From ${it.from}`) : "",
+                      it.files_count != null ? `${it.files_count} file${it.files_count === 1 ? "" : "s"}` : "",
+                      it.linked ? "Linked: only the entry" : "",
                       it.deleted_at ? `Deleted ${showWhen(it.deleted_at)}` : "",
                       retention,
                       formatSize(it.size),

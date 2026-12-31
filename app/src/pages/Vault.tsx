@@ -2,7 +2,7 @@ import PageHelpLink from "../components/PageHelpLink";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, bridgePrinter, inDemo, inHub, onJoinedComputer, wallLink } from "../api";
 import { useBack } from "../phoneBack";
-import type { Artifact, MediaItem, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
+import type { Artifact, MediaItem, ModelTrashManifest, PrintPicture, SliceStatus, SlicerInfo, StoredRecord, TrashItem, VaultCategory, VaultInspect, VaultPart, VaultStore } from "../types";
 import CropModal, { type CropRect } from "../components/CropModal";
 import { useWatch } from "../components/CameraWatch";
 import TimelapsePlayer, { timelapseDuration } from "../components/TimelapsePlayer";
@@ -315,7 +315,15 @@ export default function VaultPage(props: { focus?: string | null }) {
     onJoinedComputer().then(setJoined).catch(() => {});
   }, []);
   const canMove = !wallLink && !bridgePrinter;
+  const canTrash = !wallLink && !bridgePrinter;
+  const canUndoTrash = (!inHub && !joined) || inDemo;
   const canSaveLayouts = !wallLink && !bridgePrinter && Boolean(ws.status?.library);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [confirmBulkTrash, setConfirmBulkTrash] = useState(false);
+  const [bulkTrashing, setBulkTrashing] = useState(false);
+  const [trashUndoToast, setTrashUndoToast] = useState<{ items: TrashItem[]; label: string; undoing?: boolean } | null>(null);
+  const trashUndoTimerRef = useRef<number | null>(null);
 
   const clearUndoTimer = useCallback(() => {
     if (undoTimerRef.current !== null) {
@@ -323,7 +331,13 @@ export default function VaultPage(props: { focus?: string | null }) {
       undoTimerRef.current = null;
     }
   }, []);
-  useEffect(() => () => clearUndoTimer(), [clearUndoTimer]);
+  const clearTrashUndoTimer = useCallback(() => {
+    if (trashUndoTimerRef.current !== null) {
+      window.clearTimeout(trashUndoTimerRef.current);
+      trashUndoTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => () => { clearUndoTimer(); clearTrashUndoTimer(); }, [clearUndoTimer, clearTrashUndoTimer]);
 
   const load = useCallback(async () => {
     try {
@@ -709,6 +723,94 @@ export default function VaultPage(props: { focus?: string | null }) {
     }
   }, [clearUndoTimer, load, onSaved, undoToast]);
 
+  const manifestToTrashItem = (m: ModelTrashManifest): TrashItem => ({
+    kind: "vault_model",
+    id: m.id,
+    title: m.artifact.title,
+    from: m.from_folder,
+    deleted_at: m.deleted_at,
+    size: m.size,
+    artifact_id: m.artifact.id,
+    files_count: m.files_count,
+    linked: m.linked,
+  });
+
+  const showTrashUndo = useCallback(
+    (items: TrashItem[], label: string) => {
+      clearTrashUndoTimer();
+      setTrashUndoToast({ items, label });
+      trashUndoTimerRef.current = window.setTimeout(() => {
+        trashUndoTimerRef.current = null;
+        setTrashUndoToast(null);
+      }, 10000);
+    },
+    [clearTrashUndoTimer],
+  );
+
+  const runUndoTrash = useCallback(async () => {
+    if (!trashUndoToast || trashUndoToast.undoing) return;
+    clearTrashUndoTimer();
+    const snap = trashUndoToast;
+    setTrashUndoToast({ ...snap, undoing: true });
+    setError(null);
+    try {
+      for (const it of snap.items) {
+        await api.trashRestore(it);
+      }
+      setTrashUndoToast(null);
+    } catch (e) {
+      setTrashUndoToast(null);
+      setError(errText(e));
+    } finally {
+      load();
+    }
+  }, [clearTrashUndoTimer, load, trashUndoToast]);
+
+  const toggleSelectModel = useCallback((id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const selectedRecords = useMemo(
+    () => list.filter((r) => selectedIds.has(r.record.id)),
+    [list, selectedIds],
+  );
+
+  const runBulkTrash = useCallback(async () => {
+    if (bulkTrashing || selectedRecords.length === 0) return;
+    setBulkTrashing(true);
+    setError(null);
+    const trashed: TrashItem[] = [];
+    const failed: string[] = [];
+    for (const r of selectedRecords) {
+      try {
+        const m = await api.vaultModelTrash(r.record.id);
+        trashed.push(manifestToTrashItem(m));
+      } catch (e) {
+        failed.push(`${r.record.title}: ${errText(e)}`);
+      }
+    }
+    setBulkTrashing(false);
+    setConfirmBulkTrash(false);
+    setSelecting(false);
+    setSelectedIds(new Set());
+    if (trashed.length > 0) {
+      const label =
+        trashed.length === 1
+          ? `Moved “${trashed[0].title}” to Trash`
+          : `Moved ${trashed.length} models to Trash`;
+      showTrashUndo(trashed, label);
+    }
+    if (failed.length > 0) {
+      setError(failed.join(" · "));
+    }
+    load();
+  }, [bulkTrashing, load, selectedRecords, showTrashUndo]);
+
   const movePickerModel = movePickerModelId ? models.find((m) => m.id === movePickerModelId) ?? null : null;
 
   const moveOverlays = (
@@ -747,6 +849,29 @@ export default function VaultPage(props: { focus?: string | null }) {
               onClick={() => {
                 clearUndoTimer();
                 setUndoToast(null);
+              }}
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      )}
+      {trashUndoToast && (
+        <div className="notice-toast vault-move-toast" role="status" aria-live="polite">
+          <span className="vault-move-toast-msg">{trashUndoToast.label}</span>
+          <span className="vault-move-toast-acts">
+            {canUndoTrash && (
+              <button type="button" className="btn small-btn" disabled={trashUndoToast.undoing} onClick={runUndoTrash}>
+                {trashUndoToast.undoing ? "Undoing…" : "Undo"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="vault-tree-crumb-clear"
+              aria-label="Dismiss"
+              onClick={() => {
+                clearTrashUndoTimer();
+                setTrashUndoToast(null);
               }}
             >
               ×
@@ -1002,6 +1127,20 @@ export default function VaultPage(props: { focus?: string | null }) {
               ))}
             </select>
           )}
+          {canTrash && list.length > 0 && (
+            <button
+              type="button"
+              className={`btn${selecting ? " active" : ""}`}
+              aria-pressed={selecting}
+              onClick={() => {
+                setSelecting((v) => !v);
+                setSelectedIds(new Set());
+                setConfirmBulkTrash(false);
+              }}
+            >
+              {selecting ? "Done" : "Select"}
+            </button>
+          )}
           {desktop && (
             <button className="btn primary" disabled={!ws.status?.library || !store?.ready} onClick={() => setAdding(true)}>
               + Add model
@@ -1074,7 +1213,24 @@ export default function VaultPage(props: { focus?: string | null }) {
                   setOpenId(null);
                   load();
                 }}
+                onTrashed={(m) => {
+                  setOpenId(null);
+                  showTrashUndo([manifestToTrashItem(m)], `Moved “${m.artifact.title}” to Trash`);
+                  load();
+                }}
               />
+            </div>
+          ) : loaded && !open ? (
+            <div className="vault-model-main">
+              <div className="page-head">
+                <button className="btn" onClick={() => setOpenId(null)}>‹ Vault</button>
+                <h1>Model not found</h1>
+              </div>
+              <div className="grid-wrap vault-view">
+                <div className="notice">
+                  This model is no longer in the Vault.
+                </div>
+              </div>
             </div>
           ) : (
             <div className="vault-model-main">
@@ -1232,11 +1388,59 @@ export default function VaultPage(props: { focus?: string | null }) {
             Nothing matches. <button className="linkish" onClick={() => { setQ(""); setCat(""); setTag(""); setGenre(""); setScale(""); setKind(""); setUniverse(""); clearTreeFilter(); }}>Show all</button>
           </div>
         )}
+        {selecting && (
+          <div className="vault-select-bar">
+            <b>{selectedIds.size} selected</b>
+            <button
+              type="button"
+              className="btn small-btn"
+              onClick={() => setSelectedIds(new Set(shown.map((r) => r.record.id)))}
+            >
+              Select all
+            </button>
+            <button
+              type="button"
+              className="btn small-btn"
+              disabled={selectedIds.size === 0}
+              onClick={() => { setSelectedIds(new Set()); setConfirmBulkTrash(false); }}
+            >
+              Clear
+            </button>
+            <span style={{ flex: 1 }} />
+            <button
+              type="button"
+              className="btn danger small-btn"
+              disabled={selectedIds.size === 0 || bulkTrashing}
+              onClick={() => setConfirmBulkTrash(true)}
+            >
+              Move to Trash…
+            </button>
+          </div>
+        )}
+        {selecting && confirmBulkTrash && selectedRecords.length > 0 && (() => {
+          const fileCount = selectedRecords.reduce((n, r) => n + r.record.files.length, 0);
+          const totalBytes = selectedRecords.reduce((n, r) => n + r.record.files.reduce((s, f) => s + f.size, 0), 0);
+          const anyLinked = selectedRecords.some((r) => Boolean(r.record.link));
+          return (
+            <div className="notice error" role="alert">
+              Move {selectedRecords.length === 1 ? `“${selectedRecords[0].record.title}”` : `${selectedRecords.length} models`} to Trash? ({fileCount} {fileCount === 1 ? "file" : "files"}, {size(totalBytes)}).{" "}
+              {anyLinked && (selectedRecords.every((r) => Boolean(r.record.link)) ? "Your own files stay where they are. " : "For linked models, your own files stay where they are. ")}
+              {(inHub || joined) && "It can be put back or deleted for good on the Hub's computer. "}
+              <button type="button" className="btn danger small-btn" disabled={bulkTrashing} onClick={runBulkTrash}>
+                {bulkTrashing ? "Moving…" : "Move to Trash"}
+              </button>{" "}
+              <button type="button" className="btn small-btn" disabled={bulkTrashing} onClick={() => setConfirmBulkTrash(false)}>
+                Cancel
+              </button>
+            </div>
+          );
+        })()}
         {viewMode === "list" ? (
           shownList.length > 0 && (
             <div className="vault-list-wrap" style={{ "--vault-list-thumb": `${listThumbSize}px` } as React.CSSProperties}>
               <table ref={listTableRef} className={`vault-list${isPhone ? " is-phone" : ""}`}>
                 <colgroup>
+                  {selecting && <col style={{ width: 28 }} />}
                   <col className="vault-col-thumb" />
                   {visibleCols.map((col) => (
                     <col key={col.key} style={{ width: colWidth(col.key) }} />
@@ -1245,6 +1449,7 @@ export default function VaultPage(props: { focus?: string | null }) {
                 </colgroup>
                 <thead>
                   <tr>
+                    {selecting && <th aria-label="Select" />}
                     <th className="vault-col-thumb" aria-label="Thumbnail" />
                     {visibleCols.map((col) =>
                       sortBtn(col.key, col.label, `vault-col-${col.key}`, col.align),
@@ -1267,62 +1472,77 @@ export default function VaultPage(props: { focus?: string | null }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {shownList.map(({ record: a }) => (
-                    <tr
-                      key={a.id}
-                      className="vault-list-row"
-                      tabIndex={0}
-                      onClick={() => setOpenId(a.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setOpenId(a.id);
-                        }
-                      }}
-                      {...dragProps(a.id, a.title)}
-                    >
-                      <td className="vault-col-thumb">
-                        <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
-                      </td>
-                      {visibleCols.map((col) => (
-                        <td
-                          key={col.key}
-                          data-col={col.key}
-                          className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
-                          style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
-                        >
-                          {renderVaultCell(a, col.key)}
+                  {shownList.map(({ record: a }) => {
+                    const isPicked = selecting && selectedIds.has(a.id);
+                    return (
+                      <tr
+                        key={a.id}
+                        className={`vault-list-row${isPicked ? " picked" : ""}`}
+                        tabIndex={0}
+                        onClick={() => (selecting ? toggleSelectModel(a.id) : setOpenId(a.id))}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            if (selecting) toggleSelectModel(a.id);
+                            else setOpenId(a.id);
+                          }
+                        }}
+                        {...(selecting ? {} : dragProps(a.id, a.title))}
+                      >
+                        {selecting && (
+                          <td>
+                            <input type="checkbox" checked={isPicked} readOnly tabIndex={-1} aria-hidden="true" />
+                          </td>
+                        )}
+                        <td className="vault-col-thumb">
+                          <VaultImage id={a.id} alt="" className="vault-list-thumb" stamp={a.updated_at} />
                         </td>
-                      ))}
-                      <td className="vault-col-actions" aria-hidden="true" />
-                    </tr>
-                  ))}
+                        {visibleCols.map((col) => (
+                          <td
+                            key={col.key}
+                            data-col={col.key}
+                            className={`vault-col-${col.key}${col.align === "right" ? " is-right" : ""}`}
+                            style={{ width: colWidth(col.key), maxWidth: colWidth(col.key) }}
+                          >
+                            {renderVaultCell(a, col.key)}
+                          </td>
+                        ))}
+                        <td className="vault-col-actions" aria-hidden="true" />
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )
         ) : (
           <div className="vault-grid" style={{ "--vault-grid-thumb": `${gridThumbSize}px` } as React.CSSProperties}>
-            {shown.map(({ record: a }) => (
-              <button
-                key={a.id}
-                className="vault-card"
-                onClick={() => setOpenId(a.id)}
-                {...dragProps(a.id, a.title)}
-              >
-                <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
-                <span className="vault-card-text">
-                  <span className="vault-title">{a.title}</span>
-                  <span className="small muted">{placeOf(a, cats)}</span>
-                  <span className="chips">
-                    {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
-                    {kindTags(a).map((t) => (
-                      <span key={t} className="tag">{t}</span>
-                    ))}
+            {shown.map(({ record: a }) => {
+              const isPicked = selecting && selectedIds.has(a.id);
+              return (
+                <button
+                  key={a.id}
+                  className={`vault-card${isPicked ? " picked" : ""}`}
+                  onClick={() => (selecting ? toggleSelectModel(a.id) : setOpenId(a.id))}
+                  {...(selecting ? {} : dragProps(a.id, a.title))}
+                >
+                  {selecting && (
+                    <input type="checkbox" className="vault-card-check" checked={isPicked} readOnly tabIndex={-1} aria-hidden="true" />
+                  )}
+                  <VaultImage id={a.id} alt="" className="vault-thumb" stamp={a.updated_at} />
+                  <span className="vault-card-text">
+                    <span className="vault-title">{a.title}</span>
+                    <span className="small muted">{placeOf(a, cats)}</span>
+                    <span className="chips">
+                      {(a.tags ?? []).includes(REVIEW_TAG) && <span className="tag review">Incoming review</span>}
+                      {kindTags(a).map((t) => (
+                        <span key={t} className="tag">{t}</span>
+                      ))}
+                    </span>
                   </span>
-                </span>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
         </div>
@@ -2103,6 +2323,7 @@ function ArtifactView(props: {
   onBack: () => void;
   onSaved: (r: StoredRecord<Artifact>) => void;
   onRemoved: () => void;
+  onTrashed?: (m: ModelTrashManifest) => void;
 }) {
   const a = props.rec.record;
   const ws = useWorkshop();
@@ -2124,6 +2345,9 @@ function ArtifactView(props: {
   const [revising, setRevising] = useState(false);
   const [slicers, setSlicers] = useState<SlicerInfo[]>([]);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [confirmTrash, setConfirmTrash] = useState(false);
+  const [trashing, setTrashing] = useState(false);
+  const [workCount, setWorkCount] = useState<number | null>(null);
   const [viewing, setViewing] = useState<{ path: string; work?: boolean; title: string } | null>(null);
   const [previewing, setPreviewing] = useState<GcodeSource | null>(null);
   const preview = (path: string, work: boolean) => setPreviewing({ name: path.split("/").pop() ?? path, title: a.title, open: () => api.vaultSlicedSource(a.id, path, work) });
@@ -2589,19 +2813,77 @@ function ArtifactView(props: {
           {desktop && here && !joined && <button className="btn small-btn" onClick={() => save(() => api.vaultRefresh(a.id), "The file list is up to date.")}>Check files</button>}
         </details>
 
-        {vaultAccess({ inHub, inDemo, joined }).canRemove && (
-          <div className="vault-danger">
-            {!confirmRemove ? (
-              <button className="btn danger small-btn" onClick={() => setConfirmRemove(true)}>Remove from the Vault…</button>
-            ) : (
-              <div className="notice">
-                The Vault stops listing it. Its folder and files stay in the model store, and it can be added back from there.{" "}
-                <button className="btn danger small-btn" onClick={() => run(async () => { await api.vaultRemove(a.id); props.onRemoved(); })}>Remove</button>{" "}
-                <button className="btn small-btn" onClick={() => setConfirmRemove(false)}>Keep it</button>
-              </div>
-            )}
-          </div>
-        )}
+        {(!wallLink && !bridgePrinter || vaultAccess({ inHub, inDemo, joined }).canRemove) && (() => {
+          const canTrashModel = !wallLink && !bridgePrinter;
+          const canRemoveModel = vaultAccess({ inHub, inDemo, joined }).canRemove;
+          const totalBytes = a.files.reduce((n, f) => n + f.size, 0);
+          return (
+            <div className="vault-danger">
+              {confirmTrash ? (
+                <div className="notice error" role="alert">
+                  Move “{a.title}” to Trash? ({a.files.length} {a.files.length === 1 ? "file" : "files"}, {size(totalBytes)}
+                  {workCount && workCount > 0 ? `, ${workCount} unsaved working ${workCount === 1 ? "copy" : "copies"}` : ""}).{" "}
+                  {a.link && "Your own files stay where they are. "}
+                  {(inHub || joined) && "It can be put back or deleted for good on the Hub's computer. "}
+                  <button
+                    type="button"
+                    className="btn danger small-btn"
+                    disabled={trashing}
+                    onClick={() =>
+                      run(async () => {
+                        setTrashing(true);
+                        try {
+                          const m = await api.vaultModelTrash(a.id);
+                          props.onTrashed?.(m);
+                        } finally {
+                          setTrashing(false);
+                        }
+                      })
+                    }
+                  >
+                    {trashing ? "Moving…" : "Move to Trash"}
+                  </button>{" "}
+                  <button type="button" className="btn small-btn" disabled={trashing} onClick={() => setConfirmTrash(false)}>Cancel</button>
+                </div>
+              ) : confirmRemove ? (
+                <div className="notice">
+                  Stop listing it. Its files stay in the model store.{" "}
+                  <button className="btn danger small-btn" onClick={() => run(async () => { await api.vaultRemove(a.id); props.onRemoved(); })}>Remove</button>{" "}
+                  <button className="btn small-btn" onClick={() => setConfirmRemove(false)}>Keep it</button>
+                </div>
+              ) : (
+                <>
+                  {canTrashModel && (
+                    <button
+                      type="button"
+                      className="btn danger small-btn"
+                      onClick={() => {
+                        setConfirmRemove(false);
+                        setConfirmTrash(true);
+                        setWorkCount(null);
+                        api.vaultWork(a.id).then((w) => setWorkCount(w.length)).catch(() => setWorkCount(0));
+                      }}
+                    >
+                      Move to Trash…
+                    </button>
+                  )}
+                  {canRemoveModel && (
+                    <button
+                      type="button"
+                      className="btn danger small-btn"
+                      onClick={() => {
+                        setConfirmTrash(false);
+                        setConfirmRemove(true);
+                      }}
+                    >
+                      Remove from the Vault…
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })()}
       </div>
       {editing && <EditDetails a={a} cats={cats} vaultValues={props.vaultValues} onClose={() => setEditing(false)} onSaved={(r) => { setEditing(false); props.onSaved(r); }} />}
       {addingFiles && <AddFiles a={a} kind={addingFiles} onClose={() => setAddingFiles(null)} onSaved={(r) => { const k = addingFiles; setAddingFiles(null); props.onSaved(r); setNote(k === "part" ? "Parts added." : k === "doc" ? "Documents added." : "Pictures added."); }} />}

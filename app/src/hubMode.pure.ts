@@ -161,6 +161,7 @@ export const HUB_MODE_API: Record<string, HubModeEntry> = {
   vaultRefresh: { route: "hidden", command: "vault_refresh", reason: "Rescans a local Vault folder path on the Hub's disk." },
   vaultLocate: { route: "hidden", command: "vault_locate", reason: "Relocates a moved local Vault folder path on the Hub's disk." },
   vaultRemove: { route: "later", command: "vault_remove", reason: "Not in ALLOWED yet; removing a Vault model from a connected computer." },
+  vaultModelTrash: { route: "hub", command: "vault_model_trash", reason: "Moves a Vault model to the model store's Trash on the Hub (paired devices)." },
   vaultFound: { route: "hub", command: "vault_found", reason: "In Hub ALLOWED; lists discovered Vault files from the Hub." },
   vaultMakeProject: { route: "hub", command: "vault_make_project", reason: "In Hub ALLOWED; generates a 3MF project on the Hub." },
   portalSites: { route: "here", command: "portal_sites", reason: "Not in ALLOWED; lists model portal windows on this computer." },

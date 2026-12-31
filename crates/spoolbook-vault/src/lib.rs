@@ -19,6 +19,7 @@
 pub mod arrange;
 pub mod drafts;
 pub mod files;
+pub mod model_trash;
 pub mod sheet;
 pub mod mesh;
 pub mod naming;

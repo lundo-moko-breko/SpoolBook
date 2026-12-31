@@ -81,7 +81,12 @@ To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a 
 
 ## Trash
 
-Deleting a Vault file, picture, or timelapse moves it to **Trash** under **Tools** first so you can restore it or empty Trash when you are sure. Media items are removed automatically after 30 days; Vault files stay in Trash until you delete them.
+Deleting a model, Vault file, picture, or timelapse moves it to **Trash** under **Tools** first so you can restore it or delete it for good when you are sure.
+
+- **Remove from the Vault** stops listing the model, while leaving its files in the model store.
+- **Move to Trash** moves the model and its stored files to Trash. For a linked model (where your files live in your own folder), only the Vault entry goes to Trash and your own files stay where they are.
+- Any computer or phone connected to the Hub can move a model to Trash. Restoring a model or emptying Trash happens on the Hub's computer.
+- Pictures and timelapses are removed from Trash after 30 days. Models and Vault files stay there until you delete them.
 
 ## Try colors on a project
 

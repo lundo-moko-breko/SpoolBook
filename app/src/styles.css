@@ -2355,10 +2355,14 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-tags { margin-bottom: 12px; }
 .vault-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 .vault-card {
-  display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; cursor: pointer;
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); color: inherit; font: inherit;
 }
 .vault-card:hover { border-color: var(--accent); }
+.vault-card.picked { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+.vault-card-check { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); pointer-events: none; }
+.vault-select-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.vault-list-row.picked td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .vault-thumb { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--panel-2); display: flex; align-items: center; justify-content: center; }
 .vault-noimg { color: var(--ink-3); font-size: 28px; }
 .vault-card-text { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px 10px; min-width: 0; }
@@ -2430,7 +2434,7 @@ input.start-name { font-weight: 700; width: 100%; max-width: 100%; }
 .vault-doc span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .vault-files summary { cursor: pointer; list-style: none; }
 .vault-files summary h3 { display: inline; }
-.vault-danger { margin-top: 18px; }
+.vault-danger { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .vault-add { width: min(760px, 94vw); }
 .vault-pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
 .vault-recent { margin-top: 10px; }
