@@ -97,15 +97,35 @@ To fit a kept `.3mf` project in the Vault to another printer, see [How to fit a 
 Deleting a model, Vault file, picture, or timelapse moves it to **Trash** under **Tools** first so you can restore it or delete it for good when you are sure.
 
 - **Remove from the Vault** stops listing the model, while leaving its files in the model store.
-- **Move to Trash** moves the model and its stored files to Trash. For a linked model (where your files live in your own folder), only the Vault entry goes to Trash and your own files stay where they are.
-- Any computer or phone connected to the Hub can move a model to Trash. Restoring a model or emptying Trash happens on the Hub's computer.
-- Pictures and timelapses are removed from Trash after 30 days. Models and Vault files stay there until you delete them.
+- **Move to Trash** moves the model and its stored files to Trash. For a linked model (where your files live in your own folder), only the Vault entry goes to Trash (shown as **Linked: only the entry**) and your own files stay where they are.
 
-## Try colors on a project
+### Restore or delete items in Trash
 
-In the computer app, open any `.3mf` project in the 3D viewer and choose **Try colors** to preview other filament colors without changing the file, the Vault, or your library.
+1. Open **Trash** under **Tools** on the Hub's computer.
+2. Filter the list with **All**, **Vault models**, **Vault files**, **Pictures**, or **Timelapses**.
+3. Click **Restore** to put an item back where it came from, or click **Delete now** and then **Delete permanently** to remove one item for good.
+4. Click **Empty trash** and confirm to permanently delete everything in Trash at once.
 
-- When the project has cyan, magenta, yellow and at least one more filament (CMYK), the preview starts with four side-by-side views turning together: As in the file, White, Black and Gray. If both black and white are in the project, pick which slot to try out.
-- Choose **Play with colors** to change any filament's color, pick the color of one of your own spools (each filament and color is listed once, same material first), or adjust a mixed filament's shares and components while the model updates live.
-- Use **Undo**, **Back to the file's colors**, and **Compare (hold)** to check against the original. Nothing is saved when you close the view.
-- Colors on screen are an estimate. Printed mixes depend on the filament, layer height and light.
+- Pictures and timelapses show how many days remain and are removed automatically after 30 days. Vault models and Vault files stay until you delete them.
+- Any computer or phone connected to the Hub can move a model to Trash. Viewing Trash, restoring items, and emptying Trash happen on the Hub's computer.
+
+## Try colors and painted models
+
+In the computer app, open any `.3mf` project in the 3D viewer (click **3D** beside the project) and click **Try colors** to preview other filament colors on parts and painted faces without changing the file, the Vault, or your library.
+
+### Compare a fourth color (CMYK projects)
+
+When a project has cyan, magenta, yellow, and at least one other filament, **Try colors** opens on **Compare 4th color**:
+
+1. All four views turn together: **As in the file**, **White**, **Black**, and **Gray**.
+2. If the project includes both black and white, choose which slot to test from **Color to try**.
+3. Switch to **Play with colors** whenever you want to adjust individual colors or mixes.
+
+### Play with colors and painted areas
+
+1. Click any painted area or part on the 3D model to highlight and scroll to its filament in the list on the right.
+2. Use the color swatch to try any color, or pick one of your own spools from **Use a spool…** (each filament and color is listed once, same material first).
+3. For mixed filaments, drag the share sliders, swap base filaments, or click **Add 3rd filament** to see the painted faces and parts update live.
+4. Use **Undo**, **Back to the file's colors**, and **Compare (hold)** to check against the original, then click **Back to viewer** when you are done. Nothing is saved when you close the view.
+
+Colors on screen are an estimate. Printed mixes depend on the filament, layer height, and light.
