@@ -1,6 +1,6 @@
 {
   "lockHashes": {
-    "cargoLock": "9e3be8de903c8a39",
+    "cargoLock": "66b43b21237fe74b",
     "stepCargoLock": "d93c5a9b79b4733a",
     "appPackageLock": "e72a644531c8cbac"
   },
@@ -10943,7 +10943,7 @@
     },
     {
       "name": "zbus",
-      "version": "5.19.2",
+      "version": "5.19.3",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10959,7 +10959,7 @@
     },
     {
       "name": "zbus",
-      "version": "6.11.0",
+      "version": "6.12.0",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -10992,7 +10992,7 @@
     },
     {
       "name": "zbus_macros",
-      "version": "5.19.2",
+      "version": "5.19.3",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11009,7 +11009,7 @@
     },
     {
       "name": "zbus_macros",
-      "version": "6.11.0",
+      "version": "6.12.0",
       "ecosystem": "rust",
       "scopes": [
         "app"
@@ -11058,7 +11058,7 @@
     },
     {
       "name": "zbus_utils",
-      "version": "6.2.1",
+      "version": "6.3.0",
       "ecosystem": "rust",
       "scopes": [
         "app"

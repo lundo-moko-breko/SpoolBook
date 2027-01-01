@@ -74,21 +74,27 @@ The Hub's computer and the other joined computers show it on the model, under **
 
 A copy you saved is never replaced: opening the same model again opens your copy until you keep it or throw it away. If the button isn't there, choose where the slicer is in **Device Settings › Slicers**.
 
-## What a joined computer can't do yet
+## What a joined computer can and can't do
 
 A joined computer shows your spools, filaments, printers, locations, labels, models, and pictures from the Hub, and what you change is saved there. **Device Settings** stay about this computer.
 
-You can also add one or more model files to the **Vault** (by picking files or dragging and dropping them), fit a kept `.3mf` project in the **Vault** to a printer, start a print, or add one to a printer's queue with a file from this computer. SpoolBook sends the file to the Hub first, so a big one takes a moment. One file can be up to 1 GB. To add a whole folder, zip it first.
+### What works on a joined computer
 
-These still have to be done on the Hub's computer:
+- View and edit your spools, filaments, locations, labels, print log, alerts, and model details.
+- Open a Vault `.3mf` project in this computer's slicer, save changes, get automatic **Backed up** working copies, and save them back with **Keep as new revision**.
+- Add one or more model files to the **Vault** (by picking files or dragging and dropping them, up to 1 GB per file; zip a folder first to add a whole folder).
+- Make a `.3mf` from loose parts, fit a kept `.3mf` project in the **Vault** to a printer, start a print, or add one to a printer's queue with a file from this computer (SpoolBook sends the file to the Hub first, so a big one takes a moment).
+- Move a model to **Trash**, view **Watchers…**, and run **Find on my network** to link or add printers the Hub discovers.
 
-- Removing models from the **Vault**, adding or changing **Vault watchers** (you can view them here), building a fitted project from loose parts, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
-- Everything in **Trash**.
-- Setting up printer connections. (**Find on my network** works: the Hub looks for printers, and you link or add them here. Turning it on and hiding a printer is done on the Hub's computer.)
-- Pairing and removing devices, sensors, Homebridge, log forwarding, and notifications. **Hub Settings** leaves these pages out on a joined computer.
-- Renaming or moving the library.
+### What stays on the Hub's computer
 
-Slicer presets that are kept in your library don't work from a joined computer yet either. When something isn't possible yet, SpoolBook says so and nothing is changed.
+- Removing models from the **Vault**, adding or changing **Watchers…**, linking a folder without copying it, showing a model's folder, and overwriting a revision instead of adding a new one.
+- Viewing **Trash**, restoring items, and emptying Trash.
+- Setting up printer connections, turning a printer connection on, and hiding a printer.
+- Managing **Plug-ins**, pairing and removing devices, sensors, **Homebridge**, **Log forwarding**, and notifications. **Hub Settings** leaves these pages out on a joined computer.
+- Renaming or moving the library, and using slicer presets kept in your library.
+
+When something isn't possible from a joined computer yet, SpoolBook says so and nothing is changed.
 
 ## Related guides
 

@@ -197,6 +197,21 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         since: "0.3.0",
       },
       {
+        title: "Painted colors and Try colors in 3D",
+        summary: "See painted faces and mixed filament colors on a .3mf project in 3D, then try other colors or your own spools on it without changing the file.",
+        since: "0.5.1",
+      },
+      {
+        title: "From loose parts to a print project",
+        summary: "Drop several files into one model and make a .3mf for your printer from them. Parts that don't fit together go onto as many plates as they need.",
+        since: "0.5.1",
+      },
+      {
+        title: "Copy or leave, and a Trash for whole models",
+        summary: "Copy files into the model store, or leave loose parts in your own folder. Move whole models to Trash, and put them back on the Hub's computer.",
+        since: "0.5.1",
+      },
+      {
         title: "Watchers, Model sites and Trash",
         summary: "Watch folders import new downloads into an Incoming review list, Model sites lets you browse MakerWorld, Printables and Thingiverse inside SpoolBook, and Trash lets you restore deleted Vault models and Media.",
         since: "0.4.0",
@@ -219,6 +234,11 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         title: "Join from other computers",
         summary: "Pair another Mac, Windows or Linux computer once with a link to share the Hub's library, printers, cameras, 3D plate previews and filament lanes. Open Vault models in that computer's own slicer, with a backup on the Hub each time you save, and start prints there too, without typing printer access codes again. Other devices can't change the Hub's own setup.",
         since: "0.5.0",
+      },
+      {
+        title: "Plug-ins",
+        summary: "Add features, filament packs and Enchantments on the Hub's computer, and choose what each plug-in may see, change or connect to.",
+        since: "0.5.1",
       },
       {
         title: "Phone companion",
